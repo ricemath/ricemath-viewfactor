@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-viewfactor"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Radiation view factors for f32 and f64: closed forms of the standard configurations (rectangles, disks, cylinders, spheres, 2D strips and tubes, differential elements), reciprocity and the summation rule; no_std, no allocation, bit-identical on every platform through libm."
