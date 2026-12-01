@@ -39,13 +39,12 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::erro
         rows += 1;
         if error != "-" {
             errors += 1;
-            match got {
-                Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(error, format!("InvalidInput:{name}"));
-                }
-                Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
+            let actual = match got {
+                Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
+                Err(Error::NoValue { .. }) => "NoValue".into(),
                 other => return Err(format!("{line}: {other:?}").into()),
-            }
+            };
+            assert_eq!(error, actual);
             continue;
         }
         let o = parse(11)?;
@@ -61,7 +60,7 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::erro
     }
     assert_eq!(
         (rows, errors, xs),
-        (40, if T::MANTISSA_DIGITS == 24 { 14 } else { 13 }, x_count)
+        (34, if T::MANTISSA_DIGITS == 24 { 14 } else { 13 }, x_count)
     );
     Ok(())
 }

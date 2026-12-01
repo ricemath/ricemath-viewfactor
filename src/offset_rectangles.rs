@@ -173,18 +173,19 @@ pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Re
         }
     }
     let mut total = T::ZERO;
-    // High bits select the outer indices, preserving the i/j/k/m summation order.
-    for bits in 0_u8..16 {
-        let x = [r1.x0, r1.x1][usize::from((bits >> 3) & 1)];
-        let y = [r1.y0, r1.y1][usize::from((bits >> 2) & 1)];
-        let z = [r2.x0, r2.x1][usize::from((bits >> 1) & 1)];
-        let v = [r2.y0, r2.y1][usize::from(bits & 1)];
-        let h = perpendicular_corner(x / scale, z / scale, (v - y) / scale);
-        total = if bits.count_ones() % 2 == 0 {
-            total + h
-        } else {
-            total - h
-        };
+    for (i, x) in [r1.x0, r1.x1].into_iter().enumerate() {
+        for (j, y) in [r1.y0, r1.y1].into_iter().enumerate() {
+            for (k, z) in [r2.x0, r2.x1].into_iter().enumerate() {
+                for (m, v) in [r2.y0, r2.y1].into_iter().enumerate() {
+                    let h = perpendicular_corner(x / scale, z / scale, (v - y) / scale);
+                    total = if (i + j + k + m) % 2 == 0 {
+                        total + h
+                    } else {
+                        total - h
+                    };
+                }
+            }
+        }
     }
     let area = ((r1.x1 - r1.x0) / scale) * ((r1.y1 - r1.y0) / scale);
     finite_value(total / ((T::TWO * T::PI) * area))
