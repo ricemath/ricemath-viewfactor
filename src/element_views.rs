@@ -155,12 +155,7 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
     } else {
         element_to_parallel_rectangle(a.abs(), b.abs(), c)?
     };
-    Ok(value
-        * if (a < T::ZERO) == (b < T::ZERO) {
-            T::ONE
-        } else {
-            -T::ONE
-        })
+    Ok(value * (a / a.abs()) * (b / b.abs()))
 }
 
 /// View factor from the origin, normal +z, to a rectangle in the plane `z = c`.
@@ -176,9 +171,8 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
 /// # Examples
 /// ```
 /// use ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset;
-/// let f = element_to_parallel_rectangle_offset(-1.0_f64, 1.0, -1.0, 1.0, 1.0)?;
+/// let f = element_to_parallel_rectangle_offset(-1.0_f64, 1.0, -1.0, 1.0, 1.0).unwrap();
 /// assert!(f > 0.5 && f < 1.0);
-/// # Ok::<(), ricemath_viewfactor::Error>(())
 /// ```
 pub fn element_to_parallel_rectangle_offset<T: Float>(
     x0: T,
@@ -216,9 +210,8 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset;
-/// let f = element_to_perpendicular_rectangle_offset(1.0_f64, -1.0, 1.0, 0.0, 1.0)?;
+/// let f = element_to_perpendicular_rectangle_offset(1.0_f64, -1.0, 1.0, 0.0, 1.0).unwrap();
 /// assert!(f > 0.0 && f < 0.5);
-/// # Ok::<(), ricemath_viewfactor::Error>(())
 /// ```
 pub fn element_to_perpendicular_rectangle_offset<T: Float>(
     d: T,
