@@ -18,7 +18,7 @@ python3 -I tools/check_fixtures.py
 ```
 
 `--density K --out DIR` writes `values.tsv` and `values_f32.tsv` with about K times the grid and
-route S rows (today's rows kept, new points between them) to `DIR`, with no `MANIFEST`. `--out` is
+route S rows (today's rows kept, new points between them) to `DIR`, with no `MANIFEST`; a new point that fails a check is dropped and reported. `--out` is
 required when K > 1 and may not be in `tests/fixtures/`; the default K = 1 output is unchanged.
 
 A change of `formulas.py`, `mirror.py` or `gen_fixtures.py` changes their sha256 in `MANIFEST`, so the
