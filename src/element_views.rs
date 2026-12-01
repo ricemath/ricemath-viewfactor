@@ -1,12 +1,11 @@
 //! A differential plane element to a finite surface.
 //!
-//! The four view factors are a parallel rectangle (the normal through one corner), a
-//! perpendicular rectangle, a coaxial disk and a sphere. Status: implemented (spec
-//! `spec/element_views.yaml`). Each closed form is evaluated in the operation order the
-//! fixture tolerances were measured for: positive terms, with `hypot` in place of a sum of
-//! squares, so a small or far target does not cancel.
+//! Parallel/perpendicular corner and offset rectangles, a coaxial disk and a sphere.
+//! Offset forms extend the positive-term corner methods by signed superposition.
 
-use crate::error::{Error, check_positive, finite_value, require};
+use crate::error::{
+    Error, check_finite, check_non_negative, check_positive, finite_value, require,
+};
 use crate::float::Float;
 
 /// The view factor from a differential plane element to a parallel rectangle `a` by `b`
@@ -148,4 +147,76 @@ pub fn element_to_sphere<T: Float>(r: T, d: T) -> Result<T, Error> {
     require(d > r, "d", "must be greater than r")?;
     let t = r / d;
     finite_value(t * t)
+}
+
+fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, Error> {
+    if a == T::ZERO || b == T::ZERO {
+        return Ok(T::ZERO);
+    }
+    let value = if perpendicular {
+        element_to_perpendicular_rectangle(a.abs(), b, c)?
+    } else {
+        element_to_parallel_rectangle(a.abs(), b.abs(), c)?
+    };
+    Ok(value * (a / a.abs()) * (b / b.abs()))
+}
+
+/// View factor from the origin, normal +z, to a rectangle in the plane `z = c`.
+/// Sum: `C(x1,y1,c)-C(x0,y1,c)-C(x1,y0,c)+C(x0,y0,c)`, with C the parallel corner form odd in x/y.
+/// Lengths share one unit; signed corners keep the stable corner order but can cancel.
+/// # Errors
+/// [`Error::InvalidInput`] for nonfinite inputs, `x0>=x1`, `y0>=y1`, or `c<=0`, in argument order.
+/// [`Error::NoValue`] for nonfinite intermediate arithmetic or a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset;
+/// let f = element_to_parallel_rectangle_offset(-1.0_f64, 1.0, -1.0, 1.0, 1.0).unwrap();
+/// assert!(f > 0.5 && f < 1.0);
+/// ```
+pub fn element_to_parallel_rectangle_offset<T: Float>(
+    x0: T,
+    x1: T,
+    y0: T,
+    y1: T,
+    c: T,
+) -> Result<T, Error> {
+    check_finite("x0", x0)?;
+    check_finite("x1", x1)?;
+    require(x0 < x1, "x1", "must be greater than x0")?;
+    check_finite("y0", y0)?;
+    check_finite("y1", y1)?;
+    require(y0 < y1, "y1", "must be greater than y0")?;
+    check_positive("c", c)?;
+    let corner = |a, b| signed_corner(a, b, c, false);
+    finite_value(corner(x1, y1)? - corner(x0, y1)? - corner(x1, y0)? + corner(x0, y0)?)
+}
+
+/// View factor from the origin, normal +z, to a rectangle facing it in `x = d > 0`.
+/// Sum: `C(y1,z1,d)-C(y0,z1,d)-C(y1,z0,d)+C(y0,z0,d)`, with C the perpendicular corner form odd in y.
+/// Lengths share one unit; signed corners keep the stable corner order but can cancel.
+/// # Errors
+/// [`Error::InvalidInput`] for nonfinite inputs, `d<=0`, `y0>=y1`, `z0<0` or `z0>=z1`, in argument order.
+/// Ordering errors name `y1` or `z1`. [`Error::NoValue`] for nonfinite arithmetic.
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset;
+/// let f = element_to_perpendicular_rectangle_offset(1.0_f64, -1.0, 1.0, 0.0, 1.0).unwrap();
+/// assert!(f > 0.0 && f < 0.5);
+/// ```
+pub fn element_to_perpendicular_rectangle_offset<T: Float>(
+    d: T,
+    y0: T,
+    y1: T,
+    z0: T,
+    z1: T,
+) -> Result<T, Error> {
+    check_positive("d", d)?;
+    check_finite("y0", y0)?;
+    check_finite("y1", y1)?;
+    require(y0 < y1, "y1", "must be greater than y0")?;
+    check_non_negative("z0", z0)?;
+    check_finite("z1", z1)?;
+    require(z0 < z1, "z1", "must be greater than z0")?;
+    let corner = |a, b| signed_corner(a, b, d, true);
+    finite_value(corner(y1, z1)? - corner(y0, z1)? - corner(y1, z0)? + corner(y0, z0)?)
 }
