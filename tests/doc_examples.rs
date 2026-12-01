@@ -11,7 +11,8 @@ fn guide_index_covers_readme_task_groups() {
     let readme = include_str!("../README.md");
     let groups = readme.split("## What you can compute").nth(1).unwrap();
     let groups = groups.split("## Install").next().unwrap();
-    for link in groups.split("](docs/guide/").skip(1) {
+    for line in groups.lines().filter(|line| line.starts_with("- ")) {
+        let link = line.split_once("](docs/guide/").unwrap().1;
         let target = link.split(')').next().unwrap();
         assert!(root.join("docs/guide").join(target).is_file(), "{target}");
         assert!(index.contains(&format!("]({target})")), "{target}");
@@ -38,7 +39,7 @@ fn readme_and_guide_links_resolve() {
             .map(|entry| entry.unwrap().path()),
     );
     for path in paths {
-        if !path.extension().is_some_and(|ext| ext == "md") {
+        if path.extension().is_none_or(|ext| ext != "md") {
             continue;
         }
         let text = fs::read_to_string(&path).unwrap();
@@ -256,7 +257,7 @@ fn guide_rust_blocks_match_test_bodies() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     for entry in fs::read_dir(root.join("docs/guide")).unwrap() {
         let path = entry.unwrap().path();
-        if !path.extension().is_some_and(|ext| ext == "md") {
+        if path.extension().is_none_or(|ext| ext != "md") {
             continue;
         }
         let page = fs::read_to_string(&path).unwrap();
