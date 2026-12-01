@@ -4,3 +4,4 @@ scale route S row counts by K, write to --out only for K > 1; README two sentenc
 Why: off-gate long checks need denser fixtures. Open: system python has no mpmath; looking for an environment.
 - implemented option and README; uv-cache packages via PYTHONPATH; next: default run + dense run
 - 2026-12-01T18:20:30Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-7be2a192c39249ad8fffc03ca53c4b8e.md, tools/oracle/README.md, tools/oracle/gen_fixtures.py.
+- default run: only MANIFEST gen sha changed. dense no-S check: >8000 rows/file, 8 new points dropped; full K=10 run in background; added tests/oracle_density.rs; next: refresh MANIFEST, gate
