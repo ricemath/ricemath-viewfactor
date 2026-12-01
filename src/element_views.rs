@@ -22,6 +22,7 @@ use crate::float::Float;
 /// only their ratios count. `a`, `b` and `c` must each be finite and greater than 0.
 ///
 /// # Errors
+///
 /// [`Error::InvalidInput`] when `a`, `b` or `c` is not finite and greater than 0 (checked
 /// in this order, names `"a"`, `"b"`, `"c"`). [`Error::NoValue`] when a ratio of the inputs
 /// overflows the float type.
@@ -66,6 +67,7 @@ pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Er
 /// be finite and greater than 0.
 ///
 /// # Errors
+///
 /// [`Error::InvalidInput`] when `a`, `b` or `c` is not finite and greater than 0 (checked
 /// in this order, names `"a"`, `"b"`, `"c"`). [`Error::NoValue`] when a ratio of the inputs
 /// overflows the float type.
@@ -98,6 +100,7 @@ pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<
 /// ratio counts. `r` and `h` must each be finite and greater than 0.
 ///
 /// # Errors
+///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0 (checked in
 /// this order, names `"r"`, `"h"`). [`Error::NoValue`] when a ratio of the inputs overflows
 /// the float type.
@@ -125,6 +128,7 @@ pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// in one unit; only their ratio counts. `r` and `d` must each be finite and greater than 0.
 ///
 /// # Errors
+///
 /// [`Error::InvalidInput`] when `r` or `d` is not finite and greater than 0 (checked in
 /// this order, names `"r"`, `"d"`), or when `d` is not greater than `r` (name `"d"`).
 /// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
@@ -145,7 +149,6 @@ pub fn element_to_sphere<T: Float>(r: T, d: T) -> Result<T, Error> {
     finite_value(t * t)
 }
 
-// Extend the corner forms oddly in the lateral coordinates; zero edges have zero area.
 fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, Error> {
     if a == T::ZERO || b == T::ZERO {
         return Ok(T::ZERO);
