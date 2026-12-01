@@ -23,14 +23,16 @@ import math
 import pathlib
 import platform
 import sys
+from importlib import import_module
 from typing import TYPE_CHECKING
 
-import mpmath as mp
 import numpy as np
-import scipy
 
 if TYPE_CHECKING:
     from types import ModuleType
+
+mp = import_module("mpmath")
+scipy = import_module("scipy")
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -305,9 +307,7 @@ def error_rows(name: str) -> list[list[float]]:
 
 def between(a: float, b: float, t: float) -> float:
     """Return the point a fraction t from a to b: geometric for one sign, else linear."""
-    if a == b:
-        return a
-    if a * b > 0:
+    if a != b and a * b > 0:
         return math.copysign(abs(a) ** (1 - t) * abs(b) ** t, a)
     return a + (b - a) * t
 
@@ -319,9 +319,7 @@ def refine(rows: list[list[float]], density: int) -> list[list[float]]:
     number `axis` varies fastest; the axes take turns. A row with no other row of its length
     is refined toward zero (a shorter list of known view factors).
     """
-    out = list(rows)
-    if density == 1:
-        return out
+    out = rows.copy()
     seen = {tuple(r) for r in rows}
     for n in sorted({len(r) for r in rows} - {0}):
         group = [r for r in rows if len(r) == n]
@@ -484,8 +482,7 @@ class Gen:
             n_s = 0
         # Today's route S rows (the first rows of the grid) stay among the sampled rows.
         chosen = pick(today, n_s)
-        if self.density > 1:
-            chosen |= pick(grid, n_s * self.density)
+        chosen |= pick(grid, n_s * self.density)
         out: list[list[str]] = []
         worst = 0.0
         for i, ar in enumerate([*grid, *(self.typed(r) for r in error_rows(name))]):
@@ -507,6 +504,7 @@ class Gen:
 
 def header(gen: Gen, date: str) -> list[str]:
     """Return the header lines of a fixture file."""
+    dense = f"; density {gen.density}, {gen.dropped} new points dropped (a check failed)"
     kind = "f64" if gen.D is np.float64 else "f32"
     worst = ", ".join(f"{n} {w:.1f}" for n, w in sorted(gen.worst.items()))
     sdiff = ", ".join(f"{n} {w:.1e}" for n, w in sorted(gen.s_diff.items()))
@@ -517,14 +515,8 @@ def header(gen: Gen, date: str) -> list[str]:
             f"python {platform.python_version()}; mpmath {mp.__version__}; "
             f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}"
         ),
-        (
-            f"# file: {kind} values of every function of the plan; {len(gen.rows)} rows"
-            + (
-                f"; density {gen.density}, {gen.dropped} new points dropped (a check failed)"
-                if gen.density > 1
-                else ""
-            )
-        ),
+        f"# file: {kind} values of every function of the plan; {len(gen.rows)} rows"
+        + dense * (gen.density > 1),
         (
             "# eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file are "
             "rounded to f32 and the oracle is computed at the rounded inputs; o is the "
@@ -593,11 +585,9 @@ def main() -> None:
     args = parser.parse_args()
     if args.density < 1:
         parser.error("--density must be at least 1")
-    if args.density > 1 and args.out is None:
-        parser.error("--density above 1 needs --out")
-    if args.out is not None and args.out.resolve().is_relative_to(FIX.resolve()):
-        parser.error("--out must not be in tests/fixtures/")
-    folder = FIX if args.out is None else args.out
+    folder = args.out or FIX
+    if (args.out or args.density > 1) and folder.resolve().is_relative_to(FIX.resolve()):
+        parser.error("--density above 1 needs --out, and --out must not be in tests/fixtures/")
     folder.mkdir(parents=True, exist_ok=True)
     done = [write(D, args.date, args.density, folder) for D in (np.float64, np.float32)]
     for n, rows in done:
