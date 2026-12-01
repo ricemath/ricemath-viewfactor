@@ -22,19 +22,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAME = "perpendicular_rectangles_offset"
 
 
-def primitive(x: Num, z: Num, d: Num, ops: Ops) -> Num:
-    """Evaluate the corner primitive, including both zero limits."""
-    hypot, log, atan = ops
-    r = hypot(x, z)
-    q = r * r + d * d
-    if q == 0:
-        return q
-    angle = r * d * atan(d / r) if r != 0 else q * 0
-    return (d * d - r * r) * log(q) / 4 + angle
-
-
 def corner_sum(a: list[Num], ops: Ops, pi: Num) -> tuple[Num, Num]:
     """Return the normalized sum and absolute-term scale in the supplied arithmetic."""
+    hypot, log, atan = ops
     x0, x1, y0, y1, z0, z1, v0, v1 = a
     s = max(x1, z1, y1 - y0, v1 - v0, abs(v1 - y0), abs(v0 - y1))
     terms = []
@@ -42,7 +32,11 @@ def corner_sum(a: list[Num], ops: Ops, pi: Num) -> tuple[Num, Num]:
         x = (x0, x1)[i] / s
         z = (z0, z1)[k] / s
         d = ((v0, v1)[m] - (y0, y1)[j]) / s
-        terms.append((-1 if (i + j + k + m) % 2 else 1) * primitive(x, z, d, ops))
+        r = hypot(x, z)
+        q = r * r + d * d
+        angle = r * d * atan(d / r) if r != 0 else q * 0
+        h = (d * d - r * r) * log(q) / 4 + angle if q != 0 else q
+        terms.append((-1 if (i + j + k + m) % 2 else 1) * h)
     area = ((x1 - x0) / s) * ((y1 - y0) / s)
     return sum(terms) / (2 * pi * area), sum(map(abs, terms)) / (2 * pi * area)
 

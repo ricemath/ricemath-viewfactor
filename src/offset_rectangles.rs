@@ -48,6 +48,7 @@ fn corner<T: Float>(x: T, y: T) -> T {
 /// plane at distance `z`. With corners `(x_i, y_j)` of `r1` and `(u_k, v_m)` of `r2`,
 /// the catalogue sum is
 ///
+/// ```text
 /// A1 F12 = 1 / (2 pi) sum (-1)^(i+j+k+m) G(u_k - x_i, v_m - y_j)
 /// G(x, y) = x sqrt(y^2 + z^2) atan(x / sqrt(y^2 + z^2))
 ///         + y sqrt(x^2 + z^2) atan(y / sqrt(x^2 + z^2))
@@ -127,9 +128,9 @@ fn perpendicular_corner<T: Float>(x: T, z: T, d: T) -> T {
 ///
 /// `r1` lies in z = 0; `r2` lies in x = 0, with its x fields denoting z.
 /// Divide lengths by the largest extent, then evaluate the 16 terms in i/j/k/m order:
-/// A1 F12 = sum (-1)^(i+j+k+m) H(x_i,z_k,v_m-y_j)/(2 pi)
-/// H = (d^2-r^2)/4 ln(r^2+d^2) + r d atan(d/r), r = hypot(x,z)
-/// H(0,0,d) = d^2/2 ln(abs(d)); H(0,0,0) = 0; H(x,z,0) = -r^2/2 ln(r).
+/// `A1 F12 = sum (-1)^(i+j+k+m) H(x_i,z_k,v_m-y_j)/(2 pi)`
+/// `H = (d^2-r^2)/4 ln(r^2+d^2) + r d atan(d/r), r = hypot(x,z)`
+/// `H(0,0,d) = d^2/2 ln(abs(d)); H(0,0,0) = 0; H(x,z,0) = -r^2/2 ln(r).`
 /// Nonnegative x lower bounds; arbitrary y intervals. One unit; no clamping.
 ///
 /// # Errors
