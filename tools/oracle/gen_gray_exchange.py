@@ -58,7 +58,7 @@ def radiosity(kind: int, a: list[float], *, high: bool) -> Num:
             matrix[row][2 * j + 3] = -1
     else:
         reverse = p * f / q
-        if kind == 0 or (f == 1 and reverse == 1):
+        if kind == 0 or f == reverse == 1:
             matrix = [
                 [e1 + (1 - e1) * f, -(1 - e1) * f],
                 [-(1 - e2) * reverse, e2 + (1 - e2) * reverse],
@@ -105,10 +105,9 @@ def cases(kind: int) -> Iterator[tuple[list[float], str]]:
         yield [0.5, 0.8, 2, 1, 1], "NoValue"
 
 
-def generate(date: str, dtype: Cast) -> None:
+def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
     """Write only generated rows; calibrate bounds from the numpy mirror."""
-    mp.mp.dps = 70
-    eps = float(np.finfo(dtype).eps)
+    eps = float(np.finfo("float32" if dtype == np.float32 else "float64").eps)
     rows = []
     worst = [0.0] * 3
     for kind, name in enumerate(NAMES):
@@ -166,8 +165,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    for dtype in (np.float64, np.float32):
-        generate(date, dtype)
+    with mp.workdps(70):
+        for dtype in (np.float64, np.float32):
+            generate(date, dtype)
 
 
 if __name__ == "__main__":
