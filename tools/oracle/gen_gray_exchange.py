@@ -84,7 +84,7 @@ def cases(kind: int) -> Iterator[tuple[list[float], str]]:
         e1, e2 = [(1, 1), (1e-6, 0.8), (0.2, 1e-6), (0.999999, 0.7)][i % 4]
         yield [e1, e2, [1, 1e-6, 0.4, 0.999999][i % 4] if kind == 2
                else [1e-6, 0.1, 1, 1][i // 4],
-               [0, 1, 10, 100][i // 4] if kind == 2 else 1,
+               ([0, 1, 10, 100][i // 4] if i < 13 else i - 11) if kind == 2 else 1,
                0 if kind == 2 else [1e-6, 0.2, 0.9, 1][i // 4]], "-"
     yield [0, 0.8, 0.4, 1, 0.2], "InvalidInput:e1"
     if kind != 2:
