@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: offset_rectangles
+module: offset_rectangles
+status: planned
+row: PARALLEL-RECTANGLES-OFFSET
+functions: [parallel_rectangles_offset]
+signatures: |
+  pub fn parallel_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>, z: T) -> Result<T, Error>
+summary: "two parallel rectangles in any position with parallel edges (the corner-function sum)"
+fixture: values.tsv parallel_rectangles_offset
+formula: "A1 F12 = 1/(2 pi) sum over i, j, k, m in {1, 2} of (-1)^(i+j+k+m) G(u_k - x_i, v_m - y_j), G(x, y) = x sqrt(y^2 + z^2) atan(x / sqrt(y^2 + z^2)) + y sqrt(x^2 + z^2) atan(y / sqrt(x^2 + z^2)) - z^2/2 ln(x^2 + y^2 + z^2)"
+range_note: "each coordinate finite with x0 < x1 and y0 < y1 (else InvalidInput r1 or r2), z finite and > 0 (else InvalidInput z); no validity range"
+citations:
+  - source: "Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue; its entries cite the original papers; terms of use not checked; not opened in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, R. and Howell, J. R., Thermal Radiation Heat Transfer (book; the view-factor algebra and the standard configurations; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), version 1.4.1"
+    locator: "routes O and S only (the oracle of tools/oracle/formulas.py)"
+    read: none
+  - source: "scipy (Python package), version 1.18.1"
+    locator: "route X only (scipy.integrate.quad and dblquad of the defining integrals, float64); its source was not read"
+    read: none
+validation:
+  - route: O
+    what: "the corner-function sum in mpmath at 70 digits; route S: the element view factor (a signed sum of four corner rectangles) integrated over the source rectangle (two-dimensional mpmath.quad) (the generator stops when O and S differ); values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/offset_rectangles.rs
+  - route: X
+    what: "none: the x column is '-'; check as in the fixture header"
+    test: tests/offset_rectangles.rs
+  - route: P
+    what: "equal opposed rectangles give parallel_rectangles; reciprocity (swap r1 and r2); a translation of both rectangles does not change F; the sum over a tiling of r2 is the view factor to the whole; f32 agrees with f64"
+    test: tests/offset_rectangles.rs
+types: [f32, f64]

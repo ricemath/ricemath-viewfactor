@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: cylinder_enclosure
+module: cylinder_enclosure
+status: planned
+row: CYLINDER-ENCLOSURE
+functions: [cylinder_end_to_end, cylinder_end_to_side, cylinder_side_to_end, cylinder_side_to_self]
+signatures: |
+  pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error>
+  pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error>
+  pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error>
+  pub fn cylinder_side_to_self<T: Float>(r: T, h: T) -> Result<T, Error>
+summary: "the view factors between the two end disks and the side of a closed right circular cylinder"
+fixture: values.tsv cylinder_end_to_end
+formula: "end to end: the equal coaxial disks, F = 2R^2 / ((1 + 2R^2) + sqrt(1 + 4R^2)), R = r/h; end to side = 1 - end to end; side to end = (R/2) end to side; side to self = 1 - 2 side to end"
+range_note: "r, h finite and > 0 (else InvalidInput, in the order of the arguments); no validity range"
+citations:
+  - source: "Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue; its entries cite the original papers; terms of use not checked; not opened in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, R. and Howell, J. R., Thermal Radiation Heat Transfer (book; the view-factor algebra and the standard configurations; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), version 1.4.1"
+    locator: "routes O and S only (the oracle of tools/oracle/formulas.py)"
+    read: none
+  - source: "scipy (Python package), version 1.18.1"
+    locator: "route X only (scipy.integrate.quad and dblquad of the defining integrals, float64); its source was not read"
+    read: none
+validation:
+  - route: O
+    what: "the closed forms in mpmath at 70 digits; route S: the coaxial disks of route S (an integral) with the summation rule and reciprocity (the generator stops when O and S differ); values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/cylinder_enclosure.rs
+  - route: X
+    what: "none: the x column is '-'; check as in the fixture header"
+    test: tests/cylinder_enclosure.rs
+  - route: P
+    what: "the summation rules of the end (end to end + end to side = 1) and of the side (2 side to end + side to self = 1); reciprocity; the limits of a long and of a flat cylinder; f32 agrees with f64"
+    test: tests/cylinder_enclosure.rs
+types: [f32, f64]

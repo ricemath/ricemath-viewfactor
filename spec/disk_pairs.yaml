@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: disk_pairs
+module: disk_pairs
+status: planned
+row: DISK-PAIRS
+functions: [coaxial_disks, disk_to_coaxial_annulus]
+signatures: |
+  pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error>
+  pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) -> Result<T, Error>
+summary: "coaxial parallel disks, and a disk to a coaxial parallel annulus"
+fixture: values.tsv coaxial_disks
+formula: "F = (S - sqrt(S^2 - 4 (R2/R1)^2)) / 2, S = 1 + (1 + R2^2)/R1^2, R1 = r1/h, R2 = r2/h; annulus: F(r1 -> r_outer) - F(r1 -> r_inner)"
+range_note: "r1, r2, r_outer, h finite and > 0, r_inner finite and >= 0, r_outer > r_inner (else InvalidInput, in the order of the arguments); no validity range"
+citations:
+  - source: "Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue; its entries cite the original papers; terms of use not checked; not opened in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, R. and Howell, J. R., Thermal Radiation Heat Transfer (book; the view-factor algebra and the standard configurations; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), version 1.4.1"
+    locator: "routes O and S only (the oracle of tools/oracle/formulas.py)"
+    read: none
+  - source: "scipy (Python package), version 1.18.1"
+    locator: "route X only (scipy.integrate.quad and dblquad of the defining integrals, float64); its source was not read"
+    read: none
+validation:
+  - route: O
+    what: "the catalogue form in mpmath at 70 digits; route S: the off-axis element view factor of a disk integrated over the source disk (mpmath.quad) (the generator stops when O and S differ); values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/disk_pairs.rs
+  - route: X
+    what: "scipy quad of the same integral (coaxial disks, 8 rows); check as in the fixture header"
+    test: tests/disk_pairs.rs
+  - route: P
+    what: "reciprocity: pi r1^2 F12 = pi r2^2 F21; the annulus with r_inner = 0 is the disk; the sum of two adjacent annuli is the annulus over both; F rises with r2; f32 agrees with f64"
+    test: tests/disk_pairs.rs
+types: [f32, f64]

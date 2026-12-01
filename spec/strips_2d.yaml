@@ -1,0 +1,42 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: strips_2d
+module: strips_2d
+status: planned
+row: STRIPS-2D
+functions: [crossed_strings, parallel_strips, strips_common_edge, parallel_strips_offset]
+signatures: |
+  pub fn crossed_strings<T: Float>(crossed: T, uncrossed: T, w1: T) -> Result<T, Error>
+  pub fn parallel_strips<T: Float>(w: T, h: T) -> Result<T, Error>
+  pub fn strips_common_edge<T: Float>(w1: T, w2: T, angle: T) -> Result<T, Error>
+  pub fn parallel_strips_offset<T: Float>(w1: T, w2: T, s: T, h: T) -> Result<T, Error>
+summary: "infinitely long strips (2D): Hottel's crossed strings, equal opposed strips, strips with a common edge, parallel strips with an offset"
+fixture: values.tsv crossed_strings
+formula: "crossed strings: (crossed - uncrossed) / (2 w1); parallel: sqrt(1 + H^2) - H, H = h/w; common edge: (w1 + w2 - sqrt(w1^2 + w2^2 - 2 w1 w2 cos angle)) / (2 w1); offset: crossed strings with the four distances"
+range_note: "lengths finite and > 0, s finite, 0 < angle < pi (else InvalidInput, in the order of the arguments); NoValue: a crossed-strings result outside [0, 1]; no validity range"
+citations:
+  - source: "Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue; its entries cite the original papers; terms of use not checked; not opened in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, R. and Howell, J. R., Thermal Radiation Heat Transfer (book; the view-factor algebra and the standard configurations; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Hottel, H. C. and Sarofim, A. F., Radiative Transfer (book; the crossed-strings method; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), version 1.4.1"
+    locator: "routes O and S only (the oracle of tools/oracle/formulas.py)"
+    read: none
+  - source: "scipy (Python package), version 1.18.1"
+    locator: "route X only (scipy.integrate.quad and dblquad of the defining integrals, float64); its source was not read"
+    read: none
+validation:
+  - route: O
+    what: "the closed forms in mpmath at 70 digits; route S: the 2D element view factor (sin difference) integrated over the source strip (mpmath.quad); crossed strings in exact rational arithmetic (the generator stops when O and S differ); values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/strips_2d.rs
+  - route: X
+    what: "scipy quad of the element view factor (parallel strips, 8 rows); none for the others; check as in the fixture header"
+    test: tests/strips_2d.rs
+  - route: P
+    what: "reciprocity of the offset strips; the common edge at angle pi/2 equals the 2D limit of the perpendicular rectangles; the offset strips at s = 0, w1 = w2 equal the parallel strips; f32 agrees with f64"
+    test: tests/strips_2d.rs
+types: [f32, f64]
