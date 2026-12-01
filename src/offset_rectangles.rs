@@ -1,49 +1,110 @@
-//! Two parallel rectangles in any position (edges parallel): the corner-function sum.
+//! Two parallel rectangles in any position, with edges parallel to the axes.
 //!
-//! Status: planned. Row `PARALLEL-RECTANGLES-OFFSET` writes this module and its test file `tests/offset_rectangles.rs`,
-//! and sets `status: implemented` in `spec/offset_rectangles.yaml`. Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub struct Rect<T> { pub x0: T, pub x1: T, pub y0: T, pub y1: T }
-//! pub fn parallel_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>, z: T) -> Result<T, Error>
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
-//! names. Each function returns `Result<T, Error>` (`crate::Error`): a view factor.
-//!
-//! Inputs, checked first, in the order given, with the helpers of `crate::error`
-//! (`check_positive(name, v)`: finite and > 0; `check_non_negative`: finite and >= 0;
-//! `check_finite`; `require(ok, name, reason)` for a relation); the text in quotes is the
-//! name of the error:
-//!
-//! - `"r1"`: the four values `check_finite`, then `require(x0 < x1 && y0 < y1, ...)`, all with the
-//!   name `"r1"`; `"r2"` the same with the name `"r2"`; `"z"` `check_positive`. `F` from the rectangle
-//!   `r1` (in the plane `z = 0`) to the rectangle `r2` (in the plane at the distance `z`); the
-//!   edges of both are parallel to the x and y axes. `Rect` derives `Clone`, `Copy`, `Debug`,
-//!   `PartialEq` and has a doc comment on each field.
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`; `c(x)` is `T::from_f64(x)`; `sqrt`, `hypot`, `atan`,
-//! `atan2`, `asin`, `sin`, `cos`, `ln`, `ln_1p` are the `Float` methods; `PI` is `T::PI`;
-//! end each function with `crate::error::finite_value(f)`):
-//!
-//! ```text
-//! g(x, y) = (x * hy * atan(x / hy) + y * hx * atan(y / hx)) - c(0.5) * ln_1p(x * x + y * y)
-//!           with hy = hypot(y, 1), hx = hypot(x, 1)
-//! total = 0
-//! for (i, xi) in [r1.x0, r1.x1], (j, yj) in [r1.y0, r1.y1],
-//!     (k, uk) in [r2.x0, r2.x1], (m, vm) in [r2.y0, r2.y1]   (nested in this order)
-//!     g = g((uk - xi) / z, (vm - yj) / z)
-//!     total = total + g when i + j + k + m is even, else total - g
-//! area = ((r1.x1 - r1.x0) / z) * ((r1.y1 - r1.y0) / z)
-//! f = total / (2 * PI * area)
-//! ```
-//!
-//! This is the corner-function (contour-integral) sum of the view-factor catalogues,
-//! `A1 F12 = 1 / (2 pi) sum (-1)^(i+j+k+m) G(u_k - x_i, v_m - y_j)`, with every length
-//! divided by `z`. It cancels when the rectangles are small or far apart: the fixture scale is
-//! the sum of the 16 absolute terms over `2 pi A1`. Equal rectangles directly opposed give
-//! the value of `crate::rectangle_pairs::parallel_rectangles`.
+//! The view factor is the corner-function sum of the catalogues. Every length is divided
+//! by the plane distance first. The 16 terms cancel when the rectangles are small or far
+//! apart; the fixture scale is the size of those terms.
+
+use crate::error::{Error, check_finite, check_positive, finite_value, require};
+use crate::float::Float;
+
+/// An axis-parallel rectangle given by the corners `(x0, y0)` and `(x1, y1)`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Rect<T> {
+    /// The first x coordinate (`x0 < x1`).
+    pub x0: T,
+    /// The second x coordinate (`x0 < x1`).
+    pub x1: T,
+    /// The first y coordinate (`y0 < y1`).
+    pub y0: T,
+    /// The second y coordinate (`y0 < y1`).
+    pub y1: T,
+}
+
+/// Finite coordinates, then `x0 < x1` and `y0 < y1`, all reported under `name`.
+fn check_rect<T: Float>(name: &'static str, r: Rect<T>) -> Result<(), Error> {
+    check_finite(name, r.x0)?;
+    check_finite(name, r.x1)?;
+    check_finite(name, r.y0)?;
+    check_finite(name, r.y1)?;
+    require(
+        r.x0 < r.x1 && r.y0 < r.y1,
+        name,
+        "x0 must be less than x1 and y0 less than y1",
+    )
+}
+
+/// Corner term `g(x, y)` at plane distance 1: `hy = hypot(y, 1)`, `hx = hypot(x, 1)`.
+fn corner<T: Float>(x: T, y: T) -> T {
+    let hy = y.hypot(T::ONE);
+    let hx = x.hypot(T::ONE);
+    (x * hy * (x / hy).atan() + y * hx * (y / hx).atan())
+        - T::from_f64(0.5) * (x * x + y * y).ln_1p()
+}
+
+/// The view factor from rectangle `r1` to rectangle `r2`.
+///
+/// The two rectangles lie in parallel planes a distance `z` apart, and every edge is
+/// parallel to the x or the y axis. `r1` is in the plane `z = 0` and `r2` is in the
+/// plane at distance `z`. With corners `(x_i, y_j)` of `r1` and `(u_k, v_m)` of `r2`,
+/// the catalogue sum is
+///
+/// ```text
+/// A1 F12 = 1 / (2 pi) sum (-1)^(i+j+k+m) G(u_k - x_i, v_m - y_j)
+/// G(x, y) = x sqrt(y^2 + z^2) atan(x / sqrt(y^2 + z^2))
+///         + y sqrt(x^2 + z^2) atan(y / sqrt(x^2 + z^2))
+///         - z^2 / 2 ln(x^2 + y^2 + z^2)
+/// ```
+///
+/// The function divides every length by `z` and sums the 16 terms of
+/// `g(x, y) = x hy atan(x / hy) + y hx atan(y / hx) - 1/2 ln(1 + x^2 + y^2)`,
+/// with `hy = hypot(y, 1)` and `hx = hypot(x, 1)`. A term is added when `i + j + k + m`
+/// is even and subtracted when it is odd. The sum cancels when the rectangles are small
+/// or far apart. Equal rectangles directly opposed give the value of
+/// [`parallel_rectangles`](crate::parallel_rectangles).
+///
+/// Coordinates and `z` are in one unit; only their ratios count.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"r1"` when a coordinate of `r1` is not finite,
+/// or when `x0 >= x1` or `y0 >= y1` (the four coordinates are checked, then the two
+/// inequalities). The same checks use the name `"r2"`. The name `"z"` when `z` is not
+/// finite and greater than 0. The checks run in the order `r1`, `r2`, `z`.
+/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+///
+/// # Example
+///
+/// ```
+/// let r = ricemath_viewfactor::offset_rectangles::Rect {
+///     x0: 0.0_f64,
+///     x1: 1.0,
+///     y0: 0.0,
+///     y1: 1.0,
+/// };
+/// let f = ricemath_viewfactor::offset_rectangles::parallel_rectangles_offset(r, r, 1.0).unwrap();
+/// // Two unit squares at distance 1: F = 0.19982..., within 1e-12.
+/// assert!((f - 0.199_824_895_698_387).abs() < 1e-12);
+/// ```
+pub fn parallel_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>, z: T) -> Result<T, Error> {
+    check_rect("r1", r1)?;
+    check_rect("r2", r2)?;
+    check_positive("z", z)?;
+    // Operation order of the stub. The fixture tolerances were measured for this sum.
+    let mut total = T::ZERO;
+    for (i, xi) in [r1.x0, r1.x1].into_iter().enumerate() {
+        for (j, yj) in [r1.y0, r1.y1].into_iter().enumerate() {
+            for (k, uk) in [r2.x0, r2.x1].into_iter().enumerate() {
+                for (m, vm) in [r2.y0, r2.y1].into_iter().enumerate() {
+                    let g = corner((uk - xi) / z, (vm - yj) / z);
+                    total = if (i + j + k + m) % 2 == 0 {
+                        total + g
+                    } else {
+                        total - g
+                    };
+                }
+            }
+        }
+    }
+    let area = ((r1.x1 - r1.x0) / z) * ((r1.y1 - r1.y0) / z);
+    finite_value(total / ((T::TWO * T::PI) * area))
+}
