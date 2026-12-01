@@ -1,0 +1,26 @@
+name: perp_offset
+module: offset_rectangles
+status: implemented
+functions: [perpendicular_rectangles_offset]
+fixture: ../data/perp_offset.tsv perpendicular_rectangles_offset
+formula: "A1 F12 = sum (-1)^(i+j+k+m) H(x_i,z_k,v_m-y_j)/(2 pi); H=(d^2-r^2)/4 ln(r^2+d^2)+r d atan(d/r), r=hypot(x,z); H(0,0,d)=d^2/2 ln(abs(d)); H(0,0,0)=0"
+citations:
+  - source: "Howell, A Catalog of Radiation Heat Transfer Configuration Factors (not opened)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated f64/f32 rows, when generated_f64/generated_f32 run, then values and errors meet per-row bounds; mpmath 70 digits, independent defining integral at 30 digits on eight rows per type"
+    test: tests/perp_offset.rs
+  - route: X
+    what: "Given eight f64 reference rows, when generated_f64 runs, then scipy quadrature checks satisfy the fixture header bound"
+    test: tests/perp_offset.rs
+  - route: P
+    what: "Given common edges, split targets, swapped roles, when common_edge and splitting_reciprocity_and_precision run, then common-edge equality, additivity, reciprocity and f32/f64 agreement hold"
+    test: tests/perp_offset.rs
+row: PERPENDICULAR-RECTANGLES-OFFSET
+summary: "perpendicular rectangles with parallel edges"
+range_note: "check_rect r1 then r2; require nonnegative x0 for r1 then r2; normalize by largest extent; finite_value reports nonfinite arithmetic; no clamping or validity range"
+types: [f32, f64]
+signatures: |
+  pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Result<T, Error>
