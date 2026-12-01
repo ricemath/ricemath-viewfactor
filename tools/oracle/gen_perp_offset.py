@@ -10,7 +10,6 @@ from importlib import import_module
 
 import numpy as np
 
-# Oracle packages are needed only when regenerating, not by the offline gate.
 mp = import_module("mpmath")
 scipy = import_module("scipy")
 quad = import_module("scipy.integrate").quad
@@ -136,7 +135,7 @@ def generate(date: str) -> None:
             "Errors checked by name; NoValue=nonfinite arithmetic; -=absent."),
             "\t".join(["function", *(f"a{i}" for i in range(1, 10)),
                        "error", "o", "o_dec", "scale", "k", "x"])]
-        path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / f"perp_offset{suffix}.tsv"
+        path = pathlib.Path(__file__).parents[2] / "tests/data" / f"perp_offset{suffix}.tsv"
         path.write_text("\n".join(header + [r.replace("\tK\t", f"\t{k}\t") for r in rows]) + "\n")
 
 

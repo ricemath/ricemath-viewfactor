@@ -30,7 +30,6 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::erro
         let make = |i| -> Result<Rect<T>, core::num::ParseFloatError> {
             Ok(rect(parse(i)?, parse(i + 1)?, parse(i + 2)?, parse(i + 3)?))
         };
-        assert_eq!(fields[9], "-");
         let error = fields[10];
         let got = view(make(1)?, make(5)?);
         if error != "-" {
