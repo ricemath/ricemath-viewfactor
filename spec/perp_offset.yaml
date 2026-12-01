@@ -9,7 +9,10 @@ summary: "perpendicular rectangles in any position with parallel edges"
 fixture: ../data/perp_offset.tsv perpendicular_rectangles_offset
 formula: "A1 F12 = sum (-1)^(i+j+k+m) H(x_i,z_k,v_m-y_j)/(2 pi); H=(d^2-r^2)/4 ln(r^2+d^2)+r d atan(d/r), r=hypot(x,z); H(0,0,d)=d^2/2 ln(abs(d)); H(0,0,0)=0"
 range_note: "check_rect r1 then r2; require nonnegative x0 for r1 then r2; normalize by largest extent; finite_value reports nonfinite arithmetic; no clamping or validity range"
-citations: [{source: "Howell, A Catalog of Radiation Heat Transfer Configuration Factors (not opened)", locator: missing, read: none}]
+citations:
+  - source: "Howell, A Catalog of Radiation Heat Transfer Configuration Factors (not opened)"
+    locator: missing
+    read: none
 validation:
   - route: O
     what: "Given generated f64/f32 rows, when generated_f64/generated_f32 run, then values and errors meet per-row bounds; mpmath 70 digits, independent defining integral at 30 digits on eight rows per type"

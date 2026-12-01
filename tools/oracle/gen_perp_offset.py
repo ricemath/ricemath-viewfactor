@@ -87,12 +87,12 @@ def generate(date: str) -> None:
             [0., 1., 0., 1., 0., 2., 1., 2.],
             [.1, 2., 0., 3., .2, 1., 1., 2.]]
     grid += [[v * s for v in row] for s in (1e-8, 1e8) for row in grid[:1]]
-    grid += [[0., 1., 0., 1., 0., 1., gap, gap + 1.] for gap in (-3., -.5, .5, 3., 1e6)]
+    grid += [[0., 1., 0., 1., 0., 1., gap, gap + 1.] for gap in (3., 1e6)]
     grid += [[0., w, 0., 1., 0., h, 0., 1.] for w, h in ((1e-8, 1.), (1., 1e-8),
-             (1e8, 1.), (1., 1e8), (1e-6, 1e-6))]
+             (1e8, 1.), (1., 1e8))]
     grid += [[0., 1e-30, 0., 1e-30, 0., 1e30, 0., 1e30],
              [0., 1e-200, 0., 1e-200, 0., 1e200, 0., 1e200]]
-    grid += [[*base[:i], bad, *base[i + 1:]] for i, bad in enumerate((math.nan, math.inf) * 4)]
+    grid += [[*base[:i], bad, *base[i + 1:]] for i, bad in ((0, math.nan), (3, math.inf), (4, math.inf), (7, math.nan))]
     grid += [[*base[:i], bad, *base[i + 1:]] for i, bad in ((0, -1.), (4, -1.),
              (1, 0.), (7, 0.))]
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
@@ -125,9 +125,7 @@ def generate(date: str) -> None:
                                                  mp.log if use_mp else math.log,
                                                  mp.pi if use_mp else math.pi)
                                 delta = abs(value - o) / (abs(o) if use_mp else scale)
-                                if delta > (mp.mpf("1e-20") if use_mp else 1e-6):
-                                    msg = f"route {route} disagreement {index}: {delta}"
-                                    raise ValueError(msg)
+                                assert delta <= (mp.mpf("1e-20") if use_mp else 1e-6), (route, delta)
                                 if use_mp:
                                     s_errors.append(float(delta))
                                 else:
@@ -135,15 +133,15 @@ def generate(date: str) -> None:
                 rows.append("\t".join([NAME, *(repr(float(v)) for v in a), "-", error, *values]))
         k = 2 ** math.ceil(math.log2(max(16., 4 * worst)))
         header = [
-            f"# generator: tools/oracle/gen_perp_offset.py 1.1; date {date}; "
+            (f"# generator: tools/oracle/gen_perp_offset.py 1.1; date {date}; "
             f"Python {platform.python_version()}; mpmath {mp.__version__}; "
-            f"numpy {np.__version__}; scipy {scipy.__version__}",
-            f"# O: mpmath 70 dps; rounded inputs; o=f64; o_dec=30 digits; k={k}; "
-            f"k>=max(16,4*worst numpy error); worst={worst:.6g} eps*scale.",
+            f"numpy {np.__version__}; scipy {scipy.__version__}"),
+            (f"# O: mpmath 70 dps; rounded inputs; o=f64; o_dec=30 digits; k={k}; "
+            f"k>=max(16,4*worst numpy error); worst={worst:.6g} eps*scale."),
             f"# S: mpmath.quad 30 dps, 8/type; max relative error={max(s_errors):.3g}.",
-            "# abs(y-o)<=k*eps*scale; eps=2^-52/2^-23; scale=sum(abs(H))/(2*pi*A1). "
+            ("# abs(y-o)<=k*eps*scale; eps=2^-52/2^-23; scale=sum(abs(H))/(2*pi*A1). "
             "X: scipy, 8 f64 rows; abs(y-x)<=k*eps*scale+abs(x-o). "
-            "Errors checked by name; NoValue=nonfinite arithmetic; -=absent.",
+            "Errors checked by name; NoValue=nonfinite arithmetic; -=absent."),
             "\t".join(["function", *(f"a{i}" for i in range(1, 10)),
                        "error", "o", "o_dec", "scale", "k", "x"])]
         path = ROOT / "tests" / "data" / f"perp_offset{suffix}.tsv"

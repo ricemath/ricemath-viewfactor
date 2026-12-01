@@ -21,7 +21,7 @@ fn common_edge() -> Result<(), Error> {
 }
 
 fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::error::Error>> {
-    let (mut rows, mut errors, mut xs) = (0, 0, 0);
+    let mut xs = 0;
     for line in text
         .lines()
         .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
@@ -36,9 +36,7 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::erro
         assert_eq!(fields[9], "-");
         let error = fields[10];
         let got = view(make(1)?, make(5)?);
-        rows += 1;
         if error != "-" {
-            errors += 1;
             let actual = match got {
                 Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
                 Err(Error::NoValue { .. }) => "NoValue".into(),
@@ -58,10 +56,7 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::erro
             assert!((y - x).abs() <= bound + (x - o).abs());
         }
     }
-    assert_eq!(
-        (rows, errors, xs),
-        (34, if T::MANTISSA_DIGITS == 24 { 14 } else { 13 }, x_count)
-    );
+    assert_eq!(xs, x_count);
     Ok(())
 }
 

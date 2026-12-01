@@ -126,35 +126,28 @@ fn perpendicular_corner<T: Float>(x: T, z: T, d: T) -> T {
 
 /// View factor between perpendicular rectangles with parallel edges.
 ///
-/// `r1` lies in `z = 0`; `r2` lies in `x = 0`, with its x fields denoting z.
-/// Both x lower bounds must be nonnegative. Their y intervals may overlap or be disjoint.
-/// Lengths are divided by the largest extent before evaluating the 16 corner terms:
-///
+/// `r1` lies in z = 0; `r2` lies in x = 0, with its x fields denoting z.
+/// Both x lower bounds are nonnegative; y intervals may overlap or be disjoint.
+/// Divide lengths by the largest extent, then evaluate the 16 terms in i/j/k/m order:
 /// ```text
-/// A1 F12 = 1/(2 pi) sum (-1)^(i+j+k+m) H(x_i, z_k, v_m - y_j)
-/// r = hypot(x, z)
-/// H = (d^2 - r^2)/4 ln(r^2 + d^2) + r d atan(d/r)
-/// H(0, 0, d) = d^2/2 ln(abs(d)); H(0, 0, 0) = 0
-/// H(x, z, 0) = -r^2/2 ln(r)
+/// A1 F12 = sum (-1)^(i+j+k+m) H(x_i,z_k,v_m-y_j)/(2 pi)
+/// H = (d^2-r^2)/4 ln(r^2+d^2) + r d atan(d/r), r = hypot(x,z)
+/// H(0,0,d) = d^2/2 ln(abs(d)); H(0,0,0) = 0; H(x,z,0) = -r^2/2 ln(r)
 /// ```
-/// The omitted polynomial in d cancels. Small or distant rectangles cause cancellation;
-/// the result is not clamped. All coordinates use one unit.
+/// A polynomial in d cancels. Small or distant rectangles cause cancellation.
+/// All coordinates use one unit; results are not clamped.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] names `"r1"` or `"r2"` for nonfinite coordinates,
-/// unordered bounds, or a negative x lower bound. Rectangle checks run in argument order,
-/// followed by the sign checks in argument order. [`Error::NoValue`] indicates nonfinite
-/// arithmetic, including a normalized area that underflows to zero.
+/// unordered bounds or negative x0. Check rectangles in argument order, then signs.
+/// [`Error::NoValue`] indicates nonfinite arithmetic, including area underflow.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_viewfactor::offset_rectangles::{Rect, perpendicular_rectangles_offset};
 /// let r = Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 };
 /// let f = perpendicular_rectangles_offset(r, r).unwrap();
-/// assert!((f - ricemath_viewfactor::perpendicular_rectangles(1.0, 1.0, 1.0).unwrap())
-///     .abs() < 1e-14);
+/// assert!((f - ricemath_viewfactor::perpendicular_rectangles(1.0, 1.0, 1.0).unwrap()).abs() < 1e-14);
 /// ```
 pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Result<T, Error> {
     check_rect("r1", r1)?;
