@@ -3,10 +3,10 @@
 
 mod common;
 
+use ricemath_viewfactor::Error;
 use ricemath_viewfactor::cylinder_enclosure::{
     cylinder_end_to_end, cylinder_end_to_side, cylinder_side_to_end, cylinder_side_to_self,
 };
-use ricemath_viewfactor::Error;
 
 /// Pairs `(r, h)` with `r/h` in {1e-4, 1, 1e4}: long, square and flat.
 const RATIOS: [(f64, f64); 3] = [(1e-4, 1.0), (1.0, 1.0), (1e4, 1.0)];
@@ -14,21 +14,18 @@ const RATIOS: [(f64, f64); 3] = [(1e-4, 1.0), (1.0, 1.0), (1e4, 1.0)];
 #[test]
 fn replay_f64() {
     {
-        let r = common::replay::<f64, _>("cylinder_end_to_end", |a| {
-            cylinder_end_to_end(a[0], a[1])
-        });
+        let r =
+            common::replay::<f64, _>("cylinder_end_to_end", |a| cylinder_end_to_end(a[0], a[1]));
         assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
     }
     {
-        let r = common::replay::<f64, _>("cylinder_end_to_side", |a| {
-            cylinder_end_to_side(a[0], a[1])
-        });
+        let r =
+            common::replay::<f64, _>("cylinder_end_to_side", |a| cylinder_end_to_side(a[0], a[1]));
         assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
     }
     {
-        let r = common::replay::<f64, _>("cylinder_side_to_end", |a| {
-            cylinder_side_to_end(a[0], a[1])
-        });
+        let r =
+            common::replay::<f64, _>("cylinder_side_to_end", |a| cylinder_side_to_end(a[0], a[1]));
         assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
     }
     {
@@ -42,21 +39,18 @@ fn replay_f64() {
 #[test]
 fn replay_f32() {
     {
-        let r = common::replay::<f32, _>("cylinder_end_to_end", |a| {
-            cylinder_end_to_end(a[0], a[1])
-        });
+        let r =
+            common::replay::<f32, _>("cylinder_end_to_end", |a| cylinder_end_to_end(a[0], a[1]));
         assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
     }
     {
-        let r = common::replay::<f32, _>("cylinder_end_to_side", |a| {
-            cylinder_end_to_side(a[0], a[1])
-        });
+        let r =
+            common::replay::<f32, _>("cylinder_end_to_side", |a| cylinder_end_to_side(a[0], a[1]));
         assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
     }
     {
-        let r = common::replay::<f32, _>("cylinder_side_to_end", |a| {
-            cylinder_side_to_end(a[0], a[1])
-        });
+        let r =
+            common::replay::<f32, _>("cylinder_side_to_end", |a| cylinder_side_to_end(a[0], a[1]));
         assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
     }
     {
