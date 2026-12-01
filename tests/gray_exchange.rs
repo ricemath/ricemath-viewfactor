@@ -10,7 +10,11 @@ fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
         let field = |i: usize| fields.get(i).copied().ok_or("missing column");
         let mut a = [T::ZERO; 5];
         for (i, value) in a.iter_mut().enumerate() {
-            *value = T::from_f64(field(i + 1)?.parse().unwrap_or(0.0));
+            *value = T::from_f64(if field(i + 1)? == "-" {
+                0.0
+            } else {
+                field(i + 1)?.parse()?
+            });
         }
         let got = match field(0)? {
             "two_surface_exchange" => two_surface_exchange(a[0], a[1], a[2], a[3], a[4]),
