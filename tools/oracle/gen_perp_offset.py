@@ -5,19 +5,25 @@ import itertools
 import math
 import pathlib
 import platform
+from collections.abc import Callable
 
 import mpmath as mp
 import numpy as np
 import scipy
 from scipy.integrate import quad
 
+Num = float | mp.mpf | np.float32 | np.float64
+Op = Callable[[Num], Num]
+Ops = tuple[Op, Op, Op]
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAME = "perpendicular_rectangles_offset"
 CORNERS = list(itertools.product(range(2), repeat=4))
 
 
-def primitive(x, z, d, sqrt, log, atan):
-    """Corner primitive, including both zero limits; no crate code is called."""
+def primitive(x: Num, z: Num, d: Num, ops: Ops) -> Num:
+    """Evaluate the corner primitive, including both zero limits."""
+    sqrt, log, atan = ops
     r = sqrt(x * x + z * z)
     q = r * r + d * d
     if q == 0:
@@ -26,7 +32,7 @@ def primitive(x, z, d, sqrt, log, atan):
     return (d * d - r * r) * log(q) / 4 + angle
 
 
-def corner_sum(a, sqrt, log, atan, pi):
+def corner_sum(a: list[Num], ops: Ops, pi: Num) -> tuple[Num, Num]:
     """Return the normalized sum and absolute-term scale in the supplied arithmetic."""
     x0, x1, y0, y1, z0, z1, v0, v1 = a
     s = max(x1, z1, y1 - y0, v1 - v0, abs(v1 - y0), abs(v0 - y1))
@@ -35,17 +41,17 @@ def corner_sum(a, sqrt, log, atan, pi):
         x = (x0, x1)[i] / s
         z = (z0, z1)[k] / s
         d = ((v0, v1)[m] - (y0, y1)[j]) / s
-        terms.append((-1 if (i + j + k + m) % 2 else 1) * primitive(x, z, d, sqrt, log, atan))
+        terms.append((-1 if (i + j + k + m) % 2 else 1) * primitive(x, z, d, ops))
     area = ((x1 - x0) / s) * ((y1 - y0) / s)
     return sum(terms) / (2 * pi * area), sum(map(abs, terms)) / (2 * pi * area)
 
 
-def integral(a, integrate, log, pi):
-    """Defining area integral: integrate x/z analytically, y/v by overlap convolution."""
+def integral(a: list[Num], integrate: Callable[[Op, Num, Num], Num], log: Op, pi: Num) -> Num:
+    """Integrate x/z analytically and y/v by overlap convolution of the defining integral."""
     x0, x1, y0, y1, z0, z1, v0, v1 = a
     knots = sorted({v0 - y1, v0 - y0, v1 - y1, v1 - y0, a[0] * 0})
 
-    def integrand(d):
+    def integrand(d: Num) -> Num:
         weight = max(0, min(y1, v1 - d) - max(y0, v0 - d))
         if weight == 0 or (d == 0 and x0 == 0 and z0 == 0):
             return d * 0
@@ -56,7 +62,7 @@ def integral(a, integrate, log, pi):
     return sum(integrate(integrand, lo, hi) for lo, hi in itertools.pairwise(knots))
 
 
-def invalid(a):
+def invalid(a: list[Num]) -> str:
     """Apply coordinate, ordering and sign checks in the public contract order."""
     for start, name in [(0, "r1"), (4, "r2")]:
         x0, x1, y0, y1 = a[start:start + 4]
@@ -68,7 +74,7 @@ def invalid(a):
     return "-"
 
 
-def generate(date):
+def generate(date: str) -> None:
     """Write both files, with rounded f32 inputs and mirror-derived per-type bounds."""
     base = [0., 1., 0., 1., 0., 1., 0., 1.]
     grid = [base, [0., 2., 0., 3., 0., .5, 0., 3.],
@@ -95,42 +101,49 @@ def generate(date):
                 error = invalid(a)
                 values = ["-"] * 5
                 if error == "-":
-                    mirror, _ = corner_sum(a, np.sqrt, np.log, np.arctan, dtype(np.pi))
+                    mirror, _ = corner_sum(a, (np.sqrt, np.log, np.arctan), dtype(np.pi))
                     if not np.isfinite(mirror):
                         error = "NoValue"
                     else:
                         with mp.workdps(70):
                             ma = [mp.mpf(float(v)) for v in a]
-                            o, scale = corner_sum(ma, mp.sqrt, mp.log, mp.atan, mp.pi)
+                            o, scale = corner_sum(ma, (mp.sqrt, mp.log, mp.atan), mp.pi)
                             worst = max(worst, float(abs(mp.mpf(float(mirror)) - o)
                                                     / (mp.mpf(float(np.finfo(dtype).eps)) * scale)))
                             values = [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), "K", "-"]
                         if index < 8:
                             with mp.workdps(30):
-                                s = integral(ma, lambda f, lo, hi: mp.quad(f, [lo, hi]), mp.log, mp.pi)
+                                s = integral(
+                                    ma, lambda f, lo, hi: mp.quad(f, [lo, hi]), mp.log, mp.pi)
                                 delta = abs(s - o) / max(abs(o), mp.mpf("1e-60"))
                                 if delta > mp.mpf("1e-20"):
-                                    raise ValueError(f"route S disagreement {index}: {delta}")
+                                    msg = f"route S disagreement {index}: {delta}"
+                                    raise ValueError(msg)
                                 s_errors.append(float(delta))
                             if dtype == np.float64:
                                 x = integral(list(map(float, a)),
                                              lambda f, lo, hi: quad(f, lo, hi, epsabs=1e-12)[0],
                                              math.log, math.pi)
                                 if abs(x - float(o)) > 1e-6 * float(scale):
-                                    raise ValueError(f"route X disagreement {index}")
+                                    msg = f"route X disagreement {index}"
+                                    raise ValueError(msg)
                                 values[-1] = repr(x)
-                rows.append("\t".join([NAME, *map(lambda v: repr(float(v)), a), "-", error, *values]))
+                rows.append("\t".join([NAME, *(repr(float(v)) for v in a), "-", error, *values]))
         k = 2 ** math.ceil(math.log2(max(16., 4 * worst)))
-        header = [f"# generator: tools/oracle/gen_perp_offset.py 1.0; python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}",
-                  "# O: mpmath 70 digits; f32 inputs rounded first; o nearest f64; o_dec 30 digits.",
-                  "# S: defining integral, mpmath.quad 30 digits, first eight rows in each type; "
-                  f"maximum relative error {max(s_errors):.3g}.",
-                  "# O bound: abs(y-o) <= k*eps*scale; eps=2^-52 or 2^-23; scale=sum(abs(H))/(2*pi*A1).",
-                  f"# k={k}: power of two >= max(16,4*worst numpy mirror error); worst={worst:.6g} eps*scale.",
+        header = [("# generator: tools/oracle/gen_perp_offset.py 1.0; "
+                   f"python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                   f"scipy {scipy.__version__}; date {date}"),
+                  "# O: 70-digit mpmath; f32 inputs rounded first; o nearest f64; o_dec 30 digits.",
+                  ("# S: defining integral, mpmath.quad 30 digits, eight rows per type; "
+                  f"maximum relative error {max(s_errors):.3g}."),
+                  "# O bound: abs(y-o)<=k*eps*scale; eps=2^-52 or 2^-23; scale=sum(abs(H))/(2*pi*A1).",
+                  (f"# k={k}: power of two >= max(16,4*worst numpy mirror error); "
+                   f"worst={worst:.6g} eps*scale."),
                   "# X: scipy quadrature, first eight f64 rows; abs(y-x)<=k*eps*scale+abs(x-o).",
                   "# Error names checked; NoValue for nonfinite arithmetic; - means absent.",
-                  "\t".join(["function", *(f"a{i}" for i in range(1, 10)), "error", "o", "o_dec", "scale", "k", "x"])]
+                  "\t".join(["function", *(f"a{i}" for i in range(1, 10)),
+                             "error", "o", "o_dec", "scale", "k", "x"])]
         path = ROOT / "tests" / "data" / f"perp_offset{suffix}.tsv"
         path.parent.mkdir(exist_ok=True)
         path.write_text("\n".join(header + [r.replace("\tK\t", f"\t{k}\t") for r in rows]) + "\n")

@@ -1,7 +1,7 @@
 # generator: tools/oracle/gen_perp_offset.py 1.0; python 3.13.16; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
-# O: mpmath 70 digits; f32 inputs rounded first; o nearest f64; o_dec 30 digits.
-# S: defining integral, mpmath.quad 30 digits, first eight rows in each type; maximum relative error 1.6e-31.
-# O bound: abs(y-o) <= k*eps*scale; eps=2^-52 or 2^-23; scale=sum(abs(H))/(2*pi*A1).
+# O: 70-digit mpmath; f32 inputs rounded first; o nearest f64; o_dec 30 digits.
+# S: defining integral, mpmath.quad 30 digits, eight rows per type; maximum relative error 1.6e-31.
+# O bound: abs(y-o)<=k*eps*scale; eps=2^-52 or 2^-23; scale=sum(abs(H))/(2*pi*A1).
 # k=262144: power of two >= max(16,4*worst numpy mirror error); worst=46615.3 eps*scale.
 # X: scipy quadrature, first eight f64 rows; abs(y-x)<=k*eps*scale+abs(x-o).
 # Error names checked; NoValue for nonfinite arithmetic; - means absent.

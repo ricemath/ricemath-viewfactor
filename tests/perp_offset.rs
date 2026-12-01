@@ -20,7 +20,7 @@ fn common_edge() -> Result<(), Error> {
     Ok(())
 }
 
-fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn std::error::Error>> {
+fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::error::Error>> {
     let (mut rows, mut errors, mut xs) = (0, 0, 0);
     for line in text
         .lines()
@@ -43,10 +43,10 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn std::error
             errors += 1;
             match got {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(error, format!("InvalidInput:{name}"))
+                    assert_eq!(error, format!("InvalidInput:{name}"));
                 }
                 Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
-                other => assert!(false, "{line}: {other:?}"),
+                other => return Err(format!("{line}: {other:?}").into()),
             }
             continue;
         }
@@ -73,12 +73,12 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn std::error
 }
 
 #[test]
-fn generated_f64() -> Result<(), Box<dyn std::error::Error>> {
+fn generated_f64() -> Result<(), Box<dyn core::error::Error>> {
     replay::<f64>(include_str!("data/perp_offset.tsv"), 8)
 }
 
 #[test]
-fn generated_f32() -> Result<(), Box<dyn std::error::Error>> {
+fn generated_f32() -> Result<(), Box<dyn core::error::Error>> {
     replay::<f32>(include_str!("data/perp_offset_f32.tsv"), 0)
 }
 
