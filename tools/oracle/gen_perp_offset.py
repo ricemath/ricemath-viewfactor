@@ -20,7 +20,6 @@ Ops = tuple[Callable[[Num, Num], Num], Op, Op]
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAME = "perpendicular_rectangles_offset"
-CORNERS = list(itertools.product(range(2), repeat=4))
 
 
 def primitive(x: Num, z: Num, d: Num, ops: Ops) -> Num:
@@ -39,7 +38,7 @@ def corner_sum(a: list[Num], ops: Ops, pi: Num) -> tuple[Num, Num]:
     x0, x1, y0, y1, z0, z1, v0, v1 = a
     s = max(x1, z1, y1 - y0, v1 - v0, abs(v1 - y0), abs(v0 - y1))
     terms = []
-    for i, j, k, m in CORNERS:
+    for i, j, k, m in itertools.product(range(2), repeat=4):
         x = (x0, x1)[i] / s
         z = (z0, z1)[k] / s
         d = ((v0, v1)[m] - (y0, y1)[j]) / s
@@ -92,11 +91,12 @@ def generate(date: str) -> None:
              (1e8, 1.), (1., 1e8))]
     grid += [[0., 1e-30, 0., 1e-30, 0., 1e30, 0., 1e30],
              [0., 1e-200, 0., 1e-200, 0., 1e200, 0., 1e200]]
-    grid += [[*base[:i], bad, *base[i + 1:]] for i, bad in ((0, math.nan), (3, math.inf), (4, math.inf), (7, math.nan))]
+    grid += [[*base[:i], bad, *base[i + 1:]] for i, bad in
+             ((0, math.nan), (3, math.inf), (4, math.inf), (7, math.nan))]
     grid += [[*base[:i], bad, *base[i + 1:]] for i, bad in ((0, -1.), (4, -1.),
              (1, 0.), (7, 0.))]
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        rows, worst, s_errors = [], 0., []
+        rows, worst = [], 0.
         with np.errstate(all="ignore"):
             for index, row in enumerate(grid):
                 a = list(map(dtype, row))
@@ -125,10 +125,9 @@ def generate(date: str) -> None:
                                                  mp.log if use_mp else math.log,
                                                  mp.pi if use_mp else math.pi)
                                 delta = abs(value - o) / (abs(o) if use_mp else scale)
-                                assert delta <= (mp.mpf("1e-20") if use_mp else 1e-6), (route, delta)
-                                if use_mp:
-                                    s_errors.append(float(delta))
-                                else:
+                                limit = mp.mpf("1e-20") if use_mp else 1e-6
+                                assert delta <= limit, (route, delta)
+                                if not use_mp:
                                     values[-1] = repr(value)
                 rows.append("\t".join([NAME, *(repr(float(v)) for v in a), "-", error, *values]))
         k = 2 ** math.ceil(math.log2(max(16., 4 * worst)))
@@ -138,7 +137,7 @@ def generate(date: str) -> None:
             f"numpy {np.__version__}; scipy {scipy.__version__}"),
             (f"# O: mpmath 70 dps; rounded inputs; o=f64; o_dec=30 digits; k={k}; "
             f"k>=max(16,4*worst numpy error); worst={worst:.6g} eps*scale."),
-            f"# S: mpmath.quad 30 dps, 8/type; max relative error={max(s_errors):.3g}.",
+            "# S: defining integral, mpmath.quad 30 dps, 8 rows/type, relative tolerance 1e-20.",
             ("# abs(y-o)<=k*eps*scale; eps=2^-52/2^-23; scale=sum(abs(H))/(2*pi*A1). "
             "X: scipy, 8 f64 rows; abs(y-x)<=k*eps*scale+abs(x-o). "
             "Errors checked by name; NoValue=nonfinite arithmetic; -=absent."),

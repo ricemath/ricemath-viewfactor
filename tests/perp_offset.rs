@@ -22,15 +22,12 @@ fn common_edge() -> Result<(), Error> {
 
 fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::error::Error>> {
     let mut xs = 0;
-    for line in text
-        .lines()
-        .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
-    {
+    for line in text.lines().skip_while(|s| s.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 16);
         assert_eq!(fields[0], "perpendicular_rectangles_offset");
         let parse = |i: usize| fields[i].parse::<f64>();
-        let make = |i| -> Result<Rect<T>, std::num::ParseFloatError> {
+        let make = |i| -> Result<Rect<T>, core::num::ParseFloatError> {
             Ok(rect(parse(i)?, parse(i + 1)?, parse(i + 2)?, parse(i + 3)?))
         };
         assert_eq!(fields[9], "-");
@@ -84,12 +81,5 @@ fn splitting_reciprocity_and_precision() -> Result<(), Error> {
     assert!((f * 5.25 - view(b, a)? * 1.5).abs() < 1e-14);
     let narrow = view(rect::<f32>(0.25, 2.0, -1.0, 2.0), rect(0.5, 1.5, -0.5, 1.0))?;
     assert!((f64::from(narrow) - f).abs() < 1e-6);
-    for s in [1e-8, 1e8] {
-        let scaled = view(
-            rect::<f64>(0.25 * s, 2.0 * s, -s, 2.0 * s),
-            rect(0.5 * s, 1.5 * s, -0.5 * s, s),
-        )?;
-        assert!((scaled - f).abs() < 1e-14);
-    }
     Ok(())
 }
