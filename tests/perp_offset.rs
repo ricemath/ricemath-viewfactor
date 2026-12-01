@@ -9,7 +9,7 @@ fn rect<T: Float>(x0: f64, x1: f64, y0: f64, y1: f64) -> Rect<T> {
 #[test]
 fn common_edge() -> Result<(), Error> {
     for (w, h, l) in [(1.0, 1.0, 1.0), (0.1, 2.0, 3.0), (4.0, 0.2, 1.5)] {
-        let got = view(rect(0.0, w, 0.0, l), rect(0.0, h, 0.0, l))?;
+        let got = view(rect::<f64>(0.0, w, 0.0, l), rect(0.0, h, 0.0, l))?;
         assert!((got - perpendicular_rectangles(w, h, l)?).abs() < 2e-14);
     }
     Ok(())
