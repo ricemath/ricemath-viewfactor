@@ -26,18 +26,16 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::erro
         .lines()
         .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
     {
-        let mut fields = line.split('\t');
-        assert_eq!(fields.next(), Some("perpendicular_rectangles_offset"));
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 16);
+        assert_eq!(fields[0], "perpendicular_rectangles_offset");
         let mut a = [0.0; 8];
-        for v in &mut a {
-            *v = fields.next().ok_or("missing argument")?.parse()?;
+        for (v, field) in a.iter_mut().zip(&fields[1..9]) {
+            *v = field.parse()?;
         }
-        assert_eq!(fields.next(), Some("-"));
-        let error = fields.next().ok_or("missing error")?;
-        let got = view(
-            rect::<T>(a[0], a[1], a[2], a[3]),
-            rect(a[4], a[5], a[6], a[7]),
-        );
+        assert_eq!(fields[9], "-");
+        let error = fields[10];
+        let got = view(rect::<T>(a[0], a[1], a[2], a[3]), rect(a[4], a[5], a[6], a[7]));
         rows += 1;
         if error != "-" {
             errors += 1;
@@ -50,20 +48,18 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::erro
             }
             continue;
         }
-        let o: f64 = fields.next().ok_or("missing oracle")?.parse()?;
-        fields.next().ok_or("missing decimal oracle")?;
-        let scale: f64 = fields.next().ok_or("missing scale")?.parse()?;
-        let k: f64 = fields.next().ok_or("missing k")?.parse()?;
+        let o: f64 = fields[11].parse()?;
+        let scale: f64 = fields[13].parse()?;
+        let k: f64 = fields[14].parse()?;
         let bound = k * T::EPSILON.to_f64() * scale;
         let y = got?.to_f64();
         assert!((y - o).abs() <= bound, "{line}: got {y}, bound {bound}");
-        let x = fields.next().ok_or("missing X")?;
+        let x = fields[15];
         if x != "-" {
             xs += 1;
             let x: f64 = x.parse()?;
             assert!((y - x).abs() <= bound + (x - o).abs());
         }
-        assert!(fields.next().is_none());
     }
     assert_eq!(
         (rows, errors, xs),
