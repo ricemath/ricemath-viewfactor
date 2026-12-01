@@ -1,9 +1,4 @@
-# generator: tools/oracle/gen_element_offset.py 1.1; date 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
-# O: 70 digits; S: defining surface integral, 30 digits, 8/function f64
-# f32 inputs rounded before O; o nearest f64; o_dec 30 digits; errors in order
-# |y-o| <= k*eps*scale; eps=2^-52 or 2^-23; scale=sum(abs(corner terms))
-# k: power of two >= max(16,4*worst numpy error/(eps*scale)), per function/type
-# X: dblquad, 8/function f64; |y-x| <= k*eps*scale+|x-o|; '-' absent
+# generator: tools/oracle/gen_element_offset.py 1.1; date 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; # O: 70 digits; S: defining surface integral, 30 digits, 8/function f64; # f32 inputs rounded before O; o nearest f64; o_dec 30 digits; errors in order; # |y-o| <= k*eps*scale; eps=2^-52 or 2^-23; scale=sum(abs(corner terms)); # k: power of two >= max(16,4*worst numpy error/(eps*scale)), per function/type; # X: dblquad, 8/function f64; |y-x| <= k*eps*scale+|x-o|; '-' absent
 function	a1	a2	a3	a4	a5	a6	a7	a8	a9	error	o	o_dec	scale	k	x
 element_to_parallel_rectangle_offset	-2.0	-1.0	0.0	1.0	1.0	-	-	-	-	-	0.028843403919490772	0.0288434039194907706353195655774	0.30590661590927676	16	0.028843403919490772
 element_to_parallel_rectangle_offset	-2.0	-1.0	1.0	3.0	1.0	-	-	-	-	-	0.015285878032436254	0.0152858780324362542225323006544	0.6969277461728663	16	0.015285878032436254

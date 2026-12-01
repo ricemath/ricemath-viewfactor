@@ -22,10 +22,7 @@ def corners(a: list[Num], dtype: type | None = None, *, perpendicular: bool) -> 
     """Return signed corner sum and absolute-term scale in mpmath or numpy arithmetic."""
     name = f"element_to_{'perpendicular' if perpendicular else 'parallel'}_rectangle"
     method = F[f"o_{name}"] if dtype is None else M[name]
-    if perpendicular:
-        c, x0, x1, y0, y1 = a
-    else:
-        x0, x1, y0, y1, c = a
+    x0, x1, y0, y1, c = (*a[1:], a[0]) if perpendicular else a
     terms = []
     for raw_x, raw_y, sign in ((x1, y1, 1), (x0, y1, -1), (x1, y0, -1), (x0, y0, 1)):
         value = 0
@@ -39,10 +36,7 @@ def corners(a: list[Num], dtype: type | None = None, *, perpendicular: bool) -> 
 
 def integrals(a: list[Num], *, perpendicular: bool) -> tuple[Num, float]:
     """Integrate cos(theta1)*cos(theta2)/(pi*S^2) over the target, routes S/X."""
-    if perpendicular:
-        c, x0, x1, y0, y1 = a
-    else:
-        x0, x1, y0, y1, c = a
+    x0, x1, y0, y1, c = (*a[1:], a[0]) if perpendicular else a
     def kernel(y: Num, x: Num, pi: Num) -> Num:
         return c * (y if perpendicular else c) / (pi * (x*x + y*y + c*c)**2)
     with mp.workdps(30):
@@ -76,11 +70,12 @@ def generate(date: str) -> None:
                       [0., 1., 0., 1., 0.], [0., 1., 0., 1., -1.],
                       [0., 1e30, 0., 1e30, 1e-30]])
             errors += [f"InvalidInput:{n}" for n in
-                       (("d", "y1", "z0", "z1") if perpendicular else ("x1", "y1", "c", "c"))] + ["-"]
+                       (("d", "y1", "z0", "z1") if perpendicular else
+                        ("x1", "y1", "c", "c"))] + ["-"]
             function_rows, worst = [], 0.
-            for index, (row, error) in enumerate(zip(grid, errors, strict=True)):
+            for index, row in enumerate(grid):
                 a = list(map(dtype, row))
-                values = ["-"]*5
+                error, values = errors[index], ["-"]*5
                 if error == "-":
                     with np.errstate(all="ignore"), mp.workdps(70):
                         mirror, _ = corners(a, dtype, perpendicular=perpendicular)

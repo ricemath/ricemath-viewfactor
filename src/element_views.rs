@@ -162,8 +162,7 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
 /// Sum: `C(x1,y1,c)-C(x0,y1,c)-C(x1,y0,c)+C(x0,y0,c)`, with C the parallel corner form odd in x/y.
 /// Lengths share one unit; signed corners keep the stable corner order but can cancel.
 /// # Errors
-/// [`Error::InvalidInput`] for nonfinite coordinates, `x0 >= x1`, `y0 >= y1`, or
-/// nonpositive/nonfinite `c`, checked in argument order (ordering at `x1` and `y1`).
+/// [`Error::InvalidInput`] for nonfinite inputs, `x0>=x1`, `y0>=y1`, or `c<=0`, in argument order.
 /// [`Error::NoValue`] for nonfinite intermediate arithmetic or a nonfinite result.
 /// # Examples
 /// ```
@@ -185,21 +184,15 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
     check_finite("y1", y1)?;
     require(y0 < y1, "y1", "must be greater than y0")?;
     check_positive("c", c)?;
-    finite_value(
-        signed_corner(x1, y1, c, false)?
-            - signed_corner(x0, y1, c, false)?
-            - signed_corner(x1, y0, c, false)?
-            + signed_corner(x0, y0, c, false)?,
-    )
+    let corner = |a, b| signed_corner(a, b, c, false);
+    finite_value(corner(x1, y1)? - corner(x0, y1)? - corner(x1, y0)? + corner(x0, y0)?)
 }
 
 /// View factor from the origin, normal +z, to a rectangle facing it in `x = d > 0`.
-/// The target spans `y0..y1` and `z0..z1`, with `0 <= z0 < z1`.
 /// Sum: `C(y1,z1,d)-C(y0,z1,d)-C(y1,z0,d)+C(y0,z0,d)`, with C the perpendicular corner form odd in y.
 /// Lengths share one unit; signed corners keep the stable corner order but can cancel.
 /// # Errors
-/// [`Error::InvalidInput`] for nonpositive/nonfinite `d`, nonfinite coordinates,
-/// `y0 >= y1`, `z0 < 0` or `z0 >= z1`, checked in argument order.
+/// [`Error::InvalidInput`] for nonfinite inputs, `d<=0`, `y0>=y1`, `z0<0` or `z0>=z1`, in argument order.
 /// Ordering errors name `y1` or `z1`. [`Error::NoValue`] for nonfinite arithmetic.
 /// # Examples
 /// ```
@@ -221,10 +214,6 @@ pub fn element_to_perpendicular_rectangle_offset<T: Float>(
     check_non_negative("z0", z0)?;
     check_finite("z1", z1)?;
     require(z0 < z1, "z1", "must be greater than z0")?;
-    finite_value(
-        signed_corner(y1, z1, d, true)?
-            - signed_corner(y0, z1, d, true)?
-            - signed_corner(y1, z0, d, true)?
-            + signed_corner(y0, z0, d, true)?,
-    )
+    let corner = |a, b| signed_corner(a, b, d, true);
+    finite_value(corner(y1, z1)? - corner(y0, z1)? - corner(y1, z0)? + corner(y0, z0)?)
 }
