@@ -149,6 +149,9 @@ fn perpendicular_corner<T: Float>(x: T, z: T, d: T) -> T {
 /// `H(0,0,d) = d^2/2 ln(abs(d)); H(0,0,0) = 0; H(x,z,0) = -r^2/2 ln(r).`
 /// Nonnegative x lower bounds; arbitrary y intervals. One unit; no clamping.
 ///
+/// # Usage
+/// Pass the two [`Rect`] values: `r1` in the plane z = 0 and `r2` in the plane x = 0.
+///
 /// # Errors
 /// [`Error::InvalidInput`] names `"r1"` or `"r2"` for nonfinite coordinates,
 /// unordered bounds or negative x0. Check rectangles in argument order, then signs.
@@ -161,6 +164,9 @@ fn perpendicular_corner<T: Float>(x: T, z: T, d: T) -> T {
 /// let f = perpendicular_rectangles_offset(r, r).unwrap();
 /// assert!((f - ricemath_viewfactor::perpendicular_rectangles(1.0, 1.0, 1.0).unwrap()).abs() < 1e-14);
 /// ```
+///
+/// # See also
+/// [`crate::perpendicular_rectangles`] for rectangles that share an edge and need no offset.
 pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Result<T, Error> {
     check_rect("r1", r1)?;
     check_rect("r2", r2)?;

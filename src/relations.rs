@@ -181,6 +181,8 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 /// use ricemath_viewfactor::relations::shielded_plates_exchange;
 /// assert_eq!(shielded_plates_exchange(1.0_f32, 1.0, 1.0, 1), Ok(0.5));
 /// ```
+/// # See also
+/// [`two_surface_exchange`] for finite surfaces with a known view factor.
 pub fn shielded_plates_exchange<T: Float>(
     e1: T,
     e2: T,
