@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: strips_2d
 module: strips_2d
-status: planned
+status: implemented
 row: STRIPS-2D
 functions: [crossed_strings, parallel_strips, strips_common_edge, parallel_strips_offset]
 signatures: |
