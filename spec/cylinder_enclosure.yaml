@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: cylinder_enclosure
 module: cylinder_enclosure
-status: planned
+status: implemented
 row: CYLINDER-ENCLOSURE
 functions: [cylinder_end_to_end, cylinder_end_to_side, cylinder_side_to_end, cylinder_side_to_self]
 signatures: |
