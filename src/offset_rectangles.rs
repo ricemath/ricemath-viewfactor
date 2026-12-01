@@ -180,7 +180,11 @@ pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Re
         let z = [r2.x0, r2.x1][usize::from((bits >> 1) & 1)];
         let v = [r2.y0, r2.y1][usize::from(bits & 1)];
         let h = perpendicular_corner(x / scale, z / scale, (v - y) / scale);
-        total = if bits.count_ones() % 2 == 0 { total + h } else { total - h };
+        total = if bits.count_ones() % 2 == 0 {
+            total + h
+        } else {
+            total - h
+        };
     }
     let area = ((r1.x1 - r1.x0) / scale) * ((r1.y1 - r1.y0) / scale);
     finite_value(total / ((T::TWO * T::PI) * area))
