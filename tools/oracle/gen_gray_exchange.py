@@ -114,12 +114,9 @@ def generate(date: str, dtype: Cast) -> None:
     for kind, name in enumerate(NAMES):
         for args, error in cases(kind):
             a = [float(dtype(v)) for v in args]
-            prefix = [
-                name,
-                *[str(int(v)) if kind == 2 and i == 3 else repr(v) for i, v in enumerate(a)],
-                *["-"] * 4,
-                error,
-            ]
+            prefix = [name, *[str(int(v)) if kind == 2 and i == 3 else repr(v)
+                             for i, v in enumerate(a[:4] if kind == 2 else a)],
+                      *["-"] * (5 if kind == 2 else 4), error]
             if error != "-":
                 rows.append((kind, prefix, ["-"] * 5))
                 continue
