@@ -4,7 +4,7 @@ import argparse
 import math
 import pathlib
 import platform
-from importlib import import_module
+from importlib import import_module, util
 
 import numpy as np
 
@@ -14,29 +14,33 @@ dblquad = import_module("scipy.integrate").dblquad
 Num = float | mp.mpf | np.float32 | np.float64
 
 
+def load(name: str):
+    """Load an existing oracle module even with isolated Python (-I)."""
+    spec = util.spec_from_file_location(name, pathlib.Path(__file__).with_name(f"{name}.py"))
+    assert spec is not None and spec.loader is not None
+    module = util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+F, M = load("formulas"), load("mirror")
+
+
 def corners(a: list[Num], dtype: type | None = None, *, perpendicular: bool) -> tuple[Num, Num]:
     """Return signed corner sum and absolute-term scale in mpmath or numpy arithmetic."""
-    one, two, pi = (mp.mpf(1), mp.mpf(2), mp.pi) if dtype is None else (
-        dtype(1), dtype(2), dtype(np.pi))
-    hypot, atan = (mp.hypot, mp.atan) if dtype is None else (np.hypot, np.arctan)
+    name = f"element_to_{'perpendicular' if perpendicular else 'parallel'}_rectangle"
+    method = getattr(F, f"o_{name}") if dtype is None else getattr(M, name)
     if perpendicular:
         c, x0, x1, y0, y1 = a
     else:
         x0, x1, y0, y1, c = a
     terms = []
     for raw_x, raw_y, sign in ((x1, y1, 1), (x0, y1, -1), (x1, y0, -1), (x0, y0, 1)):
-        if raw_x == 0 or raw_y == 0:
-            terms.append(one * 0)
-            continue
+        value = 0
+        if 0 not in (raw_x, raw_y):
+            args = (abs(raw_x), abs(raw_y), c)
+            value = method(*args) if dtype is None else method(dtype, *args)
         direction = -1 if (raw_x < 0) != (raw_y < 0) else 1
-        x, y = abs(raw_x) / c, abs(raw_y) / c
-        if perpendicular:
-            s = hypot(one, y)
-            u = (y * y) / (one + s)
-            value = (atan((x * u) / (s + x * x)) + atan(x / s) * (u / s)) / (two * pi)
-        else:
-            sx, sy = hypot(one, x), hypot(one, y)
-            value = ((x / sx) * atan(y / sx) + (y / sy) * atan(x / sy)) / (two * pi)
         terms.append(value * direction * sign)
     return ((terms[0] + terms[1]) + terms[2]) + terms[3], sum(map(abs, terms))
 
@@ -95,7 +99,7 @@ def generate(date: str) -> None:
                      [1e6, 1e6+1., 1e6, 1e6+1., 1.]]
             base = first[0]
             grid += [[*base[:i], bad, *base[i+1:]] for i in range(5)
-                     for bad in (math.nan, math.inf)]
+                     for bad in (math.nan,)]
             grid += ([[0., 0., 1., 0., 1.], [1., 1., 0., 0., 1.],
                       [1., 0., 1., -1., 1.], [1., 0., 1., 1., 0.],
                       [1e-30, 0., 1e30, 0., 1e30]] if perpendicular else

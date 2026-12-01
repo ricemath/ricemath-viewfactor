@@ -1,10 +1,7 @@
 //! A differential plane element to a finite surface.
 //!
-//! The view factors cover parallel and perpendicular rectangles (corner and offset),
-//! a coaxial disk and a sphere. Status: implemented (specs `spec/element_views.yaml`
-//! and `spec/element_offset.yaml`). Each closed form keeps the operation order the
-//! fixture tolerances were measured for: positive terms, with `hypot` in place of a sum of
-//! squares. Offset views use signed corner sums, which can cancel.
+//! Parallel/perpendicular corner and offset rectangles, a coaxial disk and a sphere.
+//! Offset forms extend the positive-term corner methods by signed superposition.
 
 use crate::error::{
     Error, check_finite, check_non_negative, check_positive, finite_value, require,
@@ -25,7 +22,6 @@ use crate::float::Float;
 /// only their ratios count. `a`, `b` and `c` must each be finite and greater than 0.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] when `a`, `b` or `c` is not finite and greater than 0 (checked
 /// in this order, names `"a"`, `"b"`, `"c"`). [`Error::NoValue`] when a ratio of the inputs
 /// overflows the float type.
@@ -70,7 +66,6 @@ pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Er
 /// be finite and greater than 0.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] when `a`, `b` or `c` is not finite and greater than 0 (checked
 /// in this order, names `"a"`, `"b"`, `"c"`). [`Error::NoValue`] when a ratio of the inputs
 /// overflows the float type.
@@ -103,7 +98,6 @@ pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<
 /// ratio counts. `r` and `h` must each be finite and greater than 0.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0 (checked in
 /// this order, names `"r"`, `"h"`). [`Error::NoValue`] when a ratio of the inputs overflows
 /// the float type.
@@ -131,7 +125,6 @@ pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// in one unit; only their ratio counts. `r` and `d` must each be finite and greater than 0.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] when `r` or `d` is not finite and greater than 0 (checked in
 /// this order, names `"r"`, `"d"`), or when `d` is not greater than `r` (name `"d"`).
 /// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
@@ -162,28 +155,25 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
     } else {
         element_to_parallel_rectangle(a.abs(), b.abs(), c)?
     };
-    Ok(if (a < T::ZERO) == (b < T::ZERO) {
-        value
-    } else {
-        -value
-    })
+    Ok(value
+        * if (a < T::ZERO) == (b < T::ZERO) {
+            T::ONE
+        } else {
+            -T::ONE
+        })
 }
 
 /// View factor from the origin, normal +z, to a rectangle in the plane `z = c`.
-///
 /// For the odd extension `C(x,y,c)` of [`element_to_parallel_rectangle`], the sum is
 /// `C(x1,y1,c) - C(x0,y1,c) - C(x1,y0,c) + C(x0,y0,c)`.
-/// Each corner keeps the positive-term operation order of the corner form.
-/// Coordinates are in one unit; cancellation between corners can reduce accuracy.
+/// Lengths share one unit; signed corners keep the stable corner order but can cancel.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] for nonfinite coordinates, `x0 >= x1`, `y0 >= y1`, or
 /// nonpositive/nonfinite `c`, checked in argument order (ordering at `x1` and `y1`).
 /// [`Error::NoValue`] for nonfinite intermediate arithmetic or a nonfinite result.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset;
 /// let f = element_to_parallel_rectangle_offset(-1.0_f64, 1.0, -1.0, 1.0, 1.0)?;
@@ -213,21 +203,17 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
 }
 
 /// View factor from the origin, normal +z, to a rectangle facing it in `x = d > 0`.
-///
 /// The target spans `y0..y1` and `z0..z1`, with `0 <= z0 < z1`.
 /// For the extension `C(y,z,d)` of [`element_to_perpendicular_rectangle`] odd in y,
 /// the sum is `C(y1,z1,d) - C(y0,z1,d) - C(y1,z0,d) + C(y0,z0,d)`.
-/// Each corner keeps the stable positive-term operation order of the corner form.
-/// Coordinates are in one unit; cancellation between corners can reduce accuracy.
+/// Lengths share one unit; signed corners keep the stable corner order but can cancel.
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] for nonpositive/nonfinite `d`, nonfinite coordinates,
 /// `y0 >= y1`, `z0 < 0` or `z0 >= z1`, checked in argument order.
 /// Ordering errors name `y1` or `z1`. [`Error::NoValue`] for nonfinite arithmetic.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset;
 /// let f = element_to_perpendicular_rectangle_offset(1.0_f64, -1.0, 1.0, 0.0, 1.0)?;
