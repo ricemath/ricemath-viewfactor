@@ -45,7 +45,7 @@ def check_text(text: str) -> Iterator[tuple[int, str, list[str]]]:
             continue
         block = doc_block(lines, idx)
         heads = {b[1:].strip() for b in block if b.startswith("# ")}
-        need = list(SECTIONS)
+        need: list[str] = list(SECTIONS)
         if re.search(r"->\s*(?:[\w:]*)?Result\b", signature(lines, idx)):
             need.append("Errors")
         missing = [s for s in need if s not in heads]
