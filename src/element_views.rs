@@ -32,8 +32,8 @@ use crate::float::Float;
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `a`, `b` or `c` is not finite and greater than 0 (checked
-/// in this order, names `"a"`, `"b"`, `"c"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// in this order, names `"a"`, `"b"`, `"c"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///
@@ -90,8 +90,8 @@ pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Er
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `a`, `b` or `c` is not finite and greater than 0 (checked
-/// in this order, names `"a"`, `"b"`, `"c"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// in this order, names `"a"`, `"b"`, `"c"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///
@@ -135,8 +135,8 @@ pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0 (checked in
-/// this order, names `"r"`, `"h"`). [`Error::NoValue`] when a ratio of the inputs overflows
-/// the float type.
+/// this order, names `"r"`, `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///

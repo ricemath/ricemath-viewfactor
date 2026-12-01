@@ -28,8 +28,8 @@ use crate::float::Float;
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] when `f12` is not finite or not in `[0, 1]` (name `"f12"`) or an area is not
-/// finite and greater than 0 (`"a1"`, `"a2"`), checked in this order.
+/// [`Error::InvalidInput`] when `f12` is not finite or not in `[0, 1]` (name `"f12"`),
+/// or an area is not finite and greater than 0 (`"a1"`, `"a2"`), checked in this order.
 /// [`Error::NoValue`] when the computed result exceeds `1 + 2 eps`, including
 /// overflow: the inputs do not belong to one pair of surfaces.
 ///

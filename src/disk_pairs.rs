@@ -52,7 +52,8 @@ fn disk<T: Float>(r1: T, r2: T, h: T) -> T {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r1`, `r2` or `h` is not finite and greater than 0 (checked
-/// in this order). [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// in this order). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///
@@ -102,7 +103,8 @@ pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] when an input fails, checked in this order: `r1` finite and
 /// greater than 0, `r_inner` finite and at least 0, `r_outer` finite and greater than 0,
 /// `r_outer` greater than `r_inner`, `h` finite and greater than 0.
-/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///
