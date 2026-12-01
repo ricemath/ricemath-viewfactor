@@ -66,3 +66,13 @@ their ratios. Angles are in radians.
 ## Licence
 
 MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+
+## Release owner checklist
+
+Release 0.1 is prepared; nothing is published. Before first publish, review MIT and Apache-2.0 licence terms. Check Howell catalogue terms if citation will name it as read; it was not read for this release. Review `PROVENANCE.md` and `CITAT <<cut 162 chars by kit>>
+
+Open points from `PLAN.md`: closed forms lack printed-catalogue comparison; route X covers 7 of 26 functions; MSRV 1.85 lacks a 1.85 toolchain run; CI is absent; speed is unmeasured. Adjustments 1 to 5: Monte Carlo and network solver deferr <<cut 222 chars by kit>>
+
+Gate result for the release head: `tools/gate.sh` ended with `GATE GREEN`.
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 334 bytes)
