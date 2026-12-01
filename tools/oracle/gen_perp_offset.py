@@ -66,7 +66,7 @@ def invalid(a: list[Num]) -> str:
     return "-"
 
 
-def validate_routes(a: list[Num], ma: list[Num], o: Num, scale: Num,
+def validate_routes(ma: list[Num], o: Num, scale: Num,
                     dtype: type, values: list[str]) -> None:
     """Check the independent S and X integrals and record the X value when present."""
     for route in ("S", "X"):
@@ -77,7 +77,7 @@ def validate_routes(a: list[Num], ma: list[Num], o: Num, scale: Num,
             integrate = (
                 (lambda f, lo, hi: mp.quad(f, [lo, hi])) if use_mp else
                 (lambda f, lo, hi: quad(f, lo, hi, epsabs=1e-12)[0]))
-            value = integral(ma if use_mp else list(map(float, a)), integrate,
+            value = integral(ma if use_mp else list(map(float, ma)), integrate,
                              mp.log if use_mp else math.log,
                              mp.pi if use_mp else math.pi)
             delta = abs(value - o) / (abs(o) if use_mp else scale)
@@ -105,7 +105,7 @@ def fixture_row(row: list[float], index: int, dtype: type) -> tuple[str, float]:
                               / (mp.mpf(float(np.finfo(dtype).eps)) * scale))
                 values = [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), "K", "-"]
             if index < 8:
-                validate_routes(a, ma, o, scale, dtype, values)
+                validate_routes(ma, o, scale, dtype, values)
     return ("\t".join(["perpendicular_rectangles_offset",
                         *(repr(float(v)) for v in a), "-", error, *values]), worst)
 
