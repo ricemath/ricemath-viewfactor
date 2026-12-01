@@ -19,7 +19,7 @@ validation:
     what: "Given common edges, split targets, swapped roles, when common_edge and splitting_reciprocity_and_precision run, then common-edge equality, additivity, reciprocity and f32/f64 agreement hold"
     test: tests/perp_offset.rs
 row: PERPENDICULAR-RECTANGLES-OFFSET
-summary: "perpendicular rectangles in any position with parallel edges"
+summary: "perpendicular rectangles with parallel edges"
 range_note: "check_rect r1 then r2; require nonnegative x0 for r1 then r2; normalize by largest extent; finite_value reports nonfinite arithmetic; no clamping or validity range"
 types: [f32, f64]
 signatures: |
