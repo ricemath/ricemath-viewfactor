@@ -28,20 +28,36 @@ use crate::float::Float;
 /// `r` and `d` are checked first, in that order: each must be finite and greater than 0,
 /// then `d >= 2 r`.
 ///
+/// # Usage
+///
+/// Use for two equal, separate, infinitely long parallel cylinders; use
+/// [`concentric_cylinders`] for nested cylinders sharing an axis.
+/// Radius `r` and axis separation `d` must be finite and positive, in one length
+/// unit, with `d >= 2 * r`. The result is dimensionless.
+/// Touching cylinders are allowed. Supply the axis separation, not the surface
+/// gap, and do not pass a diameter for `r`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `d` is not finite and greater than 0 (names `"r"`
 /// and `"d"`), or when `d < 2 r` (name `"d"`: the cylinders would intersect).
-/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// [`Error::NoValue`] if extreme input magnitudes produce a non-finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_viewfactor::parallel_cylinders;
+///
 /// // Touching cylinders of radius 1: F = 1/2 - 1/pi.
-/// let f = ricemath_viewfactor::tubes_2d::parallel_cylinders(1.0_f64, 2.0).unwrap();
+/// let f = parallel_cylinders(1.0_f64, 2.0).unwrap();
 /// let expect = 0.5 - 1.0 / core::f64::consts::PI;
 /// assert!((f - expect).abs() <= 4.0 * f64::EPSILON * expect);
 /// ```
+///
+/// # See also
+///
+/// [`concentric_cylinders`] handles nested cylinders; [`plane_to_tube_row`]
+/// handles a plane facing a row of tubes.
 pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("d", d)?;
@@ -63,19 +79,35 @@ pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error> {
 /// itself. `r_inner` and `r_outer` are checked first, in that order: each must be finite
 /// and greater than 0, then `r_outer > r_inner`.
 ///
+/// # Usage
+///
+/// Use for radiation from an outer infinitely long cylinder to a concentric
+/// inner cylinder; use [`parallel_cylinders`] for separate equal cylinders.
+/// Radii `r_inner` and `r_outer` must be finite and positive, in one length unit,
+/// with `r_outer > r_inner`. The result is dimensionless.
+/// Equal radii are invalid. This is the outer-to-inner factor; do not use it as
+/// the inner-to-outer factor.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r_inner` or `r_outer` is not finite and greater than 0
 /// (names `"r_inner"` and `"r_outer"`), or when `r_outer <= r_inner` (name `"r_outer"`).
-/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// [`Error::NoValue`] if extreme input magnitudes produce a non-finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_viewfactor::concentric_cylinders;
+///
 /// // The outer radius is twice the inner radius: F = 1/2.
-/// let f = ricemath_viewfactor::tubes_2d::concentric_cylinders(1.0_f64, 2.0).unwrap();
-/// assert!((f - 0.5).abs() <= f64::EPSILON);
+/// let f = concentric_cylinders(1.0_f64, 2.0).unwrap();
+/// assert_eq!(f, 0.5);
 /// ```
+///
+/// # See also
+///
+/// [`parallel_cylinders`] handles separate equal cylinders;
+/// [`crate::concentric_spheres`] gives the outer-to-inner factor for spheres.
 pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> {
     check_positive("r_inner", r_inner)?;
     check_positive("r_outer", r_outer)?;
@@ -100,19 +132,35 @@ pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error
 /// `d` and `s` are checked first, in that order: each must be finite and greater than 0,
 /// then `s >= d`.
 ///
+/// # Usage
+///
+/// Use for an infinite plane facing a parallel row of infinitely long tubes;
+/// use [`strip_to_cylinder`] for a finite-width strip facing one cylinder.
+/// Tube diameter `d` and center-to-center pitch `s` must be finite and positive,
+/// in one length unit, with `s >= d`. The result is dimensionless.
+/// Touching tubes are allowed. Supply a diameter, not a radius, and the pitch,
+/// not the surface gap between tubes.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `d` or `s` is not finite and greater than 0 (names `"d"`
 /// and `"s"`), or when `s < d` (name `"s"`: the tubes would intersect).
-/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// [`Error::NoValue`] if extreme input magnitudes produce a non-finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_viewfactor::plane_to_tube_row;
+///
 /// // Touching tubes: the row covers the whole half-space above the plane, so F = 1.
-/// let f = ricemath_viewfactor::tubes_2d::plane_to_tube_row(1.0_f64, 1.0).unwrap();
-/// assert!((f - 1.0).abs() <= 2.0 * f64::EPSILON);
+/// let f = plane_to_tube_row(1.0_f64, 1.0).unwrap();
+/// assert_eq!(f, 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`strip_to_cylinder`] handles a strip facing one cylinder;
+/// [`parallel_cylinders`] handles two equal cylinders.
 pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_positive("s", s)?;
@@ -142,21 +190,38 @@ pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error> {
 /// Inputs are checked first, in order: `r` finite and greater than 0; `b1` and `b2` finite;
 /// `b2 > b1`; `c` finite and greater than 0; `c > r` (the cylinder must not meet the plane).
 ///
+/// # Usage
+///
+/// Use for a strip facing one infinitely long cylinder parallel to it; use
+/// [`plane_to_tube_row`] for an infinite plane facing a row of tubes.
+/// Radius `r` and axis-to-plane distance `c` must be finite and positive, with
+/// `c > r`. End coordinates `b1`, `b2` must be finite, with `b2 > b1`; either
+/// may be negative. Give all four inputs in one length unit; the result is dimensionless.
+/// Measure endpoints from the axis projection and `c` from the axis, not the
+/// cylinder surface. A cylinder touching the plane is outside the domain.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `c` is not finite and greater than 0 (names `"r"` and
 /// `"c"`), when `b1` or `b2` is not finite (names `"b1"` and `"b2"`), when `b2 <= b1` (name
-/// `"b2"`), or when `c <= r` (name `"c"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// `"b2"`), or when `c <= r` (name `"c"`). [`Error::NoValue`] if extreme coordinate
+/// ratios produce a non-finite result, or the scaled endpoints round to the same value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_viewfactor::strip_to_cylinder;
+///
 /// // Strip 0 <= x <= 1, radius 1, axis distance 2: F = atan(1/2).
-/// let f = ricemath_viewfactor::tubes_2d::strip_to_cylinder(1.0_f64, 0.0, 1.0, 2.0).unwrap();
+/// let f = strip_to_cylinder(1.0_f64, 0.0, 1.0, 2.0).unwrap();
 /// let expect = 0.5_f64.atan();
 /// assert!((f - expect).abs() <= 4.0 * f64::EPSILON * expect);
 /// ```
+///
+/// # See also
+///
+/// [`plane_to_tube_row`] handles an infinite plane facing a tube row;
+/// [`crate::parallel_strips_offset`] handles a strip facing another strip.
 pub fn strip_to_cylinder<T: Float>(r: T, b1: T, b2: T, c: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_finite("b1", b1)?;
