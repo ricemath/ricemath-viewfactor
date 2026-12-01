@@ -41,7 +41,7 @@ use crate::float::Float;
 ///
 /// [`Error::InvalidInput`] when `r` or `d` is not finite and greater than 0 (names `"r"`
 /// and `"d"`), or when `d < 2 r` (name `"d"`: the cylinders would intersect).
-/// [`Error::NoValue`] if arithmetic produces a non-finite result.
+/// [`Error::NoValue`] if extreme input magnitudes produce a non-finite result.
 ///
 /// # Examples
 ///
@@ -92,7 +92,7 @@ pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] when `r_inner` or `r_outer` is not finite and greater than 0
 /// (names `"r_inner"` and `"r_outer"`), or when `r_outer <= r_inner` (name `"r_outer"`).
-/// [`Error::NoValue`] if arithmetic produces a non-finite result.
+/// [`Error::NoValue`] if extreme input magnitudes produce a non-finite result.
 ///
 /// # Examples
 ///
@@ -101,7 +101,7 @@ pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error> {
 ///
 /// // The outer radius is twice the inner radius: F = 1/2.
 /// let f = concentric_cylinders(1.0_f64, 2.0).unwrap();
-/// assert!((f - 0.5).abs() <= f64::EPSILON);
+/// assert_eq!(f, 0.5);
 /// ```
 ///
 /// # See also
@@ -145,7 +145,7 @@ pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error
 ///
 /// [`Error::InvalidInput`] when `d` or `s` is not finite and greater than 0 (names `"d"`
 /// and `"s"`), or when `s < d` (name `"s"`: the tubes would intersect).
-/// [`Error::NoValue`] if arithmetic produces a non-finite result.
+/// [`Error::NoValue`] if extreme input magnitudes produce a non-finite result.
 ///
 /// # Examples
 ///
@@ -154,7 +154,7 @@ pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error
 ///
 /// // Touching tubes: the row covers the whole half-space above the plane, so F = 1.
 /// let f = plane_to_tube_row(1.0_f64, 1.0).unwrap();
-/// assert!((f - 1.0).abs() <= 2.0 * f64::EPSILON);
+/// assert_eq!(f, 1.0);
 /// ```
 ///
 /// # See also
@@ -204,8 +204,8 @@ pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] when `r` or `c` is not finite and greater than 0 (names `"r"` and
 /// `"c"`), when `b1` or `b2` is not finite (names `"b1"` and `"b2"`), when `b2 <= b1` (name
-/// `"b2"`), or when `c <= r` (name `"c"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// `"b2"`), or when `c <= r` (name `"c"`). [`Error::NoValue`] if extreme coordinate
+/// ratios produce a non-finite result, or the scaled endpoints round to the same value.
 ///
 /// # Examples
 ///
