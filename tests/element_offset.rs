@@ -44,18 +44,20 @@ fn replay<T: Float>(text: &str, expected_x: usize) -> Result<(), Box<dyn core::e
             assert!((y - x).abs() <= bound + (x - o).abs());
         }
     }
-    assert!(rows.iter().all(|&n| n >= 25));
+    assert!(rows.iter().all(|&n| n >= 20));
     assert_eq!(xs, [expected_x; 2]);
     Ok(())
 }
 
 #[test]
 fn generated_f64() -> Result<(), Box<dyn core::error::Error>> {
+    nonfinite::<f64>();
     replay::<f64>(include_str!("data/element_offset.tsv"), 8)
 }
 
 #[test]
 fn generated_f32() -> Result<(), Box<dyn core::error::Error>> {
+    nonfinite::<f32>();
     replay::<f32>(include_str!("data/element_offset_f32.tsv"), 0)
 }
 
@@ -85,4 +87,30 @@ fn corners_tiles_symmetry_and_precision() -> Result<(), Error> {
     assert!((p - f64::from(parallel(-0.5_f32, 2.0, 0.2, 3.0, 1.0)?)).abs() < 1e-6);
     assert!((q - f64::from(perpendicular(1.0_f32, -0.5, 2.0, 0.2, 3.0)?)).abs() < 1e-6);
     Ok(())
+}
+
+fn nonfinite<T: Float>() {
+    for (view, base, names) in [
+        (
+            parallel::<T>,
+            [0., 1., 0., 1., 1.],
+            ["x0", "x1", "y0", "y1", "c"],
+        ),
+        (
+            perpendicular::<T>,
+            [1., 0., 1., 0., 1.],
+            ["d", "y0", "y1", "z0", "z1"],
+        ),
+    ] {
+        for (i, name) in names.into_iter().enumerate() {
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut a = base.map(T::from_f64);
+                a[i] = T::from_f64(bad);
+                let [a, b, c, d, e] = a;
+                assert!(
+                    matches!(view(a,b,c,d,e), Err(Error::InvalidInput { name: n, .. }) if n == name)
+                );
+            }
+        }
+    }
 }

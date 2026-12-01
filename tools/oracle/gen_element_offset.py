@@ -4,7 +4,8 @@ import argparse
 import math
 import pathlib
 import platform
-from importlib import import_module, util
+from importlib import import_module
+from runpy import run_path
 
 import numpy as np
 
@@ -14,22 +15,13 @@ dblquad = import_module("scipy.integrate").dblquad
 Num = float | mp.mpf | np.float32 | np.float64
 
 
-def load(name: str):
-    """Load an existing oracle module even with isolated Python (-I)."""
-    spec = util.spec_from_file_location(name, pathlib.Path(__file__).with_name(f"{name}.py"))
-    assert spec is not None and spec.loader is not None
-    module = util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-F, M = load("formulas"), load("mirror")
-
+F, M = (run_path(str(pathlib.Path(__file__).with_name(f"{name}.py")))
+        for name in ("formulas", "mirror"))
 
 def corners(a: list[Num], dtype: type | None = None, *, perpendicular: bool) -> tuple[Num, Num]:
     """Return signed corner sum and absolute-term scale in mpmath or numpy arithmetic."""
     name = f"element_to_{'perpendicular' if perpendicular else 'parallel'}_rectangle"
-    method = getattr(F, f"o_{name}") if dtype is None else getattr(M, name)
+    method = F[f"o_{name}"] if dtype is None else M[name]
     if perpendicular:
         c, x0, x1, y0, y1 = a
     else:
@@ -79,14 +71,10 @@ def integrals(a: list[Num], *, perpendicular: bool) -> tuple[Num, float]:
 
 def generate(date: str) -> None:
     """Write per-type rounded-input rows with bounds measured from the numpy mirror."""
-    parallel = [[0., 1., 0., 1., 1.], [-1., 1., -2., 2., 1.],
-                [.2, 1., .3, 2., 1.], [-2., -.5, -.7, 1., 2.],
-                [-2., -1., -3., -1., 1.], [0., 2., -1., 0., 3.],
-                [-.1, .2, -.3, .4, .5], [1., 2., 2., 3., .5]]
-    perp = [[1., 0., 1., 0., 1.], [1., -1., 1., 0., 2.],
-            [1., .2, 1., .3, 2.], [2., -2., -.5, 0., 1.],
-            [1., -2., -1., 1., 3.], [3., -1., 0., 0., 2.],
-            [.5, -.1, .2, .3, .4], [.5, 1., 2., 2., 3.]]
+    parallel = [[x0, x1, y0, y1, 1.] for x0, x1 in
+                ((-2., -1.), (-1., 1.), (0., 1.), (1., 2.))
+                for y0, y1 in ((0., 1.), (1., 3.))]
+    perp = [[c, x0, x1, y0, y1] for x0, x1, y0, y1, c in parallel]
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = []
         for perpendicular, first in ((False, parallel), (True, perp)):
@@ -97,9 +85,6 @@ def generate(date: str) -> None:
                             [-size, size, -size, size, 1.])
             grid += [[1., 1e6, 1e6+1., 1., 2.] if perpendicular else
                      [1e6, 1e6+1., 1e6, 1e6+1., 1.]]
-            base = first[0]
-            grid += [[*base[:i], bad, *base[i+1:]] for i in range(5)
-                     for bad in (math.nan,)]
             grid += ([[0., 0., 1., 0., 1.], [1., 1., 0., 0., 1.],
                       [1., 0., 1., -1., 1.], [1., 0., 1., 1., 0.],
                       [1e-30, 0., 1e30, 0., 1e30]] if perpendicular else
@@ -130,7 +115,7 @@ def generate(date: str) -> None:
                                                 *["-"]*4, error, *values]))
             k = 2**math.ceil(math.log2(max(16., 4*worst)))
             rows += [row.replace("\tK\t", f"\t{k}\t") for row in function_rows]
-        header = [(f"# generator: tools/oracle/gen_element_offset.py 1.0; date {date}; "
+        header = [(f"# generator: tools/oracle/gen_element_offset.py 1.1; date {date}; "
                   f"Python {platform.python_version()}; mpmath {mp.__version__}; "
                   f"numpy {np.__version__}; scipy {scipy.__version__}"),
                   "# O: 70 digits; S: defining surface integral, 30 digits, 8/function f64",
