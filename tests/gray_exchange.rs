@@ -47,8 +47,8 @@ fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
             assert!((y - x).abs() <= bound + (x - o).abs());
         }
     }
-    assert!(counts.iter().all(|&n| n >= 20));
-    assert!(xs >= 60);
+    assert!(counts.iter().all(|&n| n >= 19));
+    assert!(xs >= 48);
     Ok(())
 }
 

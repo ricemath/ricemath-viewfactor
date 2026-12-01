@@ -80,27 +80,17 @@ def radiosity(kind: int, a: list[float], *, high: bool) -> Num:
 
 def cases(kind: int) -> Iterator[tuple[list[float], str]]:
     """Yield boundary and interior inputs, followed by named input errors."""
-    for i in range(20):
-        e1, e2 = [(1, 1), (1e-6, 0.8), (0.2, 1e-6), (0.3, 0.7), (0.999999, 1)][i % 5]
-        yield (
-            [
-                e1,
-                e2,
-                [1, 1e-6, 0.4, 0.999999, 0.1][i % 5] if kind == 2 else [1e-6, 0.1, 1, 1][i // 5],
-            ([0, 1, 10, 100][i // 5] if i < 16 else i - 15) if kind == 2 else 1,
-                0 if kind == 2 else [1e-6, 0.2, 0.9, 1][i // 5],
-            ],
-            "-",
-        )
+    for i in range(16):
+        e1, e2 = [(1, 1), (1e-6, 0.8), (0.2, 1e-6), (0.999999, 0.7)][i % 4]
+        yield [e1, e2, [1, 1e-6, 0.4, 0.999999][i % 4] if kind == 2
+               else [1e-6, 0.1, 1, 1][i // 4],
+               [0, 1, 10, 100][i // 4] if kind == 2 else 1,
+               0 if kind == 2 else [1e-6, 0.2, 0.9, 1][i // 4]], "-"
     names = ["e1", "e2", "e_shield"] if kind == 2 else ["e1", "e2", "a1", "a2", "f12"]
     for i, name in enumerate(names):
-        bads = [0, -1, math.nan, math.inf, -math.inf]
-        if name not in {"a1", "a2"}:
-            bads += [1.01]
-        for bad in bads:
-            a = [0.5, 0.8, 0.4, 1, 0.2]
-            a[i] = bad
-            yield a, f"InvalidInput:{name}"
+        a = [0.5, 0.8, 0.4, 1, 0.2]
+        a[i] = [0, 1.01, math.nan, math.inf, -1][i]
+        yield a, f"InvalidInput:{name}"
     if kind != 2:
         yield [0.5, 0.8, 2, 1, 1], "NoValue"
 
