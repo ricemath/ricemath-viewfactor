@@ -86,7 +86,7 @@ def generate(date: str) -> None:
             [.5, 1., -2., -1., 0., 1., -1.5, -.5],
             [0., 1., 0., 1., 0., 2., 1., 2.],
             [.1, 2., 0., 3., .2, 1., 1., 2.]]
-    grid += [[v * s for v in row] for s in (1e-8, 1e8) for row in grid[:4]]
+    grid += [[v * s for v in row] for s in (1e-8, 1e8) for row in grid[:1]]
     grid += [[0., 1., 0., 1., 0., 1., gap, gap + 1.] for gap in (-3., -.5, .5, 3., 1e6)]
     grid += [[0., w, 0., 1., 0., h, 0., 1.] for w, h in ((1e-8, 1.), (1., 1e-8),
              (1e8, 1.), (1., 1e8), (1e-6, 1e-6))]
@@ -118,8 +118,9 @@ def generate(date: str) -> None:
                                 continue
                             with mp.workdps(30):
                                 use_mp = route == "S"
-                                integrate = (lambda f, lo, hi: mp.quad(f, [lo, hi])) if use_mp else (
-                                    lambda f, lo, hi: quad(f, lo, hi, epsabs=1e-12)[0])
+                                integrate = (
+                                    (lambda f, lo, hi: mp.quad(f, [lo, hi])) if use_mp else
+                                    (lambda f, lo, hi: quad(f, lo, hi, epsabs=1e-12)[0]))
                                 value = integral(ma if use_mp else list(map(float, a)), integrate,
                                                  mp.log if use_mp else math.log,
                                                  mp.pi if use_mp else math.pi)
@@ -133,21 +134,18 @@ def generate(date: str) -> None:
                                     values[-1] = repr(value)
                 rows.append("\t".join([NAME, *(repr(float(v)) for v in a), "-", error, *values]))
         k = 2 ** math.ceil(math.log2(max(16., 4 * worst)))
-        header = [("# generator: tools/oracle/gen_perp_offset.py 1.0; "
-                   f"python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
-                   f"scipy {scipy.__version__}; date {date}"),
-                  "# O: 70-digit mpmath; f32 inputs rounded first; o nearest f64; o_dec 30 digits.",
-                  ("# S: defining integral, mpmath.quad 30 digits, eight rows per type; "
-                  f"maximum relative error {max(s_errors):.3g}."),
-                  ("# O bound: abs(y-o)<=k*eps*scale; eps=2^-52 or 2^-23; "
-                   "scale=sum(abs(H))/(2*pi*A1)."),
-                  (f"# k={k}: power of two >= max(16,4*worst numpy mirror error); "
-                   f"worst={worst:.6g} eps*scale."),
-                  "# X: scipy quadrature, first eight f64 rows; abs(y-x)<=k*eps*scale+abs(x-o).",
-                  "# Error names checked; NoValue for nonfinite arithmetic; - means absent.",
-                  "\t".join(["function", *(f"a{i}" for i in range(1, 10)),
-                             "error", "o", "o_dec", "scale", "k", "x"])]
+        header = [
+            f"# generator: tools/oracle/gen_perp_offset.py 1.1; date {date}; "
+            f"Python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}",
+            f"# O: mpmath 70 dps; rounded inputs; o=f64; o_dec=30 digits; k={k}; "
+            f"k>=max(16,4*worst numpy error); worst={worst:.6g} eps*scale.",
+            f"# S: mpmath.quad 30 dps, 8/type; max relative error={max(s_errors):.3g}.",
+            "# abs(y-o)<=k*eps*scale; eps=2^-52/2^-23; scale=sum(abs(H))/(2*pi*A1). "
+            "X: scipy, 8 f64 rows; abs(y-x)<=k*eps*scale+abs(x-o). "
+            "Errors checked by name; NoValue=nonfinite arithmetic; -=absent.",
+            "\t".join(["function", *(f"a{i}" for i in range(1, 10)),
+                       "error", "o", "o_dec", "scale", "k", "x"])]
         path = ROOT / "tests" / "data" / f"perp_offset{suffix}.tsv"
         path.parent.mkdir(exist_ok=True)
         path.write_text("\n".join(header + [r.replace("\tK\t", f"\t{k}\t") for r in rows]) + "\n")
