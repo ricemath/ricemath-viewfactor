@@ -80,3 +80,26 @@ fn black_reciprocity_shields_and_precision() -> Result<(), Error> {
     );
     Ok(())
 }
+
+#[test]
+fn invalid_inputs() {
+    for bad in [0.0, -1.0, 1.01, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        for exchange in [two_surface_exchange::<f64>, reradiating_exchange::<f64>] {
+            for (i, name) in ["e1", "e2", "a1", "a2", "f12"].iter().enumerate() {
+                if (i == 2 || i == 3) && bad == 1.01 {
+                    continue;
+                }
+                let mut a = [0.5, 0.8, 0.4, 1.0, 0.2];
+                a[i] = bad;
+                assert!(matches!(exchange(a[0], a[1], a[2], a[3], a[4]),
+                    Err(Error::InvalidInput { name: actual, .. }) if actual == *name));
+            }
+        }
+        for (i, name) in ["e1", "e2", "e_shield"].iter().enumerate() {
+            let mut a = [0.5; 3];
+            a[i] = bad;
+            assert!(matches!(shielded_plates_exchange(a[0], a[1], a[2], 0),
+                Err(Error::InvalidInput { name: actual, .. }) if actual == *name));
+        }
+    }
+}
