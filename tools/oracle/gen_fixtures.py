@@ -8,6 +8,9 @@ Writes tests/fixtures/values.tsv, tests/fixtures/values_f32.tsv and tests/fixtur
 Stops (exit 1) when routes O and S differ, when the float mirror of a stated method gives no
 finite value where the oracle has one (or a value where the oracle has none), or when a row
 cannot be computed.
+
+`--density K --out DIR` (K > 1) writes the two value files with denser grids to DIR instead; it
+writes no MANIFEST and does not touch tests/fixtures/.
 """
 
 from __future__ import annotations
@@ -297,6 +300,45 @@ def error_rows(name: str) -> list[list[float]]:
     return rows
 
 
+# ---------------------------------------------------------------- density
+
+
+def between(a: float, b: float, t: float) -> float:
+    """Return the point a fraction t from a to b: geometric for one sign, else linear."""
+    if a == b:
+        return a
+    if a * b > 0:
+        return math.copysign(abs(a) ** (1 - t) * abs(b) ** t, a)
+    return a + (b - a) * t
+
+
+def refine(rows: list[list[float]], density: int) -> list[list[float]]:
+    """Return the rows, then up to density - 1 new points per row between it and its neighbors.
+
+    A neighbor is the next (for the last row: previous) row of the same length when argument
+    number `axis` varies fastest; the axes take turns. A row with no other row of its length
+    is refined toward zero (a shorter list of known view factors).
+    """
+    out = list(rows)
+    if density == 1:
+        return out
+    seen = {tuple(r) for r in rows}
+    for n in sorted({len(r) for r in rows} - {0}):
+        group = [r for r in rows if len(r) == n]
+        if len(group) == 1:
+            group.append([0.0] * n)
+        for axis in range(min(n, density - 1)):
+            order = sorted(group, key=lambda r: (r[:axis] + r[axis + 1 :], r[axis]))
+            for i, row in enumerate(order):
+                other = order[i + 1] if i + 1 < len(order) else order[i - 1]
+                for j in range(axis + 1, density, n):
+                    new = [between(a, b, j / density) for a, b in zip(row, other, strict=True)]
+                    if tuple(new) not in seen:
+                        seen.add(tuple(new))
+                        out.append(new)
+    return out
+
+
 # ---------------------------------------------------------------- scales
 
 
@@ -352,9 +394,10 @@ def pick(rows: list[list[float]], n: int) -> set[int]:
 class Gen:
     """The rows of one fixture file (one float type)."""
 
-    def __init__(self, D: type) -> None:
+    def __init__(self, D: type, density: int = 1) -> None:
         """Start an empty file for the type D (np.float64 or np.float32)."""
         self.D = D
+        self.density = density
         self.eps = float(np.finfo(D).eps)
         self.rows: list[list[str]] = []
         self.worst: dict[str, float] = {}
@@ -429,9 +472,15 @@ class Gen:
 
     def function(self, name: str) -> None:
         """Add the rows of one function."""
-        grid = [self.typed(r) for r in GRID[name]]
+        today = [self.typed(r) for r in GRID[name]]
+        grid = [self.typed(r) for r in refine(GRID[name], self.density)]
         n_s = S_ROWS.get(name, S_ROWS_DEFAULT)
-        chosen = pick(grid, 0 if self.D is np.float32 and name in S_F64_ONLY else n_s)
+        if self.D is np.float32 and name in S_F64_ONLY:
+            n_s = 0
+        # Today's route S rows (the first rows of the grid) stay among the sampled rows.
+        chosen = pick(today, n_s)
+        if self.density > 1:
+            chosen |= pick(grid, n_s * self.density)
         out: list[list[str]] = []
         worst = 0.0
         for i, ar in enumerate([*grid, *(self.typed(r) for r in error_rows(name))]):
@@ -456,7 +505,10 @@ def header(gen: Gen, date: str) -> list[str]:
             f"python {platform.python_version()}; mpmath {mp.__version__}; "
             f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}"
         ),
-        f"# file: {kind} values of every function of the plan; {len(gen.rows)} rows",
+        (
+            f"# file: {kind} values of every function of the plan; {len(gen.rows)} rows"
+            + (f"; density {gen.density}" if gen.density > 1 else "")
+        ),
         (
             "# eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file are "
             "rounded to f32 and the oracle is computed at the rounded inputs; o is the "
@@ -500,14 +552,14 @@ def header(gen: Gen, date: str) -> list[str]:
     ]
 
 
-def write(D: type, date: str) -> tuple[str, int]:
-    """Write one fixture file; return its name and number of data rows."""
-    gen = Gen(D)
+def write(D: type, date: str, density: int, folder: pathlib.Path) -> tuple[str, int]:
+    """Write one fixture file into folder; return its name and number of data rows."""
+    gen = Gen(D, density)
     for name in GRID:
         gen.function(name)
     name = "values.tsv" if D is np.float64 else "values_f32.tsv"
     lines = header(gen, date) + ["\t".join(COLUMNS)] + ["\t".join(r) for r in gen.rows]
-    (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (folder / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     return name, len(gen.rows)
 
 
@@ -517,12 +569,25 @@ def sha(path: pathlib.Path) -> str:
 
 
 def main() -> None:
-    """Write both fixture files and the MANIFEST."""
+    """Write both fixture files and the MANIFEST (with --out: only the files, into that folder)."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    FIX.mkdir(parents=True, exist_ok=True)
-    done = [write(D, date) for D in (np.float64, np.float32)]
+    parser.add_argument("--density", type=int, default=1, help="K times denser grids")
+    parser.add_argument("--out", type=pathlib.Path, help="output folder; required for K > 1")
+    args = parser.parse_args()
+    if args.density < 1:
+        parser.error("--density must be at least 1")
+    if args.density > 1 and args.out is None:
+        parser.error("--density above 1 needs --out")
+    if args.out is not None and args.out.resolve().is_relative_to(FIX.resolve()):
+        parser.error("--out must not be in tests/fixtures/")
+    folder = FIX if args.out is None else args.out
+    folder.mkdir(parents=True, exist_ok=True)
+    done = [write(D, args.date, args.density, folder) for D in (np.float64, np.float32)]
+    for n, rows in done:
+        print(f"{n}: {rows} rows")
+    if args.out is not None:
+        return
     lines = [
         (
             "# sha256 of each fixture file and of the generator sources; rows = data rows "
@@ -534,8 +599,6 @@ def main() -> None:
     for src in ("formulas.py", "mirror.py", "gen_fixtures.py"):
         lines.append(f"{sha(HERE / src)}  0  tools/oracle/{src}")
     (FIX / "MANIFEST").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    for n, rows in done:
-        print(f"{n}: {rows} rows")
 
 
 if __name__ == "__main__":
