@@ -8,11 +8,9 @@ differential element to a rectangle, a disk and a sphere), and the relations rec
 summation rule. `no_std`, no allocation, no unsafe code, results bit-identical on every platform
 (all transcendental math through `libm`).
 
-## Status: started, nothing published
+## Status: release 0.1 prepared, nothing published
 
-The repository is seeded: the shared API, the relations, the two rectangle pairs, the oracle
-fixtures of every planned function and the gate. The SkyBuild factory writes the other functions
-row by row (`PLAN.md`). Nothing is on crates.io; the crate has `publish = false`.
+Release 0.1 is prepared. All planned rows are done. Nothing is published; the crate has `publish = false`.
 
 Every function is checked against an mpmath oracle at 70 digits, against a second independent
 calculation (a numerical integral of the definition of the view factor at 30 digits), against scipy
@@ -36,7 +34,34 @@ their ratios. Angles are in radians.
 
 ## Functions
 
-The release row fills this table (function, configuration, measured agreement).
+| Function | Configuration | Worst agreement (fixture bounds) |
+|---|---|---:|
+| `reciprocity` | F21 from F12 and surface areas | 0.596 |
+| `summation_remainder` | last view factor of an enclosure | 0.362 |
+| `parallel_rectangles` | equal opposed parallel rectangles | 1.823 |
+| `perpendicular_rectangles` | rectangles with common edge in perpendicular planes | 1.682 |
+| `coaxial_disks` | coaxial parallel disks | 1.189 |
+| `disk_to_coaxial_annulus` | disk to coaxial annulus | 0.941 |
+| `cylinder_end_to_end` | closed cylinder, end to end | 1.115 |
+| `cylinder_end_to_side` | closed cylinder, end to side | 1.307 |
+| `cylinder_side_to_end` | closed cylinder, side to end | 1.563 |
+| `cylinder_side_to_self` | closed cylinder, side to itself | 1.010 |
+| `sphere_to_coaxial_disk` | sphere to coaxial disk | 1.419 |
+| `sphere_to_rectangle_corner` | sphere to rectangle, center over corner | 1.227 |
+| `concentric_spheres` | concentric spheres | 0.681 |
+| `crossed_strings` | Hottel's crossed strings | 0.105 |
+| `parallel_strips` | equal opposed infinite strips | 0.809 |
+| `strips_common_edge` | infinite strips with common edge at angle | 1.435 |
+| `parallel_strips_offset` | parallel infinite strips with offset | 0.999 |
+| `parallel_cylinders` | two equal parallel infinite cylinders | 1.649 |
+| `concentric_cylinders` | concentric infinite cylinders | 0.083 |
+| `plane_to_tube_row` | plane to one pitch of a tube row | 0.914 |
+| `strip_to_cylinder` | strip to parallel infinite cylinder | 1.111 |
+| `element_to_parallel_rectangle` | element to parallel rectangle, normal through corner | 1.756 |
+| `element_to_perpendicular_rectangle` | element to perpendicular rectangle | 1.831 |
+| `element_to_coaxial_disk` | element to coaxial disk | 0.760 |
+| `element_to_sphere` | element to sphere | 0.681 |
+| `parallel_rectangles_offset` | parallel rectangles in any position with parallel edges | 0.490 |
 
 ## Licence
 

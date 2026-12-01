@@ -1,9 +1,8 @@
 # PLAN: ricemath-viewfactor
 
-Status 2026-12-01: repository seeded (shared API, `relations` and `rectangle_pairs` with tests, oracle
-and fixtures of every planned function, stubs and specs, gate with lint standard v1). The rows below
-are drafted for the SkyBuild project of this repository; a row key is written here by its tail (the
-service adds the project prefix `VIEWF-`). Nothing is published. Plan source: the owner's
+Status 2026-12-01: release 0.1 prepared; all rows are done, nothing published. The rows below
+record the SkyBuild project work; a row key is written here by its tail (the service adds the
+project prefix `VIEWF-`). Plan source: the owner's
 `ricemathplan` directory (domains/build-heat-building-physics.md row BUILD-3; 08-owner-decisions.md;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
