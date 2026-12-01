@@ -106,3 +106,121 @@ fn metadata_search_fields_have_valid_sizes() {
         assert!((min..=max).contains(&count), "{key}: {count}");
     }
 }
+
+// Given the guide page rectangle-view-factors.md, when its example runs, then it compiles and passes.
+#[test]
+fn guide_rectangle_view_factors_block_1() {
+    use ricemath_viewfactor::{Error, parallel_rectangles, perpendicular_rectangles};
+
+    // Opposed 1 m x 1 m squares, 1 m apart. Inputs are lengths in one unit (here metres).
+    let opposed = parallel_rectangles(1.0_f64, 1.0, 1.0).unwrap();
+    // Two 1 m x 1 m squares in perpendicular planes with a common 1 m edge.
+    let corner = perpendicular_rectangles(1.0_f64, 1.0, 1.0).unwrap();
+    println!("opposed F12 = {opposed}, corner F12 = {corner}");
+    assert!(opposed > 0.15 && opposed < 0.25);
+    assert!(corner > 0.15 && corner < 0.25);
+    // A zero length is rejected, not returned as a number.
+    assert!(matches!(
+        parallel_rectangles(0.0_f64, 1.0, 1.0),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+}
+
+// Given the guide page disk-and-cylinder-view-factors.md, when its example runs, then it compiles and passes.
+#[test]
+fn guide_disk_and_cylinder_view_factors_block_1() {
+    use ricemath_viewfactor::{
+        Error, coaxial_disks, cylinder_end_to_end, cylinder_end_to_side, cylinder_side_to_self,
+    };
+
+    // Closed cylinder, radius 1 m, height 1 m.
+    let end_end = cylinder_end_to_end(1.0_f64, 1.0).unwrap();
+    let end_side = cylinder_end_to_side(1.0_f64, 1.0).unwrap();
+    let side_self = cylinder_side_to_self(1.0_f64, 1.0).unwrap();
+    println!("end-end {end_end}, end-side {end_side}, side-self {side_self}");
+    // Summation rule for one end: the two parts add to one.
+    assert!((end_end + end_side - 1.0).abs() < 1e-12);
+    // Equal coaxial disks with r = h are the same geometry as the cylinder ends.
+    let disks = coaxial_disks(1.0_f64, 1.0, 1.0).unwrap();
+    assert!((disks - end_end).abs() < 1e-12);
+    assert!(side_self > 0.0 && side_self < 1.0);
+    assert!(matches!(
+        cylinder_end_to_end(-1.0_f64, 1.0),
+        Err(Error::InvalidInput { name: "r", .. })
+    ));
+}
+
+// Given the guide page sphere-view-factors.md, when its example runs, then it compiles and passes.
+#[test]
+fn guide_sphere_view_factors_block_1() {
+    use ricemath_viewfactor::{
+        Error, concentric_spheres, sphere_to_coaxial_disk, sphere_to_rectangle_corner,
+    };
+
+    // Disk of radius 1 m, sphere centre 1 m from the disk plane.
+    let disk = sphere_to_coaxial_disk(1.0_f64, 1.0).unwrap();
+    // Rectangle 1 m x 1 m, centre 1 m from the plane, over one corner.
+    let rect = sphere_to_rectangle_corner(1.0_f64, 1.0, 1.0).unwrap();
+    // Outer sphere to inner sphere: (r_inner / r_outer)^2.
+    let shell = concentric_spheres(1.0_f64, 2.0).unwrap();
+    println!("disk {disk}, rectangle {rect}, shell {shell}");
+    assert!(disk > 0.0 && disk < 0.5);
+    assert!(rect > 0.0 && rect < 0.25);
+    assert!((shell - 0.25).abs() < 1e-12);
+    assert!(matches!(
+        concentric_spheres(2.0_f64, 1.0),
+        Err(Error::InvalidInput { .. })
+    ));
+}
+
+// Given the guide page strip-and-tube-view-factors.md, when its example runs, then it compiles and passes.
+#[test]
+fn guide_strip_and_tube_view_factors_block_1() {
+    use ricemath_viewfactor::{Error, parallel_cylinders, parallel_strips, strips_common_edge};
+
+    // Equal strips 1 m wide, 1 m apart: sqrt(1 + H^2) - H with H = h / w.
+    let strips = parallel_strips(1.0_f64, 1.0).unwrap();
+    assert!((strips - (2.0_f64.sqrt() - 1.0)).abs() < 1e-12);
+    // Two strips of width 1 m sharing an edge, angle in radians (pi / 2).
+    let edge = strips_common_edge(1.0_f64, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
+    // Equal cylinders of radius 0.1 m, axes 0.5 m apart.
+    let tubes = parallel_cylinders(0.1_f64, 0.5).unwrap();
+    println!("strips {strips}, edge {edge}, tubes {tubes}");
+    assert!(edge > 0.0 && edge < 1.0 && tubes > 0.0 && tubes < 1.0);
+    // An angle of zero is outside (0, pi).
+    assert!(matches!(
+        strips_common_edge(1.0_f64, 1.0, 0.0),
+        Err(Error::InvalidInput { .. })
+    ));
+}
+
+// Given the guide pages, when an example changes, then each Rust block must match a tested body.
+#[test]
+fn guide_rust_blocks_match_test_bodies() {
+    let tests = include_str!("doc_examples.rs");
+    let pages = [
+        include_str!("../docs/guide/rectangle-view-factors.md"),
+        include_str!("../docs/guide/disk-and-cylinder-view-factors.md"),
+        include_str!("../docs/guide/sphere-view-factors.md"),
+        include_str!("../docs/guide/strip-and-tube-view-factors.md"),
+    ];
+    for page in pages {
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1);
+        let body = blocks[0].split("```").next().unwrap();
+        let indented: String = body
+            .lines()
+            .map(|line| {
+                if line.is_empty() {
+                    "\n".to_owned()
+                } else {
+                    format!("    {line}\n")
+                }
+            })
+            .collect();
+        assert!(
+            tests.contains(&indented),
+            "guide block must be copied verbatim"
+        );
+    }
+}
