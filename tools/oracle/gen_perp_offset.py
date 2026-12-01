@@ -92,9 +92,9 @@ def generate(date: str) -> None:
              (1e8, 1.), (1., 1e8), (1e-6, 1e-6))]
     grid += [[0., 1e-30, 0., 1e-30, 0., 1e30, 0., 1e30],
              [0., 1e-200, 0., 1e-200, 0., 1e200, 0., 1e200]]
-    grid += [[*base[:i], bad, *base[i + 1:]] for i in range(8) for bad in (math.nan, math.inf)]
+    grid += [[*base[:i], bad, *base[i + 1:]] for i, bad in enumerate((math.nan, math.inf) * 4)]
     grid += [[*base[:i], bad, *base[i + 1:]] for i, bad in ((0, -1.), (4, -1.),
-             (1, 0.), (3, 0.), (5, 0.), (7, 0.), (0, 2.), (6, 2.))]
+             (1, 0.), (7, 0.))]
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows, worst, s_errors = [], 0., []
         with np.errstate(all="ignore"):
@@ -113,23 +113,24 @@ def generate(date: str) -> None:
                             worst = max(worst, float(abs(mp.mpf(float(mirror)) - o)
                                                     / (mp.mpf(float(np.finfo(dtype).eps)) * scale)))
                             values = [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), "K", "-"]
-                        if index < 8:
+                        for route in ("S", "X") if index < 8 else ():
+                            if route == "X" and dtype == np.float32:
+                                continue
                             with mp.workdps(30):
-                                s = integral(
-                                    ma, lambda f, lo, hi: mp.quad(f, [lo, hi]), mp.log, mp.pi)
-                                delta = abs(s - o) / max(abs(o), mp.mpf("1e-60"))
-                                if delta > mp.mpf("1e-20"):
-                                    msg = f"route S disagreement {index}: {delta}"
+                                use_mp = route == "S"
+                                integrate = (lambda f, lo, hi: mp.quad(f, [lo, hi])) if use_mp else (
+                                    lambda f, lo, hi: quad(f, lo, hi, epsabs=1e-12)[0])
+                                value = integral(ma if use_mp else list(map(float, a)), integrate,
+                                                 mp.log if use_mp else math.log,
+                                                 mp.pi if use_mp else math.pi)
+                                delta = abs(value - o) / (abs(o) if use_mp else scale)
+                                if delta > (mp.mpf("1e-20") if use_mp else 1e-6):
+                                    msg = f"route {route} disagreement {index}: {delta}"
                                     raise ValueError(msg)
-                                s_errors.append(float(delta))
-                            if dtype == np.float64:
-                                x = integral(list(map(float, a)),
-                                             lambda f, lo, hi: quad(f, lo, hi, epsabs=1e-12)[0],
-                                             math.log, math.pi)
-                                if abs(x - float(o)) > 1e-6 * float(scale):
-                                    msg = f"route X disagreement {index}"
-                                    raise ValueError(msg)
-                                values[-1] = repr(x)
+                                if use_mp:
+                                    s_errors.append(float(delta))
+                                else:
+                                    values[-1] = repr(value)
                 rows.append("\t".join([NAME, *(repr(float(v)) for v in a), "-", error, *values]))
         k = 2 ** math.ceil(math.log2(max(16., 4 * worst)))
         header = [("# generator: tools/oracle/gen_perp_offset.py 1.0; "

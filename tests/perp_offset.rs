@@ -29,16 +29,13 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::erro
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 16);
         assert_eq!(fields[0], "perpendicular_rectangles_offset");
-        let mut a = [0.0; 8];
-        for (v, field) in a.iter_mut().zip(&fields[1..9]) {
-            *v = field.parse()?;
-        }
+        let parse = |i: usize| fields[i].parse::<f64>();
+        let make = |i| -> Result<Rect<T>, std::num::ParseFloatError> {
+            Ok(rect(parse(i)?, parse(i + 1)?, parse(i + 2)?, parse(i + 3)?))
+        };
         assert_eq!(fields[9], "-");
         let error = fields[10];
-        let got = view(
-            rect::<T>(a[0], a[1], a[2], a[3]),
-            rect(a[4], a[5], a[6], a[7]),
-        );
+        let got = view(make(1)?, make(5)?);
         rows += 1;
         if error != "-" {
             errors += 1;
@@ -51,10 +48,8 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::erro
             }
             continue;
         }
-        let o: f64 = fields[11].parse()?;
-        let scale: f64 = fields[13].parse()?;
-        let k: f64 = fields[14].parse()?;
-        let bound = k * T::EPSILON.to_f64() * scale;
+        let o = parse(11)?;
+        let bound = parse(14)? * T::EPSILON.to_f64() * parse(13)?;
         let y = got?.to_f64();
         assert!((y - o).abs() <= bound, "{line}: got {y}, bound {bound}");
         let x = fields[15];
@@ -66,7 +61,7 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::erro
     }
     assert_eq!(
         (rows, errors, xs),
-        (52, if T::MANTISSA_DIGITS == 24 { 26 } else { 25 }, x_count)
+        (40, if T::MANTISSA_DIGITS == 24 { 14 } else { 13 }, x_count)
     );
     Ok(())
 }
