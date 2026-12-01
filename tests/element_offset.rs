@@ -15,11 +15,8 @@ fn replay<T: Float>(text: &str, expected_x: usize) -> Result<(), Box<dyn core::e
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 16);
         let parse = |i: usize| -> Result<f64, core::num::ParseFloatError> { fields[i].parse() };
-        let mut a = [T::ZERO; 5];
-        for (i, v) in a.iter_mut().enumerate() {
-            *v = T::from_f64(parse(i + 1)?);
-        }
-        let [a, b, c, d, e] = a;
+        let [a, b, c, d, e] =
+            [parse(1)?, parse(2)?, parse(3)?, parse(4)?, parse(5)?].map(T::from_f64);
         let (index, got) = match fields[0] {
             "element_to_parallel_rectangle_offset" => (0, parallel(a, b, c, d, e)),
             "element_to_perpendicular_rectangle_offset" => (1, perpendicular(a, b, c, d, e)),

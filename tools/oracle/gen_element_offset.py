@@ -70,8 +70,7 @@ def generate(date: str) -> None:
                       [0., 1., 0., 1., 0.], [0., 1., 0., 1., -1.],
                       [0., 1e30, 0., 1e30, 1e-30]])
             errors += [f"InvalidInput:{n}" for n in
-                       (("d", "y1", "z0", "z1") if perpendicular else
-                        ("x1", "y1", "c", "c"))] + ["-"]
+                       ("d y1 z0 z1" if perpendicular else "x1 y1 c c").split()] + ["-"]
             function_rows, worst = [], 0.
             for index, row in enumerate(grid):
                 a = list(map(dtype, row))
