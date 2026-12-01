@@ -115,8 +115,7 @@ pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 /// Exchange between two gray diffuse surfaces with a third, adiabatic surface.
 ///
 /// Space conductance: `G = A1*F12 + 1/(1/(A1*(1-F12)) + 1/(A2*(1-F21)))`.
-/// Compute `G/A1` using area ratios, add surface resistances, and invert.
-/// Missing paths contribute zero.
+/// Use area ratios for `G/A1`; add surface resistances and invert. Missing paths contribute zero.
 /// Heat transfer is `sigma * a1 * F * (T1^4 - T2^4)`.
 ///
 /// # Errors
@@ -144,7 +143,6 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 /// Exchange factor for infinite parallel gray plates with `shields` identical shields.
 ///
 /// Return `1/(1/e1 + 1/e2 - 1 + shields*(2/e_shield - 1))` for adiabatic shields.
-/// Heat transfer per plate area is `sigma * F * (T1^4 - T2^4)`.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for `e1`, `e2`, or `e_shield` outside `(0, 1]`,

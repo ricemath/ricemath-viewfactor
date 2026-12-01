@@ -137,7 +137,7 @@ def generate(date: str, dtype: Cast) -> None:
     ks = [max(16, 2 ** math.ceil(math.log2(max(1, 4 * v)))) for v in worst]
     header = [
         f"# generator gen_gray_exchange.py 1.0; python {platform.python_version()}; date {date}",
-        f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; precision 70",
+        f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; dps 70",
         "# O: mpmath closed form of exact binary inputs, rounded to file type first.",
         "# S: independent mpmath radiosity lu_solve; checked to 1e-55 scale.",
         "# O: |y-o| <= k eps scale; eps = file type epsilon; scale = |o| (positive terms).",
