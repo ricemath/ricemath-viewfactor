@@ -2,6 +2,62 @@
 
 use std::{fs, path::Path};
 
+// Given README task groups, when the index is read, then every group links to a guide.
+#[test]
+fn guide_index_covers_readme_task_groups() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    assert!(index.contains("## Which function do I need?"));
+    let readme = include_str!("../README.md");
+    let groups = readme.split("## What you can compute").nth(1).unwrap();
+    let groups = groups.split("## Install").next().unwrap();
+    for line in groups.lines().filter(|line| line.starts_with("- ")) {
+        let link = line.split_once("](docs/guide/").unwrap().1;
+        let target = link.split(')').next().unwrap();
+        assert!(root.join("docs/guide").join(target).is_file(), "{target}");
+        assert!(index.contains(&format!("]({target})")), "{target}");
+    }
+    for entry in fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            let name = path.file_name().unwrap().to_str().unwrap();
+            if name != "index.md" {
+                assert!(index.contains(&format!("]({name})")), "{name}");
+            }
+        }
+    }
+}
+
+// Given README and guides, when local Markdown links are followed, then all targets exist.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut paths = vec![root.join("README.md")];
+    paths.extend(
+        fs::read_dir(root.join("docs/guide"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path()),
+    );
+    for path in paths {
+        if path.extension().is_none_or(|ext| ext != "md") {
+            continue;
+        }
+        let text = fs::read_to_string(&path).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            let file = target.split('#').next().unwrap();
+            assert!(!file.contains("://"), "external link in {}", path.display());
+            let resolved = if file.is_empty() {
+                path.clone()
+            } else {
+                path.parent().unwrap().join(file)
+            };
+            assert!(resolved.is_file(), "{}: {target}", path.display());
+            assert!(resolved.canonicalize().unwrap().starts_with(root));
+        }
+    }
+}
+
 #[test]
 fn readme_quick_start_block_1() {
     use ricemath_viewfactor::{parallel_rectangles, reciprocity, summation_remainder};
@@ -198,29 +254,82 @@ fn guide_strip_and_tube_view_factors_block_1() {
 #[test]
 fn guide_rust_blocks_match_test_bodies() {
     let tests = include_str!("doc_examples.rs");
-    let pages = [
-        include_str!("../docs/guide/rectangle-view-factors.md"),
-        include_str!("../docs/guide/disk-and-cylinder-view-factors.md"),
-        include_str!("../docs/guide/sphere-view-factors.md"),
-        include_str!("../docs/guide/strip-and-tube-view-factors.md"),
-    ];
-    for page in pages {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for entry in fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "md") {
+            continue;
+        }
+        let page = fs::read_to_string(&path).unwrap();
         let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
-        assert_eq!(blocks.len(), 1);
-        let body = blocks[0].split("```").next().unwrap();
-        let indented: String = body
-            .lines()
-            .map(|line| {
-                if line.is_empty() {
-                    "\n".to_owned()
-                } else {
-                    format!("    {line}\n")
-                }
-            })
-            .collect();
-        assert!(
-            tests.contains(&indented),
-            "guide block must be copied verbatim"
-        );
+        for block in blocks {
+            let body = block.split("```").next().unwrap();
+            let indented: String = body
+                .lines()
+                .map(|line| {
+                    if line.is_empty() {
+                        "\n".to_owned()
+                    } else {
+                        format!("    {line}\n")
+                    }
+                })
+                .collect();
+            assert!(
+                tests.contains(&indented),
+                "guide block must be copied verbatim"
+            );
+        }
     }
+}
+
+// Given the guide example, when it runs, then public API results and domain errors match.
+#[test]
+fn guide_differential_element_view_factors_block_1() {
+    use ricemath_viewfactor::{
+        Error, element_to_coaxial_disk, element_to_parallel_rectangle,
+        element_to_perpendicular_rectangle, element_to_sphere,
+    };
+
+    // One consistent length unit, here metres. The element normal passes through a corner.
+    let parallel = element_to_parallel_rectangle(1.0_f64, 1.0, 1.0).unwrap();
+    let perpendicular = element_to_perpendicular_rectangle(1.0_f64, 1.0, 1.0).unwrap();
+    assert!(parallel > 0.0 && parallel < 1.0);
+    assert!(perpendicular > 0.0 && perpendicular < 1.0);
+    // Disk radius equals axial distance: R^2 / (1 + R^2) = 1/2.
+    assert_eq!(element_to_coaxial_disk(1.0_f64, 1.0), Ok(0.5));
+    // Sphere radius 1 m, centre 2 m along the normal: (r / d)^2 = 1/4.
+    assert_eq!(element_to_sphere(1.0_f64, 2.0), Ok(0.25));
+    // Touching the element is outside the sphere function's domain.
+    assert!(matches!(
+        element_to_sphere(1.0_f64, 1.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        element_to_coaxial_disk(f64::NAN, 1.0),
+        Err(Error::InvalidInput { name: "r", .. })
+    ));
+}
+
+// Given the guide example, when it runs, then public API results and domain errors match.
+#[test]
+fn guide_reciprocity_and_summation_rule_block_1() {
+    use ricemath_viewfactor::{Error, reciprocity, summation_remainder};
+
+    // Inner sphere area 1 m², outer sphere area 4 m². Inner to outer is one.
+    let outer_to_inner = reciprocity(1.0_f64, 1.0, 4.0).unwrap();
+    assert_eq!(outer_to_inner, 0.25);
+    // The concave outer sphere sees the inner sphere and itself.
+    let outer_to_self = summation_remainder(&[outer_to_inner]).unwrap();
+    assert_eq!(outer_to_self, 0.75);
+    assert_eq!(summation_remainder::<f32>(&[]), Ok(1.0));
+    assert_eq!(summation_remainder(&[1.0_f64]), Ok(0.0));
+    // Valid individual inputs can still imply an impossible enclosure.
+    assert!(matches!(
+        reciprocity(1.0_f64, 4.0, 1.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        summation_remainder(&[0.75_f64, 0.5]),
+        Err(Error::NoValue { .. })
+    ));
 }
