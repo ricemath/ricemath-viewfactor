@@ -11,9 +11,10 @@ import numpy as np
 mp = import_module("mpmath")
 scipy = import_module("scipy")
 dblquad = import_module("scipy.integrate").dblquad
+Num = float | mp.mpf | np.float32 | np.float64
 
 
-def corners(a, perpendicular, dtype=None):
+def corners(a: list[Num], perpendicular: bool, dtype: type | None = None) -> tuple[Num, Num]:
     """Return signed corner sum and absolute-term scale in mpmath or numpy arithmetic."""
     one, two, pi = (mp.mpf(1), mp.mpf(2), mp.pi) if dtype is None else (
         dtype(1), dtype(2), dtype(np.pi))
@@ -23,12 +24,12 @@ def corners(a, perpendicular, dtype=None):
     else:
         x0, x1, y0, y1, c = a
     terms = []
-    for x, y, sign in ((x1, y1, 1), (x0, y1, -1), (x1, y0, -1), (x0, y0, 1)):
-        if x == 0 or y == 0:
+    for raw_x, raw_y, sign in ((x1, y1, 1), (x0, y1, -1), (x1, y0, -1), (x0, y0, 1)):
+        if raw_x == 0 or raw_y == 0:
             terms.append(one * 0)
             continue
-        direction = -1 if (x < 0) != (y < 0) else 1
-        x, y = abs(x) / c, abs(y) / c
+        direction = -1 if (raw_x < 0) != (raw_y < 0) else 1
+        x, y = abs(raw_x) / c, abs(raw_y) / c
         if perpendicular:
             s = hypot(one, y)
             u = (y * y) / (one + s)
@@ -40,7 +41,7 @@ def corners(a, perpendicular, dtype=None):
     return ((terms[0] + terms[1]) + terms[2]) + terms[3], sum(map(abs, terms))
 
 
-def invalid(a, perpendicular):
+def invalid(a: list[Num], perpendicular: bool) -> str:
     """Return the first invalid argument in signature order."""
     names = ("d", "y0", "y1", "z0", "z1") if perpendicular else (
         "x0", "x1", "y0", "y1", "c")
@@ -57,13 +58,13 @@ def invalid(a, perpendicular):
     return "-"
 
 
-def integrals(a, perpendicular):
+def integrals(a: list[Num], perpendicular: bool) -> tuple[Num, float]:
     """Integrate cos(theta1)*cos(theta2)/(pi*S^2) over the target, routes S/X."""
     if perpendicular:
         c, x0, x1, y0, y1 = a
     else:
         x0, x1, y0, y1, c = a
-    def kernel(y, x, pi):
+    def kernel(y: Num, x: Num, pi: Num) -> Num:
         return c * (y if perpendicular else c) / (pi * (x*x + y*y + c*c)**2)
     with mp.workdps(30):
         s = mp.quad(lambda x: mp.quad(lambda y: kernel(y, x, mp.pi), [y0, y1]), [x0, x1])
@@ -72,7 +73,7 @@ def integrals(a, perpendicular):
     return s, x
 
 
-def generate(date):
+def generate(date: str) -> None:
     """Write per-type rounded-input rows with bounds measured from the numpy mirror."""
     parallel = [[0., 1., 0., 1., 1.], [-1., 1., -2., 2., 1.],
                 [.2, 1., .3, 2., 1.], [-2., -.5, -.7, 1., 2.],
@@ -125,18 +126,19 @@ def generate(date):
                                                 *["-"]*4, error, *values]))
             k = 2**math.ceil(math.log2(max(16., 4*worst)))
             rows += [row.replace("\tK\t", f"\t{k}\t") for row in function_rows]
-        header = [f"# generator: tools/oracle/gen_element_offset.py 1.0; date {date}; "
+        header = [(f"# generator: tools/oracle/gen_element_offset.py 1.0; date {date}; "
                   f"Python {platform.python_version()}; mpmath {mp.__version__}; "
-                  f"numpy {np.__version__}; scipy {scipy.__version__}",
-                  "# O: mpmath 70 digits; S: defining surface integral, mpmath 30 digits, 8/function",
-                  "# f32 inputs rounded before O; o nearest f64; o_dec 30 digits; errors name first argument",
+                  f"numpy {np.__version__}; scipy {scipy.__version__}"),
+                  "# O: 70 digits; S: defining surface integral, 30 digits, 8/function f64",
+                  "# f32 inputs rounded before O; o nearest f64; o_dec 30 digits; errors in argument order",
                   "# |y-o| <= k*eps*scale; eps=2^-52 or 2^-23; scale=sum(abs(corner terms))",
-                  "# k: power of two >= max(16,4*worst numpy mirror error/(eps*scale)), per function/type",
-                  "# X: scipy dblquad, 8/function f64; |y-x| <= k*eps*scale+|x-o|; '-' means absent",
+                  "# k: power of two >= max(16,4*worst numpy error/(eps*scale)), per function/type",
+                  "# X: dblquad, 8/function f64; |y-x| <= k*eps*scale+|x-o|; '-' absent",
                   "function\t" + "\t".join(f"a{i}" for i in range(1, 10)) +
                   "\terror\to\to_dec\tscale\tk\tx"]
         path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
-        (path / f"element_offset{suffix}.tsv").write_text("\n".join(header+rows)+"\n", encoding="utf-8")
+        (path / f"element_offset{suffix}.tsv").write_text(
+            "\n".join(header+rows)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
