@@ -24,7 +24,7 @@ import pathlib
 import platform
 import sys
 from importlib import import_module
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -33,6 +33,7 @@ if TYPE_CHECKING:
 
 mp = import_module("mpmath")
 scipy = import_module("scipy")
+Mpf = Any  # mpmath.mpf; the module is imported by name
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -340,7 +341,7 @@ def refine(rows: list[list[float]], density: int) -> list[list[float]]:
 # ---------------------------------------------------------------- scales
 
 
-def scale_of(name: str, a: list[mp.mpf], o: mp.mpf) -> mp.mpf:
+def scale_of(name: str, a: list[Mpf], o: Mpf) -> Mpf:
     """Return the scale of the bound of a value row (|o| or the size of a difference)."""
     if name == "summation_remainder":
         return 1 + mp.fsum(abs(v) for v in a)
@@ -352,7 +353,7 @@ def scale_of(name: str, a: list[mp.mpf], o: mp.mpf) -> mp.mpf:
     if name == "parallel_strips_offset":
         w1, w2, s, h = a
 
-        def d(x1: mp.mpf, x2: mp.mpf) -> mp.mpf:
+        def d(x1: Mpf, x2: Mpf) -> Mpf:
             return mp.sqrt((x2 - x1) ** 2 + h * h)
 
         return (d(0, s + w2) + d(w1, s) + d(0, s) + d(w1, s + w2)) / (2 * w1)
@@ -441,7 +442,7 @@ class Gen:
             x = self.route_s_x(name, ar, o, sc)
         return ["-", text(float(o)), mp.nstr(o, 30), text(float(sc)), "K", text(x)], e
 
-    def route_s_x(self, name: str, ar: list[float], o: mp.mpf, sc: mp.mpf) -> float | None:
+    def route_s_x(self, name: str, ar: list[float], o: Mpf, sc: Mpf) -> float | None:
         """Check route S against o (stop on a difference); return the route X value or None."""
         mp.mp.dps = S_DPS
         am = [mp.mpf(v) for v in ar]
