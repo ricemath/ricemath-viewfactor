@@ -212,6 +212,8 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
 }
 
 /// View factor from the origin, normal +z, to a rectangle in the plane `z = c`.
+/// # Usage
+/// Give the rectangle bounds `x0..x1`, `y0..y1` (any sign) and the height `c` above the element.
 /// Sum: `C(x1,y1,c)-C(x0,y1,c)-C(x1,y0,c)+C(x0,y0,c)`, with C the parallel corner form odd in x/y.
 /// Lengths share one unit; signed corners keep the stable corner order but can cancel.
 /// # Errors
@@ -223,6 +225,8 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
 /// let f = element_to_parallel_rectangle_offset(-1.0_f64, 1.0, -1.0, 1.0, 1.0).unwrap();
 /// assert!(f > 0.5 && f < 1.0);
 /// ```
+/// # See also
+/// [`element_to_perpendicular_rectangle_offset`] for a rectangle facing the element sideways.
 pub fn element_to_parallel_rectangle_offset<T: Float>(
     x0: T,
     x1: T,
@@ -242,6 +246,8 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
 }
 
 /// View factor from the origin, normal +z, to a rectangle facing it in `x = d > 0`.
+/// # Usage
+/// Give the distance `d` to the plane, then the bounds `y0..y1` (any sign) and `z0..z1` (`z0>=0`).
 /// Sum: `C(y1,z1,d)-C(y0,z1,d)-C(y1,z0,d)+C(y0,z0,d)`, with C the perpendicular corner form odd in y.
 /// Lengths share one unit; signed corners keep the stable corner order but can cancel.
 /// # Errors
@@ -253,6 +259,8 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
 /// let f = element_to_perpendicular_rectangle_offset(1.0_f64, -1.0, 1.0, 0.0, 1.0).unwrap();
 /// assert!(f > 0.0 && f < 0.5);
 /// ```
+/// # See also
+/// [`element_to_parallel_rectangle_offset`] for a rectangle parallel to the element.
 pub fn element_to_perpendicular_rectangle_offset<T: Float>(
     d: T,
     y0: T,
