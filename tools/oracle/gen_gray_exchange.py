@@ -87,7 +87,7 @@ def cases(kind: int) -> Iterator[tuple[list[float], str]]:
                 e1,
                 e2,
                 [1, 1e-6, 0.4, 0.999999, 0.1][i % 5] if kind == 2 else [1e-6, 0.1, 1, 1][i // 5],
-                [0, 1, 10, 100][i // 5] if kind == 2 else 1,
+            ([0, 1, 10, 100][i // 5] if i < 16 else i - 15) if kind == 2 else 1,
                 0 if kind == 2 else [1e-6, 0.2, 0.9, 1][i // 5],
             ],
             "-",
@@ -142,7 +142,7 @@ def generate(date: str, dtype: Cast) -> None:
         (f"# generator gen_gray_exchange.py 1.0; python {platform.python_version()}; "
         f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
         f"date {date}; precision 70"),
-        ("# Inputs rounded to file type first; O exact binary rational inputs, mpmath closed forms; "
+        ("# Inputs rounded to file type; O exact binary rational inputs, mpmath closed forms; "
         "S independent mpmath radiosity lu_solve, checked to 1e-55 scale."),
         ("# O: |y-o| <= k eps scale; eps is file type epsilon; "
         "scale is reciprocal of summed positive resistance terms (|o|)."),
