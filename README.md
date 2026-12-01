@@ -13,8 +13,7 @@ reciprocity and the enclosure summation rule.
 - [Compute differential element view factors](docs/guide/differential-element-view-factors.md): a plane element to a rectangle, disk, or sphere.
 - [Complete enclosure view factors](docs/guide/reciprocity-and-summation-rule.md): reverse a view factor or find the last unknown one.
 
-These guide paths are reserved for the next documentation tasks; the pages are not yet present.
-Use the function index below and the module rustdoc for the current API.
+Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a geometry.
 
 ## Install and compute rectangle view factors
 

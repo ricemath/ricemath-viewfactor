@@ -32,9 +32,11 @@ fn guide_index_covers_readme_task_groups() {
 fn readme_and_guide_links_resolve() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut paths = vec![root.join("README.md")];
-    paths.extend(fs::read_dir(root.join("docs/guide")).unwrap().map(|entry| {
-        entry.unwrap().path()
-    }));
+    paths.extend(
+        fs::read_dir(root.join("docs/guide"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path()),
+    );
     for path in paths {
         if !path.extension().is_some_and(|ext| ext == "md") {
             continue;
@@ -260,21 +262,73 @@ fn guide_rust_blocks_match_test_bodies() {
         let page = fs::read_to_string(&path).unwrap();
         let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
         for block in blocks {
-        let body = block.split("```").next().unwrap();
-        let indented: String = body
-            .lines()
-            .map(|line| {
-                if line.is_empty() {
-                    "\n".to_owned()
-                } else {
-                    format!("    {line}\n")
-                }
-            })
-            .collect();
-        assert!(
-            tests.contains(&indented),
-            "guide block must be copied verbatim"
-        );
+            let body = block.split("```").next().unwrap();
+            let indented: String = body
+                .lines()
+                .map(|line| {
+                    if line.is_empty() {
+                        "\n".to_owned()
+                    } else {
+                        format!("    {line}\n")
+                    }
+                })
+                .collect();
+            assert!(
+                tests.contains(&indented),
+                "guide block must be copied verbatim"
+            );
         }
     }
+}
+
+// Given the guide example, when it runs, then public API results and domain errors match.
+#[test]
+fn guide_differential_element_view_factors_block_1() {
+    use ricemath_viewfactor::{
+        Error, element_to_coaxial_disk, element_to_parallel_rectangle,
+        element_to_perpendicular_rectangle, element_to_sphere,
+    };
+
+    // One consistent length unit, here metres. The element normal passes through a corner.
+    let parallel = element_to_parallel_rectangle(1.0_f64, 1.0, 1.0).unwrap();
+    let perpendicular = element_to_perpendicular_rectangle(1.0_f64, 1.0, 1.0).unwrap();
+    assert!(parallel > 0.0 && parallel < 1.0);
+    assert!(perpendicular > 0.0 && perpendicular < 1.0);
+    // Disk radius equals axial distance: R^2 / (1 + R^2) = 1/2.
+    assert_eq!(element_to_coaxial_disk(1.0_f64, 1.0), Ok(0.5));
+    // Sphere radius 1 m, centre 2 m along the normal: (r / d)^2 = 1/4.
+    assert_eq!(element_to_sphere(1.0_f64, 2.0), Ok(0.25));
+    // Touching the element is outside the sphere function's domain.
+    assert!(matches!(
+        element_to_sphere(1.0_f64, 1.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        element_to_coaxial_disk(f64::NAN, 1.0),
+        Err(Error::InvalidInput { name: "r", .. })
+    ));
+}
+
+// Given the guide example, when it runs, then public API results and domain errors match.
+#[test]
+fn guide_reciprocity_and_summation_rule_block_1() {
+    use ricemath_viewfactor::{Error, reciprocity, summation_remainder};
+
+    // Inner sphere area 1 m², outer sphere area 4 m². Inner to outer is one.
+    let outer_to_inner = reciprocity(1.0_f64, 1.0, 4.0).unwrap();
+    assert_eq!(outer_to_inner, 0.25);
+    // The concave outer sphere sees the inner sphere and itself.
+    let outer_to_self = summation_remainder(&[outer_to_inner]).unwrap();
+    assert_eq!(outer_to_self, 0.75);
+    assert_eq!(summation_remainder::<f32>(&[]), Ok(1.0));
+    assert_eq!(summation_remainder(&[1.0_f64]), Ok(0.0));
+    // Valid individual inputs can still imply an impossible enclosure.
+    assert!(matches!(
+        reciprocity(1.0_f64, 4.0, 1.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        summation_remainder(&[0.75_f64, 0.5]),
+        Err(Error::NoValue { .. })
+    ));
 }
