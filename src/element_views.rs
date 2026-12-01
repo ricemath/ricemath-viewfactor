@@ -6,7 +6,9 @@
 //! fixture tolerances were measured for: positive terms, with `hypot` in place of a sum of
 //! squares, so a small or far target does not cancel.
 
-use crate::error::{Error, check_finite, check_non_negative, check_positive, finite_value, require};
+use crate::error::{
+    Error, check_finite, check_non_negative, check_positive, finite_value, require,
+};
 use crate::float::Float;
 
 /// The view factor from a differential plane element to a parallel rectangle `a` by `b`
@@ -160,7 +162,11 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
     } else {
         element_to_parallel_rectangle(a.abs(), b.abs(), c)?
     };
-    Ok(if (a < T::ZERO) != (b < T::ZERO) { -value } else { value })
+    Ok(if (a < T::ZERO) != (b < T::ZERO) {
+        -value
+    } else {
+        value
+    })
 }
 
 /// View factor from the origin, normal +z, to a rectangle in the plane `z = c`.
@@ -185,7 +191,11 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
 /// # Ok::<(), ricemath_viewfactor::Error>(())
 /// ```
 pub fn element_to_parallel_rectangle_offset<T: Float>(
-    x0: T, x1: T, y0: T, y1: T, c: T,
+    x0: T,
+    x1: T,
+    y0: T,
+    y1: T,
+    c: T,
 ) -> Result<T, Error> {
     check_finite("x0", x0)?;
     check_finite("x1", x1)?;
@@ -194,8 +204,12 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
     check_finite("y1", y1)?;
     require(y0 < y1, "y1", "must be greater than y0")?;
     check_positive("c", c)?;
-    finite_value(signed_corner(x1, y1, c, false)? - signed_corner(x0, y1, c, false)?
-        - signed_corner(x1, y0, c, false)? + signed_corner(x0, y0, c, false)?)
+    finite_value(
+        signed_corner(x1, y1, c, false)?
+            - signed_corner(x0, y1, c, false)?
+            - signed_corner(x1, y0, c, false)?
+            + signed_corner(x0, y0, c, false)?,
+    )
 }
 
 /// View factor from the origin, normal +z, to a rectangle facing it in `x = d > 0`.
@@ -221,7 +235,11 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
 /// # Ok::<(), ricemath_viewfactor::Error>(())
 /// ```
 pub fn element_to_perpendicular_rectangle_offset<T: Float>(
-    d: T, y0: T, y1: T, z0: T, z1: T,
+    d: T,
+    y0: T,
+    y1: T,
+    z0: T,
+    z1: T,
 ) -> Result<T, Error> {
     check_positive("d", d)?;
     check_finite("y0", y0)?;
@@ -230,6 +248,10 @@ pub fn element_to_perpendicular_rectangle_offset<T: Float>(
     check_non_negative("z0", z0)?;
     check_finite("z1", z1)?;
     require(z0 < z1, "z1", "must be greater than z0")?;
-    finite_value(signed_corner(y1, z1, d, true)? - signed_corner(y0, z1, d, true)?
-        - signed_corner(y1, z0, d, true)? + signed_corner(y0, z0, d, true)?)
+    finite_value(
+        signed_corner(y1, z1, d, true)?
+            - signed_corner(y0, z1, d, true)?
+            - signed_corner(y1, z0, d, true)?
+            + signed_corner(y0, z0, d, true)?,
+    )
 }

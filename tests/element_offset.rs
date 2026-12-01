@@ -77,8 +77,11 @@ fn corners_tiles_symmetry_and_precision() -> Result<(), Error> {
     assert!((p - parallel(-0.5, 2.0, -3.0, -0.2, 1.0)?).abs() < 1e-14);
     let q = perpendicular(1.0, -0.5, 2.0, 0.2, 3.0)?;
     assert!((q - perpendicular(1.0, -2.0, 0.5, 0.2, 3.0)?).abs() < 1e-14);
-    assert!((q - perpendicular(1.0, -0.5, 2.0, 0.2, 1.0)?
-        - perpendicular(1.0, -0.5, 2.0, 1.0, 3.0)?).abs() < 1e-14);
+    assert!(
+        (q - perpendicular(1.0, -0.5, 2.0, 0.2, 1.0)? - perpendicular(1.0, -0.5, 2.0, 1.0, 3.0)?)
+            .abs()
+            < 1e-14
+    );
     assert!((p - f64::from(parallel(-0.5_f32, 2.0, 0.2, 3.0, 1.0)?)).abs() < 1e-6);
     assert!((q - f64::from(perpendicular(1.0_f32, -0.5, 2.0, 0.2, 3.0)?)).abs() < 1e-6);
     Ok(())
