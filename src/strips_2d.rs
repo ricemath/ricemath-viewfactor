@@ -35,8 +35,8 @@ use crate::float::Float;
 ///
 /// [`Error::InvalidInput`] when `crossed`, `uncrossed` or `w1` is not finite and greater
 /// than 0 (checked in this order, names `"crossed"`, `"uncrossed"`, `"w1"`).
-/// [`Error::NoValue`] when `f` is outside `[0, 1]`, or when a ratio of the inputs
-/// overflows the float type.
+/// [`Error::NoValue`] when `f` is outside `[0, 1]`, or extreme input magnitudes
+/// produce a non-finite result.
 ///
 /// # Examples
 ///
@@ -45,7 +45,7 @@ use crate::float::Float;
 ///
 /// // Crossed length 2, uncrossed length 1, width 1: F = (2 - 1) / 2 = 0.5.
 /// let f = crossed_strings(2.0_f64, 1.0, 1.0).unwrap();
-/// assert!((f - 0.5).abs() < 1e-15);
+/// assert_eq!(f, 0.5);
 /// ```
 ///
 /// # See also
@@ -88,8 +88,8 @@ pub fn crossed_strings<T: Float>(crossed: T, uncrossed: T, w1: T) -> Result<T, E
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `w` or `h` is not finite and greater than 0 (checked in
-/// this order, names `"w"` and `"h"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// this order, names `"w"` and `"h"`). [`Error::NoValue`] if extreme input
+/// magnitudes produce a non-finite result.
 ///
 /// # Examples
 ///
@@ -143,8 +143,8 @@ pub fn parallel_strips<T: Float>(w: T, h: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] when `w1` or `w2` is not finite and greater than 0 (names
 /// `"w1"`, `"w2"`), or when `angle` is not finite and strictly between 0 and pi (name
-/// `"angle"`). The checks run in that order. [`Error::NoValue`] when a ratio of the
-/// inputs overflows the float type.
+/// `"angle"`). The checks run in that order. [`Error::NoValue`] if extreme width
+/// ratios produce a non-finite result.
 ///
 /// # Examples
 ///
@@ -210,8 +210,8 @@ pub fn strips_common_edge<T: Float>(w1: T, w2: T, angle: T) -> Result<T, Error> 
 ///
 /// [`Error::InvalidInput`] when `w1` or `w2` is not finite and greater than 0 (names
 /// `"w1"`, `"w2"`), when `s` is not finite (name `"s"`), or when `h` is not finite and
-/// greater than 0 (name `"h"`). The checks run in that order. [`Error::NoValue`] when a
-/// ratio of the inputs overflows the float type.
+/// greater than 0 (name `"h"`). The checks run in that order. [`Error::NoValue`] if
+/// extreme input magnitudes make the string-length calculation non-finite.
 ///
 /// # Examples
 ///
