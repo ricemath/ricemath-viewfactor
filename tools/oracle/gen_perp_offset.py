@@ -2,11 +2,11 @@
 
 import argparse
 import itertools
-from importlib import import_module
 import math
 import pathlib
 import platform
 from collections.abc import Callable
+from importlib import import_module
 
 import numpy as np
 
