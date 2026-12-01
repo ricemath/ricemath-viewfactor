@@ -18,8 +18,6 @@ Num = float | mp.mpf | np.float32 | np.float64
 Op = Callable[[Num], Num]
 Ops = tuple[Callable[[Num, Num], Num], Op, Op]
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-NAME = "perpendicular_rectangles_offset"
 
 
 def corner_sum(a: list[Num], ops: Ops, pi: Num) -> tuple[Num, Num]:
@@ -123,7 +121,8 @@ def generate(date: str) -> None:
                                 assert delta <= limit, (route, delta)
                                 if not use_mp:
                                     values[-1] = repr(value)
-                rows.append("\t".join([NAME, *(repr(float(v)) for v in a), "-", error, *values]))
+                rows.append("\t".join(["perpendicular_rectangles_offset",
+                                       *(repr(float(v)) for v in a), "-", error, *values]))
         k = 2 ** math.ceil(math.log2(max(16., 4 * worst)))
         header = [
             (f"# generator: tools/oracle/gen_perp_offset.py 1.1; date {date}; "
@@ -137,10 +136,8 @@ def generate(date: str) -> None:
             "Errors checked by name; NoValue=nonfinite arithmetic; -=absent."),
             "\t".join(["function", *(f"a{i}" for i in range(1, 10)),
                        "error", "o", "o_dec", "scale", "k", "x"])]
-        path = ROOT / "tests" / "data" / f"perp_offset{suffix}.tsv"
-        path.parent.mkdir(exist_ok=True)
+        path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / f"perp_offset{suffix}.tsv"
         path.write_text("\n".join(header + [r.replace("\tK\t", f"\t{k}\t") for r in rows]) + "\n")
-        print(f"{path.name}: {len(rows)} rows, k={k}, route S passed")
 
 
 if __name__ == "__main__":
