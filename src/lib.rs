@@ -12,10 +12,9 @@
 //! The crate is unit-neutral: give all lengths of one call in one unit; a view factor
 //! depends only on their ratios. Angles are in radians.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`relations`] and [`rectangle_pairs`] are written. Each other module
-//! holds the description of the functions that a row writes; functions are called by their
-//! module path, for example `ricemath_viewfactor::rectangle_pairs::parallel_rectangles`.
+//! All modules are written. Every function and [`Rect`] are available at the crate root
+//! and through their module paths, for example
+//! `ricemath_viewfactor::rectangle_pairs::parallel_rectangles`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -49,10 +48,23 @@ pub mod tubes_2d;
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of all implemented functions and the rectangle input type.
+pub use cylinder_enclosure::{
+    cylinder_end_to_end, cylinder_end_to_side, cylinder_side_to_end, cylinder_side_to_self,
+};
+pub use disk_pairs::{coaxial_disks, disk_to_coaxial_annulus};
+pub use element_views::{
+    element_to_coaxial_disk, element_to_parallel_rectangle, element_to_perpendicular_rectangle,
+    element_to_sphere,
+};
+pub use offset_rectangles::{Rect, parallel_rectangles_offset};
 pub use rectangle_pairs::{parallel_rectangles, perpendicular_rectangles};
 pub use relations::{reciprocity, summation_remainder};
+pub use sphere_views::{concentric_spheres, sphere_to_coaxial_disk, sphere_to_rectangle_corner};
+pub use strips_2d::{crossed_strings, parallel_strips, parallel_strips_offset, strips_common_edge};
+pub use tubes_2d::{
+    concentric_cylinders, parallel_cylinders, plane_to_tube_row, strip_to_cylinder,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
