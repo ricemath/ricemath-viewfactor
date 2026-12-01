@@ -96,7 +96,6 @@ pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
 ///
 /// Heat transfer is `sigma * a1 * F * (T1^4 - T2^4)`. The resistance is
 /// `(1-e1)/e1 + 1/f12 + (1-e2)/e2 * (a1/a2)`; return its reciprocal.
-/// Self-viewing surfaces are permitted.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for emissivities outside `(0, 1]`, nonpositive
@@ -115,8 +114,7 @@ pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 
 /// Exchange between two gray diffuse surfaces with a third, adiabatic surface.
 ///
-/// The third surface reradiates all received energy. With `F1R = 1-F12` and
-/// `F2R = 1-F21`, the space conductance is
+/// With `F1R = 1-F12` and `F2R = 1-F21`, the space conductance is
 /// `G = A1*F12 + 1/(1/(A1*F1R) + 1/(A2*F2R))`.
 /// Compute `G/A1` using area ratios, then add the two surface resistances and
 /// return the reciprocal. A missing path to the third surface contributes zero.
@@ -146,8 +144,8 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 
 /// Exchange factor for infinite parallel gray plates with `shields` identical shields.
 ///
-/// Both sides of each adiabatic shield have emissivity `e_shield`.
-/// Return `1/(1/e1 + 1/e2 - 1 + shields*(2/e_shield - 1))`.
+/// Both shield sides have emissivity `e_shield`; return
+/// `1/(1/e1 + 1/e2 - 1 + shields*(2/e_shield - 1))`.
 /// Heat transfer per plate area is `sigma * F * (T1^4 - T2^4)`.
 ///
 /// # Errors
