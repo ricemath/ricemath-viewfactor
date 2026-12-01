@@ -17,3 +17,4 @@ Why: off-gate long checks need denser fixtures. Open: system python has no mpmat
 - 2026-12-01T18:33:37Z launcher: no commit for 60 s; 937 s elapsed. Files changed so far: docs/worker-notes/demand-7be2a192c39249ad8fffc03ca53c4b8e.md, tests/fixtures/MANIFEST, tests/oracle_density.rs, tools/oracle/README.md, tools/oracle/gen_fixtures.py.
 - 2026-12-01T18:34:37Z launcher: no commit for 60 s; 997 s elapsed. Files changed so far: docs/worker-notes/demand-7be2a192c39249ad8fffc03ca53c4b8e.md, tests/fixtures/MANIFEST, tests/oracle_density.rs, tools/oracle/README.md, tools/oracle/gen_fixtures.py.
 - gate GREEN on committed head; full K=10 run still going after 13 min (25 drops so far); waiting
+- DONE: K=10 run exit 0 (8002/8004 rows, 28 new points dropped); default output unchanged; gate GREEN. Finished.
