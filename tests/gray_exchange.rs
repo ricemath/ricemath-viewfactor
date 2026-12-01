@@ -5,8 +5,8 @@ use ricemath_viewfactor::{Error, Float};
 fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
     let mut counts = [0; 3];
     let mut xs = 0;
-    for line in text.lines().filter(|s| !s.starts_with(#)).skip(1) {
-        let fields: Vec<_> = line.split(t).collect();
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
         let field = |i| fields.get(i).copied().ok_or("missing column");
         let parse = |i| -> Result<T, Box<dyn core::error::Error>> {
             Ok(T::from_f64(field(i)?.parse()?))
