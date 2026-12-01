@@ -14,7 +14,7 @@ from scipy.integrate import quad
 
 Num = float | mp.mpf | np.float32 | np.float64
 Op = Callable[[Num], Num]
-Ops = tuple[Op, Op, Op]
+Ops = tuple[Callable[[Num, Num], Num], Op, Op]
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAME = "perpendicular_rectangles_offset"
@@ -23,8 +23,8 @@ CORNERS = list(itertools.product(range(2), repeat=4))
 
 def primitive(x: Num, z: Num, d: Num, ops: Ops) -> Num:
     """Evaluate the corner primitive, including both zero limits."""
-    sqrt, log, atan = ops
-    r = sqrt(x * x + z * z)
+    hypot, log, atan = ops
+    r = hypot(x, z)
     q = r * r + d * d
     if q == 0:
         return q
@@ -101,13 +101,13 @@ def generate(date: str) -> None:
                 error = invalid(a)
                 values = ["-"] * 5
                 if error == "-":
-                    mirror, _ = corner_sum(a, (np.sqrt, np.log, np.arctan), dtype(np.pi))
+                    mirror, _ = corner_sum(a, (np.hypot, np.log, np.arctan), dtype(np.pi))
                     if not np.isfinite(mirror):
                         error = "NoValue"
                     else:
                         with mp.workdps(70):
                             ma = [mp.mpf(float(v)) for v in a]
-                            o, scale = corner_sum(ma, (mp.sqrt, mp.log, mp.atan), mp.pi)
+                            o, scale = corner_sum(ma, (mp.hypot, mp.log, mp.atan), mp.pi)
                             worst = max(worst, float(abs(mp.mpf(float(mirror)) - o)
                                                     / (mp.mpf(float(np.finfo(dtype).eps)) * scale)))
                             values = [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), "K", "-"]
@@ -137,7 +137,8 @@ def generate(date: str) -> None:
                   "# O: 70-digit mpmath; f32 inputs rounded first; o nearest f64; o_dec 30 digits.",
                   ("# S: defining integral, mpmath.quad 30 digits, eight rows per type; "
                   f"maximum relative error {max(s_errors):.3g}."),
-                  "# O bound: abs(y-o)<=k*eps*scale; eps=2^-52 or 2^-23; scale=sum(abs(H))/(2*pi*A1).",
+                  ("# O bound: abs(y-o)<=k*eps*scale; eps=2^-52 or 2^-23; "
+                   "scale=sum(abs(H))/(2*pi*A1)."),
                   (f"# k={k}: power of two >= max(16,4*worst numpy mirror error); "
                    f"worst={worst:.6g} eps*scale."),
                   "# X: scipy quadrature, first eight f64 rows; abs(y-x)<=k*eps*scale+abs(x-o).",

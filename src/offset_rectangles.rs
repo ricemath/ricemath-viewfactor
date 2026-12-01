@@ -1,8 +1,8 @@
 //! Parallel or perpendicular rectangles in any position, with axis-parallel edges.
 //!
 //! The view factor is the corner-function sum of the catalogues. Every length is divided
-//! by the plane distance (parallel) or largest extent (perpendicular). The 16 terms cancel when small or far
-//! apart; the fixture scale is the size of those terms.
+//! by the plane distance (parallel) or largest extent (perpendicular). The 16 terms cancel
+//! when rectangles are small or far apart; the fixture scale is the size of those terms.
 
 use crate::error::{Error, check_finite, check_positive, finite_value, require};
 use crate::float::Float;
