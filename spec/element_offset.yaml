@@ -3,9 +3,7 @@ module: element_views
 status: implemented
 row: ELEMENT-TO-OFFSET-RECTANGLES
 functions: [element_to_parallel_rectangle_offset, element_to_perpendicular_rectangle_offset]
-signatures: |
-  pub fn element_to_parallel_rectangle_offset<T: Float>(x0: T, x1: T, y0: T, y1: T, c: T) -> Result<T, Error>
-  pub fn element_to_perpendicular_rectangle_offset<T: Float>(d: T, y0: T, y1: T, z0: T, z1: T) -> Result<T, Error>
+signatures: "pub fn element_to_parallel_rectangle_offset<T: Float>(x0: T, x1: T, y0: T, y1: T, c: T) -> Result<T, Error>; pub fn element_to_perpendicular_rectangle_offset<T: Float>(d: T, y0: T, y1: T, z0: T, z1: T) -> Result<T, Error>"
 summary: "differential element at the origin, normal +z, to offset parallel and perpendicular rectangles"
 fixture: ../data/element_offset.tsv element_to_parallel_rectangle_offset
 formula: "C(x1,y1,c)-C(x0,y1,c)-C(x1,y0,c)+C(x0,y0,c), C the parallel corner form odd in x and y; perpendicular C(y1,z1,d)-C(y0,z1,d)-C(y1,z0,d)+C(y0,z0,d), C odd in y and zero at z=0; stable positive-term corner order"
