@@ -139,18 +139,15 @@ def generate(date: str, dtype: Cast) -> None:
             )
     ks = [max(16, 2 ** math.ceil(math.log2(max(1, 4 * v)))) for v in worst]
     header = [
-        (f"# generator gen_gray_exchange.py 1.0; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
-        f"date {date}; precision 70"),
-        ("# Inputs rounded to file type; O exact binary rational inputs, mpmath closed forms; "
-        "S independent mpmath radiosity lu_solve, checked to 1e-55 scale."),
-        ("# O: |y-o| <= k eps scale; eps is file type epsilon; "
-        "scale is reciprocal of summed positive resistance terms (|o|)."),
+        f"# generator gen_gray_exchange.py 1.0; python {platform.python_version()}; date {date}",
+        f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; precision 70",
+        "# O: mpmath closed form of exact binary inputs, rounded to file type first.",
+        "# S: independent mpmath radiosity lu_solve; checked to 1e-55 scale.",
+        "# O: |y-o| <= k eps scale; eps = file type epsilon; scale = |o| (positive terms).",
         f"# k >= 16, power of two >= 4 times worst numpy mirror error / (eps scale): {worst}",
-        ("# X: numpy.linalg.solve radiosity/energy equations; |y-x| <= k eps scale + |x-o|; "
-        "X checked within 1e-6 scale of O."),
-        ("# error: '-' value, InvalidInput:<argument>, or NoValue; unused arguments '-'; "
-        "o nearest f64; o_dec 30 digits."),
+        "# X: numpy.linalg.solve radiosity/energy equations; |y-x| <= k eps scale + |x-o|.",
+        "# X checked within 1e-6 scale of O; o nearest f64; o_dec 30 digits.",
+        "# error: '-' value, InvalidInput:<argument>, or NoValue; unused arguments '-'.",
         "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\ta9\terror\to\to_dec\tscale\tk\tx",
     ]
     for kind, prefix, tail in rows:
