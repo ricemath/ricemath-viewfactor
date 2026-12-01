@@ -1,0 +1,28 @@
+name: gray_exchange
+module: relations
+status: implemented
+row: GRAY-ENCLOSURE-EXCHANGE
+functions: [two_surface_exchange, reradiating_exchange, shielded_plates_exchange]
+signatures: |
+  pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Error>
+  pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Error>
+  pub fn shielded_plates_exchange<T: Float>(e1: T, e2: T, e_shield: T, shields: u32) -> Result<T, Error>
+summary: "Gray diffuse exchange of a two-surface enclosure, an adiabatic third surface, and shielded parallel plates"
+fixture: ../data/gray_exchange.tsv two_surface_exchange
+formula: "Two: 1/((1-e1)/e1+1/F12+(1-e2)/e2*A1/A2). Reradiating: replace F12 by G/A1, G=A1*F12+1/(1/(A1*(1-F12))+1/(A2*(1-F21))). Shields: 1/(1/e1+1/e2-1+n*(2/es-1))."
+range_note: "Emissivities and F12 finite in (0,1]; areas finite and positive; checked in argument order. F21>1 gives NoValue. Zero reradiating paths contribute zero; n=0 still validates es. Area ratios avoid absolute-area products. Nonfinite arithmetic gives NoValue."
+citations:
+  - source: "Gray diffuse radiosity and energy balance; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "70-digit mpmath closed forms of exact binary rational inputs; independent S mpmath lu_solve radiosity and shield energy equations; numpy mirror sets k; both generated file precisions and error rows"
+    test: tests/gray_exchange.rs
+  - route: X
+    what: "Independent numpy.linalg.solve of radiosity and energy balance, checked against O; generated_f64 and generated_f32"
+    test: tests/gray_exchange.rs
+  - route: P
+    what: "black_reciprocity_shields_and_precision: black two-surface limit, A1 F12=A2 F21 exchange symmetry, decreasing shield factor, f32/f64 agreement and disappearing reradiating path"
+    test: tests/gray_exchange.rs
+types: [f32, f64]
