@@ -3,7 +3,6 @@ use ricemath_viewfactor::relations::{
     reradiating_exchange, shielded_plates_exchange, two_surface_exchange,
 };
 use ricemath_viewfactor::{Error, Float};
-
 fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
     let mut counts = [0; 3];
     let mut xs = 0;

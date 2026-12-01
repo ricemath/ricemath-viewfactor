@@ -94,12 +94,11 @@ pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
 
 /// Gray diffuse two-surface enclosure exchange factor, normalized to area `a1`.
 ///
-/// Heat transfer is `sigma * a1 * F * (T1^4 - T2^4)`. The resistance is
-/// `(1-e1)/e1 + 1/f12 + (1-e2)/e2 * (a1/a2)`; return its reciprocal.
+/// For `q = sigma*a1*F*(T1^4-T2^4)`, return `1/((1-e1)/e1+1/f12+(1-e2)/e2*(a1/a2))`.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for emissivities outside `(0, 1]`, nonpositive
-/// or nonfinite areas, or `f12` outside `(0, 1]`, checked in argument order.
+/// Returns [`Error::InvalidInput`] for emissivities or `f12` outside `(0, 1]`,
+/// or areas not finite and positive, checked in argument order.
 /// Returns [`Error::NoValue`] if `F21 = f12 * (a1/a2) > 1` or arithmetic is nonfinite.
 ///
 /// # Examples
@@ -145,8 +144,8 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 /// Return `1/(1/e1 + 1/e2 - 1 + shields*(2/e_shield - 1))` for adiabatic shields.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for `e1`, `e2`, or `e_shield` outside `(0, 1]`,
-/// checked in that order, including when there are no shields.
+/// Returns [`Error::InvalidInput`] for emissivities outside `(0, 1]`, in argument order,
+/// including `e_shield` when there are no shields.
 /// Returns [`Error::NoValue`] if arithmetic is nonfinite.
 ///
 /// # Examples
