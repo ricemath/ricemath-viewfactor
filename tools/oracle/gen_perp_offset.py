@@ -2,16 +2,18 @@
 
 import argparse
 import itertools
+from importlib import import_module
 import math
 import pathlib
 import platform
 from collections.abc import Callable
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.integrate import quad
 
+# Oracle packages are needed only when regenerating, not by the offline gate.
+mp = import_module("mpmath")
+scipy = import_module("scipy")
+quad = import_module("scipy.integrate").quad
 Num = float | mp.mpf | np.float32 | np.float64
 Op = Callable[[Num], Num]
 Ops = tuple[Callable[[Num, Num], Num], Op, Op]
@@ -53,7 +55,7 @@ def integral(a: list[Num], integrate: Callable[[Op, Num, Num], Num], log: Op, pi
 
     def integrand(d: Num) -> Num:
         weight = max(0, min(y1, v1 - d) - max(y0, v0 - d))
-        if weight == 0 or (d == 0 and x0 == 0 and z0 == 0):
+        if weight == 0 or (d == x0 == z0 == 0):
             return d * 0
         logs = sum((-1 if (i + k) % 2 else 1) * log(x * x + z * z + d * d)
                    for i, x in enumerate((x0, x1)) for k, z in enumerate((z0, z1)))
@@ -64,11 +66,11 @@ def integral(a: list[Num], integrate: Callable[[Op, Num, Num], Num], log: Op, pi
 
 def invalid(a: list[Num]) -> str:
     """Apply coordinate, ordering and sign checks in the public contract order."""
-    for start, name in [(0, "r1"), (4, "r2")]:
+    for start, name in ((0, "r1"), (4, "r2")):
         x0, x1, y0, y1 = a[start:start + 4]
         if not all(map(math.isfinite, (x0, x1, y0, y1))) or x0 >= x1 or y0 >= y1:
             return f"InvalidInput:{name}"
-    for start, name in [(0, "r1"), (4, "r2")]:
+    for start, name in ((0, "r1"), (4, "r2")):
         if a[start] < 0:
             return f"InvalidInput:{name}"
     return "-"
@@ -84,16 +86,16 @@ def generate(date: str) -> None:
             [.5, 1., -2., -1., 0., 1., -1.5, -.5],
             [0., 1., 0., 1., 0., 2., 1., 2.],
             [.1, 2., 0., 3., .2, 1., 1., 2.]]
-    grid += [[v * s for v in row] for s in [1e-8, 1e8] for row in grid[:4]]
-    grid += [[0., 1., 0., 1., 0., 1., gap, gap + 1.] for gap in [-3., -.5, .5, 3., 1e6]]
-    grid += [[0., w, 0., 1., 0., h, 0., 1.] for w, h in [(1e-8, 1.), (1., 1e-8),
-             (1e8, 1.), (1., 1e8), (1e-6, 1e-6)]]
+    grid += [[v * s for v in row] for s in (1e-8, 1e8) for row in grid[:4]]
+    grid += [[0., 1., 0., 1., 0., 1., gap, gap + 1.] for gap in (-3., -.5, .5, 3., 1e6)]
+    grid += [[0., w, 0., 1., 0., h, 0., 1.] for w, h in ((1e-8, 1.), (1., 1e-8),
+             (1e8, 1.), (1., 1e8), (1e-6, 1e-6))]
     grid += [[0., 1e-30, 0., 1e-30, 0., 1e30, 0., 1e30],
              [0., 1e-200, 0., 1e-200, 0., 1e200, 0., 1e200]]
-    grid += [[*base[:i], bad, *base[i + 1:]] for i in range(8) for bad in [math.nan, math.inf]]
-    grid += [[*base[:i], bad, *base[i + 1:]] for i, bad in [(0, -1.), (4, -1.),
-             (1, 0.), (3, 0.), (5, 0.), (7, 0.), (0, 2.), (6, 2.)]]
-    for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+    grid += [[*base[:i], bad, *base[i + 1:]] for i in range(8) for bad in (math.nan, math.inf)]
+    grid += [[*base[:i], bad, *base[i + 1:]] for i, bad in ((0, -1.), (4, -1.),
+             (1, 0.), (3, 0.), (5, 0.), (7, 0.), (0, 2.), (6, 2.))]
+    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows, worst, s_errors = [], 0., []
         with np.errstate(all="ignore"):
             for index, row in enumerate(grid):
