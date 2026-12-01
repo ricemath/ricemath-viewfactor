@@ -1,4 +1,3 @@
-# Closed gray diffuse exchange cases; no general network interface.
 name: gray_exchange
 module: relations
 status: implemented

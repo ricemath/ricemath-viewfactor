@@ -9,7 +9,8 @@ fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
     let mut xs = 0;
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
-        let field = |i| fields.get(i).copied().ok_or("missing column");
+        let field =
+            |i: usize| -> Result<&str, &str> { fields.get(i).copied().ok_or("missing column") };
         let parse =
             |i| -> Result<T, Box<dyn core::error::Error>> { Ok(T::from_f64(field(i)?.parse()?)) };
         let got = match field(0)? {
