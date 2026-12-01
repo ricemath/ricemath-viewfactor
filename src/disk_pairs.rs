@@ -1,49 +1,107 @@
-//! Coaxial parallel disks: disk to disk and disk to annulus.
+//! Coaxial parallel disks: a disk to a disk, and a disk to an annulus.
 //!
-//! Status: planned. Row `DISK-PAIRS` writes this module and its test file `tests/disk_pairs.rs`,
-//! and sets `status: implemented` in `spec/disk_pairs.yaml`. Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error>
-//! pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) -> Result<T, Error>
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
-//! names. Each function returns `Result<T, Error>` (`crate::Error`): a view factor.
-//!
-//! Inputs, checked first, in the order given, with the helpers of `crate::error`
-//! (`check_positive(name, v)`: finite and > 0; `check_non_negative`: finite and >= 0;
-//! `check_finite`; `require(ok, name, reason)` for a relation); the text in quotes is the
-//! name of the error:
-//!
-//! - `coaxial_disks`: `"r1"`, `"r2"`, `"h"` each `check_positive`. `F` from the disk of radius `r1`
-//!   to the disk of radius `r2`; the disks are parallel, on one axis, at the distance `h`.
-//! - `disk_to_coaxial_annulus`: `"r1"` `check_positive`; `"r_inner"` `check_non_negative`;
-//!   `"r_outer"` `check_positive`, then `require(r_outer > r_inner, "r_outer", ...)`; `"h"`
-//!   `check_positive`. `F` from the disk `r1` to the annulus `r_inner <= rho <= r_outer` (a
-//!   parallel ring on the same axis at the distance `h`); `r_inner = 0` gives the full disk.
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`; `c(x)` is `T::from_f64(x)`; `sqrt`, `hypot`, `atan`,
-//! `atan2`, `asin`, `sin`, `cos`, `ln`, `ln_1p` are the `Float` methods; `PI` is `T::PI`;
-//! end each function with `crate::error::finite_value(f)`):
-//!
-//! ```text
-//! disk(r1, r2, h):   x1 = r1 / h; x2 = r2 / h
-//!                    dm = x1 - x2; sp = x1 + x2
-//!                    root = sqrt(1 + dm * dm) * sqrt(1 + sp * sp)
-//!                    f = (2 * x2 * x2) / (((1 + x1 * x1) + x2 * x2) + root)
-//! coaxial_disks:     f = disk(r1, r2, h)
-//! annulus:           inner = if r_inner > 0 { disk(r1, r_inner, h) } else { 0 }
-//!                    f = disk(r1, r_outer, h) - inner
-//! ```
-//!
-//! The catalogue form is `F = (S - sqrt(S^2 - 4 (R2/R1)^2)) / 2`, `S = 1 + (1 + R2^2) / R1^2`.
-//! It cancels when `F` is small; the form above is the same value without cancellation
-//! (`S^2 - 4 (R2/R1)^2` factored as `((R1 - R2)^2 + 1)((R1 + R2)^2 + 1) / R1^4`). The annulus
-//! is a difference of two disk values; its fixture scale is the sum of the two (a thin ring
-//! loses digits by design). A private helper `fn disk<T: Float>(r1: T, r2: T, h: T) -> T` is
-//! allowed in this file.
+//! Status: implemented (spec `spec/disk_pairs.yaml`). The catalogue form of two coaxial
+//! disks cancels when the target is small; both functions use the factored form (design
+//! point C6 in `PLAN.md`). The annulus is the difference of two disk values.
+
+use crate::error::{Error, check_non_negative, check_positive, finite_value, require};
+use crate::float::Float;
+
+/// `2 R2^2 / (1 + R1^2 + R2^2 + sqrt(1 + (R1 - R2)^2) sqrt(1 + (R1 + R2)^2))`,
+/// with `R1 = r1 / h` and `R2 = r2 / h`.
+///
+/// Operation order (the fixture tolerances were measured for it):
+/// `x1 = r1 / h`, `x2 = r2 / h`, `dm = x1 - x2`, `sp = x1 + x2`,
+/// `root = sqrt(1 + dm * dm) * sqrt(1 + sp * sp)`,
+/// `f = (2 * x2 * x2) / ((1 + x1 * x1 + x2 * x2) + root)`.
+fn disk<T: Float>(r1: T, r2: T, h: T) -> T {
+    let x1 = r1 / h;
+    let x2 = r2 / h;
+    let dm = x1 - x2;
+    let sp = x1 + x2;
+    let root = (T::ONE + dm * dm).sqrt() * (T::ONE + sp * sp).sqrt();
+    (T::TWO * x2 * x2) / (((T::ONE + x1 * x1) + x2 * x2) + root)
+}
+
+/// The view factor from a disk of radius `r1` to a coaxial parallel disk of radius `r2`.
+///
+/// The disks are parallel, on one axis, at the distance `h`. With `R1 = r1 / h` and
+/// `R2 = r2 / h`, the catalogue form is
+///
+/// ```text
+/// F = (S - sqrt(S^2 - 4 (R2/R1)^2)) / 2,  S = 1 + (1 + R2^2) / R1^2
+/// ```
+///
+/// That form cancels when `F` is small. The function evaluates the same value as
+/// `2 R2^2 / (1 + R1^2 + R2^2 + sqrt(1 + (R1 - R2)^2) sqrt(1 + (R1 + R2)^2))`:
+/// `S^2 - 4 (R2/R1)^2` factors into `((R1 - R2)^2 + 1) ((R1 + R2)^2 + 1) / R1^4`,
+/// so a small target keeps its digits. The three lengths are in one unit; only their
+/// ratios count. Reciprocity is `r1^2 F12 = r2^2 F21` (each area is `pi` times the
+/// square of the radius).
+///
+/// `r1`, `r2` and `h` are each finite and greater than 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `r1`, `r2` or `h` is not finite and greater than 0 (checked
+/// in this order). [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+///
+/// # Example
+///
+/// ```
+/// // Two unit disks at distance 1: F = (3 - sqrt(5)) / 2, within 1e-14.
+/// let f = ricemath_viewfactor::disk_pairs::coaxial_disks(1.0_f64, 1.0, 1.0).unwrap();
+/// let expect = (3.0 - 5.0_f64.sqrt()) / 2.0;
+/// assert!((f - expect).abs() < 1e-14);
+/// ```
+pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
+    check_positive("r1", r1)?;
+    check_positive("r2", r2)?;
+    check_positive("h", h)?;
+    let f = disk(r1, r2, h);
+    finite_value(f)
+}
+
+/// The view factor from a disk of radius `r1` to a coaxial parallel annulus.
+///
+/// The annulus is the ring `r_inner <= rho <= r_outer` in a plane parallel to the source
+/// disk, on the same axis, at the distance `h`. It is the difference of two disks,
+/// [`coaxial_disks`] from `r1` to `r_outer` minus [`coaxial_disks`] from `r1` to `r_inner`.
+/// `r_inner = 0` is the full disk (the inner term is 0). A thin ring is a small difference
+/// of two close values; its error is judged on the sum of those two terms.
+///
+/// The lengths are in one unit; only their ratios count.
+///
+/// `r1` and `h` are finite and greater than 0, `r_inner` is finite and at least 0, and
+/// `r_outer` is finite, greater than 0, and greater than `r_inner`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when an input fails, checked in this order: `r1` finite and
+/// greater than 0, `r_inner` finite and at least 0, `r_outer` finite and greater than 0,
+/// `r_outer` greater than `r_inner`, `h` finite and greater than 0.
+/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+///
+/// # Example
+///
+/// ```
+/// // The annulus from 0 to 1 is the disk of radius 1: F = (3 - sqrt(5)) / 2, within 1e-14.
+/// let f = ricemath_viewfactor::disk_pairs::disk_to_coaxial_annulus(1.0_f64, 0.0, 1.0, 1.0)
+///     .unwrap();
+/// let expect = (3.0 - 5.0_f64.sqrt()) / 2.0;
+/// assert!((f - expect).abs() < 1e-14);
+/// ```
+pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) -> Result<T, Error> {
+    check_positive("r1", r1)?;
+    check_non_negative("r_inner", r_inner)?;
+    check_positive("r_outer", r_outer)?;
+    require(r_outer > r_inner, "r_outer", "must be greater than r_inner")?;
+    check_positive("h", h)?;
+    let inner = if r_inner > T::ZERO {
+        disk(r1, r_inner, h)
+    } else {
+        T::ZERO
+    };
+    let f = disk(r1, r_outer, h) - inner;
+    finite_value(f)
+}
