@@ -1,59 +1,173 @@
-//! Infinitely long cylinders (2D): two parallel tubes, concentric tubes, a plane and a tube row, a strip and a tube.
+//! Infinitely long cylinders: two equal parallel cylinders, concentric cylinders, a plane
+//! to a row of tubes, and a strip to a parallel cylinder.
 //!
-//! Status: planned. Row `TUBES-2D` writes this module and its test file `tests/tubes_2d.rs`,
-//! and sets `status: implemented` in `spec/tubes_2d.yaml`. Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error>
-//! pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error>
-//! pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error>
-//! pub fn strip_to_cylinder<T: Float>(r: T, b1: T, b2: T, c: T) -> Result<T, Error>
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
-//! names. Each function returns `Result<T, Error>` (`crate::Error`): a view factor.
-//!
-//! Inputs, checked first, in the order given, with the helpers of `crate::error`
-//! (`check_positive(name, v)`: finite and > 0; `check_non_negative`: finite and >= 0;
-//! `check_finite`; `require(ok, name, reason)` for a relation); the text in quotes is the
-//! name of the error:
-//!
-//! - `parallel_cylinders`: `"r"`, `"d"` each `check_positive`, then
-//!   `require(d >= 2 * r, "d", ...)`. Two equal parallel cylinders of radius `r` with the
-//!   center distance `d` (touching at `d = 2 r`).
-//! - `concentric_cylinders`: `"r_inner"`, `"r_outer"` each `check_positive`, then
-//!   `require(r_outer > r_inner, "r_outer", ...)`. From the outer cylinder to the inner one.
-//! - `plane_to_tube_row`: `"d"`, `"s"` each `check_positive`, then `require(s >= d, "s", ...)`. From
-//!   an infinite plane to a parallel row of tubes of diameter `d` at the pitch `s` (center to
-//!   center).
-//! - `strip_to_cylinder`: `"r"` `check_positive`; `"b1"`, `"b2"` `check_finite`, then
-//!   `require(b2 > b1, "b2", ...)`; `"c"` `check_positive`, then `require(c > r, "c", ...)`.
-//!   From the strip `b1 <= x <= b2` of a plane to a parallel cylinder of radius `r` whose axis
-//!   is at the distance `c` from the plane, above `x = 0`.
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`; `c(x)` is `T::from_f64(x)`; `sqrt`, `hypot`, `atan`,
-//! `atan2`, `asin`, `sin`, `cos`, `ln`, `ln_1p` are the `Float` methods; `PI` is `T::PI`;
-//! end each function with `crate::error::finite_value(f)`):
-//!
-//! ```text
-//! parallel_cylinders:  x = d / (2 * r)
-//!                      q = sqrt((x - 1) * (x + 1))
-//!                      f = (atan2(1, q) - 1 / (x + q)) / PI
-//! concentric:          f = r_inner / r_outer
-//! tube_row:            x = d / s
-//!                      q = sqrt((1 - x) * (1 + x))
-//!                      f = x * x / (1 + q) + x * atan2(q, x)
-//! strip_to_cylinder:   rho = r / c; p1 = b1 / c; p2 = b2 / c
-//!                      dp = p2 - p1
-//!                      f = rho * atan2(dp, 1 + p1 * p2) / dp
-//! ```
-//!
-//! The catalogue forms: `(sqrt(X^2 - 1) + asin(1/X) - X) / pi` with `X = d / (2 r)`;
-//! `1 - sqrt(1 - x^2) + x atan(sqrt(1/x^2 - 1))` with `x = d / s`;
-//! `r / (b2 - b1) (atan(b2 / c) - atan(b1 / c))`. The forms above are the same values without
-//! cancellation: `asin(1/X) = atan2(1, q)` keeps its accuracy at `X` near 1, where `asin`
-//! loses half of the digits.
+//! Status: implemented (spec `spec/tubes_2d.yaml`). Each closed form is the catalogue form
+//! in an order without cancellation (design point C6 in `PLAN.md`): `atan2(1, q)` in place
+//! of `asin(1/X)` when two cylinders nearly touch, and `x^2 / (1 + q)` in place of
+//! `1 - sqrt(1 - x^2)` for a tube row. The lengths of one call are in one unit; only their
+//! ratios count.
+
+use crate::error::{Error, check_finite, check_positive, finite_value, require};
+use crate::float::Float;
+
+/// The view factor between two equal, infinitely long parallel cylinders of radius `r`
+/// whose axes are the distance `d` apart.
+///
+/// With `X = d / (2 r)` and `q = sqrt((X - 1) (X + 1))`,
+///
+/// ```text
+/// F = (atan2(1, q) - 1 / (X + q)) / pi
+/// ```
+///
+/// This is the catalogue form `(sqrt(X^2 - 1) + asin(1/X) - X) / pi`. `atan2(1, q)` is
+/// `asin(1/X)`, and `q` is `sqrt((X - 1) (X + 1))` rather than `sqrt(X^2 - 1)`, so the
+/// value stays accurate when the cylinders nearly touch (`X` near 1, where `asin(1/X)`
+/// loses about half of its digits). The cylinders touch at `d = 2 r`, where
+/// `F = 1/2 - 1/pi`.
+///
+/// `r` and `d` are checked first, in that order: each must be finite and greater than 0,
+/// then `d >= 2 r`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `r` or `d` is not finite and greater than 0 (names `"r"`
+/// and `"d"`), or when `d < 2 r` (name `"d"`: the cylinders would intersect).
+/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+///
+/// # Example
+///
+/// ```
+/// // Touching cylinders of radius 1: F = 1/2 - 1/pi.
+/// let f = ricemath_viewfactor::tubes_2d::parallel_cylinders(1.0_f64, 2.0).unwrap();
+/// let expect = 0.5 - 1.0 / core::f64::consts::PI;
+/// assert!((f - expect).abs() <= 4.0 * f64::EPSILON * expect);
+/// ```
+pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error> {
+    check_positive("r", r)?;
+    check_positive("d", d)?;
+    require(d >= T::TWO * r, "d", "must be at least 2 r")?;
+    let x = d / (T::TWO * r);
+    let q = ((x - T::ONE) * (x + T::ONE)).sqrt();
+    let f = (T::ONE.atan2(q) - T::ONE / (x + q)) / T::PI;
+    finite_value(f)
+}
+
+/// The view factor from an outer infinitely long cylinder of radius `r_outer` to a
+/// concentric inner cylinder of radius `r_inner`.
+///
+/// ```text
+/// F = r_inner / r_outer
+/// ```
+///
+/// The outer cylinder sees the inner one with this factor; the rest of its view is of
+/// itself. `r_inner` and `r_outer` are checked first, in that order: each must be finite
+/// and greater than 0, then `r_outer > r_inner`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `r_inner` or `r_outer` is not finite and greater than 0
+/// (names `"r_inner"` and `"r_outer"`), or when `r_outer <= r_inner` (name `"r_outer"`).
+/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+///
+/// # Example
+///
+/// ```
+/// // The outer radius is twice the inner radius: F = 1/2.
+/// let f = ricemath_viewfactor::tubes_2d::concentric_cylinders(1.0_f64, 2.0).unwrap();
+/// assert!((f - 0.5).abs() <= f64::EPSILON);
+/// ```
+pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> {
+    check_positive("r_inner", r_inner)?;
+    check_positive("r_outer", r_outer)?;
+    require(r_outer > r_inner, "r_outer", "must be greater than r_inner")?;
+    finite_value(r_inner / r_outer)
+}
+
+/// The view factor from an infinite plane to one pitch of a parallel row of tubes.
+///
+/// The tubes have diameter `d` and center-to-center pitch `s`, and the row is parallel to
+/// the plane. With `x = d / s` and `q = sqrt((1 - x) (1 + x))`,
+///
+/// ```text
+/// F = x^2 / (1 + q) + x atan2(q, x)
+/// ```
+///
+/// This is the catalogue form `1 - sqrt(1 - x^2) + x atan(sqrt(1/x^2 - 1))`. The square
+/// root is `sqrt((1 - x) (1 + x))`, and `x^2 / (1 + q)` is `1 - q`, so the value stays
+/// accurate when the tubes nearly touch (`x` near 1). Touching tubes (`s = d`) give `F = 1`.
+/// Far apart, `F` tends to `(pi/2) (d/s)`.
+///
+/// `d` and `s` are checked first, in that order: each must be finite and greater than 0,
+/// then `s >= d`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `d` or `s` is not finite and greater than 0 (names `"d"`
+/// and `"s"`), or when `s < d` (name `"s"`: the tubes would intersect).
+/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+///
+/// # Example
+///
+/// ```
+/// // Touching tubes: the row covers the whole half-space above the plane, so F = 1.
+/// let f = ricemath_viewfactor::tubes_2d::plane_to_tube_row(1.0_f64, 1.0).unwrap();
+/// assert!((f - 1.0).abs() <= 2.0 * f64::EPSILON);
+/// ```
+pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error> {
+    check_positive("d", d)?;
+    check_positive("s", s)?;
+    require(s >= d, "s", "must be at least d")?;
+    let x = d / s;
+    let q = ((T::ONE - x) * (T::ONE + x)).sqrt();
+    let f = x * x / (T::ONE + q) + x * q.atan2(x);
+    finite_value(f)
+}
+
+/// The view factor from a strip of a plane to an infinitely long cylinder parallel to the
+/// strip.
+///
+/// The strip is `b1 <= x <= b2` on the plane. The cylinder has radius `r` and its axis is
+/// at the distance `c` from the plane, above `x = 0`. With `rho = r / c`, `p1 = b1 / c`,
+/// `p2 = b2 / c` and `dp = p2 - p1`,
+///
+/// ```text
+/// F = rho * atan2(dp, 1 + p1 p2) / dp
+/// ```
+///
+/// This is the catalogue form `r / (b2 - b1) (atan(b2/c) - atan(b1/c))`. `atan2(dp, 1 + p1 p2)`
+/// is that difference of arc tangents, including when `1 + p1 p2` is negative (a wide strip).
+/// A strip symmetric about the foot of the perpendicular has the same view factor as either
+/// half, because the two halves see the cylinder equally.
+///
+/// Inputs are checked first, in order: `r` finite and greater than 0; `b1` and `b2` finite;
+/// `b2 > b1`; `c` finite and greater than 0; `c > r` (the cylinder must not meet the plane).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `r` or `c` is not finite and greater than 0 (names `"r"` and
+/// `"c"`), when `b1` or `b2` is not finite (names `"b1"` and `"b2"`), when `b2 <= b1` (name
+/// `"b2"`), or when `c <= r` (name `"c"`). [`Error::NoValue`] when a ratio of the inputs
+/// overflows the float type.
+///
+/// # Example
+///
+/// ```
+/// // Strip 0 <= x <= 1, radius 1, axis distance 2: F = atan(1/2).
+/// let f = ricemath_viewfactor::tubes_2d::strip_to_cylinder(1.0_f64, 0.0, 1.0, 2.0).unwrap();
+/// let expect = 0.5_f64.atan();
+/// assert!((f - expect).abs() <= 4.0 * f64::EPSILON * expect);
+/// ```
+pub fn strip_to_cylinder<T: Float>(r: T, b1: T, b2: T, c: T) -> Result<T, Error> {
+    check_positive("r", r)?;
+    check_finite("b1", b1)?;
+    check_finite("b2", b2)?;
+    require(b2 > b1, "b2", "must be greater than b1")?;
+    check_positive("c", c)?;
+    require(c > r, "c", "must be greater than r")?;
+    let rho = r / c;
+    let p1 = b1 / c;
+    let p2 = b2 / c;
+    let dp = p2 - p1;
+    let f = rho * dp.atan2(T::ONE + p1 * p2) / dp;
+    finite_value(f)
+}
