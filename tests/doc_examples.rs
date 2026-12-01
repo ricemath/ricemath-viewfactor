@@ -35,7 +35,10 @@ fn readme_rust_blocks_match_test_bodies() {
                 }
             })
             .collect();
-        assert!(tests.contains(&indented), "README block must be copied verbatim");
+        assert!(
+            tests.contains(&indented),
+            "README block must be copied verbatim"
+        );
     }
 }
 
@@ -65,7 +68,10 @@ fn readme_indexes_root_functions_and_orders_sections() {
                     continue;
                 }
                 let prefix = format!("| `{name}` |");
-                let rows: Vec<_> = readme.lines().filter(|line| line.starts_with(&prefix)).collect();
+                let rows: Vec<_> = readme
+                    .lines()
+                    .filter(|line| line.starts_with(&prefix))
+                    .collect();
                 assert_eq!(rows.len(), 1, "index row for {name}");
                 assert!(rows.iter().all(|row| row.contains("dimensionless")));
                 count += 1;
@@ -82,7 +88,10 @@ fn metadata_search_fields_have_valid_sizes() {
     let package = fs::read_to_string(root.join("Cargo.toml")).unwrap();
     let metadata = fs::read_to_string(root.join("docs/metadata.toml")).unwrap();
     for (text, limit) in [(&package, 200), (&metadata, 350)] {
-        let description = text.lines().find(|line| line.starts_with("description = ")).unwrap();
+        let description = text
+            .lines()
+            .find(|line| line.starts_with("description = "))
+            .unwrap();
         let value = description.split('"').nth(1).unwrap();
         assert!(!value.is_empty() && value.chars().count() <= limit);
     }
