@@ -7,7 +7,7 @@ Both are exact closed forms. For offset rectangles use `parallel_rectangles_offs
 ## Example: two opposed squares and two squares sharing an edge
 
 ```rust
-use ricemath_viewfactor::{parallel_rectangles, perpendicular_rectangles, Error};
+use ricemath_viewfactor::{Error, parallel_rectangles, perpendicular_rectangles};
 
 // Opposed 1 m x 1 m squares, 1 m apart. Inputs are lengths in one unit (here metres).
 let opposed = parallel_rectangles(1.0_f64, 1.0, 1.0).unwrap();

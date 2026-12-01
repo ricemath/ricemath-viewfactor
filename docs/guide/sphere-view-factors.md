@@ -6,7 +6,9 @@ view factor from a sphere to a disk or rectangle, or between concentric spheres.
 ## Example: sphere to a disk, and concentric spheres
 
 ```rust
-use ricemath_viewfactor::{concentric_spheres, sphere_to_coaxial_disk, sphere_to_rectangle_corner, Error};
+use ricemath_viewfactor::{
+    Error, concentric_spheres, sphere_to_coaxial_disk, sphere_to_rectangle_corner,
+};
 
 // Disk of radius 1 m, sphere centre 1 m from the disk plane.
 let disk = sphere_to_coaxial_disk(1.0_f64, 1.0).unwrap();
