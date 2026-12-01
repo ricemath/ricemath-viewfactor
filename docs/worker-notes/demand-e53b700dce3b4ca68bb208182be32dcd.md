@@ -3,6 +3,8 @@
 - 2026-12-01T07:25:34Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
 - 2026-12-01T07:26:34Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-e53b700dce3b4ca68bb208182be32dcd.md.
 - 2026-12-01T07:27:34Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-e53b700dce3b4ca68bb208182be32dcd.md.
+- Plan: implement the four element view factors from the stub operation order in src/element_views.rs, prove them with tests/element_views.rs (fixture replay plus route P), and set spec/element_views.yaml to implemented. No other files. Formulas stay in the measured order so the fixture bounds still apply.
+- Next: write tests/element_views.rs and the four functions, then cargo test and tools/gate.sh.
 - 2026-12-01T07:28:35Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-e53b700dce3b4ca68bb208182be32dcd.md.
 - 2026-12-01T07:29:35Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-e53b700dce3b4ca68bb208182be32dcd.md.
 - 2026-12-01T07:30:35Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-e53b700dce3b4ca68bb208182be32dcd.md.
