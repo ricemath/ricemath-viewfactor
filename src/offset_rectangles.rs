@@ -108,3 +108,74 @@ pub fn parallel_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>, z: T) -> R
     let area = ((r1.x1 - r1.x0) / z) * ((r1.y1 - r1.y0) / z);
     finite_value(total / ((T::TWO * T::PI) * area))
 }
+
+/// Perpendicular corner primitive; the polynomial in `d` cancels in the sum.
+fn perpendicular_corner<T: Float>(x: T, z: T, d: T) -> T {
+    let r = x.hypot(z);
+    let q = r * r + d * d;
+    if q == T::ZERO {
+        return T::ZERO;
+    }
+    let angle = if r == T::ZERO {
+        T::ZERO
+    } else {
+        r * d * (d / r).atan()
+    };
+    T::from_f64(0.25) * (d * d - r * r) * q.ln() + angle
+}
+
+/// View factor between perpendicular rectangles with parallel edges.
+///
+/// `r1` lies in z = 0; `r2` lies in x = 0, with its x fields denoting z.
+/// Divide lengths by the largest extent, then evaluate the 16 terms in i/j/k/m order:
+/// `A1 F12 = sum (-1)^(i+j+k+m) H(x_i,z_k,v_m-y_j)/(2 pi)`
+/// `H = (d^2-r^2)/4 ln(r^2+d^2) + r d atan(d/r), r = hypot(x,z)`
+/// `H(0,0,d) = d^2/2 ln(abs(d)); H(0,0,0) = 0; H(x,z,0) = -r^2/2 ln(r).`
+/// Nonnegative x lower bounds; arbitrary y intervals. One unit; no clamping.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names `"r1"` or `"r2"` for nonfinite coordinates,
+/// unordered bounds or negative x0. Check rectangles in argument order, then signs.
+/// [`Error::NoValue`] indicates nonfinite arithmetic, including area underflow.
+///
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::offset_rectangles::{Rect, perpendicular_rectangles_offset};
+/// let r = Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 };
+/// let f = perpendicular_rectangles_offset(r, r).unwrap();
+/// assert!((f - ricemath_viewfactor::perpendicular_rectangles(1.0, 1.0, 1.0).unwrap()).abs() < 1e-14);
+/// ```
+pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Result<T, Error> {
+    check_rect("r1", r1)?;
+    check_rect("r2", r2)?;
+    require(r1.x0 >= T::ZERO, "r1", "x0 must be at least 0")?;
+    require(r2.x0 >= T::ZERO, "r2", "x0 must be at least 0")?;
+    let mut scale = if r1.x1 > r2.x1 { r1.x1 } else { r2.x1 };
+    for extent in [
+        r1.y1 - r1.y0,
+        r2.y1 - r2.y0,
+        (r2.y1 - r1.y0).abs(),
+        (r2.y0 - r1.y1).abs(),
+    ] {
+        if extent > scale {
+            scale = extent;
+        }
+    }
+    let mut total = T::ZERO;
+    for (i, x) in [r1.x0, r1.x1].into_iter().enumerate() {
+        for (j, y) in [r1.y0, r1.y1].into_iter().enumerate() {
+            for (k, z) in [r2.x0, r2.x1].into_iter().enumerate() {
+                for (m, v) in [r2.y0, r2.y1].into_iter().enumerate() {
+                    let h = perpendicular_corner(x / scale, z / scale, (v - y) / scale);
+                    total = if (i + j + k + m) % 2 == 0 {
+                        total + h
+                    } else {
+                        total - h
+                    };
+                }
+            }
+        }
+    }
+    let area = ((r1.x1 - r1.x0) / scale) * ((r1.y1 - r1.y0) / scale);
+    finite_value(total / ((T::TWO * T::PI) * area))
+}

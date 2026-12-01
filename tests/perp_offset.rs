@@ -1,0 +1,84 @@
+//! Perpendicular offset rectangles: generated routes O/X and geometric route P.
+use ricemath_viewfactor::offset_rectangles::{Rect, perpendicular_rectangles_offset as view};
+use ricemath_viewfactor::{Error, Float, perpendicular_rectangles};
+
+fn rect<T: Float>(x0: f64, x1: f64, y0: f64, y1: f64) -> Rect<T> {
+    Rect {
+        x0: T::from_f64(x0),
+        x1: T::from_f64(x1),
+        y0: T::from_f64(y0),
+        y1: T::from_f64(y1),
+    }
+}
+
+#[test]
+fn common_edge() -> Result<(), Error> {
+    for (w, h, l) in [(1.0, 1.0, 1.0), (0.1, 2.0, 3.0), (4.0, 0.2, 1.5)] {
+        let got = view(rect::<f64>(0.0, w, 0.0, l), rect(0.0, h, 0.0, l))?;
+        assert!((got - perpendicular_rectangles(w, h, l)?).abs() < 2e-14);
+    }
+    Ok(())
+}
+
+fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::error::Error>> {
+    let mut xs = 0;
+    for line in text.lines().skip_while(|s| s.starts_with('#')).skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 16);
+        assert_eq!(fields[0], "perpendicular_rectangles_offset");
+        let parse = |i: usize| fields[i].parse::<f64>();
+        let make = |i| -> Result<Rect<T>, core::num::ParseFloatError> {
+            Ok(rect(parse(i)?, parse(i + 1)?, parse(i + 2)?, parse(i + 3)?))
+        };
+        let error = fields[10];
+        let got = view(make(1)?, make(5)?);
+        if error != "-" {
+            let actual = match got {
+                Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
+                Err(Error::NoValue { .. }) => "NoValue".into(),
+                other => return Err(format!("{line}: {other:?}").into()),
+            };
+            assert_eq!(error, actual);
+            continue;
+        }
+        let o = parse(11)?;
+        let bound = parse(14)? * T::EPSILON.to_f64() * parse(13)?;
+        let y = got?.to_f64();
+        assert!((y - o).abs() <= bound, "{line}: got {y}, bound {bound}");
+        let x = fields[15];
+        if x != "-" {
+            xs += 1;
+            let x: f64 = x.parse()?;
+            assert!((y - x).abs() <= bound + (x - o).abs());
+        }
+    }
+    assert_eq!(xs, x_count);
+    Ok(())
+}
+
+#[test]
+fn generated_f64() -> Result<(), Box<dyn core::error::Error>> {
+    replay::<f64>(include_str!("data/perp_offset.tsv"), 8)
+}
+
+#[test]
+fn generated_f32() -> Result<(), Box<dyn core::error::Error>> {
+    replay::<f32>(include_str!("data/perp_offset_f32.tsv"), 0)
+}
+
+#[test]
+fn splitting_reciprocity_and_precision() -> Result<(), Error> {
+    let a = rect::<f64>(0.25, 2.0, -1.0, 2.0);
+    let b = rect::<f64>(0.5, 1.5, -0.5, 1.0);
+    let f = view(a, b)?;
+    for (lower, upper) in [
+        (Rect { x1: 1.0, ..b }, Rect { x0: 1.0, ..b }),
+        (Rect { y1: 0.0, ..b }, Rect { y0: 0.0, ..b }),
+    ] {
+        assert!((view(a, lower)? + view(a, upper)? - f).abs() < 1e-14);
+    }
+    assert!((f * 5.25 - view(b, a)? * 1.5).abs() < 1e-14);
+    let narrow = view(rect::<f32>(0.25, 2.0, -1.0, 2.0), rect(0.5, 1.5, -0.5, 1.0))?;
+    assert!((f64::from(narrow) - f).abs() < 1e-6);
+    Ok(())
+}
