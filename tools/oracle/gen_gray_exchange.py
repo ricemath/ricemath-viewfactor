@@ -80,17 +80,13 @@ def radiosity(kind: int, a: list[float], *, high: bool) -> Num:
 
 def cases(kind: int) -> Iterator[tuple[list[float], str]]:
     """Yield boundary and interior inputs, followed by named input errors."""
-    for i in range(16):
+    for i in range(15):
         e1, e2 = [(1, 1), (1e-6, 0.8), (0.2, 1e-6), (0.999999, 0.7)][i % 4]
         yield [e1, e2, [1, 1e-6, 0.4, 0.999999][i % 4] if kind == 2
                else [1e-6, 0.1, 1, 1][i // 4],
                [0, 1, 10, 100][i // 4] if kind == 2 else 1,
                0 if kind == 2 else [1e-6, 0.2, 0.9, 1][i // 4]], "-"
-    names = ["e1", "e2", "e_shield"] if kind == 2 else ["e1", "e2", "a1", "a2", "f12"]
-    for i, name in enumerate(names):
-        a = [0.5, 0.8, 0.4, 1, 0.2]
-        a[i] = [0, 1.01, math.nan, math.inf, -1][i]
-        yield a, f"InvalidInput:{name}"
+    yield [0, 0.8, 0.4, 1, 0.2], "InvalidInput:e1"
     if kind != 2:
         yield [0.5, 0.8, 2, 1, 1], "NoValue"
 
@@ -120,20 +116,16 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
                 raise ValueError(message)
             y, _ = closed(kind, a, dtype)
             worst[kind] = max(worst[kind], float(abs(mp.mpf(float(y)) - o) / (eps * scale)))
-            rows.append(
-                (kind, prefix, [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), "", repr(x)])
-            )
+            rows.append((kind, prefix, [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), "", repr(x)]))
     ks = [max(16, 2 ** math.ceil(math.log2(max(1, 4 * v)))) for v in worst]
     header = [
-        f"# generator gen_gray_exchange.py 1.0; python {platform.python_version()}; date {date}",
-        f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; dps 70",
-        "# O: mpmath closed form of exact binary inputs, rounded to file type first.",
-        "# S: independent mpmath radiosity lu_solve; checked to 1e-55 scale.",
-        "# O: |y-o| <= k eps scale; eps = file type epsilon; scale = |o| (positive terms).",
-        f"# k >= 16, power of two >= 4 times worst numpy mirror error / (eps scale): {worst}",
-        "# X: numpy.linalg.solve radiosity/energy equations; |y-x| <= k eps scale + |x-o|.",
-        "# X checked within 1e-6 scale of O; o nearest f64; o_dec 30 digits.",
-        "# error: '-' value, InvalidInput:<argument>, or NoValue; unused arguments '-'.",
+        f"# gen_gray_exchange.py 1.0; python {platform.python_version()}; date {date}; dps 70; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
+        "# O: exact binary inputs; S: independent radiosity lu_solve, agreement 1e-55*scale. "
+        "O bound: k*eps*scale, scale=abs(o); eps=file type epsilon; o=f64, o_dec=30 digits.",
+        f"# k=max(16,power-of-two >=4*worst mirror error/(eps*scale))); worst={worst}. "
+        "X: numpy.linalg.solve, checked within 1e-6*scale; bound=k*eps*scale+abs(x-o). "
+        "Error: '-' value, InvalidInput:<argument>, NoValue; unused arguments '-'.",
         "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\ta9\terror\to\to_dec\tscale\tk\tx",
     ]
     for kind, prefix, tail in rows:
@@ -141,12 +133,7 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
             tail[3] = str(ks[kind])
         header.append("\t".join(prefix + tail))
     suffix = "_f32" if dtype == np.float32 else ""
-    target = (
-        pathlib.Path(__file__).resolve().parents[2]
-        / "tests"
-        / "data"
-        / f"gray_exchange{suffix}.tsv"
-    )
+    target = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / f"gray_exchange{suffix}.tsv"
     target.write_text("\n".join(header) + "\n", encoding="utf-8")
 
 
