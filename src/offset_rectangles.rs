@@ -162,8 +162,12 @@ pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Re
     require(r1.x0 >= T::ZERO, "r1", "x0 must be at least 0")?;
     require(r2.x0 >= T::ZERO, "r2", "x0 must be at least 0")?;
     let mut scale = if r1.x1 > r2.x1 { r1.x1 } else { r2.x1 };
-    for extent in [r1.y1 - r1.y0, r2.y1 - r2.y0,
-        (r2.y1 - r1.y0).abs(), (r2.y0 - r1.y1).abs()] {
+    for extent in [
+        r1.y1 - r1.y0,
+        r2.y1 - r2.y0,
+        (r2.y1 - r1.y0).abs(),
+        (r2.y0 - r1.y1).abs(),
+    ] {
         if extent > scale {
             scale = extent;
         }
@@ -174,7 +178,11 @@ pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Re
             for (k, z) in [r2.x0, r2.x1].into_iter().enumerate() {
                 for (m, v) in [r2.y0, r2.y1].into_iter().enumerate() {
                     let h = perpendicular_corner(x / scale, z / scale, (v - y) / scale);
-                    total = if (i + j + k + m) % 2 == 0 { total + h } else { total - h };
+                    total = if (i + j + k + m) % 2 == 0 {
+                        total + h
+                    } else {
+                        total - h
+                    };
                 }
             }
         }
