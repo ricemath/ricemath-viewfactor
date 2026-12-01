@@ -41,19 +41,34 @@ fn disk<T: Float>(r1: T, r2: T, h: T) -> T {
 ///
 /// `r1`, `r2` and `h` are each finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use for two facing parallel disks sharing an axis; use
+/// [`disk_to_coaxial_annulus`] when the target has a central hole.
+/// Source radius `r1`, target radius `r2`, and plane separation `h` must be finite,
+/// positive lengths in one unit. Supply radii, not diameters; touching planes (`h = 0`)
+/// are outside the domain.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r1`, `r2` or `h` is not finite and greater than 0 (checked
-/// in this order). [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// in this order). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_viewfactor::coaxial_disks;
 /// // Two unit disks at distance 1: F = (3 - sqrt(5)) / 2, within 1e-14.
-/// let f = ricemath_viewfactor::disk_pairs::coaxial_disks(1.0_f64, 1.0, 1.0).unwrap();
+/// let f = coaxial_disks(1.0_f64, 1.0, 1.0).unwrap();
 /// let expect = (3.0 - 5.0_f64.sqrt()) / 2.0;
 /// assert!((f - expect).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`disk_to_coaxial_annulus`] removes a central disk from the target.
+/// [`crate::element_to_coaxial_disk`] uses a differential source instead of a finite disk.
 pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
     check_positive("r1", r1)?;
     check_positive("r2", r2)?;
@@ -75,22 +90,37 @@ pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
 /// `r1` and `h` are finite and greater than 0, `r_inner` is finite and at least 0, and
 /// `r_outer` is finite, greater than 0, and greater than `r_inner`.
 ///
+/// # Usage
+///
+/// Use for a disk facing a coaxial parallel ring; use [`coaxial_disks`] for a full target.
+/// All lengths share one unit: source radius `r1` and separation `h` are finite and
+/// positive; `r_inner` is finite and nonnegative; `r_outer` is finite and positive
+/// with `r_outer > r_inner`. Zero inner radius is allowed, but equal radii are not.
+/// Thin rings subtract close disk factors, so prefer `f64` when that difference matters.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when an input fails, checked in this order: `r1` finite and
 /// greater than 0, `r_inner` finite and at least 0, `r_outer` finite and greater than 0,
 /// `r_outer` greater than `r_inner`, `h` finite and greater than 0.
-/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_viewfactor::disk_to_coaxial_annulus;
 /// // The annulus from 0 to 1 is the disk of radius 1: F = (3 - sqrt(5)) / 2, within 1e-14.
-/// let f = ricemath_viewfactor::disk_pairs::disk_to_coaxial_annulus(1.0_f64, 0.0, 1.0, 1.0)
+/// let f = disk_to_coaxial_annulus(1.0_f64, 0.0, 1.0, 1.0)
 ///     .unwrap();
 /// let expect = (3.0 - 5.0_f64.sqrt()) / 2.0;
 /// assert!((f - expect).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`coaxial_disks`] gives the full disk factor before subtracting the hole.
+/// [`crate::cylinder_end_to_end`] specializes equal disks as cylinder ends.
 pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) -> Result<T, Error> {
     check_positive("r1", r1)?;
     check_non_negative("r_inner", r_inner)?;

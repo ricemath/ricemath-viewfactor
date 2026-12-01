@@ -27,19 +27,33 @@ use crate::float::Float;
 /// For a small disk the result is close to `R^2 / 4`. The two lengths are in one unit;
 /// only their ratio counts.
 ///
+/// # Usage
+///
+/// Use for a sphere facing a disk whose axis passes through the sphere center.
+/// Use [`crate::element_to_coaxial_disk`] for a differential plane source.
+/// Disk radius `r` and center-to-plane distance `h` must be finite, positive lengths
+/// in one unit. The sphere must not cut the disk plane; its radius is not an input.
+/// Measure `h` from the center, not the sphere surface; use a radius, not a diameter.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0 (checked in
-/// this order, names `"r"` and `"h"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// this order, names `"r"` and `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_viewfactor::sphere_to_coaxial_disk;
 /// // A disk of radius 1 at distance 1: F = 0.14644...
-/// let f = ricemath_viewfactor::sphere_views::sphere_to_coaxial_disk(1.0_f64, 1.0).unwrap();
+/// let f = sphere_to_coaxial_disk(1.0_f64, 1.0).unwrap();
 /// assert!((f - 0.146_446_609_406_726_24).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`crate::element_to_coaxial_disk`] uses a plane element on the disk axis.
+/// [`sphere_to_rectangle_corner`] uses a rectangular target instead.
 pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("h", h)?;
@@ -65,21 +79,34 @@ pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// The three lengths are in one unit; only their ratios count.
 ///
+/// # Usage
+///
+/// Use for a sphere whose center projects onto a corner of a rectangular target.
+/// Use [`sphere_to_coaxial_disk`] for a circular target on the center axis.
+/// Rectangle sides `a`, `b` and center-to-plane distance `h` must be finite,
+/// positive lengths in one unit. Keep the sphere clear of the target plane.
+/// The normal meets a corner, not the rectangle center; `h` is not a surface gap.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `a`, `b` or `h` is not finite and greater than 0 (checked
-/// in this order, names `"a"`, `"b"` and `"h"`). [`Error::NoValue`] when a ratio of the
-/// inputs overflows the float type.
+/// in this order, names `"a"`, `"b"` and `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_viewfactor::sphere_to_rectangle_corner;
 /// // A unit square with the center on the normal through one corner, at distance 1:
 /// // F = 1/24.
-/// let f = ricemath_viewfactor::sphere_views::sphere_to_rectangle_corner(1.0_f64, 1.0, 1.0)
-///     .unwrap();
+/// let f = sphere_to_rectangle_corner(1.0_f64, 1.0, 1.0).unwrap();
 /// assert!((f - 1.0 / 24.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`sphere_to_coaxial_disk`] uses a coaxial disk target.
+/// [`crate::element_to_parallel_rectangle`] uses a differential plane source above a corner.
 pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -103,20 +130,34 @@ pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error
 ///
 /// The two radii are in one unit; only their ratio counts.
 ///
+/// # Usage
+///
+/// Use for radiation from the inner face of an outer sphere to a concentric inner sphere.
+/// Use [`crate::reciprocity`] for a reverse factor with other known surface areas.
+/// Radii `r_inner`, `r_outer` must be finite and positive in one length unit,
+/// with `r_outer > r_inner`. Argument order is inner then outer, but emission is
+/// outer to inner; the reverse factor is `1`. Equal radii are outside the domain.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r_inner` or `r_outer` is not finite and greater than 0
 /// (checked in this order, names `"r_inner"` and `"r_outer"`), or when `r_outer` is not
-/// greater than `r_inner` (name `"r_outer"`). [`Error::NoValue`] when a ratio of the
-/// inputs overflows the float type.
+/// greater than `r_inner` (name `"r_outer"`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_viewfactor::concentric_spheres;
 /// // Radii 1 and 2: F = (1/2)^2 = 0.25.
-/// let f = ricemath_viewfactor::sphere_views::concentric_spheres(1.0_f64, 2.0).unwrap();
+/// let f = concentric_spheres(1.0_f64, 2.0).unwrap();
 /// assert!((f - 0.25).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`crate::reciprocity`] converts a known factor using surface areas.
+/// [`crate::summation_remainder`] gives the outer sphere's remaining self-view.
+/// [`crate::concentric_cylinders`] handles infinitely long concentric cylinders.
 pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> {
     check_positive("r_inner", r_inner)?;
     check_positive("r_outer", r_outer)?;

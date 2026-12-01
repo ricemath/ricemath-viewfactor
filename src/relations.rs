@@ -17,20 +17,34 @@ use crate::float::Float;
 /// Method: `f12 = 0` gives 0; else `r = f12 * (a1 / a2)`. A result greater than 1 by at
 /// most `2 eps` (rounding) gives exactly 1.
 ///
+/// # Usage
+///
+/// Use a known dimensionless `f12` to obtain the reverse view factor `f21`.
+/// Use [`summation_remainder`] to find a missing factor from an enclosure sum instead.
+/// `f12` must be finite in `[0, 1]`; areas `a1`, `a2` must be finite and positive
+/// in the same squared length unit (cross-section lengths in one unit for 2D).
+/// Keep the source and target areas in order; incompatible areas and `f12` can give
+/// an impossible reverse factor even though each input is individually valid.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] when `f12` is not in `[0, 1]` (name `"f12"`) or an area is not
-/// finite and greater than 0 (`"a1"`, `"a2"`), checked in this order.
-/// [`Error::NoValue`] when the result is greater than 1: the inputs do not belong to one
-/// pair of surfaces.
+/// [`Error::InvalidInput`] when `f12` is not finite or not in `[0, 1]` (name `"f12"`),
+/// or an area is not finite and greater than 0 (`"a1"`, `"a2"`), checked in this order.
+/// [`Error::NoValue`] when the computed result exceeds `1 + 2 eps`, including
+/// overflow: the inputs do not belong to one pair of surfaces.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_viewfactor::reciprocity;
 /// // A small sphere (area 1) inside a large one (area 4): F12 = 1 gives F21 = 1/4.
 /// assert_eq!(reciprocity(1.0_f64, 1.0, 4.0), Ok(0.25));
 /// ```
+///
+/// # See also
+///
+/// [`summation_remainder`] fills a missing contribution from one surface.
+/// [`crate::concentric_spheres`] gives a reverse factor directly from two radii.
 pub fn reciprocity<T: Float>(f12: T, a1: T, a2: T) -> Result<T, Error> {
     check_fraction("f12", f12)?;
     check_positive("a1", a1)?;
@@ -60,18 +74,32 @@ pub fn reciprocity<T: Float>(f12: T, a1: T, a2: T) -> Result<T, Error> {
 /// Method: the sum `s` of the items in the order of the slice, `r = 1 - s`. A negative `r`
 /// of at most `n eps` (`n` the number of items; rounding of the sum) gives exactly 0.
 ///
+/// # Usage
+///
+/// Use to find the last unknown view factor from one surface of a closed enclosure.
+/// Use [`reciprocity`] when a factor in the reverse direction is known instead.
+/// Each `known` item is dimensionless, finite, and in `[0, 1]`; an empty slice gives `1`.
+/// Include all other destinations, including the source itself if concave.
+/// Do not combine factors emitted by different surfaces or count a destination twice.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] (name `"known"`) when an item is not a view factor in `[0, 1]`.
-/// [`Error::NoValue`] when the known view factors sum to more than 1.
+/// [`Error::InvalidInput`] (name `"known"`) when an item is not finite or not in `[0, 1]`.
+/// [`Error::NoValue`] when the computed sum exceeds `1 + n eps`,
+/// where `n` is the slice length (smaller rounding excesses give exactly 0).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_viewfactor::summation_remainder;
 /// assert_eq!(summation_remainder(&[0.5_f64, 0.25]), Ok(0.25));
 /// assert_eq!(summation_remainder::<f32>(&[]), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// [`reciprocity`] obtains a factor from its reverse direction and the areas.
+/// [`crate::cylinder_side_to_self`] directly computes one concave surface's self-view.
 pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
     let mut sum = T::ZERO;
     let mut tol = T::ZERO;

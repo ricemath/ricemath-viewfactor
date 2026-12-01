@@ -61,12 +61,21 @@ fn d_term<T: Float>(x: T, p: T, q: T) -> T {
 ///
 /// The three lengths are in one unit; only their ratios count.
 ///
+/// # Usage
+///
+/// Use for equal, directly opposed, facing rectangles in parallel planes.
+/// Use [`crate::parallel_rectangles_offset`] for unequal rectangles or lateral displacement.
+/// Side lengths `a`, `b` and plane separation `c` must be finite and positive
+/// in one length unit. Zero separation is outside the domain; do not use this form
+/// when corresponding corners are shifted sideways.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `a`, `b` or `c` is not finite and greater than 0 (checked
-/// in this order). [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// in this order). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_viewfactor::parallel_rectangles;
@@ -74,6 +83,12 @@ fn d_term<T: Float>(x: T, p: T, q: T) -> T {
 /// let f = parallel_rectangles(1.0_f64, 1.0, 1.0).unwrap();
 /// assert!((f - 0.199_824_895_698_387).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`crate::parallel_rectangles_offset`] accepts arbitrary parallel rectangle positions.
+/// [`perpendicular_rectangles`] handles a common edge in perpendicular planes.
+/// [`crate::element_to_parallel_rectangle`] uses a differential source with its normal through a corner.
 pub fn parallel_rectangles<T: Float>(a: T, b: T, c: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -117,12 +132,21 @@ fn log_part<T: Float>(u: T, v: T, r: T, r2: T) -> T {
 /// The three lengths are in one unit; only their ratios count. `F21` follows by
 /// [`reciprocity`](crate::reciprocity) with the areas `w l` and `h l`.
 ///
+/// # Usage
+///
+/// Use for rectangles in perpendicular planes sharing their full edge of length `l`.
+/// Use [`parallel_rectangles`] for equal, opposed rectangles in parallel planes.
+/// Source width `w`, target height `h`, and common edge `l` must be finite,
+/// positive lengths in one unit. Swapping `w` and `h` reverses the direction;
+/// do not confuse either width with the common edge.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `w`, `h` or `l` is not finite and greater than 0 (checked
-/// in this order). [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// in this order). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_viewfactor::perpendicular_rectangles;
@@ -130,6 +154,12 @@ fn log_part<T: Float>(u: T, v: T, r: T, r2: T) -> T {
 /// let f = perpendicular_rectangles(1.0_f64, 1.0, 1.0).unwrap();
 /// assert!((f - 0.200_043_776_075_403).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`parallel_rectangles`] uses parallel, directly opposed planes.
+/// [`crate::reciprocity`] reverses direction using the areas `w * l` and `h * l`.
+/// [`crate::element_to_perpendicular_rectangle`] uses a differential source.
 pub fn perpendicular_rectangles<T: Float>(w: T, h: T, l: T) -> Result<T, Error> {
     check_positive("w", w)?;
     check_positive("h", h)?;

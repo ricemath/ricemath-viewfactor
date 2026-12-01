@@ -21,20 +21,33 @@ use crate::float::Float;
 /// The square roots are `hypot(1, X)` and `hypot(1, Y)`. The three lengths are in one unit;
 /// only their ratios count. `a`, `b` and `c` must each be finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use for a differential source with its normal through a corner of a parallel target.
+/// Use [`crate::parallel_rectangles`] when the source is a finite rectangle.
+/// Target side lengths `a`, `b` and perpendicular plane distance `c` must be finite,
+/// positive lengths in one unit. The normal meets a corner, not the center;
+/// zero side lengths or zero separation are outside the domain.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `a`, `b` or `c` is not finite and greater than 0 (checked
-/// in this order, names `"a"`, `"b"`, `"c"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// in this order, names `"a"`, `"b"`, `"c"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_viewfactor::element_views::element_to_parallel_rectangle;
+/// use ricemath_viewfactor::element_to_parallel_rectangle;
 /// // A unit square at distance 1, the normal through one corner: F = 0.13853...
 /// let f = element_to_parallel_rectangle(1.0_f64, 1.0, 1.0).unwrap();
 /// assert!((f - 0.138_531_605_994_893).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`element_to_perpendicular_rectangle`] rotates the target plane.
+/// [`crate::parallel_rectangles`] averages over a finite source rectangle.
 pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -66,20 +79,33 @@ pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Er
 /// The three lengths are in one unit; only their ratios count. `a`, `b` and `c` must each
 /// be finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use for a differential source facing a rectangle in a perpendicular plane.
+/// Use [`element_to_parallel_rectangle`] for a parallel target plane.
+/// With the element normal along +z, target `0 <= x <= a`, `0 <= z <= b` lies at `y = c`.
+/// Width `a`, height `b`, and offset `c` must be finite, positive lengths in one unit.
+/// Do not treat `c` as a distance along the element normal; zero height is excluded.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `a`, `b` or `c` is not finite and greater than 0 (checked
-/// in this order, names `"a"`, `"b"`, `"c"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// in this order, names `"a"`, `"b"`, `"c"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_viewfactor::element_views::element_to_perpendicular_rectangle;
+/// use ricemath_viewfactor::element_to_perpendicular_rectangle;
 /// // A unit square in a perpendicular plane, its near edge one unit from the element.
 /// let f = element_to_perpendicular_rectangle(1.0_f64, 1.0, 1.0).unwrap();
 /// assert!((f - 0.055_734_197_002_553_5).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`element_to_parallel_rectangle`] uses a parallel target plane.
+/// [`crate::perpendicular_rectangles`] uses a finite source sharing an edge with the target.
 pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -99,20 +125,32 @@ pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<
 /// With `R = r / h`, `F = R^2 / (1 + R^2)`. The two lengths are in one unit; only their
 /// ratio counts. `r` and `h` must each be finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use for a differential source on a disk's axis, with its normal toward the disk.
+/// Use [`crate::coaxial_disks`] for a finite source disk.
+/// Disk radius `r` and normal distance `h` to its plane must be finite and positive
+/// in one length unit. Use a radius, not a diameter; `h = 0` is outside the domain.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0 (checked in
-/// this order, names `"r"`, `"h"`). [`Error::NoValue`] when a ratio of the inputs overflows
-/// the float type.
+/// this order, names `"r"`, `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_viewfactor::element_views::element_to_coaxial_disk;
+/// use ricemath_viewfactor::element_to_coaxial_disk;
 /// // Equal radius and distance: F = 1/2.
 /// let f = element_to_coaxial_disk(1.0_f64, 1.0).unwrap();
 /// assert!((f - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`crate::coaxial_disks`] averages over a finite source disk.
+/// [`crate::sphere_to_coaxial_disk`] uses a spherical source.
 pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("h", h)?;
@@ -127,20 +165,32 @@ pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// `F = (r / d)^2`. The element must lie outside the sphere (`d > r`). The two lengths are
 /// in one unit; only their ratio counts. `r` and `d` must each be finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use for a differential source whose normal points at a sphere's center.
+/// Use [`element_to_coaxial_disk`] for a planar circular target.
+/// Radius `r` and center distance `d` must be finite, positive lengths in one unit,
+/// with `d > r`. Measure `d` to the center, not the nearest surface;
+/// a source touching or inside the sphere is outside the domain.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `d` is not finite and greater than 0 (checked in
 /// this order, names `"r"`, `"d"`), or when `d` is not greater than `r` (name `"d"`).
-/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_viewfactor::element_views::element_to_sphere;
+/// use ricemath_viewfactor::element_to_sphere;
 /// // A sphere of radius 1 whose center is 2 from the element: F = 1/4.
 /// let f = element_to_sphere(1.0_f64, 2.0).unwrap();
 /// assert!((f - 0.25).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`element_to_coaxial_disk`] uses a disk target along the normal.
+/// [`crate::concentric_spheres`] uses an enclosing spherical source.
 pub fn element_to_sphere<T: Float>(r: T, d: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("d", d)?;

@@ -40,20 +40,32 @@ fn common_parts<T: Float>(r: T, h: T) -> (T, T, T) {
 /// `x = r / h`, `s = sqrt(1 + (2 x)^2)` and `den = (1 + 2 x^2) + s`. The two lengths
 /// share one unit; only their ratio counts. Both must be finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use for radiation between the two end disks of a closed cylinder; use
+/// [`crate::coaxial_disks`] for disks with unequal radii.
+/// `r` is the radius and `h` the axial height, both finite and positive in one length unit.
+/// Use the radius, not the diameter; zero height is outside the domain.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0, checked in
-/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_end;
+/// use ricemath_viewfactor::cylinder_end_to_end;
 /// // Radius equal to the height: F = 0.381966011250105, within 1e-14.
 /// let f = cylinder_end_to_end(1.0_f64, 1.0).unwrap();
 /// assert!((f - 0.381_966_011_250_105).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`cylinder_end_to_side`] gives the rest of an end's view.
+/// [`crate::coaxial_disks`] accepts different source and target radii.
 pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("h", h)?;
@@ -69,20 +81,32 @@ pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// positive result. The two lengths share one unit. Both must be finite and greater
 /// than 0.
 ///
+/// # Usage
+///
+/// Use for radiation from one end disk to the entire curved side of a closed cylinder.
+/// Use [`cylinder_side_to_end`] for the reverse direction.
+/// Radius `r` and axial height `h` must be finite and positive in one length unit.
+/// Do not mix radius and diameter or include an end disk in the side area.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0, checked in
-/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_side;
+/// use ricemath_viewfactor::cylinder_end_to_side;
 /// // Radius equal to the height: F = 0.618033988749895, within 1e-14.
 /// let f = cylinder_end_to_side(1.0_f64, 1.0).unwrap();
 /// assert!((f - 0.618_033_988_749_895).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`cylinder_end_to_end`] gives the other part of an end's view.
+/// [`cylinder_side_to_end`] reverses the direction using reciprocity.
 pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("h", h)?;
@@ -97,20 +121,32 @@ pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// as `(x * 0.5) * ((1 + s) / den)`. The two lengths share one unit. Both must be finite
 /// and greater than 0.
 ///
+/// # Usage
+///
+/// Use for radiation from the entire curved side to one end disk of a closed cylinder.
+/// Use [`cylinder_end_to_side`] for radiation emitted by the end instead.
+/// Radius `r` and axial height `h` must be finite and positive in one length unit.
+/// The result is for one end, not both; do not supply a diameter as `r`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0, checked in
-/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_end;
+/// use ricemath_viewfactor::cylinder_side_to_end;
 /// // Radius equal to the height: F = 0.309016994374947, within 1e-14.
 /// let f = cylinder_side_to_end(1.0_f64, 1.0).unwrap();
 /// assert!((f - 0.309_016_994_374_947).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`cylinder_end_to_side`] gives the reverse direction.
+/// [`cylinder_side_to_self`] gives the side's view of itself.
 pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("h", h)?;
@@ -126,20 +162,32 @@ pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// `F = ((1 + x) + delta * (1 - x)) / den`. The two lengths share one unit. Both must
 /// be finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use for the curved side's view of itself inside a closed cylinder.
+/// Use [`cylinder_side_to_end`] for its view of one end disk instead.
+/// Radius `r` and axial height `h` must be finite and positive in one length unit.
+/// This is an interior view factor; do not use it for the convex exterior side.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0, checked in
-/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_self;
+/// use ricemath_viewfactor::cylinder_side_to_self;
 /// // Radius equal to the height: F = 0.381966011250105, within 1e-14.
 /// let f = cylinder_side_to_self(1.0_f64, 1.0).unwrap();
 /// assert!((f - 0.381_966_011_250_105).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`cylinder_side_to_end`] gives each of the side's two end contributions.
+/// [`crate::summation_remainder`] computes a missing enclosure contribution from known factors.
 pub fn cylinder_side_to_self<T: Float>(r: T, h: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("h", h)?;
