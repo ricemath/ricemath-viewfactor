@@ -6,7 +6,7 @@
 //! fixture tolerances were measured for: positive terms, with `hypot` in place of a sum of
 //! squares, so a small or far target does not cancel.
 
-use crate::error::{Error, check_positive, finite_value, require};
+use crate::error::{Error, check_finite, check_non_negative, check_positive, finite_value, require};
 use crate::float::Float;
 
 /// The view factor from a differential plane element to a parallel rectangle `a` by `b`
@@ -148,4 +148,88 @@ pub fn element_to_sphere<T: Float>(r: T, d: T) -> Result<T, Error> {
     require(d > r, "d", "must be greater than r")?;
     let t = r / d;
     finite_value(t * t)
+}
+
+// Extend the corner forms oddly in the lateral coordinates; zero edges have zero area.
+fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, Error> {
+    if a == T::ZERO || b == T::ZERO {
+        return Ok(T::ZERO);
+    }
+    let value = if perpendicular {
+        element_to_perpendicular_rectangle(a.abs(), b, c)?
+    } else {
+        element_to_parallel_rectangle(a.abs(), b.abs(), c)?
+    };
+    Ok(if (a < T::ZERO) != (b < T::ZERO) { -value } else { value })
+}
+
+/// View factor from the origin, normal +z, to a rectangle in the plane `z = c`.
+///
+/// For the odd extension `C(x,y,c)` of [`element_to_parallel_rectangle`], the sum is
+/// `C(x1,y1,c) - C(x0,y1,c) - C(x1,y0,c) + C(x0,y0,c)`.
+/// Each corner keeps the positive-term operation order of the corner form.
+/// Coordinates are in one unit; cancellation between corners can reduce accuracy.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite coordinates, `x0 >= x1`, `y0 >= y1`, or
+/// nonpositive/nonfinite `c`, checked in argument order (ordering at `x1` and `y1`).
+/// [`Error::NoValue`] for nonfinite intermediate arithmetic or a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset;
+/// let f = element_to_parallel_rectangle_offset(-1.0_f64, 1.0, -1.0, 1.0, 1.0)?;
+/// assert!(f > 0.5 && f < 1.0);
+/// # Ok::<(), ricemath_viewfactor::Error>(())
+/// ```
+pub fn element_to_parallel_rectangle_offset<T: Float>(
+    x0: T, x1: T, y0: T, y1: T, c: T,
+) -> Result<T, Error> {
+    check_finite("x0", x0)?;
+    check_finite("x1", x1)?;
+    require(x0 < x1, "x1", "must be greater than x0")?;
+    check_finite("y0", y0)?;
+    check_finite("y1", y1)?;
+    require(y0 < y1, "y1", "must be greater than y0")?;
+    check_positive("c", c)?;
+    finite_value(signed_corner(x1, y1, c, false)? - signed_corner(x0, y1, c, false)?
+        - signed_corner(x1, y0, c, false)? + signed_corner(x0, y0, c, false)?)
+}
+
+/// View factor from the origin, normal +z, to a rectangle facing it in `x = d > 0`.
+///
+/// The target spans `y0..y1` and `z0..z1`, with `0 <= z0 < z1`.
+/// For the extension `C(y,z,d)` of [`element_to_perpendicular_rectangle`] odd in y,
+/// the sum is `C(y1,z1,d) - C(y0,z1,d) - C(y1,z0,d) + C(y0,z0,d)`.
+/// Each corner keeps the stable positive-term operation order of the corner form.
+/// Coordinates are in one unit; cancellation between corners can reduce accuracy.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonpositive/nonfinite `d`, nonfinite coordinates,
+/// `y0 >= y1`, `z0 < 0` or `z0 >= z1`, checked in argument order.
+/// Ordering errors name `y1` or `z1`. [`Error::NoValue`] for nonfinite arithmetic.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset;
+/// let f = element_to_perpendicular_rectangle_offset(1.0_f64, -1.0, 1.0, 0.0, 1.0)?;
+/// assert!(f > 0.0 && f < 0.5);
+/// # Ok::<(), ricemath_viewfactor::Error>(())
+/// ```
+pub fn element_to_perpendicular_rectangle_offset<T: Float>(
+    d: T, y0: T, y1: T, z0: T, z1: T,
+) -> Result<T, Error> {
+    check_positive("d", d)?;
+    check_finite("y0", y0)?;
+    check_finite("y1", y1)?;
+    require(y0 < y1, "y1", "must be greater than y0")?;
+    check_non_negative("z0", z0)?;
+    check_finite("z1", z1)?;
+    require(z0 < z1, "z1", "must be greater than z0")?;
+    finite_value(signed_corner(y1, z1, d, true)? - signed_corner(y0, z1, d, true)?
+        - signed_corner(y1, z0, d, true)? + signed_corner(y0, z0, d, true)?)
 }
