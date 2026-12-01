@@ -1,0 +1,60 @@
+# generator: tools/oracle/gen_perp_offset.py 1.0; python 3.13.16; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
+# O: mpmath 70 digits; f32 inputs rounded first; o nearest f64; o_dec 30 digits.
+# S: defining integral, mpmath.quad 30 digits, first eight rows in each type; maximum relative error 1.6e-31.
+# O bound: abs(y-o) <= k*eps*scale; eps=2^-52 or 2^-23; scale=sum(abs(H))/(2*pi*A1).
+# k=262144: power of two >= max(16,4*worst numpy mirror error); worst=46615.3 eps*scale.
+# X: scipy quadrature, first eight f64 rows; abs(y-x)<=k*eps*scale+abs(x-o).
+# Error names checked; NoValue for nonfinite arithmetic; - means absent.
+function	a1	a2	a3	a4	a5	a6	a7	a8	a9	error	o	o_dec	scale	k	x
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	0.0	1.0	-	-	0.20004377607540316	0.200043776075403154239600187202	0.7999562239245969	262144	0.20004377607540308
+perpendicular_rectangles_offset	0.0	2.0	0.0	3.0	0.0	0.5	0.0	3.0	-	-	0.09743509597397851	0.0974350959739785124112616630676	0.8916624485623834	262144	0.09743509597397859
+perpendicular_rectangles_offset	0.2	1.0	-1.0	1.0	0.3	2.0	-0.5	2.0	-	-	0.1860037047940836	0.186003704794083607305166858152	3.015007146597911	262144	0.18600370479408362
+perpendicular_rectangles_offset	1.0	2.0	0.0	1.0	2.0	3.0	2.0	3.0	-	-	0.007627003829795085	0.00762700382979508513383428631225	8.550016306305636	262144	0.00762700382979509
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.5	2.0	0.0	1.0	-	-	0.08666592368964857	0.0866659236896485718972017791334	1.0497289738889728	262144	0.08666592368964857
+perpendicular_rectangles_offset	0.5	1.0	-2.0	-1.0	0.0	1.0	-1.5	-0.5	-	-	0.08279925146836746	0.0827992514683674630865392442351	2.9802755749653262	262144	0.08279925146836745
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	2.0	1.0	2.0	-	-	0.05952075541606475	0.0595207554160647442592619913983	2.2382014775274577	262144	0.05952075541606473
+perpendicular_rectangles_offset	0.1	2.0	0.0	3.0	0.2	1.0	1.0	2.0	-	-	0.04370889941250563	0.0437088994125056305409760628601	0.6725994232600045	262144	0.04370889941250563
+perpendicular_rectangles_offset	0.0	1e-08	0.0	1e-08	0.0	1e-08	0.0	1e-08	-	-	0.20004377607540316	0.200043776075403154239600187202	0.7999562239245969	262144	-
+perpendicular_rectangles_offset	0.0	2e-08	0.0	3.0000000000000004e-08	0.0	5e-09	0.0	3.0000000000000004e-08	-	-	0.09743509597397851	0.0974350959739785136691361539149	0.8916624485623834	262144	-
+perpendicular_rectangles_offset	2e-09	1e-08	-1e-08	1e-08	3e-09	2e-08	-5e-09	2e-08	-	-	0.1860037047940836	0.186003704794083606514986097332	3.015007146597911	262144	-
+perpendicular_rectangles_offset	1e-08	2e-08	0.0	1e-08	2e-08	3.0000000000000004e-08	2e-08	3.0000000000000004e-08	-	-	0.007627003829795089	0.00762700382979508894232078194633	8.550016306305638	262144	-
+perpendicular_rectangles_offset	0.0	100000000.0	0.0	100000000.0	0.0	100000000.0	0.0	100000000.0	-	-	0.20004377607540316	0.200043776075403154239600187202	0.7999562239245969	262144	-
+perpendicular_rectangles_offset	0.0	200000000.0	0.0	300000000.0	0.0	50000000.0	0.0	300000000.0	-	-	0.09743509597397851	0.0974350959739785124112616630676	0.8916624485623834	262144	-
+perpendicular_rectangles_offset	20000000.0	100000000.0	-100000000.0	100000000.0	30000000.0	200000000.0	-50000000.0	200000000.0	-	-	0.1860037047940836	0.186003704794083604205713077161	3.015007146597911	262144	-
+perpendicular_rectangles_offset	100000000.0	200000000.0	0.0	100000000.0	200000000.0	300000000.0	200000000.0	300000000.0	-	-	0.007627003829795085	0.00762700382979508513383428631225	8.550016306305636	262144	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	-3.0	-2.0	-	-	0.0009338378894851385	0.000933837889485138483634268981516	7.450940542223886	262144	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	-0.5	0.5	-	-	0.13191681343940725	0.13191681343940725759664075425	1.294176815525672	262144	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	0.5	1.5	-	-	0.13191681343940725	0.13191681343940725759664075425	1.294176815525672	262144	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	3.0	4.0	-	-	0.0009338378894851385	0.000933837889485138483634268981516	7.450940542223886	262144	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	1000000.0	1000001.0	-	-	7.957747154592115e-26	7.95774715459211420605931396232e-26	2777592.675921655	262144	-
+perpendicular_rectangles_offset	0.0	1e-08	0.0	1.0	0.0	1.0	0.0	1.0	-	-	0.4999999675968409	0.499999967596840898826088685376	50000000.50000003	262144	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1e-08	0.0	1.0	-	-	4.999999675968409e-09	0.00000000499999967596840909287368422483	0.5000000050000003	262144	-
+perpendicular_rectangles_offset	0.0	100000000.0	0.0	1.0	0.0	1.0	0.0	1.0	-	-	2.5e-09	0.00000000249999999999999992042252845405	6.590949620311107e-08	262144	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	100000000.0	0.0	1.0	-	-	0.25	0.249999999999999992042252845405	6.5909496203111075	262144	-
+perpendicular_rectangles_offset	0.0	1e-06	0.0	1.0	0.0	1e-06	0.0	1.0	-	-	0.2928931084956524	0.292893108495652399299889755604	1.7071145111662756	262144	-
+perpendicular_rectangles_offset	0.0	1e-30	0.0	1e-30	0.0	1e+30	0.0	1e+30	-	-	0.0	0.0	4.999999999999999e+119	262144	-
+perpendicular_rectangles_offset	0.0	1e-200	0.0	1e-200	0.0	1e+200	0.0	1e+200	-	NoValue	-	-	-	-	-
+perpendicular_rectangles_offset	nan	1.0	0.0	1.0	0.0	1.0	0.0	1.0	-	InvalidInput:r1	-	-	-	-	-
+perpendicular_rectangles_offset	inf	1.0	0.0	1.0	0.0	1.0	0.0	1.0	-	InvalidInput:r1	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	nan	0.0	1.0	0.0	1.0	0.0	1.0	-	InvalidInput:r1	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	inf	0.0	1.0	0.0	1.0	0.0	1.0	-	InvalidInput:r1	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	nan	1.0	0.0	1.0	0.0	1.0	-	InvalidInput:r1	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	inf	1.0	0.0	1.0	0.0	1.0	-	InvalidInput:r1	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	nan	0.0	1.0	0.0	1.0	-	InvalidInput:r1	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	inf	0.0	1.0	0.0	1.0	-	InvalidInput:r1	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	nan	1.0	0.0	1.0	-	InvalidInput:r2	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	inf	1.0	0.0	1.0	-	InvalidInput:r2	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	nan	0.0	1.0	-	InvalidInput:r2	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	inf	0.0	1.0	-	InvalidInput:r2	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	nan	1.0	-	InvalidInput:r2	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	inf	1.0	-	InvalidInput:r2	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	0.0	nan	-	InvalidInput:r2	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	0.0	inf	-	InvalidInput:r2	-	-	-	-	-
+perpendicular_rectangles_offset	-1.0	1.0	0.0	1.0	0.0	1.0	0.0	1.0	-	InvalidInput:r1	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	-1.0	1.0	0.0	1.0	-	InvalidInput:r2	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	0.0	0.0	1.0	0.0	1.0	0.0	1.0	-	InvalidInput:r1	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	0.0	0.0	1.0	0.0	1.0	-	InvalidInput:r1	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	0.0	0.0	1.0	-	InvalidInput:r2	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	0.0	0.0	-	InvalidInput:r2	-	-	-	-	-
+perpendicular_rectangles_offset	2.0	1.0	0.0	1.0	0.0	1.0	0.0	1.0	-	InvalidInput:r1	-	-	-	-	-
+perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	2.0	1.0	-	InvalidInput:r2	-	-	-	-	-
