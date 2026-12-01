@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not published)
 
-- Repository seeded (gate, rules, licences, lint standard v1).
-- Shared API: the sealed `Float` trait (f32, f64, libm) and `Error` with the input checks.
-- `reciprocity`, `summation_remainder`, `parallel_rectangles` and `perpendicular_rectangles`, with
-  tests and the replay of every fixture row (f64 and f32).
-- Stub modules and specs for the other 22 functions; fixtures for all 26 functions with an mpmath
-  oracle, a second mpmath route (numerical integrals of the definitions) and scipy quadrature;
-  fixture, spec and lint checks in the gate.
+- Relations: reciprocity and the enclosure summation rule.
+- Rectangles: opposed parallel rectangles; perpendicular rectangles with a common edge; parallel rectangles in any position.
+- Disks and cylinders: coaxial disks; a disk to a coaxial annulus; the closed right circular cylinder.
+- Spheres: a sphere to a coaxial disk; a sphere to a rectangle; concentric spheres.
+- 2D strips and tubes: crossed strings; opposed and common-edge strips; offset strips; parallel and concentric cylinders; a plane to a tube row; a strip to a cylinder.
+- Differential elements: a parallel rectangle; a perpendicular rectangle; a coaxial disk; a sphere.
+- Validation report covers all 26 functions for f32 and f64. See `docs/validation-report.json`.
