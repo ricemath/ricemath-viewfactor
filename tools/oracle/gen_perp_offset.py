@@ -66,6 +66,50 @@ def invalid(a: list[Num]) -> str:
     return "-"
 
 
+def validate_routes(a: list[Num], ma: list[Num], o: Num, scale: Num,
+                    dtype: type, values: list[str]) -> None:
+    """Check the independent S and X integrals and record the X value when present."""
+    for route in ("S", "X"):
+        if route == "X" and dtype == np.float32:
+            continue
+        with mp.workdps(30):
+            use_mp = route == "S"
+            integrate = (
+                (lambda f, lo, hi: mp.quad(f, [lo, hi])) if use_mp else
+                (lambda f, lo, hi: quad(f, lo, hi, epsabs=1e-12)[0]))
+            value = integral(ma if use_mp else list(map(float, a)), integrate,
+                             mp.log if use_mp else math.log,
+                             mp.pi if use_mp else math.pi)
+            delta = abs(value - o) / (abs(o) if use_mp else scale)
+            limit = mp.mpf("1e-20") if use_mp else 1e-6
+            assert delta <= limit, (route, delta)
+            if not use_mp:
+                values[-1] = repr(value)
+
+
+def fixture_row(row: list[float], index: int, dtype: type) -> tuple[str, float]:
+    """Format one rounded-input row and return its mirror error in eps*scale units."""
+    a = list(map(dtype, row))
+    error = invalid(a)
+    values = ["-"] * 5
+    worst = 0.
+    if error == "-":
+        mirror, _ = corner_sum(a, (np.hypot, np.log, np.arctan), dtype(np.pi))
+        if not np.isfinite(mirror):
+            error = "NoValue"
+        else:
+            with mp.workdps(70):
+                ma = [mp.mpf(float(v)) for v in a]
+                o, scale = corner_sum(ma, (mp.hypot, mp.log, mp.atan), mp.pi)
+                worst = float(abs(mp.mpf(float(mirror)) - o)
+                              / (mp.mpf(float(np.finfo(dtype).eps)) * scale))
+                values = [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), "K", "-"]
+            if index < 8:
+                validate_routes(a, ma, o, scale, dtype, values)
+    return ("\t".join(["perpendicular_rectangles_offset",
+                        *(repr(float(v)) for v in a), "-", error, *values]), worst)
+
+
 def generate(date: str) -> None:
     """Write both files, with rounded f32 inputs and mirror-derived per-type bounds."""
     base = [0., 1., 0., 1., 0., 1., 0., 1.]
@@ -90,38 +134,9 @@ def generate(date: str) -> None:
         rows, worst = [], 0.
         with np.errstate(all="ignore"):
             for index, row in enumerate(grid):
-                a = list(map(dtype, row))
-                error = invalid(a)
-                values = ["-"] * 5
-                if error == "-":
-                    mirror, _ = corner_sum(a, (np.hypot, np.log, np.arctan), dtype(np.pi))
-                    if not np.isfinite(mirror):
-                        error = "NoValue"
-                    else:
-                        with mp.workdps(70):
-                            ma = [mp.mpf(float(v)) for v in a]
-                            o, scale = corner_sum(ma, (mp.hypot, mp.log, mp.atan), mp.pi)
-                            worst = max(worst, float(abs(mp.mpf(float(mirror)) - o)
-                                                    / (mp.mpf(float(np.finfo(dtype).eps)) * scale)))
-                            values = [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), "K", "-"]
-                        for route in ("S", "X") if index < 8 else ():
-                            if route == "X" and dtype == np.float32:
-                                continue
-                            with mp.workdps(30):
-                                use_mp = route == "S"
-                                integrate = (
-                                    (lambda f, lo, hi: mp.quad(f, [lo, hi])) if use_mp else
-                                    (lambda f, lo, hi: quad(f, lo, hi, epsabs=1e-12)[0]))
-                                value = integral(ma if use_mp else list(map(float, a)), integrate,
-                                                 mp.log if use_mp else math.log,
-                                                 mp.pi if use_mp else math.pi)
-                                delta = abs(value - o) / (abs(o) if use_mp else scale)
-                                limit = mp.mpf("1e-20") if use_mp else 1e-6
-                                assert delta <= limit, (route, delta)
-                                if not use_mp:
-                                    values[-1] = repr(value)
-                rows.append("\t".join(["perpendicular_rectangles_offset",
-                                       *(repr(float(v)) for v in a), "-", error, *values]))
+                formatted, error = fixture_row(row, index, dtype)
+                rows.append(formatted)
+                worst = max(worst, error)
         k = 2 ** math.ceil(math.log2(max(16., 4 * worst)))
         header = [
             (f"# generator: tools/oracle/gen_perp_offset.py 1.1; date {date}; "
