@@ -3,11 +3,11 @@
 
 mod common;
 
+use ricemath_viewfactor::Error;
 use ricemath_viewfactor::element_views::{
     element_to_coaxial_disk, element_to_parallel_rectangle, element_to_perpendicular_rectangle,
     element_to_sphere,
 };
-use ricemath_viewfactor::Error;
 
 #[test]
 fn replay_f64() {
