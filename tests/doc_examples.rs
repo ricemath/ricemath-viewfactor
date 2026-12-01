@@ -2,6 +2,59 @@
 
 use std::{fs, path::Path};
 
+// Given README task groups, when the index is read, then every group links to a guide.
+#[test]
+fn guide_index_covers_readme_task_groups() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    assert!(index.contains("## Which function do I need?"));
+    let readme = include_str!("../README.md");
+    let groups = readme.split("## What you can compute").nth(1).unwrap();
+    let groups = groups.split("## Install").next().unwrap();
+    for link in groups.split("](docs/guide/").skip(1) {
+        let target = link.split(')').next().unwrap();
+        assert!(root.join("docs/guide").join(target).is_file(), "{target}");
+        assert!(index.contains(&format!("]({target})")), "{target}");
+    }
+    for entry in fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            let name = path.file_name().unwrap().to_str().unwrap();
+            if name != "index.md" {
+                assert!(index.contains(&format!("]({name})")), "{name}");
+            }
+        }
+    }
+}
+
+// Given README and guides, when local Markdown links are followed, then all targets exist.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut paths = vec![root.join("README.md")];
+    paths.extend(fs::read_dir(root.join("docs/guide")).unwrap().map(|entry| {
+        entry.unwrap().path()
+    }));
+    for path in paths {
+        if !path.extension().is_some_and(|ext| ext == "md") {
+            continue;
+        }
+        let text = fs::read_to_string(&path).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            let file = target.split('#').next().unwrap();
+            assert!(!file.contains("://"), "external link in {}", path.display());
+            let resolved = if file.is_empty() {
+                path.clone()
+            } else {
+                path.parent().unwrap().join(file)
+            };
+            assert!(resolved.is_file(), "{}: {target}", path.display());
+            assert!(resolved.canonicalize().unwrap().starts_with(root));
+        }
+    }
+}
+
 #[test]
 fn readme_quick_start_block_1() {
     use ricemath_viewfactor::{parallel_rectangles, reciprocity, summation_remainder};
@@ -198,16 +251,16 @@ fn guide_strip_and_tube_view_factors_block_1() {
 #[test]
 fn guide_rust_blocks_match_test_bodies() {
     let tests = include_str!("doc_examples.rs");
-    let pages = [
-        include_str!("../docs/guide/rectangle-view-factors.md"),
-        include_str!("../docs/guide/disk-and-cylinder-view-factors.md"),
-        include_str!("../docs/guide/sphere-view-factors.md"),
-        include_str!("../docs/guide/strip-and-tube-view-factors.md"),
-    ];
-    for page in pages {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for entry in fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if !path.extension().is_some_and(|ext| ext == "md") {
+            continue;
+        }
+        let page = fs::read_to_string(&path).unwrap();
         let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
-        assert_eq!(blocks.len(), 1);
-        let body = blocks[0].split("```").next().unwrap();
+        for block in blocks {
+        let body = block.split("```").next().unwrap();
         let indented: String = body
             .lines()
             .map(|line| {
@@ -222,5 +275,6 @@ fn guide_rust_blocks_match_test_bodies() {
             tests.contains(&indented),
             "guide block must be copied verbatim"
         );
+        }
     }
 }
