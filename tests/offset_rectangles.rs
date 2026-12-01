@@ -56,10 +56,7 @@ fn equal_opposed_matches_parallel_rectangles() {
         };
         let got = parallel_rectangles_offset(r, r, c).unwrap();
         let want = parallel_rectangles(a, b, c).unwrap();
-        assert!(
-            abs_within(got, want, 1e-12),
-            "{a} {b} {c}: {got} vs {want}"
-        );
+        assert!(abs_within(got, want, 1e-12), "{a} {b} {c}: {got} vs {want}");
     }
 }
 
@@ -136,7 +133,7 @@ fn target_halves_sum_to_the_whole() {
     };
     let z = 1.0_f64;
     let whole = parallel_rectangles_offset(r1, r2, z).unwrap();
-    let mid = (r2.y0 + r2.y1) / 2.0;
+    let mid = f64::midpoint(r2.y0, r2.y1);
     let lower = Rect { y1: mid, ..r2 };
     let upper = Rect { y0: mid, ..r2 };
     let sum = parallel_rectangles_offset(r1, lower, z).unwrap()
