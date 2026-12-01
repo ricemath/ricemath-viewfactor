@@ -1,6 +1,6 @@
 # Release 0.1 owner checklist
 
-Release 0.1 is prepared. Nothing is published. The gate result for this release head must be recorded after the final gate run.
+Release 0.1 is prepared. Nothing is published. The gate passed for this release head: `tools/gate.sh` ended with `GATE GREEN`.
 
 ## Before first publish
 
