@@ -1,0 +1,27 @@
+description = "Radiation view factors (configuration factors) in Rust for heat-transfer calculations: closed-form rectangles, coaxial disks, cylinder enclosures, spheres, 2D strips and tubes, differential elements, Hottel's crossed strings, reciprocity and summation. Supports f32, f64 and no_std without allocation."
+topics = [
+    "radiation", "view-factor", "configuration-factor", "heat-transfer",
+    "thermal-radiation", "radiative-heat-transfer", "closed-form", "rectangles",
+    "coaxial-disks", "cylinder-enclosure", "spheres", "crossed-strings",
+    "hottel", "strips", "tubes", "differential-element", "reciprocity",
+    "rust", "no-std", "engineering",
+]
+search_phrases = [
+    "radiation view factor Rust",
+    "heat transfer configuration factors",
+    "parallel rectangle view factor",
+    "perpendicular rectangles common edge view factor",
+    "offset parallel rectangles view factor",
+    "coaxial parallel disks view factor",
+    "disk to annulus radiation view factor",
+    "closed cylinder enclosure view factors",
+    "sphere to disk view factor",
+    "concentric spheres view factor",
+    "Hottel crossed strings method Rust",
+    "infinitely long strips view factor",
+    "parallel cylinders radiation view factor",
+    "plane to tube row view factor",
+    "differential element to rectangle view factor",
+    "radiation reciprocity summation rule",
+    "no_std view factors f32 f64",
+]
