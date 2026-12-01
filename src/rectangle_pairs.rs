@@ -72,7 +72,8 @@ fn d_term<T: Float>(x: T, p: T, q: T) -> T {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `a`, `b` or `c` is not finite and greater than 0 (checked
-/// in this order). [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// in this order). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///
@@ -142,7 +143,8 @@ fn log_part<T: Float>(u: T, v: T, r: T, r2: T) -> T {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `w`, `h` or `l` is not finite and greater than 0 (checked
-/// in this order). [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// in this order). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///

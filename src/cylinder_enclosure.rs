@@ -50,8 +50,8 @@ fn common_parts<T: Float>(r: T, h: T) -> (T, T, T) {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0, checked in
-/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///
@@ -91,8 +91,8 @@ pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0, checked in
-/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///
@@ -131,8 +131,8 @@ pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0, checked in
-/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///
@@ -172,8 +172,8 @@ pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0, checked in
-/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// that order (names `"r"` and `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///

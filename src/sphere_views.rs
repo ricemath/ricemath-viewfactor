@@ -38,8 +38,8 @@ use crate::float::Float;
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `r` or `h` is not finite and greater than 0 (checked in
-/// this order, names `"r"` and `"h"`). [`Error::NoValue`] when a ratio of the inputs
-/// overflows the float type.
+/// this order, names `"r"` and `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///
@@ -90,8 +90,8 @@ pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `a`, `b` or `h` is not finite and greater than 0 (checked
-/// in this order, names `"a"`, `"b"` and `"h"`). [`Error::NoValue`] when a ratio of the
-/// inputs overflows the float type.
+/// in this order, names `"a"`, `"b"` and `"h"`). [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///
@@ -99,8 +99,7 @@ pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// use ricemath_viewfactor::sphere_to_rectangle_corner;
 /// // A unit square with the center on the normal through one corner, at distance 1:
 /// // F = 1/24.
-/// let f = sphere_to_rectangle_corner(1.0_f64, 1.0, 1.0)
-///     .unwrap();
+/// let f = sphere_to_rectangle_corner(1.0_f64, 1.0, 1.0).unwrap();
 /// assert!((f - 1.0 / 24.0).abs() < 1e-15);
 /// ```
 ///

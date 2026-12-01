@@ -79,7 +79,8 @@ fn corner<T: Float>(x: T, y: T) -> T {
 /// or when `x0 >= x1` or `y0 >= y1` (the four coordinates are checked, then the two
 /// inequalities). The same checks use the name `"r2"`. The name `"z"` when `z` is not
 /// finite and greater than 0. The checks run in the order `r1`, `r2`, `z`.
-/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
 /// # Examples
 ///
