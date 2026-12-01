@@ -1,10 +1,10 @@
 //! A differential plane element to a finite surface.
 //!
-//! The four view factors are a parallel rectangle (the normal through one corner), a
-//! perpendicular rectangle, a coaxial disk and a sphere. Status: implemented (spec
-//! `spec/element_views.yaml`). Each closed form is evaluated in the operation order the
+//! The view factors cover parallel and perpendicular rectangles (corner and offset),
+//! a coaxial disk and a sphere. Status: implemented (specs `spec/element_views.yaml`
+//! and `spec/element_offset.yaml`). Each closed form keeps the operation order the
 //! fixture tolerances were measured for: positive terms, with `hypot` in place of a sum of
-//! squares, so a small or far target does not cancel.
+//! squares. Offset views use signed corner sums, which can cancel.
 
 use crate::error::{
     Error, check_finite, check_non_negative, check_positive, finite_value, require,
@@ -162,10 +162,10 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
     } else {
         element_to_parallel_rectangle(a.abs(), b.abs(), c)?
     };
-    Ok(if (a < T::ZERO) != (b < T::ZERO) {
-        -value
-    } else {
+    Ok(if (a < T::ZERO) == (b < T::ZERO) {
         value
+    } else {
+        -value
     })
 }
 
