@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: offset_rectangles
 module: offset_rectangles
-status: planned
+status: implemented
 row: PARALLEL-RECTANGLES-OFFSET
 functions: [parallel_rectangles_offset]
 signatures: |
