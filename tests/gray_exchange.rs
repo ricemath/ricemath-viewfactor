@@ -1,5 +1,7 @@
 //! Gray exchange: generated routes O/X, input errors, and physical properties.
-use ricemath_viewfactor::relations::{reradiating_exchange, shielded_plates_exchange, two_surface_exchange};
+use ricemath_viewfactor::relations::{
+    reradiating_exchange, shielded_plates_exchange, two_surface_exchange,
+};
 use ricemath_viewfactor::{Error, Float};
 
 fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
@@ -8,13 +10,21 @@ fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
         let field = |i| fields.get(i).copied().ok_or("missing column");
-        let parse = |i| -> Result<T, Box<dyn core::error::Error>> {
-            Ok(T::from_f64(field(i)?.parse()?))
-        };
+        let parse =
+            |i| -> Result<T, Box<dyn core::error::Error>> { Ok(T::from_f64(field(i)?.parse()?)) };
         let got = match field(0)? {
-            "two_surface_exchange" => { counts[0] += 1; two_surface_exchange(parse(1)?, parse(2)?, parse(3)?, parse(4)?, parse(5)?) }
-            "reradiating_exchange" => { counts[1] += 1; reradiating_exchange(parse(1)?, parse(2)?, parse(3)?, parse(4)?, parse(5)?) }
-            "shielded_plates_exchange" => { counts[2] += 1; shielded_plates_exchange(parse(1)?, parse(2)?, parse(3)?, field(4)?.parse()?) }
+            "two_surface_exchange" => {
+                counts[0] += 1;
+                two_surface_exchange(parse(1)?, parse(2)?, parse(3)?, parse(4)?, parse(5)?)
+            }
+            "reradiating_exchange" => {
+                counts[1] += 1;
+                reradiating_exchange(parse(1)?, parse(2)?, parse(3)?, parse(4)?, parse(5)?)
+            }
+            "shielded_plates_exchange" => {
+                counts[2] += 1;
+                shielded_plates_exchange(parse(1)?, parse(2)?, parse(3)?, field(4)?.parse()?)
+            }
             name => return Err(format!("unknown function {name}").into()),
         };
         let error = field(10)?;
@@ -68,6 +78,9 @@ fn black_reciprocity_shields_and_precision() -> Result<(), Error> {
         assert!(next < previous);
         previous = next;
     }
-    assert_eq!(reradiating_exchange(0.3, 0.8, 1.0, 1.0, 1.0)?, two_surface_exchange(0.3, 0.8, 1.0, 1.0, 1.0)?);
+    assert_eq!(
+        reradiating_exchange(0.3, 0.8, 1.0, 1.0, 1.0)?,
+        two_surface_exchange(0.3, 0.8, 1.0, 1.0, 1.0)?
+    );
     Ok(())
 }
