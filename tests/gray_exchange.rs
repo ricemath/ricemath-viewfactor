@@ -86,7 +86,7 @@ fn invalid_inputs() {
     for bad in [0.0, -1.0, 1.01, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
         for exchange in [two_surface_exchange::<f64>, reradiating_exchange::<f64>] {
             for (i, name) in ["e1", "e2", "a1", "a2", "f12"].iter().enumerate() {
-                if (i == 2 || i == 3) && bad == 1.01 {
+                if (i == 2 || i == 3) && bad > 0.0 && bad.is_finite() {
                     continue;
                 }
                 let mut a = [0.5, 0.8, 0.4, 1.0, 0.2];
