@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: sphere_views
 module: sphere_views
-status: planned
+status: implemented
 row: SPHERE-VIEWS
 functions: [sphere_to_coaxial_disk, sphere_to_rectangle_corner, concentric_spheres]
 signatures: |
