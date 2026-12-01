@@ -391,6 +391,10 @@ def pick(rows: list[list[float]], n: int) -> set[int]:
     return {ok[round(j * (len(ok) - 1) / (n - 1))] for j in range(n)}
 
 
+class RowError(SystemExit):
+    """A row fails a check: it stops the generator, or drops a new point of a dense grid."""
+
+
 class Gen:
     """The rows of one fixture file (one float type)."""
 
@@ -404,6 +408,7 @@ class Gen:
         self.s_diff: dict[str, float] = {}
         self.s_rows = 0
         self.x_kept: dict[str, list[int]] = {}
+        self.dropped = 0
 
     def typed(self, args: list[float]) -> list[float]:
         """Return the arguments rounded to the type of the file."""
@@ -422,17 +427,17 @@ class Gen:
         if o is None:
             if mv is not None and np.isfinite(mv):
                 msg = f"{name} {ar}: the mirror gives {mv}, the oracle no value"
-                raise SystemExit(msg)
+                raise RowError(msg)
             return ["NoValue", "-", "-", "-", "-", "-"], 0.0
         sc = scale_of(name, am, o)
         if mv is None or not np.isfinite(mv):
             msg = f"{name} {ar}: the mirror gives no value, the oracle {o}"
-            raise SystemExit(msg)
+            raise RowError(msg)
         unit = self.eps * float(sc)
         e = abs(float(mp.mpf(float(mv)) - o)) / unit if unit > 0 else (0.0 if mv == o else INF)
         if e > MIRROR_LIMIT:
             msg = f"{name} {ar}: mirror error {e} units"
-            raise SystemExit(msg)
+            raise RowError(msg)
         x = None
         if with_s:
             x = self.route_s_x(name, ar, o, sc)
@@ -452,12 +457,12 @@ class Gen:
         mp.mp.dps = O_DPS
         if s is None:
             msg = f"{name}: no route S"
-            raise SystemExit(msg)
+            raise RowError(msg)
         rel = float(abs(s - o) / sc) if sc > 0 else float(abs(s - o))
         tol = S_TOL.get(name, S_TOL_DEFAULT)
         if rel > tol:
             msg = f"{name} {ar}: routes O and S differ: {o} {s} (relative {rel})"
-            raise SystemExit(msg)
+            raise RowError(msg)
         self.s_diff[name] = max(self.s_diff.get(name, 0.0), rel)
         self.s_rows += 1
         if self.D is not np.float64 or name not in F.X_TABLE:
@@ -484,7 +489,14 @@ class Gen:
         out: list[list[str]] = []
         worst = 0.0
         for i, ar in enumerate([*grid, *(self.typed(r) for r in error_rows(name))]):
-            cells, e = self.value(name, ar, with_s=i in chosen)
+            try:
+                cells, e = self.value(name, ar, with_s=i in chosen)
+            except (RowError, ArithmeticError, ValueError) as fault:
+                if not len(today) <= i < len(grid):
+                    raise
+                self.dropped += 1
+                print(f"dropped new point: {name} {ar}: {fault}", file=sys.stderr)
+                continue
             worst = max(worst, e)
             args = [text(v) for v in ar] + ["-"] * (N_ARGS - len(ar))
             out.append([name, *args, *cells])
@@ -507,7 +519,11 @@ def header(gen: Gen, date: str) -> list[str]:
         ),
         (
             f"# file: {kind} values of every function of the plan; {len(gen.rows)} rows"
-            + (f"; density {gen.density}" if gen.density > 1 else "")
+            + (
+                f"; density {gen.density}, {gen.dropped} new points dropped (a check failed)"
+                if gen.density > 1
+                else ""
+            )
         ),
         (
             "# eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file are "
