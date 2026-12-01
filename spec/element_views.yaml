@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: element_views
+module: element_views
+status: planned
+row: ELEMENT-VIEWS
+functions: [element_to_parallel_rectangle, element_to_perpendicular_rectangle, element_to_coaxial_disk, element_to_sphere]
+signatures: |
+  pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Error>
+  pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Error>
+  pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error>
+  pub fn element_to_sphere<T: Float>(r: T, d: T) -> Result<T, Error>
+summary: "a differential plane element to a parallel rectangle (normal through a corner), a perpendicular rectangle, a coaxial disk and a sphere"
+fixture: values.tsv element_to_parallel_rectangle
+formula: "parallel: (X/sqrt(1+X^2) atan(Y/sqrt(1+X^2)) + Y/sqrt(1+Y^2) atan(X/sqrt(1+Y^2))) / (2 pi), X = a/c, Y = b/c; perpendicular: (atan X - atan(X/s)/s) / (2 pi), s = sqrt(1 + Y^2); disk: R^2/(1 + R^2), R = r/h; sphere: (r/d)^2"
+range_note: "every length finite and > 0, d > r (else InvalidInput, in the order of the arguments); no validity range"
+citations:
+  - source: "Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue; its entries cite the original papers; terms of use not checked; not opened in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, R. and Howell, J. R., Thermal Radiation Heat Transfer (book; the view-factor algebra and the standard configurations; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), version 1.4.1"
+    locator: "routes O and S only (the oracle of tools/oracle/formulas.py)"
+    read: none
+  - source: "scipy (Python package), version 1.18.1"
+    locator: "route X only (scipy.integrate.quad and dblquad of the defining integrals, float64); its source was not read"
+    read: none
+validation:
+  - route: O
+    what: "the closed forms in mpmath at 70 digits; route S: the kernel cos t1 cos t2 / (pi S^2) integrated over the target surface (mpmath.quad, an inner integral by hand) (the generator stops when O and S differ); values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/element_views.rs
+  - route: X
+    what: "scipy quad of the same integrals (perpendicular rectangle and disk, 8 rows each); none for the others; check as in the fixture header"
+    test: tests/element_views.rs
+  - route: P
+    what: "four parallel rectangles around the foot of the normal give the infinite plane (4 F -> 1); the disk tends to 1 for a large disk; the perpendicular rectangle tends to 1/4 for a large rectangle near the element; f32 agrees with f64"
+    test: tests/element_views.rs
+types: [f32, f64]

@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: relations
+module: relations
+status: implemented
+row: seed
+functions: [reciprocity, summation_remainder]
+signatures: |
+  pub fn reciprocity<T: Float>(f12: T, a1: T, a2: T) -> Result<T, Error>
+  pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error>
+summary: "the reciprocity rule A1 F12 = A2 F21 and the summation rule of an enclosure"
+fixture: values.tsv reciprocity
+formula: "F21 = F12 A1 / A2; remainder = 1 - sum of the known view factors of one surface"
+range_note: "f12 and each known item a view factor in [0, 1], a1, a2 finite and > 0 (else InvalidInput); NoValue: a reciprocity result > 1 + 2 eps, a sum of the known items > 1 + n eps; a result above 1 (or below 0) by rounding only gives 1 (or 0)"
+citations:
+  - source: "Siegel, R. and Howell, J. R., Thermal Radiation Heat Transfer (book; the view-factor algebra and the standard configurations; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), version 1.4.1"
+    locator: "routes O and S only (the oracle of tools/oracle/formulas.py)"
+    read: none
+  - source: "scipy (Python package), version 1.18.1"
+    locator: "route X only (scipy.integrate.quad and dblquad of the defining integrals, float64); its source was not read"
+    read: none
+validation:
+  - route: O
+    what: "exact rational arithmetic of the binary inputs in mpmath at 70 digits; route S: Python fractions (exact) (the generator stops when O and S differ); values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/relations.rs
+  - route: X
+    what: "none: no independent package has these relations; the x column is '-'; check as in the fixture header"
+    test: tests/relations.rs
+  - route: P
+    what: "reciprocity there and back gives the start value; the limits 1 and 0 of the rounding rule; NoValue rows; the input checks come first, in the order of the arguments"
+    test: tests/relations.rs
+types: [f32, f64]

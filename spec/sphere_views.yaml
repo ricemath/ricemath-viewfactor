@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: sphere_views
+module: sphere_views
+status: planned
+row: SPHERE-VIEWS
+functions: [sphere_to_coaxial_disk, sphere_to_rectangle_corner, concentric_spheres]
+signatures: |
+  pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error>
+  pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error>
+  pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error>
+summary: "a sphere to a coaxial disk and to a rectangle (center over a corner), and concentric spheres"
+fixture: values.tsv sphere_to_coaxial_disk
+formula: "disk: (1 - 1/sqrt(1 + R^2)) / 2, R = r/h; rectangle: atan(X Y / sqrt(1 + X^2 + Y^2)) / (4 pi), X = a/h, Y = b/h; concentric: (r_inner/r_outer)^2"
+range_note: "every length finite and > 0, r_outer > r_inner (else InvalidInput, in the order of the arguments); no validity range"
+citations:
+  - source: "Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue; its entries cite the original papers; terms of use not checked; not opened in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, R. and Howell, J. R., Thermal Radiation Heat Transfer (book; the view-factor algebra and the standard configurations; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), version 1.4.1"
+    locator: "routes O and S only (the oracle of tools/oracle/formulas.py)"
+    read: none
+  - source: "scipy (Python package), version 1.18.1"
+    locator: "route X only (scipy.integrate.quad and dblquad of the defining integrals, float64); its source was not read"
+    read: none
+validation:
+  - route: O
+    what: "the closed forms in mpmath at 70 digits; route S: the solid angle of the disk or the rectangle by quadrature (mpmath.quad); concentric spheres in exact rational arithmetic (the generator stops when O and S differ); values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/sphere_views.rs
+  - route: X
+    what: "scipy quad of the solid angle of the disk (8 rows); none for the others; check as in the fixture header"
+    test: tests/sphere_views.rs
+  - route: P
+    what: "four rectangles around the foot of the normal give the infinite plane: 4 F -> 1/2 for large a, b; the disk tends to 1/2 for a large disk; f32 agrees with f64"
+    test: tests/sphere_views.rs
+types: [f32, f64]

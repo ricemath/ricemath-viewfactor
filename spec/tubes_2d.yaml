@@ -1,0 +1,42 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: tubes_2d
+module: tubes_2d
+status: planned
+row: TUBES-2D
+functions: [parallel_cylinders, concentric_cylinders, plane_to_tube_row, strip_to_cylinder]
+signatures: |
+  pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error>
+  pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error>
+  pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error>
+  pub fn strip_to_cylinder<T: Float>(r: T, b1: T, b2: T, c: T) -> Result<T, Error>
+summary: "infinitely long cylinders (2D): two equal parallel cylinders, concentric cylinders, a plane to a row of tubes, a strip to a parallel cylinder"
+fixture: values.tsv parallel_cylinders
+formula: "parallel: (sqrt(X^2 - 1) + asin(1/X) - X) / pi, X = d/(2r); concentric: r_inner/r_outer; tube row: 1 - sqrt(1 - x^2) + x atan(sqrt(1/x^2 - 1)), x = d/s; strip: r/(b2 - b1) (atan(b2/c) - atan(b1/c))"
+range_note: "lengths finite and > 0, b1, b2 finite, d >= 2r, r_outer > r_inner, s >= d, b2 > b1, c > r (else InvalidInput, in the order of the arguments); no validity range"
+citations:
+  - source: "Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue; its entries cite the original papers; terms of use not checked; not opened in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, R. and Howell, J. R., Thermal Radiation Heat Transfer (book; the view-factor algebra and the standard configurations; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Hottel, H. C. and Sarofim, A. F., Radiative Transfer (book; the crossed-strings method; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), version 1.4.1"
+    locator: "routes O and S only (the oracle of tools/oracle/formulas.py)"
+    read: none
+  - source: "scipy (Python package), version 1.18.1"
+    locator: "route X only (scipy.integrate.quad and dblquad of the defining integrals, float64); its source was not read"
+    read: none
+validation:
+  - route: O
+    what: "the closed forms in mpmath at 70 digits; route S: the 2D element view factor integrated around the source cylinder or over the strip or the pitch (mpmath.quad; the tube row with the union of the tube shadows); concentric cylinders in exact rational arithmetic (the generator stops when O and S differ); values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/tubes_2d.rs
+  - route: X
+    what: "scipy quad of the element view factor (strip to cylinder, 8 rows); none for the others; check as in the fixture header"
+    test: tests/tubes_2d.rs
+  - route: P
+    what: "touching cylinders give 1/2 - 1/pi; touching tubes give 1; reciprocity of the strip and the cylinder; f32 agrees with f64"
+    test: tests/tubes_2d.rs
+types: [f32, f64]

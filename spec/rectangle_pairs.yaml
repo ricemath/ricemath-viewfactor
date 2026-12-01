@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: rectangle_pairs
+module: rectangle_pairs
+status: implemented
+row: seed
+functions: [parallel_rectangles, perpendicular_rectangles]
+signatures: |
+  pub fn parallel_rectangles<T: Float>(a: T, b: T, c: T) -> Result<T, Error>
+  pub fn perpendicular_rectangles<T: Float>(w: T, h: T, l: T) -> Result<T, Error>
+summary: "two equal directly opposed parallel rectangles, and two rectangles with a common edge in perpendicular planes"
+fixture: values.tsv parallel_rectangles
+formula: "parallel: F = 2/(pi X Y) [ln sqrt((1+X^2)(1+Y^2)/(1+X^2+Y^2)) + X sqrt(1+Y^2) atan(X/sqrt(1+Y^2)) + Y sqrt(1+X^2) atan(Y/sqrt(1+X^2)) - X atan X - Y atan Y], X = a/c, Y = b/c; perpendicular: F = 1/(pi W) [W atan(1/W) + H atan(1/H) - R atan(1/R) + 1/4 ln(A B^(W^2) C^(H^2))], W = w/l, H = h/l, R^2 = W^2 + H^2, A = (1+W^2)(1+H^2)/(1+W^2+H^2), B = W^2(1+W^2+H^2)/((1+W^2) R^2), C = H^2(1+W^2+H^2)/((1+H^2) R^2); both evaluated without cancellation (module doc)"
+range_note: "every length finite and > 0 (else InvalidInput, in the order of the arguments); NoValue only when a ratio of the inputs overflows the float type; no validity range (exact closed forms)"
+citations:
+  - source: "Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue; its entries cite the original papers; terms of use not checked; not opened in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, R. and Howell, J. R., Thermal Radiation Heat Transfer (book; the view-factor algebra and the standard configurations; not on the machine of the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), version 1.4.1"
+    locator: "routes O and S only (the oracle of tools/oracle/formulas.py)"
+    read: none
+  - source: "scipy (Python package), version 1.18.1"
+    locator: "route X only (scipy.integrate.quad and dblquad of the defining integrals, float64); its source was not read"
+    read: none
+validation:
+  - route: O
+    what: "the catalogue forms in mpmath at 70 digits; route S: parallel: the 16-term corner-function sum; perpendicular: the element view factor integrated over the source rectangle (mpmath.quad, the inner integral by hand) (the generator stops when O and S differ); values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/rectangle_pairs.rs
+  - route: X
+    what: "scipy dblquad of the kernel over the two projections (parallel rectangles, 8 rows); none for the perpendicular rectangles; check as in the fixture header"
+    test: tests/rectangle_pairs.rs
+  - route: P
+    what: "a cube and a box: the summation rule over the faces; symmetry and reciprocity; the limits a b / (pi c^2) far apart and the 2D value for a long common edge; f32 agrees with f64; the input checks come first"
+    test: tests/rectangle_pairs.rs
+types: [f32, f64]
