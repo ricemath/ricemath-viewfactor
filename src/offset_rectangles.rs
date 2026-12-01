@@ -64,27 +64,43 @@ fn corner<T: Float>(x: T, y: T) -> T {
 ///
 /// Coordinates and `z` are in one unit; only their ratios count.
 ///
+/// # Usage
+///
+/// Use for facing parallel rectangles with parallel edges, including unequal or shifted ones.
+/// Prefer [`crate::parallel_rectangles`] for equal, directly opposed rectangles.
+/// Each [`Rect`] has finite coordinates with `x0 < x1` and `y0 < y1`;
+/// plane separation `z` must be finite and positive. All coordinates and `z` share one unit.
+/// Coordinates may be negative, but reversed bounds are invalid. Small or distant targets
+/// cause cancellation in the corner sum; prefer `f64` when this loss matters.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with the name `"r1"` when a coordinate of `r1` is not finite,
 /// or when `x0 >= x1` or `y0 >= y1` (the four coordinates are checked, then the two
 /// inequalities). The same checks use the name `"r2"`. The name `"z"` when `z` is not
 /// finite and greater than 0. The checks run in the order `r1`, `r2`, `z`.
-/// [`Error::NoValue`] when a ratio of the inputs overflows the float type.
+/// [`Error::NoValue`] when input ratios or intermediate arithmetic
+/// produce a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let r = ricemath_viewfactor::offset_rectangles::Rect {
+/// use ricemath_viewfactor::{parallel_rectangles_offset, Rect};
+/// let r = Rect {
 ///     x0: 0.0_f64,
 ///     x1: 1.0,
 ///     y0: 0.0,
 ///     y1: 1.0,
 /// };
-/// let f = ricemath_viewfactor::offset_rectangles::parallel_rectangles_offset(r, r, 1.0).unwrap();
+/// let f = parallel_rectangles_offset(r, r, 1.0).unwrap();
 /// // Two unit squares at distance 1: F = 0.19982..., within 1e-12.
 /// assert!((f - 0.199_824_895_698_387).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`crate::parallel_rectangles`] uses a form without cancellation for equal opposed rectangles.
+/// [`crate::perpendicular_rectangles`] handles rectangles sharing an edge in perpendicular planes.
 pub fn parallel_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>, z: T) -> Result<T, Error> {
     check_rect("r1", r1)?;
     check_rect("r2", r2)?;
