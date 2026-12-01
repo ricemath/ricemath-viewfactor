@@ -8,6 +8,8 @@ use ricemath_viewfactor::element_views::{
 use ricemath_viewfactor::{Error, Float};
 
 fn replay<T: Float>(text: &str, expected_x: usize) -> Result<(), Box<dyn core::error::Error>> {
+    nonfinite::<T>(parallel, [0., 1., 0., 1., 1.], "x0 x1 y0 y1 c");
+    nonfinite::<T>(perpendicular, [1., 0., 1., 0., 1.], "d y0 y1 z0 z1");
     let mut xs = [0; 2];
     let mut rows = [0; 2];
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
@@ -51,13 +53,11 @@ fn replay<T: Float>(text: &str, expected_x: usize) -> Result<(), Box<dyn core::e
 
 #[test]
 fn generated_f64() -> Result<(), Box<dyn core::error::Error>> {
-    nonfinite::<f64>();
     replay::<f64>(include_str!("data/element_offset.tsv"), 8)
 }
 
 #[test]
 fn generated_f32() -> Result<(), Box<dyn core::error::Error>> {
-    nonfinite::<f32>();
     replay::<f32>(include_str!("data/element_offset_f32.tsv"), 0)
 }
 
@@ -89,28 +89,16 @@ fn corners_tiles_symmetry_and_precision() -> Result<(), Error> {
     Ok(())
 }
 
-fn nonfinite<T: Float>() {
-    for (view, base, names) in [
-        (
-            parallel::<T> as fn(T, T, T, T, T) -> Result<T, Error>,
-            [0., 1., 0., 1., 1.],
-            ["x0", "x1", "y0", "y1", "c"],
-        ),
-        (
-            perpendicular::<T>,
-            [1., 0., 1., 0., 1.],
-            ["d", "y0", "y1", "z0", "z1"],
-        ),
-    ] {
-        for (i, name) in names.into_iter().enumerate() {
-            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-                let mut a = base.map(T::from_f64);
-                a[i] = T::from_f64(bad);
-                let [a, b, c, d, e] = a;
-                assert!(
-                    matches!(view(a,b,c,d,e), Err(Error::InvalidInput { name: n, .. }) if n == name)
-                );
-            }
+type View<T> = fn(T, T, T, T, T) -> Result<T, Error>;
+fn nonfinite<T: Float>(view: View<T>, base: [f64; 5], names: &str) {
+    for (i, name) in names.split_whitespace().enumerate() {
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let mut a = base.map(T::from_f64);
+            a[i] = T::from_f64(bad);
+            let [a, b, c, d, e] = a;
+            assert!(
+                matches!(view(a,b,c,d,e), Err(Error::InvalidInput { name: n, .. }) if n == name)
+            );
         }
     }
 }

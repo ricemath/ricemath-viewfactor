@@ -159,15 +159,12 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
 }
 
 /// View factor from the origin, normal +z, to a rectangle in the plane `z = c`.
-/// For the odd extension `C(x,y,c)` of [`element_to_parallel_rectangle`], the sum is
-/// `C(x1,y1,c) - C(x0,y1,c) - C(x1,y0,c) + C(x0,y0,c)`.
+/// Sum: `C(x1,y1,c)-C(x0,y1,c)-C(x1,y0,c)+C(x0,y0,c)`, with C the parallel corner form odd in x/y.
 /// Lengths share one unit; signed corners keep the stable corner order but can cancel.
-///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite coordinates, `x0 >= x1`, `y0 >= y1`, or
 /// nonpositive/nonfinite `c`, checked in argument order (ordering at `x1` and `y1`).
 /// [`Error::NoValue`] for nonfinite intermediate arithmetic or a nonfinite result.
-///
 /// # Examples
 /// ```
 /// use ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset;
@@ -198,15 +195,12 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
 
 /// View factor from the origin, normal +z, to a rectangle facing it in `x = d > 0`.
 /// The target spans `y0..y1` and `z0..z1`, with `0 <= z0 < z1`.
-/// For the extension `C(y,z,d)` of [`element_to_perpendicular_rectangle`] odd in y,
-/// the sum is `C(y1,z1,d) - C(y0,z1,d) - C(y1,z0,d) + C(y0,z0,d)`.
+/// Sum: `C(y1,z1,d)-C(y0,z1,d)-C(y1,z0,d)+C(y0,z0,d)`, with C the perpendicular corner form odd in y.
 /// Lengths share one unit; signed corners keep the stable corner order but can cancel.
-///
 /// # Errors
 /// [`Error::InvalidInput`] for nonpositive/nonfinite `d`, nonfinite coordinates,
 /// `y0 >= y1`, `z0 < 0` or `z0 >= z1`, checked in argument order.
 /// Ordering errors name `y1` or `z1`. [`Error::NoValue`] for nonfinite arithmetic.
-///
 /// # Examples
 /// ```
 /// use ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset;

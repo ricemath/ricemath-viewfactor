@@ -37,23 +37,6 @@ def corners(a: list[Num], dtype: type | None = None, *, perpendicular: bool) -> 
     return ((terms[0] + terms[1]) + terms[2]) + terms[3], sum(map(abs, terms))
 
 
-def invalid(a: list[Num], *, perpendicular: bool) -> str:
-    """Return the first invalid argument in signature order."""
-    names = ("d", "y0", "y1", "z0", "z1") if perpendicular else (
-        "x0", "x1", "y0", "y1", "c")
-    for i, (name, value) in enumerate(zip(names, a, strict=True)):
-        bad = not math.isfinite(value)
-        if name in {"c", "d"}:
-            bad |= value <= 0
-        if name == "z0":
-            bad |= value < 0
-        if name in {"x1", "y1", "z1"}:
-            bad |= value <= a[i - 1]
-        if bad:
-            return f"InvalidInput:{name}"
-    return "-"
-
-
 def integrals(a: list[Num], *, perpendicular: bool) -> tuple[Num, float]:
     """Integrate cos(theta1)*cos(theta2)/(pi*S^2) over the target, routes S/X."""
     if perpendicular:
@@ -85,16 +68,19 @@ def generate(date: str) -> None:
                             [-size, size, -size, size, 1.])
             grid += [[1., 1e6, 1e6+1., 1., 2.] if perpendicular else
                      [1e6, 1e6+1., 1e6, 1e6+1., 1.]]
+            errors = ["-"] * len(grid)
             grid += ([[0., 0., 1., 0., 1.], [1., 1., 0., 0., 1.],
                       [1., 0., 1., -1., 1.], [1., 0., 1., 1., 0.],
                       [1e-30, 0., 1e30, 0., 1e30]] if perpendicular else
                      [[1., 0., 0., 1., 1.], [0., 1., 1., 0., 1.],
                       [0., 1., 0., 1., 0.], [0., 1., 0., 1., -1.],
                       [0., 1e30, 0., 1e30, 1e-30]])
+            errors += [f"InvalidInput:{n}" for n in
+                       (("d", "y1", "z0", "z1") if perpendicular else ("x1", "y1", "c", "c"))] + ["-"]
             function_rows, worst = [], 0.
-            for index, row in enumerate(grid):
+            for index, (row, error) in enumerate(zip(grid, errors, strict=True)):
                 a = list(map(dtype, row))
-                error, values = invalid(a, perpendicular=perpendicular), ["-"]*5
+                values = ["-"]*5
                 if error == "-":
                     with np.errstate(all="ignore"), mp.workdps(70):
                         mirror, _ = corners(a, dtype, perpendicular=perpendicular)
@@ -127,7 +113,7 @@ def generate(date: str) -> None:
                   "\terror\to\to_dec\tscale\tk\tx"]
         path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
         (path / f"element_offset{suffix}.tsv").write_text(
-            "\n".join(header+rows)+"\n", encoding="utf-8")
+            "\n".join(["; ".join(header[:-1]), header[-1], *rows])+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
