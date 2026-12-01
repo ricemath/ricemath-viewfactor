@@ -116,16 +116,17 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
                 raise ValueError(message)
             y, _ = closed(kind, a, dtype)
             worst[kind] = max(worst[kind], float(abs(mp.mpf(float(y)) - o) / (eps * scale)))
-            rows.append((kind, prefix, [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), "", repr(x)]))
+            tail = [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), "", repr(x)]
+            rows.append((kind, prefix, tail))
     ks = [max(16, 2 ** math.ceil(math.log2(max(1, 4 * v)))) for v in worst]
     header = [
-        f"# gen_gray_exchange.py 1.0; python {platform.python_version()}; date {date}; dps 70; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-        "# O: exact binary inputs; S: independent radiosity lu_solve, agreement 1e-55*scale. "
-        "O bound: k*eps*scale, scale=abs(o); eps=file type epsilon; o=f64, o_dec=30 digits.",
-        f"# k=max(16,power-of-two >=4*worst mirror error/(eps*scale))); worst={worst}. "
+        (f"# gen_gray_exchange.py 1.0; python {platform.python_version()}; date {date}; dps 70; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}"),
+        ("# O: exact binary inputs; S: independent radiosity lu_solve, agreement 1e-55*scale. "
+        "O bound: k*eps*scale, scale=abs(o); eps=file type epsilon; o=f64, o_dec=30 digits."),
+        (f"# k=max(16,power-of-two >=4*worst mirror error/(eps*scale))); worst={worst}. "
         "X: numpy.linalg.solve, checked within 1e-6*scale; bound=k*eps*scale+abs(x-o). "
-        "Error: '-' value, InvalidInput:<argument>, NoValue; unused arguments '-'.",
+        "Error: '-' value, InvalidInput:<argument>, NoValue; unused arguments '-'."),
         "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\ta9\terror\to\to_dec\tscale\tk\tx",
     ]
     for kind, prefix, tail in rows:
@@ -133,7 +134,8 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
             tail[3] = str(ks[kind])
         header.append("\t".join(prefix + tail))
     suffix = "_f32" if dtype == np.float32 else ""
-    target = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / f"gray_exchange{suffix}.tsv"
+    root = pathlib.Path(__file__).resolve().parents[2]
+    target = root / "tests/data" / f"gray_exchange{suffix}.tsv"
     target.write_text("\n".join(header) + "\n", encoding="utf-8")
 
 
