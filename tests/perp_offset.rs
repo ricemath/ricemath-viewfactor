@@ -35,7 +35,10 @@ fn replay<T: Float>(text: &str, x_count: usize) -> Result<(), Box<dyn core::erro
         }
         assert_eq!(fields[9], "-");
         let error = fields[10];
-        let got = view(rect::<T>(a[0], a[1], a[2], a[3]), rect(a[4], a[5], a[6], a[7]));
+        let got = view(
+            rect::<T>(a[0], a[1], a[2], a[3]),
+            rect(a[4], a[5], a[6], a[7]),
+        );
         rows += 1;
         if error != "-" {
             errors += 1;
