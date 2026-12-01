@@ -95,8 +95,7 @@ pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
 /// Gray diffuse two-surface enclosure exchange factor, normalized to area `a1`.
 /// For `q = sigma*a1*F*(T1^4-T2^4)`, return `1/((1-e1)/e1+1/f12+(1-e2)/e2*(a1/a2))`.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for emissivities or `f12` outside `(0, 1]`,
-/// or areas not finite and positive, checked in argument order.
+/// [`Error::InvalidInput`]: e1, e2, f12 outside (0,1] or areas not positive finite; argument order.
 /// Returns [`Error::NoValue`] if `F21 = f12 * (a1/a2) > 1` or arithmetic is nonfinite.
 /// # Examples
 /// ```
@@ -110,11 +109,9 @@ pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 
 /// Exchange between two gray diffuse surfaces with a third, adiabatic surface.
 /// Space conductance: `G = A1*F12 + 1/(1/(A1*(1-F12)) + 1/(A2*(1-F21)))`.
-/// Use area ratios for `G/A1`; add surface resistances and invert. Missing paths contribute zero.
-/// Heat transfer is `sigma * a1 * F * (T1^4 - T2^4)`.
+/// Normalize G by a1; missing paths contribute zero. Heat transfer is sigma*a1*F*(T1^4-T2^4).
 /// # Errors
-/// Returns [`Error::InvalidInput`] for emissivities outside `(0, 1]`, nonpositive
-/// or nonfinite areas, or `f12` outside `(0, 1]`, checked in argument order.
+/// [`Error::InvalidInput`]: e1, e2, f12 outside (0,1] or areas not positive finite; argument order.
 /// Returns [`Error::NoValue`] if `F21 > 1` or arithmetic is nonfinite.
 /// # Examples
 /// ```
@@ -136,8 +133,7 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 /// Exchange factor for infinite parallel gray plates with `shields` identical shields.
 /// Return `1/(1/e1 + 1/e2 - 1 + shields*(2/e_shield - 1))` for adiabatic shields.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for emissivities outside `(0, 1]`, in argument order,
-/// including `e_shield` when there are no shields.
+/// [`Error::InvalidInput`]: emissivities outside (0,1], in argument order, even with zero shields.
 /// Returns [`Error::NoValue`] if arithmetic is nonfinite.
 /// # Examples
 /// ```
@@ -153,13 +149,12 @@ pub fn shielded_plates_exchange<T: Float>(
     check_emissivity("e1", e1)?;
     check_emissivity("e2", e2)?;
     check_emissivity("e_shield", e_shield)?;
-    let plates = T::ONE / e1 + T::ONE / e2 - T::ONE;
-    let resistance = if shields == 0 {
-        plates
+    let extra = if shields == 0 {
+        T::ZERO
     } else {
-        plates + T::from_f64(f64::from(shields)) * (T::TWO / e_shield - T::ONE)
+        T::from_f64(f64::from(shields)) * (T::TWO / e_shield - T::ONE)
     };
-    finite_value(T::ONE / resistance)
+    finite_value(T::ONE / (T::ONE / e1 + T::ONE / e2 - T::ONE + extra))
 }
 
 fn check_emissivity<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
