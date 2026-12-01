@@ -92,7 +92,7 @@ fn corners_tiles_symmetry_and_precision() -> Result<(), Error> {
 fn nonfinite<T: Float>() {
     for (view, base, names) in [
         (
-            parallel::<T>,
+            parallel::<T> as fn(T, T, T, T, T) -> Result<T, Error>,
             [0., 1., 0., 1., 1.],
             ["x0", "x1", "y0", "y1", "c"],
         ),
