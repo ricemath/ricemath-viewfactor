@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: tubes_2d
 module: tubes_2d
-status: planned
+status: implemented
 row: TUBES-2D
 functions: [parallel_cylinders, concentric_cylinders, plane_to_tube_row, strip_to_cylinder]
 signatures: |
