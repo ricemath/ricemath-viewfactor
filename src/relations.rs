@@ -121,6 +121,9 @@ pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
 }
 
 /// Gray diffuse two-surface enclosure exchange factor, normalized to area `a1`.
+/// # Usage
+/// Call it with the emissivities, the areas and the view factor `f12` of the two surfaces.
+/// Multiply the result by `sigma*a1*(T1^4-T2^4)` to get the heat transfer.
 /// For `q = sigma*a1*F*(T1^4-T2^4)`, return `1/((1-e1)/e1+1/f12+(1-e2)/e2*(a1/a2))`.
 /// # Errors
 /// [`Error::InvalidInput`]: e1, e2, f12 outside (0,1] or areas not positive finite; argument order.
@@ -130,12 +133,17 @@ pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
 /// use ricemath_viewfactor::relations::two_surface_exchange;
 /// assert_eq!(two_surface_exchange(1.0_f64, 1.0, 1.0, 2.0, 0.5), Ok(0.5));
 /// ```
+/// # See also
+/// [`reradiating_exchange`] adds an adiabatic third surface; [`shielded_plates_exchange`] for plates.
 pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Error> {
     let ratio = exchange_inputs(e1, e2, a1, a2, f12)?;
     finite_value(T::ONE / ((T::ONE - e1) / e1 + T::ONE / f12 + (T::ONE - e2) / e2 * ratio))
 }
 
 /// Exchange between two gray diffuse surfaces with a third, adiabatic surface.
+/// # Usage
+/// Same arguments as [`two_surface_exchange`]; `f12` is the direct view factor between the two
+/// surfaces, and the third surface re-radiates all it receives.
 /// Space conductance: `G = A1*F12 + 1/(1/(A1*(1-F12)) + 1/(A2*(1-F21)))`.
 /// Normalize G by a1; missing paths contribute zero. Heat transfer is sigma*a1*F*(T1^4-T2^4).
 /// # Errors
@@ -146,6 +154,8 @@ pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 /// use ricemath_viewfactor::relations::reradiating_exchange;
 /// assert_eq!(reradiating_exchange(1.0_f64, 1.0, 1.0, 1.0, 0.5), Ok(0.75));
 /// ```
+/// # See also
+/// [`two_surface_exchange`] for an enclosure of two surfaces only.
 pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Error> {
     let ratio = exchange_inputs(e1, e2, a1, a2, f12)?;
     let left = T::ONE - f12;
@@ -159,6 +169,9 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 }
 
 /// Exchange factor for infinite parallel gray plates with `shields` identical shields.
+/// # Usage
+/// Pass the emissivities of the two plates, the emissivity of the shields and the shield count.
+/// Zero shields gives the plain two-plate result.
 /// Return `1/(1/e1 + 1/e2 - 1 + shields*(2/e_shield - 1))` for adiabatic shields.
 /// # Errors
 /// [`Error::InvalidInput`]: emissivities outside (0,1], in argument order, even with zero shields.
@@ -168,6 +181,8 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 /// use ricemath_viewfactor::relations::shielded_plates_exchange;
 /// assert_eq!(shielded_plates_exchange(1.0_f32, 1.0, 1.0, 1), Ok(0.5));
 /// ```
+/// # See also
+/// [`two_surface_exchange`] for finite surfaces with a known view factor.
 pub fn shielded_plates_exchange<T: Float>(
     e1: T,
     e2: T,
