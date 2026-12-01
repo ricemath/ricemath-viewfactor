@@ -14,7 +14,7 @@ dblquad = import_module("scipy.integrate").dblquad
 Num = float | mp.mpf | np.float32 | np.float64
 
 
-def corners(a: list[Num], perpendicular: bool, dtype: type | None = None) -> tuple[Num, Num]:
+def corners(a: list[Num], dtype: type | None = None, *, perpendicular: bool) -> tuple[Num, Num]:
     """Return signed corner sum and absolute-term scale in mpmath or numpy arithmetic."""
     one, two, pi = (mp.mpf(1), mp.mpf(2), mp.pi) if dtype is None else (
         dtype(1), dtype(2), dtype(np.pi))
@@ -41,7 +41,7 @@ def corners(a: list[Num], perpendicular: bool, dtype: type | None = None) -> tup
     return ((terms[0] + terms[1]) + terms[2]) + terms[3], sum(map(abs, terms))
 
 
-def invalid(a: list[Num], perpendicular: bool) -> str:
+def invalid(a: list[Num], *, perpendicular: bool) -> str:
     """Return the first invalid argument in signature order."""
     names = ("d", "y0", "y1", "z0", "z1") if perpendicular else (
         "x0", "x1", "y0", "y1", "c")
@@ -58,7 +58,7 @@ def invalid(a: list[Num], perpendicular: bool) -> str:
     return "-"
 
 
-def integrals(a: list[Num], perpendicular: bool) -> tuple[Num, float]:
+def integrals(a: list[Num], *, perpendicular: bool) -> tuple[Num, float]:
     """Integrate cos(theta1)*cos(theta2)/(pi*S^2) over the target, routes S/X."""
     if perpendicular:
         c, x0, x1, y0, y1 = a
@@ -105,12 +105,12 @@ def generate(date: str) -> None:
             function_rows, worst = [], 0.
             for index, row in enumerate(grid):
                 a = list(map(dtype, row))
-                error, values = invalid(a, perpendicular), ["-"]*5
+                error, values = invalid(a, perpendicular=perpendicular), ["-"]*5
                 if error == "-":
                     with np.errstate(all="ignore"), mp.workdps(70):
-                        mirror, _ = corners(a, perpendicular, dtype)
+                        mirror, _ = corners(a, dtype, perpendicular=perpendicular)
                         ma = [mp.mpf(float(v)) for v in a]
-                        o, scale = corners(ma, perpendicular)
+                        o, scale = corners(ma, perpendicular=perpendicular)
                         if not np.isfinite(mirror):
                             error = "NoValue"
                         else:
@@ -118,7 +118,7 @@ def generate(date: str) -> None:
                                 (mp.mpf(float(np.finfo(dtype).eps))*scale)))
                             values = [repr(float(o)), mp.nstr(o, 30), repr(float(scale)), "K", "-"]
                             if index < 8 and dtype == np.float64:
-                                s, x = integrals(ma, perpendicular)
+                                s, x = integrals(ma, perpendicular=perpendicular)
                                 assert abs(s-o) <= abs(o)*mp.mpf("1e-20"), (name, a, s, o)
                                 assert abs(x-float(o)) <= float(scale)*1e-6
                                 values[-1] = repr(x)
@@ -130,7 +130,7 @@ def generate(date: str) -> None:
                   f"Python {platform.python_version()}; mpmath {mp.__version__}; "
                   f"numpy {np.__version__}; scipy {scipy.__version__}"),
                   "# O: 70 digits; S: defining surface integral, 30 digits, 8/function f64",
-                  "# f32 inputs rounded before O; o nearest f64; o_dec 30 digits; errors in argument order",
+                  "# f32 inputs rounded before O; o nearest f64; o_dec 30 digits; errors in order",
                   "# |y-o| <= k*eps*scale; eps=2^-52 or 2^-23; scale=sum(abs(corner terms))",
                   "# k: power of two >= max(16,4*worst numpy error/(eps*scale)), per function/type",
                   "# X: dblquad, 8/function f64; |y-x| <= k*eps*scale+|x-o|; '-' absent",
