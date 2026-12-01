@@ -1,6 +1,6 @@
 # generator: tools/oracle/gen_perp_offset.py 1.1; date 2026-12-01; Python 3.13.16; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # O: mpmath 70 dps; rounded inputs; o=f64; o_dec=30 digits; k=16; k>=max(16,4*worst numpy error); worst=0.531031 eps*scale.
-# S: mpmath.quad 30 dps, 8/type; max relative error=1.6e-31.
+# S: defining integral, mpmath.quad 30 dps, 8 rows/type, relative tolerance 1e-20.
 # abs(y-o)<=k*eps*scale; eps=2^-52/2^-23; scale=sum(abs(H))/(2*pi*A1). X: scipy, 8 f64 rows; abs(y-x)<=k*eps*scale+abs(x-o). Errors checked by name; NoValue=nonfinite arithmetic; -=absent.
 function	a1	a2	a3	a4	a5	a6	a7	a8	a9	error	o	o_dec	scale	k	x
 perpendicular_rectangles_offset	0.0	1.0	0.0	1.0	0.0	1.0	0.0	1.0	-	-	0.20004377607540316	0.200043776075403154239600187202	0.7999562239245969	16	-
