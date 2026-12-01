@@ -7,7 +7,7 @@ rule (Hottel and Sarofim, *Radiative Transfer*). Results are dimensionless.
 ## Example: strips and cylinders
 
 ```rust
-use ricemath_viewfactor::{parallel_cylinders, parallel_strips, strips_common_edge, Error};
+use ricemath_viewfactor::{Error, parallel_cylinders, parallel_strips, strips_common_edge};
 
 // Equal strips 1 m wide, 1 m apart: sqrt(1 + H^2) - H with H = h / w.
 let strips = parallel_strips(1.0_f64, 1.0).unwrap();

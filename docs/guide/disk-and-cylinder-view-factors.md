@@ -7,7 +7,9 @@ closed right circular cylinder. Results are dimensionless.
 ## Example: cylinder ends and side
 
 ```rust
-use ricemath_viewfactor::{coaxial_disks, cylinder_end_to_end, cylinder_end_to_side, cylinder_side_to_self, Error};
+use ricemath_viewfactor::{
+    Error, coaxial_disks, cylinder_end_to_end, cylinder_end_to_side, cylinder_side_to_self,
+};
 
 // Closed cylinder, radius 1 m, height 1 m.
 let end_end = cylinder_end_to_end(1.0_f64, 1.0).unwrap();
