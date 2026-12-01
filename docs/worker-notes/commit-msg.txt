@@ -1,0 +1,6 @@
+VIEWF-FN-DOCS-LINT-CHECK: check_fn_docs.py lint and gate step
+
+Adds tools/lint/check_fn_docs.py (public functions need Usage, Examples, See also, and
+Errors for Result), runs it in tools/gate.sh, and fills the six missing sections it found.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
