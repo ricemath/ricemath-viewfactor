@@ -110,7 +110,7 @@ pub extern "C" fn rm_viewfactor_version() -> *const c_char {
     static VERSION: [u8; ricemath_viewfactor::VERSION.len() + 1] = const {
         let mut result = [0; ricemath_viewfactor::VERSION.len() + 1];
         let mut source = ricemath_viewfactor::VERSION.as_bytes();
-        let mut dest = result.as_mut_slice();
+        let mut dest: &mut [u8] = &mut result;
         while let ([byte, tail @ ..], [slot, rest @ ..]) = (source, dest) {
             *slot = *byte;
             source = tail;
@@ -132,9 +132,8 @@ fn run<V>(
         return null_code(out_pos);
     }
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(result) => result,
-        Err(_) => return RM_VIEWFACTOR_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_VIEWFACTOR_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -166,33 +165,12 @@ macro_rules! vf {
         }
     };
 }
-vf!(
-    "Reverse view factor by reciprocity.",
-    rm_viewfactor_reciprocity,
-    rm_viewfactor_reciprocity_f32,
-    ricemath_viewfactor::relations::reciprocity,
-    f12,
-    a1,
-    a2
-);
-vf!(
-    "View factor of equal opposed parallel rectangles.",
-    rm_viewfactor_parallel_rectangles,
-    rm_viewfactor_parallel_rectangles_f32,
-    ricemath_viewfactor::rectangle_pairs::parallel_rectangles,
-    a,
-    b,
-    c
-);
-vf!(
-    "View factor of perpendicular rectangles with a common edge.",
-    rm_viewfactor_perpendicular_rectangles,
-    rm_viewfactor_perpendicular_rectangles_f32,
-    ricemath_viewfactor::rectangle_pairs::perpendicular_rectangles,
-    w,
-    h,
-    l
-);
+#[rustfmt::skip]
+vf!("Reverse view factor by reciprocity.", rm_viewfactor_reciprocity, rm_viewfactor_reciprocity_f32, ricemath_viewfactor::relations::reciprocity, f12, a1, a2);
+#[rustfmt::skip]
+vf!("View factor of equal opposed parallel rectangles.", rm_viewfactor_parallel_rectangles, rm_viewfactor_parallel_rectangles_f32, ricemath_viewfactor::rectangle_pairs::parallel_rectangles, a, b, c);
+#[rustfmt::skip]
+vf!("View factor of perpendicular rectangles with a common edge.", rm_viewfactor_perpendicular_rectangles, rm_viewfactor_perpendicular_rectangles_f32, ricemath_viewfactor::rectangle_pairs::perpendicular_rectangles, w, h, l);
 
 macro_rules! pointer_functions {
     ($t:ty, $offset:ident, $sum:ident) => {
@@ -254,104 +232,86 @@ pointer_functions!(
 mod tests {
     use super::*;
     use core::ffi::CStr;
+    use ricemath_viewfactor as core_v;
     macro_rules! cases {
         ($test:ident, $t:ty, $rec:ident, $par:ident, $per:ident, $offset:ident, $sum:ident) => {
-            #[test]
-            fn $test() {
-                let marker: $t = -7.0;
-                let mut out = marker;
-                macro_rules! check {
-                    ($call:expr, $expected:expr) => {{
-                        // SAFETY: Every non-null pointer refers to live aligned local storage.
-                        assert_eq!(unsafe { $call }, 0);
-                        assert_eq!(Ok(out.to_bits()), $expected.map(<$t>::to_bits));
-                    }};
+            mod $test {
+                use super::*;
+                fn rectangle(x0: $t, x1: $t, y0: $t, y1: $t) -> RmViewfactorRect<$t> {
+                    RmViewfactorRect { x0, x1, y0, y1 }
                 }
-                check!(
-                    $rec(0.25, 1.0, 2.0, &raw mut out),
-                    ricemath_viewfactor::reciprocity(0.25, 1.0, 2.0)
-                );
-                check!(
-                    $par(1.0, 1.0, 1.0, &raw mut out),
-                    ricemath_viewfactor::parallel_rectangles(1.0, 1.0, 1.0)
-                );
-                check!(
-                    $per(1.0, 2.0, 0.5, &raw mut out),
-                    ricemath_viewfactor::perpendicular_rectangles(1.0, 2.0, 0.5)
-                );
-                let r: RmViewfactorRect<$t> = RmViewfactorRect {
-                    x0: 0.0,
-                    x1: 1.0,
-                    y0: 0.0,
-                    y1: 1.0,
-                };
-                let a = RmViewfactorRect {
-                    x1: 2.0,
-                    y1: 3.0,
-                    ..r
-                };
-                let b = RmViewfactorRect {
-                    x0: 1.0,
-                    x1: 4.0,
-                    y0: 2.0,
-                    y1: 6.0,
-                };
-                for (r1, r2, z) in [(r, r, 1.0), (a, b, 0.5)] {
+                #[test]
+                fn values() {
+                    let mut out: $t = -7.0;
+                    macro_rules! check {
+                        ($call:expr, $expected:expr) => {{
+                            // SAFETY: Non-null pointers refer to live aligned local storage.
+                            assert_eq!(unsafe { $call }, 0);
+                            assert_eq!(Ok(out.to_bits()), $expected.map(<$t>::to_bits));
+                        }};
+                    }
                     check!(
-                        $offset(&raw const r1, &raw const r2, z, &raw mut out),
-                        ricemath_viewfactor::parallel_rectangles_offset(
-                            rect_of(&r1),
-                            rect_of(&r2),
-                            z
-                        )
+                        $rec(0.25, 1.0, 2.0, &raw mut out),
+                        core_v::reciprocity(0.25, 1.0, 2.0)
                     );
-                }
-                let known: [$t; 2] = [0.5, 0.25];
-                for len in [2, 0] {
                     check!(
-                        $sum(known.as_ptr(), len, &raw mut out),
-                        ricemath_viewfactor::summation_remainder(&known[..len])
+                        $par(1.0, 1.0, 1.0, &raw mut out),
+                        core_v::parallel_rectangles(1.0, 1.0, 1.0)
                     );
+                    check!(
+                        $per(1.0, 2.0, 0.5, &raw mut out),
+                        core_v::perpendicular_rectangles(1.0, 2.0, 0.5)
+                    );
+                    let r = rectangle(0.0, 1.0, 0.0, 1.0);
+                    let a = rectangle(0.0, 2.0, 0.0, 3.0);
+                    let b = rectangle(1.0, 4.0, 2.0, 6.0);
+                    for (r1, r2, z) in [(r, r, 1.0), (a, b, 0.5)] {
+                        let expected =
+                            core_v::parallel_rectangles_offset(rect_of(&r1), rect_of(&r2), z);
+                        check!(
+                            $offset(&raw const r1, &raw const r2, z, &raw mut out),
+                            expected
+                        );
+                    }
+                    let known: [$t; 2] = [0.5, 0.25];
+                    for len in [2, 0] {
+                        check!(
+                            $sum(known.as_ptr(), len, &raw mut out),
+                            core_v::summation_remainder(&known[..len])
+                        );
+                    }
                 }
-                macro_rules! error {
-                                ($call:expr, $code:expr) => {{
-                                    out = -7.0;
-                                    // SAFETY: Null pointers are allowed; other pointers refer to live local storage.
-                                    assert_eq!(unsafe { $call }, $code);
-                                    assert_eq!(out.to_bits(), marker.to_bits());
-                                }};
-                            }
-                error!($par(-1.0, 1.0, 1.0, &raw mut out), 257);
-                error!($per(1.0, 2.0, <$t>::NAN, &raw mut out), 769);
-                error!($rec(0.1, 1_000_000.0, 1.0, &raw mut out), 2);
-                let excessive: [$t; 2] = [0.6, 0.5];
-                error!($sum(excessive.as_ptr(), 2, &raw mut out), 2);
-                let invalid: [$t; 1] = [1.5];
-                error!($sum(invalid.as_ptr(), 1, &raw mut out), 257);
-                let bad = RmViewfactorRect { x1: r.x0, ..r };
-                error!(
-                    $offset(&raw const r, &raw const bad, 1.0, &raw mut out),
-                    513
-                );
-                error!(
-                    $offset(&raw const r, &raw const r, <$t>::NAN, &raw mut out),
-                    769
-                );
-                error!($par(1.0, 1.0, 1.0, core::ptr::null_mut()), 1027);
-                error!($sum(core::ptr::null(), 0, &raw mut out), 259);
-                error!($sum(known.as_ptr(), 2, core::ptr::null_mut()), 771);
-                error!(
-                    $offset(core::ptr::null(), &raw const r, 1.0, &raw mut out),
-                    259
-                );
-                error!(
-                    $offset(&raw const r, core::ptr::null(), 1.0, &raw mut out),
-                    515
-                );
-                error!(
-                    $offset(&raw const r, &raw const r, 1.0, core::ptr::null_mut()),
-                    1027
-                );
+                #[test]
+                fn errors() {
+                    let marker: $t = -7.0;
+                    let mut out = marker;
+                    macro_rules! error {
+                                    ($call:expr, $code:expr) => {{
+                                        out = marker;
+                                        // SAFETY: Null pointers are allowed; others refer to live local storage.
+                                        assert_eq!(unsafe { $call }, $code);
+                                        assert_eq!(out.to_bits(), marker.to_bits());
+                                    }};
+                                }
+                    error!($par(-1.0, 1.0, 1.0, &raw mut out), 257);
+                    error!($per(1.0, 2.0, <$t>::NAN, &raw mut out), 769);
+                    error!($rec(0.1, 1_000_000.0, 1.0, &raw mut out), 2);
+                    let excessive: [$t; 2] = [0.6, 0.5];
+                    error!($sum(excessive.as_ptr(), 2, &raw mut out), 2);
+                    let invalid: [$t; 1] = [1.5];
+                    error!($sum(invalid.as_ptr(), 1, &raw mut out), 257);
+                    let r = rectangle(0.0, 1.0, 0.0, 1.0);
+                    let rp = &raw const r;
+                    let bad = rectangle(0.0, 0.0, 0.0, 1.0);
+                    error!($offset(rp, &raw const bad, 1.0, &raw mut out), 513);
+                    error!($offset(rp, rp, <$t>::NAN, &raw mut out), 769);
+                    error!($par(1.0, 1.0, 1.0, core::ptr::null_mut()), 1027);
+                    error!($sum(core::ptr::null(), 0, &raw mut out), 259);
+                    error!($sum(excessive.as_ptr(), 2, core::ptr::null_mut()), 771);
+                    error!($offset(core::ptr::null(), rp, 1.0, &raw mut out), 259);
+                    error!($offset(rp, core::ptr::null(), 1.0, &raw mut out), 515);
+                    error!($offset(rp, rp, 1.0, core::ptr::null_mut()), 1027);
+                }
             }
         };
     }
@@ -395,16 +355,12 @@ mod tests {
             (769, c"invalid_input"),
         ] {
             // SAFETY: The function returns a static NUL-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_viewfactor_error_kind_name(code)) },
-                name
-            );
+            let actual = unsafe { CStr::from_ptr(rm_viewfactor_error_kind_name(code)) };
+            assert_eq!(actual, name);
         }
         // SAFETY: The version export returns a static NUL-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_viewfactor_version()) }.to_bytes(),
-            ricemath_viewfactor::VERSION.as_bytes()
-        );
+        let version = unsafe { CStr::from_ptr(rm_viewfactor_version()) };
+        assert_eq!(version.to_bytes(), core_v::VERSION.as_bytes());
         macro_rules! layout {
             ($t:ty, $size:expr, $step:expr) => {
                 assert_eq!(core::mem::size_of::<RmViewfactorRect<$t>>(), $size);
