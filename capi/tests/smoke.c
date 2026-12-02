@@ -42,24 +42,18 @@ static int in_range(double value) { return value >= 0 && value <= 1; }
     CHECK(#T " offset agrees", fabs((double)out - (double)parallel) < (EPS)); \
     RUN(coaxial_disks, 1, 1, 1); \
     RUN(disk_to_coaxial_annulus, 1, 0, 1, 1); \
-    RUN(cylinder_end_to_end, 1, 1); \
-    RUN(cylinder_end_to_side, 1, 1); \
-    RUN(cylinder_side_to_end, 1, 1); \
-    RUN(cylinder_side_to_self, 1, 1); \
-    RUN(sphere_to_coaxial_disk, 1, 1); \
-    RUN(sphere_to_rectangle_corner, 1, 1, 1); \
+    RUN(cylinder_end_to_end, 1, 1); RUN(cylinder_end_to_side, 1, 1); \
+    RUN(cylinder_side_to_end, 1, 1); RUN(cylinder_side_to_self, 1, 1); \
+    RUN(sphere_to_coaxial_disk, 1, 1); RUN(sphere_to_rectangle_corner, 1, 1, 1); \
     RUN(crossed_strings, 2, 1, 1); \
     RUN(parallel_strips, 1, 1); \
     RUN(strips_common_edge, 1, 1, ANGLE); \
     RUN(parallel_strips_offset, 1, 1, 0, 1); \
-    RUN(parallel_cylinders, 1, 2); \
-    RUN(concentric_cylinders, 1, 2); \
+    RUN(parallel_cylinders, 1, 2); RUN(concentric_cylinders, 1, 2); \
     RUN(plane_to_tube_row, 1, 1); \
     RUN(strip_to_cylinder, 1, 0, 1, 2); \
-    RUN(element_to_parallel_rectangle, 1, 1, 1); \
-    RUN(element_to_perpendicular_rectangle, 1, 1, 1); \
-    RUN(element_to_coaxial_disk, 1, 1); \
-    RUN(element_to_sphere, 1, 2); \
+    RUN(element_to_parallel_rectangle, 1, 1, 1); RUN(element_to_perpendicular_rectangle, 1, 1, 1); \
+    RUN(element_to_coaxial_disk, 1, 1); RUN(element_to_sphere, 1, 2); \
     out = -7; \
     CHECK(#T " invalid", S(parallel_rectangles)(-1, 1, 1, &out, NULL) == 257); \
     CHECK(#T " marker", out == -7); \
