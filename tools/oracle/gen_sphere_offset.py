@@ -3,8 +3,8 @@ import argparse
 import math
 import pathlib
 import platform
-from types import ModuleType
 from importlib import import_module
+from types import ModuleType
 
 import numpy as np
 
@@ -70,11 +70,11 @@ def generate(date: str) -> None:
     grids = {
         "rectangle": [([-1,2,-2,3,1],"-"), ([1,3,2,4,1],"-"), ([0,1,0,2,1],"-"),
                       ([-1e-4,1e-4,-2e-4,2e-4,1],"-"), ([-1e30,2e30,-2e30,3e30,1e30],"-"),
-                      ([1,0,0,1,1],"InvalidInput:x1"), 
+                      ([1,0,0,1,1],"InvalidInput:x1"),
                       ([0,1,1,0,1],"InvalidInput:y1"), ([0,1,0,1,0],"InvalidInput:h")],
         "annulus": [([0,1,1],"-"), ([1,2,1],"-"), ([1,1.000001,1],"-"),
                     ([1e-30,2e-30,1e-30],"-"), ([1e30,2e30,1e30],"-"),
-                    ([-1,2,1],"InvalidInput:r_inner"), ([2,1,1],"InvalidInput:r_outer"), 
+                    ([-1,2,1],"InvalidInput:r_inner"), ([2,1,1],"InvalidInput:r_outer"),
                     ([0,1,0],"InvalidInput:h")],
         "triangle": [([1,0,0,0,1,0,0,0,1],"-"), ([-1,-2,1,2,-2,1,2,3,1],"-"),
                      ([-2,-1,.1,2,-1,.1,0,2,.1],"-"), ([1,2,3,4,2,1,2,4,3],"-"),
