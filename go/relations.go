@@ -1,9 +1,9 @@
 package viewfactor
 
-// Reciprocity returns dimensionless F21 = f12*(a1/a2), with areas in the same
-// squared length unit (cross-section lengths in 2D). Rounding excess up to 2 eps
-// returns 1. InvalidInputError checks f12 in [0,1], then positive finite a1, a2.
-// NoValueError means the reverse factor exceeds 1 + 2 eps, including overflow.
+// Reciprocity returns dimensionless F21=f12*(a1/a2), clamping excess up to 2 eps.
+// Areas use the same squared length unit (cross-section lengths in 2D).
+// InvalidInputError checks f12 in [0,1], then positive finite a1, a2;
+// NoValueError means F21 exceeds 1+2 eps, including overflow.
 func Reciprocity[T Float](f12 T, a1 T, a2 T) (T, error) {
 	if err := relationInputs([]T{f12, a1, a2}, []string{"f12", "a1", "a2"}, []func(string, T) error{checkFraction[T], checkPositive[T], checkPositive[T]}); err != nil {
 		return 0, err
@@ -45,10 +45,9 @@ func SummationRemainder[T Float](known []T) (T, error) {
 }
 
 // TwoSurfaceExchange returns dimensionless 1/((1-e1)/e1+1/f12+(1-e2)/e2*(a1/a2)).
-// Heat transfer is sigma*a1*F*(T1^4-T2^4); areas use one squared length unit.
-// InvalidInputError checks e1, e2, a1, a2, f12 in order: emissivities and f12
-// must be finite in (0,1], areas positive finite. NoValueError means F21 > 1
-// or nonfinite arithmetic.
+// Heat transfer is sigma*a1*F*(T1^4-T2^4), using one squared length unit.
+// InvalidInputError checks e1,e2,a1,a2,f12 in order: fractions in (0,1], areas
+// positive, all finite. NoValueError means F21>1 or nonfinite arithmetic.
 func TwoSurfaceExchange[T Float](e1 T, e2 T, a1 T, a2 T, f12 T) (T, error) {
 	ratio, err := exchangeInputs(e1, e2, a1, a2, f12)
 	if err != nil {
@@ -57,12 +56,9 @@ func TwoSurfaceExchange[T Float](e1 T, e2 T, a1 T, a2 T, f12 T) (T, error) {
 	return finiteValue(1 / ((1-e1)/e1 + 1/f12 + T((1-e2)/e2*ratio)))
 }
 
-// ReradiatingExchange returns the dimensionless gray exchange factor with an
-// adiabatic third surface: space=f12+(1-f12)*(1-F21)/((1-f12)*a1/a2+1-F21),
-// F=1/((1-e1)/e1+1/space+(1-e2)/e2*(a1/a2)); absent paths contribute zero.
-// Heat transfer is sigma*a1*F*(T1^4-T2^4); areas use one squared length unit.
-// InvalidInputError checks e1, e2, a1, a2, f12 in order, as TwoSurfaceExchange.
-// NoValueError means F21 > 1 or nonfinite arithmetic.
+// ReradiatingExchange returns dimensionless 1/((1-e1)/e1+1/space+(1-e2)/e2*(a1/a2)),
+// space=f12+(1-f12)*(1-F21)/((1-f12)*a1/a2+1-F21); absent paths contribute zero.
+// Units and errors follow TwoSurfaceExchange, with an adiabatic third surface.
 func ReradiatingExchange[T Float](e1 T, e2 T, a1 T, a2 T, f12 T) (T, error) {
 	ratio, err := exchangeInputs(e1, e2, a1, a2, f12)
 	if err != nil {
@@ -76,11 +72,10 @@ func ReradiatingExchange[T Float](e1 T, e2 T, a1 T, a2 T, f12 T) (T, error) {
 	return finiteValue(1 / ((1-e1)/e1 + 1/space + T((1-e2)/e2*ratio)))
 }
 
-// ShieldedPlatesExchange returns dimensionless 1/(1/e1+1/e2-1+shields*(2/eShield-1))
-// for infinite parallel gray plates and identical adiabatic shields.
-// Multiply by sigma*area*(T1^4-T2^4) for heat transfer in consistent units.
-// InvalidInputError checks e1, e2, e_shield in (0,1], even with zero shields.
-// NoValueError means nonfinite arithmetic.
+// ShieldedPlatesExchange returns dimensionless 1/(1/e1+1/e2-1+shields*(2/eShield-1)).
+// Heat transfer is sigma*area*F*(T1^4-T2^4) in consistent units.
+// InvalidInputError checks finite e1,e2,e_shield in (0,1], even without shields;
+// NoValueError means nonfinite arithmetic for infinite plates and adiabatic shields.
 func ShieldedPlatesExchange[T Float](e1 T, e2 T, eShield T, shields uint32) (T, error) {
 	if err := relationInputs([]T{e1, e2, eShield}, []string{"e1", "e2", "e_shield"}, nil); err != nil {
 		return 0, err
@@ -127,13 +122,11 @@ func exchangeInputs[T Float](e1, e2, a1, a2, f12 T) (T, error) {
 	return ratio, nil
 }
 
-// GrayEnclosureHeatFlows solves J_i-(1-e_i)*sum(F_ij*J_j)=e_i*eb_i,
-// then writes net outward q_i=area_i*(J_i-sum(F_ij*J_j)). Areas use one squared
-// length unit, eb power per area, and q power. f is row-major, dimensionless;
-// row sums must be within 2^-10 of 1. Reciprocity is the caller’s responsibility.
-// work needs at least n*(n+1) entries; q exactly n. Work holds the augmented
-// matrix and solved radiosities. work and q must not overlap each other or inputs.
-// InvalidInputError checks n, f, area, emissivity, eb, work, q in order.
+// GrayEnclosureHeatFlows solves J_i-(1-e_i)*sum(F_ij*J_j)=e_i*eb_i and writes
+// outward q_i=area_i*(J_i-sum(F_ij*J_j)). Area uses squared length, eb power/area,
+// q power. f is row-major; rows sum to 1 within 2^-10; caller ensures reciprocity.
+// work needs n*(n+1) entries, q exactly n; neither may overlap inputs or each other.
+// InvalidInputError checks n,f,area,emissivity,eb,work,q in order.
 // NoValueError means a zero pivot or nonfinite radiosity or heat flow.
 func GrayEnclosureHeatFlows[T Float](n int, f []T, area []T, emissivity []T, eb []T, work []T, q []T) error {
 	if err := enclosureInputs(n, f, area, emissivity, eb, len(work), len(q)); err != nil {
