@@ -29,10 +29,12 @@ func tubeReplay[T Float](t *testing.T) {
 	for name, call := range tubeCalls[T]() {
 		t.Run(name+suffix[T](), func(t *testing.T) {
 			path := "../tests/fixtures/values"
+			columns := "a1 a2 a3 a4 a5 a6 a7 a8 a9"
 			if name == "parallel_cylinders_unequal" {
 				path = "../tests/data/unequal_tubes"
+				columns = "a1 a2 a3"
 			}
-			r := replayTable(t, path+suffix[T]()+".tsv", name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), call, name == "parallel_cylinders_unequal")
+			r := replayTable(t, path+suffix[T]()+".tsv", name, strings.Fields(columns), call, name == "parallel_cylinders_unequal")
 			t.Logf("%s%s: %+v", name, suffix[T](), r)
 			want := counts[name]
 			if is32[T]() {
@@ -120,9 +122,12 @@ func TestParallelCylindersConcentricCylindersPlaneToTubeRowStripToCylinderNamedE
 		a     []float64
 		input string
 	}{
-		{"parallel_cylinders", []float64{1, 1.5}, "d"}, {"parallel_cylinders", []float64{-1, 0}, "r"},
-		{"concentric_cylinders", []float64{1, 1}, "r_outer"}, {"plane_to_tube_row", []float64{2, 1}, "s"},
-		{"strip_to_cylinder", []float64{2, 0, 1, 1}, "c"}, {"strip_to_cylinder", []float64{0.5, 2, 1, 1}, "b2"},
+		{"parallel_cylinders", []float64{1, 1.5}, "d"},
+		{"parallel_cylinders", []float64{-1, 0}, "r"},
+		{"concentric_cylinders", []float64{1, 1}, "r_outer"},
+		{"plane_to_tube_row", []float64{2, 1}, "s"},
+		{"strip_to_cylinder", []float64{2, 0, 1, 1}, "c"},
+		{"strip_to_cylinder", []float64{0.5, 2, 1, 1}, "b2"},
 		{"parallel_cylinders_unequal", []float64{0, 1, 3}, "r1"},
 	} {
 		_, e := tubeCalls[float64]()[tc.name](tc.a)
