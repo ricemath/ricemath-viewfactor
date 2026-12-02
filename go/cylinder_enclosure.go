@@ -34,14 +34,13 @@ func cylinderView[T Float](r, h T, index int) (T, error) {
 }
 
 func coaxialParts[T Float](ri, ro, length T) (r, f21, f22 T, err error) {
-	if err = checkPositive("r_inner", ri); err != nil {
-		return
-	}
-	if err = checkPositive("r_outer", ro); err != nil {
-		return
-	}
-	if err = checkPositive("l", length); err != nil {
-		return
+	for _, v := range []struct {
+		name  string
+		value T
+	}{{"r_inner", ri}, {"r_outer", ro}, {"l", length}} {
+		if err = checkPositive(v.name, v.value); err != nil {
+			return
+		}
 	}
 	if err = require(ro > ri, "r_outer", "must be greater than r_inner"); err != nil {
 		return
@@ -59,8 +58,7 @@ func coaxialParts[T Float](ri, ro, length T) (r, f21, f22 T, err error) {
 	r = ro / ri
 	l := length / ri
 	gap := (r - 1) * (r + 1)
-	a := T(l*l) + gap
-	b := T(l*l) - gap
+	a, b := T(l*l)+gap, T(l*l)-gap
 	d := sqrt((T(l*l) + T((r-1)*(r-1))) * (T(l*l) + T((r+1)*(r+1))))
 	w := sqrt(gap)
 	pi := fromF64[T](math.Pi)
@@ -75,30 +73,26 @@ func coaxialParts[T Float](ri, ro, length T) (r, f21, f22 T, err error) {
 // Normalize R=rOuter/rInner, L=l/rInner, g=R²-1, A=L²+g, B=L²-g,
 // D=sqrt((L²+(R-1)²)*(L²+(R+1)²)), w=sqrt(g):
 // F21=1/R-[atan2(2*L*w,B)-(D*atan2(w*D,B)+B*asin(1/R)-pi*A/2)/(2*L)]/(pi*R).
-// Lengths share one unit. InvalidInputError: positive finite r_inner, r_outer, l,
-// then r_outer>r_inner. NoValueError: nonfinite ratios/results.
+// One unit; InvalidInputError: finite positive r_inner, r_outer, l, then radii order; NoValueError: nonfinite ratios/results.
 func CoaxialCylindersOuterToInner[T Float](rInner, rOuter, l T) (T, error) {
 	return coaxialView(rInner, rOuter, l, 0)
 }
 
 // CoaxialCylindersInnerToOuter gives (rOuter/rInner)*F21 by reciprocity.
-// Lengths share one unit. InvalidInputError: positive finite r_inner, r_outer, l,
-// then r_outer>r_inner. NoValueError: nonfinite ratios/results.
+// One unit; InvalidInputError: finite positive r_inner, r_outer, l, then radii order; NoValueError: nonfinite ratios/results.
 func CoaxialCylindersInnerToOuter[T Float](rInner, rOuter, l T) (T, error) {
 	return coaxialView(rInner, rOuter, l, 1)
 }
 
 // CoaxialCylindersOuterToSelf gives 2/pi*(pi/2*(1+h-q)-atan2(h*R,w)/R
 // -h*asin(1/R)+q*atan2(h,q*w)), h=L/(2*R), q=sqrt(1+h²), w=sqrt(R²-1).
-// Lengths share one unit. InvalidInputError: positive finite r_inner, r_outer, l,
-// then r_outer>r_inner. NoValueError: nonfinite ratios/results.
+// One unit; InvalidInputError: finite positive r_inner, r_outer, l, then radii order; NoValueError: nonfinite ratios/results.
 func CoaxialCylindersOuterToSelf[T Float](rInner, rOuter, l T) (T, error) {
 	return coaxialView(rInner, rOuter, l, 2)
 }
 
 // CoaxialCylindersOuterToEnd gives (1-F21-F22)/2 for one annular end.
-// Lengths share one unit. InvalidInputError: positive finite r_inner, r_outer, l,
-// then r_outer>r_inner. NoValueError: nonfinite ratios/results.
+// One unit; InvalidInputError: finite positive r_inner, r_outer, l, then radii order; NoValueError: nonfinite ratios/results.
 func CoaxialCylindersOuterToEnd[T Float](rInner, rOuter, l T) (T, error) {
 	return coaxialView(rInner, rOuter, l, 3)
 }
