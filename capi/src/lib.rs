@@ -23,6 +23,110 @@ pub const RM_VIEWFACTOR_NULL_POINTER: i32 = 3;
 pub const RM_VIEWFACTOR_PANIC: i32 = 4;
 /// An error variant unknown to this interface.
 pub const RM_VIEWFACTOR_UNKNOWN_ERROR: i32 = 5;
+/// Bit marking a valid integer expected value.
+pub const RM_VIEWFACTOR_DETAIL_EXPECTED: u32 = 1;
+/// Bit marking a valid integer found value.
+pub const RM_VIEWFACTOR_DETAIL_FOUND: u32 = 2;
+/// Bit marking a valid index.
+pub const RM_VIEWFACTOR_DETAIL_INDEX: u32 = 4;
+/// Bit marking a valid floating expected value.
+pub const RM_VIEWFACTOR_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Bit marking a valid floating found value.
+pub const RM_VIEWFACTOR_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned error details shared by both floating point interfaces.
+/// Numeric fields are zero unless their corresponding bit in `set` is set.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmViewfactorErrorDetail {
+    /// Encoded C status code, zero on success.
+    pub code: i32,
+    /// Valid numeric fields; always zero for this version.
+    pub set: u32,
+    /// Expected integer value.
+    pub expected: u64,
+    /// Found integer value.
+    pub found: u64,
+    /// Index associated with the error.
+    pub index: u64,
+    /// Expected floating point value.
+    pub expected_value: f64,
+    /// Found floating point value.
+    pub found_value: f64,
+    /// Core argument name, as NUL-terminated UTF-8.
+    pub field: [c_char; 32],
+    /// Explanation, as NUL-terminated UTF-8.
+    pub reason: [c_char; 128],
+}
+const EMPTY_DETAIL: RmViewfactorErrorDetail = RmViewfactorErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+/// Compact error used before writing the caller's detail struct.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+/// Preserve core error texts and encode the C argument position.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+impl Fault {
+    /// Build a zero-filled detail with texts truncated at UTF-8 character boundaries.
+    #[must_use]
+    pub fn detail(&self) -> RmViewfactorErrorDetail {
+        let mut result = EMPTY_DETAIL;
+        result.code = self.code;
+        copy_text(self.field, &mut result.field);
+        copy_text(self.reason, &mut result.reason);
+        result
+    }
+}
+fn copy_text(text: &str, buffer: &mut [c_char]) {
+    let mut end = text.len().min(buffer.len().saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    for (slot, byte) in buffer.iter_mut().zip(text.bytes().take(end)) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+}
+fn null_fault(k: usize, field: &'static str) -> Fault {
+    Fault {
+        code: null_code(k),
+        field,
+        reason: "the pointer is null",
+    }
+}
+// Callers guarantee that a non-null detail permits a separate aligned write.
+fn finish(result: Result<(), Fault>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+    let value = result.map_or_else(|fault| fault.detail(), |()| EMPTY_DETAIL);
+    if !detail.is_null() {
+        // SAFETY: The caller guarantees a valid aligned write, separate from other arguments.
+        unsafe {
+            detail.write(value);
+        }
+    }
+    value.code
+}
 /// C rectangle with the same corner order as [`Rect`].
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -111,13 +215,22 @@ pub extern "C" fn rm_viewfactor_version() -> *const c_char {
     VERSION.as_ptr().cast::<c_char>()
 }
 // Callers ensure that a non-null out is valid and aligned for one write.
-fn run<V>(out: *mut V, k: usize, inputs: &[&str], f: impl FnOnce() -> Result<V, Error>) -> i32 {
+fn run<V>(
+    out: *mut V,
+    k: usize,
+    inputs: &[&str],
+    f: impl FnOnce() -> Result<V, Error>,
+) -> Result<(), Fault> {
     if out.is_null() {
-        return null_code(k);
+        return Err(null_fault(k, "out"));
     }
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
-        return RM_VIEWFACTOR_PANIC;
+        return Err(Fault {
+            code: RM_VIEWFACTOR_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -127,9 +240,9 @@ fn run<V>(out: *mut V, k: usize, inputs: &[&str], f: impl FnOnce() -> Result<V, 
             unsafe {
                 out.write(v);
             }
-            RM_VIEWFACTOR_OK
+            Ok(())
         }
-        Err(e) => error_code(&e, inputs),
+        Err(e) => Err(fault_of(&e, inputs)),
     }
 }
 macro_rules! vf {
@@ -141,10 +254,13 @@ macro_rules! vf {
         #[doc = $doc]
         /// # Safety
         /// `out` must be null or valid and aligned for one write.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does
+        /// not overlap another argument. The library does not check overlap.
+        /// A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: $t,)+ out: *mut $t) -> i32 {
+        pub unsafe extern "C" fn $name($($arg: $t,)+ out: *mut $t, detail: *mut RmViewfactorErrorDetail) -> i32 {
             let inputs = &[$(stringify!($arg)),+];
-            run(out, inputs.len(), inputs, || $core($($arg),+))
+            finish(run(out, inputs.len(), inputs, || $core($($arg),+)), detail)
         }
     };
 }
@@ -158,97 +274,130 @@ vf!("View factor of perpendicular rectangles with a common edge.", rm_viewfactor
 /// # Safety
 /// Non-null `r1` and `r2` must be valid and aligned for one read each.
 /// `out` must be null or valid and aligned for one write.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does
+/// not overlap another argument. The library does not check overlap.
+/// A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset(
     r1: *const RmViewfactorRect<f64>,
     r2: *const RmViewfactorRect<f64>,
     z: f64,
     out: *mut f64,
+    detail: *mut RmViewfactorErrorDetail,
 ) -> i32 {
     if r1.is_null() {
-        return null_code(0);
+        return finish(Err(null_fault(0, "r1")), detail);
     }
     if r2.is_null() {
-        return null_code(1);
+        return finish(Err(null_fault(1, "r2")), detail);
     }
-    run(out, 3, &["r1", "r2", "z", "out"], || {
+    let result = run(out, 3, &["r1", "r2", "z", "out"], || {
         // SAFETY: r1 is non-null and the caller guarantees a valid aligned read.
         let a = unsafe { r1.read() };
         // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
         let b = unsafe { r2.read() };
         ricemath_viewfactor::parallel_rectangles_offset(rect_of(&a), rect_of(&b), z)
-    })
+    });
+    finish(result, detail)
 }
 /// Last view factor by the summation rule.
 /// # Safety
 /// Non-null `known` must be aligned and readable for `known_len` contiguous elements
 /// in one allocation, totaling at most `isize::MAX` bytes, even for zero length.
 /// `out` must be null or valid and aligned for one write.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does
+/// not overlap another argument. The library does not check overlap.
+/// A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_viewfactor_summation_remainder(
     known: *const f64,
     known_len: usize,
     out: *mut f64,
+    detail: *mut RmViewfactorErrorDetail,
 ) -> i32 {
     if known.is_null() {
-        return null_code(0);
+        return finish(Err(null_fault(0, "known")), detail);
     }
-    run(out, 2, &["known", "known_len", "out"], || {
+    let result = run(out, 2, &["known", "known_len", "out"], || {
         // SAFETY: known is non-null; the caller guarantees alignment, extent and validity.
         let values = unsafe { core::slice::from_raw_parts(known, known_len) };
         ricemath_viewfactor::summation_remainder(values)
-    })
+    });
+    finish(result, detail)
 }
 /// View factor of parallel rectangles with an offset.
 /// # Safety
 /// Non-null `r1` and `r2` must be valid and aligned for one read each.
 /// `out` must be null or valid and aligned for one write.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does
+/// not overlap another argument. The library does not check overlap.
+/// A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_f32(
     r1: *const RmViewfactorRect<f32>,
     r2: *const RmViewfactorRect<f32>,
     z: f32,
     out: *mut f32,
+    detail: *mut RmViewfactorErrorDetail,
 ) -> i32 {
     if r1.is_null() {
-        return null_code(0);
+        return finish(Err(null_fault(0, "r1")), detail);
     }
     if r2.is_null() {
-        return null_code(1);
+        return finish(Err(null_fault(1, "r2")), detail);
     }
-    run(out, 3, &["r1", "r2", "z", "out"], || {
+    let result = run(out, 3, &["r1", "r2", "z", "out"], || {
         // SAFETY: r1 is non-null and the caller guarantees a valid aligned read.
         let a = unsafe { r1.read() };
         // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
         let b = unsafe { r2.read() };
         ricemath_viewfactor::parallel_rectangles_offset(rect_of(&a), rect_of(&b), z)
-    })
+    });
+    finish(result, detail)
 }
 /// Last view factor by the summation rule.
 /// # Safety
 /// Non-null `known` must be aligned and readable for `known_len` contiguous elements
 /// in one allocation, totaling at most `isize::MAX` bytes, even for zero length.
 /// `out` must be null or valid and aligned for one write.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does
+/// not overlap another argument. The library does not check overlap.
+/// A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_viewfactor_summation_remainder_f32(
     known: *const f32,
     known_len: usize,
     out: *mut f32,
+    detail: *mut RmViewfactorErrorDetail,
 ) -> i32 {
     if known.is_null() {
-        return null_code(0);
+        return finish(Err(null_fault(0, "known")), detail);
     }
-    run(out, 2, &["known", "known_len", "out"], || {
+    let result = run(out, 2, &["known", "known_len", "out"], || {
         // SAFETY: known is non-null; the caller guarantees alignment, extent and validity.
         let values = unsafe { core::slice::from_raw_parts(known, known_len) };
         ricemath_viewfactor::summation_remainder(values)
-    })
+    });
+    finish(result, detail)
 }
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::ffi::CStr;
     use ricemath_viewfactor as core_v;
+    macro_rules! check_detail {
+        ($detail:ident, $out:ident, $marker:ident, $call:ident($($arg:expr),*), $code:expr, $field:expr, $reason:expr) => {{
+            $detail = dirty_detail();
+            // SAFETY: All non-null pointers refer to separate aligned local storage.
+            let code = unsafe { $call($($arg,)* &raw mut $detail) };
+            assert_eq!(code, $code);
+            assert_detail(&$detail, $code, $field, $reason);
+            assert_eq!($out.to_bits(), $marker.to_bits());
+            // SAFETY: Null detail is allowed; other pointers refer to local storage.
+            assert_eq!(unsafe { $call($($arg,)* core::ptr::null_mut()) }, code);
+            assert_eq!($out.to_bits(), $marker.to_bits());
+        }};
+    }
     #[rustfmt::skip]
     macro_rules! cases {
         ($test:ident, $t:ty, $rec:ident, $par:ident, $per:ident, $offset:ident, $sum:ident) => {
@@ -267,21 +416,67 @@ mod tests {
                             assert_eq!(Ok(out.to_bits()), $expected.map(<$t>::to_bits));
                         }};
                     }
-                    check!($rec(0.25, 1.0, 2.0, &raw mut out), core_v::reciprocity(0.25, 1.0, 2.0));
-                    check!($par(1.0, 1.0, 1.0, &raw mut out), core_v::parallel_rectangles(1.0, 1.0, 1.0));
-                    check!($per(1.0, 2.0, 0.5, &raw mut out), core_v::perpendicular_rectangles(1.0, 2.0, 0.5));
+                    check!($rec(0.25, 1.0, 2.0, &raw mut out, core::ptr::null_mut()), core_v::reciprocity(0.25, 1.0, 2.0));
+                    check!($par(1.0, 1.0, 1.0, &raw mut out, core::ptr::null_mut()), core_v::parallel_rectangles(1.0, 1.0, 1.0));
+                    check!($per(1.0, 2.0, 0.5, &raw mut out, core::ptr::null_mut()), core_v::perpendicular_rectangles(1.0, 2.0, 0.5));
                     let r = rectangle(0.0, 1.0, 0.0, 1.0);
                     let a = rectangle(0.0, 2.0, 0.0, 3.0);
                     let b = rectangle(1.0, 4.0, 2.0, 6.0);
                     for (r1, r2, z) in [(r, r, 1.0), (a, b, 0.5)] {
                         let expected =
                             core_v::parallel_rectangles_offset(rect_of(&r1), rect_of(&r2), z);
-                        check!($offset(&raw const r1, &raw const r2, z, &raw mut out), expected);
+                        check!($offset(&raw const r1, &raw const r2, z, &raw mut out, core::ptr::null_mut()), expected);
                     }
                     let known: [$t; 2] = [0.5, 0.25];
                     for len in [2, 0] {
-                        check!($sum(known.as_ptr(), len, &raw mut out), core_v::summation_remainder(&known[..len]));
+                        check!($sum(known.as_ptr(), len, &raw mut out, core::ptr::null_mut()), core_v::summation_remainder(&known[..len]));
                     }
+                }
+                #[test]
+                fn error_details() {
+                    let marker: $t = -7.0;
+                    let mut out = marker;
+                    let mut detail;
+                    check_detail!(detail, out, marker, $par(-1.0, 1.0, 1.0, &raw mut out), 257, "a", "must be at least 0");
+                    let r = rectangle(0.0, 1.0, 0.0, 1.0);
+                    let bad = rectangle(0.0, 0.0, 0.0, 1.0);
+                    check_detail!(detail, out, marker, $offset(&raw const r, &raw const bad, 1.0, &raw mut out), 513, "r2", "x0 must be less than x1 and y0 less than y1");
+                    check_detail!(detail, out, marker, $rec(0.1, 1_000_000.0, 1.0, &raw mut out), 2, "", "the reciprocity result is greater than 1");
+                    check_detail!(detail, out, marker, $par(1.0, 1.0, 1.0, core::ptr::null_mut()), 1027, "out", "the pointer is null");
+                    check_detail!(detail, out, marker, $offset(&raw const r, core::ptr::null(), 1.0, &raw mut out), 515, "r2", "the pointer is null");
+                    check_detail!(detail, out, marker, $offset(core::ptr::null(), &raw const r, 1.0, &raw mut out), 259, "r1", "the pointer is null");
+                    check_detail!(detail, out, marker, $sum(core::ptr::null(), 0, &raw mut out), 259, "known", "the pointer is null");
+                    // SAFETY: Both output pointers refer to separate aligned local storage.
+                    assert_eq!(unsafe { $par(1.0, 1.0, 1.0, &raw mut out, &raw mut detail) }, 0);
+                    assert_detail(&detail, 0, "", "");
+                    let mut fresh = core::mem::MaybeUninit::<RmViewfactorErrorDetail>::uninit();
+                    // SAFETY: fresh is aligned writable storage, separate from out.
+                    assert_eq!(unsafe { $par(-1.0, 1.0, 1.0, &raw mut out, fresh.as_mut_ptr()) }, 257);
+                    // SAFETY: The call wrote the complete struct, as indicated by the error code.
+                    let initialized = unsafe { fresh.assume_init() };
+                    assert_detail(&initialized, 257, "a", "must be at least 0");
+                }
+                #[cfg(feature = "std")]
+                #[test]
+                fn independent_threads() {
+                    std::thread::scope(|scope| {
+                        for (a, b, c, null, code, field) in [
+                            (-1.0, 1.0, 1.0, false, 257, "a"),
+                            (1.0, -1.0, 1.0, false, 513, "b"),
+                            (1.0, 1.0, -1.0, false, 769, "c"),
+                            (1.0, 1.0, 1.0, true, 1027, "out"),
+                        ] {
+                            scope.spawn(move || {
+                                let mut out: $t = -7.0;
+                                let mut detail = dirty_detail();
+                                let out_ptr = if null { core::ptr::null_mut() } else { &raw mut out };
+                                // SAFETY: Each thread owns separate aligned storage; null out is allowed.
+                                assert_eq!(unsafe { $par(a, b, c, out_ptr, &raw mut detail) }, code);
+                                let reason = if null { "the pointer is null" } else { "must be at least 0" };
+                                assert_detail(&detail, code, field, reason);
+                            });
+                        }
+                    });
                 }
                 #[test]
                 fn errors() {
@@ -294,24 +489,24 @@ mod tests {
                             assert_eq!(out.to_bits(), marker.to_bits());
                         }};
                     }
-                    error!($par(-1.0, 1.0, 1.0, &raw mut out), 257);
-                    error!($per(1.0, 2.0, <$t>::NAN, &raw mut out), 769);
-                    error!($rec(0.1, 1_000_000.0, 1.0, &raw mut out), 2);
+                    error!($par(-1.0, 1.0, 1.0, &raw mut out, core::ptr::null_mut()), 257);
+                    error!($per(1.0, 2.0, <$t>::NAN, &raw mut out, core::ptr::null_mut()), 769);
+                    error!($rec(0.1, 1_000_000.0, 1.0, &raw mut out, core::ptr::null_mut()), 2);
                     let excessive: [$t; 2] = [0.6, 0.5];
-                    error!($sum(excessive.as_ptr(), 2, &raw mut out), 2);
+                    error!($sum(excessive.as_ptr(), 2, &raw mut out, core::ptr::null_mut()), 2);
                     let invalid: [$t; 1] = [1.5];
-                    error!($sum(invalid.as_ptr(), 1, &raw mut out), 257);
+                    error!($sum(invalid.as_ptr(), 1, &raw mut out, core::ptr::null_mut()), 257);
                     let r = rectangle(0.0, 1.0, 0.0, 1.0);
                     let rp = &raw const r;
                     let bad = rectangle(0.0, 0.0, 0.0, 1.0);
-                    error!($offset(rp, &raw const bad, 1.0, &raw mut out), 513);
-                    error!($offset(rp, rp, <$t>::NAN, &raw mut out), 769);
-                    error!($par(1.0, 1.0, 1.0, core::ptr::null_mut()), 1027);
-                    error!($sum(core::ptr::null(), 0, &raw mut out), 259);
-                    error!($sum(excessive.as_ptr(), 2, core::ptr::null_mut()), 771);
-                    error!($offset(core::ptr::null(), rp, 1.0, &raw mut out), 259);
-                    error!($offset(rp, core::ptr::null(), 1.0, &raw mut out), 515);
-                    error!($offset(rp, rp, 1.0, core::ptr::null_mut()), 1027);
+                    error!($offset(rp, &raw const bad, 1.0, &raw mut out, core::ptr::null_mut()), 513);
+                    error!($offset(rp, rp, <$t>::NAN, &raw mut out, core::ptr::null_mut()), 769);
+                    error!($par(1.0, 1.0, 1.0, core::ptr::null_mut(), core::ptr::null_mut()), 1027);
+                    error!($sum(core::ptr::null(), 0, &raw mut out, core::ptr::null_mut()), 259);
+                    error!($sum(excessive.as_ptr(), 2, core::ptr::null_mut(), core::ptr::null_mut()), 771);
+                    error!($offset(core::ptr::null(), rp, 1.0, &raw mut out, core::ptr::null_mut()), 259);
+                    error!($offset(rp, core::ptr::null(), 1.0, &raw mut out, core::ptr::null_mut()), 515);
+                    error!($offset(rp, rp, 1.0, core::ptr::null_mut(), core::ptr::null_mut()), 1027);
                 }
             }
         };
@@ -320,6 +515,131 @@ mod tests {
     cases!(values_f64, f64, rm_viewfactor_reciprocity, rm_viewfactor_parallel_rectangles, rm_viewfactor_perpendicular_rectangles, rm_viewfactor_parallel_rectangles_offset, rm_viewfactor_summation_remainder);
     #[rustfmt::skip]
     cases!(values_f32, f32, rm_viewfactor_reciprocity_f32, rm_viewfactor_parallel_rectangles_f32, rm_viewfactor_perpendicular_rectangles_f32, rm_viewfactor_parallel_rectangles_offset_f32, rm_viewfactor_summation_remainder_f32);
+    fn dirty_detail() -> RmViewfactorErrorDetail {
+        RmViewfactorErrorDetail {
+            code: -1,
+            set: u32::MAX,
+            expected: 9,
+            found: 9,
+            index: 9,
+            expected_value: 9.0,
+            found_value: 9.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
+    }
+    fn assert_detail(d: &RmViewfactorErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!(d.expected_value.to_bits(), 0);
+        assert_eq!(d.found_value.to_bits(), 0);
+        for (buffer, text) in [(d.field.as_slice(), field), (d.reason.as_slice(), reason)] {
+            for (byte, expected) in buffer.iter().zip(text.bytes().chain(core::iter::repeat(0))) {
+                assert_eq!(u8::from_ne_bytes(byte.to_ne_bytes()), expected);
+            }
+        }
+    }
+    #[test]
+    fn detail_layout_and_mapping() {
+        assert_eq!(size_of::<RmViewfactorErrorDetail>(), 208);
+        macro_rules! offset {
+            ($($field:ident: $offset:expr),+) => {$(
+                assert_eq!(core::mem::offset_of!(RmViewfactorErrorDetail, $field), $offset);
+            )+};
+        }
+        offset!(code: 0, set: 4, expected: 8, found: 16, index: 24,
+            expected_value: 32, found_value: 40, field: 48, reason: 80);
+        assert_eq!(
+            [
+                RM_VIEWFACTOR_DETAIL_EXPECTED,
+                RM_VIEWFACTOR_DETAIL_FOUND,
+                RM_VIEWFACTOR_DETAIL_INDEX,
+                RM_VIEWFACTOR_DETAIL_EXPECTED_VALUE,
+                RM_VIEWFACTOR_DETAIL_FOUND_VALUE
+            ],
+            [1, 2, 4, 8, 16]
+        );
+        let error = Error::InvalidInput {
+            name: "known",
+            reason: "r",
+        };
+        assert_detail(
+            &fault_of(&error, &["known", "known_len", "out"]).detail(),
+            257,
+            "known",
+            "r",
+        );
+        assert_detail(
+            &fault_of(&Error::NoValue { reason: "r" }, &[]).detail(),
+            2,
+            "",
+            "r",
+        );
+    }
+    #[test]
+    fn text_boundaries() {
+        for (text, expected) in [
+            (
+                "1234567890123456789012345678901",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "12345678901234567890123456789012",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "1234567890123456789012345678901234567890",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "123456789012345678901234567890é",
+                "123456789012345678901234567890",
+            ),
+        ] {
+            let detail = Fault {
+                code: 1,
+                field: text,
+                reason: text,
+            }
+            .detail();
+            assert_detail(&detail, 1, expected, text);
+            let bytes = detail.field.map(|b| u8::from_ne_bytes(b.to_ne_bytes()));
+            assert_eq!(
+                CStr::from_bytes_until_nul(&bytes).map(CStr::to_str),
+                Ok(Ok(expected))
+            );
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn reason_boundaries() {
+        for (text, expected_len) in [
+            ("a".repeat(127), 127),
+            ("a".repeat(128), 127),
+            ("a".repeat(140), 127),
+            ("a".repeat(126) + "é", 126),
+        ] {
+            let mut buffer = [0; 128];
+            copy_text(&text, &mut buffer);
+            let bytes = buffer.map(|byte| u8::from_ne_bytes(byte.to_ne_bytes()));
+            let text = CStr::from_bytes_until_nul(&bytes);
+            assert_eq!(text.map(|s| s.to_bytes().len()), Ok(expected_len));
+            assert!(text.is_ok_and(|s| s.to_str().is_ok()));
+            assert!(bytes.iter().skip(expected_len).all(|byte| *byte == 0));
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail() {
+        let mut out = -7.0_f64;
+        let mut detail = dirty_detail();
+        let result = run(&raw mut out, 0, &[], || {
+            std::panic::resume_unwind(Box::new(()))
+        });
+        assert_eq!(finish(result, &raw mut detail), 4);
+        assert_detail(&detail, 4, "", "the library had an internal error");
+        assert_eq!(out.to_bits(), (-7.0_f64).to_bits());
+    }
     #[test]
     fn metadata_and_layout() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["a"]), 2);

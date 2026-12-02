@@ -106,3 +106,11 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 | `tools/lint/` | Lint standard v1: configuration, baseline and `check_lints.py` |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+Failing C functions take a caller-owned `detail` struct last; null is allowed.
+`error_kind`, `error_kind_name`, and `version` do not take details.
+Use compact `Fault` errors and `finish` to write the whole detail struct once.
+Order: null checks, conversions, core call, outputs on success, detail, return.
+The code identifies the C argument; `field` preserves the core argument name.
+Keep no stored error state; each call in progress uses its own struct.
