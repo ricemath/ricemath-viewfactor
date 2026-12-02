@@ -236,3 +236,65 @@ pub fn strip_to_cylinder<T: Float>(r: T, b1: T, b2: T, c: T) -> Result<T, Error>
     let f = rho * dp.atan2(T::ONE + p1 * p2) / dp;
     finite_value(f)
 }
+
+/// The view factor from cylinder 1 (radius `r1`) to cylinder 2 (radius `r2`), two
+/// infinitely long parallel cylinders whose axes are the distance `d` apart.
+///
+/// With `s = r1 + r2`, `w = r2 - r1`, `ds = sqrt((d - s) (d + s))`,
+/// `dw = sqrt((d - w) (d + w))` and `phi = atan2(w, dw)`, the crossed strings with belts give
+///
+/// ```text
+/// F12 = (L_crossed - L_open) / (4 pi r1)
+/// L_crossed = 2 ds + s (pi + 2 atan2(s, ds))
+/// L_open = 2 dw + r1 (pi - 2 phi) + r2 (pi + 2 phi)
+/// ```
+///
+/// `atan2(s, ds)` is `asin(s / d)` and `phi` is `asin((r2 - r1) / d)`. The square roots are
+/// formed from products of gaps, so the value stays accurate when the cylinders nearly
+/// touch (`d` near `s`). Equal radii give [`parallel_cylinders`].
+///
+/// `r1`, `r2` and `d` are checked first, in that order: each must be finite and greater than
+/// 0, then `d >= r1 + r2`.
+///
+/// # Usage
+///
+/// Use for the view factor between two separate, infinitely long parallel cylinders of
+/// unequal radii; use [`parallel_cylinders`] for equal radii.
+/// Radii `r1` and `r2` and axis separation `d` must be finite and positive, in one length
+/// unit, with `d >= r1 + r2`. The result is dimensionless.
+/// Touching cylinders are allowed. Pass the axis separation, not the surface gap.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `r1`, `r2` or `d` is not finite and greater than 0 (names
+/// `"r1"`, `"r2"` and `"d"`), or when `d < r1 + r2` (name `"d"`: the cylinders would
+/// intersect). [`Error::NoValue`] if extreme input magnitudes produce a non-finite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_viewfactor::tubes_2d::{parallel_cylinders, parallel_cylinders_unequal};
+///
+/// // Equal radii: r1 = r2 = 1 and d = 4 give parallel_cylinders(1, 4).
+/// let f = parallel_cylinders_unequal(1.0_f64, 1.0, 4.0).unwrap();
+/// assert!((f - parallel_cylinders(1.0_f64, 4.0).unwrap()).abs() <= 1e-15);
+/// ```
+///
+/// # See also
+///
+/// [`parallel_cylinders`] handles equal radii; [`concentric_cylinders`] handles nested
+/// cylinders sharing an axis.
+pub fn parallel_cylinders_unequal<T: Float>(r1: T, r2: T, d: T) -> Result<T, Error> {
+    check_positive("r1", r1)?;
+    check_positive("r2", r2)?;
+    check_positive("d", d)?;
+    let s = r1 + r2;
+    require(d >= s, "d", "must be at least r1 + r2")?;
+    let w = r2 - r1;
+    let ds = ((d - s) * (d + s)).sqrt();
+    let dw = ((d - w) * (d + w)).sqrt();
+    let phi = w.atan2(dw);
+    let l_crossed = T::TWO * ds + s * (T::PI + T::TWO * s.atan2(ds));
+    let l_open = T::TWO * dw + r1 * (T::PI - T::TWO * phi) + r2 * (T::PI + T::TWO * phi);
+    finite_value((l_crossed - l_open) / (T::TWO * T::TWO * T::PI * r1))
+}

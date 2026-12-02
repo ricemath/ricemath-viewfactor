@@ -1,0 +1,136 @@
+"""Fixture generator of parallel_cylinders_unequal (tests/data/unequal_tubes*.tsv).
+
+Route O: the closed form (asin, sqrt of differences) in mpmath at 70 digits.
+Route S: the 2D kernel integral (mpmath.quad, 20 digits); must agree with O to 1e-9.
+Route X: scipy dblquad of the same kernel in float64, for 8 rows.
+The numpy mirror of the Rust operation order sets the check of each row (k = 64).
+Run from the repository root:
+  nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I tools/oracle/gen_unequal_tubes.py --date YYYY-MM-DD
+"""
+
+import argparse
+import math
+
+import mpmath as mp
+import numpy as np
+from scipy import integrate
+
+mp.mp.dps = 70
+K_BOUND = 64
+ROWS = [
+    (1, 2, 3.5), (1, 2, 3 + 2**-30), (1, 2, 3 + 2**-10), (1, 2, 3 + 1e6),
+    (1, 1, 2 + 2**-20), (1, 1, 4), (2, 1, 4), (1, 0.5, 1.7), (1, 10, 12),
+    (1, 10, 11 + 2**-25), (1, 1e-4, 1.5), (1e-4, 1, 1.0001 + 2**-20),
+    (1, 1e4, 1e4 + 3), (1e4, 1, 1e4 + 3), (1, 3, 4.2), (3, 1, 4.5),
+    (0.5, 0.7, 1.2001), (1, 2, 5), (1, 2, 20), (2, 4, 6.5), (1, 1e-2, 1.02),
+    (1, 100, 101 + 2**-12), (1, 0.25, 1.25 + 2**-30), (1, 5, 7), (0.1, 0.3, 0.45),
+]
+ERRORS = [(0, 2, 3, "r1"), (1, -1, 3, "r2"), (1, 2, 2.9, "d"),
+          (1, 2, float("nan"), "d"), (float("inf"), 2, 4, "r1"), (1, 2, 0, "d")]
+
+
+def error_of(r1, r2, d):
+    """The name of the input that fails the checks, in the order of the Rust code."""
+    for name, v in (("r1", r1), ("r2", r2), ("d", d)):
+        if not (math.isfinite(v) and v > 0):
+            return name
+    return "d" if d < r1 + r2 else None
+
+
+def closed_mp(r1, r2, d):
+    """Route O: the form with asin and sqrt of differences, in 70-digit arithmetic."""
+    r1, r2, d = mp.mpf(r1), mp.mpf(r2), mp.mpf(d)
+    s, w = r1 + r2, r2 - r1
+    lc = 2 * mp.sqrt(d * d - s * s) + s * (mp.pi + 2 * mp.asin(s / d))
+    phi = mp.asin(w / d)
+    lo = 2 * mp.sqrt(d * d - w * w) + r1 * (mp.pi - 2 * phi) + r2 * (mp.pi + 2 * phi)
+    scale = (abs(lc) + abs(lo)) / (4 * mp.pi * r1)
+    return (lc - lo) / (4 * mp.pi * r1), scale
+
+
+def mirror(r1, r2, d):
+    """numpy float64 in the operation order of the Rust code."""
+    s, w = r1 + r2, r2 - r1
+    ds = np.sqrt((d - s) * (d + s))
+    dw = np.sqrt((d - w) * (d + w))
+    phi = np.arctan2(w, dw)
+    lc = 2 * ds + s * (np.pi + 2 * np.arctan2(s, ds))
+    lo = 2 * dw + r1 * (np.pi - 2 * phi) + r2 * (np.pi + 2 * phi)
+    return (lc - lo) / (4 * np.pi * r1)
+
+
+def kernel(t1, t2, r1, r2, d, cos, sin):
+    """Crossed-strings kernel: cos(beta1) cos(beta2) / (2 L), both cosines positive."""
+    p1x, p1y = r1 * cos(t1), r1 * sin(t1)
+    p2x, p2y = d + r2 * cos(t2), r2 * sin(t2)
+    vx, vy = p2x - p1x, p2y - p1y
+    length = (vx * vx + vy * vy) ** 0.5
+    c1 = (cos(t1) * vx + sin(t1) * vy) / length
+    c2 = -(cos(t2) * vx + sin(t2) * vy) / length
+    if c1 <= 0 or c2 <= 0:
+        return 0 * length
+    return c1 * c2 / (2 * length)
+
+
+def route_s(r1, r2, d):
+    """Route S: F12 = (r2 / 2 pi) double integral of the kernel over both circles."""
+    f = lambda t1: mp.quad(lambda t2: kernel(t1, t2, mp.mpf(r1), mp.mpf(r2), mp.mpf(d), mp.cos, mp.sin), [0, 2 * mp.pi])
+    return mp.mpf(r2) / (2 * mp.pi) * mp.quad(f, [0, 2 * mp.pi])
+
+
+def route_x(r1, r2, d):
+    """Route X: scipy dblquad in float64."""
+    cos, sin = math.cos, math.sin
+    val, _ = integrate.dblquad(
+        lambda t2, t1: kernel(t1, t2, r1, r2, d, cos, sin), 0, 2 * math.pi,
+        0, 2 * math.pi)
+    return r2 / (2 * math.pi) * val
+
+
+def write(path, date, precision, rows_in, x_every):
+    eps = float(np.finfo(np.float64 if precision == "f64" else np.float32).eps)
+    lines = [f"# generator: tools/oracle/gen_unequal_tubes.py; date {date}; precision {precision}",
+             "# O: mpmath 70 digits; S: mpmath.quad (20 digits); X: scipy dblquad float64; k = 64",
+             "function\terror\ta1\ta2\ta3\to\tscale\tk\tx"]
+    valid = 0
+    for r1, r2, d in rows_in:
+        err = error_of(r1, r2, d)
+        if err:
+            lines.append(f"parallel_cylinders_unequal\tInvalidInput:{err}\t{r1!r}\t{r2!r}\t{d!r}\t-\t-\t-\t-")
+            continue
+        o, scale = closed_mp(r1, r2, d)
+        o_f, sc_f = float(o), float(scale)
+        if abs(float(mirror(r1, r2, d)) - o_f) > K_BOUND * eps * sc_f:
+            raise SystemExit(f"mirror check fails at {r1} {r2} {d}")
+        x = "-"
+        if precision == "f64" and valid % x_every == 0:
+            x = repr(float(route_x(r1, r2, d)))
+        valid += 1
+        lines.append(f"parallel_cylinders_unequal\t-\t{r1!r}\t{r2!r}\t{d!r}\t{o_f!r}\t{sc_f!r}\t{K_BOUND}\t{x}")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+    return valid
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    date = ap.parse_args().date
+    rows = ROWS + ERRORS
+    for r1, r2, d, _ in ERRORS:
+        pass
+    # Route S check on the f64 valid rows (1e-9 absolute, the kinks included).
+    for r1, r2, d in ROWS:
+        o, _ = closed_mp(r1, r2, d)
+        s = route_s(r1, r2, d)
+        if abs(s - o) > mp.mpf("1e-9"):
+            raise SystemExit(f"route S disagrees with O at {r1} {r2} {d}: {s} {o}")
+    n64 = write("tests/data/unequal_tubes.tsv", date, "f64", rows, 3)
+    n32 = write("tests/data/unequal_tubes_f32.tsv", date, "f32",
+                [(float(np.float32(a)), float(np.float32(b)), float(np.float32(c)))
+                 for a, b, c in ROWS] + ERRORS, 1)
+    print(f"rows f64 {n64} f32 {n32}")
+
+
+if __name__ == "__main__":
+    main()
