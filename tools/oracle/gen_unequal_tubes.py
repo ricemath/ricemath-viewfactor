@@ -80,16 +80,42 @@ def kernel(t1: Number, t2: Number, geometry: Geometry, cos: Callable, sin: Calla
 
 
 def route_s(r1: float, r2: float, d: float) -> Number:
-    """Route S: F12 = (r2 / 2 pi) double integral of the kernel over both circles."""
-    cuts = [0, mp.pi / 2, mp.pi, 3 * mp.pi / 2, 2 * mp.pi]
+    """Integrate the kernel after splitting at both visibility boundaries."""
+    two_pi = 2 * mp.pi
+    outer_cuts = [0, mp.pi / 2, mp.pi, 3 * mp.pi / 2, two_pi]
     geometry = (mp.mpf(r1), mp.mpf(r2), mp.mpf(d))
 
+    def add_periodic(cuts: list[Number], angle: Number) -> None:
+        for shift in (-1, 0, 1):
+            value = angle + shift * two_pi
+            if 0 < value < two_pi:
+                cuts.append(value)
+
+    def inner_cuts(t1: Number) -> list[Number]:
+        cuts = [*outer_cuts]
+        first = (r1 - d * mp.cos(t1)) / r2
+        if -1 < first < 1:
+            angle = mp.acos(first)
+            add_periodic(cuts, t1 + angle)
+            add_periodic(cuts, t1 - angle)
+        a = -d + r1 * mp.cos(t1)
+        b = r1 * mp.sin(t1)
+        radius = mp.sqrt(a * a + b * b)
+        second = r2 / radius
+        if -1 < second < 1:
+            angle = mp.acos(second)
+            center = mp.atan2(b, a)
+            add_periodic(cuts, center + angle)
+            add_periodic(cuts, center - angle)
+        return sorted(set(cuts))
+
     def integrate_t1(t1: Number) -> Number:
+        cuts = inner_cuts(t1)
         return mp.quad(
             lambda t2: kernel(t1, t2, geometry, mp.cos, mp.sin), cuts
         )
 
-    return mp.mpf(r2) / (2 * mp.pi) * mp.quad(integrate_t1, cuts)
+    return mp.mpf(r2) / two_pi * mp.quad(integrate_t1, outer_cuts)
 
 
 def route_x(r1: float, r2: float, d: float) -> float:
@@ -154,7 +180,7 @@ def main() -> None:
     if not args.skip_s:
         for r1, r2, d in (ROWS[0], ROWS[4], ROWS[9]):
             o, _ = closed_mp(r1, r2, d)
-            with mp.workdps(15):
+            with mp.workdps(30):
                 s = route_s(r1, r2, d)
             if abs(s - o) > mp.mpf("1e-9"):
                 msg = f"route S disagrees with O at {r1} {r2} {d}: {s} {o}"
