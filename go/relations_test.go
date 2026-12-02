@@ -53,13 +53,10 @@ func networkList[T Float](t *testing.T, s string) []T {
 	if s == "" {
 		return nil
 	}
-	values, err := fixture.Floats(s, ",")
-	if err != nil {
-		t.Fatal(err)
-	}
+	values := strings.Split(s, ",")
 	out := make([]T, len(values))
 	for i, v := range values {
-		out[i] = T(v)
+		out[i] = T(num(v))
 	}
 	return out
 }
@@ -142,44 +139,40 @@ func TestReciprocityRoundTrip(t *testing.T) {
 	}
 }
 
-// Given limiting factors and rounding excess, when relations run, then endpoints clamp and impossible sums fail.
-func TestReciprocityAndSummationRemainderLimits(t *testing.T) {
-	for _, a := range [][4]float64{{0.5, 2, 1, 1}, {0, 1e300, 1e-300, 0}, {1, 1 + 2*epsilon[float64](), 1, 1}} {
-		y, err := Reciprocity(a[0], a[1], a[2])
-		check(t, err == nil && y == a[3], err)
-	}
-	y32, err := Reciprocity(float32(1), float32(1), float32(1))
-	check(t, err == nil && y32 == 1, err)
-	_, err = Reciprocity(0.6, 2.0, 1.0)
-	check(t, errorMatches(err, "NoValue"), err)
-	for _, a := range [][]float64{nil, {0.2, 0.2, 0.2, 0.2, 0.2}, {0.5, 0.5, epsilon[float64]()}} {
-		y, err := SummationRemainder(a)
-		want := 0.0
-		if len(a) == 0 {
-			want = 1
-		}
-		check(t, err == nil && y == want, err)
-	}
-	y32, err = SummationRemainder([]float32{0.5, 0.5})
-	check(t, err == nil && y32 == 0, err)
-	_, err = SummationRemainder([]float64{0.5, 0.5, 1e-9})
-	check(t, errorMatches(err, "NoValue"), err)
-	_, err = SummationRemainder([]float64{0.5, math.NaN()})
-	check(t, errorMatches(err, "InvalidInput:known"), err)
-}
-
-// Given several invalid inputs, when reciprocity validates, then errors.As identifies the first argument as in Rust.
-func TestReciprocityInputsAreCheckedInOrder(t *testing.T) {
+// Given endpoints, rounding excess, and invalid inputs, when relations run, then values and first errors match Rust.
+func TestReciprocityAndSummationRemainderLimitsAndInputsAreCheckedInOrder(t *testing.T) {
 	for _, tc := range []struct {
 		a    [3]float64
-		name string
+		want float64
+		err  string
 	}{
-		{[3]float64{1.5, -1, 0}, "f12"}, {[3]float64{0.5, math.NaN(), 0}, "a1"}, {[3]float64{0.5, 1, 0}, "a2"},
+		{[3]float64{0.5, 2, 1}, 1, ""}, {[3]float64{0, 1e300, 1e-300}, 0, ""},
+		{[3]float64{1, 1 + 2*epsilon[float64](), 1}, 1, ""},
+		{[3]float64{0.6, 2, 1}, 0, "NoValue"},
+		{[3]float64{1.5, -1, 0}, 0, "InvalidInput:f12"},
+		{[3]float64{0.5, math.NaN(), 0}, 0, "InvalidInput:a1"},
+		{[3]float64{0.5, 1, 0}, 0, "InvalidInput:a2"},
 	} {
-		_, err := Reciprocity(tc.a[0], tc.a[1], tc.a[2])
-		check(t, errorMatches(err, "InvalidInput:"+tc.name), err)
+		y, err := Reciprocity(tc.a[0], tc.a[1], tc.a[2])
+		check(t, (tc.err == "" && err == nil && y == tc.want) || errorMatches(err, tc.err), tc)
 	}
-	_, err := Reciprocity(float32(0.5), float32(math.NaN()), float32(0))
+	for _, tc := range []struct {
+		a    []float64
+		want float64
+		err  string
+	}{
+		{nil, 1, ""}, {[]float64{0.2, 0.2, 0.2, 0.2, 0.2}, 0, ""},
+		{[]float64{0.5, 0.5, epsilon[float64]()}, 0, ""},
+		{[]float64{0.5, 0.5, 1e-9}, 0, "NoValue"}, {[]float64{0.5, math.NaN()}, 0, "InvalidInput:known"},
+	} {
+		y, err := SummationRemainder(tc.a)
+		check(t, (tc.err == "" && err == nil && y == tc.want) || errorMatches(err, tc.err), tc)
+	}
+	y, err := Reciprocity(float32(1), float32(1), float32(1))
+	check(t, err == nil && y == 1, err)
+	y, err = SummationRemainder([]float32{0.5, 0.5})
+	check(t, err == nil && y == 0, err)
+	_, err = Reciprocity(float32(0.5), float32(math.NaN()), float32(0))
 	check(t, errorMatches(err, "InvalidInput:a1"), err)
 }
 
