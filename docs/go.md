@@ -136,19 +136,17 @@ error. A successful call returns a nil error.
 
 ## Results and bits
 
-The Go functions take the steps of the Rust code. The transcendental functions in Go's `math` package use
-different algorithms from Rust's `libm`; Go also computes the `float32` transcendental calls in `float64` and
-rounds back. Go and Rust results can therefore differ in the last bits: results are not bit-identical across
-the two implementations.
+The Go functions follow the Rust operation order, but Go's `math` transcendental algorithms differ from
+Rust's `libm`. Go computes `float32` transcendental calls in `float64` before rounding back. Results can
+therefore differ in the last bits and are not bit-identical between Go and Rust.
 
-The Go tests hold every replayed result within each fixture row's tolerance, using the same bounds as the Rust
-tests: `abs(result - oracle) <= k * eps * scale`, with `eps = 2^-52` for `float64` and `2^-23` for `float32`.
-The row supplies `k` and `scale`, including cancellation scales where needed. These are the checked fixture
-bounds, not a promise of relative accuracy for every geometry. Small or distant targets and thin annuli can
-lose precision through cancellation.
+Go fixture replays use the same bounds as Rust: `abs(result - oracle) <= k * eps * scale`, with
+`eps = 2^-52` for `float64` and `2^-23` for `float32`. Each row supplies `k` and `scale`, including
+cancellation scales. These fixture tolerances do not promise relative accuracy for every geometry:
+small or distant targets and thin annuli can lose precision through cancellation.
 
-Products that feed a sum are written `T(x*y) + z`: the explicit conversion forces rounding of the product, so
-an architecture cannot fuse the operations into a fused multiply-add (FMA).
+Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product and
+prevents an architecture from fusing the operations into a fused multiply-add (FMA).
 
 ## Tests
 
@@ -157,7 +155,7 @@ Run `tools/gate.sh` from the repository root. Go tests replay `tests/fixtures/va
 
 | Fixture tables |
 |---|
-| `annulus_pairs.tsv`, `coaxial_cylinders.tsv`, `element_offset.tsv` |
+| `annulus_pairs.tsv`, `coaxial_cylinders.tsv`, `element_disk_offset.tsv`, `element_offset.tsv` |
 | `gray_exchange.tsv`, `gray_network.tsv`, `perp_offset.tsv` |
 | `sphere_offset.tsv`, `unequal_tubes.tsv` |
 
