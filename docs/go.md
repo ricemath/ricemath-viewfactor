@@ -15,7 +15,7 @@ The module is not published.
 | 6 | Sphere views | Done |
 | 7 | Strips and tubes in 2D | Done |
 | 8 | Guide, checked examples and README link | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -228,3 +228,31 @@ cylinder end to end: 1e-16
 is no value: true
 reason: the reciprocity result is greater than 1
 ```
+
+## cgo package
+
+Import path: `github.com/ricemath/ricemath-viewfactor-rust/go/cgo` (package `viewfactorcgo`). It is
+optional: the pure Go package `viewfactor` is the default and needs no cgo. Build the static library first:
+
+```sh
+cargo build --release -p ricemath-viewfactor-capi
+```
+
+The package gives the Rust results themselves, through the C library, for the 26 functions that
+`capi/include/ricemath_viewfactor.h` declares. The `float64` functions have the names and signatures of
+package `viewfactor`; the `float32` functions add the suffix `F32`. Errors are the error types of package
+`viewfactor`. Each call has its own error record, so calls run concurrently. With `CGO_ENABLED=0` only the
+package comment is built. The tests of `go/cgo` check, on every row of the fixtures, that cgo and pure Go
+agree within the fixture bounds.
+
+One run of `go test -run '^$' -bench . -benchtime 200000x ./cgo/` (Intel Xeon E5-2650 v4):
+
+| Benchmark | ns/op |
+|---|---|
+| CylinderEndToEndGo | 54.9 |
+| CylinderEndToEndCgo | 647 |
+| CrossedStringsGo | 86.0 |
+| CrossedStringsCgo | 647 |
+
+Choose the pure Go package unless you need the bit-exact Rust results: a cgo call costs about 600 ns more
+than these Go calls and the build needs a C compiler and the Rust library.
