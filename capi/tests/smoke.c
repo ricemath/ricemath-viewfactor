@@ -67,7 +67,7 @@ static int in_range(double value) { return value >= 0 && value <= 1; }
 static void error_details(void)
 {
     rm_viewfactor_error_detail detail;
-    const unsigned char zero[sizeof(detail)] = {0};
+    const unsigned char *bytes = (const unsigned char *)&detail;
     double out = -7;
     CHECK("detail size", sizeof(detail) == 208);
     CHECK("detail code offset", offsetof(rm_viewfactor_error_detail, code) == 0);
@@ -87,7 +87,9 @@ static void error_details(void)
     CHECK("detail no value code", rm_viewfactor_reciprocity(0.1, 1000000, 1, &out, &detail) == 2);
     CHECK("detail no value field", detail.field[0] == '\0');
     CHECK("detail success", rm_viewfactor_parallel_rectangles(1, 1, 1, &out, &detail) == 0);
-    CHECK("detail cleared", memcmp(&detail, zero, sizeof(detail)) == 0);
+    for (size_t i = 0; i < sizeof(detail); ++i) {
+        CHECK("detail cleared", bytes[i] == 0);
+    }
 }
 int main(void)
 {
