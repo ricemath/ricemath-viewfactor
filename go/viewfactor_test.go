@@ -99,18 +99,32 @@ func TestFixtureNumbers(t *testing.T) {
 		v, ok, err := fixture.Float(field)
 		switch field {
 		case "-":
-			if ok || err != nil { t.Fatal("missing number") }
+			if ok || err != nil {
+				t.Fatal("missing number")
+			}
 		case "bad":
-			if err == nil { t.Fatal("accepted bad number") }
+			if err == nil {
+				t.Fatal("accepted bad number")
+			}
 		default:
-			if err != nil || !ok { t.Fatalf("%s: %v", field, err) }
-			if (field == "nan" && !math.IsNaN(v)) || (field == "inf" && !math.IsInf(v, 1)) || (field == "-inf" && !math.IsInf(v, -1)) || (field == "1.25" && v != 1.25) { t.Fatalf("%s: %v", field, v) }
+			if err != nil || !ok {
+				t.Fatalf("%s: %v", field, err)
+			}
+			if (field == "nan" && !math.IsNaN(v)) || (field == "inf" && !math.IsInf(v, 1)) || (field == "-inf" && !math.IsInf(v, -1)) || (field == "1.25" && v != 1.25) {
+				t.Fatalf("%s: %v", field, v)
+			}
 		}
 	}
 	values, err := fixture.Floats("1.25;2.5", ";")
-	if err != nil || !reflect.DeepEqual(values, []float64{1.25, 2.5}) { t.Fatalf("list: %v, %v", values, err) }
-	if values, err := fixture.Floats("-", ","); err != nil || len(values) != 0 { t.Fatal("missing list") }
+	if err != nil || !reflect.DeepEqual(values, []float64{1.25, 2.5}) {
+		t.Fatalf("list: %v, %v", values, err)
+	}
+	if values, err := fixture.Floats("-", ","); err != nil || len(values) != 0 {
+		t.Fatal("missing list")
+	}
 	for _, field := range []string{"bad", "1,-", "1,"} {
-		if _, err := fixture.Floats(field, ","); err == nil { t.Fatalf("accepted bad list %q", field) }
+		if _, err := fixture.Floats(field, ","); err == nil {
+			t.Fatalf("accepted bad list %q", field)
+		}
 	}
 }
