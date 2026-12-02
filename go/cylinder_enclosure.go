@@ -29,16 +29,12 @@ func cylinderView[T Float](r, h T, index int) (T, error) {
 	tr := 2 * x
 	s := sqrt(1 + T(tr*tr))
 	den := (1 + T(2*x*x)) + s
-	delta := 1 / (s + 2*x)
-	return finiteValue([4]T{2 * x * x / den, (1 + s) / den, (x * fromF64[T](.5)) * ((1 + s) / den), ((1 + x) + T(delta*(1-x))) / den}[index])
+	return finiteValue([4]T{2 * x * x / den, (1 + s) / den, (x * fromF64[T](.5)) * ((1 + s) / den), ((1 + x) + T((1/(s+2*x))*(1-x))) / den}[index])
 }
 
 func coaxialParts[T Float](ri, ro, length T) (r, f21, f22 T, err error) {
-	for _, v := range []struct {
-		name  string
-		value T
-	}{{"r_inner", ri}, {"r_outer", ro}, {"l", length}} {
-		if err = checkPositive(v.name, v.value); err != nil {
+	for i, v := range [3]T{ri, ro, length} {
+		if err = checkPositive([3]string{"r_inner", "r_outer", "l"}[i], v); err != nil {
 			return
 		}
 	}
@@ -55,17 +51,14 @@ func coaxialParts[T Float](ri, ro, length T) (r, f21, f22 T, err error) {
 		a, b, c, e := coaxialParts(float64(ri), float64(ro), float64(length))
 		return T(a), T(b), T(c), e
 	}
-	r = ro / ri
-	l := length / ri
+	r, l := ro/ri, length/ri
 	gap := (r - 1) * (r + 1)
 	a, b := T(l*l)+gap, T(l*l)-gap
-	d := sqrt((T(l*l) + T((r-1)*(r-1))) * (T(l*l) + T((r+1)*(r+1))))
-	w := sqrt(gap)
-	pi := fromF64[T](math.Pi)
-	f21 = 1/r - (atan2(2*l*w, b)-(T(d*atan2(w*d, b))+T(b*asin(1/r))-pi*a*.5)/(2*l))/(pi*r)
+	d, w, pi := sqrt((T(l*l)+T((r-1)*(r-1)))*(T(l*l)+T((r+1)*(r+1)))), sqrt(gap), fromF64[T](math.Pi)
+	f21 = 1/r - (atan2(2*l*w, b)-(T(d*atan2(w*d, b))+T(b*asin(1/r))-T(pi*a*.5))/(2*l))/(pi*r)
 	h := l / (2 * r)
 	q := sqrt(1 + T(h*h))
-	f22 = 2 / pi * (pi*.5*(1+h-q) - atan2(h*r, w)/r - h*asin(1/r) + T(q*atan2(h, q*w)))
+	f22 = 2 / pi * (pi*.5*(1+h-q) - atan2(h*r, w)/r - T(h*asin(1/r)) + T(q*atan2(h, q*w)))
 	return
 }
 
@@ -74,30 +67,22 @@ func coaxialParts[T Float](ri, ro, length T) (r, f21, f22 T, err error) {
 // D=sqrt((L²+(R-1)²)*(L²+(R+1)²)), w=sqrt(g):
 // F21=1/R-[atan2(2*L*w,B)-(D*atan2(w*D,B)+B*asin(1/R)-pi*A/2)/(2*L)]/(pi*R).
 // One unit; InvalidInputError: finite positive r_inner, r_outer, l, then radii order; NoValueError: nonfinite ratios/results.
-func CoaxialCylindersOuterToInner[T Float](rInner, rOuter, l T) (T, error) {
-	return coaxialView(rInner, rOuter, l, 0)
-}
+func CoaxialCylindersOuterToInner[T Float](ri, ro, l T) (T, error) { return coaxView(ri, ro, l, 0) }
 
 // CoaxialCylindersInnerToOuter gives (rOuter/rInner)*F21 by reciprocity.
 // One unit; InvalidInputError: finite positive r_inner, r_outer, l, then radii order; NoValueError: nonfinite ratios/results.
-func CoaxialCylindersInnerToOuter[T Float](rInner, rOuter, l T) (T, error) {
-	return coaxialView(rInner, rOuter, l, 1)
-}
+func CoaxialCylindersInnerToOuter[T Float](ri, ro, l T) (T, error) { return coaxView(ri, ro, l, 1) }
 
 // CoaxialCylindersOuterToSelf gives 2/pi*(pi/2*(1+h-q)-atan2(h*R,w)/R
 // -h*asin(1/R)+q*atan2(h,q*w)), h=L/(2*R), q=sqrt(1+h²), w=sqrt(R²-1).
 // One unit; InvalidInputError: finite positive r_inner, r_outer, l, then radii order; NoValueError: nonfinite ratios/results.
-func CoaxialCylindersOuterToSelf[T Float](rInner, rOuter, l T) (T, error) {
-	return coaxialView(rInner, rOuter, l, 2)
-}
+func CoaxialCylindersOuterToSelf[T Float](ri, ro, l T) (T, error) { return coaxView(ri, ro, l, 2) }
 
 // CoaxialCylindersOuterToEnd gives (1-F21-F22)/2 for one annular end.
 // One unit; InvalidInputError: finite positive r_inner, r_outer, l, then radii order; NoValueError: nonfinite ratios/results.
-func CoaxialCylindersOuterToEnd[T Float](rInner, rOuter, l T) (T, error) {
-	return coaxialView(rInner, rOuter, l, 3)
-}
+func CoaxialCylindersOuterToEnd[T Float](ri, ro, l T) (T, error) { return coaxView(ri, ro, l, 3) }
 
-func coaxialView[T Float](ri, ro, l T, index int) (T, error) {
+func coaxView[T Float](ri, ro, l T, index int) (T, error) {
 	r, a, b, err := coaxialParts(ri, ro, l)
 	if err != nil {
 		return 0, err

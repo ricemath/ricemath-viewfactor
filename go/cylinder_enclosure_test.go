@@ -36,10 +36,7 @@ func cylinderReplays[T Float](t *testing.T) {
 	}
 	for i, f := range []func(T, T, T) (T, error){CoaxialCylindersOuterToInner[T], CoaxialCylindersInnerToOuter[T], CoaxialCylindersOuterToSelf[T], CoaxialCylindersOuterToEnd[T]} {
 		name := []string{"coaxial_cylinders_outer_to_inner", "coaxial_cylinders_inner_to_outer", "coaxial_cylinders_outer_to_self", "coaxial_cylinders_outer_to_end"}[i]
-		path := "../tests/data/coaxial_cylinders.tsv"
-		if is32[T]() {
-			path = "../tests/data/coaxial_cylinders_f32.tsv"
-		}
+		path := "../tests/data/coaxial_cylinders" + suffix[T]() + ".tsv"
 		r := replayTable(t, path, name, []string{"r_inner", "r_outer", "l"}, func(a []T) (T, error) { return f(a[0], a[1], a[2]) }, true)
 		t.Logf("%s: %+v", name, r)
 		wantX := 8
@@ -55,10 +52,8 @@ func TestCylinderEndToEndProperties(t *testing.T) {
 	v := values(t)
 	for _, r := range []float64{1e-4, 1, 1e4} {
 		a, b, c, d := v(CylinderEndToEnd(r, 1)), v(CylinderEndToSide(r, 1)), v(CylinderSideToEnd(r, 1)), v(CylinderSideToSelf(r, 1))
-		requireTest(t, math.Abs(a+b-1) <= 4*epsilon[float64](), "end sum")
-		requireTest(t, math.Abs(2*c+d-1) <= 8*epsilon[float64](), "side sum")
 		left, right := math.Pi*r*r*b, 2*math.Pi*r*c
-		requireTest(t, math.Abs(left-right) <= 1e-14*math.Abs(right), "reciprocity")
+		requireTest(t, math.Abs(a+b-1) <= 4*epsilon[float64]() && math.Abs(2*c+d-1) <= 8*epsilon[float64]() && math.Abs(left-right) <= 1e-14*math.Abs(right), "cylinder sums and reciprocity")
 	}
 	requireTest(t, v(CylinderSideToSelf(1., 1e6)) > 1-1e-5, "long limit")
 	requireTest(t, v(CylinderEndToEnd(1e6, 1.)) > 1-1e-5, "flat limit")
@@ -89,8 +84,7 @@ func TestCoaxialCylindersOuterToInnerProperties(t *testing.T) {
 			y[i] = v(f(1, p[0], p[1]))
 			requireTest(t, y[i] >= 0 && y[i] <= 1, "range")
 		}
-		requireTest(t, math.Abs(y[0]+y[2]+2*y[3]-1) < 1e-14, "enclosure")
-		requireTest(t, math.Abs(y[1]-p[0]*y[0]) < 1e-14, "reciprocity")
+		requireTest(t, math.Abs(y[0]+y[2]+2*y[3]-1) < 1e-14 && math.Abs(y[1]-p[0]*y[0]) < 1e-14, "enclosure and reciprocity")
 	}
 	requireTest(t, math.Abs(v(high[0](1, 2, 1e6))-.5) < 1e-6, "long limit")
 	for i, f := range high {
@@ -106,20 +100,19 @@ func TestCoaxialCylindersOuterToInnerProperties(t *testing.T) {
 	}
 }
 
-type failureCapture struct{ messages []string }
+type capture struct{ messages []string }
 
-func (c *failureCapture) Helper() {}
-func (c *failureCapture) Errorf(f string, a ...any) {
+func (c *capture) Errorf(f string, a ...any) {
 	c.messages = append(c.messages, fmt.Sprintf(f, a...))
 }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
-		c := &failureCapture{}
+		c := &capture{}
 		replay2(c, "cylinder_end_to_end", func(r, h float64) (float64, error) { y, e := CylinderEndToEnd(r, h); return y * factor, e })
 		requireTest(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows"), c.messages)
 	}
-	c := &failureCapture{}
+	c := &capture{}
 	replay2(c, "missing", CylinderEndToEnd[float64])
 	requireTest(t, len(c.messages) == 1, "missing rows accepted")
 }
@@ -128,7 +121,7 @@ func TestReplayFloatHelpers(t *testing.T) {
 	requireTest(t, !is32[float64]() && is32[float32]() && epsilon[float64]() == 0x1p-52 && epsilon[float32]() == 0x1p-23, "precision constants")
 	requireTest(t, abs(float32(-2.5)) == 2.5 && hypot(3., 4.) == 5 && atan(0.) == 0 && sin(float32(0)) == 0 && cos(0.) == 1 && expM1(0.) == 0 && ln(1.) == 0 && ln1p(float32(0)) == 0, "math wrappers")
 	requireTest(t, checkFraction("f", 1.) == nil && checkFraction("f", 0.) == nil && checkFraction("f", 2.) != nil && checkFraction("f", math.Inf(1)) != nil, "fraction checks")
-	c := &failureCapture{}
+	c := &capture{}
 	replay3(c, "missing", CoaxialCylindersOuterToInner[float64])
 	requireTest(t, len(c.messages) == 1, "missing three-argument rows accepted")
 }

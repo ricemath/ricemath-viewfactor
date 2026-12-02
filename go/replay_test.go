@@ -9,14 +9,13 @@ import (
 	"github.com/ricemath/ricemath-viewfactor-rust/go/internal/fixture"
 )
 
-type reporter interface {
-	Helper()
-	Errorf(string, ...any)
-}
-type report struct {
-	rows, errorRows, xRows int
-	worst                  float64
-}
+type (
+	reporter interface{ Errorf(string, ...any) }
+	report   struct {
+		rows, errorRows, xRows int
+		worst                  float64
+	}
+)
 type checks []string
 
 func (c *checks) check(ok bool, detail string) {
@@ -52,11 +51,12 @@ func args[T Float](table *fixture.Table, row, columns []string) []T {
 	return a
 }
 
-func fixturePath[T Float]() string {
+func fixturePath[T Float]() string { return "../tests/fixtures/values" + suffix[T]() + ".tsv" }
+func suffix[T Float]() string {
 	if is32[T]() {
-		return "../tests/fixtures/values_f32.tsv"
+		return "_f32"
 	}
-	return "../tests/fixtures/values.tsv"
+	return ""
 }
 
 // replay accepts arbitrary argument shapes via a slice adapter, including slices
@@ -86,7 +86,6 @@ func errorMatches(err error, want string) bool {
 // The separate coaxial table uses its Rust test's 1e-6*scale route X bound.
 // Collect all failures in one Errorf starting with 'failed rows'; reject no rows.
 func replayTable[T Float](t reporter, path, name string, columns []string, f func([]T) (T, error), coaxial bool) report {
-	t.Helper()
 	table, err := fixture.Read(path)
 	if err != nil {
 		t.Errorf("failed rows: %v", err)
@@ -103,13 +102,11 @@ func replayTable[T Float](t reporter, path, name string, columns []string, f fun
 		y, e := f(a)
 		field := func(c string) string { return row[table.Col(c)] }
 		at := fmt.Sprintf("%s %s args=%v", path, name, a)
-		if field("error") != "-" {
-			r.errorRows++
+		if field("error") != "-" || e != nil {
+			if field("error") != "-" {
+				r.errorRows++
+			}
 			failures.check(errorMatches(e, field("error")), fmt.Sprintf("%s: expected %s, got %v", at, field("error"), e))
-			continue
-		}
-		if e != nil {
-			failures = append(failures, fmt.Sprintf("%s: expected value, got %v", at, e))
 			continue
 		}
 		failures = append(failures, checkValue(&r, at, float64(y), field, epsilon[T](), coaxial)...)
