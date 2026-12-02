@@ -336,7 +336,8 @@ pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, 
 /// Normalize by `max(r_outer,h,e)`. For `u=ri²`, `v=ro²`, `q=h²+e²`,
 /// `ai=q-u`, `ao=q-v`, compute these differences and roots `si,so`
 /// with the disk method, preserving accuracy at each rim.
-/// If `ai>=0>=ao`, use `(ai/si-ao/so)/2`. Otherwise use
+/// If `ai>=0>=ao`, use `d/(2*(si+so))*(1-ai/si*ao/so+4*h²*q/si/so)`.
+/// All terms in the parentheses are nonnegative. Otherwise use
 /// `2*h²*(d/si)*((ai*q+u*ao)/(ai*so+ao*si))/so`,
 /// where `d=((r_outer-r_inner)/scale)*(ro+ri)` preserves the radius gap.
 /// This is the rationalized disk difference; its sums have terms of one sign.
@@ -370,7 +371,9 @@ pub fn element_to_parallel_annulus_offset<T: Float>(
     let (_, ao, so) = offset_parts(ro, h, e);
     let d = ((r_outer - r_inner) / scale) * (ro + ri);
     finite_value(if ai >= T::ZERO && ao <= T::ZERO {
-        (ai / si - ao / so) * T::HALF
+        T::HALF
+            * (d / (si + so))
+            * (T::ONE - (ai / si) * (ao / so) + T::TWO * T::TWO * h * h * (q / si) / so)
     } else {
         T::TWO * h * h * (d / si) * ((ai * q + ri * ri * ao) / (ai * so + ao * si)) / so
     })

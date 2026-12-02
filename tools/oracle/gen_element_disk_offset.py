@@ -44,7 +44,7 @@ def mirror(a: list[Num], D: type, *, annulus: bool) -> Num:
     _, ao, so = parts(ro, h, e)
     d = ((outer-inner)/scale)*(ro+ri)
     if ai >= 0 >= ao:
-        return (ai/si-ao/so)*D(.5)
+        return D(.5)*(d/(si+so))*(D(1)-(ai/si)*(ao/so)+D(4)*h*h*(q/si)/so)
     return D(2)*h*h*(d/si)*((ai*q+ri*ri*ao)/(ai*so+ao*si))/so
 
 
