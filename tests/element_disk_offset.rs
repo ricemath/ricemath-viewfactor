@@ -70,6 +70,11 @@ fn coaxial_additivity_decay_and_precision() -> Result<(), Error> {
     for e in [0.0, 0.5, 1.0, 2.0] {
         let thin = annulus(1.0, 1.0 + 1e-12, 1.0, e)?;
         assert!(thin > 0.0);
+        if e == 0.0 {
+            let ro = 1.0 + 1e-12;
+            let exact = (ro - 1.0) * (ro + 1.0) / (2.0 * (1.0 + ro * ro));
+            assert!((thin / exact - 1.0).abs() < 1e-14);
+        }
         let scaled = annulus(1e30, (1.0 + 1e-12) * 1e30, 1e30, e * 1e30)?;
         assert!((scaled / thin - 1.0).abs() < 3e-4);
     }

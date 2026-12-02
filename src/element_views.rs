@@ -286,7 +286,11 @@ fn offset_scale<T: Float>(r: T, h: T, e: T) -> T {
 
 fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
     let q = h * h + e * e;
-    let a = h * h + (e - r) * (e + r);
+    let a = if h > e {
+        e * e + (h - r) * (h + r)
+    } else {
+        h * h + (e - r) * (e + r)
+    };
     let s = h.hypot(r - e) * h.hypot(r + e);
     (q, a, s)
 }
@@ -295,7 +299,8 @@ fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
 /// # Usage
 /// All lengths use one unit; `r,h > 0`, `e >= 0`, and all inputs are finite.
 /// Divide lengths by their maximum before squaring. Evaluate `a=q-r²`,
-/// `q=h²+e²`, as `h²+(e-r)*(e+r)` and set
+/// `q=h²+e²`, as `e²+(h-r)*(h+r)` when `h>e`, otherwise
+/// `h²+(e-r)*(e+r)`, and set
 /// `s=hypot(h,r-e)*hypot(h,r+e)`. For `a>=0`, use
 /// `2*r²*h²/(s*(s+a))`; otherwise use `(1-a/s)/2`.
 /// # Errors
