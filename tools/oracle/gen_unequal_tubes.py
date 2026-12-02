@@ -1,21 +1,23 @@
 """Fixture generator of parallel_cylinders_unequal (tests/data/unequal_tubes*.tsv).
 
 Route O: the closed form (asin, sqrt of differences) in mpmath at 70 digits.
-Route S: the 2D kernel integral (mpmath.quad, 20 digits); must agree with O to 1e-9.
-Route X: scipy dblquad of the same kernel in float64, for 8 rows.
+Route S: mpmath kernel integral; agreement target is 1e-9 at the kinks.
+Route X: scipy dblquad of the same kernel in float64 for eight rows.
 The numpy mirror of the Rust operation order sets the check of each row (k = 64).
 Run from the repository root:
-  nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I tools/oracle/gen_unequal_tubes.py --date YYYY-MM-DD
+  nice -n 10 /path/to/python -I tools/oracle/gen_unequal_tubes.py --date YYYY-MM-DD
 """
 
 import argparse
 import math
 import pathlib
 import platform
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import mpmath as mp
 import numpy as np
+import scipy
 from scipy import integrate
 
 mp.mp.dps = 70
@@ -99,20 +101,24 @@ def route_x(r1: float, r2: float, d: float) -> float:
     return r2 / (2 * math.pi) * val
 
 
-def write(path: str, date: str, precision: str, rows_in: list[Geometry], x_every: int) -> int:
+def write(path: str, date: str, precision: str, rows_in: list[Geometry]) -> int:
     """Write oracle rows for one precision to a task-local TSV file."""
     eps = float(np.finfo(np.float64 if precision == "f64" else np.float32).eps)
     lines = [
              (f"# generator: tools/oracle/gen_unequal_tubes.py 1.0; date {date}; Python "
               f"{platform.python_version()}; mpmath {mp.__version__}; "
-              f"numpy {np.__version__}; scipy {integrate.__name__.split(".")[0]}"),
-             "# O: mpmath 70 digits; S: mpmath.quad 15 digits; X: scipy dblquad float64, 8 rows; k=64",
+              f"numpy {np.__version__}; scipy {scipy.__version__}"),
+             ("# O: mpmath 70 digits; S: mpmath.quad 15 digits; "
+             "X: scipy dblquad float64, 8 rows; k=64"),
              "function\terror\ta1\ta2\ta3\to\tscale\tk\tx"]
     valid = 0
     for r1, r2, d in rows_in:
         err = error_of(r1, r2, d)
         if err:
-            lines.append(f"parallel_cylinders_unequal\tInvalidInput:{err}\t{r1!r}\t{r2!r}\t{d!r}\t-\t-\t-\t-")
+            lines.append(
+                f"parallel_cylinders_unequal\tInvalidInput:{err}\t{r1!r}\t{r2!r}\t"
+                f"{d!r}\t-\t-\t-\t-"
+            )
             continue
         o, scale = closed_mp(r1, r2, d)
         o_f, sc_f = float(o), float(scale)
@@ -123,7 +129,10 @@ def write(path: str, date: str, precision: str, rows_in: list[Geometry], x_every
         if precision == "f64" and valid < 8:
             x = repr(float(route_x(r1, r2, d)))
         valid += 1
-        lines.append(f"parallel_cylinders_unequal\t-\t{r1!r}\t{r2!r}\t{d!r}\t{o_f!r}\t{sc_f!r}\t{K_BOUND}\t{x}")
+        lines.append(
+            f"parallel_cylinders_unequal\t-\t{r1!r}\t{r2!r}\t{d!r}\t"
+            f"{o_f!r}\t{sc_f!r}\t{K_BOUND}\t{x}"
+        )
     path = pathlib.Path(__file__).resolve().parents[2] / path
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return valid
@@ -146,10 +155,10 @@ def main() -> None:
             if abs(s - o) > mp.mpf("1e-9"):
                 msg = f"route S disagrees with O at {r1} {r2} {d}: {s} {o}"
                 raise SystemExit(msg)
-    n64 = write("tests/data/unequal_tubes.tsv", date, "f64", rows, 8)
+    n64 = write("tests/data/unequal_tubes.tsv", date, "f64", rows)
     n32 = write("tests/data/unequal_tubes_f32.tsv", date, "f32",
                 [(float(np.float32(a)), float(np.float32(b)), float(np.float32(c)))
-                 for a, b, c in ROWS] + ERRORS, 1)
+                 for a, b, c in ROWS] + ERRORS)
     print(f"rows f64 {n64} f32 {n32}")
 
 
