@@ -116,9 +116,7 @@ func TestParallelRectanglesAndPerpendicularRectanglesInputsAreCheckedInOrder(t *
 		{PerpendicularRectangles[float64], 1, 1, 0, "l"},
 	} {
 		_, err := tc.f(tc.a, tc.b, tc.c)
-		if !errorMatches(err, "InvalidInput:"+tc.name) {
-			t.Fatalf("want %s got %v", tc.name, err)
-		}
+		check(t, errorMatches(err, "InvalidInput:"+tc.name), err)
 	}
 	_, err := ParallelRectangles(float32(1), float32(math.Inf(1)), float32(0))
 	check(t, errorMatches(err, "InvalidInput:b"), err)

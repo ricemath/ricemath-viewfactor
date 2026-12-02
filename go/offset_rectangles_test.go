@@ -72,9 +72,7 @@ func TestParallelRectanglesOffsetInvalidInputsNameTheFailingArgument(t *testing.
 	} {
 		_, err := ParallelRectanglesOffset(tc.a, tc.b, tc.z)
 		var invalid *InvalidInputError
-		if !errors.As(err, &invalid) || invalid.Name != tc.name {
-			t.Fatalf("want %s got %v", tc.name, err)
-		}
+		check(t, errors.As(err, &invalid) && invalid.Name == tc.name, err)
 	}
 }
 

@@ -24,18 +24,13 @@ func rectangleCorner[T Float](x, y T) T {
 // rectangleCornerSum preserves the lexicographic order of the 16 signed corners.
 func rectangleCornerSum[T Float](r1, r2 Rect[T], corner func(T, T, T, T) T) T {
 	total := T(0)
-	for i, xi := range [2]T{r1.X0, r1.X1} {
-		for j, yj := range [2]T{r1.Y0, r1.Y1} {
-			for k, uk := range [2]T{r2.X0, r2.X1} {
-				for m, vm := range [2]T{r2.Y0, r2.Y1} {
-					g := corner(xi, yj, uk, vm)
-					if (i+j+k+m)%2 == 0 {
-						total += g
-					} else {
-						total -= g
-					}
-				}
-			}
+	for n := range 16 {
+		i, j, k, m := n>>3, (n>>2)&1, (n>>1)&1, n&1
+		g := corner([2]T{r1.X0, r1.X1}[i], [2]T{r1.Y0, r1.Y1}[j], [2]T{r2.X0, r2.X1}[k], [2]T{r2.Y0, r2.Y1}[m])
+		if (i+j+k+m)%2 == 0 {
+			total += g
+		} else {
+			total -= g
 		}
 	}
 	return total
@@ -83,14 +78,9 @@ func PerpendicularRectanglesOffset[T Float](r1, r2 Rect[T]) (T, error) {
 		require(r1.X0 >= 0, "r1", "x0 must be at least 0"), require(r2.X0 >= 0, "r2", "x0 must be at least 0")); err != nil {
 		return 0, err
 	}
-	scale := r2.X1
-	if r1.X1 > r2.X1 {
-		scale = r1.X1
-	}
+	scale := max(r1.X1, r2.X1)
 	for _, extent := range [4]T{r1.Y1 - r1.Y0, r2.Y1 - r2.Y0, abs(r2.Y1 - r1.Y0), abs(r2.Y0 - r1.Y1)} {
-		if extent > scale {
-			scale = extent
-		}
+		scale = max(scale, extent)
 	}
 	total := rectangleCornerSum(r1, r2, func(x, y, z, v T) T {
 		return perpendicularRectangleCorner(x/scale, z/scale, (v-y)/scale)
