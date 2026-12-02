@@ -3,7 +3,7 @@ package viewfactor
 func disk[T Float](r1, r2, h T) T {
 	x1, x2 := r1/h, r2/h
 	dm, sp := x1-x2, x1+x2
-	root := sqrt(1+T(dm*dm)) * sqrt(1+T(sp*sp))
+	root := T(sqrt(1+T(dm*dm)) * sqrt(1+T(sp*sp)))
 	return 2 * x2 * x2 / (((1 + T(x1*x1)) + T(x2*x2)) + root)
 }
 
@@ -71,7 +71,7 @@ func AnnulusToCoaxialDisk[T Float](rInner, rOuter, r2, h T) (T, error) {
 	}
 	var inner T
 	if rInner > 0 {
-		inner = rInner * rInner * disk(rInner, r2, h)
+		inner = T(rInner * rInner * disk(rInner, r2, h))
 	}
 	return finiteValue((T(rOuter*rOuter*disk(rOuter, r2, h)) - inner) / ((rOuter - rInner) * (rOuter + rInner)))
 }
@@ -108,7 +108,7 @@ func AnnulusToCoaxialAnnulus[T Float](r1Inner, r1Outer, r2Inner, r2Outer, h T) (
 		if err != nil {
 			return 0, err
 		}
-		inner = r1Inner * r1Inner * v
+		inner = T(r1Inner * r1Inner * v)
 	}
 	outer, err := DiskToCoaxialAnnulus(r1Outer, r2Inner, r2Outer, h)
 	if err != nil {

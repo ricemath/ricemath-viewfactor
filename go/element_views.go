@@ -18,7 +18,7 @@ func ElementToParallelRectangle[T Float](a, b, c T) (T, error) {
 	}
 	x, y := a/c, b/c
 	sx, sy := hypot(T(1), x), hypot(T(1), y)
-	termX, termY := (x/sx)*atan(y/sx), (y/sy)*atan(x/sy)
+	termX, termY := T((x/sx)*atan(y/sx)), T((y/sy)*atan(x/sy))
 	return finiteValue((termX + termY) / (2 * fromF64[T](math.Pi)))
 }
 
@@ -40,7 +40,7 @@ func ElementToPerpendicularRectangle[T Float](a, b, c T) (T, error) {
 	s := hypot(T(1), y)
 	u := (y * y) / (1 + s)
 	termU := atan((x * u) / (s + T(x*x)))
-	termS := atan(x/s) * (u / s)
+	termS := T(atan(x/s) * (u / s))
 	return finiteValue((termU + termS) / (2 * fromF64[T](math.Pi)))
 }
 
