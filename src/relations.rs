@@ -224,7 +224,7 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
 
 /// Net outward heat flows of an n-surface gray diffuse enclosure.
 /// # Usage
-/// Supply row-major `f` (n by n), positive areas, emissivities in (0,1], and finite
+/// Supply row-major `f` (n by n, finite in [0,1]), positive areas, emissivities in (0,1], and finite
 /// nonnegative black-body emissive powers `eb`. Reciprocity is the caller's responsibility.
 /// Rows must sum to 1 within 2^-10; no normalization. Work needs n*(n+1), q exactly n.
 /// Solve `J_i-(1-e_i)*sum(F_ij*J_j)=e_i*eb_i` by partial-pivot Gaussian elimination
@@ -298,7 +298,6 @@ pub fn gray_enclosure_heat_flows<T: Float>(
     }
     Ok(())
 }
-
 fn solve_radiosity<T: Float>(n: usize, width: usize, work: &mut [T]) -> Result<(), Error> {
     for k in 0..n {
         let mut pivot = k;
@@ -335,7 +334,6 @@ fn solve_radiosity<T: Float>(n: usize, width: usize, work: &mut [T]) -> Result<(
     }
     Ok(())
 }
-
 fn cell<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
     values.get_mut(index).ok_or(Error::NoValue {
         reason: "matrix index outside workspace",
