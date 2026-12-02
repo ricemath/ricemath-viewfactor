@@ -6,6 +6,7 @@ import "math"
 // Other Go math wrappers use algorithms that may differ from Rust libm; float32
 // evaluates in float64 then rounds. Fixture tolerances cover these differences.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
+
 func epsilon[T Float]() float64 {
 	if is32[T]() {
 		return 0x1p-23
@@ -21,9 +22,9 @@ func atan2[T Float](x, y T) T      { return T(math.Atan2(float64(x), float64(y))
 func asin[T Float](x T) T          { return T(math.Asin(float64(x))) }
 func sin[T Float](x T) T           { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T           { return T(math.Cos(float64(x))) }
-func exp_m1[T Float](x T) T        { return T(math.Expm1(float64(x))) }
+func expM1[T Float](x T) T         { return T(math.Expm1(float64(x))) }
 func ln[T Float](x T) T            { return T(math.Log(float64(x))) }
-func ln_1p[T Float](x T) T         { return T(math.Log1p(float64(x))) }
+func ln1p[T Float](x T) T          { return T(math.Log1p(float64(x))) }
 func isNaN[T Float](x T) bool      { return math.IsNaN(float64(x)) }
 func isFinite[T Float](x T) bool   { return !isNaN(x) && !math.IsInf(float64(x), 0) }
 func require(ok bool, name, reason string) error {

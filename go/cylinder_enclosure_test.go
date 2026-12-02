@@ -14,6 +14,7 @@ func requireTest(t *testing.T, ok bool, detail any) {
 		t.Fatal(detail)
 	}
 }
+
 func value(t *testing.T, y float64, err error) float64 {
 	t.Helper()
 	if err != nil {
@@ -136,4 +137,13 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 	c := &failureCapture{}
 	replay2(c, "missing", CylinderEndToEnd[float64])
 	requireTest(t, len(c.messages) == 1, "missing rows accepted")
+}
+
+func TestReplayFloatHelpers(t *testing.T) {
+	requireTest(t, !is32[float64]() && is32[float32]() && epsilon[float64]() == 0x1p-52 && epsilon[float32]() == 0x1p-23, "precision constants")
+	requireTest(t, abs(float32(-2.5)) == 2.5 && hypot(3., 4.) == 5 && atan(0.) == 0 && sin(float32(0)) == 0 && cos(0.) == 1 && expM1(0.) == 0 && ln(1.) == 0 && ln1p(float32(0)) == 0, "math wrappers")
+	requireTest(t, checkFraction("f", 1.) == nil && checkFraction("f", 0.) == nil && checkFraction("f", 2.) != nil && checkFraction("f", math.Inf(1)) != nil, "fraction checks")
+	c := &failureCapture{}
+	replay3(c, "missing", CoaxialCylindersOuterToInner[float64])
+	requireTest(t, len(c.messages) == 1, "missing three-argument rows accepted")
 }
