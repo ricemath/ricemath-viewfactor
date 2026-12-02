@@ -1,7 +1,6 @@
 package viewfactor
 
 import (
-	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -9,17 +8,13 @@ import (
 	"testing"
 )
 
-// Given touching cylinders and touching or distant tube rows, when evaluated, then the known limits hold.
-func TestParallelCylindersPlaneToTubeRowLimits(t *testing.T) {
+// Given tube and strip geometries, when evaluated, then touching, distant and symmetric limits hold.
+func TestParallelCylindersPlaneToTubeRowStripToCylinderLimits(t *testing.T) {
 	want := 0.5 - 1/math.Pi
 	rectangleClose(t, twoDValue(t, "parallel_cylinders", 1, 2), want, 4*epsilon[float64]()*want)
 	rectangleClose(t, twoDValue(t, "plane_to_tube_row", 1, 1), 1, 2*epsilon[float64]())
 	want = math.Pi / 2 * 1e-6
 	rectangleClose(t, twoDValue(t, "plane_to_tube_row", 1, 1e6), want, 1e-6*want)
-}
-
-// Given symmetric strips, when evaluated as a whole or half, then the factors agree.
-func TestStripToCylinderSymmetricStrip(t *testing.T) {
 	for _, a := range [][3]float64{{1, 1, 2}, {0.5, 0.9, 1}, {0.2, 3, 4}, {1e-4, 1e-3, 1}} {
 		f := twoDValue(t, "strip_to_cylinder", a[0], -a[1], a[1], a[2])
 		g := twoDValue(t, "strip_to_cylinder", a[0], 0, a[1], a[2])
@@ -27,7 +22,7 @@ func TestStripToCylinderSymmetricStrip(t *testing.T) {
 	}
 }
 
-// Given equal radii or reversed unequal radii, when evaluated, then specialization and reciprocity hold.
+// Given unequal cylinders, when evaluated, then specialization, reciprocity, distance ordering and overflow errors hold.
 func TestParallelCylindersUnequalEqualRadiiAndReciprocity(t *testing.T) {
 	for _, a := range [][2]float64{{1, 2}, {1, 4}, {0.5, 3}, {2, 40}} {
 		rectangleClose(t, twoDValue(t, "parallel_cylinders_unequal", a[0], a[0], a[1]), twoDValue(t, "parallel_cylinders", a[:]...), 1e-12)
@@ -37,40 +32,12 @@ func TestParallelCylindersUnequalEqualRadiiAndReciprocity(t *testing.T) {
 		g := twoDValue(t, "parallel_cylinders_unequal", a[1], a[0], a[2])
 		rectangleClose(t, a[0]*f, a[1]*g, 1e-12*math.Max(a[0], a[1]))
 	}
-}
-
-// Given increasing separation, when unequal cylinders are evaluated, then positive factors decrease.
-func TestParallelCylindersUnequalFallsWithDistance(t *testing.T) {
 	last := math.Inf(1)
 	for _, d := range []float64{3, 3.5, 4, 10, 100} {
 		f := twoDValue(t, "parallel_cylinders_unequal", 1, 2, d)
 		check(t, f > 0 && f < last, f)
 		last = f
 	}
-}
-
-// Given invalid geometry, when evaluated, then the first failing Rust argument is named.
-func TestParallelCylindersConcentricCylindersPlaneToTubeRowStripToCylinderNamedErrors(t *testing.T) {
-	for _, tc := range []struct {
-		name  string
-		a     []float64
-		input string
-	}{
-		{"parallel_cylinders", []float64{1, 1.5}, "d"},
-		{"parallel_cylinders", []float64{-1, 0}, "r"},
-		{"concentric_cylinders", []float64{1, 1}, "r_outer"},
-		{"plane_to_tube_row", []float64{2, 1}, "s"},
-		{"strip_to_cylinder", []float64{2, 0, 1, 1}, "c"},
-		{"strip_to_cylinder", []float64{0.5, 2, 1, 1}, "b2"},
-		{"parallel_cylinders_unequal", []float64{0, 1, 3}, "r1"},
-	} {
-		_, e := twoDCalls[float64]()[tc.name](tc.a)
-		check(t, errorMatches(e, "InvalidInput:"+tc.input), e)
-	}
-}
-
-// Given extreme intermediate magnitudes, when unequal cylinders evaluate, then both types give NoValue.
-func TestParallelCylindersUnequalExtremeIntermediates(t *testing.T) {
 	_, e := ParallelCylindersUnequal(8e307, 8e307, 1.7e308)
 	check(t, errorMatches(e, "NoValue"), e)
 	_, e = ParallelCylindersUnequal(float32(1e38), float32(1e38), float32(2e38))
@@ -127,23 +94,19 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"parallel_cylinders_unequal":                ParallelCylindersUnequal[float64],
 	}
 	check(t, len(ports) == 45, len(ports))
-	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`)
 	for _, module := range []string{"cylinder_enclosure", "disk_pairs", "element_views", "offset_rectangles", "rectangle_pairs", "relations", "sphere_views", "strips_2d", "tubes_2d"} {
-		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
+		data, err := os.ReadFile("../src/" + module + ".rs")
 		if err != nil {
 			t.Fatal(err)
 		}
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
-			check(t, !names[name], name)
-			names[name] = true
 			port, ok := ports[name]
-			check(t, ok && port != nil, "missing Go port: "+name)
+			check(t, ok && port != nil, "missing or duplicate Go port: "+name)
+			delete(ports, name)
 		}
 	}
-	for name := range ports {
-		check(t, names[name], "no Rust function: "+name)
-	}
+	check(t, len(ports) == 0, ports)
 }

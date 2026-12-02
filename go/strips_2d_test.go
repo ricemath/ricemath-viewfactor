@@ -57,32 +57,20 @@ func twoDValue(t *testing.T, name string, a ...float64) float64 {
 	return y
 }
 
-// Given equal widths and zero offset, when evaluated, then the direct strip factor agrees.
-func TestParallelStripsOffsetZeroMatchesParallelStrips(t *testing.T) {
+// Given strip geometries, when evaluated, then zero-offset, reciprocity, right-angle and monotonicity properties hold.
+func TestParallelStripsGeometry(t *testing.T) {
 	for _, a := range [][2]float64{{1, 1}, {2, 0.5}, {0.25, 3}} {
 		rectangleClose(t, twoDValue(t, "parallel_strips_offset", a[0], a[0], 0, a[1]), twoDValue(t, "parallel_strips", a[0], a[1]), 1e-14)
 	}
-}
-
-// Given unequal offset strips, when direction is reversed, then width-weighted factors agree.
-func TestParallelStripsOffsetReciprocity(t *testing.T) {
 	for _, a := range [][4]float64{{1, 2, 0.5, 1}, {2, 0.75, -0.4, 1.5}, {1.2, 1.2, 0, 0.8}} {
 		f := twoDValue(t, "parallel_strips_offset", a[:]...)
 		g := twoDValue(t, "parallel_strips_offset", a[1], a[0], -a[2], a[3])
 		rectangleClose(t, a[0]*f, a[1]*g, 1e-13)
 	}
-}
-
-// Given a right angle, when common-edge strips are evaluated, then the perpendicular formula agrees.
-func TestParallelStripsCommonEdgeRightAngle(t *testing.T) {
 	for _, a := range [][2]float64{{1, 1}, {2, 1}, {1, 3}} {
 		want := (a[0] + a[1] - math.Hypot(a[0], a[1])) / (2 * a[0])
 		rectangleClose(t, twoDValue(t, "strips_common_edge", a[0], a[1], math.Pi/2), want, 1e-14*math.Abs(want))
 	}
-}
-
-// Given increasing angles, when common-edge strips are evaluated, then their factors decrease.
-func TestParallelStripsCommonEdgeFallsWithAngle(t *testing.T) {
 	for _, a := range [][2]float64{{1, 1}, {2, 0.5}} {
 		f := func(angle float64) float64 { return twoDValue(t, "strips_common_edge", a[0], a[1], angle) }
 		check(t, f(0.5) > f(1.5) && f(1.5) > f(2.5), a)
@@ -129,6 +117,13 @@ func TestCrossedStringsParallelStripsNamedInputAndRangeErrors(t *testing.T) {
 		a     []float64
 		input string
 	}{
+		{"parallel_cylinders", []float64{1, 1.5}, "d"},
+		{"parallel_cylinders", []float64{-1, 0}, "r"},
+		{"concentric_cylinders", []float64{1, 1}, "r_outer"},
+		{"plane_to_tube_row", []float64{2, 1}, "s"},
+		{"strip_to_cylinder", []float64{2, 0, 1, 1}, "c"},
+		{"strip_to_cylinder", []float64{0.5, 2, 1, 1}, "b2"},
+		{"parallel_cylinders_unequal", []float64{0, 1, 3}, "r1"},
 		{"strips_common_edge", []float64{1, 1, 0}, "angle"},
 		{"strips_common_edge", []float64{1, 1, math.Pi}, "angle"},
 		{"crossed_strings", []float64{-1, -1, -1}, "crossed"},
