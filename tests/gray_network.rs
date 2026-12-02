@@ -4,7 +4,7 @@ use ricemath_viewfactor::{Error, Float};
 
 fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
-        let fields: Vec<_> = line.split("\t").collect();
+        let fields: Vec<_> = line.split('\t').collect();
         let field = |i: usize| fields.get(i).copied().ok_or("missing field");
         let list = |i| -> Result<Vec<T>, Box<dyn core::error::Error>> {
             field(i)?
