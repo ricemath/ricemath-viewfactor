@@ -21,13 +21,12 @@ func rectangleCorner[T Float](x, y T) T {
 	return T(T(x*hy*atan(x/hy))+T(y*hx*atan(y/hx))) - T(T(0.5)*ln_1p(T(x*x)+T(y*y)))
 }
 
-// ParallelRectanglesOffset gives sum((-1)^(i+j+k+m)*g((u[k]-x[i])/z,
-// (v[m]-y[j])/z))/(2*pi*A1), where A1 is the source area divided by z² and
+// ParallelRectanglesOffset gives the alternating corner sum of
 // g(x,y)=x*hypot(y,1)*atan(x/hypot(y,1))+y*hypot(x,1)*atan(y/hypot(x,1))
-// -log1p(x²+y²)/2. Coordinates and positive plane separation z share one unit;
-// the result is dimensionless. Small or distant rectangles cause cancellation.
-// InvalidInputError checks r1, r2 (finite coordinates then ordered bounds),
-// then finite positive z; NoValueError means nonfinite arithmetic.
+// -log1p(x²+y²)/2, divided by 2*pi*A1, with lengths normalized by z.
+// Coordinates and positive separation z share one unit; the result is dimensionless.
+// InvalidInputError checks r1, r2 (finite then ordered), then positive finite z.
+// NoValueError means nonfinite arithmetic. Small or distant targets cancel.
 func ParallelRectanglesOffset[T Float](r1, r2 Rect[T], z T) (T, error) {
 	if err := firstInputError(checkRect("r1", r1), checkRect("r2", r2), checkPositive("z", z)); err != nil {
 		return 0, err
@@ -64,14 +63,13 @@ func perpendicularRectangleCorner[T Float](x, z, d T) T {
 	return T(T(T(0.25)*T(T(d*d)-T(r*r)))*ln(q)) + angle
 }
 
-// PerpendicularRectanglesOffset gives sum((-1)^(i+j+k+m)*H(x[i],z[k],v[m]-y[j]))
-// /(2*pi*A1), H=(d²-r²)*log(r²+d²)/4+r*d*atan(d/r), r=hypot(x,z).
-// Lengths are divided by the largest extent before evaluation. H(0,0,0)=0;
-// the angle term is zero at r=0. r1 lies in z=0; r2 lies in x=0 with X fields
-// denoting z. All coordinates share one unit; the result is dimensionless.
-// InvalidInputError checks r1 then r2 (finite coordinates, ordered bounds),
-// then r1.X0>=0 and r2.X0>=0 in order; NoValueError means nonfinite arithmetic,
-// including area underflow. The result is not clamped.
+// PerpendicularRectanglesOffset gives the alternating corner sum of
+// H=(d²-r²)*log(r²+d²)/4+r*d*atan(d/r), r=hypot(x,z), divided by 2*pi*A1.
+// Lengths share one unit and are normalized by the largest extent. r1 lies in z=0;
+// r2 lies in x=0 with X denoting z. H(0,0,0)=0; its angle term is zero at r=0.
+// The result is dimensionless, unclamped. InvalidInputError checks r1 then r2
+// (finite then ordered), then nonnegative r1.X0 and r2.X0. NoValueError means
+// nonfinite arithmetic, including area underflow.
 func PerpendicularRectanglesOffset[T Float](r1, r2 Rect[T]) (T, error) {
 	if err := firstInputError(checkRect("r1", r1), checkRect("r2", r2),
 		require(r1.X0 >= 0, "r1", "x0 must be at least 0"), require(r2.X0 >= 0, "r2", "x0 must be at least 0")); err != nil {
