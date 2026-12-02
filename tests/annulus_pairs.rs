@@ -1,7 +1,7 @@
 //! Generated annulus references and geometric superposition properties.
 use ricemath_viewfactor::disk_pairs::{
-    annulus_to_coaxial_annulus as rings, annulus_to_coaxial_disk as disk,
-    coaxial_disks, disk_to_coaxial_annulus,
+    annulus_to_coaxial_annulus as rings, annulus_to_coaxial_disk as disk, coaxial_disks,
+    disk_to_coaxial_annulus,
 };
 use ricemath_viewfactor::{Error, Float};
 
@@ -22,8 +22,10 @@ fn reciprocity_splitting_and_disk_limits() -> Result<(), Error> {
             assert!((0.0..=1.0).contains(&f));
         }
         assert!((disk(0.0, 1.0, 2.0, h)? - coaxial_disks(1.0, 2.0, h)?).abs() < 1e-15);
-        assert!((rings(0.0, 1.0, 0.5, 2.0, h)?
-            - disk_to_coaxial_annulus(1.0, 0.5, 2.0, h)?).abs() < 1e-15);
+        assert!(
+            (rings(0.0, 1.0, 0.5, 2.0, h)? - disk_to_coaxial_annulus(1.0, 0.5, 2.0, h)?).abs()
+                < 1e-15
+        );
         assert!((rings(0.5, 1.0, 0.0, 2.0, h)? - disk(0.5, 1.0, 2.0, h)?).abs() < 1e-15);
     }
     Ok(())
@@ -55,4 +57,52 @@ fn invalid_inputs_in_argument_order() {
     ] {
         assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == expected));
     }
+}
+
+fn replay<T: Float>(text: &str, expected_x: usize) -> Result<(), Box<dyn core::error::Error>> {
+    let (mut counts, mut errors, mut xs) = ([0; 2], [0; 2], [0; 2]);
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 12);
+        let parse = |i: usize| -> Result<f64, core::num::ParseFloatError> { fields[i].parse() };
+        let [a, b, c, d, e] =
+            [parse(1)?, parse(2)?, parse(3)?, parse(4)?, parse(5)?].map(T::from_f64);
+        let (i, got) = match fields[0] {
+            "annulus_to_coaxial_disk" => (0, disk(a, b, c, d)),
+            "annulus_to_coaxial_annulus" => (1, rings(a, b, c, d, e)),
+            other => return Err(format!("unknown function {other}").into()),
+        };
+        if fields[6] != "-" {
+            errors[i] += 1;
+            let error = match got {
+                Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
+                Err(Error::NoValue { .. }) => "NoValue".into(),
+                other => return Err(format!("{line}: {other:?}").into()),
+            };
+            assert_eq!(fields[6], error);
+            continue;
+        }
+        counts[i] += 1;
+        let (y, o, bound) = (
+            got?.to_f64(),
+            parse(7)?,
+            parse(10)? * T::EPSILON.to_f64() * parse(9)?,
+        );
+        assert!((y - o).abs() <= bound, "{line}: {y}, bound {bound}");
+        if fields[11] != "-" {
+            xs[i] += 1;
+            let x = parse(11)?;
+            assert!((y - x).abs() <= bound + (x - o).abs());
+        }
+    }
+    assert_eq!((counts, errors, xs), ([8; 2], [4; 2], [expected_x; 2]));
+    Ok(())
+}
+#[test]
+fn generated_f64() -> Result<(), Box<dyn core::error::Error>> {
+    replay::<f64>(include_str!("data/annulus_pairs.tsv"), 4)
+}
+#[test]
+fn generated_f32() -> Result<(), Box<dyn core::error::Error>> {
+    replay::<f32>(include_str!("data/annulus_pairs_f32.tsv"), 0)
 }
