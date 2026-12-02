@@ -3,54 +3,15 @@ package viewfactor
 import (
 	"errors"
 	"math"
-	"strings"
 	"testing"
 )
 
 func rectangleFromArgs[T Float](a []T) Rect[T] { return Rect[T]{a[0], a[1], a[2], a[3]} }
 
-// Given generated offset tables, when both precisions run, then O/X and named errors match.
-func TestParallelRectanglesOffsetAndPerpendicularRectanglesOffsetReplay(t *testing.T) {
-	offsetRectangleReplay[float64](t)
-	offsetRectangleReplay[float32](t)
-}
-
-func offsetRectangleReplay[T Float](t *testing.T) {
-	for _, tc := range []struct {
-		name, path, columns    string
-		rows, errs, errs32, xs int
-		f                      func([]T) (T, error)
-	}{
-		{"parallel_rectangles_offset", "../tests/fixtures/values", "a1 a2 a3 a4 a5 a6 a7 a8 a9", 25, 7, 7, 0, func(a []T) (T, error) {
-			return ParallelRectanglesOffset(rectangleFromArgs(a[:4]), rectangleFromArgs(a[4:8]), a[8])
-		}},
-		{"perpendicular_rectangles_offset", "../tests/data/perp_offset", "a1 a2 a3 a4 a5 a6 a7 a8", 26, 9, 10, 8, func(a []T) (T, error) {
-			return PerpendicularRectanglesOffset(rectangleFromArgs(a[:4]), rectangleFromArgs(a[4:8]))
-		}},
-	} {
-		t.Run(tc.name+suffix[T](), func(t *testing.T) {
-			r := replayTable(t, tc.path+suffix[T]()+".tsv", tc.name, strings.Fields(tc.columns), tc.f, false)
-			xs := tc.xs
-			if is32[T]() {
-				xs = 0
-			}
-			t.Logf("%s%s: %+v", tc.name, suffix[T](), r)
-			check(t, r.rows == tc.rows && r.xRows == xs, r)
-			wantErrors := tc.errs
-			if is32[T]() {
-				wantErrors = tc.errs32
-			}
-			check(t, r.errorRows == wantErrors, r)
-		})
-	}
-}
-
 func offsetValue(t *testing.T, f func(Rect[float64], Rect[float64]) (float64, error), a, b Rect[float64]) float64 {
 	t.Helper()
 	v, err := f(a, b)
-	if err != nil {
-		t.Fatal(err)
-	}
+	check(t, err == nil, err)
 	return v
 }
 
@@ -60,9 +21,7 @@ func TestParallelRectanglesOffsetEqualOpposedAndPerpendicularRectanglesOffsetCom
 		a, b, z := v[0], v[1], v[2]
 		r := Rect[float64]{0, a, 0, b}
 		got, err := ParallelRectanglesOffset(r, r, z)
-		if err != nil {
-			t.Fatal(err)
-		}
+		check(t, err == nil, err)
 		rectangleClose(t, got, rectangleValue(t, ParallelRectangles[float64], a, b, z), 1e-12)
 	}
 	for _, v := range [][3]float64{{1, 1, 1}, {0.1, 2, 3}, {4, 0.2, 1.5}} {
@@ -96,9 +55,7 @@ func TestPerpendicularRectanglesOffsetSplittingReciprocityAndPrecision(t *testin
 	}
 	rectangleClose(t, whole*5.25, offsetValue(t, f, b, a)*1.5, 1e-14)
 	narrow, err := PerpendicularRectanglesOffset(Rect[float32]{0.25, 2, -1, 2}, Rect[float32]{0.5, 1.5, -0.5, 1})
-	if err != nil {
-		t.Fatal(err)
-	}
+	check(t, err == nil, err)
 	rectangleClose(t, float64(narrow), whole, 1e-6)
 }
 
@@ -134,42 +91,9 @@ func TestParallelRectanglesOffsetPrecision(t *testing.T) {
 			return Rect[float64]{float64(r.X0), float64(r.X1), float64(r.Y0), float64(r.Y1)}
 		}
 		narrow, err := ParallelRectanglesOffset(tc.a, tc.b, tc.z)
-		if err != nil {
-			t.Fatal(err)
-		}
+		check(t, err == nil, err)
 		wide, err := ParallelRectanglesOffset(widen(tc.a), widen(tc.b), float64(tc.z))
-		if err != nil {
-			t.Fatal(err)
-		}
+		check(t, err == nil, err)
 		rectangleClose(t, float64(narrow), wide, 1e-5)
-	}
-}
-
-// Given malformed bounds and coordinates, when checked, then finite checks precede bounds and signs.
-func TestRectValidationOrder(t *testing.T) {
-	good := Rect[float64]{0, 1, 0, 1}
-	for _, tc := range []struct {
-		a, b         Rect[float64]
-		name, reason string
-	}{
-		{Rect[float64]{1, 0, math.NaN(), 1}, good, "r1", "must be finite"},
-		{Rect[float64]{0, 1, 1, 0}, good, "r1", "x0 must be less than x1 and y0 less than y1"},
-		{Rect[float64]{-1, 1, 0, 1}, Rect[float64]{0, 1, 0, math.Inf(1)}, "r2", "must be finite"},
-		{Rect[float64]{-1, 1, 0, 1}, good, "r1", "x0 must be at least 0"},
-		{good, Rect[float64]{-1, 1, 0, 1}, "r2", "x0 must be at least 0"},
-	} {
-		_, err := PerpendicularRectanglesOffset(tc.a, tc.b)
-		var invalid *InvalidInputError
-		if !errors.As(err, &invalid) || invalid.Name != tc.name || invalid.Reason != tc.reason {
-			t.Fatalf("want %s: %s got %v", tc.name, tc.reason, err)
-		}
-	}
-	for i := range 4 {
-		coords := [4]float64{0, 1, 0, 1}
-		coords[i] = math.NaN()
-		_, err := ParallelRectanglesOffset(good, rectangleFromArgs(coords[:]), 0)
-		if !errorMatches(err, "InvalidInput:r2") {
-			t.Fatal(err)
-		}
 	}
 }

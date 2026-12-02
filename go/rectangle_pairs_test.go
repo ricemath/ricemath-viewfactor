@@ -2,32 +2,39 @@ package viewfactor
 
 import (
 	"math"
+	"strings"
 	"testing"
 )
 
 // Given generated tables, when both precisions run, then all O/X/error rows pass.
-func TestParallelRectanglesAndPerpendicularRectanglesReplay(t *testing.T) {
-	rectanglePairReplay[float64](t)
-	rectanglePairReplay[float32](t)
+func TestParallelRectanglesAndPerpendicularRectanglesOffsetReplay(t *testing.T) {
+	rectangleReplay[float64](t)
+	rectangleReplay[float32](t)
 }
 
-func rectanglePairReplay[T Float](t *testing.T) {
+func rectangleReplay[T Float](t *testing.T) {
 	for _, tc := range []struct {
-		name     string
-		f        func(T, T, T) (T, error)
-		rows, xs int
+		name, path             string
+		rows, errs, errs32, xs int
+		f                      func([]T) (T, error)
 	}{
-		{"parallel_rectangles", ParallelRectangles[T], 83, 8},
-		{"perpendicular_rectangles", PerpendicularRectangles[T], 74, 0},
+		{"parallel_rectangles", "../tests/fixtures/values", 83, 12, 12, 8, func(a []T) (T, error) { return ParallelRectangles(a[0], a[1], a[2]) }},
+		{"perpendicular_rectangles", "../tests/fixtures/values", 74, 12, 12, 0, func(a []T) (T, error) { return PerpendicularRectangles(a[0], a[1], a[2]) }},
+		{"parallel_rectangles_offset", "../tests/fixtures/values", 25, 7, 7, 0, func(a []T) (T, error) {
+			return ParallelRectanglesOffset(rectangleFromArgs(a[:4]), rectangleFromArgs(a[4:8]), a[8])
+		}},
+		{"perpendicular_rectangles_offset", "../tests/data/perp_offset", 26, 9, 10, 8, func(a []T) (T, error) {
+			return PerpendicularRectanglesOffset(rectangleFromArgs(a[:4]), rectangleFromArgs(a[4:8]))
+		}},
 	} {
 		t.Run(tc.name+suffix[T](), func(t *testing.T) {
-			r := replay3(t, tc.name, tc.f)
-			xs := tc.xs
+			r := replayTable(t, tc.path+suffix[T]()+".tsv", tc.name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), tc.f, false)
+			errs, xs := tc.errs, tc.xs
 			if is32[T]() {
-				xs = 0
+				errs, xs = tc.errs32, 0
 			}
 			t.Logf("%s%s: %+v", tc.name, suffix[T](), r)
-			check(t, r.rows == tc.rows && r.errorRows == 12 && r.xRows == xs, r)
+			check(t, r.rows == tc.rows && r.errorRows == errs && r.xRows == xs, r)
 		})
 	}
 }
@@ -35,17 +42,13 @@ func rectanglePairReplay[T Float](t *testing.T) {
 func rectangleValue(t *testing.T, f func(float64, float64, float64) (float64, error), a, b, c float64) float64 {
 	t.Helper()
 	v, err := f(a, b, c)
-	if err != nil {
-		t.Fatal(err)
-	}
+	check(t, err == nil, err)
 	return v
 }
 
 func rectangleClose(t *testing.T, got, want, tol float64) {
 	t.Helper()
-	if math.IsNaN(got) || math.Abs(got-want) > tol {
-		t.Fatalf("got %.17g want %.17g tolerance %g", got, want, tol)
-	}
+	check(t, math.Abs(got-want) <= tol, []float64{got, want, tol})
 }
 
 // Given cube and box enclosures, when their five face factors sum, then the sum is one.
@@ -94,9 +97,7 @@ func TestParallelRectanglesAndPerpendicularRectanglesPrecision(t *testing.T) {
 			{PerpendicularRectangles[float32], PerpendicularRectangles[float64]},
 		} {
 			narrow, err := tc.narrow(v[0], v[1], v[2])
-			if err != nil {
-				t.Fatal(err)
-			}
+			check(t, err == nil, err)
 			wide := rectangleValue(t, tc.wide, float64(v[0]), float64(v[1]), float64(v[2]))
 			rectangleClose(t, float64(narrow), wide, 32*epsilon[float32]()*wide)
 		}
@@ -120,7 +121,5 @@ func TestParallelRectanglesAndPerpendicularRectanglesInputsAreCheckedInOrder(t *
 		}
 	}
 	_, err := ParallelRectangles(float32(1), float32(math.Inf(1)), float32(0))
-	if !errorMatches(err, "InvalidInput:b") {
-		t.Fatal(err)
-	}
+	check(t, errorMatches(err, "InvalidInput:b"), err)
 }
