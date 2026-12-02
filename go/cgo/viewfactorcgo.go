@@ -97,17 +97,13 @@ func ParallelRectanglesOffsetF32(r1, r2 viewfactor.Rect[float32], z float32) (fl
 	return finish(out, st, &d, "r1 r2 z")
 }
 
-// known returns a non-null pointer, also for an empty slice (the C library rejects null).
-func known[T scalar](k []T) unsafe.Pointer {
-	k = append(k[:len(k):len(k)], 0) // a copy with one spare element, so the pointer is never null
-	return unsafe.Pointer(&k[0])     // unsafe use: G103: C boundary, a pointer to the first float.
-}
-
 // SummationRemainder calls summation_remainder in Rust.
 func SummationRemainder(k []float64) (float64, error) {
 	var out float64
 	var d C.rm_detail
-	st := C.rm_viewfactor_summation_remainder((*C.double)(known(k)), C.size_t(len(k)), (*C.double)(&out), &d)
+	k = append(k[:len(k):len(k)], 0) // one spare element, so the pointer is never null
+	// unsafe use: G103: the C boundary takes the address of Go floats that hold no Go pointers.
+	st := C.rm_viewfactor_summation_remainder((*C.double)(unsafe.Pointer(&k[0])), C.size_t(len(k)-1), (*C.double)(&out), &d)
 	return finish(out, st, &d, "known")
 }
 
@@ -115,7 +111,9 @@ func SummationRemainder(k []float64) (float64, error) {
 func SummationRemainderF32(k []float32) (float32, error) {
 	var out float32
 	var d C.rm_detail
-	st := C.rm_viewfactor_summation_remainder_f32((*C.float)(known(k)), C.size_t(len(k)), (*C.float)(&out), &d)
+	k = append(k[:len(k):len(k)], 0) // one spare element, so the pointer is never null
+	// unsafe use: G103: the C boundary takes the address of Go floats that hold no Go pointers.
+	st := C.rm_viewfactor_summation_remainder_f32((*C.float)(unsafe.Pointer(&k[0])), C.size_t(len(k)-1), (*C.float)(&out), &d)
 	return finish(out, st, &d, "known")
 }
 
