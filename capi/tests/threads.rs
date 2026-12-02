@@ -12,11 +12,20 @@ fn rows() -> Vec<(&'static str, Vec<f64>, &'static str)> {
     for line in lines {
         let fields: Vec<_> = line.split('\t').collect();
         let name = fields[col("function")];
-        if !matches!(name, "parallel_rectangles" | "reciprocity" | "summation_remainder" | "parallel_rectangles_offset") {
+        if !matches!(
+            name,
+            "parallel_rectangles"
+                | "reciprocity"
+                | "summation_remainder"
+                | "parallel_rectangles_offset"
+        ) {
             continue;
         }
-        let args = (1..=9).map(|i| fields[col(&format!("a{i}"))])
-            .filter(|s| *s != "-").map(|s| s.parse().expect(s)).collect();
+        let args = (1..=9)
+            .map(|i| fields[col(&format!("a{i}"))])
+            .filter(|s| *s != "-")
+            .map(|s| s.parse().expect(s))
+            .collect();
         rows.push((name, args, fields[col("error")]));
     }
     rows
@@ -25,13 +34,22 @@ fn rows() -> Vec<(&'static str, Vec<f64>, &'static str)> {
 fn call(name: &str, a: &[f64]) -> (i32, u64, RmViewfactorErrorDetail) {
     let mut out = -777.25_f64;
     let mut detail = RmViewfactorErrorDetail {
-        code: 99, set: 7, expected: 1, found: 2, index: 3,
-        expected_value: 4.0, found_value: 5.0, field: [7; 32], reason: [9; 128],
+        code: 99,
+        set: 7,
+        expected: 1,
+        found: 2,
+        index: 3,
+        expected_value: 4.0,
+        found_value: 5.0,
+        field: [7; 32],
+        reason: [9; 128],
     };
     let code = match name {
         "parallel_rectangles" => {
             // SAFETY: out and detail are separate live values.
-            unsafe { rm_viewfactor_parallel_rectangles(a[0], a[1], a[2], &raw mut out, &raw mut detail) }
+            unsafe {
+                rm_viewfactor_parallel_rectangles(a[0], a[1], a[2], &raw mut out, &raw mut detail)
+            }
         }
         "reciprocity" => {
             // SAFETY: out and detail are separate live values.
@@ -39,13 +57,33 @@ fn call(name: &str, a: &[f64]) -> (i32, u64, RmViewfactorErrorDetail) {
         }
         "summation_remainder" => {
             // SAFETY: a is a live slice, and out and detail are separate live values.
-            unsafe { rm_viewfactor_summation_remainder(a.as_ptr(), a.len(), &raw mut out, &raw mut detail) }
+            unsafe {
+                rm_viewfactor_summation_remainder(
+                    a.as_ptr(),
+                    a.len(),
+                    &raw mut out,
+                    &raw mut detail,
+                )
+            }
         }
         "parallel_rectangles_offset" => {
-            let rect = |s: &[f64]| RmViewfactorRect { x0: s[0], x1: s[1], y0: s[2], y1: s[3] };
+            let rect = |s: &[f64]| RmViewfactorRect {
+                x0: s[0],
+                x1: s[1],
+                y0: s[2],
+                y1: s[3],
+            };
             let (r1, r2) = (rect(&a[..4]), rect(&a[4..8]));
             // SAFETY: rectangles, out and detail are separate live values.
-            unsafe { rm_viewfactor_parallel_rectangles_offset(&r1, &r2, a[8], &raw mut out, &raw mut detail) }
+            unsafe {
+                rm_viewfactor_parallel_rectangles_offset(
+                    &r1,
+                    &r2,
+                    a[8],
+                    &raw mut out,
+                    &raw mut detail,
+                )
+            }
         }
         _ => panic!("unknown function {name}"),
     };
@@ -55,17 +93,38 @@ fn call(name: &str, a: &[f64]) -> (i32, u64, RmViewfactorErrorDetail) {
 #[test]
 fn concurrent_calls_match_single_thread() {
     let rows = rows();
-    let baseline: Vec<_> = rows.iter().map(|(name, args, _)| call(name, args)).collect();
-    for name in ["parallel_rectangles", "reciprocity", "summation_remainder", "parallel_rectangles_offset"] {
+    let baseline: Vec<_> = rows
+        .iter()
+        .map(|(name, args, _)| call(name, args))
+        .collect();
+    for name in [
+        "parallel_rectangles",
+        "reciprocity",
+        "summation_remainder",
+        "parallel_rectangles_offset",
+    ] {
         for kind in ["-", "InvalidInput"] {
-            assert!(rows.iter().any(|(n, _, e)| *n == name && e.starts_with(kind)), "{name}: missing {kind}");
+            assert!(
+                rows.iter()
+                    .any(|(n, _, e)| *n == name && e.starts_with(kind)),
+                "{name}: missing {kind}"
+            );
         }
     }
     for name in ["reciprocity", "summation_remainder"] {
-        assert!(rows.iter().any(|(n, _, e)| *n == name && *e == "NoValue"), "{name}: missing NoValue");
+        assert!(
+            rows.iter().any(|(n, _, e)| *n == name && *e == "NoValue"),
+            "{name}: missing NoValue"
+        );
     }
     for ((name, _, error), (code, _, detail)) in rows.iter().zip(&baseline) {
-        let kind = if *error == "-" { 0 } else if *error == "NoValue" { 2 } else { 1 };
+        let kind = if *error == "-" {
+            0
+        } else if *error == "NoValue" {
+            2
+        } else {
+            1
+        };
         assert_eq!(code & 255, kind, "{name} {error}");
         assert_eq!(detail.code, *code);
     }
@@ -79,11 +138,19 @@ fn concurrent_calls_match_single_thread() {
                     for offset in 0..rows.len() {
                         let i = (worker * rows.len() / 4 + offset) % rows.len();
                         let (name, args, _) = &rows[i];
-                        assert_eq!(call(name, args), baseline[i], "worker {worker} round {round} row {i}: {name}");
+                        assert_eq!(
+                            call(name, args),
+                            baseline[i],
+                            "worker {worker} round {round} row {i}: {name}"
+                        );
                     }
                 }
             });
         }
     });
-    println!("threads: {} baseline rows, {} concurrent calls (4 threads, 3 rounds)", rows.len(), rows.len() * 12);
+    println!(
+        "threads: {} baseline rows, {} concurrent calls (4 threads, 3 rounds)",
+        rows.len(),
+        rows.len() * 12
+    );
 }

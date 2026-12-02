@@ -56,9 +56,13 @@ mod replay_tests {
         let mut detail = junk();
         let code = null_code(k);
         let mut expected = fault_of(
-            &Error::InvalidInput { name: field, reason: "the pointer is null" },
+            &Error::InvalidInput {
+                name: field,
+                reason: "the pointer is null",
+            },
             &[],
-        ).detail();
+        )
+        .detail();
         expected.code = code;
         assert_eq!(call(&raw mut out, &raw mut detail), code, "null {field}");
         assert_eq!(detail, expected, "null {field} detail");
@@ -360,11 +364,15 @@ macro_rules! table {
         let mut nonempty_sum = None;
         for line in lines {
             let fields: Vec<_> = line.split('\t').collect();
-            if fields[col("error")] != "-" { continue; }
+            if fields[col("error")] != "-" {
+                continue;
+            }
             let name = fields[col("function")];
-            let args: Vec<_> = (1..=9).map(|i| fields[col(&format!("a{i}"))])
+            let args: Vec<_> = (1..=9)
+                .map(|i| fields[col(&format!("a{i}"))])
                 .filter(|s| *s != "-")
-                .map(|s| T::from_f64(s.parse::<f64>().expect(s))).collect();
+                .map(|s| T::from_f64(s.parse::<f64>().expect(s)))
+                .collect();
             if name == "summation_remainder" && !args.is_empty() && nonempty_sum.is_none() {
                 nonempty_sum = Some(args.clone());
             }
@@ -381,7 +389,11 @@ macro_rules! table {
                 // Exercise every safe prefix length, including the first empty value row.
                 for len in 0..=args.len() {
                     let o = call(name, &args[..len]).expect(name);
-                    assert!(o.problems.is_empty(), "summation length {len}: {:?}", o.problems);
+                    assert!(
+                        o.problems.is_empty(),
+                        "summation length {len}: {:?}",
+                        o.problems
+                    );
                 }
             }
             for k in 0..args.len() {
@@ -396,17 +408,29 @@ macro_rules! table {
                     let mut changed = args.clone();
                     changed[k] = T::from_f64(bad);
                     let o = call(name, &changed).expect(name);
-                    assert!(o.problems.is_empty(), "{name} argument {k}={bad}: {:?}", o.problems);
+                    assert!(
+                        o.problems.is_empty(),
+                        "{name} argument {k}={bad}: {:?}",
+                        o.problems
+                    );
                     calls += 1;
-                    if o.c_code == want { hits += 1; invalid += 1; }
+                    if o.c_code == want {
+                        hits += 1;
+                        invalid += 1;
+                    }
                 }
-                assert!(hits > 0, "{name} argument {k} gave no own-position invalid code");
+                assert!(
+                    hits > 0,
+                    "{name} argument {k} gave no own-position invalid code"
+                );
                 positions += 1;
             }
         }
         assert_eq!(positions, 73);
         assert_eq!(calls, 365);
-        println!("input: 26 functions, {positions} positions, {calls} mutations, {invalid} own-position invalid codes; 29 pointer cases per type");
+        println!(
+            "input: 26 functions, {positions} positions, {calls} mutations, {invalid} own-position invalid codes; 29 pointer cases per type"
+        );
     }
 
     #[test]
@@ -416,5 +440,4 @@ macro_rules! table {
         input_checks(F32_FILE, call32);
         println!("input seconds {:.6}", t.elapsed().as_secs_f64());
     }
-
 }
