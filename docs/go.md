@@ -27,7 +27,7 @@ Use Go 1.24 or newer. The module path is
 Until publication, use a clone. In your application's `go.mod`, add the
 following lines, adjusting the local path to the clone:
 
-```go
+```gomod
 require github.com/ricemath/ricemath-viewfactor-rust/go v0.0.0
 
 replace github.com/ricemath/ricemath-viewfactor-rust/go => ../ricemath-viewfactor-rust/go
@@ -225,8 +225,9 @@ go test -race -run 'Example|Docs' -v ./...
 ## Example
 
 These snippets are the marked bodies of `ExampleCylinderEndToEnd` and
-`Example_errors` in [go/example_test.go](../go/example_test.go). Put them inside
-`main` with imports for `errors`, `fmt`, and `viewfactor` as shown above.
+`Example_errors` in [go/example_test.go](../go/example_test.go). Run each snippet in
+its own `main` function, importing `fmt` and `viewfactor` as above; the error
+example also imports `errors`.
 The executable examples use the first successful fixture rows for their
 functions; the error example uses the first reciprocity `NoValue` row.
 Numbers print with ten significant digits (`%.10g`).
