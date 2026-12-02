@@ -2,23 +2,6 @@
 use ricemath_viewfactor::relations::{gray_enclosure_heat_flows, two_surface_exchange};
 use ricemath_viewfactor::{Error, Float};
 
-#[test]
-fn two_surface_limit() -> Result<(), Error> {
-    let mut q = [0.0; 2];
-    gray_enclosure_heat_flows(
-        2,
-        &[0.0, 1.0, 1.0, 0.0],
-        &[1.0; 2],
-        &[0.3, 0.8],
-        &[1000.0, 100.0],
-        &mut [0.0; 6],
-        &mut q,
-    )?;
-    let expected = two_surface_exchange(0.3, 0.8, 1.0, 1.0, 1.0)? * 900.0;
-    assert!((q[0] - expected).abs() < 1e-12);
-    Ok(())
-}
-
 fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split("\t").collect();
@@ -81,15 +64,19 @@ fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
             }
         }
         if n == 2 {
+            let mut factors = f.iter().map(|v| v.to_f64());
+            let mut areas = a.iter().map(|v| v.to_f64());
+            let mut powers = b.iter().map(|v| v.to_f64());
+            let mut emissions = e.iter().map(|v| v.to_f64());
             let expected = a.first().ok_or("area")?.to_f64()
                 * two_surface_exchange(
-                    e.first().ok_or("e")?.to_f64(),
-                    e.last().ok_or("e")?.to_f64(),
-                    a.first().ok_or("area")?.to_f64(),
-                    a.last().ok_or("area")?.to_f64(),
-                    f.get(1).ok_or("factor")?.to_f64(),
+                    emissions.next().ok_or("e")?,
+                    emissions.next().ok_or("e")?,
+                    areas.next().ok_or("a")?,
+                    areas.next().ok_or("a")?,
+                    factors.nth(1).ok_or("f")?,
                 )?
-                * (b.first().ok_or("power")?.to_f64() - b.last().ok_or("power")?.to_f64());
+                * (powers.next().ok_or("b")? - powers.next().ok_or("b")?);
             assert!((q.first().ok_or("q")?.to_f64() - expected).abs() <= bound);
         }
     }
