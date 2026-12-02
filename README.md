@@ -124,6 +124,8 @@ result, as static and shared libraries, with a `no_std` static library option.
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It is not published; see [docs/c-api.md](docs/c-api.md) for build commands and an example.
 
+A pure Go port of every function is in `go/` (package `viewfactor`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 The specs record these citations and read states; this README adds no source reading:
