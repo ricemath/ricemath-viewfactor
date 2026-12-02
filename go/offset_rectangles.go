@@ -21,6 +21,26 @@ func rectangleCorner[T Float](x, y T) T {
 	return T(T(x*hy*atan(x/hy))+T(y*hx*atan(y/hx))) - T(T(0.5)*ln_1p(T(x*x)+T(y*y)))
 }
 
+// rectangleCornerSum preserves the lexicographic order of the 16 signed corners.
+func rectangleCornerSum[T Float](r1, r2 Rect[T], corner func(T, T, T, T) T) T {
+	total := T(0)
+	for i, xi := range [2]T{r1.X0, r1.X1} {
+		for j, yj := range [2]T{r1.Y0, r1.Y1} {
+			for k, uk := range [2]T{r2.X0, r2.X1} {
+				for m, vm := range [2]T{r2.Y0, r2.Y1} {
+					g := corner(xi, yj, uk, vm)
+					if (i+j+k+m)%2 == 0 {
+						total += g
+					} else {
+						total -= g
+					}
+				}
+			}
+		}
+	}
+	return total
+}
+
 // ParallelRectanglesOffset gives the alternating corner sum of
 // g(x,y)=x*hypot(y,1)*atan(x/hypot(y,1))+y*hypot(x,1)*atan(y/hypot(x,1))
 // -log1p(x²+y²)/2, divided by 2*pi*A1, with lengths normalized by z.
@@ -31,21 +51,9 @@ func ParallelRectanglesOffset[T Float](r1, r2 Rect[T], z T) (T, error) {
 	if err := firstInputError(checkRect("r1", r1), checkRect("r2", r2), checkPositive("z", z)); err != nil {
 		return 0, err
 	}
-	total := T(0)
-	for i, xi := range [2]T{r1.X0, r1.X1} {
-		for j, yj := range [2]T{r1.Y0, r1.Y1} {
-			for k, uk := range [2]T{r2.X0, r2.X1} {
-				for m, vm := range [2]T{r2.Y0, r2.Y1} {
-					g := rectangleCorner((uk-xi)/z, (vm-yj)/z)
-					if (i+j+k+m)%2 == 0 {
-						total += g
-					} else {
-						total -= g
-					}
-				}
-			}
-		}
-	}
+	total := rectangleCornerSum(r1, r2, func(x, y, u, v T) T {
+		return rectangleCorner((u-x)/z, (v-y)/z)
+	})
 	area := ((r1.X1 - r1.X0) / z) * ((r1.Y1 - r1.Y0) / z)
 	return finiteValue(total / T(T(2*T(math.Pi))*area))
 }
@@ -84,21 +92,9 @@ func PerpendicularRectanglesOffset[T Float](r1, r2 Rect[T]) (T, error) {
 			scale = extent
 		}
 	}
-	total := T(0)
-	for i, x := range [2]T{r1.X0, r1.X1} {
-		for j, y := range [2]T{r1.Y0, r1.Y1} {
-			for k, z := range [2]T{r2.X0, r2.X1} {
-				for m, v := range [2]T{r2.Y0, r2.Y1} {
-					h := perpendicularRectangleCorner(x/scale, z/scale, (v-y)/scale)
-					if (i+j+k+m)%2 == 0 {
-						total += h
-					} else {
-						total -= h
-					}
-				}
-			}
-		}
-	}
+	total := rectangleCornerSum(r1, r2, func(x, y, z, v T) T {
+		return perpendicularRectangleCorner(x/scale, z/scale, (v-y)/scale)
+	})
 	area := ((r1.X1 - r1.X0) / scale) * ((r1.Y1 - r1.Y0) / scale)
 	return finiteValue(total / T(T(2*T(math.Pi))*area))
 }
