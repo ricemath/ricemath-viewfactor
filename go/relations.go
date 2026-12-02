@@ -5,13 +5,7 @@ package viewfactor
 // returns 1. InvalidInputError checks f12 in [0,1], then positive finite a1, a2.
 // NoValueError means the reverse factor exceeds 1 + 2 eps, including overflow.
 func Reciprocity[T Float](f12 T, a1 T, a2 T) (T, error) {
-	if err := checkFraction("f12", f12); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("a1", a1); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("a2", a2); err != nil {
+	if err := relationInputs([]T{f12, a1, a2}, []string{"f12", "a1", "a2"}, []func(string, T) error{checkFraction[T], checkPositive[T], checkPositive[T]}); err != nil {
 		return 0, err
 	}
 	if f12 <= 0 {
@@ -88,13 +82,7 @@ func ReradiatingExchange[T Float](e1 T, e2 T, a1 T, a2 T, f12 T) (T, error) {
 // InvalidInputError checks e1, e2, e_shield in (0,1], even with zero shields.
 // NoValueError means nonfinite arithmetic.
 func ShieldedPlatesExchange[T Float](e1 T, e2 T, eShield T, shields uint32) (T, error) {
-	if err := checkEmissivity("e1", e1); err != nil {
-		return 0, err
-	}
-	if err := checkEmissivity("e2", e2); err != nil {
-		return 0, err
-	}
-	if err := checkEmissivity("e_shield", eShield); err != nil {
+	if err := relationInputs([]T{e1, e2, eShield}, []string{"e1", "e2", "e_shield"}, nil); err != nil {
 		return 0, err
 	}
 	var extra T
@@ -111,20 +99,22 @@ func checkEmissivity[T Float](name string, e T) error {
 	return require(e <= 1, name, "must be at most 1")
 }
 
+// relationInputs checks in argument order; nil checks means all emissivities.
+func relationInputs[T Float](values []T, names []string, checks []func(string, T) error) error {
+	for i, value := range values {
+		check := checkEmissivity[T]
+		if checks != nil {
+			check = checks[i]
+		}
+		if err := check(names[i], value); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func exchangeInputs[T Float](e1, e2, a1, a2, f12 T) (T, error) {
-	if err := checkEmissivity("e1", e1); err != nil {
-		return 0, err
-	}
-	if err := checkEmissivity("e2", e2); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("a1", a1); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("a2", a2); err != nil {
-		return 0, err
-	}
-	if err := checkEmissivity("f12", f12); err != nil {
+	if err := relationInputs([]T{e1, e2, a1, a2, f12}, []string{"e1", "e2", "a1", "a2", "f12"}, []func(string, T) error{checkEmissivity[T], checkEmissivity[T], checkPositive[T], checkPositive[T], checkEmissivity[T]}); err != nil {
 		return 0, err
 	}
 	ratio, err := finiteValue(a1 / a2)
