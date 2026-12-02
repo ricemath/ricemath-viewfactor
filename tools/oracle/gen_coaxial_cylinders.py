@@ -18,7 +18,7 @@ NAMES = ["coaxial_cylinders_" + s for s in
 
 def forms(r: Num, length: Num, m: ModuleType) -> list[Num]:
     """Evaluate closed forms in mpmath (O) or the numpy operation-order mirror."""
-    if m is np and r.dtype == np.dtype("float32"):
+    if type(r) is np.float32:
         values = forms(np.float64(r), np.float64(length), np)
         f21, f22 = np.float32(values[0]), np.float32(values[2])
         return [f21, r*f21, f22, (np.float32(1)-f21-f22)/np.float32(2)]
