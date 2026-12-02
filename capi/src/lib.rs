@@ -1,9 +1,7 @@
 //! Stateless C interface. Outputs are written only on code 0; returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_viewfactor::{Error, Rect};
-
 // The core functions return errors and do not panic. A static library is the last Rust
 // artifact of a firmware image, so it must hold the handler; firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -13,7 +11,6 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success: the output was written.
 pub const RM_VIEWFACTOR_OK: i32 = 0;
 /// An argument is invalid (`Error::InvalidInput`).
@@ -26,7 +23,6 @@ pub const RM_VIEWFACTOR_NULL_POINTER: i32 = 3;
 pub const RM_VIEWFACTOR_PANIC: i32 = 4;
 /// An error variant unknown to this interface.
 pub const RM_VIEWFACTOR_UNKNOWN_ERROR: i32 = 5;
-
 /// C rectangle with the same corner order as [`Rect`].
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -40,7 +36,6 @@ pub struct RmViewfactorRect<T> {
     /// Second y coordinate.
     pub y1: T,
 }
-
 fn position_code(kind: i32, k: usize) -> i32 {
     i32::try_from(k)
         .ok()
@@ -49,7 +44,6 @@ fn position_code(kind: i32, k: usize) -> i32 {
         .and_then(|k| k.checked_add(kind))
         .unwrap_or(kind)
 }
-
 /// Encode an error kind and its argument position, when the name is in `inputs`.
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
@@ -64,7 +58,6 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
         _ => RM_VIEWFACTOR_UNKNOWN_ERROR,
     }
 }
-
 /// Copy C rectangle coordinates into the core rectangle.
 #[must_use]
 pub fn rect_of<T: Copy>(r: &RmViewfactorRect<T>) -> Rect<T> {
@@ -75,20 +68,17 @@ pub fn rect_of<T: Copy>(r: &RmViewfactorRect<T>) -> Rect<T> {
         y1: r.y1,
     }
 }
-
 /// Encode a null pointer at zero-based argument position `k`.
 /// Positions that cannot fit the code return the kind alone.
 #[must_use]
 pub fn null_code(k: usize) -> i32 {
     position_code(RM_VIEWFACTOR_NULL_POINTER, k)
 }
-
 /// Extract the low-byte error kind.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_viewfactor_error_kind(code: i32) -> i32 {
     code & 255
 }
-
 /// Return a static NUL-terminated name for the low-byte error kind.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_viewfactor_error_kind_name(code: i32) -> *const c_char {
@@ -103,7 +93,6 @@ pub extern "C" fn rm_viewfactor_error_kind_name(code: i32) -> *const c_char {
     }
     .as_ptr()
 }
-
 /// Return the static NUL-terminated core version.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_viewfactor_version() -> *const c_char {
@@ -120,7 +109,6 @@ pub extern "C" fn rm_viewfactor_version() -> *const c_char {
     };
     VERSION.as_ptr().cast::<c_char>()
 }
-
 // Callers ensure that a non-null out is valid and aligned for one write.
 fn run<V>(
     out: *mut V,
@@ -148,7 +136,6 @@ fn run<V>(
         Err(e) => error_code(&e, inputs),
     }
 }
-
 macro_rules! vf {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $($arg:ident),+) => {
         vf!(@one $doc, $f64, f64, $core, $($arg),+);
@@ -171,7 +158,6 @@ vf!("Reverse view factor by reciprocity.", rm_viewfactor_reciprocity, rm_viewfac
 vf!("View factor of equal opposed parallel rectangles.", rm_viewfactor_parallel_rectangles, rm_viewfactor_parallel_rectangles_f32, ricemath_viewfactor::rectangle_pairs::parallel_rectangles, a, b, c);
 #[rustfmt::skip]
 vf!("View factor of perpendicular rectangles with a common edge.", rm_viewfactor_perpendicular_rectangles, rm_viewfactor_perpendicular_rectangles_f32, ricemath_viewfactor::rectangle_pairs::perpendicular_rectangles, w, h, l);
-
 /// View factor of parallel rectangles with an offset.
 /// # Safety
 /// Non-null `r1` and `r2` must be valid and aligned for one read each.
@@ -267,6 +253,7 @@ mod tests {
     use super::*;
     use core::ffi::CStr;
     use ricemath_viewfactor as core_v;
+    #[rustfmt::skip]
     macro_rules! cases {
         ($test:ident, $t:ty, $rec:ident, $par:ident, $per:ident, $offset:ident, $sum:ident) => {
             mod $test {
@@ -284,35 +271,20 @@ mod tests {
                             assert_eq!(Ok(out.to_bits()), $expected.map(<$t>::to_bits));
                         }};
                     }
-                    check!(
-                        $rec(0.25, 1.0, 2.0, &raw mut out),
-                        core_v::reciprocity(0.25, 1.0, 2.0)
-                    );
-                    check!(
-                        $par(1.0, 1.0, 1.0, &raw mut out),
-                        core_v::parallel_rectangles(1.0, 1.0, 1.0)
-                    );
-                    check!(
-                        $per(1.0, 2.0, 0.5, &raw mut out),
-                        core_v::perpendicular_rectangles(1.0, 2.0, 0.5)
-                    );
+                    check!($rec(0.25, 1.0, 2.0, &raw mut out), core_v::reciprocity(0.25, 1.0, 2.0));
+                    check!($par(1.0, 1.0, 1.0, &raw mut out), core_v::parallel_rectangles(1.0, 1.0, 1.0));
+                    check!($per(1.0, 2.0, 0.5, &raw mut out), core_v::perpendicular_rectangles(1.0, 2.0, 0.5));
                     let r = rectangle(0.0, 1.0, 0.0, 1.0);
                     let a = rectangle(0.0, 2.0, 0.0, 3.0);
                     let b = rectangle(1.0, 4.0, 2.0, 6.0);
                     for (r1, r2, z) in [(r, r, 1.0), (a, b, 0.5)] {
                         let expected =
                             core_v::parallel_rectangles_offset(rect_of(&r1), rect_of(&r2), z);
-                        check!(
-                            $offset(&raw const r1, &raw const r2, z, &raw mut out),
-                            expected
-                        );
+                        check!($offset(&raw const r1, &raw const r2, z, &raw mut out), expected);
                     }
                     let known: [$t; 2] = [0.5, 0.25];
                     for len in [2, 0] {
-                        check!(
-                            $sum(known.as_ptr(), len, &raw mut out),
-                            core_v::summation_remainder(&known[..len])
-                        );
+                        check!($sum(known.as_ptr(), len, &raw mut out), core_v::summation_remainder(&known[..len]));
                     }
                 }
                 #[test]
@@ -320,12 +292,12 @@ mod tests {
                     let marker: $t = -7.0;
                     let mut out = marker;
                     macro_rules! error {
-                                                ($call:expr, $code:expr) => {{
-                                                        // SAFETY: Null pointers are allowed; others refer to live local storage.
-                                                    assert_eq!(unsafe { $call }, $code);
-                                                    assert_eq!(out.to_bits(), marker.to_bits());
-                                                }};
-                                            }
+                        ($call:expr, $code:expr) => {{
+                            // SAFETY: Null pointers are allowed; others refer to live local storage.
+                            assert_eq!(unsafe { $call }, $code);
+                            assert_eq!(out.to_bits(), marker.to_bits());
+                        }};
+                    }
                     error!($par(-1.0, 1.0, 1.0, &raw mut out), 257);
                     error!($per(1.0, 2.0, <$t>::NAN, &raw mut out), 769);
                     error!($rec(0.1, 1_000_000.0, 1.0, &raw mut out), 2);
