@@ -19,13 +19,11 @@ type entry struct {
 	name                     string
 	go64, cgo64, go32, cgo32 any
 }
-
 func rects[T viewfactor.Float](f func(a, b viewfactor.Rect[T], z T) (T, error)) func([]T) (T, error) {
 	return func(a []T) (T, error) {
 		return f(viewfactor.Rect[T]{X0: a[0], X1: a[1], Y0: a[2], Y1: a[3]}, viewfactor.Rect[T]{X0: a[4], X1: a[5], Y0: a[6], Y1: a[7]}, a[8])
 	}
 }
-
 func entries() []entry {
 	return []entry{
 		{"reciprocity", viewfactor.Reciprocity[float64], Reciprocity, viewfactor.Reciprocity[float32], ReciprocityF32},
@@ -146,7 +144,6 @@ func TestCgoAgreesWithPureGoOnEveryFixtureRow(t *testing.T) {
 	}
 	t.Logf("rows %d, rows with equal bits %d", total, equal)
 }
-
 func TestCgoInvalidInputNamesTheInputOfPackageViewfactor(t *testing.T) {
 	bad := vf{X0: 1, X1: 0, Y0: 0, Y1: 1}
 	_, e1 := CylinderEndToEnd(-1, 1)
@@ -162,7 +159,6 @@ func TestCgoInvalidInputNamesTheInputOfPackageViewfactor(t *testing.T) {
 		}
 	}
 }
-
 func TestCgoConcurrentCallsKeepTheirOwnResult(t *testing.T) {
 	var wg sync.WaitGroup
 	fail := make(chan string, 8)
@@ -209,7 +205,6 @@ func bench(b *testing.B, name string, f any) {
 		}
 	}
 }
-
 func BenchmarkCylinderEndToEndGo(b *testing.B) {
 	bench(b, "cylinder_end_to_end", viewfactor.CylinderEndToEnd[float64])
 }
