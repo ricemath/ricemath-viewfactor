@@ -515,6 +515,113 @@ mod tests {
     cases!(values_f64, f64, rm_viewfactor_reciprocity, rm_viewfactor_parallel_rectangles, rm_viewfactor_perpendicular_rectangles, rm_viewfactor_parallel_rectangles_offset, rm_viewfactor_summation_remainder);
     #[rustfmt::skip]
     cases!(values_f32, f32, rm_viewfactor_reciprocity_f32, rm_viewfactor_parallel_rectangles_f32, rm_viewfactor_perpendicular_rectangles_f32, rm_viewfactor_parallel_rectangles_offset_f32, rm_viewfactor_summation_remainder_f32);
+    // Given core inputs, when called through C, then values and failures match in both precisions.
+    #[rustfmt::skip]
+    macro_rules! remaining_cases {
+        ($($name:ident, $f64:ident, $f32:ident, $module:ident,
+            [$($arg:ident),+], $first:expr, $second:expr, $bad:expr, $code:expr;)+) => {$(
+            mod $name {
+                use super::*;
+                remaining_cases!(@one f64, $f64, $module, $name, [$($arg),+], $first, $second, $bad, $code);
+                remaining_cases!(@one f32, $f32, $module, $name, [$($arg),+], $first, $second, $bad, $code);
+            }
+        )+};
+        (@one $t:ident, $call:ident, $module:ident, $name:ident,
+            [$($arg:ident),+], $first:expr, $second:expr, $bad:expr, $code:expr) => {
+            #[test]
+            fn $t() {
+                let marker: $t = -7.0;
+                let mut out = marker;
+                let mut detail = dirty_detail();
+                for [$($arg),+] in [$first, $second] {
+                    let expected = core_v::$module::$name::<$t>($($arg),+);
+                    // SAFETY: Output and detail are separate aligned local storage.
+                    assert_eq!(unsafe { $call($($arg,)+ &raw mut out, &raw mut detail) }, 0);
+                    assert_eq!(Ok(out.to_bits()), expected.map(<$t>::to_bits));
+                    assert_detail(&detail, 0, "", "");
+                }
+                let mut invalid: [$t; _] = $first;
+                let last = invalid.len() - 1;
+                invalid[last] = $bad;
+                let [$($arg),+] = invalid;
+                let error = core_v::$module::$name::<$t>($($arg),+);
+                let names = [$(stringify!($arg)),+];
+                assert!(matches!(error, Err(Error::InvalidInput { name, .. }) if name == names[last]));
+                out = marker;
+                // SAFETY: out is aligned local storage; null detail is allowed.
+                assert_eq!(unsafe { $call($($arg,)+ &raw mut out, core::ptr::null_mut()) }, $code);
+                assert_eq!(out.to_bits(), marker.to_bits());
+                // Given null out, when called even with invalid inputs, then pointer checks come first.
+                // SAFETY: Both null pointers are permitted by the C boundary.
+                assert_eq!(unsafe { $call($($arg,)+ core::ptr::null_mut(), core::ptr::null_mut()) }, $code + 2);
+                let [$($arg),+] = $first;
+                // SAFETY: Null out is permitted; detail is aligned local storage.
+                assert_eq!(unsafe { $call($($arg,)+ core::ptr::null_mut(), &raw mut detail) }, $code + 2);
+                assert_detail(&detail, $code + 2, "out", "the pointer is null");
+            }
+        };
+        (@special $test:ident, $t:ty, $spheres:ident, $strings:ident, $strips:ident) => {
+            #[test]
+            fn $test() {
+                let marker: $t = -7.0;
+                let mut out = marker;
+                let mut detail;
+                check_detail!(detail, out, marker, $spheres(2.0, 1.0, &raw mut out), 513, "r_outer", "must be greater than r_inner");
+                assert!(matches!(core_v::crossed_strings::<$t>(1.0, 4.0, 1.0), Err(Error::NoValue { .. })));
+                check_detail!(detail, out, marker, $strings(1.0, 4.0, 1.0, &raw mut out), 2, "", "the crossed-strings result is outside [0, 1]");
+                check_detail!(detail, out, marker, $strips(1.0, 1.0, core::ptr::null_mut()), 771, "out", "the pointer is null");
+            }
+        };
+    }
+    #[rustfmt::skip]
+    remaining_cases! {
+        coaxial_disks, rm_viewfactor_coaxial_disks, rm_viewfactor_coaxial_disks_f32, disk_pairs,
+            [r1, r2, h], [1.0, 1.0, 1.0], [2.0, 3.0, 4.0], -1.0, 769;
+        disk_to_coaxial_annulus, rm_viewfactor_disk_to_coaxial_annulus, rm_viewfactor_disk_to_coaxial_annulus_f32, disk_pairs,
+            [r1, r_inner, r_outer, h], [1.0, 0.0, 1.0, 1.0], [2.0, 0.5, 3.0, 4.0], -1.0, 1025;
+        cylinder_end_to_end, rm_viewfactor_cylinder_end_to_end, rm_viewfactor_cylinder_end_to_end_f32, cylinder_enclosure,
+            [r, h], [1.0, 1.0], [2.0, 3.0], -1.0, 513;
+        cylinder_end_to_side, rm_viewfactor_cylinder_end_to_side, rm_viewfactor_cylinder_end_to_side_f32, cylinder_enclosure,
+            [r, h], [1.0, 1.0], [2.0, 3.0], -1.0, 513;
+        cylinder_side_to_end, rm_viewfactor_cylinder_side_to_end, rm_viewfactor_cylinder_side_to_end_f32, cylinder_enclosure,
+            [r, h], [1.0, 1.0], [2.0, 3.0], -1.0, 513;
+        cylinder_side_to_self, rm_viewfactor_cylinder_side_to_self, rm_viewfactor_cylinder_side_to_self_f32, cylinder_enclosure,
+            [r, h], [1.0, 1.0], [2.0, 3.0], -1.0, 513;
+        sphere_to_coaxial_disk, rm_viewfactor_sphere_to_coaxial_disk, rm_viewfactor_sphere_to_coaxial_disk_f32, sphere_views,
+            [r, h], [1.0, 1.0], [2.0, 3.0], -1.0, 513;
+        sphere_to_rectangle_corner, rm_viewfactor_sphere_to_rectangle_corner, rm_viewfactor_sphere_to_rectangle_corner_f32, sphere_views,
+            [a, b, h], [1.0, 1.0, 1.0], [2.0, 3.0, 4.0], -1.0, 769;
+        concentric_spheres, rm_viewfactor_concentric_spheres, rm_viewfactor_concentric_spheres_f32, sphere_views,
+            [r_inner, r_outer], [1.0, 2.0], [2.0, 5.0], -1.0, 513;
+        crossed_strings, rm_viewfactor_crossed_strings, rm_viewfactor_crossed_strings_f32, strips_2d,
+            [crossed, uncrossed, w1], [2.0, 1.0, 1.0], [5.0, 2.0, 3.0], -1.0, 769;
+        parallel_strips, rm_viewfactor_parallel_strips, rm_viewfactor_parallel_strips_f32, strips_2d,
+            [w, h], [1.0, 1.0], [2.0, 3.0], -1.0, 513;
+        strips_common_edge, rm_viewfactor_strips_common_edge, rm_viewfactor_strips_common_edge_f32, strips_2d,
+            [w1, w2, angle], [1.0, 1.0, core::f64::consts::FRAC_PI_2 as _], [2.0, 3.0, 1.0], 4.0, 769;
+        parallel_strips_offset, rm_viewfactor_parallel_strips_offset, rm_viewfactor_parallel_strips_offset_f32, strips_2d,
+            [w1, w2, s, h], [1.0, 1.0, 0.0, 1.0], [2.0, 3.0, -1.0, 4.0], -1.0, 1025;
+        parallel_cylinders, rm_viewfactor_parallel_cylinders, rm_viewfactor_parallel_cylinders_f32, tubes_2d,
+            [r, d], [1.0, 2.0], [2.0, 5.0], -1.0, 513;
+        concentric_cylinders, rm_viewfactor_concentric_cylinders, rm_viewfactor_concentric_cylinders_f32, tubes_2d,
+            [r_inner, r_outer], [1.0, 2.0], [2.0, 5.0], -1.0, 513;
+        plane_to_tube_row, rm_viewfactor_plane_to_tube_row, rm_viewfactor_plane_to_tube_row_f32, tubes_2d,
+            [d, s], [1.0, 1.0], [2.0, 5.0], -1.0, 513;
+        strip_to_cylinder, rm_viewfactor_strip_to_cylinder, rm_viewfactor_strip_to_cylinder_f32, tubes_2d,
+            [r, b1, b2, c], [1.0, 0.0, 1.0, 2.0], [2.0, -1.0, 3.0, 4.0], -1.0, 1025;
+        element_to_parallel_rectangle, rm_viewfactor_element_to_parallel_rectangle, rm_viewfactor_element_to_parallel_rectangle_f32, element_views,
+            [a, b, c], [1.0, 1.0, 1.0], [2.0, 3.0, 4.0], -1.0, 769;
+        element_to_perpendicular_rectangle, rm_viewfactor_element_to_perpendicular_rectangle, rm_viewfactor_element_to_perpendicular_rectangle_f32, element_views,
+            [a, b, c], [1.0, 1.0, 1.0], [2.0, 3.0, 4.0], -1.0, 769;
+        element_to_coaxial_disk, rm_viewfactor_element_to_coaxial_disk, rm_viewfactor_element_to_coaxial_disk_f32, element_views,
+            [r, h], [1.0, 1.0], [2.0, 3.0], -1.0, 513;
+        element_to_sphere, rm_viewfactor_element_to_sphere, rm_viewfactor_element_to_sphere_f32, element_views,
+            [r, d], [1.0, 2.0], [2.0, 5.0], -1.0, 513;
+    }
+    #[rustfmt::skip]
+    remaining_cases!(@special remaining_details_f64, f64, rm_viewfactor_concentric_spheres, rm_viewfactor_crossed_strings, rm_viewfactor_parallel_strips);
+    #[rustfmt::skip]
+    remaining_cases!(@special remaining_details_f32, f32, rm_viewfactor_concentric_spheres_f32, rm_viewfactor_crossed_strings_f32, rm_viewfactor_parallel_strips_f32);
     fn dirty_detail() -> RmViewfactorErrorDetail {
         RmViewfactorErrorDetail {
             code: -1,
