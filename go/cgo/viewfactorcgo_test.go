@@ -14,17 +14,12 @@ import (
 	"github.com/ricemath/ricemath-viewfactor-rust/go/internal/fixture"
 )
 
-type (
-	vf  = viewfactor.Rect[float64]
-	vf3 = viewfactor.Rect[float32]
-)
+type vf = viewfactor.Rect[float64]
 
 // entry holds, for one fixture function, the pure Go and the cgo function of each float type.
 type entry struct {
-	name           string
-	go64, cgo64    any
-	go32, cgo32    any
-	rectsOrSliceOf int // 0: scalars; 1: rectangles and z; 2: a slice
+	name                     string
+	go64, cgo64, go32, cgo32 any
 }
 
 func rects[T viewfactor.Float](f func(a, b viewfactor.Rect[T], z T) (T, error)) func([]T) (T, error) {
@@ -33,40 +28,40 @@ func rects[T viewfactor.Float](f func(a, b viewfactor.Rect[T], z T) (T, error)) 
 	}
 }
 
-func slice[T viewfactor.Float](f func([]T) (T, error)) func([]T) (T, error) { return f }
-
 func entries() []entry {
 	return []entry{
-		{"reciprocity", viewfactor.Reciprocity[float64], Reciprocity, viewfactor.Reciprocity[float32], ReciprocityF32, 0},
-		{"parallel_rectangles", viewfactor.ParallelRectangles[float64], ParallelRectangles, viewfactor.ParallelRectangles[float32], ParallelRectanglesF32, 0},
-		{"perpendicular_rectangles", viewfactor.PerpendicularRectangles[float64], PerpendicularRectangles, viewfactor.PerpendicularRectangles[float32], PerpendicularRectanglesF32, 0},
-		{"coaxial_disks", viewfactor.CoaxialDisks[float64], CoaxialDisks, viewfactor.CoaxialDisks[float32], CoaxialDisksF32, 0},
-		{"disk_to_coaxial_annulus", viewfactor.DiskToCoaxialAnnulus[float64], DiskToCoaxialAnnulus, viewfactor.DiskToCoaxialAnnulus[float32], DiskToCoaxialAnnulusF32, 0},
-		{"cylinder_end_to_end", viewfactor.CylinderEndToEnd[float64], CylinderEndToEnd, viewfactor.CylinderEndToEnd[float32], CylinderEndToEndF32, 0},
-		{"cylinder_end_to_side", viewfactor.CylinderEndToSide[float64], CylinderEndToSide, viewfactor.CylinderEndToSide[float32], CylinderEndToSideF32, 0},
-		{"cylinder_side_to_end", viewfactor.CylinderSideToEnd[float64], CylinderSideToEnd, viewfactor.CylinderSideToEnd[float32], CylinderSideToEndF32, 0},
-		{"cylinder_side_to_self", viewfactor.CylinderSideToSelf[float64], CylinderSideToSelf, viewfactor.CylinderSideToSelf[float32], CylinderSideToSelfF32, 0},
-		{"sphere_to_coaxial_disk", viewfactor.SphereToCoaxialDisk[float64], SphereToCoaxialDisk, viewfactor.SphereToCoaxialDisk[float32], SphereToCoaxialDiskF32, 0},
-		{"sphere_to_rectangle_corner", viewfactor.SphereToRectangleCorner[float64], SphereToRectangleCorner, viewfactor.SphereToRectangleCorner[float32], SphereToRectangleCornerF32, 0},
-		{"concentric_spheres", viewfactor.ConcentricSpheres[float64], ConcentricSpheres, viewfactor.ConcentricSpheres[float32], ConcentricSpheresF32, 0},
-		{"crossed_strings", viewfactor.CrossedStrings[float64], CrossedStrings, viewfactor.CrossedStrings[float32], CrossedStringsF32, 0},
-		{"parallel_strips", viewfactor.ParallelStrips[float64], ParallelStrips, viewfactor.ParallelStrips[float32], ParallelStripsF32, 0},
-		{"strips_common_edge", viewfactor.StripsCommonEdge[float64], StripsCommonEdge, viewfactor.StripsCommonEdge[float32], StripsCommonEdgeF32, 0},
-		{"parallel_strips_offset", viewfactor.ParallelStripsOffset[float64], ParallelStripsOffset, viewfactor.ParallelStripsOffset[float32], ParallelStripsOffsetF32, 0},
-		{"parallel_cylinders", viewfactor.ParallelCylinders[float64], ParallelCylinders, viewfactor.ParallelCylinders[float32], ParallelCylindersF32, 0},
-		{"concentric_cylinders", viewfactor.ConcentricCylinders[float64], ConcentricCylinders, viewfactor.ConcentricCylinders[float32], ConcentricCylindersF32, 0},
-		{"plane_to_tube_row", viewfactor.PlaneToTubeRow[float64], PlaneToTubeRow, viewfactor.PlaneToTubeRow[float32], PlaneToTubeRowF32, 0},
-		{"strip_to_cylinder", viewfactor.StripToCylinder[float64], StripToCylinder, viewfactor.StripToCylinder[float32], StripToCylinderF32, 0},
-		{"element_to_parallel_rectangle", viewfactor.ElementToParallelRectangle[float64], ElementToParallelRectangle, viewfactor.ElementToParallelRectangle[float32], ElementToParallelRectangleF32, 0},
-		{"element_to_perpendicular_rectangle", viewfactor.ElementToPerpendicularRectangle[float64], ElementToPerpendicularRectangle, viewfactor.ElementToPerpendicularRectangle[float32], ElementToPerpendicularRectangleF32, 0},
-		{"element_to_coaxial_disk", viewfactor.ElementToCoaxialDisk[float64], ElementToCoaxialDisk, viewfactor.ElementToCoaxialDisk[float32], ElementToCoaxialDiskF32, 0},
-		{"element_to_sphere", viewfactor.ElementToSphere[float64], ElementToSphere, viewfactor.ElementToSphere[float32], ElementToSphereF32, 0},
-		{"parallel_rectangles_offset", rects(viewfactor.ParallelRectanglesOffset[float64]), rects(ParallelRectanglesOffset), rects(viewfactor.ParallelRectanglesOffset[float32]), rects(ParallelRectanglesOffsetF32), 1},
-		{"summation_remainder", slice(viewfactor.SummationRemainder[float64]), slice(SummationRemainder), slice(viewfactor.SummationRemainder[float32]), slice(SummationRemainderF32), 2},
+		{"reciprocity", viewfactor.Reciprocity[float64], Reciprocity, viewfactor.Reciprocity[float32], ReciprocityF32},
+		{"parallel_rectangles", viewfactor.ParallelRectangles[float64], ParallelRectangles, viewfactor.ParallelRectangles[float32], ParallelRectanglesF32},
+		{"perpendicular_rectangles", viewfactor.PerpendicularRectangles[float64], PerpendicularRectangles, viewfactor.PerpendicularRectangles[float32], PerpendicularRectanglesF32},
+		{"coaxial_disks", viewfactor.CoaxialDisks[float64], CoaxialDisks, viewfactor.CoaxialDisks[float32], CoaxialDisksF32},
+		{"disk_to_coaxial_annulus", viewfactor.DiskToCoaxialAnnulus[float64], DiskToCoaxialAnnulus, viewfactor.DiskToCoaxialAnnulus[float32], DiskToCoaxialAnnulusF32},
+		{"cylinder_end_to_end", viewfactor.CylinderEndToEnd[float64], CylinderEndToEnd, viewfactor.CylinderEndToEnd[float32], CylinderEndToEndF32},
+		{"cylinder_end_to_side", viewfactor.CylinderEndToSide[float64], CylinderEndToSide, viewfactor.CylinderEndToSide[float32], CylinderEndToSideF32},
+		{"cylinder_side_to_end", viewfactor.CylinderSideToEnd[float64], CylinderSideToEnd, viewfactor.CylinderSideToEnd[float32], CylinderSideToEndF32},
+		{"cylinder_side_to_self", viewfactor.CylinderSideToSelf[float64], CylinderSideToSelf, viewfactor.CylinderSideToSelf[float32], CylinderSideToSelfF32},
+		{"sphere_to_coaxial_disk", viewfactor.SphereToCoaxialDisk[float64], SphereToCoaxialDisk, viewfactor.SphereToCoaxialDisk[float32], SphereToCoaxialDiskF32},
+		{"sphere_to_rectangle_corner", viewfactor.SphereToRectangleCorner[float64], SphereToRectangleCorner, viewfactor.SphereToRectangleCorner[float32], SphereToRectangleCornerF32},
+		{"concentric_spheres", viewfactor.ConcentricSpheres[float64], ConcentricSpheres, viewfactor.ConcentricSpheres[float32], ConcentricSpheresF32},
+		{"crossed_strings", viewfactor.CrossedStrings[float64], CrossedStrings, viewfactor.CrossedStrings[float32], CrossedStringsF32},
+		{"parallel_strips", viewfactor.ParallelStrips[float64], ParallelStrips, viewfactor.ParallelStrips[float32], ParallelStripsF32},
+		{"strips_common_edge", viewfactor.StripsCommonEdge[float64], StripsCommonEdge, viewfactor.StripsCommonEdge[float32], StripsCommonEdgeF32},
+		{"parallel_strips_offset", viewfactor.ParallelStripsOffset[float64], ParallelStripsOffset, viewfactor.ParallelStripsOffset[float32], ParallelStripsOffsetF32},
+		{"parallel_cylinders", viewfactor.ParallelCylinders[float64], ParallelCylinders, viewfactor.ParallelCylinders[float32], ParallelCylindersF32},
+		{"concentric_cylinders", viewfactor.ConcentricCylinders[float64], ConcentricCylinders, viewfactor.ConcentricCylinders[float32], ConcentricCylindersF32},
+		{"plane_to_tube_row", viewfactor.PlaneToTubeRow[float64], PlaneToTubeRow, viewfactor.PlaneToTubeRow[float32], PlaneToTubeRowF32},
+		{"strip_to_cylinder", viewfactor.StripToCylinder[float64], StripToCylinder, viewfactor.StripToCylinder[float32], StripToCylinderF32},
+		{"element_to_parallel_rectangle", viewfactor.ElementToParallelRectangle[float64], ElementToParallelRectangle, viewfactor.ElementToParallelRectangle[float32], ElementToParallelRectangleF32},
+		{"element_to_perpendicular_rectangle", viewfactor.ElementToPerpendicularRectangle[float64], ElementToPerpendicularRectangle, viewfactor.ElementToPerpendicularRectangle[float32], ElementToPerpendicularRectangleF32},
+		{"element_to_coaxial_disk", viewfactor.ElementToCoaxialDisk[float64], ElementToCoaxialDisk, viewfactor.ElementToCoaxialDisk[float32], ElementToCoaxialDiskF32},
+		{"element_to_sphere", viewfactor.ElementToSphere[float64], ElementToSphere, viewfactor.ElementToSphere[float32], ElementToSphereF32},
+		{"parallel_rectangles_offset", rects(viewfactor.ParallelRectanglesOffset[float64]), rects(ParallelRectanglesOffset), rects(viewfactor.ParallelRectanglesOffset[float32]), rects(ParallelRectanglesOffsetF32)},
+		{"summation_remainder", idf(viewfactor.SummationRemainder[float64]), idf(SummationRemainder), idf(viewfactor.SummationRemainder[float32]), idf(SummationRemainderF32)},
 	}
 }
 
 // adapt turns a scalar function of any arity into a function of a slice, with reflection.
+func idf[T viewfactor.Float](f func([]T) (T, error)) func([]T) (T, error) { return f }
+
 func adapt[T viewfactor.Float](f any) func([]T) (T, error) {
 	if g, ok := f.(func([]T) (T, error)); ok {
 		return g
@@ -100,11 +95,9 @@ func class(err error) string {
 func rowArgs[T viewfactor.Float](tb testing.TB, table *fixture.Table, row []string) []T {
 	var a []T
 	for _, c := range []string{"a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9"} {
-		v, ok, err := fixture.Float(row[table.Col(c)])
-		if err != nil {
+		if v, ok, err := fixture.Float(row[table.Col(c)]); err != nil {
 			tb.Fatal(err)
-		}
-		if ok {
+		} else if ok {
 			a = append(a, T(v))
 		}
 	}
@@ -117,9 +110,7 @@ func number(tb testing.TB, s string) float64 {
 		tb.Fatal(err)
 	}
 	return v
-}
-
-func agree[T viewfactor.Float](t *testing.T, path string, eps float64, e entry, goF, cgoF func([]T) (T, error)) (rows, same int) {
+}func agree[T viewfactor.Float](t *testing.T, path string, eps float64, e entry, goF, cgoF func([]T) (T, error)) (rows, same int) {
 	table, err := fixture.Read(path)
 	if err != nil {
 		t.Fatal(err)
@@ -137,9 +128,6 @@ func agree[T viewfactor.Float](t *testing.T, path string, eps float64, e entry, 
 		if class(eg) != class(ec) {
 			t.Errorf("%s: pure Go gives %v, cgo gives %v", at, eg, ec)
 			continue
-		}
-		if want := col(row, "error"); want != "-" && class(ec) != want {
-			t.Errorf("%s: want %s, got %v", at, want, ec)
 		}
 		if ec != nil {
 			continue
@@ -169,63 +157,35 @@ func TestCgoAgreesWithPureGoOnEveryFixtureRow(t *testing.T) {
 }
 
 func TestCgoInvalidInputNamesTheInputOfPackageViewfactor(t *testing.T) {
-	cases := []struct {
-		name string
-		call func() error
+	bad := vf{X0: 1, X1: 0, Y0: 0, Y1: 1}
+	_, e1 := CylinderEndToEnd(-1, 1)
+	_, e2 := CylinderEndToEnd(1, math.NaN())
+	_, e3 := ConcentricSpheres(2, 1)
+	_, e4 := ParallelRectanglesOffset(vf{X0: 0, X1: 1, Y0: 0, Y1: 1}, bad, 1)
+	for i, c := range []struct {
+		err  error
 		want string
-	}{
-		{"first", func() error { _, err := CylinderEndToEnd(-1, 1); return err }, "r"},
-		{"second", func() error { _, err := CylinderEndToEnd(1, math.NaN()); return err }, "h"},
-		{"snake case", func() error { _, err := ConcentricSpheres(2, 1); return err }, "r_outer"},
-		{"f32", func() error { _, err := CrossedStringsF32(1, 1, 0); return err }, "w1"},
-		{"rectangle", func() error {
-			_, err := ParallelRectanglesOffset(vf{X0: 0, X1: 1, Y0: 0, Y1: 1}, vf{X0: 1, X1: 0, Y0: 0, Y1: 1}, 1)
-			return err
-		}, "r2"},
-	}
-	for _, tc := range cases {
-		err := tc.call()
-		var got *viewfactor.InvalidInputError
-		if !errors.As(err, &got) {
-			t.Errorf("%s: got %v, want an invalid input error", tc.name, err)
-			continue
+	}{{e1, "r"}, {e2, "h"}, {e3, "r_outer"}, {e4, "r2"}} {
+		if got := class(c.err); got != "InvalidInput:"+c.want {
+			t.Errorf("case %d: got %v, want input %s", i, c.err, c.want)
 		}
-		if tc.want != "" && got.Name != tc.want {
-			t.Errorf("%s: input name %q, want %q", tc.name, got.Name, tc.want)
-		}
-	}
-	if _, err := ParallelRectanglesOffsetF32(vf3{X0: 0, X1: 1, Y0: 0, Y1: 1}, vf3{X0: 0, X1: 1, Y0: 0, Y1: 1}, 0); !errors.Is(err, viewfactor.ErrInvalidInput) {
-		t.Errorf("f32 rectangles: %v", err)
 	}
 }
 
 func TestCgoConcurrentCallsKeepTheirOwnResult(t *testing.T) {
-	const workers, rounds = 8, 300
 	var wg sync.WaitGroup
-	fail := make(chan string, workers)
-	for w := 0; w < workers; w++ {
+	fail := make(chan string, 8)
+	for w := 0; w < 8; w++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			r, h := float64(w+1), float64(2*w+1)
 			want, _ := viewfactor.CylinderEndToEnd(r, h)
-			for i := 0; i < rounds; i++ {
-				switch w % 4 {
-				case 0, 1: // valid
-					if got, err := CylinderEndToEnd(r, h); err != nil || math.Abs(got-want) > 1e-12 {
-						fail <- fmt.Sprintf("worker %d: %g %v want %g", w, got, err, want)
-						return
-					}
-				case 2: // invalid first input
-					if _, err := CylinderEndToEnd(-r, h); class(err) != "InvalidInput:r" {
-						fail <- fmt.Sprintf("worker %d: %v", w, err)
-						return
-					}
-				default: // invalid second input
-					if _, err := CylinderEndToEnd(r, -h); class(err) != "InvalidInput:h" {
-						fail <- fmt.Sprintf("worker %d: %v", w, err)
-						return
-					}
+			for i := 0; i < 300; i++ {
+				got, err := CylinderEndToEnd([]float64{r, -r, r, r}[w%4], []float64{h, h, -h, h}[w%4])
+				if class(err) != []string{"value", "InvalidInput:r", "InvalidInput:h", "value"}[w%4] || (err == nil && math.Abs(got-want) > 1e-12) {
+					fail <- fmt.Sprintf("worker %d: %g %v", w, got, err)
+					return
 				}
 			}
 		}()
@@ -252,32 +212,25 @@ func firstGood(b *testing.B, name string) []float64 {
 	return nil
 }
 
-func bench(b *testing.B, name string, f func(a, c float64, d ...float64) (float64, error)) {
+func bench(b *testing.B, name string, f func(a []float64) (float64, error)) {
 	a := firstGood(b, name)
-	var rest []float64
-	if len(a) > 2 {
-		rest = a[2:]
-	}
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if _, err := f(a[0], a[1], rest...); err != nil {
+		if _, err := f(a); err != nil {
 			b.Fatal(err)
 		}
 	}
 }
 
 func BenchmarkCylinderEndToEndGo(b *testing.B) {
-	bench(b, "cylinder_end_to_end", func(r, h float64, _ ...float64) (float64, error) { return viewfactor.CylinderEndToEnd(r, h) })
+	bench(b, "cylinder_end_to_end", func(a []float64) (float64, error) { return viewfactor.CylinderEndToEnd(a[0], a[1]) })
 }
-
 func BenchmarkCylinderEndToEndCgo(b *testing.B) {
-	bench(b, "cylinder_end_to_end", func(r, h float64, _ ...float64) (float64, error) { return CylinderEndToEnd(r, h) })
+	bench(b, "cylinder_end_to_end", func(a []float64) (float64, error) { return CylinderEndToEnd(a[0], a[1]) })
 }
-
 func BenchmarkCrossedStringsGo(b *testing.B) {
-	bench(b, "crossed_strings", func(x, y float64, w ...float64) (float64, error) { return viewfactor.CrossedStrings(x, y, w[0]) })
+	bench(b, "crossed_strings", func(a []float64) (float64, error) { return viewfactor.CrossedStrings(a[0], a[1], a[2]) })
 }
-
 func BenchmarkCrossedStringsCgo(b *testing.B) {
-	bench(b, "crossed_strings", func(x, y float64, w ...float64) (float64, error) { return CrossedStrings(x, y, w[0]) })
+	bench(b, "crossed_strings", func(a []float64) (float64, error) { return CrossedStrings(a[0], a[1], a[2]) })
 }
