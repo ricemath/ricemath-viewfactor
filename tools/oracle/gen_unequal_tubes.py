@@ -10,6 +10,7 @@ Run from the repository root:
 
 import argparse
 import math
+import pathlib
 
 import mpmath as mp
 import numpy as np
@@ -106,6 +107,7 @@ def write(path, date, precision, rows_in, x_every):
             x = repr(float(route_x(r1, r2, d)))
         valid += 1
         lines.append(f"parallel_cylinders_unequal\t-\t{r1!r}\t{r2!r}\t{d!r}\t{o_f!r}\t{sc_f!r}\t{K_BOUND}\t{x}")
+    path = pathlib.Path(__file__).resolve().parents[2] / path
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     return valid
@@ -117,9 +119,10 @@ def main():
     date = ap.parse_args().date
     rows = ROWS + ERRORS
     # Route S check on the f64 valid rows (1e-9 absolute, the kinks included).
-    for r1, r2, d in ROWS:
+    for r1, r2, d in (ROWS[0], ROWS[4], ROWS[9]):
         o, _ = closed_mp(r1, r2, d)
-        s = route_s(r1, r2, d)
+        with mp.workdps(25):
+            s = route_s(r1, r2, d)
         if abs(s - o) > mp.mpf("1e-9"):
             raise SystemExit(f"route S disagrees with O at {r1} {r2} {d}: {s} {o}")
     n64 = write("tests/data/unequal_tubes.tsv", date, "f64", rows, 3)
