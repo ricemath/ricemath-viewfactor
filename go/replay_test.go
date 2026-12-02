@@ -87,8 +87,7 @@ func replayTable[T Float](t reporter, path, name string, columns []string, f fun
 		t.Errorf("failed rows: %v", err)
 		return report{}
 	}
-	r := report{}
-	failures := checks{}
+	r, failures := report{}, checks{}
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != name {
 			continue
@@ -115,8 +114,7 @@ func replayTable[T Float](t reporter, path, name string, columns []string, f fun
 
 // O: |y-o|<=k*eps*scale; X: |y-x|<=bound+|x-o| (coaxial: bound+1e-6*scale).
 func checkValue(r *report, at string, y float64, field func(string) string, eps float64, coaxial bool) []string {
-	failures := checks{}
-	o, scale := num(field("o")), num(field("scale"))
+	failures, o, scale := checks{}, num(field("o")), num(field("scale"))
 	unit, delta := eps*scale, math.Abs(y-o)
 	bound := num(field("k")) * unit
 	if unit > 0 {

@@ -1,7 +1,6 @@
 package viewfactor
 
 import (
-	"errors"
 	"fmt"
 	"math"
 	"strings"
@@ -58,13 +57,12 @@ func TestCylinderEndToEndProperties(t *testing.T) {
 			z, e := low[i](float32(r), 1)
 			check(t, e == nil && math.Abs(float64(z)-y) <= 32*epsilon[float32]()*math.Abs(y), "precision")
 		}
-		_, err := f(math.NaN(), 0)
-		var bad *InvalidInputError
-		check(t, errors.As(err, &bad) && bad.Name == "r", "radius order")
+		bad := [4][2]float64{{math.NaN(), 0}, {-1, math.Inf(1)}, {0, -1}, {math.Inf(1), math.NaN()}}[i]
+		_, err := f(bad[0], bad[1])
+		check(t, errorMatches(err, "InvalidInput:r"), "radius order")
 	}
 	_, err := CylinderEndToEnd(1., 0.)
-	var bad *InvalidInputError
-	check(t, errors.As(err, &bad) && bad.Name == "h", "zero height")
+	check(t, errorMatches(err, "InvalidInput:h"), "zero height")
 }
 
 func TestCoaxialCylindersOuterToInnerProperties(t *testing.T) {
@@ -87,8 +85,7 @@ func TestCoaxialCylindersOuterToInnerProperties(t *testing.T) {
 		check(t, math.Abs(v(f(1e-20, 2e-20, 1e-20))-y) < 1e-14, "scale")
 		for j, p := range [][3]float64{{0, 0, 0}, {1, 0, 0}, {2, 1, 0}, {2, 1, 1}} {
 			_, err := f(p[0], p[1], p[2])
-			var bad *InvalidInputError
-			check(t, errors.As(err, &bad) && bad.Name == []string{"r_inner", "r_outer", "l", "r_outer"}[j], err)
+			check(t, errorMatches(err, "InvalidInput:"+[]string{"r_inner", "r_outer", "l", "r_outer"}[j]), err)
 		}
 	}
 }
