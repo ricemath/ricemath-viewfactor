@@ -8,3 +8,4 @@ Base failure confirmed: undefined rectangle APIs. Added all requested Rust prope
 Focused build found Reciprocity is not yet ported; test now checks its area relation directly without adding an out-of-scope API. Running focused race tests and full gate.
 Focused race tests passed: 416 reference rows across both precisions, all property ports, and validation-order checks. Full gate is running; changes remain within the four Go files and required notes.
 Gate has passed Rust formatting, clippy, fixture checks, language lints, and workspace tests; no_std and remaining gate stages are in progress.
+Gate reached Go lint, then staticcheck could not write its default cache on the read-only filesystem. Rerunning with XDG_CACHE_HOME and lint cache paths under /tmp.
