@@ -54,7 +54,7 @@ mod replay_tests {
         let marker = T::from_f64(-777.25);
         let mut out = marker;
         let mut detail = junk();
-        let code = null_code(k);
+        let code = 3 + 256 * (i32::try_from(k).expect("pointer position") + 1);
         let mut expected = fault_of(
             &Error::InvalidInput {
                 name: field,
@@ -426,6 +426,7 @@ macro_rules! table {
         }
         assert_eq!(positions, 73);
         assert_eq!(calls, 365);
+        assert_eq!(invalid, 349);
         println!(
             "input: 26 functions, {positions} positions, {calls} mutations, {invalid} own-position invalid codes; 29 pointer cases per type"
         );
