@@ -1,0 +1,34 @@
+# generator: tools/oracle/gen_unequal_tubes.py; date 2026-12-01; precision f64
+# O: mpmath 70 digits; S: mpmath.quad (20 digits); X: scipy dblquad float64; k = 64
+function	error	a1	a2	a3	o	scale	k	x
+parallel_cylinders_unequal	-	1	2	3.5	0.19862733813269093	2.8585019843641244	64	0.19862444063772147
+parallel_cylinders_unequal	-	1	2	3.0000000009313226	0.24575511779700557	2.7542448822029995	64	-
+parallel_cylinders_unequal	-	1	2	3.0009765625	0.24561122253921036	2.7543940643437463	64	-
+parallel_cylinders_unequal	-	1	2	1000003.0	6.366178625145243e-07	318312.341114245	64	-
+parallel_cylinders_unequal	-	1	1	2.0000009536743164	0.18168996213304414	1.8183100380645887	64	-
+parallel_cylinders_unequal	-	1	1	4	0.08137578972087738	2.35461533445604	64	-
+parallel_cylinders_unequal	-	2	1	4	0.08469222970739282	1.4913119853964758	64	-
+parallel_cylinders_unequal	-	1	0.5	1.7	0.10300264716888198	1.4177078706460426	64	-
+parallel_cylinders_unequal	-	1	10	12	0.3154867939703437	10.771512084593555	64	-
+parallel_cylinders_unequal	-	1	10	11.000000029802322	0.37083578587296623	10.6291642141275	64	-
+parallel_cylinders_unequal	-	1	0.0001	1.5	2.3227952757837668e-05	1.0882108003308837	64	-
+parallel_cylinders_unequal	-	0.0001	1	1.0001009536743164	0.49572704583753263	10000.50427574897	64	-
+parallel_cylinders_unequal	-	1	10000.0	10003.0	0.49224088044985753	10000.516246195075	64	-
+parallel_cylinders_unequal	-	10000.0	1	10003.0	4.922408804498575e-05	1.0000516246195075	64	-
+parallel_cylinders_unequal	-	1	3	4.2	0.2607848931420994	3.752344208262225	64	-
+parallel_cylinders_unequal	-	3	1	4.5	0.07899243197201436	1.2711077487952784	64	-
+parallel_cylinders_unequal	-	0.5	0.7	1.2001	0.2126794758417013	2.1873210720528142	64	-
+parallel_cylinders_unequal	-	1	2	5	0.13212500975811795	3.2556128290744453	64	-
+parallel_cylinders_unequal	-	1	2	20	0.03189776038314276	7.906054890322329	64	-
+parallel_cylinders_unequal	-	2	4	6.5	0.21850695356093117	2.8023826550348	64	-
+parallel_cylinders_unequal	-	1	0.01	1.02	0.004375491685610689	1.0059218028683103	64	-
+parallel_cylinders_unequal	-	1	100	101.000244140625	0.4577197262209651	100.5422803876919	64	-
+parallel_cylinders_unequal	-	1	0.25	1.2500000009313226	0.07653277002735376	1.1734672299726538	64	-
+parallel_cylinders_unequal	-	1	5	7	0.2556326194098224	5.858626025583808	64	-
+parallel_cylinders_unequal	-	0.1	0.3	0.45	0.23697729591604308	3.8133232463858353	64	-
+parallel_cylinders_unequal	InvalidInput:r1	0	2	3	-	-	-	-
+parallel_cylinders_unequal	InvalidInput:r2	1	-1	3	-	-	-	-
+parallel_cylinders_unequal	InvalidInput:d	1	2	2.9	-	-	-	-
+parallel_cylinders_unequal	InvalidInput:d	1	2	nan	-	-	-	-
+parallel_cylinders_unequal	InvalidInput:r1	inf	2	4	-	-	-	-
+parallel_cylinders_unequal	InvalidInput:d	1	2	0	-	-	-	-

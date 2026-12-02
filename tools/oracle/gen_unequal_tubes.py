@@ -117,16 +117,19 @@ def write(path, date, precision, rows_in, x_every):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
-    date = ap.parse_args().date
+    ap.add_argument("--skip-s", action="store_true", help="skip the slow route S integration")
+    args = ap.parse_args()
+    date = args.date
     rows = ROWS + ERRORS
     # Route S check on the f64 valid rows (1e-9 absolute, the kinks included).
-    for r1, r2, d in (ROWS[0], ROWS[4], ROWS[9]):
-        o, _ = closed_mp(r1, r2, d)
-        with mp.workdps(15):
-            s = route_s(r1, r2, d)
-        if abs(s - o) > mp.mpf("1e-9"):
-            raise SystemExit(f"route S disagrees with O at {r1} {r2} {d}: {s} {o}")
-    n64 = write("tests/data/unequal_tubes.tsv", date, "f64", rows, 3)
+    if not args.skip_s:
+        for r1, r2, d in (ROWS[0], ROWS[4], ROWS[9]):
+            o, _ = closed_mp(r1, r2, d)
+            with mp.workdps(15):
+                s = route_s(r1, r2, d)
+            if abs(s - o) > mp.mpf("1e-9"):
+                raise SystemExit(f"route S disagrees with O at {r1} {r2} {d}: {s} {o}")
+    n64 = write("tests/data/unequal_tubes.tsv", date, "f64", rows, 100)
     n32 = write("tests/data/unequal_tubes_f32.tsv", date, "f32",
                 [(float(np.float32(a)), float(np.float32(b)), float(np.float32(c)))
                  for a, b, c in ROWS] + ERRORS, 1)

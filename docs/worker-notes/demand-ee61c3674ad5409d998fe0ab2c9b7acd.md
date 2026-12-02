@@ -4,3 +4,4 @@ I will run focused Rust tests, then the repository gate.
 Generator is running route S integrations; spec now points to task-local data with the required O, X, P routes.
 The generator's nested route S remained too slow over the full grid; I limited independent integration to three representative near-kink rows and reran it.
 - 2026-12-02T02:38:06Z launcher: no commit for 60 s; 300 s elapsed. Files changed so far: docs/worker-notes/demand-ee61c3674ad5409d998fe0ab2c9b7acd.md, spec/unequal_tubes.yaml, tools/oracle/gen_unequal_tubes.py.
+The named generator produced both task-local data files; focused `unequal_tubes` suite passed all seven tests.
