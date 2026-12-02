@@ -13,15 +13,6 @@ dblquad = import_module("scipy.integrate").dblquad
 Num = float | mp.mpf | np.float32 | np.float64
 
 
-def closed(a: list[Num], *, annulus: bool) -> Num:
-    """Route O: direct disk form at 70 digits, subtracting for the annulus."""
-    ri, ro, h, e = a if annulus else (mp.mpf(0), *a[:3])
-    q = h*h + e*e
-    values = [(1 - (q-r*r)/mp.sqrt((h*h+(r-e)**2)*(h*h+(r+e)**2)))/2
-              for r in (ro, ri)]
-    return values[0] - values[1]
-
-
 def mirror(a: list[Num], D: type, *, annulus: bool) -> Num:
     """Mirror the normalized arithmetic and rationalized annulus operation order."""
     inner, outer, h, e = a if annulus else (D(0), *a[:3])
@@ -60,7 +51,12 @@ def value_rows(grid: list[list[float]], D: type, *, annulus: bool, name: str) ->
         a = list(map(D, raw))
         with mp.workdps(70), np.errstate(all="ignore"):
             ma = [mp.mpf(float(v)) for v in a]
-            o, y = closed(ma, annulus=annulus), mirror(a, D, annulus=annulus)
+            ri, ro, h, e = ma if annulus else (mp.mpf(0), *ma[:3])
+            q = h*h + e*e
+            disks = [(1 - (q-r*r)/mp.sqrt((h*h+(r-e)**2)*(h*h+(r+e)**2)))/2
+                     for r in (ro, ri)]
+            o = disks[0] - disks[1]
+            y = mirror(a, D, annulus=annulus)
             assert np.isfinite(y), (name, raw)
             units = float(abs(mp.mpf(float(y))-o)/(float(np.finfo(D).eps)*abs(o)))
             worst = max(worst, units)
@@ -77,40 +73,45 @@ def value_rows(grid: list[list[float]], D: type, *, annulus: bool, name: str) ->
     return ["\t".join(str(k) if v == "K" else v for v in row) for row in function_rows]
 
 
-def generate(date: str) -> None:
-    """Write two rounded-input datasets; all values originate in these definitions."""
+def function_rows(D: type, *, annulus: bool) -> list[str]:
+    """Build one geometry grid and append its invalid-input and NoValue cases."""
+    rows = []
     first = [(h, e) for h in (.5, 2.) for e in (0., .5, 1., 2.)]
     extra = [(h, e) for h in (1e-6, 1e6) for e in (0., .5, 1., 2., 1e6)]
+    name = "element_to_parallel_" + ("annulus" if annulus else "disk") + "_offset"
+    grid = [[.5, 1., h, e] if annulus else [1., h, e, 0.]
+            for h, e in first + extra]
+    grid += [[v*scale for v in grid[1]] for scale in (1e-30, 1e30)]
+    if annulus:
+        grid += [[1., 1.+gap, 1., e] for gap, e in
+                 ((1e-6, 0.), (1e-6, 1.), (1e-6, 2.), (2*np.finfo(D).eps, .5))]
+        grid += [[1., 2., 1., math.sqrt(3.)]]
+    else:
+        grid += [[1., 1., e, 0.] for e in (1e-6, .999999, 1.000001, 1e6, 1e-3)]
+    assert len(grid) == 25
+    rows += value_rows(grid, D, annulus=annulus, name=name)
+    base = [.5, 1., 1., 0.] if annulus else [1., 1., 0., 0.]
+    names = ["r_inner", "r_outer", "h", "e"] if annulus else ["r", "h", "e"]
+    for i, arg in enumerate(names):
+        for bad in (-1., math.nan, math.inf, -math.inf, *([] if arg == "e" else [0.])):
+            a = base.copy()
+            a[i] = bad
+            rows.append("\t".join([name, *map(repr, a), f"InvalidInput:{arg}", *["-"]*5]))
+    if annulus:
+        rows.append("\t".join([name, "1.", "1.", "1.", "0.",
+                               "InvalidInput:r_outer", *["-"]*5]))
+    a = ([1., 2., float(np.nextafter(D(0), D(1))), 1.] if annulus else
+         [1., 1e-300 if np.float64 == D else 1e-30, 1., 0.])
+    with np.errstate(all="ignore"):
+        assert not np.isfinite(mirror(list(map(D, a)), D, annulus=annulus))
+    rows.append("\t".join([name, *map(repr, a), "NoValue", *["-"]*5]))
+    return rows
+
+
+def generate(date: str) -> None:
+    """Write two rounded-input datasets; all values originate in these definitions."""
     for D, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        rows = []
-        for annulus in (False, True):
-            name = "element_to_parallel_" + ("annulus" if annulus else "disk") + "_offset"
-            grid = [[.5, 1., h, e] if annulus else [1., h, e, 0.]
-                    for h, e in first + extra]
-            grid += [[v*scale for v in grid[1]] for scale in (1e-30, 1e30)]
-            if annulus:
-                grid += [[1., 1.+gap, 1., e] for gap, e in
-                         ((1e-6, 0.), (1e-6, 1.), (1e-6, 2.), (2*np.finfo(D).eps, .5))]
-                grid += [[1., 2., 1., math.sqrt(3.)]]
-            else:
-                grid += [[1., 1., e, 0.] for e in (1e-6, .999999, 1.000001, 1e6, 1e-3)]
-            assert len(grid) == 25
-            rows += value_rows(grid, D, annulus=annulus, name=name)
-            base = [.5, 1., 1., 0.] if annulus else [1., 1., 0., 0.]
-            names = ["r_inner", "r_outer", "h", "e"] if annulus else ["r", "h", "e"]
-            for i, arg in enumerate(names):
-                for bad in (-1., math.nan, math.inf, -math.inf, *([] if arg == "e" else [0.])):
-                    a = base.copy()
-                    a[i] = bad
-                    rows.append("\t".join([name, *map(repr, a), f"InvalidInput:{arg}", *["-"]*5]))
-            if annulus:
-                rows.append("\t".join([name, "1.", "1.", "1.", "0.",
-                                       "InvalidInput:r_outer", *["-"]*5]))
-            a = ([1., 2., float(np.nextafter(D(0), D(1))), 1.] if annulus else
-                 [1., 1e-300 if np.float64 == D else 1e-30, 1., 0.])
-            with np.errstate(all="ignore"):
-                assert not np.isfinite(mirror(list(map(D, a)), D, annulus=annulus))
-            rows.append("\t".join([name, *map(repr, a), "NoValue", *["-"]*5]))
+        rows = function_rows(D, annulus=False) + function_rows(D, annulus=True)
         header = [(f"# generator: tools/oracle/gen_element_disk_offset.py 1.0; date {date}; Python "
                   f"{platform.python_version()}; mpmath {mp.__version__}; "
                   f"numpy {np.__version__}; scipy {scipy.__version__}"),
