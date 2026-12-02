@@ -34,7 +34,9 @@ fn replay<T: Float>(text: &str) -> usize {
         let a = |name| T::from_f64(num(f(name)));
         let got = parallel_cylinders_unequal(a("a1"), a("a2"), a("a3"));
         if f("error") != "-" {
-            let want = f("error").strip_prefix("InvalidInput:").expect("error kind");
+            let want = f("error")
+                .strip_prefix("InvalidInput:")
+                .expect("error kind");
             assert!(
                 matches!(&got, Err(Error::InvalidInput { name, .. }) if *name == want),
                 "{row:?}: got {got:?}"
@@ -47,7 +49,10 @@ fn replay<T: Float>(text: &str) -> usize {
         assert!((y - o).abs() <= bound, "{row:?}: got {y:e}, oracle {o:e}");
         if f("x") != "-" {
             let x = num(f("x"));
-            assert!((y - x).abs() <= bound + (x - o).abs(), "{row:?}: scipy {x:e}");
+            assert!(
+                (y - x).abs() <= bound + (x - o).abs(),
+                "{row:?}: scipy {x:e}"
+            );
         }
     }
     assert!(n > 0, "no rows");
@@ -84,7 +89,10 @@ fn reciprocity() {
     for (r1, r2, d) in [(1.0_f64, 2.0, 3.5), (0.3, 1.1, 2.0), (1.0, 1e-3, 1.5)] {
         let f12 = parallel_cylinders_unequal(r1, r2, d).unwrap();
         let f21 = parallel_cylinders_unequal(r2, r1, d).unwrap();
-        assert!((r1 * f12 - r2 * f21).abs() <= 1e-12 * r1.max(r2), "{f12} {f21}");
+        assert!(
+            (r1 * f12 - r2 * f21).abs() <= 1e-12 * r1.max(r2),
+            "{f12} {f21}"
+        );
     }
 }
 
