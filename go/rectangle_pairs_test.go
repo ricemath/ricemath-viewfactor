@@ -85,3 +85,45 @@ func TestParallelRectanglesAndPerpendicularRectanglesLimits(t *testing.T) {
 	want = (4 - math.Hypot(1, 3)) / 2
 	rectangleClose(t, rectangleValue(t, PerpendicularRectangles[float64], 1, 3, 1e9), want, 1e-7*want)
 }
+
+// Given float32 inputs, when both precisions run, then pair factors agree within 32 eps relative.
+func TestParallelRectanglesAndPerpendicularRectanglesPrecision(t *testing.T) {
+	for _, v := range [][3]float32{{0.3, 2, 1}, {1e-4, 7, 0.5}, {50, 50, 1}} {
+		for _, tc := range []struct {
+			narrow func(float32, float32, float32) (float32, error)
+			wide   func(float64, float64, float64) (float64, error)
+		}{
+			{ParallelRectangles[float32], ParallelRectangles[float64]},
+			{PerpendicularRectangles[float32], PerpendicularRectangles[float64]},
+		} {
+			narrow, err := tc.narrow(v[0], v[1], v[2])
+			if err != nil {
+				t.Fatal(err)
+			}
+			wide := rectangleValue(t, tc.wide, float64(v[0]), float64(v[1]), float64(v[2]))
+			rectangleClose(t, float64(narrow), wide, 32*epsilon[float32]()*wide)
+		}
+	}
+}
+
+// Given invalid lengths, when validated, then the first argument error matches Rust.
+func TestParallelRectanglesAndPerpendicularRectanglesInputsAreCheckedInOrder(t *testing.T) {
+	for _, tc := range []struct {
+		f       func(float64, float64, float64) (float64, error)
+		a, b, c float64
+		name    string
+	}{
+		{ParallelRectangles[float64], -1, math.NaN(), 0, "a"},
+		{ParallelRectangles[float64], 1, math.Inf(1), 0, "b"},
+		{PerpendicularRectangles[float64], 1, 1, 0, "l"},
+	} {
+		_, err := tc.f(tc.a, tc.b, tc.c)
+		if !errorMatches(err, "InvalidInput:"+tc.name) {
+			t.Fatalf("want %s got %v", tc.name, err)
+		}
+	}
+	_, err := ParallelRectangles(float32(1), float32(math.Inf(1)), float32(0))
+	if !errorMatches(err, "InvalidInput:b") {
+		t.Fatal(err)
+	}
+}
