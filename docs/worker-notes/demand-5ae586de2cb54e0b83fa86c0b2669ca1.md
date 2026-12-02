@@ -2,3 +2,4 @@ I will inspect the cylinder enclosure implementation and retained regression tes
 I will identify whether the dense-fixture failures expose numerical error or replay bookkeeping.
 I will make the smallest justified product change and preserve fixture results.
 I will run the focused Rust tests and tools/gate.sh before reporting the outcome.
+The retained change fixes an exact fixture-count assertion, not numerical error: 135 rows replaced 21 after successful replay. I will preserve the operation order and consolidate identical input checks in common_parts, with a bit-preservation regression.
