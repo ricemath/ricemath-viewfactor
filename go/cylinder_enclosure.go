@@ -29,7 +29,7 @@ func cylinderView[T Float](r, h T, index int) (T, error) {
 	tr := 2 * x
 	s := sqrt(1 + T(tr*tr))
 	den := (1 + T(2*x*x)) + s
-	return finiteValue([4]T{2 * x * x / den, (1 + s) / den, (x * fromF64[T](.5)) * ((1 + s) / den), ((1 + x) + T((1/(s+2*x))*(1-x))) / den}[index])
+	return finiteValue([4]T{2 * x * x / den, (1 + s) / den, (x * fromF64[T](.5)) * ((1 + s) / den), ((1 + x) + T((1/(s+T(2*x)))*(1-x))) / den}[index])
 }
 
 func coaxialParts[T Float](ri, ro, length T) (r, f21, f22 T, err error) {
@@ -58,7 +58,7 @@ func coaxialParts[T Float](ri, ro, length T) (r, f21, f22 T, err error) {
 	f21 = 1/r - (atan2(2*l*w, b)-(T(d*atan2(w*d, b))+T(b*asin(1/r))-T(pi*a*.5))/(2*l))/(pi*r)
 	h := l / (2 * r)
 	q := sqrt(1 + T(h*h))
-	f22 = 2 / pi * (pi*.5*(1+h-q) - atan2(h*r, w)/r - T(h*asin(1/r)) + T(q*atan2(h, q*w)))
+	f22 = 2 / pi * (T(pi*.5*(1+h-q)) - atan2(h*r, w)/r - T(h*asin(1/r)) + T(q*atan2(h, q*w)))
 	return
 }
 
