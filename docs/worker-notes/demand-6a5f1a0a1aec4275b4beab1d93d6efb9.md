@@ -2,3 +2,4 @@ Port the four rectangle functions with Rust operation order and Go error types.
 Write fixture replay and Rust property-test ports before implementation.
 Keep edits to four Go files plus this required progress record; run focused tests and the project gate.
 Read Rust formulas, replay helper, fixture headers, and all requested Rust tests; index has no symbols. Writing table-driven tests first.
+- 2026-12-02T19:37:47Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-6a5f1a0a1aec4275b4beab1d93d6efb9.md, go/offset_rectangles_test.go, go/rectangle_pairs_test.go.
