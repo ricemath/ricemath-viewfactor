@@ -91,7 +91,7 @@ def generate(date):
                   ([1., 2., 0.], "InvalidInput:l"),
                   ([1., 1., 1.], "InvalidInput:r_outer"),
                   ([2., 1., 1.], "InvalidInput:r_outer"),
-                  ([1e-30, 1e30, 1.], "NoValue")]
+                  ([np.finfo(dtype).tiny, np.finfo(dtype).max, 1.], "NoValue")]
         for position, name in enumerate(("r_inner", "r_outer", "l")):
             for bad in (-1., math.nan, math.inf, -math.inf):
                 args = [1., 2., 1.]
