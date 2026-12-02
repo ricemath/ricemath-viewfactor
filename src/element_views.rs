@@ -279,11 +279,6 @@ pub fn element_to_perpendicular_rectangle_offset<T: Float>(
     finite_value(corner(y1, z1)? - corner(y0, z1)? - corner(y1, z0)? + corner(y0, z0)?)
 }
 
-fn offset_scale<T: Float>(r: T, h: T, e: T) -> T {
-    let scale = if r > h { r } else { h };
-    if e > scale { e } else { scale }
-}
-
 fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
     let q = h * h + e * e;
     let a = if h > e {
@@ -320,7 +315,8 @@ pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, 
     check_positive("h", h)?;
     check_finite("e", e)?;
     require(e >= T::ZERO, "e", "must be at least 0")?;
-    let scale = offset_scale(r, h, e);
+    let scale = if r > h { r } else { h };
+    let scale = if e > scale { e } else { scale };
     let (r, h, e) = (r / scale, h / scale, e / scale);
     let (_, a, s) = offset_parts(r, h, e);
     finite_value(if a >= T::ZERO {
@@ -365,7 +361,8 @@ pub fn element_to_parallel_annulus_offset<T: Float>(
     check_positive("h", h)?;
     check_finite("e", e)?;
     require(e >= T::ZERO, "e", "must be at least 0")?;
-    let scale = offset_scale(r_outer, h, e);
+    let scale = if r_outer > h { r_outer } else { h };
+    let scale = if e > scale { e } else { scale };
     let (ri, ro, h, e) = (r_inner / scale, r_outer / scale, h / scale, e / scale);
     let (q, ai, si) = offset_parts(ri, h, e);
     let (_, ao, so) = offset_parts(ro, h, e);
