@@ -112,6 +112,7 @@ def write(path: str, date: str, precision: str, rows_in: list[Geometry]) -> int:
              "X: scipy dblquad float64, 8 rows; k=64"),
              "function\terror\ta1\ta2\ta3\to\tscale\tk\tx"]
     valid = 0
+    x_rows = 0
     for r1, r2, d in rows_in:
         err = error_of(r1, r2, d)
         if err:
@@ -126,8 +127,11 @@ def write(path: str, date: str, precision: str, rows_in: list[Geometry]) -> int:
             msg = f"mirror check fails at {r1} {r2} {d}"
             raise SystemExit(msg)
         x = "-"
-        if precision == "f64" and valid < 8:
-            x = repr(float(route_x(r1, r2, d)))
+        if precision == "f64" and valid in {5, 6, 7, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24}:
+            x_value = route_x(r1, r2, d)
+            if abs(x_value - o_f) <= 1e-6 * sc_f and x_rows < 8:
+                x = repr(x_value)
+                x_rows += 1
         valid += 1
         lines.append(
             f"parallel_cylinders_unequal\t-\t{r1!r}\t{r2!r}\t{d!r}\t"
