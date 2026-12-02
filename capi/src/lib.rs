@@ -270,6 +270,48 @@ vf!("Reverse view factor by reciprocity.", rm_viewfactor_reciprocity, rm_viewfac
 vf!("View factor of equal opposed parallel rectangles.", rm_viewfactor_parallel_rectangles, rm_viewfactor_parallel_rectangles_f32, ricemath_viewfactor::rectangle_pairs::parallel_rectangles, a, b, c);
 #[rustfmt::skip]
 vf!("View factor of perpendicular rectangles with a common edge.", rm_viewfactor_perpendicular_rectangles, rm_viewfactor_perpendicular_rectangles_f32, ricemath_viewfactor::rectangle_pairs::perpendicular_rectangles, w, h, l);
+#[rustfmt::skip]
+vf!("View factor (no unit) of coaxial parallel disks. Lengths are in one unit of the caller.", rm_viewfactor_coaxial_disks, rm_viewfactor_coaxial_disks_f32, ricemath_viewfactor::disk_pairs::coaxial_disks, r1, r2, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a disk to a coaxial parallel annulus. Lengths are in one unit of the caller.", rm_viewfactor_disk_to_coaxial_annulus, rm_viewfactor_disk_to_coaxial_annulus_f32, ricemath_viewfactor::disk_pairs::disk_to_coaxial_annulus, r1, r_inner, r_outer, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of one cylinder end disk to the other. Lengths are in one unit of the caller.", rm_viewfactor_cylinder_end_to_end, rm_viewfactor_cylinder_end_to_end_f32, ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_end, r, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a cylinder end disk to its side. Lengths are in one unit of the caller.", rm_viewfactor_cylinder_end_to_side, rm_viewfactor_cylinder_end_to_side_f32, ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_side, r, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a cylinder side to one end disk. Lengths are in one unit of the caller.", rm_viewfactor_cylinder_side_to_end, rm_viewfactor_cylinder_side_to_end_f32, ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_end, r, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a cylinder side to itself. Lengths are in one unit of the caller.", rm_viewfactor_cylinder_side_to_self, rm_viewfactor_cylinder_side_to_self_f32, ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_self, r, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a sphere to a coaxial disk. Lengths are in one unit of the caller.", rm_viewfactor_sphere_to_coaxial_disk, rm_viewfactor_sphere_to_coaxial_disk_f32, ricemath_viewfactor::sphere_views::sphere_to_coaxial_disk, r, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a sphere to a rectangle with its center above a corner. Lengths are in one unit of the caller.", rm_viewfactor_sphere_to_rectangle_corner, rm_viewfactor_sphere_to_rectangle_corner_f32, ricemath_viewfactor::sphere_views::sphere_to_rectangle_corner, a, b, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of an outer sphere to a concentric inner sphere. Lengths are in one unit of the caller.", rm_viewfactor_concentric_spheres, rm_viewfactor_concentric_spheres_f32, ricemath_viewfactor::sphere_views::concentric_spheres, r_inner, r_outer);
+#[rustfmt::skip]
+vf!("View factor (no unit) of infinitely long strips using crossed strings. Lengths are in one unit of the caller.", rm_viewfactor_crossed_strings, rm_viewfactor_crossed_strings_f32, ricemath_viewfactor::strips_2d::crossed_strings, crossed, uncrossed, w1);
+#[rustfmt::skip]
+vf!("View factor (no unit) of equal opposed infinitely long strips. Lengths are in one unit of the caller.", rm_viewfactor_parallel_strips, rm_viewfactor_parallel_strips_f32, ricemath_viewfactor::strips_2d::parallel_strips, w, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of infinitely long strips with a common edge. Lengths are in one unit of the caller. Angles are in radians.", rm_viewfactor_strips_common_edge, rm_viewfactor_strips_common_edge_f32, ricemath_viewfactor::strips_2d::strips_common_edge, w1, w2, angle);
+#[rustfmt::skip]
+vf!("View factor (no unit) of parallel infinitely long strips with an offset. Lengths are in one unit of the caller.", rm_viewfactor_parallel_strips_offset, rm_viewfactor_parallel_strips_offset_f32, ricemath_viewfactor::strips_2d::parallel_strips_offset, w1, w2, s, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of equal parallel infinitely long cylinders. Lengths are in one unit of the caller.", rm_viewfactor_parallel_cylinders, rm_viewfactor_parallel_cylinders_f32, ricemath_viewfactor::tubes_2d::parallel_cylinders, r, d);
+#[rustfmt::skip]
+vf!("View factor (no unit) of an outer infinitely long cylinder to a concentric inner cylinder. Lengths are in one unit of the caller.", rm_viewfactor_concentric_cylinders, rm_viewfactor_concentric_cylinders_f32, ricemath_viewfactor::tubes_2d::concentric_cylinders, r_inner, r_outer);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a plane to one pitch of a parallel tube row. Lengths are in one unit of the caller.", rm_viewfactor_plane_to_tube_row, rm_viewfactor_plane_to_tube_row_f32, ricemath_viewfactor::tubes_2d::plane_to_tube_row, d, s);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a strip to a parallel infinitely long cylinder. Lengths are in one unit of the caller.", rm_viewfactor_strip_to_cylinder, rm_viewfactor_strip_to_cylinder_f32, ricemath_viewfactor::tubes_2d::strip_to_cylinder, r, b1, b2, c);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a differential plane element to a parallel rectangle. Lengths are in one unit of the caller.", rm_viewfactor_element_to_parallel_rectangle, rm_viewfactor_element_to_parallel_rectangle_f32, ricemath_viewfactor::element_views::element_to_parallel_rectangle, a, b, c);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a differential plane element to a perpendicular rectangle. Lengths are in one unit of the caller.", rm_viewfactor_element_to_perpendicular_rectangle, rm_viewfactor_element_to_perpendicular_rectangle_f32, ricemath_viewfactor::element_views::element_to_perpendicular_rectangle, a, b, c);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a differential plane element to a coaxial disk. Lengths are in one unit of the caller.", rm_viewfactor_element_to_coaxial_disk, rm_viewfactor_element_to_coaxial_disk_f32, ricemath_viewfactor::element_views::element_to_coaxial_disk, r, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a differential plane element to a sphere. Lengths are in one unit of the caller.", rm_viewfactor_element_to_sphere, rm_viewfactor_element_to_sphere_f32, ricemath_viewfactor::element_views::element_to_sphere, r, d);
 /// View factor of parallel rectangles with an offset.
 /// # Safety
 /// Non-null `r1` and `r2` must be valid and aligned for one read each.
@@ -553,11 +595,11 @@ mod tests {
                 assert_eq!(out.to_bits(), marker.to_bits());
                 // Given null out, when called even with invalid inputs, then pointer checks come first.
                 // SAFETY: Both null pointers are permitted by the C boundary.
-                assert_eq!(unsafe { $call($($arg,)+ core::ptr::null_mut(), core::ptr::null_mut()) }, $code + 2);
+                assert_eq!(unsafe { $call($($arg,)+ core::ptr::null_mut(), core::ptr::null_mut()) }, $code + 258);
                 let [$($arg),+] = $first;
                 // SAFETY: Null out is permitted; detail is aligned local storage.
-                assert_eq!(unsafe { $call($($arg,)+ core::ptr::null_mut(), &raw mut detail) }, $code + 2);
-                assert_detail(&detail, $code + 2, "out", "the pointer is null");
+                assert_eq!(unsafe { $call($($arg,)+ core::ptr::null_mut(), &raw mut detail) }, $code + 258);
+                assert_detail(&detail, $code + 258, "out", "the pointer is null");
             }
         };
         (@special $test:ident, $t:ty, $spheres:ident, $strings:ident, $strips:ident) => {
@@ -598,7 +640,7 @@ mod tests {
         parallel_strips, rm_viewfactor_parallel_strips, rm_viewfactor_parallel_strips_f32, strips_2d,
             [w, h], [1.0, 1.0], [2.0, 3.0], -1.0, 513;
         strips_common_edge, rm_viewfactor_strips_common_edge, rm_viewfactor_strips_common_edge_f32, strips_2d,
-            [w1, w2, angle], [1.0, 1.0, core::f64::consts::FRAC_PI_2 as _], [2.0, 3.0, 1.0], 4.0, 769;
+            [w1, w2, angle], [1.0, 1.0, core_v::Float::atan2(1.0, 0.0)], [2.0, 3.0, 1.0], 4.0, 769;
         parallel_strips_offset, rm_viewfactor_parallel_strips_offset, rm_viewfactor_parallel_strips_offset_f32, strips_2d,
             [w1, w2, s, h], [1.0, 1.0, 0.0, 1.0], [2.0, 3.0, -1.0, 4.0], -1.0, 1025;
         parallel_cylinders, rm_viewfactor_parallel_cylinders, rm_viewfactor_parallel_cylinders_f32, tubes_2d,
