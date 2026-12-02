@@ -234,15 +234,14 @@ macro_rules! table {
                     // SAFETY: null known is rejected before reading; out and d are live or null.
                     unsafe { f(core::ptr::null(), a.len(), out, d) }
                 });
-                let o = check(
+                return Some(check(
                     &["known", "known_len"],
                     c::summation_remainder(a),
                     &|out, d| {
                         // SAFETY: a.as_ptr() is non-null and valid for a.len() items; out and d are live or null.
                         unsafe { f(a.as_ptr(), a.len(), out, d) }
                     },
-                );
-                return Some(o);
+                ));
             }
             if name == "parallel_rectangles_offset" {
                 let f = pick!(
@@ -265,15 +264,14 @@ macro_rules! table {
                         unsafe { f(p1, p2, a[8], out, d) }
                     });
                 }
-                let o = check(
+                return Some(check(
                     &["r1", "r2", "z"],
                     c::parallel_rectangles_offset(rect_of(&r1), rect_of(&r2), a[8]),
                     &|out, d| {
                         // SAFETY: r1 and r2 are live; out and d are live or null.
                         unsafe { f(&r1, &r2, a[8], out, d) }
                     },
-                );
-                return Some(o);
+                ));
             }
             None
         }
