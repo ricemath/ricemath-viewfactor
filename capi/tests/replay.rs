@@ -46,12 +46,34 @@ mod replay_tests {
         }
     }
 
+    fn check_null<T: Bits>(
+        k: usize,
+        field: &'static str,
+        call: impl Fn(*mut T, *mut RmViewfactorErrorDetail) -> i32,
+    ) {
+        let marker = T::from_f64(-777.25);
+        let mut out = marker;
+        let mut detail = junk();
+        let code = null_code(k);
+        let mut expected = fault_of(
+            &Error::InvalidInput { name: field, reason: "the pointer is null" },
+            &[],
+        ).detail();
+        expected.code = code;
+        assert_eq!(call(&raw mut out, &raw mut detail), code, "null {field}");
+        assert_eq!(detail, expected, "null {field} detail");
+        assert_eq!(out.bits(), marker.bits(), "null {field} output");
+        assert_eq!(call(&raw mut out, null_mut()), code, "null detail");
+        assert_eq!(out.bits(), marker.bits(), "null detail output");
+    }
+
     /// One helper: calls C with a junk detail, then again with a null detail, and compares with the core.
     fn check<T: Bits>(
         names: &[&str],
         core: Result<T, Error>,
         call: &dyn Fn(*mut T, *mut RmViewfactorErrorDetail) -> i32,
     ) -> Outcome {
+        check_null::<T>(names.len(), "out", |_, d| call(null_mut(), d));
         let marker = T::from_f64(-777.25);
         let mut problems = Vec::new();
         let mut out = marker;
@@ -204,6 +226,10 @@ macro_rules! table {
                     rm_viewfactor_summation_remainder,
                     rm_viewfactor_summation_remainder_f32
                 );
+                check_null::<$t>(0, "known", |out, d| {
+                    // SAFETY: null known is rejected before reading; out and d are live or null.
+                    unsafe { f(core::ptr::null(), a.len(), out, d) }
+                });
                 let o = check(
                     &["known", "known_len"],
                     c::summation_remainder(a),
@@ -227,6 +253,14 @@ macro_rules! table {
                     y1: s[3],
                 };
                 let (r1, r2) = (r(&a[0..4]), r(&a[4..8]));
+                for (k, field) in [(0, "r1"), (1, "r2")] {
+                    check_null::<$t>(k, field, |out, d| {
+                        let p1 = if k == 0 { core::ptr::null() } else { &raw const r1 };
+                        let p2 = if k == 1 { core::ptr::null() } else { &raw const r2 };
+                        // SAFETY: the null rectangle is rejected; other pointers are live or null.
+                        unsafe { f(p1, p2, a[8], out, d) }
+                    });
+                }
                 let o = check(
                     &["r1", "r2", "z"],
                     c::parallel_rectangles_offset(rect_of(&r1), rect_of(&r2), a[8]),
@@ -318,6 +352,63 @@ macro_rules! table {
         replay("values_f32.tsv", F32_FILE, call32);
         println!("seconds {:.2}", t.elapsed().as_secs_f64());
     }
+    fn input_checks<T: Bits>(text: &str, call: fn(&str, &[T]) -> Option<Outcome>) {
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let cols: Vec<_> = lines.next().expect("columns").split('\t').collect();
+        let col = |n: &str| cols.iter().position(|c| *c == n).expect(n);
+        let mut first = BTreeMap::new();
+        let mut nonempty_sum = None;
+        for line in lines {
+            let fields: Vec<_> = line.split('\t').collect();
+            if fields[col("error")] != "-" { continue; }
+            let name = fields[col("function")];
+            let args: Vec<_> = (1..=9).map(|i| fields[col(&format!("a{i}"))])
+                .filter(|s| *s != "-")
+                .map(|s| T::from_f64(s.parse::<f64>().expect(s))).collect();
+            if name == "summation_remainder" && !args.is_empty() && nonempty_sum.is_none() {
+                nonempty_sum = Some(args.clone());
+            }
+            first.entry(name).or_insert(args);
+        }
+        assert_eq!(first.len(), 26);
+        let (mut calls, mut invalid, mut positions) = (0, 0, 0);
+        for (name, mut args) in first {
+            let valid = call(name, &args).expect(name);
+            assert_eq!(valid.c_code, 0, "{name}");
+            assert!(valid.problems.is_empty(), "{name}: {:?}", valid.problems);
+            if name == "summation_remainder" {
+                args = nonempty_sum.clone().expect("nonempty summation row");
+                // Exercise every safe prefix length, including the first empty value row.
+                for len in 0..=args.len() {
+                    let o = call(name, &args[..len]).expect(name);
+                    assert!(o.problems.is_empty(), "summation length {len}: {:?}", o.problems);
+                }
+            }
+            for k in 0..args.len() {
+                let position = match name {
+                    "summation_remainder" => 0,
+                    "parallel_rectangles_offset" => k / 4,
+                    _ => k,
+                };
+                let want = 1 + 256 * (i32::try_from(position).expect("position") + 1);
+                let mut hits = 0;
+                for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0] {
+                    let mut changed = args.clone();
+                    changed[k] = T::from_f64(bad);
+                    let o = call(name, &changed).expect(name);
+                    assert!(o.problems.is_empty(), "{name} argument {k}={bad}: {:?}", o.problems);
+                    calls += 1;
+                    if o.c_code == want { hits += 1; invalid += 1; }
+                }
+                assert!(hits > 0, "{name} argument {k} gave no own-position invalid code");
+                positions += 1;
+            }
+        }
+        assert_eq!(positions, 77);
+        assert_eq!(calls, 385);
+        println!("input: 26 functions, {positions} positions, {calls} mutations, {invalid} own-position invalid codes; 29 pointer cases per type");
+    }
+
     #[test]
     fn input_checks_both_types() {
         let t = Instant::now();
