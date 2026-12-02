@@ -40,7 +40,7 @@ func call[T scalar](f C.rm_fn, names string, a ...T) (T, error) {
 	var d C.rm_detail
 	var st C.int32_t
 	n := C.int(len(a))
-	//nolint:gosec // G103: the C boundary takes the address of Go floats that hold no Go pointers.
+	// unsafe use: G103: the C boundary takes the address of Go floats that hold no Go pointers.
 	pa, po := unsafe.Pointer(&a[0]), unsafe.Pointer(&out)
 	if _, wide := any(out).(float64); wide {
 		st = C.rm_call_f64(f, (*C.double)(pa), n, (*C.double)(po), &d)
@@ -73,7 +73,7 @@ func finish[T scalar](out T, st C.int32_t, d *C.rm_detail, names string) (T, err
 func ParallelRectanglesOffset(r1, r2 viewfactor.Rect[float64], z float64) (float64, error) {
 	var out float64
 	var d C.rm_detail
-	//nolint:gosec // G103: Rect has the layout of rm_viewfactor_rect (four float64 fields).
+	// unsafe use: G103: Rect has the layout of rm_viewfactor_rect (four float64 fields).
 	st := C.rm_viewfactor_parallel_rectangles_offset((*C.rm_viewfactor_rect)(unsafe.Pointer(&r1)), (*C.rm_viewfactor_rect)(unsafe.Pointer(&r2)), C.double(z), (*C.double)(&out), &d)
 	return finish(out, st, &d, "r1 r2 z")
 }
@@ -82,7 +82,7 @@ func ParallelRectanglesOffset(r1, r2 viewfactor.Rect[float64], z float64) (float
 func ParallelRectanglesOffsetF32(r1, r2 viewfactor.Rect[float32], z float32) (float32, error) {
 	var out float32
 	var d C.rm_detail
-	//nolint:gosec // G103: Rect has the layout of rm_viewfactor_rect_f32 (four float32 fields).
+	// unsafe use: G103: Rect has the layout of rm_viewfactor_rect_f32 (four float32 fields).
 	st := C.rm_viewfactor_parallel_rectangles_offset_f32((*C.rm_viewfactor_rect_f32)(unsafe.Pointer(&r1)), (*C.rm_viewfactor_rect_f32)(unsafe.Pointer(&r2)), C.float(z), (*C.float)(&out), &d)
 	return finish(out, st, &d, "r1 r2 z")
 }
@@ -90,9 +90,9 @@ func ParallelRectanglesOffsetF32(r1, r2 viewfactor.Rect[float32], z float32) (fl
 // known returns a non-null pointer, also for an empty slice (the C library rejects null).
 func known[T scalar](k []T) unsafe.Pointer {
 	if len(k) == 0 {
-		return unsafe.Pointer(new(T)) //nolint:gosec // G103: C boundary, a pointer to one float.
+		return unsafe.Pointer(new(T)) // unsafe use: G103: C boundary, a pointer to one float.
 	}
-	return unsafe.Pointer(&k[0]) //nolint:gosec // G103: C boundary, a pointer to the first float.
+	return unsafe.Pointer(&k[0]) // unsafe use: G103: C boundary, a pointer to the first float.
 }
 
 // SummationRemainder calls the Rust function summation_remainder through the C library.
