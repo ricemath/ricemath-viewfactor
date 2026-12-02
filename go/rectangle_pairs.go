@@ -29,9 +29,8 @@ func rectangleD[T Float](x, p, q T) T {
 // ParallelRectangles gives 2/(pi*X*Y)*(log1p(X²*Y²/(1+X²+Y²))/2
 // + X*d(X,Y²) + Y*d(Y,X²)), where X=a/c, Y=b/c and
 // d(x,q)=sqrt(1+q)*atan(x/sqrt(1+q))-atan(x), evaluated without cancellation.
-// Equal opposed rectangles have side lengths a,b and separation c in one unit.
-// The result is dimensionless. InvalidInputError names the first nonfinite or
-// nonpositive argument in a,b,c order; NoValueError means nonfinite arithmetic.
+// Equal opposed sides a,b and separation c share one unit; the result is dimensionless.
+// InvalidInputError checks positive finite a,b,c; NoValueError means nonfinite arithmetic.
 func ParallelRectangles[T Float](a, b, c T) (T, error) {
 	if err := firstInputError(checkPositive("a", a), checkPositive("b", b), checkPositive("c", c)); err != nil {
 		return 0, err
@@ -55,10 +54,8 @@ func rectangleLogPart[T Float](u, v, r, r2 T) T {
 // R=hypot(X,Y), J=X*atan(1/X)+Y*atan(1/Y)-R*atan(1/R),
 // L=log(A)+X²*log(B)+Y²*log(C), A=(1+X²)*(1+Y²)/(1+X²+Y²),
 // B=X²*(1+X²+Y²)/((1+X²)*R²), C=Y²*(1+X²+Y²)/((1+Y²)*R²).
-// Stable equivalent forms avoid cancellation. Source width w, target height h,
-// and common edge l share one length unit; the result is dimensionless.
-// InvalidInputError checks finite positive w,h,l in order;
-// NoValueError means nonfinite arithmetic.
+// Stable forms avoid cancellation. w,h,l share one unit; the result is dimensionless.
+// InvalidInputError checks positive finite w,h,l; NoValueError means nonfinite arithmetic.
 func PerpendicularRectangles[T Float](w, h, l T) (T, error) {
 	if err := firstInputError(checkPositive("w", w), checkPositive("h", h), checkPositive("l", l)); err != nil {
 		return 0, err
