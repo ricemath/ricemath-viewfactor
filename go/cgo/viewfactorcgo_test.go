@@ -5,13 +5,12 @@ package viewfactorcgo
 import (
 	"errors"
 	"fmt"
+	viewfactor "github.com/ricemath/ricemath-viewfactor-rust/go"
+	"github.com/ricemath/ricemath-viewfactor-rust/go/internal/fixture"
 	"math"
 	"reflect"
 	"sync"
 	"testing"
-
-	viewfactor "github.com/ricemath/ricemath-viewfactor-rust/go"
-	"github.com/ricemath/ricemath-viewfactor-rust/go/internal/fixture"
 )
 
 type vf = viewfactor.Rect[float64]
@@ -213,24 +212,20 @@ func firstGood(b *testing.B, name string) []float64 {
 	return nil
 }
 
-func bench(b *testing.B, name string, f func(a []float64) (float64, error)) {
-	a := firstGood(b, name)
+func bench(b *testing.B, name string, f any) {
+	a, g := firstGood(b, name), adapt[float64](f)
 	for i := 0; i < b.N; i++ {
-		if _, err := f(a); err != nil {
+		if _, err := g(a); err != nil {
 			b.Fatal(err)
 		}
 	}
 }
 
 func BenchmarkCylinderEndToEndGo(b *testing.B) {
-	bench(b, "cylinder_end_to_end", func(a []float64) (float64, error) { return viewfactor.CylinderEndToEnd(a[0], a[1]) })
+	bench(b, "cylinder_end_to_end", viewfactor.CylinderEndToEnd[float64])
 }
-func BenchmarkCylinderEndToEndCgo(b *testing.B) {
-	bench(b, "cylinder_end_to_end", func(a []float64) (float64, error) { return CylinderEndToEnd(a[0], a[1]) })
-}
+func BenchmarkCylinderEndToEndCgo(b *testing.B) { bench(b, "cylinder_end_to_end", CylinderEndToEnd) }
 func BenchmarkCrossedStringsGo(b *testing.B) {
-	bench(b, "crossed_strings", func(a []float64) (float64, error) { return viewfactor.CrossedStrings(a[0], a[1], a[2]) })
+	bench(b, "crossed_strings", viewfactor.CrossedStrings[float64])
 }
-func BenchmarkCrossedStringsCgo(b *testing.B) {
-	bench(b, "crossed_strings", func(a []float64) (float64, error) { return CrossedStrings(a[0], a[1], a[2]) })
-}
+func BenchmarkCrossedStringsCgo(b *testing.B) { bench(b, "crossed_strings", CrossedStrings) }

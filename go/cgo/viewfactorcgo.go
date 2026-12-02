@@ -72,11 +72,9 @@ func finish[T scalar](out T, st C.int32_t, d *C.rm_detail, names string) (T, err
 func fn2[T scalar](f C.rm_fn, n string) func(a, b T) (T, error) {
 	return func(a, b T) (T, error) { return call(f, n, a, b) }
 }
-
 func fn3[T scalar](f C.rm_fn, n string) func(a, b, c T) (T, error) {
 	return func(a, b, c T) (T, error) { return call(f, n, a, b, c) }
 }
-
 func fn4[T scalar](f C.rm_fn, n string) func(a, b, c, d T) (T, error) {
 	return func(a, b, c, d T) (T, error) { return call(f, n, a, b, c, d) }
 }
@@ -101,10 +99,8 @@ func ParallelRectanglesOffsetF32(r1, r2 viewfactor.Rect[float32], z float32) (fl
 
 // known returns a non-null pointer, also for an empty slice (the C library rejects null).
 func known[T scalar](k []T) unsafe.Pointer {
-	if len(k) == 0 {
-		return unsafe.Pointer(new(T)) // unsafe use: G103: C boundary, a pointer to one float.
-	}
-	return unsafe.Pointer(&k[0]) // unsafe use: G103: C boundary, a pointer to the first float.
+	k = append(k[:len(k):len(k)], 0) // a copy with one spare element, so the pointer is never null
+	return unsafe.Pointer(&k[0])     // unsafe use: G103: C boundary, a pointer to the first float.
 }
 
 // SummationRemainder calls summation_remainder in Rust.
