@@ -6,45 +6,27 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Codes: 0 is success; otherwise kind + 256 * (position + 1) for a
- * failed argument (zero-based position), or kind alone without a position.
+/* Codes: 0 success; else kind + 256 * (position + 1), or kind alone; positions zero-based.
  * rm_viewfactor_error_kind(code) gives code & 255; code / 256 - 1 gives position.
- * Kinds: 0 ok, 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic,
- * 5 unknown_error.
- * Code 0 writes *out; any other code leaves *out unchanged.
- * A required null pointer gives null_pointer with its argument position;
- * this includes null known with known_len 0. Null detail is allowed.
- * Non-null detail is written on every outcome, all zero on success.
- * Non-null pointers must be aligned and valid for their read or write;
- * known spans known_len elements in one allocation, at most isize::MAX bytes.
- * detail must not overlap other arguments; each call uses its own struct.
- * View factors have no unit; all lengths in one call use one unit, angles radians.
- * No stored state: calls can run concurrently without locks.
- * Returned strings are static and must not be freed.
- * Without feature std the library is no_std, with no panic catching.
- */
-/* Success: the output was written. */
-#define RM_VIEWFACTOR_OK 0
-/* An argument is invalid (`Error::InvalidInput`). */
-#define RM_VIEWFACTOR_INVALID_INPUT 1
-/* Valid arguments give no value (`Error::NoValue`). */
-#define RM_VIEWFACTOR_NO_VALUE 2
-/* A required pointer is null. */
-#define RM_VIEWFACTOR_NULL_POINTER 3
-/* The computation panicked. */
-#define RM_VIEWFACTOR_PANIC 4
-/* An error variant unknown to this interface. */
-#define RM_VIEWFACTOR_UNKNOWN_ERROR 5
-/* Bit marking a valid integer expected value. */
-#define RM_VIEWFACTOR_DETAIL_EXPECTED 1
-/* Bit marking a valid integer found value. */
-#define RM_VIEWFACTOR_DETAIL_FOUND 2
-/* Bit marking a valid index. */
-#define RM_VIEWFACTOR_DETAIL_INDEX 4
-/* Bit marking a valid floating expected value. */
-#define RM_VIEWFACTOR_DETAIL_EXPECTED_VALUE 8
-/* Bit marking a valid floating found value. */
-#define RM_VIEWFACTOR_DETAIL_FOUND_VALUE 16
+ * Kinds: 0 ok, 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
+ * Only code 0 writes *out. Required null pointers give null_pointer with argument position,
+ * including null known with known_len 0. Null detail is allowed; otherwise written on every
+ * outcome, all zero on success. Pointers must be aligned and valid; known spans known_len
+ * elements in one allocation, at most isize::MAX bytes. detail must not overlap arguments.
+ * View factors have no unit; lengths in one call use one unit; angles radians. No stored
+ * state: calls run concurrently without locks, each with its own detail. Returned strings
+ * are static; do not free. Without feature std the library is no_std, no panic catching. */
+#define RM_VIEWFACTOR_OK 0 /* Success: the output was written. */
+#define RM_VIEWFACTOR_INVALID_INPUT 1 /* An argument is invalid (`Error::InvalidInput`). */
+#define RM_VIEWFACTOR_NO_VALUE 2 /* Valid arguments give no value (`Error::NoValue`). */
+#define RM_VIEWFACTOR_NULL_POINTER 3 /* A required pointer is null. */
+#define RM_VIEWFACTOR_PANIC 4 /* The computation panicked. */
+#define RM_VIEWFACTOR_UNKNOWN_ERROR 5 /* An error variant unknown to this interface. */
+#define RM_VIEWFACTOR_DETAIL_EXPECTED 1 /* Bit marking a valid integer expected value. */
+#define RM_VIEWFACTOR_DETAIL_FOUND 2 /* Bit marking a valid integer found value. */
+#define RM_VIEWFACTOR_DETAIL_INDEX 4 /* Bit marking a valid index. */
+#define RM_VIEWFACTOR_DETAIL_EXPECTED_VALUE 8 /* Bit marking a valid floating expected value. */
+#define RM_VIEWFACTOR_DETAIL_FOUND_VALUE 16 /* Bit marking a valid floating found value. */
 typedef struct rm_viewfactor_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_viewfactor_error_detail;
 typedef struct rm_viewfactor_rect { double x0; double x1; double y0; double y1; } rm_viewfactor_rect;
 typedef struct rm_viewfactor_rect_f32 { float x0; float x1; float y0; float y1; } rm_viewfactor_rect_f32;
