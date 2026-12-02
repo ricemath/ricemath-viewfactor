@@ -37,8 +37,8 @@ func SummationRemainder[T Float](known []T) (T, error) {
 		if err := checkFraction("known", f); err != nil {
 			return 0, err
 		}
-		sum = sum + f
-		tol = tol + T(epsilon[T]())
+		sum += f
+		tol += T(epsilon[T]())
 	}
 	r := 1 - sum
 	if r >= 0 {
@@ -142,7 +142,7 @@ func exchangeInputs[T Float](e1, e2, a1, a2, f12 T) (T, error) {
 // length unit, eb power per area, and q power. f is row-major, dimensionless;
 // row sums must be within 2^-10 of 1. Reciprocity is the caller’s responsibility.
 // work needs at least n*(n+1) entries; q exactly n. Work holds the augmented
-// matrix and solved radiosities. Input and output slices must not overlap.
+// matrix and solved radiosities. work and q must not overlap each other or inputs.
 // InvalidInputError checks n, f, area, emissivity, eb, work, q in order.
 // NoValueError means a zero pivot or nonfinite radiosity or heat flow.
 func GrayEnclosureHeatFlows[T Float](n int, f []T, area []T, emissivity []T, eb []T, work []T, q []T) error {
@@ -166,7 +166,7 @@ func GrayEnclosureHeatFlows[T Float](n int, f []T, area []T, emissivity []T, eb 
 	for i := 0; i < n; i++ {
 		var irradiation T
 		for j := 0; j < n; j++ {
-			irradiation = irradiation + T(f[i*n+j]*work[j*width+n])
+			irradiation += T(f[i*n+j] * work[j*width+n])
 		}
 		value, err := finiteValue(area[i] * (work[i*width+n] - irradiation))
 		if err != nil {
@@ -219,7 +219,7 @@ func enclosureFactors[T Float](n int, f []T) error {
 			if err := checkFraction("f", value); err != nil {
 				return err
 			}
-			sum = sum + value
+			sum += value
 		}
 		if err := require(abs(sum-1) <= T(1.0/1024), "f", "row must sum to 1"); err != nil {
 			return err
@@ -247,14 +247,14 @@ func solveRadiosity[T Float](n, width int, work []T) error {
 			multiplier := work[i*width+k] / diagonal
 			work[i*width+k] = 0
 			for j := k + 1; j < width; j++ {
-				work[i*width+j] = work[i*width+j] - T(multiplier*work[k*width+j])
+				work[i*width+j] -= T(multiplier * work[k*width+j])
 			}
 		}
 	}
 	for i := n - 1; i >= 0; i-- {
 		rhs := work[i*width+n]
 		for j := i + 1; j < n; j++ {
-			rhs = rhs - T(work[i*width+j]*work[j*width+n])
+			rhs -= T(work[i*width+j] * work[j*width+n])
 		}
 		value, err := finiteValue(rhs / work[i*width+i])
 		if err != nil {
