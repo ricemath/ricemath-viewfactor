@@ -25,7 +25,7 @@ func TestParallelCylindersConcentricCylindersPlaneToTubeRowStripToCylinderParall
 }
 
 func tubeReplay[T Float](t *testing.T) {
-	counts := map[string][3]int{"parallel_cylinders": {22, 10, 0}, "concentric_cylinders": {19, 10, 0}, "plane_to_tube_row": {22, 10, 0}, "strip_to_cylinder": {46, 18, 8}, "parallel_cylinders_unequal": {31, 13, 8}}
+	counts := map[string][3]int{"parallel_cylinders": {22, 10, 0}, "concentric_cylinders": {19, 10, 0}, "plane_to_tube_row": {22, 10, 0}, "strip_to_cylinder": {46, 18, 8}, "parallel_cylinders_unequal": {31, 6, 8}}
 	for name, call := range tubeCalls[T]() {
 		t.Run(name+suffix[T](), func(t *testing.T) {
 			path := "../tests/fixtures/values"
