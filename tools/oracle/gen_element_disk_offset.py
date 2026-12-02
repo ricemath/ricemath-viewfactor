@@ -3,6 +3,7 @@ import argparse
 import math
 import pathlib
 import platform
+from collections.abc import Callable
 from importlib import import_module
 
 import numpy as np
@@ -10,11 +11,12 @@ import numpy as np
 mp = import_module("mpmath")
 scipy = import_module("scipy")
 dblquad = import_module("scipy.integrate").dblquad
+Num = float | mp.mpf | np.float32 | np.float64
 
 
-def closed(a: list, *, annulus: bool):
+def closed(a: list[Num], *, annulus: bool) -> Num:
     """Route O: direct disk form at 70 digits, subtracting for the annulus."""
-    def disk(r, h, e):
+    def disk(r: Num, h: Num, e: Num) -> Num:
         q = h*h + e*e
         return (1 - (q-r*r)/mp.sqrt((h*h+(r-e)**2)*(h*h+(r+e)**2)))/2
     if annulus:
@@ -23,9 +25,9 @@ def closed(a: list, *, annulus: bool):
     return disk(*a[:3])
 
 
-def mirror(a: list, D: type, *, annulus: bool):
+def mirror(a: list[Num], D: type, *, annulus: bool) -> Num:
     """Mirror the normalized arithmetic and rationalized annulus operation order."""
-    def parts(r, h, e):
+    def parts(r: Num, h: Num, e: Num) -> tuple[Num, Num, Num]:
         q = h*h + e*e
         return q, q-r*r, np.hypot(h, r-e)*np.hypot(h, r+e)
     if not annulus:
@@ -45,10 +47,10 @@ def mirror(a: list, D: type, *, annulus: bool):
     return D(2)*h*h*(d/si)*((ai*q+ri*ri*ao)/(ai*so+ao*si))/so
 
 
-def integrals(a: list, *, annulus: bool):
+def integrals(a: list[Num], *, annulus: bool) -> tuple[Num, float]:
     """Independent polar surface kernel h²*rho/(pi*S⁴), routes S and X."""
     ri, ro, h, e = a if annulus else (mp.mpf(0), *a[:3])
-    def kernel(rho, phi, pi, cos):
+    def kernel(rho: Num, phi: Num, pi: Num, cos: Callable) -> Num:
         return h*h*rho/(pi*(h*h+e*e+rho*rho-2*e*rho*cos(phi))**2)
     with mp.workdps(30):
         s = mp.quad(lambda phi: mp.quad(lambda rho: kernel(rho, phi, mp.pi, mp.cos),
@@ -85,19 +87,21 @@ def generate(date: str) -> None:
                     ma = [mp.mpf(float(v)) for v in a]
                     o, y = closed(ma, annulus=annulus), mirror(a, D, annulus=annulus)
                     assert np.isfinite(y), (name, raw)
-                    worst = max(worst, float(abs(mp.mpf(float(y))-o)/(float(np.finfo(D).eps)*abs(o))))
+                    units = float(abs(mp.mpf(float(y))-o)/(float(np.finfo(D).eps)*abs(o)))
+                    worst = max(worst, units)
                     x = "-"
-                    if index < 8 and D == np.float64:
+                    if index < 8 and np.float64 == D:
                         s, value = integrals(ma, annulus=annulus)
                         assert abs(s-o) < abs(o)*mp.mpf("1e-20"), (name, raw, s, o)
                         assert abs(value-float(o)) < abs(float(o))*1e-10
                         x = repr(value)
-                    function_rows.append([name, *map(lambda v: repr(float(v)), a), "-",
-                                          repr(float(o)), mp.nstr(o, 30), repr(float(abs(o))), "K", x])
+                    function_rows.append([name, *(repr(float(v)) for v in a), "-",
+                                          repr(float(o)), mp.nstr(o, 30),
+                                          repr(float(abs(o))), "K", x])
             k = 2**math.ceil(math.log2(max(16., 4*worst)))
             rows += ["\t".join(str(k) if v == "K" else v for v in row) for row in function_rows]
             base = [.5, 1., 1., 0.] if annulus else [1., 1., 0., 0.]
-            names = "r_inner r_outer h e".split() if annulus else "r h e".split()
+            names = ["r_inner", "r_outer", "h", "e"] if annulus else ["r", "h", "e"]
             for i, arg in enumerate(names):
                 for bad in (-1., math.nan, math.inf, -math.inf, *([] if arg == "e" else [0.])):
                     a = base.copy()
@@ -105,11 +109,14 @@ def generate(date: str) -> None:
                     rows.append("\t".join([name, *map(repr, a), f"InvalidInput:{arg}", *["-"]*5]))
             a = [1., 1., 1., 0.] if annulus else [1., 1e-300, 1., 0.]
             error = "InvalidInput:r_outer" if annulus else "NoValue"
-            rows.append("\t".join([name, *map(repr, a), error, *["-"]*5]) if annulus or D == np.float64
+            rows.append("\t".join([name, *map(repr, a), error, *["-"]*5])
+                        if annulus or np.float64 == D
                         else "\t".join([name, "1.0", "1e-30", "1.0", "0.0", error, *["-"]*5]))
-        header = [f"# generator: tools/oracle/gen_element_disk_offset.py 1.0; date {date}; Python "
-                  f"{platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-                  "# O: 70 digits; S: polar surface integral, 30 digits, 8/function f64; f32 inputs rounded first",
+        header = [(f"# generator: tools/oracle/gen_element_disk_offset.py 1.0; date {date}; Python "
+                  f"{platform.python_version()}; mpmath {mp.__version__}; "
+                  f"numpy {np.__version__}; scipy {scipy.__version__}"),
+                  "# O: 70 digits; S: polar surface integral, 30 digits, 8/function f64",
+                  "# f32 inputs rounded before O; all error rows check argument names",
                   "# |y-o| <= k*eps*scale; scale=abs(o); eps=2^-52 or 2^-23; o_dec: 30 digits",
                   "# k: power of two >= max(16,4*worst numpy error/(eps*scale)), per function/type",
                   "# X: dblquad, 8/function f64; |y-x| <= k*eps*scale+|x-o|; '-' absent",
