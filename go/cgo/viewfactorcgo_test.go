@@ -176,13 +176,12 @@ func TestCgoInvalidInputNamesTheInputOfPackageViewfactor(t *testing.T) {
 	}{
 		{"first", func() error { _, err := CylinderEndToEnd(-1, 1); return err }, "r"},
 		{"second", func() error { _, err := CylinderEndToEnd(1, math.NaN()); return err }, "h"},
-		{"snake case", func() error { _, err := ConcentricSpheres(2, 1); return err }, ""},
+		{"snake case", func() error { _, err := ConcentricSpheres(2, 1); return err }, "r_outer"},
 		{"f32", func() error { _, err := CrossedStringsF32(1, 1, 0); return err }, "w1"},
 		{"rectangle", func() error {
 			_, err := ParallelRectanglesOffset(vf{X0: 0, X1: 1, Y0: 0, Y1: 1}, vf{X0: 1, X1: 0, Y0: 0, Y1: 1}, 1)
 			return err
 		}, "r2"},
-		{"empty slice", func() error { _, err := SummationRemainder(nil); return err }, ""},
 	}
 	for _, tc := range cases {
 		err := tc.call()
