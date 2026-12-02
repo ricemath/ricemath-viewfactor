@@ -386,7 +386,7 @@ mod tests {
     use core::ffi::CStr;
     use ricemath_viewfactor as core_v;
     macro_rules! check_detail {
-        ($detail:ident, $out:ident, $call:ident($($arg:expr),*), $code:expr, $field:expr, $reason:expr) => {{
+        ($detail:ident, $out:ident, $marker:ident, $call:ident($($arg:expr),*), $code:expr, $field:expr, $reason:expr) => {{
             $detail = dirty_detail();
             // SAFETY: All non-null pointers refer to separate aligned local storage.
             let code = unsafe { $call($($arg,)* &raw mut $detail) };
@@ -394,7 +394,7 @@ mod tests {
             assert_detail(&$detail, $code, $field, $reason);
             // SAFETY: Null detail is allowed; other pointers refer to local storage.
             assert_eq!(unsafe { $call($($arg,)* core::ptr::null_mut()) }, code);
-            assert!($out < 0.0);
+            assert_eq!($out.to_bits(), $marker.to_bits());
         }};
     }
     #[rustfmt::skip]
@@ -436,15 +436,15 @@ mod tests {
                     let marker: $t = -7.0;
                     let mut out = marker;
                     let mut detail;
-                    check_detail!(detail, out, $par(-1.0, 1.0, 1.0, &raw mut out), 257, "a", "must be at least 0");
+                    check_detail!(detail, out, marker, $par(-1.0, 1.0, 1.0, &raw mut out), 257, "a", "must be at least 0");
                     let r = rectangle(0.0, 1.0, 0.0, 1.0);
                     let bad = rectangle(0.0, 0.0, 0.0, 1.0);
-                    check_detail!(detail, out, $offset(&raw const r, &raw const bad, 1.0, &raw mut out), 513, "r2", "x0 must be less than x1 and y0 less than y1");
-                    check_detail!(detail, out, $rec(0.1, 1_000_000.0, 1.0, &raw mut out), 2, "", "the reciprocity result is greater than 1");
-                    check_detail!(detail, out, $par(1.0, 1.0, 1.0, core::ptr::null_mut()), 1027, "out", "the pointer is null");
-                    check_detail!(detail, out, $offset(&raw const r, core::ptr::null(), 1.0, &raw mut out), 515, "r2", "the pointer is null");
-                    check_detail!(detail, out, $offset(core::ptr::null(), &raw const r, 1.0, &raw mut out), 259, "r1", "the pointer is null");
-                    check_detail!(detail, out, $sum(core::ptr::null(), 0, &raw mut out), 259, "known", "the pointer is null");
+                    check_detail!(detail, out, marker, $offset(&raw const r, &raw const bad, 1.0, &raw mut out), 513, "r2", "x0 must be less than x1 and y0 less than y1");
+                    check_detail!(detail, out, marker, $rec(0.1, 1_000_000.0, 1.0, &raw mut out), 2, "", "the reciprocity result is greater than 1");
+                    check_detail!(detail, out, marker, $par(1.0, 1.0, 1.0, core::ptr::null_mut()), 1027, "out", "the pointer is null");
+                    check_detail!(detail, out, marker, $offset(&raw const r, core::ptr::null(), 1.0, &raw mut out), 515, "r2", "the pointer is null");
+                    check_detail!(detail, out, marker, $offset(core::ptr::null(), &raw const r, 1.0, &raw mut out), 259, "r1", "the pointer is null");
+                    check_detail!(detail, out, marker, $sum(core::ptr::null(), 0, &raw mut out), 259, "known", "the pointer is null");
                     // SAFETY: Both output pointers refer to separate aligned local storage.
                     assert_eq!(unsafe { $par(1.0, 1.0, 1.0, &raw mut out, &raw mut detail) }, 0);
                     assert_detail(&detail, 0, "", "");
@@ -534,7 +534,7 @@ mod tests {
     }
     #[test]
     fn detail_layout_and_mapping() {
-        assert_eq!(core::mem::size_of::<RmViewfactorErrorDetail>(), 208);
+        assert_eq!(size_of::<RmViewfactorErrorDetail>(), 208);
         macro_rules! offset {
             ($($field:ident: $offset:expr),+) => {$(
                 assert_eq!(core::mem::offset_of!(RmViewfactorErrorDetail, $field), $offset);
