@@ -24,13 +24,16 @@
 use crate::error::{Error, check_positive, finite_value, require};
 use crate::float::Float;
 
+/// Validate radius then height before forming the shared cylinder terms.
 /// `x = r / h`, `s = sqrt(1 + (2 x)^2)` and `den = (1 + 2 x^2) + s`.
-fn common_parts<T: Float>(r: T, h: T) -> (T, T, T) {
+fn common_parts<T: Float>(r: T, h: T) -> Result<(T, T, T), Error> {
+    check_positive("r", r)?;
+    check_positive("h", h)?;
     let x = r / h;
     let tr = T::TWO * x;
     let s = (T::ONE + tr * tr).sqrt();
     let den = (T::ONE + T::TWO * x * x) + s;
-    (x, s, den)
+    Ok((x, s, den))
 }
 
 /// The view factor from one end disk of a closed right circular cylinder to the other.
@@ -67,9 +70,7 @@ fn common_parts<T: Float>(r: T, h: T) -> (T, T, T) {
 /// [`cylinder_end_to_side`] gives the rest of an end's view.
 /// [`crate::coaxial_disks`] accepts different source and target radii.
 pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
-    check_positive("r", r)?;
-    check_positive("h", h)?;
-    let (x, _, den) = common_parts(r, h);
+    let (x, _, den) = common_parts(r, h)?;
     finite_value(T::TWO * x * x / den)
 }
 
@@ -108,9 +109,7 @@ pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// [`cylinder_end_to_end`] gives the other part of an end's view.
 /// [`cylinder_side_to_end`] reverses the direction using reciprocity.
 pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
-    check_positive("r", r)?;
-    check_positive("h", h)?;
-    let (_, s, den) = common_parts(r, h);
+    let (_, s, den) = common_parts(r, h)?;
     finite_value((T::ONE + s) / den)
 }
 
@@ -148,9 +147,7 @@ pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// [`cylinder_end_to_side`] gives the reverse direction.
 /// [`cylinder_side_to_self`] gives the side's view of itself.
 pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
-    check_positive("r", r)?;
-    check_positive("h", h)?;
-    let (x, s, den) = common_parts(r, h);
+    let (x, s, den) = common_parts(r, h)?;
     finite_value((x * T::from_f64(0.5)) * ((T::ONE + s) / den))
 }
 
@@ -189,9 +186,7 @@ pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// [`cylinder_side_to_end`] gives each of the side's two end contributions.
 /// [`crate::summation_remainder`] computes a missing enclosure contribution from known factors.
 pub fn cylinder_side_to_self<T: Float>(r: T, h: T) -> Result<T, Error> {
-    check_positive("r", r)?;
-    check_positive("h", h)?;
-    let (x, s, den) = common_parts(r, h);
+    let (x, s, den) = common_parts(r, h)?;
     let delta = T::ONE / (s + T::TWO * x);
     finite_value(((T::ONE + x) + delta * (T::ONE - x)) / den)
 }
