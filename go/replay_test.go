@@ -9,16 +9,21 @@ import (
 	"github.com/ricemath/ricemath-viewfactor-rust/go/internal/fixture"
 )
 
-type (
-	reporter interface {
-		Helper()
-		Errorf(string, ...any)
+type reporter interface {
+	Helper()
+	Errorf(string, ...any)
+}
+type report struct {
+	rows, errorRows, xRows int
+	worst                  float64
+}
+type checks []string
+
+func (c *checks) check(ok bool, detail string) {
+	if !ok {
+		*c = append(*c, detail)
 	}
-	report struct {
-		rows, errorRows, xRows int
-		worst                  float64
-	}
-)
+}
 
 // num accepts NaN, infinities, and round-trip decimal fields; opt skips '-'.
 func num(s string) float64 {
@@ -88,7 +93,7 @@ func replayTable[T Float](t reporter, path, name string, columns []string, f fun
 		return report{}
 	}
 	r := report{}
-	failures := make([]string, 0)
+	failures := checks{}
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != name {
 			continue
@@ -100,9 +105,7 @@ func replayTable[T Float](t reporter, path, name string, columns []string, f fun
 		at := fmt.Sprintf("%s %s args=%v", path, name, a)
 		if field("error") != "-" {
 			r.errorRows++
-			if !errorMatches(e, field("error")) {
-				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, field("error"), e))
-			}
+			failures.check(errorMatches(e, field("error")), fmt.Sprintf("%s: expected %s, got %v", at, field("error"), e))
 			continue
 		}
 		if e != nil {
@@ -110,11 +113,8 @@ func replayTable[T Float](t reporter, path, name string, columns []string, f fun
 			continue
 		}
 		failures = append(failures, checkValue(&r, at, float64(y), field, epsilon[T](), coaxial)...)
-
 	}
-	if r.rows == 0 || r.errorRows > r.rows || r.xRows > r.rows || !isFinite(r.worst) {
-		failures = append(failures, fmt.Sprintf("%s: no rows or inconsistent report %+v", name, r))
-	}
+	failures.check(r.rows > 0 && r.errorRows <= r.rows && r.xRows <= r.rows && isFinite(r.worst), fmt.Sprintf("%s: no rows or inconsistent report %+v", name, r))
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
 	}
@@ -122,29 +122,22 @@ func replayTable[T Float](t reporter, path, name string, columns []string, f fun
 }
 
 func checkValue(r *report, at string, y float64, field func(string) string, eps float64, coaxial bool) []string {
-	failures := make([]string, 0)
+	failures := checks{}
 	o, scale := num(field("o")), num(field("scale"))
-	unit := eps * scale
+	unit, delta := eps*scale, math.Abs(y-o)
 	bound := num(field("k")) * unit
-	delta := math.Abs(float64(y) - o)
 	if unit > 0 {
 		r.worst = math.Max(r.worst, delta/unit)
 	}
-	if delta > bound || math.IsNaN(y) {
-		failures = append(failures, fmt.Sprintf("%s: route O: got %g oracle %g bound %g", at, y, o, bound))
-	}
+	failures.check(delta <= bound && !math.IsNaN(y), fmt.Sprintf("%s: route O: got %g oracle %g bound %g", at, y, o, bound))
 	if x, ok := opt(field("x")); ok {
 		r.xRows++
 		extra := math.Abs(x - o)
 		if coaxial {
 			extra = 1e-6 * scale
-			if math.Abs(x-o) > extra {
-				failures = append(failures, at+": route X oracle disagreement")
-			}
+			failures.check(math.Abs(x-o) <= extra, at+": route X oracle disagreement")
 		}
-		if math.Abs(float64(y)-x) > bound+extra || math.IsNaN(y) {
-			failures = append(failures, at+": route X disagreement")
-		}
+		failures.check(math.Abs(y-x) <= bound+extra && !math.IsNaN(y), at+": route X disagreement")
 	}
 	return failures
 }
