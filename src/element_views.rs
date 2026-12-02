@@ -278,3 +278,90 @@ pub fn element_to_perpendicular_rectangle_offset<T: Float>(
     let corner = |a, b| signed_corner(a, b, d, true);
     finite_value(corner(y1, z1)? - corner(y0, z1)? - corner(y1, z0)? + corner(y0, z0)?)
 }
+
+fn offset_scale<T: Float>(r: T, h: T, e: T) -> T {
+    let scale = if r > h { r } else { h };
+    if e > scale { e } else { scale }
+}
+
+fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
+    let q = h * h + e * e;
+    let a = q - r * r;
+    let s = h.hypot(r - e) * h.hypot(r + e);
+    (q, a, s)
+}
+
+/// View factor to a parallel disk of radius `r`, height `h`, and axis offset `e`.
+/// # Usage
+/// All lengths use one unit; `r,h > 0`, `e >= 0`, and all inputs are finite.
+/// Divide lengths by their maximum before squaring. Set `q=h²+e²`, `a=q-r²`,
+/// `s=hypot(h,r-e)*hypot(h,r+e)`. For `a>=0`, use
+/// `2*r²*h²/(s*(s+a))`; otherwise use `(1-a/s)/2`.
+/// # Errors
+/// Invalid inputs give [`Error::InvalidInput`] in argument order; nonfinite
+/// arithmetic gives [`Error::NoValue`]. Results are not clamped.
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::element_views::element_to_parallel_disk_offset;
+/// let f = element_to_parallel_disk_offset(1.0_f64, 1.0, 0.0)?;
+/// assert!((f - 0.5).abs() < 1e-14);
+/// # Ok::<(), ricemath_viewfactor::Error>(())
+/// ```
+/// # See also
+/// [`element_to_coaxial_disk`], [`element_to_parallel_annulus_offset`].
+pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, Error> {
+    check_positive("r", r)?;
+    check_positive("h", h)?;
+    check_finite("e", e)?;
+    require(e >= T::ZERO, "e", "must be at least 0")?;
+    let scale = offset_scale(r, h, e);
+    let (r, h, e) = (r / scale, h / scale, e / scale);
+    let (_, a, s) = offset_parts(r, h, e);
+    finite_value(if a >= T::ZERO {
+        T::TWO * r * r * h * h / (s * (s + a))
+    } else {
+        (T::ONE - a / s) * T::HALF
+    })
+}
+
+/// View factor to a parallel annulus with radii `r_inner < r_outer` and offset `e`.
+/// # Usage
+/// Radii and height are finite and positive, offset finite and nonnegative.
+/// Normalize by `max(r_outer,h,e)`. For `u=ri²`, `v=ro²`, `q=h²+e²`,
+/// `ai=q-u`, `ao=q-v`, compute disk roots `si,so` with the disk method.
+/// If `ai>=0>=ao`, use `(ai/si-ao/so)/2`. Otherwise use
+/// `2*h²*(d/si)*((ai*q+u*ao)/(ai*so+ao*si))/so`,
+/// where `d=((r_outer-r_inner)/scale)*(ro+ri)` preserves the radius gap.
+/// This is the rationalized disk difference; its sums have terms of one sign.
+/// # Errors
+/// [`Error::InvalidInput`] checks arguments in order, including the outer radius
+/// ordering before height. Nonfinite arithmetic gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::element_views::element_to_parallel_annulus_offset;
+/// let f = element_to_parallel_annulus_offset(0.5_f64, 1.0, 1.0, 0.0)?;
+/// assert!((f - 0.3).abs() < 1e-14);
+/// # Ok::<(), ricemath_viewfactor::Error>(())
+/// ```
+/// # See also
+/// [`element_to_parallel_disk_offset`] for the inner and outer disks.
+pub fn element_to_parallel_annulus_offset<T: Float>(
+    r_inner: T, r_outer: T, h: T, e: T,
+) -> Result<T, Error> {
+    check_positive("r_inner", r_inner)?;
+    check_positive("r_outer", r_outer)?;
+    require(r_outer > r_inner, "r_outer", "must be greater than r_inner")?;
+    check_positive("h", h)?;
+    check_finite("e", e)?;
+    require(e >= T::ZERO, "e", "must be at least 0")?;
+    let scale = offset_scale(r_outer, h, e);
+    let (ri, ro, h, e) = (r_inner / scale, r_outer / scale, h / scale, e / scale);
+    let (q, ai, si) = offset_parts(ri, h, e);
+    let (_, ao, so) = offset_parts(ro, h, e);
+    let d = ((r_outer - r_inner) / scale) * (ro + ri);
+    finite_value(if ai >= T::ZERO && ao <= T::ZERO {
+        (ai / si - ao / so) * T::HALF
+    } else {
+        T::TWO * h * h * (d / si) * ((ai * q + ri * ri * ao) / (ai * so + ao * si)) / so
+    })
+}
