@@ -16,6 +16,7 @@ func ExampleCylinderEndToEnd() {
 	}
 	fmt.Printf("cylinder end to end: %.10g\n", f)
 	// docs:end
+
 	// Output:
 	// cylinder end to end: 1e-16
 }
@@ -60,6 +61,7 @@ func Example_errors() {
 		fmt.Printf("reason: %s\n", detail.Reason)
 	}
 	// docs:end
+
 	// Output:
 	// is no value: true
 	// reason: the reciprocity result is greater than 1
