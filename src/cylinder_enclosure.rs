@@ -208,17 +208,18 @@ fn coaxial_parts<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<(T, T, T), Er
     let gap = (r - T::ONE) * (r + T::ONE);
     let a = l * l + gap;
     let b = l * l - gap;
-    let d = ((l * l + (r - T::ONE) * (r - T::ONE))
-        * (l * l + (r + T::ONE) * (r + T::ONE))).sqrt();
+    let d = ((l * l + (r - T::ONE) * (r - T::ONE)) * (l * l + (r + T::ONE) * (r + T::ONE))).sqrt();
     let w = gap.sqrt();
-    let f21 = T::ONE / r - ((T::TWO * l * w).atan2(b)
-        - (d * (w * d).atan2(b) + b * (T::ONE / r).asin()
-            - T::PI * a * T::HALF) / (T::TWO * l)) / (T::PI * r);
+    let f21 = T::ONE / r
+        - ((T::TWO * l * w).atan2(b)
+            - (d * (w * d).atan2(b) + b * (T::ONE / r).asin() - T::PI * a * T::HALF)
+                / (T::TWO * l))
+            / (T::PI * r);
     let h = l / (T::TWO * r);
     let q = (T::ONE + h * h).sqrt();
-    let f22 = T::TWO / T::PI * (T::PI * T::HALF * (T::ONE + h - q)
-        - (h * r).atan2(w) / r - h * (T::ONE / r).asin()
-        + q * h.atan2(q * w));
+    let f22 = T::TWO / T::PI
+        * (T::PI * T::HALF * (T::ONE + h - q) - (h * r).atan2(w) / r - h * (T::ONE / r).asin()
+            + q * h.atan2(q * w));
     Ok((r, f21, f22))
 }
 
@@ -238,7 +239,11 @@ fn coaxial_parts<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<(T, T, T), Er
 /// ```
 /// # See also
 /// [`coaxial_cylinders_outer_to_inner`], [`coaxial_cylinders_outer_to_self`].
-pub fn coaxial_cylinders_outer_to_inner<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error> {
+pub fn coaxial_cylinders_outer_to_inner<T: Float>(
+    r_inner: T,
+    r_outer: T,
+    l: T,
+) -> Result<T, Error> {
     let (_, f21, _) = coaxial_parts(r_inner, r_outer, l)?;
     finite_value(f21)
 }
@@ -259,7 +264,11 @@ pub fn coaxial_cylinders_outer_to_inner<T: Float>(r_inner: T, r_outer: T, l: T) 
 /// ```
 /// # See also
 /// [`coaxial_cylinders_outer_to_inner`], [`coaxial_cylinders_outer_to_self`].
-pub fn coaxial_cylinders_inner_to_outer<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error> {
+pub fn coaxial_cylinders_inner_to_outer<T: Float>(
+    r_inner: T,
+    r_outer: T,
+    l: T,
+) -> Result<T, Error> {
     let (r, f21, _) = coaxial_parts(r_inner, r_outer, l)?;
     finite_value(r * f21)
 }
