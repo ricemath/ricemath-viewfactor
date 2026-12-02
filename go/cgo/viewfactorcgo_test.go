@@ -110,7 +110,9 @@ func number(tb testing.TB, s string) float64 {
 		tb.Fatal(err)
 	}
 	return v
-}func agree[T viewfactor.Float](t *testing.T, path string, eps float64, e entry, goF, cgoF func([]T) (T, error)) (rows, same int) {
+}
+
+func agree[T viewfactor.Float](t *testing.T, path string, eps float64, e entry, goF, cgoF func([]T) (T, error)) (rows, same int) {
 	table, err := fixture.Read(path)
 	if err != nil {
 		t.Fatal(err)
@@ -127,9 +129,8 @@ func number(tb testing.TB, s string) float64 {
 		at := fmt.Sprintf("%s %v", e.name, a)
 		if class(eg) != class(ec) {
 			t.Errorf("%s: pure Go gives %v, cgo gives %v", at, eg, ec)
-			continue
 		}
-		if ec != nil {
+		if eg != nil || ec != nil {
 			continue
 		}
 		o, bound := number(t, col(row, "o")), number(t, col(row, "k"))*eps*number(t, col(row, "scale"))
@@ -214,7 +215,6 @@ func firstGood(b *testing.B, name string) []float64 {
 
 func bench(b *testing.B, name string, f func(a []float64) (float64, error)) {
 	a := firstGood(b, name)
-	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		if _, err := f(a); err != nil {
 			b.Fatal(err)
