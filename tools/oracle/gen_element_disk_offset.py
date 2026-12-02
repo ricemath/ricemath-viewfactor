@@ -29,7 +29,8 @@ def mirror(a: list[Num], D: type, *, annulus: bool) -> Num:
     """Mirror the normalized arithmetic and rationalized annulus operation order."""
     def parts(r: Num, h: Num, e: Num) -> tuple[Num, Num, Num]:
         q = h*h + e*e
-        return q, h*h+(e-r)*(e+r), np.hypot(h, r-e)*np.hypot(h, r+e)
+        a = e*e+(h-r)*(h+r) if h > e else h*h+(e-r)*(e+r)
+        return q, a, np.hypot(h, r-e)*np.hypot(h, r+e)
     if not annulus:
         r, h, e = a[:3]
         scale = max(r, h, e)
