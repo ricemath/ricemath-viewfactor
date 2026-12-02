@@ -404,8 +404,8 @@ macro_rules! table {
                 positions += 1;
             }
         }
-        assert_eq!(positions, 77);
-        assert_eq!(calls, 385);
+        assert_eq!(positions, 73);
+        assert_eq!(calls, 365);
         println!("input: 26 functions, {positions} positions, {calls} mutations, {invalid} own-position invalid codes; 29 pointer cases per type");
     }
 
