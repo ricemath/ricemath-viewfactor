@@ -4,7 +4,6 @@ use ricemath_viewfactor::disk_pairs::{
     disk_to_coaxial_annulus,
 };
 use ricemath_viewfactor::{Error, Float};
-
 #[test]
 fn reciprocity_splitting_and_disk_limits() -> Result<(), Error> {
     for h in [0.01, 0.5, 2.0, 100.0] {
@@ -30,7 +29,6 @@ fn reciprocity_splitting_and_disk_limits() -> Result<(), Error> {
     }
     Ok(())
 }
-
 #[test]
 fn invalid_inputs_in_argument_order() {
     for bad in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
@@ -58,7 +56,6 @@ fn invalid_inputs_in_argument_order() {
         assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == expected));
     }
 }
-
 fn replay<T: Float>(text: &str, expected_x: usize) -> Result<(), Box<dyn core::error::Error>> {
     let (mut counts, mut errors, mut xs) = ([0; 2], [0; 2], [0; 2]);
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
