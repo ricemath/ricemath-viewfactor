@@ -1,0 +1,97 @@
+package viewfactor
+
+import (
+	"errors"
+	"math"
+	"testing"
+)
+
+func rectangleFromArgs[T Float](a []T) Rect[T] { return Rect[T]{a[0], a[1], a[2], a[3]} }
+
+func offsetValue(t *testing.T, f func(Rect[float64], Rect[float64]) (float64, error), a, b Rect[float64]) float64 {
+	t.Helper()
+	v, err := f(a, b)
+	check(t, err == nil, err)
+	return v
+}
+
+// Given equal opposed rectangles, when offset sums run, then they match the pair formulas.
+func TestParallelRectanglesOffsetEqualOpposedAndPerpendicularRectanglesOffsetCommonEdge(t *testing.T) {
+	for _, v := range [][3]float64{{1, 1, 1}, {2, 3, 1}, {0.5, 1.5, 2}} {
+		a, b, z := v[0], v[1], v[2]
+		r := Rect[float64]{0, a, 0, b}
+		got, err := ParallelRectanglesOffset(r, r, z)
+		check(t, err == nil, err)
+		rectangleClose(t, got, rectangleValue(t, ParallelRectangles[float64], a, b, z), 1e-12)
+	}
+	for _, v := range [][3]float64{{1, 1, 1}, {0.1, 2, 3}, {4, 0.2, 1.5}} {
+		w, h, l := v[0], v[1], v[2]
+		got := offsetValue(t, PerpendicularRectanglesOffset[float64], Rect[float64]{0, w, 0, l}, Rect[float64]{0, h, 0, l})
+		rectangleClose(t, got, rectangleValue(t, PerpendicularRectangles[float64], w, h, l), 2e-14)
+	}
+}
+
+// Given translated or split targets, when evaluated, then translation, additivity, and reciprocity hold.
+func TestParallelRectanglesOffsetProperties(t *testing.T) {
+	a, b := Rect[float64]{0, 1, 0, 2}, Rect[float64]{0.5, 2.5, -1, 1}
+	f := func(a, b Rect[float64]) (float64, error) { return ParallelRectanglesOffset(a, b, 1) }
+	whole := offsetValue(t, f, a, b)
+	rectangleClose(t, 2*whole, 4*offsetValue(t, f, b, a), 1e-13)
+	shift := func(r Rect[float64]) Rect[float64] { return Rect[float64]{r.X0 + 3, r.X1 + 3, r.Y0 - 7, r.Y1 - 7} }
+	b.X1 = 1.5
+	rectangleClose(t, offsetValue(t, f, a, b), offsetValue(t, f, shift(a), shift(b)), 1e-13)
+	b.X1 = 2.5
+	lower, upper := b, b
+	lower.Y1, upper.Y0 = 0, 0
+	rectangleClose(t, offsetValue(t, f, a, lower)+offsetValue(t, f, a, upper), whole, 1e-13)
+}
+
+func TestPerpendicularRectanglesOffsetSplittingReciprocityAndPrecision(t *testing.T) {
+	a, b := Rect[float64]{0.25, 2, -1, 2}, Rect[float64]{0.5, 1.5, -0.5, 1}
+	f := PerpendicularRectanglesOffset[float64]
+	whole := offsetValue(t, f, a, b)
+	for _, pair := range [][2]Rect[float64]{{{0.5, 1, -0.5, 1}, {1, 1.5, -0.5, 1}}, {{0.5, 1.5, -0.5, 0}, {0.5, 1.5, 0, 1}}} {
+		rectangleClose(t, offsetValue(t, f, a, pair[0])+offsetValue(t, f, a, pair[1]), whole, 1e-14)
+	}
+	rectangleClose(t, whole*5.25, offsetValue(t, f, b, a)*1.5, 1e-14)
+	narrow, err := PerpendicularRectanglesOffset(Rect[float32]{0.25, 2, -1, 2}, Rect[float32]{0.5, 1.5, -0.5, 1})
+	check(t, err == nil, err)
+	rectangleClose(t, float64(narrow), whole, 1e-6)
+}
+
+// Given multiple invalid arguments, when checked, then errors.As names the first Rust argument.
+func TestParallelRectanglesOffsetInvalidInputsNameTheFailingArgument(t *testing.T) {
+	good := Rect[float64]{0, 1, 0, 1}
+	reversed, nan := Rect[float64]{1, 0, 0, 1}, Rect[float64]{math.NaN(), 1, 0, 1}
+	for _, tc := range []struct {
+		a, b Rect[float64]
+		z    float64
+		name string
+	}{
+		{reversed, nan, 0, "r1"}, {good, nan, 0, "r2"}, {good, good, 0, "z"},
+	} {
+		_, err := ParallelRectanglesOffset(tc.a, tc.b, tc.z)
+		var invalid *InvalidInputError
+		check(t, errors.As(err, &invalid) && invalid.Name == tc.name, err)
+	}
+}
+
+// Given float32 rectangles, when both precisions run, then parallel offset factors agree within 1e-5 absolute.
+func TestParallelRectanglesOffsetPrecision(t *testing.T) {
+	for _, tc := range []struct {
+		a, b Rect[float32]
+		z    float32
+	}{
+		{Rect[float32]{0, 1, 0, 1}, Rect[float32]{0, 1, 0, 1}, 1},
+		{Rect[float32]{0, 2, 0, 1}, Rect[float32]{0.5, 2.5, -1, 1}, 0.5},
+	} {
+		widen := func(r Rect[float32]) Rect[float64] {
+			return Rect[float64]{float64(r.X0), float64(r.X1), float64(r.Y0), float64(r.Y1)}
+		}
+		narrow, err := ParallelRectanglesOffset(tc.a, tc.b, tc.z)
+		check(t, err == nil, err)
+		wide, err := ParallelRectanglesOffset(widen(tc.a), widen(tc.b), float64(tc.z))
+		check(t, err == nil, err)
+		rectangleClose(t, float64(narrow), wide, 1e-5)
+	}
+}
