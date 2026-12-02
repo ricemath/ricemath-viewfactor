@@ -19,6 +19,7 @@ type entry struct {
 	name                     string
 	go64, cgo64, go32, cgo32 any
 }
+
 func rects[T viewfactor.Float](f func(a, b viewfactor.Rect[T], z T) (T, error)) func([]T) (T, error) {
 	return func(a []T) (T, error) {
 		return f(viewfactor.Rect[T]{X0: a[0], X1: a[1], Y0: a[2], Y1: a[3]}, viewfactor.Rect[T]{X0: a[4], X1: a[5], Y0: a[6], Y1: a[7]}, a[8])
@@ -150,15 +151,13 @@ func TestCgoInvalidInputNamesTheInputOfPackageViewfactor(t *testing.T) {
 	_, e2 := CylinderEndToEnd(1, math.NaN())
 	_, e3 := ConcentricSpheres(2, 1)
 	_, e4 := ParallelRectanglesOffset(vf{X0: 0, X1: 1, Y0: 0, Y1: 1}, bad, 1)
-	for i, c := range []struct {
-		err  error
-		want string
-	}{{e1, "r"}, {e2, "h"}, {e3, "r_outer"}, {e4, "r2"}} {
-		if got := class(c.err); got != "InvalidInput:"+c.want {
-			t.Errorf("case %d: got %v, want input %s", i, c.err, c.want)
+	for i, c := range []error{e1, e2, e3, e4} {
+		if got, want := class(c), "InvalidInput:"+[]string{"r", "h", "r_outer", "r2"}[i]; got != want {
+			t.Errorf("case %d: got %v, want %s", i, c, want)
 		}
 	}
 }
+
 func TestCgoConcurrentCallsKeepTheirOwnResult(t *testing.T) {
 	var wg sync.WaitGroup
 	fail := make(chan string, 8)
