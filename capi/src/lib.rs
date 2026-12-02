@@ -254,9 +254,9 @@ macro_rules! vf {
         #[doc = $doc]
         /// # Safety
         /// `out` must be null or valid and aligned for one write.
-/// `detail` is null, or aligned and valid for a write of one struct, and it does
-/// not overlap another argument. The library does not check overlap.
-/// A thread or task uses its own struct for each call in progress.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does
+        /// not overlap another argument. The library does not check overlap.
+        /// A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $t,)+ out: *mut $t, detail: *mut RmViewfactorErrorDetail) -> i32 {
             let inputs = &[$(stringify!($arg)),+];
@@ -392,6 +392,7 @@ mod tests {
             let code = unsafe { $call($($arg,)* &raw mut $detail) };
             assert_eq!(code, $code);
             assert_detail(&$detail, $code, $field, $reason);
+            assert_eq!($out.to_bits(), $marker.to_bits());
             // SAFETY: Null detail is allowed; other pointers refer to local storage.
             assert_eq!(unsafe { $call($($arg,)* core::ptr::null_mut()) }, code);
             assert_eq!($out.to_bits(), $marker.to_bits());
@@ -448,6 +449,12 @@ mod tests {
                     // SAFETY: Both output pointers refer to separate aligned local storage.
                     assert_eq!(unsafe { $par(1.0, 1.0, 1.0, &raw mut out, &raw mut detail) }, 0);
                     assert_detail(&detail, 0, "", "");
+                    let mut fresh = core::mem::MaybeUninit::<RmViewfactorErrorDetail>::uninit();
+                    // SAFETY: fresh is aligned writable storage, separate from out.
+                    assert_eq!(unsafe { $par(-1.0, 1.0, 1.0, &raw mut out, fresh.as_mut_ptr()) }, 257);
+                    // SAFETY: The call wrote the complete struct, as indicated by the error code.
+                    let initialized = unsafe { fresh.assume_init() };
+                    assert_detail(&initialized, 257, "a", "must be at least 0");
                 }
                 #[cfg(feature = "std")]
                 #[test]
@@ -601,6 +608,24 @@ mod tests {
                 CStr::from_bytes_until_nul(&bytes).map(CStr::to_str),
                 Ok(Ok(expected))
             );
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn reason_boundaries() {
+        for (text, expected_len) in [
+            ("a".repeat(127), 127),
+            ("a".repeat(128), 127),
+            ("a".repeat(140), 127),
+            ("a".repeat(126) + "é", 126),
+        ] {
+            let mut buffer = [0; 128];
+            copy_text(&text, &mut buffer);
+            let bytes = buffer.map(|byte| u8::from_ne_bytes(byte.to_ne_bytes()));
+            let text = CStr::from_bytes_until_nul(&bytes);
+            assert_eq!(text.map(|s| s.to_bytes().len()), Ok(expected_len));
+            assert!(text.is_ok_and(|s| s.to_str().is_ok()));
+            assert!(bytes.iter().skip(expected_len).all(|byte| *byte == 0));
         }
     }
     #[cfg(feature = "std")]
