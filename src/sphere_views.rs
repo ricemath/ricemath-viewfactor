@@ -230,11 +230,10 @@ pub fn sphere_to_coaxial_annulus<T: Float>(r_inner: T, r_outer: T, h: T) -> Resu
 fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
     (a[0] * b[0] + a[1] * b[1]) + a[2] * b[2]
 }
-/// Sphere at the origin to a triangle, using its unsigned solid angle.
+/// Sphere at the origin to a triangle, using its unsigned solid angle and nested hypot norms.
 /// # Usage
 /// Finite coordinates, one unit, sphere clear of plane. Scale each vertex by its max abs, then use
 /// `atan2(abs(p0 dot (p1 cross p2)), n0*n1*n2 + dot01*n2 + dot02*n1 + dot12*n0)/(2*pi)`.
-/// Norms use nested hypot; reversing vertex order leaves the result unchanged.
 /// # Errors
 /// [`Error::InvalidInput`] names the first nonfinite vertex, or `p0` for a
 /// zero triple product (a degenerate triangle or a plane through the center).
