@@ -135,3 +135,78 @@ pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) ->
     let f = disk(r1, r_outer, h) - inner;
     finite_value(f)
 }
+
+/// View factor from a coaxial parallel annulus to a disk.
+///
+/// # Usage
+/// Supply finite lengths in one unit: `0 <= r_inner < r_outer`, `r2 > 0`, `h > 0`.
+/// With `G(r) = coaxial_disks(r, r2, h)`, evaluates
+/// `(r_outer² G(r_outer) - r_inner² G(r_inner)) / ((r_outer-r_inner)(r_outer+r_inner))`,
+/// omitting the inner term when its radius is zero. A thin source ring loses about
+/// `log10((r_outer+r_inner)/(r_outer-r_inner))` decimal digits by cancellation.
+/// The error scale is the sum of absolute numerator terms divided by the area difference.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument in signature order.
+/// [`Error::NoValue`] means intermediate arithmetic or the result is nonfinite.
+///
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::disk_pairs::annulus_to_coaxial_disk;
+/// let f = annulus_to_coaxial_disk(0.5_f64, 1.0, 2.0, 1.0)?;
+/// assert!((0.0..=1.0).contains(&f));
+/// # Ok::<(), ricemath_viewfactor::Error>(())
+/// ```
+/// # See also
+/// [`annulus_to_coaxial_annulus`] permits a hole in the target.
+pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) -> Result<T, Error> {
+    check_non_negative("r_inner", r_inner)?;
+    check_positive("r_outer", r_outer)?;
+    require(r_outer > r_inner, "r_outer", "must be greater than r_inner")?;
+    check_positive("r2", r2)?;
+    check_positive("h", h)?;
+    let inner = if r_inner > T::ZERO { r_inner * r_inner * disk(r_inner, r2, h) } else { T::ZERO };
+    finite_value((r_outer * r_outer * disk(r_outer, r2, h) - inner)
+        / ((r_outer - r_inner) * (r_outer + r_inner)))
+}
+
+/// View factor between coaxial parallel annuli, using disk superposition and reciprocity.
+///
+/// # Usage
+/// Supply finite lengths in one unit, `0 <= r1_inner < r1_outer`,
+/// `0 <= r2_inner < r2_outer`, and `h > 0`. Uses the source-area formula of
+/// [`annulus_to_coaxial_disk`] with `G(r) = disk_to_coaxial_annulus(r, r2_inner, r2_outer, h)`.
+/// Each target difference follows that function's operation order. Zero source inner
+/// radius omits its term. Thin source and target rings lose decimal digits; source loss
+/// is described above and target loss is about `log10((D_outer+D_inner)/abs(G))`.
+/// The error scale sums all four absolute weighted disk terms over the source area difference.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument in signature order.
+/// [`Error::NoValue`] means intermediate arithmetic or the result is nonfinite.
+///
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::disk_pairs::annulus_to_coaxial_annulus;
+/// let f = annulus_to_coaxial_annulus(0.5_f32, 1.0, 0.2, 2.0, 1.0)?;
+/// assert!((0.0..=1.0).contains(&f));
+/// # Ok::<(), ricemath_viewfactor::Error>(())
+/// ```
+/// # See also
+/// [`disk_to_coaxial_annulus`] uses a full source disk.
+pub fn annulus_to_coaxial_annulus<T: Float>(
+    r1_inner: T, r1_outer: T, r2_inner: T, r2_outer: T, h: T,
+) -> Result<T, Error> {
+    check_non_negative("r1_inner", r1_inner)?;
+    check_positive("r1_outer", r1_outer)?;
+    require(r1_outer > r1_inner, "r1_outer", "must be greater than r1_inner")?;
+    check_non_negative("r2_inner", r2_inner)?;
+    check_positive("r2_outer", r2_outer)?;
+    require(r2_outer > r2_inner, "r2_outer", "must be greater than r2_inner")?;
+    check_positive("h", h)?;
+    let inner = if r1_inner > T::ZERO {
+        r1_inner * r1_inner * disk_to_coaxial_annulus(r1_inner, r2_inner, r2_outer, h)?
+    } else { T::ZERO };
+    finite_value((r1_outer * r1_outer * disk_to_coaxial_annulus(r1_outer, r2_inner, r2_outer, h)? - inner)
+        / ((r1_outer - r1_inner) * (r1_outer + r1_inner)))
+}
