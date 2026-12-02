@@ -51,7 +51,7 @@ func args[T Float](table *fixture.Table, row, columns []string) []T {
 	}
 	return a
 }
-func fixturePath[T Float]() string { return "../tests/fixtures/values" + suffix[T]() + ".tsv" }
+
 func suffix[T Float]() string {
 	if is32[T]() {
 		return "_f32"
@@ -61,7 +61,7 @@ func suffix[T Float]() string {
 
 // replay supports all shapes via slices; replay2/3 accept function values.
 func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
-	return replayTable(t, fixturePath[T](), name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), f, false)
+	return replayTable(t, "../tests/fixtures/values"+suffix[T]()+".tsv", name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), f, false)
 }
 
 func replay2[T Float](t reporter, name string, f func(T, T) (T, error)) report {
@@ -74,11 +74,10 @@ func replay3[T Float](t reporter, name string, f func(T, T, T) (T, error)) repor
 
 func errorMatches(err error, want string) bool {
 	var invalid *InvalidInputError
-	var noValue *NoValueError
 	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
 		return errors.As(err, &invalid) && invalid.Name == name
 	}
-	return want == "NoValue" && errors.As(err, &noValue)
+	return want == "NoValue" && errors.Is(err, ErrNoValue)
 }
 
 // Routes O/X use checkValue; collect all failures once, including missing rows.
@@ -114,8 +113,7 @@ func replayTable[T Float](t reporter, path, name string, columns []string, f fun
 	return r
 }
 
-// Route O: |y-o|<=k*eps*scale; X: |y-x|<=bound+|x-o|.
-// Coaxial tables use their Rust test's 1e-6*scale X allowance.
+// O: |y-o|<=k*eps*scale; X: |y-x|<=bound+|x-o| (coaxial: bound+1e-6*scale).
 func checkValue(r *report, at string, y float64, field func(string) string, eps float64, coaxial bool) []string {
 	failures := checks{}
 	o, scale := num(field("o")), num(field("scale"))

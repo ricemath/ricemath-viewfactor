@@ -2,9 +2,8 @@ package viewfactor
 
 import "math"
 
-// Abs and classification are exact, sqrt is correctly rounded (also for float32).
-// Other Go math wrappers use algorithms that may differ from Rust libm; float32
-// evaluates in float64 then rounds. Fixture tolerances cover these differences.
+// Abs/classification are exact; sqrt is correctly rounded, including float32.
+// Other wrappers may differ from Rust libm; float32 rounds float64 evaluations within fixture tolerances.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
 func epsilon[T Float]() float64 {
@@ -34,9 +33,7 @@ func require(ok bool, name, reason string) error {
 	return nil
 }
 
-func checkFinite[T Float](name string, v T) error {
-	return require(isFinite(v), name, "must be finite")
-}
+func checkFinite[T Float](n string, v T) error { return require(isFinite(v), n, "must be finite") }
 
 func checkNonNegative[T Float](name string, v T) error {
 	if err := checkFinite(name, v); err != nil {

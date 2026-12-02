@@ -15,10 +15,6 @@ func check(t *testing.T, ok bool, detail any) {
 	}
 }
 
-func values(t *testing.T) func(float64, error) float64 {
-	t.Helper()
-	return func(y float64, e error) float64 { t.Helper(); check(t, e == nil, e); return y }
-}
 func coverage(r report) bool { return r.rows >= 21 && r.errorRows == 8 && r.xRows == 0 }
 func TestReplayCoverage(t *testing.T) {
 	check(t, coverage(report{rows: 135, errorRows: 8}), "denser grid rejected")
@@ -46,7 +42,7 @@ func cylinderReplays[T Float](t *testing.T) {
 func TestReplayF64(t *testing.T) { cylinderReplays[float64](t) }
 func TestReplayF32(t *testing.T) { cylinderReplays[float32](t) }
 func TestCylinderEndToEndProperties(t *testing.T) {
-	v := values(t)
+	v := func(y float64, e error) float64 { check(t, e == nil, e); return y }
 	for _, r := range []float64{1e-4, 1, 1e4} {
 		a, b, c, d := v(CylinderEndToEnd(r, 1)), v(CylinderEndToSide(r, 1)), v(CylinderSideToEnd(r, 1)), v(CylinderSideToSelf(r, 1))
 		left, right := math.Pi*r*r*b, 2*math.Pi*r*c
@@ -72,7 +68,7 @@ func TestCylinderEndToEndProperties(t *testing.T) {
 }
 
 func TestCoaxialCylindersOuterToInnerProperties(t *testing.T) {
-	v := values(t)
+	v := func(y float64, e error) float64 { check(t, e == nil, e); return y }
 	high := []func(float64, float64, float64) (float64, error){CoaxialCylindersOuterToInner[float64], CoaxialCylindersInnerToOuter[float64], CoaxialCylindersOuterToSelf[float64], CoaxialCylindersOuterToEnd[float64]}
 	low := []func(float32, float32, float32) (float32, error){CoaxialCylindersOuterToInner[float32], CoaxialCylindersInnerToOuter[float32], CoaxialCylindersOuterToSelf[float32], CoaxialCylindersOuterToEnd[float32]}
 	for _, p := range [][2]float64{{1.1, .2}, {2, 1}, {5, 10}} {
@@ -97,21 +93,19 @@ func TestCoaxialCylindersOuterToInnerProperties(t *testing.T) {
 	}
 }
 
-type capture struct{ messages []string }
+type capture struct{ s []string }
 
-func (c *capture) Errorf(f string, a ...any) {
-	c.messages = append(c.messages, fmt.Sprintf(f, a...))
-}
+func (c *capture) Errorf(f string, a ...any) { c.s = append(c.s, fmt.Sprintf(f, a...)) }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &capture{}
 		replay2(c, "cylinder_end_to_end", func(r, h float64) (float64, error) { y, e := CylinderEndToEnd(r, h); return y * factor, e })
-		check(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows"), c.messages)
+		check(t, len(c.s) == 1 && strings.HasPrefix(c.s[0], "failed rows"), c.s)
 	}
 	c := &capture{}
 	replay2(c, "missing", CylinderEndToEnd[float64])
-	check(t, len(c.messages) == 1, "missing rows accepted")
+	check(t, len(c.s) == 1, "missing rows accepted")
 }
 
 func TestReplayFloatHelpers(t *testing.T) {
@@ -120,5 +114,5 @@ func TestReplayFloatHelpers(t *testing.T) {
 	check(t, checkFraction("f", 1.) == nil && checkFraction("f", 0.) == nil && checkFraction("f", 2.) != nil && checkFraction("f", math.Inf(1)) != nil, "fraction checks")
 	c := &capture{}
 	replay3(c, "missing", CoaxialCylindersOuterToInner[float64])
-	check(t, len(c.messages) == 1, "missing three-argument rows accepted")
+	check(t, len(c.s) == 1, "missing three-argument rows accepted")
 }
