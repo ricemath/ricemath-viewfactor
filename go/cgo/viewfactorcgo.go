@@ -6,10 +6,8 @@ package viewfactorcgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_viewfactor_capi.a -ldl -lpthread -lm
 #include "ricemath_viewfactor.h"
-
 typedef int32_t (*rm_fn)(void);
 typedef rm_viewfactor_error_detail rm_detail;
-
 // One trampoline per float type calls a C function of 2 to 4 scalar arguments.
 #define RM_TRAMPOLINE(NAME, T) \
 static int32_t NAME(rm_fn f, const T *a, int n, T *out, rm_detail *d) { \
