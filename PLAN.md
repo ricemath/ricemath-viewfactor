@@ -58,7 +58,7 @@ Adjustments to the plan row BUILD-3 (2026-12-01; the owner can change each):
 Later, not in 0.1: the Monte Carlo fallback, the radiation network (gray diffuse enclosure) solver,
 a numerical method for general polygons, perpendicular rectangles in any position, finite coaxial
 cylinders, cones and other bodies of revolution, spectral and directional properties, units, the
-Python package (its own repository), calculator pages, a C ABI and other languages, a comparison
+Python package (its own repository), calculator pages, other languages, a comparison
 with printed catalogue tables, the platform matrix of the owner decision of 2026-11-28 (a row of its
 own after 0.1).
 
@@ -125,6 +125,7 @@ run.
 | PARALLEL-RECTANGLES-OFFSET | `offset_rectangles`: `Rect` and 1 function | - |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `tests/validation_report.rs`, `docs/validation-report.json` | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 26 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
 the seven function rows run in parallel without conflicts.

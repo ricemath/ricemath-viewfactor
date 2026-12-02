@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, `no_std` static library, generated header `capi/include/ricemath_viewfactor.h`, every function in f64 and f32, optional caller-owned error details, not published).
+
 ## 0.1.0 (not published)
 
 - Relations: reciprocity and the enclosure summation rule.
