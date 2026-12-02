@@ -6,3 +6,4 @@ Removed the extra validation-order test, whose invalid-coordinate cases remain c
 Focused race tests pass, including all 182 main-table rows and 26 perpendicular-offset rows per precision.
 The shared corner loop preserves the original 16-corner evaluation order; checking the full gate next.
 The first gate reached Go lint; staticcheck could not write its default cache. Rerunning with caches under /tmp.
+Complete: 390 Go lines plus 9 required note lines (399 total); all Rust property ports retained, race tests pass, and the full gate ends GATE GREEN.
