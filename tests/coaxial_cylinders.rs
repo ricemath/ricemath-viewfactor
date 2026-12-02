@@ -29,3 +29,55 @@ fn enclosure_reciprocity_limits_and_precision() -> Result<(), Error> {
     }
     Ok(())
 }
+
+fn replay<T: Float>(text: &str, expected_x: usize) -> Result<(), Box<dyn core::error::Error>> {
+    let mut counts = [0; 4];
+    let mut xs = 0;
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let [name, a, b, l, error, o, _decimal, scale, k, x]: [&str; 10] =
+            fields.try_into().map_err(|_| "bad fixture columns")?;
+        let (index, view): (usize, View<T>) = match name {
+            "coaxial_cylinders_outer_to_inner" => (0, outer),
+            "coaxial_cylinders_inner_to_outer" => (1, inner),
+            "coaxial_cylinders_outer_to_self" => (2, own),
+            "coaxial_cylinders_outer_to_end" => (3, end),
+            _ => return Err(format!("unknown fixture function {name}").into()),
+        };
+        let parse = |s: &str| s.parse::<f64>();
+        let got = view(T::from_f64(parse(a)?), T::from_f64(parse(b)?), T::from_f64(parse(l)?));
+        if error != "-" {
+            let actual = match got {
+                Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
+                Err(Error::NoValue { .. }) => "NoValue".into(),
+                _ => return Err(format!("expected {error}: {line}: {got:?}").into()),
+            };
+            assert_eq!(actual, error);
+            continue;
+        }
+        *counts.get_mut(index).ok_or("bad index")? += 1;
+        let y = got?.to_f64();
+        let o = parse(o)?;
+        let scale = parse(scale)?;
+        let bound = parse(k)? * T::EPSILON.to_f64() * scale;
+        assert!((y-o).abs() <= bound, "{line}: got {y}, bound {bound}");
+        if x != "-" {
+            xs += 1;
+            let x = parse(x)?;
+            assert!((x-o).abs() <= 1e-6*scale);
+            assert!((y-x).abs() <= bound+1e-6*scale);
+        }
+    }
+    assert_eq!(counts, [20; 4]);
+    assert_eq!(xs, expected_x);
+    Ok(())
+}
+
+#[test]
+fn generated_f64() -> Result<(), Box<dyn core::error::Error>> {
+    replay::<f64>(include_str!("data/coaxial_cylinders.tsv"), 32)
+}
+#[test]
+fn generated_f32() -> Result<(), Box<dyn core::error::Error>> {
+    replay::<f32>(include_str!("data/coaxial_cylinders_f32.tsv"), 0)
+}

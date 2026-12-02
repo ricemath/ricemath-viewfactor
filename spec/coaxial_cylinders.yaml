@@ -1,0 +1,29 @@
+name: coaxial_cylinders
+module: cylinder_enclosure
+status: implemented
+row: COAXIAL-CYLINDERS-FINITE
+functions: [coaxial_cylinders_outer_to_inner, coaxial_cylinders_inner_to_outer, coaxial_cylinders_outer_to_self, coaxial_cylinders_outer_to_end]
+signatures: |
+  pub fn coaxial_cylinders_outer_to_inner<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error>
+  pub fn coaxial_cylinders_inner_to_outer<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error>
+  pub fn coaxial_cylinders_outer_to_self<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error>
+  pub fn coaxial_cylinders_outer_to_end<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error>
+summary: "Finite equal-length coaxial cylinders with two annular ends"
+fixture: ../data/coaxial_cylinders.tsv coaxial_cylinders_outer_to_inner
+formula: "R=r_outer/r_inner; L=l/r_inner; A=L^2+R^2-1; B=L^2-R^2+1; D=sqrt((A+2)^2-4R^2); F21=1/R-(acos(B/A)-(D*acos(B/(R*A))+B*asin(1/R)-pi*A/2)/(2L))/(pi*R); F12=R*F21; h=L/(2R); q=sqrt(1+h^2); w=sqrt(R^2-1); F22=2/pi*(pi/2*(1+h-q)-atan(h*R/w)/R-h*asin(1/R)+q*atan(h/(q*w))); F2end=(1-F21-F22)/2"
+range_note: "Finite positive r_inner, r_outer, l checked in that order, then require r_outer > r_inner; nonfinite result gives NoValue. Factored roots and atan2 evaluate the inverse cosines."
+citations:
+  - source: "Siegel, R. and Howell, J. R., Thermal Radiation Heat Transfer; recalled forms, no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "70-digit forms; independent S inner-to-end quadrature and end-to-end visible overlap split at inner shadow edge, all 20 rounded-input rows per type; numpy mirror sets k"
+    test: tests/coaxial_cylinders.rs
+  - route: X
+    what: "scipy quadrature, eight configurations per function in f64; f32 has independent O/S references"
+    test: tests/coaxial_cylinders.rs
+  - route: P
+    what: "enclosure sum, reciprocity, long-cylinder concentric limit, scale invariance, f32 versus f64"
+    test: tests/coaxial_cylinders.rs
+types: [f32, f64]
