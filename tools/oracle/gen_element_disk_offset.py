@@ -108,8 +108,10 @@ def function_rows(D: type, *, annulus: bool) -> list[str]:
     return rows
 
 
-def generate(date: str) -> None:
-    """Write two rounded-input datasets; all values originate in these definitions."""
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
     for D, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = function_rows(D, annulus=False) + function_rows(D, annulus=True)
         header = [(f"# generator: tools/oracle/gen_element_disk_offset.py 1.0; date {date}; Python "
@@ -123,9 +125,3 @@ def generate(date: str) -> None:
                   "function\ta1\ta2\ta3\ta4\terror\to\to_dec\tscale\tk\tx"]
         path = pathlib.Path(f"tests/data/element_disk_offset{suffix}.tsv")
         path.write_text("\n".join(header+rows)+"\n", encoding="utf-8")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    generate(parser.parse_args().date)
