@@ -170,12 +170,11 @@ pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> 
 
 /// Sphere at the origin to a rectangle in the plane `z = h`.
 /// # Usage
-/// Finite bounds satisfy `x0 < x1`, `y0 < y1`; `h > 0`. The sphere must
-/// not cut the plane. Evaluate `C11-C01-C10+C00`, where
+/// Finite bounds: `x0 < x1`, `y0 < y1`, `h > 0`; sphere clear of plane. Use `C11-C01-C10+C00`,
 /// `C(x,y)=atan((x/h)*(y/h)/sqrt(1+(x/h)^2+(y/h)^2))/(4*pi)`.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument; reversed bounds
-/// name `x1` or `y1`. Nonfinite arithmetic gives [`Error::NoValue`].
+/// [`Error::InvalidInput`] names the first invalid argument; unordered bounds name `x1`/`y1`.
+/// Nonfinite arithmetic gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_viewfactor::sphere_views::sphere_to_parallel_rectangle_offset;
@@ -208,13 +207,12 @@ pub fn sphere_to_parallel_rectangle_offset<T: Float>(
 
 /// Sphere to a coaxial annulus, without subtracting nearly equal disk factors.
 /// # Usage
-/// Finite radii satisfy `0 <= r_inner < r_outer`; `h > 0` is the distance
-/// from the sphere center to the plane, which must not cut the sphere.
+/// Finite radii: `0 <= r_inner < r_outer`; `h > 0` from sphere center to the clear plane.
 /// Divide lengths by `max(h,r_outer)`, set `si=hypot(h,ri)`, `so=hypot(h,ro)`,
 /// then evaluate `h*(ro-ri)*(ro+ri)/(2*si*so*(si+so))`.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument; unordered radii
-/// name `r_outer`. Nonfinite arithmetic gives [`Error::NoValue`].
+/// [`Error::InvalidInput`] names the first invalid argument (`r_outer` for unordered radii).
+/// Nonfinite arithmetic gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_viewfactor::sphere_views::sphere_to_coaxial_annulus;
@@ -239,8 +237,7 @@ fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
 
 /// Sphere at the origin to a triangle, using its unsigned solid angle.
 /// # Usage
-/// Coordinates are finite, in one unit; the triangle plane must not cut the
-/// sphere. Scale each vertex by its largest absolute coordinate, then use
+/// Finite coordinates, one unit, sphere clear of plane. Scale each vertex by its max abs, then use
 /// `atan2(abs(p0 dot (p1 cross p2)), n0*n1*n2 + dot01*n2 + dot02*n1 + dot12*n0)/(2*pi)`.
 /// Norms use nested hypot; reversing vertex order leaves the result unchanged.
 /// # Errors
@@ -273,11 +270,7 @@ pub fn sphere_to_triangle<T: Float>(p0: [T; 3], p1: [T; 3], p2: [T; 3]) -> Resul
         b[0] * c[1] - b[1] * c[0],
     ];
     let triple = dot(a, cross).abs();
-    require(
-        triple > T::ZERO,
-        "p0",
-        "triangle plane must not pass through the center",
-    )?;
+    require(triple > T::ZERO, "p0", "plane passes through center")?;
     let norm = |p: [T; 3]| p[0].hypot(p[1]).hypot(p[2]);
     let (na, nb, nc) = (norm(a), norm(b), norm(c));
     finite_value(
