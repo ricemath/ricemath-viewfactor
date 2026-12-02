@@ -294,8 +294,9 @@ fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
 /// View factor to a parallel disk of radius `r`, height `h`, and axis offset `e`.
 /// # Usage
 /// All lengths use one unit; `r,h > 0`, `e >= 0`, and all inputs are finite.
-/// Divide lengths by their maximum before squaring. Set `q=h²+e²`, `a=q-r²`,
-/// `a=h²+(e-r)*(e+r)`, `s=hypot(h,r-e)*hypot(h,r+e)`. For `a>=0`, use
+/// Divide lengths by their maximum before squaring. Evaluate `a=q-r²`,
+/// `q=h²+e²`, as `h²+(e-r)*(e+r)` and set
+/// `s=hypot(h,r-e)*hypot(h,r+e)`. For `a>=0`, use
 /// `2*r²*h²/(s*(s+a))`; otherwise use `(1-a/s)/2`.
 /// # Errors
 /// Invalid inputs give [`Error::InvalidInput`] in argument order; nonfinite
@@ -328,7 +329,8 @@ pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, 
 /// # Usage
 /// Radii and height are finite and positive, offset finite and nonnegative.
 /// Normalize by `max(r_outer,h,e)`. For `u=ri²`, `v=ro²`, `q=h²+e²`,
-/// `ai=q-u`, `ao=q-v`, compute disk roots `si,so` with the disk method.
+/// `ai=q-u`, `ao=q-v`, compute these differences and roots `si,so`
+/// with the disk method, preserving accuracy at each rim.
 /// If `ai>=0>=ao`, use `(ai/si-ao/so)/2`. Otherwise use
 /// `2*h²*(d/si)*((ai*q+u*ao)/(ai*so+ao*si))/so`,
 /// where `d=((r_outer-r_inner)/scale)*(ro+ri)` preserves the radius gap.
