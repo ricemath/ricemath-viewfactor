@@ -1,7 +1,6 @@
 # Go package
 
-`go/` is the pure Go port of all 45 public Rust functions. Its package name is
-`viewfactor`. It uses only the Go standard library and keeps no shared error state.
+`go/` ports all 45 public Rust functions as package `viewfactor`, using only the Go standard library.
 The module is not published.
 
 ## Status
@@ -20,12 +19,11 @@ The module is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-viewfactor-rust/go`; the imported package is
-`viewfactor`. No third-party module is required.
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-viewfactor-rust/go`; the imported
+package is `viewfactor`. No third-party module is required.
 
-Until publication, use a clone. In your application's `go.mod`, add the
-following lines, adjusting the local path to the clone:
+Until publication, use a clone. In your application's `go.mod`, add the following lines, adjusting the local
+path to the clone:
 
 ```gomod
 require github.com/ricemath/ricemath-viewfactor-rust/go v0.0.0
@@ -39,17 +37,15 @@ Import the package in your Go source:
 import "github.com/ricemath/ricemath-viewfactor-rust/go"
 ```
 
-Calls infer the floating type from their arguments, or accept an explicit
-`[float32]` or `[float64]` type argument. Check the returned error before using
-the result.
+Calls infer the floating type from their arguments, or accept an explicit `[float32]` or `[float64]` type
+argument. Check the returned error before using the result.
 
 ## API
 
-Rust snake_case function names become Go PascalCase names. Scalar functions
-return `(T, error)` instead of `Result<T, Error>` and retain the Rust argument
-order. `GrayEnclosureHeatFlows` returns an `error` and writes caller-provided
-output and workspace slices; `f` is row-major, `work` needs `n*(n+1)` entries,
-and `q` needs exactly `n`. These slices must not overlap each other or inputs.
+Rust snake_case function names become Go PascalCase names. Scalar functions return `(T, error)` instead of
+`Result<T, Error>` and retain the Rust argument order. `GrayEnclosureHeatFlows` returns an `error` and writes
+caller-provided output and workspace slices; `f` is row-major, `work` needs `n*(n+1)` entries, and `q` needs
+exactly `n`. These slices must not overlap each other or inputs.
 
 | Rust function | Go function |
 |---|---|
@@ -110,28 +106,23 @@ and `q` needs exactly `n`. These slices must not overlap each other or inputs.
 | `Error::NoValue { reason }` | `*NoValueError`, field `Reason`; sentinel `ErrNoValue` |
 | Crate version | `Version` |
 
-View factors and exchange factors are dimensionless. Give every length in a
-call in the same unit; areas use its square. For 2D configurations, the areas
-in reciprocity are emitting segment lengths. Angles are in radians. The library
-does not convert units. For `GrayEnclosureHeatFlows`, `eb` is emissive power per
-area and `q` is outward power in the matching units. Emissivities are dimensionless.
+View factors and exchange factors are dimensionless. Give every length in a call in the same unit; areas use
+its square. For 2D configurations, the areas in reciprocity are emitting segment lengths. Angles are in
+radians. The library does not convert units. For `GrayEnclosureHeatFlows`, `eb` is emissive power per area and
+`q` is outward power in the matching units. Emissivities are dimensionless.
 
-`Rect[T]` describes `[X0,X1]` by `[Y0,Y1]`, with `X0 < X1` and `Y0 < Y1`.
-For perpendicular offset rectangles, the first lies in `z=0`; the second
-lies in `x=0`, with its `X` coordinate denoting `z`.
+`Rect[T]` describes `[X0,X1]` by `[Y0,Y1]`, with `X0 < X1` and `Y0 < Y1`. For perpendicular offset rectangles,
+the first lies in `z=0`; the second lies in `x=0`, with its `X` coordinate denoting `z`.
 
 ## Errors
 
-The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use
-`errors.Is(err, viewfactor.ErrInvalidInput)` or
-`errors.Is(err, viewfactor.ErrNoValue)` to classify an error, including a
-wrapped error. Use `errors.As` with a `*InvalidInputError` or `*NoValueError`
-variable to read its fields, as in the example below.
+The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is(err, viewfactor.ErrInvalidInput)` or
+`errors.Is(err, viewfactor.ErrNoValue)` to classify an error, including a wrapped error. Use `errors.As` with
+a `*InvalidInputError` or `*NoValueError` variable to read its fields, as in the example below.
 
-`InvalidInputError` reports an argument outside its domain, including NaN and
-infinity. Checks follow argument order. `NoValueError` reports inputs that
-are valid individually but together give no computable value, such as a
-reciprocity result greater than one or overflow in a ratio.
+`InvalidInputError` reports an argument outside its domain, including NaN and infinity. Checks follow argument
+order. `NoValueError` reports inputs that are valid individually but together give no computable value, such
+as a reciprocity result greater than one or overflow in a ratio.
 
 Their `Error()` texts match the Rust `Display` forms exactly:
 
@@ -140,47 +131,38 @@ invalid input {name}: {reason}
 no value: {reason}
 ```
 
-The placeholders are replaced by `Name` and `Reason`. Errors are returned
-per call; there is no stored last error. A successful call returns a nil error.
+The placeholders are replaced by `Name` and `Reason`. Errors are returned per call; there is no stored last
+error. A successful call returns a nil error.
 
 ## Results and bits
 
-The Go functions take the steps of the Rust code. The transcendental functions
-in Go's `math` package use different algorithms from Rust's `libm`; Go also
-computes the `float32` transcendental calls in `float64` and rounds back.
-Go and Rust results can therefore differ in the last bits: results are not
-bit-identical across the two implementations.
+The Go functions take the steps of the Rust code. The transcendental functions in Go's `math` package use
+different algorithms from Rust's `libm`; Go also computes the `float32` transcendental calls in `float64` and
+rounds back. Go and Rust results can therefore differ in the last bits: results are not bit-identical across
+the two implementations.
 
-The Go tests hold every replayed result within each fixture row's tolerance,
-using the same bounds as the Rust tests: `abs(result - oracle) <= k * eps * scale`,
-with `eps = 2^-52` for `float64` and `2^-23` for `float32`. The row supplies
-`k` and `scale`, including cancellation scales where needed. These are the
-checked fixture bounds, not a promise of relative accuracy for every geometry.
-Small or distant targets and thin annuli can lose precision through cancellation.
+The Go tests hold every replayed result within each fixture row's tolerance, using the same bounds as the Rust
+tests: `abs(result - oracle) <= k * eps * scale`, with `eps = 2^-52` for `float64` and `2^-23` for `float32`.
+The row supplies `k` and `scale`, including cancellation scales where needed. These are the checked fixture
+bounds, not a promise of relative accuracy for every geometry. Small or distant targets and thin annuli can
+lose precision through cancellation.
 
-Products that feed a sum are written `T(x*y) + z`: the explicit conversion
-forces rounding of the product, so an architecture cannot fuse the operations
-into a fused multiply-add (FMA).
+Products that feed a sum are written `T(x*y) + z`: the explicit conversion forces rounding of the product, so
+an architecture cannot fuse the operations into a fused multiply-add (FMA).
 
 ## Tests
 
-From the repository root, run `tools/gate.sh`. The Go tests replay
-`tests/fixtures/values.tsv` and `values_f32.tsv`, plus the generated extension
-tables in `tests/data/` listed below (each has a `_f32.tsv` partner):
+Run `tools/gate.sh` from the repository root. Go tests replay `tests/fixtures/values.tsv` and
+`values_f32.tsv`, plus these generated `tests/data/` tables and their `_f32.tsv` partners:
 
-- `annulus_pairs.tsv`
-- `coaxial_cylinders.tsv`
-- `element_disk_offset.tsv`
-- `element_offset.tsv`
-- `gray_exchange.tsv`
-- `gray_network.tsv`
-- `perp_offset.tsv`
-- `sphere_offset.tsv`
-- `unequal_tubes.tsv`
+| Fixture tables |
+|---|
+| `annulus_pairs.tsv`, `coaxial_cylinders.tsv`, `element_offset.tsv` |
+| `gray_exchange.tsv`, `gray_network.tsv`, `perp_offset.tsv` |
+| `sphere_offset.tsv`, `unequal_tubes.tsv` |
 
-The gate also checks geometric properties and both floating types. Its Go
-steps use the following commands from `go/` (formatting commands run from
-the repository root):
+The gate also checks geometric properties and both floating types. Its Go steps use the following commands
+from `go/` (formatting commands run from the repository root):
 
 ```sh
 go build ./...
@@ -191,10 +173,9 @@ CGO_ENABLED=1 go test -race -count=1 ./...
 CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
 ```
 
-The lint configuration is `go/.golangci.yml`. From the repository root,
-`gofumpt -l go` and `goimports -l go` must print nothing. The gate runs installed
-formatters and linters and reports missing tools as skipped. The race detector
-requires a C compiler; without one the gate runs tests with `CGO_ENABLED=0`.
+The lint configuration is `go/.golangci.yml`. From the repository root, `gofumpt -l go` and `goimports -l go`
+must print nothing. The gate runs installed formatters and linters and reports missing tools as skipped. The
+race detector requires a C compiler; without one the gate runs tests with `CGO_ENABLED=0`.
 
 The gate cross builds with cgo disabled:
 
@@ -207,29 +188,22 @@ CGO_ENABLED=0 GOOS=linux GOARCH=s390x go build ./...
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The `linux/s390x` build checks a big-endian target. Cross builds check
-compilation, without executing target binaries. The gate uses `GOTOOLCHAIN=local`,
-`GOPROXY=off` and `GOWORK=off` and ends with `GATE GREEN` on success.
+The `linux/s390x` build checks a big-endian target. Cross builds check compilation, without executing target
+binaries. The gate uses `GOTOOLCHAIN=local`, `GOPROXY=off` and `GOWORK=off` and ends with `GATE GREEN` on
+success.
 
-To run just the five executable examples and two document tests:
+Run the five examples and two document tests with `cd go && go test -race -run 'Example|Docs' -v ./...`.
 
-```sh
-cd go
-go test -race -run 'Example|Docs' -v ./...
-```
-
-`TestDocsGoHoldsTheExample` checks the marked code and output below against
-`go/example_test.go` and reports the document line of an output mismatch.
-`TestDocsGoNamesEveryFunction` checks all 45 names against the existing port map.
+`TestDocsGoHoldsTheExample` checks the marked code and output below against `go/example_test.go` and reports
+the document line of an output mismatch. `TestDocsGoNamesEveryFunction` checks all 45 names against the
+existing port map.
 
 ## Example
 
-These snippets are the marked bodies of `ExampleCylinderEndToEnd` and
-`Example_errors` in [go/example_test.go](../go/example_test.go). Run each snippet in
-its own `main` function, importing `fmt` and `viewfactor` as above; the error
-example also imports `errors`.
-The executable examples use the first successful fixture rows for their
-functions; the error example uses the first reciprocity `NoValue` row.
+These snippets are the marked bodies of `ExampleCylinderEndToEnd` and `Example_errors` in
+[go/example_test.go](../go/example_test.go). Run each snippet in its own `main` function, importing `fmt` and
+`viewfactor` as above; the error example also imports `errors`. The executable examples use the first
+successful fixture rows for their functions; the error example uses the first reciprocity `NoValue` row.
 Numbers print with ten significant digits (`%.10g`).
 
 ```go
