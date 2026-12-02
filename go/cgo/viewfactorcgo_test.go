@@ -54,11 +54,10 @@ func entries() []entry {
 		{"element_to_coaxial_disk", viewfactor.ElementToCoaxialDisk[float64], ElementToCoaxialDisk, viewfactor.ElementToCoaxialDisk[float32], ElementToCoaxialDiskF32},
 		{"element_to_sphere", viewfactor.ElementToSphere[float64], ElementToSphere, viewfactor.ElementToSphere[float32], ElementToSphereF32},
 		{"parallel_rectangles_offset", rects(viewfactor.ParallelRectanglesOffset[float64]), rects(ParallelRectanglesOffset), rects(viewfactor.ParallelRectanglesOffset[float32]), rects(ParallelRectanglesOffsetF32)},
-		{"summation_remainder", idf(viewfactor.SummationRemainder[float64]), idf(SummationRemainder), idf(viewfactor.SummationRemainder[float32]), idf(SummationRemainderF32)},
+		{"summation_remainder", viewfactor.SummationRemainder[float64], SummationRemainder, viewfactor.SummationRemainder[float32], SummationRemainderF32},
 	}
 }
 
-func idf[T viewfactor.Float](f func([]T) (T, error)) func([]T) (T, error) { return f }
 func adapt[T viewfactor.Float](f any) func([]T) (T, error) {
 	if g, ok := f.(func([]T) (T, error)); ok {
 		return g
