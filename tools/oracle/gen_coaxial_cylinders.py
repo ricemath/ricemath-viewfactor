@@ -3,8 +3,8 @@ import argparse
 import math
 import pathlib
 import platform
-from types import ModuleType
 from importlib import import_module
+from types import ModuleType
 
 import numpy as np
 
@@ -18,6 +18,10 @@ NAMES = ["coaxial_cylinders_" + s for s in
 
 def forms(r: Num, length: Num, m: ModuleType) -> list[Num]:
     """Evaluate closed forms in mpmath (O) or the numpy operation-order mirror."""
+    if isinstance(r, np.float32):
+        values = forms(np.float64(r), np.float64(length), np)
+        f21, f22 = np.float32(values[0]), np.float32(values[2])
+        return [f21, r*f21, f22, (np.float32(1)-f21-f22)/np.float32(2)]
     one, two = type(r)(1), type(r)(2)
     pi = type(r)(str(mp.pi)) if m is mp else type(r)(np.pi)
     gap = (r-one)*(r+one)
@@ -74,7 +78,8 @@ def generate(date: str) -> None:
             independent = integrals(mr, ml)
             assert all(abs(o-s) <= mp.mpf("1e-20")*max(abs(o), mp.mpf("1e-40"))
                        for o, s in zip(oracle, independent, strict=True)), (r, length)
-            x = integrals(float(r), float(length), numeric=True) if index < 8 and not suffix else [None]*4
+            x = (integrals(float(r), float(length), numeric=True)
+                 if index < 8 and not suffix else [None]*4)
             with np.errstate(all="ignore"):
                 mirror = forms(r, length, np)
             for i, (o, v, xv) in enumerate(zip(oracle, mirror, x, strict=True)):
@@ -92,11 +97,11 @@ def generate(date: str) -> None:
                                 "-" if xv is None else repr(xv)])
         errors = [([0., 2., 1.], "InvalidInput:r_inner"),
                   ([1., 0., 1.], "InvalidInput:r_outer"),
-                  ([1., 2., 0.], "InvalidInput:length"),
+                  ([1., 2., 0.], "InvalidInput:l"),
                   ([1., 1., 1.], "InvalidInput:r_outer"),
                   ([2., 1., 1.], "InvalidInput:r_outer"),
                   ([np.finfo(dtype).tiny, np.finfo(dtype).max, 1.], "NoValue")]
-        for position, name in enumerate(("r_inner", "r_outer", "length")):
+        for position, name in enumerate(("r_inner", "r_outer", "l")):
             for bad in (-1., math.nan, math.inf, -math.inf):
                 args = [1., 2., 1.]
                 args[position] = bad
