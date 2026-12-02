@@ -1,4 +1,4 @@
-//! Tests of parallel_cylinders_unequal: the fixture rows (routes O and X, error rows) read by
+//! Tests of `parallel_cylinders_unequal`: the fixture rows (routes O and X, error rows) read by
 //! their own parser, and the route P properties.
 
 use ricemath_viewfactor::tubes_2d::{parallel_cylinders, parallel_cylinders_unequal};
@@ -116,7 +116,7 @@ fn falls_with_distance() {
 fn f32_near_f64() {
     let f64v = parallel_cylinders_unequal(1.0_f64, 2.0, 3.5).unwrap();
     let f32v = parallel_cylinders_unequal(1.0_f32, 2.0, 3.5).unwrap();
-    assert!((f64v - f32v as f64).abs() <= 1e-6, "{f64v} {f32v}");
+    assert!((f64v - f64::from(f32v)).abs() <= 1e-6, "{f64v} {f32v}");
 }
 
 /// Route P: a nonpositive or non-finite radius is refused, and names the radius.
