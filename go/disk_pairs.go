@@ -12,9 +12,7 @@ func disk[T Float](r1, r2, h T) T {
 // argument (r1, r2, h); NoValueError means a nonfinite result.
 func CoaxialDisks[T Float](r1, r2, h T) (T, error) {
 	if err := firstInputError(
-		checkPositive("r1", r1),
-		checkPositive("r2", r2),
-		checkPositive("h", h),
+		checkPositive("r1", r1), checkPositive("r2", r2), checkPositive("h", h),
 	); err != nil {
 		return 0, err
 	}
@@ -26,11 +24,8 @@ func CoaxialDisks[T Float](r1, r2, h T) (T, error) {
 // r_outer>r_inner and >0, then h>0, all finite; NoValueError means a nonfinite result.
 func DiskToCoaxialAnnulus[T Float](r1, rInner, rOuter, h T) (T, error) {
 	if err := firstInputError(
-		checkPositive("r1", r1),
-		checkNonNegative("r_inner", rInner),
-		checkPositive("r_outer", rOuter),
-		require(rOuter > rInner, "r_outer", "must be greater than r_inner"),
-		checkPositive("h", h),
+		checkPositive("r1", r1), checkNonNegative("r_inner", rInner), checkPositive("r_outer", rOuter),
+		require(rOuter > rInner, "r_outer", "must be greater than r_inner"), checkPositive("h", h),
 	); err != nil {
 		return 0, err
 	}
@@ -47,11 +42,8 @@ func DiskToCoaxialAnnulus[T Float](r1, rInner, rOuter, h T) (T, error) {
 // NoValueError means a nonfinite result. Thin source annuli lose precision.
 func AnnulusToCoaxialDisk[T Float](rInner, rOuter, r2, h T) (T, error) {
 	if err := firstInputError(
-		checkNonNegative("r_inner", rInner),
-		checkPositive("r_outer", rOuter),
-		require(rOuter > rInner, "r_outer", "must be greater than r_inner"),
-		checkPositive("r2", r2),
-		checkPositive("h", h),
+		checkNonNegative("r_inner", rInner), checkPositive("r_outer", rOuter), require(rOuter > rInner, "r_outer", "must be greater than r_inner"),
+		checkPositive("r2", r2), checkPositive("h", h),
 	); err != nil {
 		return 0, err
 	}
@@ -68,12 +60,8 @@ func AnnulusToCoaxialDisk[T Float](rInner, rOuter, r2, h T) (T, error) {
 // radii (0<=inner<outer), then h>0; NoValueError means a nonfinite result.
 func AnnulusToCoaxialAnnulus[T Float](r1Inner, r1Outer, r2Inner, r2Outer, h T) (T, error) {
 	if err := firstInputError(
-		checkNonNegative("r1_inner", r1Inner),
-		checkPositive("r1_outer", r1Outer),
-		require(r1Outer > r1Inner, "r1_outer", "must be greater than r1_inner"),
-		checkNonNegative("r2_inner", r2Inner),
-		checkPositive("r2_outer", r2Outer),
-		require(r2Outer > r2Inner, "r2_outer", "must be greater than r2_inner"),
+		checkNonNegative("r1_inner", r1Inner), checkPositive("r1_outer", r1Outer), require(r1Outer > r1Inner, "r1_outer", "must be greater than r1_inner"),
+		checkNonNegative("r2_inner", r2Inner), checkPositive("r2_outer", r2Outer), require(r2Outer > r2Inner, "r2_outer", "must be greater than r2_inner"),
 		checkPositive("h", h),
 	); err != nil {
 		return 0, err

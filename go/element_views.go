@@ -8,9 +8,7 @@ import "math"
 // NoValueError means a nonfinite result.
 func ElementToParallelRectangle[T Float](a, b, c T) (T, error) {
 	if err := firstInputError(
-		checkPositive("a", a),
-		checkPositive("b", b),
-		checkPositive("c", c),
+		checkPositive("a", a), checkPositive("b", b), checkPositive("c", c),
 	); err != nil {
 		return 0, err
 	}
@@ -26,9 +24,7 @@ func ElementToParallelRectangle[T Float](a, b, c T) (T, error) {
 // NoValueError means a nonfinite result.
 func ElementToPerpendicularRectangle[T Float](a, b, c T) (T, error) {
 	if err := firstInputError(
-		checkPositive("a", a),
-		checkPositive("b", b),
-		checkPositive("c", c),
+		checkPositive("a", a), checkPositive("b", b), checkPositive("c", c),
 	); err != nil {
 		return 0, err
 	}
@@ -45,8 +41,7 @@ func ElementToPerpendicularRectangle[T Float](a, b, c T) (T, error) {
 // NoValueError means a nonfinite result.
 func ElementToCoaxialDisk[T Float](r, h T) (T, error) {
 	if err := firstInputError(
-		checkPositive("r", r),
-		checkPositive("h", h),
+		checkPositive("r", r), checkPositive("h", h),
 	); err != nil {
 		return 0, err
 	}
@@ -60,9 +55,7 @@ func ElementToCoaxialDisk[T Float](r, h T) (T, error) {
 // NoValueError means a nonfinite result.
 func ElementToSphere[T Float](r, d T) (T, error) {
 	if err := firstInputError(
-		checkPositive("r", r),
-		checkPositive("d", d),
-		require(d > r, "d", "must be greater than r"),
+		checkPositive("r", r), checkPositive("d", d), require(d > r, "d", "must be greater than r"),
 	); err != nil {
 		return 0, err
 	}
@@ -113,13 +106,8 @@ func cornerSum[T Float](x0, x1, y0, y1, c T, perpendicular bool) (T, error) {
 // then finite positive c; NoValueError means nonfinite corner arithmetic or result.
 func ElementToParallelRectangleOffset[T Float](x0, x1, y0, y1, c T) (T, error) {
 	if err := firstInputError(
-		checkFinite("x0", x0),
-		checkFinite("x1", x1),
-		require(x0 < x1, "x1", "must be greater than x0"),
-		checkFinite("y0", y0),
-		checkFinite("y1", y1),
-		require(y0 < y1, "y1", "must be greater than y0"),
-		checkPositive("c", c),
+		checkFinite("x0", x0), checkFinite("x1", x1), require(x0 < x1, "x1", "must be greater than x0"), checkFinite("y0", y0), checkFinite("y1", y1),
+		require(y0 < y1, "y1", "must be greater than y0"), checkPositive("c", c),
 	); err != nil {
 		return 0, err
 	}
@@ -132,13 +120,8 @@ func ElementToParallelRectangleOffset[T Float](x0, x1, y0, y1, c T) (T, error) {
 // NoValueError means nonfinite corner arithmetic or result.
 func ElementToPerpendicularRectangleOffset[T Float](d, y0, y1, z0, z1 T) (T, error) {
 	if err := firstInputError(
-		checkPositive("d", d),
-		checkFinite("y0", y0),
-		checkFinite("y1", y1),
-		require(y0 < y1, "y1", "must be greater than y0"),
-		checkNonNegative("z0", z0),
-		checkFinite("z1", z1),
-		require(z0 < z1, "z1", "must be greater than z0"),
+		checkPositive("d", d), checkFinite("y0", y0), checkFinite("y1", y1), require(y0 < y1, "y1", "must be greater than y0"), checkNonNegative("z0", z0),
+		checkFinite("z1", z1), require(z0 < z1, "z1", "must be greater than z0"),
 	); err != nil {
 		return 0, err
 	}
@@ -162,10 +145,7 @@ func offsetParts[T Float](r, h, e T) (q, a, s T) {
 // NoValueError means a nonfinite result.
 func ElementToParallelDiskOffset[T Float](r, h, e T) (T, error) {
 	if err := firstInputError(
-		checkPositive("r", r),
-		checkPositive("h", h),
-		checkFinite("e", e),
-		require(e >= 0, "e", "must be at least 0"),
+		checkPositive("r", r), checkPositive("h", h), checkFinite("e", e), require(e >= 0, "e", "must be at least 0"),
 	); err != nil {
 		return 0, err
 	}
@@ -187,12 +167,8 @@ func ElementToParallelDiskOffset[T Float](r, h, e T) (T, error) {
 // NoValueError means a nonfinite result.
 func ElementToParallelAnnulusOffset[T Float](rInner, rOuter, h, e T) (T, error) {
 	if err := firstInputError(
-		checkPositive("r_inner", rInner),
-		checkPositive("r_outer", rOuter),
-		require(rOuter > rInner, "r_outer", "must be greater than r_inner"),
-		checkPositive("h", h),
-		checkFinite("e", e),
-		require(e >= 0, "e", "must be at least 0"),
+		checkPositive("r_inner", rInner), checkPositive("r_outer", rOuter), require(rOuter > rInner, "r_outer", "must be greater than r_inner"),
+		checkPositive("h", h), checkFinite("e", e), require(e >= 0, "e", "must be at least 0"),
 	); err != nil {
 		return 0, err
 	}
