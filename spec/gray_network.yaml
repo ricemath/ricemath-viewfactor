@@ -21,6 +21,6 @@ validation:
     what: "Independent numpy.linalg.solve checked against O and replayed for both precisions"
     test: tests/gray_network.rs
   - route: P
-    what: "two_surface_limit and generated replays: two-surface closed form, black surfaces, equal eb, and energy conservation within summed component bounds"
+    what: "Generated replays: two-surface closed form, black surfaces, equal eb, and energy conservation within summed component bounds"
     test: tests/gray_network.rs
 types: [f32, f64]

@@ -226,16 +226,16 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
 /// # Usage
 /// Supply row-major `f` (n by n), positive areas, emissivities in (0,1], and finite
 /// nonnegative black-body emissive powers `eb`. Reciprocity is the caller's responsibility.
-/// Rows of `f` must sum to 1 within 2^-10. No normalization is performed.
+/// Rows must sum to 1 within 2^-10; no normalization is performed.
 /// `work` needs n*(n+1) elements; `q` needs exactly n. No allocation occurs.
-/// The augmented radiosity system `J_i-(1-e_i)*sum(F_ij*J_j)=e_i*eb_i` is solved
-/// by Gaussian elimination with partial pivoting (first maximum, ascending rows).
+/// Solve `J_i-(1-e_i)*sum(F_ij*J_j)=e_i*eb_i` by partial-pivot Gaussian elimination
+/// (first maximum, ascending rows), then back substitution.
 /// Back substitution precedes `q_i=A_i*(J_i-sum(F_ij*J_j))`, also for black surfaces.
 /// Workspace and output may be modified on a numerical failure.
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid argument in signature order:
 /// `n`, `f`, `area`, `emissivity`, `eb`, `work`, `q`. `n` must be at least 1;
-/// dimensions must fit usize, slice lengths must match, and inputs must be finite.
+/// Sizes must fit usize, lengths must match, and inputs must be finite.
 /// [`Error::NoValue`] indicates a zero pivot or nonfinite arithmetic or heat flow.
 /// # Examples
 /// ```
@@ -258,11 +258,8 @@ pub fn gray_enclosure_heat_flows<T: Float>(
     q: &mut [T],
 ) -> Result<(), Error> {
     require(n >= 1, "n", "must be at least 1")?;
-    require(
-        n.checked_mul(n) == Some(f.len()),
-        "f",
-        "must have n*n entries",
-    )?;
+    let square = n.checked_mul(n);
+    require(square == Some(f.len()), "f", "needs n*n entries")?;
     for row in f.chunks_exact(n) {
         let mut sum = T::ZERO;
         for &value in row {
@@ -291,11 +288,8 @@ pub fn gray_enclosure_heat_flows<T: Float>(
         name: "work",
         reason: "size overflow",
     })?;
-    require(
-        n.checked_mul(width).is_some_and(|s| work.len() >= s),
-        "work",
-        "needs n*(n+1) entries",
-    )?;
+    let fits = n.checked_mul(width).is_some_and(|s| work.len() >= s);
+    require(fits, "work", "needs n*(n+1) entries")?;
     require(q.len() == n, "q", "must have n entries")?;
     for (i, ((row, &e), &power)) in f.chunks_exact(n).zip(emissivity).zip(eb).enumerate() {
         for (j, &factor) in row.iter().enumerate() {
