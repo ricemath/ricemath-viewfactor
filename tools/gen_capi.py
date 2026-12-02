@@ -1,9 +1,9 @@
 """Generate the C99 declarations from the deliberately restricted Rust C interface."""
 
 import argparse
-from collections.abc import Iterator
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -125,6 +125,16 @@ def macro(text: str, number: int) -> tuple[str, list[str]]:
         for name, typ in ((wide, "double"), (narrow, "float"))]
 
 
+def explicit(lines: Iterator[tuple[int, str]], text: str, number: int) -> list[str]:
+    """Read explicit signatures, also checking the macro's detail contract."""
+    signature = text
+    while "{" not in signature:
+        signature += " " + next(lines)[1].strip()
+    signature = signature.replace("$($arg: $t,)+", "").replace("$t", "f64")
+    result = function(signature.replace("$name", "template"), number)
+    return [] if "$name" in text else [result]
+
+
 def generate(source: str) -> str:
     """Scan declarations in source order, rejecting unsupported public ABI syntax."""
     output, docs, group = [PREAMBLE.rstrip()], [], ""
@@ -147,14 +157,8 @@ def generate(source: str) -> str:
                 output.append(f"/* {label} */")
                 group = label
             output.extend(declarations)
-        elif re.match(r'pub (?:unsafe )?extern "C" fn ', text) :
-            signature = text
-            while "{" not in signature:
-                signature += " " + next(lines)[1].strip()
-            signature = signature.replace("$($arg: $t,)+", "").replace("$t", "f64")
-            output.append(function(signature.replace("$name", "template"), number))
-            if "$name" in text:
-                output.pop()
+        elif re.match(r'pub (?:unsafe )?extern "C" fn ', text):
+            output.extend(explicit(lines, text, number))
         docs = []
     return "\n".join(output) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
