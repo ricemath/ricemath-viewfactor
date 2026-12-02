@@ -174,7 +174,7 @@ tables in `tests/data/` listed below (each has a `_f32.tsv` partner):
 - `element_offset.tsv`
 - `gray_exchange.tsv`
 - `gray_network.tsv`
-- `perpendicular_offset.tsv`
+- `perp_offset.tsv`
 - `sphere_offset.tsv`
 - `unequal_tubes.tsv`
 
