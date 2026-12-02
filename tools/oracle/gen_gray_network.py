@@ -40,6 +40,7 @@ def mirror(f: np.ndarray, a: np.ndarray, e: np.ndarray, b: np.ndarray) -> np.nda
 
 def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
     """Write 16 physical cases and named error cases using exact float inputs."""
+    limits = np.finfo("float32" if dtype == np.float32 else "float64")
     p = float(2 / mp.pi * (mp.log(mp.mpf(4) / 3) / 2
               + 2 * mp.sqrt(2) * mp.atan(1 / mp.sqrt(2)) - mp.pi / 2))
     t = (1 - p) / 4
@@ -65,7 +66,7 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
             xj = np.linalg.solve(np.eye(n)-(1-e.astype(float))[:, None]*f, e.astype(float)*b)
             x = a * (xj - f @ xj)
             scale = float(max(1, *map(abs,o), *(v*w for v,w in zip(am,bm,strict=True))))
-            eps = float(np.finfo(dtype).eps)
+            eps = float(limits.eps)
             worst = max(abs(float(y)-float(z))/(eps*scale)
                         for y, z in zip(mirror(f,a,e,b), o, strict=True))
             k = 2 ** math.ceil(math.log2(max(16, 4*worst)))
@@ -80,8 +81,8 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
         for value in ("", ("nan", "0", "0", "-1")[column]):
             args = ["1"] * 4
             args[column] = value
-            errors.append((1, *args, 2, 1, name))
-    big = repr(float(np.finfo(dtype).max))
+            errors.append((1, args[0], args[1], args[2], args[3], 2, 1, name))
+    big = repr(float(limits.max))
     errors.append((2,"0,1,1,0",big+","+big,"1,1",big+",0",6,2,"NoValue"))
     for n, f, a, e, b, w, q, error in errors:
         tag = "NoValue" if error == "NoValue" else "InvalidInput:"+error
@@ -101,6 +102,6 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    mp.mp.dps = 50
-    for precision in (np.float64, np.float32):
-        generate(parser.parse_args().date, precision)
+    with mp.workdps(50):
+        for precision in (np.float64, np.float32):
+            generate(parser.parse_args().date, precision)
