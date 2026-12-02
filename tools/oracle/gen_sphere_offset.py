@@ -102,8 +102,7 @@ def generate(date: str) -> None:
                   f"Python {platform.python_version()}; mpmath {mp.__version__}; "
                   f"numpy {np.__version__}; scipy {scipy.__version__}; O: 50 digits; "
                   "f32 inputs rounded before O; o nearest f64; o_dec 30 digits; errors in order; "
-                  "|y-o| <= k*eps*scale; eps=2^-52 or 2^-23; "
-                  "scale=sum(abs(corners)) or abs(O); "
+                  "|y-o| <= k*eps*scale; eps=2^-52 or 2^-23; scale=sum(abs(corners)) or abs(O); "
                   "k=power of two >= max(16,4*mirror error/(eps*scale)) per row; "
                   "X: scipy dblquad all value rows f64; |y-x| <= k*eps*scale+|x-o|; '-' absent\n")
         columns = ("function\t"+"\t".join(f"a{i}" for i in range(1,10))
