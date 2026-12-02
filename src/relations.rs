@@ -6,7 +6,7 @@
 //! from one surface of a closed enclosure sum to 1) gives the last unknown view factor of a
 //! surface.
 
-use crate::error::{Error, check_fraction, check_positive, finite_value, require};
+use crate::error::{Error, check_fraction, check_non_negative, check_positive, finite_value, require};
 use crate::float::Float;
 
 /// The view factor `F21` from `F12` by reciprocity: `F21 = F12 A1 / A2`.
@@ -218,4 +218,91 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
         });
     }
     Ok(ratio)
+}
+
+/// Net outward heat flows of an n-surface gray diffuse enclosure.
+/// # Usage
+/// Supply row-major `f` (n by n), positive areas, emissivities in (0,1], and finite
+/// nonnegative black-body emissive powers `eb`. Reciprocity is the caller's responsibility.
+/// Rows of `f` must sum to 1 within 2^-10. No normalization is performed.
+/// `work` needs n*(n+1) elements; `q` needs exactly n. No allocation occurs.
+/// The augmented radiosity system J_i-(1-e_i)*sum(F_ij*J_j)=e_i*eb_i is solved
+/// by Gaussian elimination with partial pivoting (first maximum, ascending rows).
+/// Back substitution precedes q_i=A_i*(J_i-sum(F_ij*J_j)), also for black surfaces.
+/// Workspace and output may be modified on a numerical failure.
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument in signature order:
+/// `n`, `f`, `area`, `emissivity`, `eb`, `work`, `q`. `n` must be at least 1;
+/// dimensions must fit usize, slice lengths must match, and inputs must be finite.
+/// [`Error::NoValue`] indicates a zero pivot or nonfinite arithmetic or heat flow.
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::relations::gray_enclosure_heat_flows;
+/// let mut q = [0.0; 2];
+/// gray_enclosure_heat_flows(2, &[0.0, 1.0, 1.0, 0.0], &[1.0; 2],
+///     &[1.0; 2], &[10.0, 4.0], &mut [0.0; 6], &mut q)?;
+/// assert_eq!(q, [6.0, -6.0]);
+/// # Ok::<(), ricemath_viewfactor::Error>(())
+/// ```
+/// # See also
+/// [`two_surface_exchange`] gives the closed two-surface exchange factor.
+pub fn gray_enclosure_heat_flows<T: Float>(
+    n: usize, f: &[T], area: &[T], emissivity: &[T], eb: &[T],
+    work: &mut [T], q: &mut [T],
+) -> Result<(), Error> {
+    require(n >= 1, "n", "must be at least 1")?;
+    require(n.checked_mul(n) == Some(f.len()), "f", "must have n*n entries")?;
+    for row in f.chunks_exact(n) {
+        let mut sum = T::ZERO;
+        for &value in row { check_fraction("f", value)?; sum = sum + value; }
+        require((sum - T::ONE).abs() <= T::from_f64(1.0 / 1024.0), "f", "row must sum to 1")?;
+    }
+    require(area.len() == n, "area", "must have n entries")?;
+    for &value in area { check_positive("area", value)?; }
+    require(emissivity.len() == n, "emissivity", "must have n entries")?;
+    for &value in emissivity { check_emissivity("emissivity", value)?; }
+    require(eb.len() == n, "eb", "must have n entries")?;
+    for &value in eb { check_non_negative("eb", value)?; }
+    let width = n.checked_add(1).ok_or(Error::InvalidInput { name: "work", reason: "size overflow" })?;
+    require(n.checked_mul(width).is_some_and(|s| work.len() >= s), "work", "needs n*(n+1) entries")?;
+    require(q.len() == n, "q", "must have n entries")?;
+    for (i, ((row, &e), &power)) in f.chunks_exact(n).zip(emissivity).zip(eb).enumerate() {
+        for (j, &factor) in row.iter().enumerate() {
+            *cell(work, i * width + j)? = (if i == j { T::ONE } else { T::ZERO }) - (T::ONE - e) * factor;
+        }
+        *cell(work, i * width + n)? = e * power;
+    }
+    for k in 0..n {
+        let mut pivot = k;
+        for i in k + 1..n {
+            if cell(work, i * width + k)?.abs() > cell(work, pivot * width + k)?.abs() { pivot = i; }
+        }
+        for j in 0..width { work.swap(k * width + j, pivot * width + j); }
+        let diagonal = *cell(work, k * width + k)?;
+        if diagonal == T::ZERO { return Err(Error::NoValue { reason: "zero pivot" }); }
+        for i in k + 1..n {
+            let multiplier = *cell(work, i * width + k)? / diagonal;
+            *cell(work, i * width + k)? = T::ZERO;
+            for j in k + 1..width {
+                let value = *cell(work, i * width + j)? - multiplier * *cell(work, k * width + j)?;
+                *cell(work, i * width + j)? = value;
+            }
+        }
+    }
+    for i in (0..n).rev() {
+        let mut rhs = *cell(work, i * width + n)?;
+        for j in i + 1..n { rhs = rhs - *cell(work, i * width + j)? * *cell(work, j * width + n)?; }
+        let diagonal = *cell(work, i * width + i)?;
+        *cell(work, i * width + n)? = finite_value(rhs / diagonal)?;
+    }
+    for (i, ((row, &a), output)) in f.chunks_exact(n).zip(area).zip(q).enumerate() {
+        let mut irradiation = T::ZERO;
+        for (j, &factor) in row.iter().enumerate() { irradiation = irradiation + factor * *cell(work, j * width + n)?; }
+        *output = finite_value(a * (*cell(work, i * width + n)? - irradiation))?;
+    }
+    Ok(())
+}
+
+fn cell<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
+    values.get_mut(index).ok_or(Error::NoValue { reason: "matrix index outside workspace" })
 }
