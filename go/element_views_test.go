@@ -2,131 +2,42 @@ package viewfactor
 
 import (
 	"math"
+	"strings"
 	"testing"
 )
 
-func TestElementToParallelRectangleReplay(t *testing.T) {
-	replayElementToParallelRectangle[float64](t)
-	replayElementToParallelRectangle[float32](t)
+func TestElementToParallelRectangleReplays(t *testing.T) {
+	elementViewReplays[float64](t)
+	elementViewReplays[float32](t)
 }
 
-func replayElementToParallelRectangle[T Float](t *testing.T) {
-	r := replayTable(t, "../tests/fixtures/values"+suffix[T]()+".tsv", "element_to_parallel_rectangle", []string{"a1", "a2", "a3"}, func(a []T) (T, error) { return ElementToParallelRectangle(a[0], a[1], a[2]) }, false)
-	t.Logf("element_to_parallel_rectangle%s: %+v", suffix[T](), r)
-	wantX := 0
-	if is32[T]() {
-		wantX = 0
+// Given generated reference tables, when each function is replayed in both types,
+// then every oracle, quadrature, and error row passes with exact coverage counts.
+func elementViewReplays[T Float](t *testing.T) {
+	for _, tc := range []struct {
+		name, path, columns       string
+		rows, errors, errors32, x int
+		f                         func([]T) (T, error)
+	}{
+		{"element_to_parallel_rectangle", "../tests/fixtures/values", "a1 a2 a3", 65, 12, 12, 0, func(a []T) (T, error) { return ElementToParallelRectangle(a[0], a[1], a[2]) }},
+		{"element_to_perpendicular_rectangle", "../tests/fixtures/values", "a1 a2 a3", 68, 12, 12, 8, func(a []T) (T, error) { return ElementToPerpendicularRectangle(a[0], a[1], a[2]) }},
+		{"element_to_coaxial_disk", "../tests/fixtures/values", "a1 a2", 21, 8, 8, 8, func(a []T) (T, error) { return ElementToCoaxialDisk(a[0], a[1]) }},
+		{"element_to_sphere", "../tests/fixtures/values", "a1 a2", 19, 10, 10, 0, func(a []T) (T, error) { return ElementToSphere(a[0], a[1]) }},
+		{"element_to_parallel_rectangle_offset", "../tests/data/element_offset", "a1 a2 a3 a4 a5", 20, 4, 5, 8, func(a []T) (T, error) { return ElementToParallelRectangleOffset(a[0], a[1], a[2], a[3], a[4]) }},
+		{"element_to_perpendicular_rectangle_offset", "../tests/data/element_offset", "a1 a2 a3 a4 a5", 20, 4, 5, 8, func(a []T) (T, error) { return ElementToPerpendicularRectangleOffset(a[0], a[1], a[2], a[3], a[4]) }},
+		{"element_to_parallel_disk_offset", "../tests/data/element_disk_offset", "a1 a2 a3", 40, 15, 15, 8, func(a []T) (T, error) { return ElementToParallelDiskOffset(a[0], a[1], a[2]) }},
+		{"element_to_parallel_annulus_offset", "../tests/data/element_disk_offset", "a1 a2 a3 a4", 46, 21, 21, 8, func(a []T) (T, error) { return ElementToParallelAnnulusOffset(a[0], a[1], a[2], a[3]) }},
+	} {
+		t.Run(tc.name+suffix[T](), func(t *testing.T) {
+			r := replayTable(t, tc.path+suffix[T]()+".tsv", tc.name, strings.Fields(tc.columns), tc.f, false)
+			wantErrors, wantX := tc.errors, tc.x
+			if is32[T]() {
+				wantErrors, wantX = tc.errors32, 0
+			}
+			t.Logf("%s%s: %+v", tc.name, suffix[T](), r)
+			check(t, r.rows == tc.rows && r.errorRows == wantErrors && r.xRows == wantX, r)
+		})
 	}
-	check(t, r.rows == 65 && r.errorRows == 12 && r.xRows == wantX, r)
-}
-
-func TestElementToPerpendicularRectangleReplay(t *testing.T) {
-	replayElementToPerpendicularRectangle[float64](t)
-	replayElementToPerpendicularRectangle[float32](t)
-}
-
-func replayElementToPerpendicularRectangle[T Float](t *testing.T) {
-	r := replayTable(t, "../tests/fixtures/values"+suffix[T]()+".tsv", "element_to_perpendicular_rectangle", []string{"a1", "a2", "a3"}, func(a []T) (T, error) { return ElementToPerpendicularRectangle(a[0], a[1], a[2]) }, false)
-	t.Logf("element_to_perpendicular_rectangle%s: %+v", suffix[T](), r)
-	wantX := 8
-	if is32[T]() {
-		wantX = 0
-	}
-	check(t, r.rows == 68 && r.errorRows == 12 && r.xRows == wantX, r)
-}
-
-func TestElementToCoaxialDiskReplay(t *testing.T) {
-	replayElementToCoaxialDisk[float64](t)
-	replayElementToCoaxialDisk[float32](t)
-}
-
-func replayElementToCoaxialDisk[T Float](t *testing.T) {
-	r := replayTable(t, "../tests/fixtures/values"+suffix[T]()+".tsv", "element_to_coaxial_disk", []string{"a1", "a2"}, func(a []T) (T, error) { return ElementToCoaxialDisk(a[0], a[1]) }, false)
-	t.Logf("element_to_coaxial_disk%s: %+v", suffix[T](), r)
-	wantX := 8
-	if is32[T]() {
-		wantX = 0
-	}
-	check(t, r.rows == 21 && r.errorRows == 8 && r.xRows == wantX, r)
-}
-
-func TestElementToSphereReplay(t *testing.T) {
-	replayElementToSphere[float64](t)
-	replayElementToSphere[float32](t)
-}
-
-func replayElementToSphere[T Float](t *testing.T) {
-	r := replayTable(t, "../tests/fixtures/values"+suffix[T]()+".tsv", "element_to_sphere", []string{"a1", "a2"}, func(a []T) (T, error) { return ElementToSphere(a[0], a[1]) }, false)
-	t.Logf("element_to_sphere%s: %+v", suffix[T](), r)
-	wantX := 0
-	if is32[T]() {
-		wantX = 0
-	}
-	check(t, r.rows == 19 && r.errorRows == 10 && r.xRows == wantX, r)
-}
-
-func TestElementToParallelRectangleOffsetReplay(t *testing.T) {
-	replayElementToParallelRectangleOffset[float64](t)
-	replayElementToParallelRectangleOffset[float32](t)
-}
-
-func replayElementToParallelRectangleOffset[T Float](t *testing.T) {
-	r := replayTable(t, "../tests/data/element_offset"+suffix[T]()+".tsv", "element_to_parallel_rectangle_offset", []string{"a1", "a2", "a3", "a4", "a5"}, func(a []T) (T, error) { return ElementToParallelRectangleOffset(a[0], a[1], a[2], a[3], a[4]) }, false)
-	t.Logf("element_to_parallel_rectangle_offset%s: %+v", suffix[T](), r)
-	wantErrors := 4
-	wantX := 8
-	if is32[T]() {
-		wantX = 0
-		wantErrors = 5
-	}
-	check(t, r.rows == 20 && r.errorRows == wantErrors && r.xRows == wantX, r)
-}
-
-func TestElementToPerpendicularRectangleOffsetReplay(t *testing.T) {
-	replayElementToPerpendicularRectangleOffset[float64](t)
-	replayElementToPerpendicularRectangleOffset[float32](t)
-}
-
-func replayElementToPerpendicularRectangleOffset[T Float](t *testing.T) {
-	r := replayTable(t, "../tests/data/element_offset"+suffix[T]()+".tsv", "element_to_perpendicular_rectangle_offset", []string{"a1", "a2", "a3", "a4", "a5"}, func(a []T) (T, error) { return ElementToPerpendicularRectangleOffset(a[0], a[1], a[2], a[3], a[4]) }, false)
-	t.Logf("element_to_perpendicular_rectangle_offset%s: %+v", suffix[T](), r)
-	wantErrors := 4
-	wantX := 8
-	if is32[T]() {
-		wantX = 0
-		wantErrors = 5
-	}
-	check(t, r.rows == 20 && r.errorRows == wantErrors && r.xRows == wantX, r)
-}
-
-func TestElementToParallelDiskOffsetReplay(t *testing.T) {
-	replayElementToParallelDiskOffset[float64](t)
-	replayElementToParallelDiskOffset[float32](t)
-}
-
-func replayElementToParallelDiskOffset[T Float](t *testing.T) {
-	r := replayTable(t, "../tests/data/element_disk_offset"+suffix[T]()+".tsv", "element_to_parallel_disk_offset", []string{"a1", "a2", "a3"}, func(a []T) (T, error) { return ElementToParallelDiskOffset(a[0], a[1], a[2]) }, false)
-	t.Logf("element_to_parallel_disk_offset%s: %+v", suffix[T](), r)
-	wantX := 8
-	if is32[T]() {
-		wantX = 0
-	}
-	check(t, r.rows == 40 && r.errorRows == 15 && r.xRows == wantX, r)
-}
-
-func TestElementToParallelAnnulusOffsetReplay(t *testing.T) {
-	replayElementToParallelAnnulusOffset[float64](t)
-	replayElementToParallelAnnulusOffset[float32](t)
-}
-
-func replayElementToParallelAnnulusOffset[T Float](t *testing.T) {
-	r := replayTable(t, "../tests/data/element_disk_offset"+suffix[T]()+".tsv", "element_to_parallel_annulus_offset", []string{"a1", "a2", "a3", "a4"}, func(a []T) (T, error) { return ElementToParallelAnnulusOffset(a[0], a[1], a[2], a[3]) }, false)
-	t.Logf("element_to_parallel_annulus_offset%s: %+v", suffix[T](), r)
-	wantX := 8
-	if is32[T]() {
-		wantX = 0
-	}
-	check(t, r.rows == 46 && r.errorRows == 21 && r.xRows == wantX, r)
 }
 
 // Given large or low targets, when evaluated, then the geometric limits hold.

@@ -2,67 +2,35 @@ package viewfactor
 
 import (
 	"math"
+	"strings"
 	"testing"
 )
 
-func TestCoaxialDisksReplay(t *testing.T) {
-	replayCoaxialDisks[float64](t)
-	replayCoaxialDisks[float32](t)
-}
+func TestCoaxialDisksReplays(t *testing.T) { diskPairReplays[float64](t); diskPairReplays[float32](t) }
 
-func replayCoaxialDisks[T Float](t *testing.T) {
-	r := replayTable(t, "../tests/fixtures/values"+suffix[T]()+".tsv", "coaxial_disks", []string{"a1", "a2", "a3"}, func(a []T) (T, error) { return CoaxialDisks(a[0], a[1], a[2]) }, false)
-	t.Logf("coaxial_disks%s: %+v", suffix[T](), r)
-	wantX := 8
-	if is32[T]() {
-		wantX = 0
+// Given generated reference tables, when each function is replayed in both types,
+// then every oracle, quadrature, and error row passes with exact coverage counts.
+func diskPairReplays[T Float](t *testing.T) {
+	for _, tc := range []struct {
+		name, path, columns       string
+		rows, errors, errors32, x int
+		f                         func([]T) (T, error)
+	}{
+		{"coaxial_disks", "../tests/fixtures/values", "a1 a2 a3", 44, 12, 12, 8, func(a []T) (T, error) { return CoaxialDisks(a[0], a[1], a[2]) }},
+		{"disk_to_coaxial_annulus", "../tests/fixtures/values", "a1 a2 a3 a4", 39, 17, 17, 0, func(a []T) (T, error) { return DiskToCoaxialAnnulus(a[0], a[1], a[2], a[3]) }},
+		{"annulus_to_coaxial_disk", "../tests/data/annulus_pairs", "a1 a2 a3 a4", 12, 4, 4, 4, func(a []T) (T, error) { return AnnulusToCoaxialDisk(a[0], a[1], a[2], a[3]) }},
+		{"annulus_to_coaxial_annulus", "../tests/data/annulus_pairs", "a1 a2 a3 a4 a5", 12, 4, 4, 4, func(a []T) (T, error) { return AnnulusToCoaxialAnnulus(a[0], a[1], a[2], a[3], a[4]) }},
+	} {
+		t.Run(tc.name+suffix[T](), func(t *testing.T) {
+			r := replayTable(t, tc.path+suffix[T]()+".tsv", tc.name, strings.Fields(tc.columns), tc.f, false)
+			wantErrors, wantX := tc.errors, tc.x
+			if is32[T]() {
+				wantErrors, wantX = tc.errors32, 0
+			}
+			t.Logf("%s%s: %+v", tc.name, suffix[T](), r)
+			check(t, r.rows == tc.rows && r.errorRows == wantErrors && r.xRows == wantX, r)
+		})
 	}
-	check(t, r.rows == 44 && r.errorRows == 12 && r.xRows == wantX, r)
-}
-
-func TestDiskToCoaxialAnnulusReplay(t *testing.T) {
-	replayDiskToCoaxialAnnulus[float64](t)
-	replayDiskToCoaxialAnnulus[float32](t)
-}
-
-func replayDiskToCoaxialAnnulus[T Float](t *testing.T) {
-	r := replayTable(t, "../tests/fixtures/values"+suffix[T]()+".tsv", "disk_to_coaxial_annulus", []string{"a1", "a2", "a3", "a4"}, func(a []T) (T, error) { return DiskToCoaxialAnnulus(a[0], a[1], a[2], a[3]) }, false)
-	t.Logf("disk_to_coaxial_annulus%s: %+v", suffix[T](), r)
-	wantX := 0
-	if is32[T]() {
-		wantX = 0
-	}
-	check(t, r.rows == 39 && r.errorRows == 17 && r.xRows == wantX, r)
-}
-
-func TestAnnulusToCoaxialDiskReplay(t *testing.T) {
-	replayAnnulusToCoaxialDisk[float64](t)
-	replayAnnulusToCoaxialDisk[float32](t)
-}
-
-func replayAnnulusToCoaxialDisk[T Float](t *testing.T) {
-	r := replayTable(t, "../tests/data/annulus_pairs"+suffix[T]()+".tsv", "annulus_to_coaxial_disk", []string{"a1", "a2", "a3", "a4"}, func(a []T) (T, error) { return AnnulusToCoaxialDisk(a[0], a[1], a[2], a[3]) }, false)
-	t.Logf("annulus_to_coaxial_disk%s: %+v", suffix[T](), r)
-	wantX := 4
-	if is32[T]() {
-		wantX = 0
-	}
-	check(t, r.rows == 12 && r.errorRows == 4 && r.xRows == wantX, r)
-}
-
-func TestAnnulusToCoaxialAnnulusReplay(t *testing.T) {
-	replayAnnulusToCoaxialAnnulus[float64](t)
-	replayAnnulusToCoaxialAnnulus[float32](t)
-}
-
-func replayAnnulusToCoaxialAnnulus[T Float](t *testing.T) {
-	r := replayTable(t, "../tests/data/annulus_pairs"+suffix[T]()+".tsv", "annulus_to_coaxial_annulus", []string{"a1", "a2", "a3", "a4", "a5"}, func(a []T) (T, error) { return AnnulusToCoaxialAnnulus(a[0], a[1], a[2], a[3], a[4]) }, false)
-	t.Logf("annulus_to_coaxial_annulus%s: %+v", suffix[T](), r)
-	wantX := 4
-	if is32[T]() {
-		wantX = 0
-	}
-	check(t, r.rows == 12 && r.errorRows == 4 && r.xRows == wantX, r)
 }
 
 // Given valid geometries, when disks and annuli are evaluated, then reciprocity,
