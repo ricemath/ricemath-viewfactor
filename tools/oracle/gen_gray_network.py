@@ -21,17 +21,14 @@ def mirror(f: np.ndarray, a: np.ndarray, e: np.ndarray, b: np.ndarray) -> np.nda
     """Mirror ascending partial-pivot elimination and back substitution in the input type."""
     n, one = len(a), f.dtype.type(1)
     w = np.zeros((n, n + 1), dtype=f.dtype)
-    for i in range(n):
-        for j in range(n):
-            w[i, j] = (one if i == j else one * 0) - (one - e[i]) * f[i, j]
-        w[i, n] = e[i] * b[i]
+    w[:, :n] = np.eye(n, dtype=f.dtype) - (one - e[:, None]) * f
+    w[:, n] = e * b
     for k in range(n):
         pivot = k + int(np.argmax(abs(w[k:, k])))
         w[[k, pivot]] = w[[pivot, k]]
         for i in range(k + 1, n):
             factor, w[i, k] = w[i, k] / w[k, k], 0
-            for j in range(k + 1, n + 1):
-                w[i, j] = w[i, j] - factor * w[k, j]
+            w[i, k+1:] = w[i, k+1:] - factor * w[k, k+1:]
     for i in reversed(range(n)):
         rhs = w[i, n]
         for j in range(i + 1, n):
@@ -49,7 +46,7 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
     geometries = [([1, 1], [[0, 1], [1, 0]]),
                   ([3, 4, 5], [[0, 1/3, 2/3], [1/4, 0, 3/4], [2/5, 3/5, 0]]),
                   ([1, 1, 2, 2], [[0, p, 2*t, 2*t], [p, 0, 2*t, 2*t],
-                                 [t, t, t, p+t], [t, t, p+t, t]]), ([8, 1], [[0.875, 0.125], [1, 0]])]
+                                 [t, t, t, p+t], [t, t, p+t, t]]), ([8, 1], [[7/8, 1/8], [1, 0]])]
     rows = []
     for areas, factors in geometries:
         a, f = np.array(areas, dtype=dtype), np.array(factors, dtype=dtype)
@@ -84,6 +81,8 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
             args = ["1"] * 4
             args[column] = value
             errors.append((1, *args, 2, 1, name))
+    big = repr(float(np.finfo(dtype).max))
+    errors.append((2,"0,1,1,0",big+","+big,"1,1",big+",0",6,2,"NoValue"))
     for n, f, a, e, b, w, q, error in errors:
         tag = "NoValue" if error == "NoValue" else "InvalidInput:"+error
         rows.append(["gray_enclosure_heat_flows",str(n),f,a,e,b,str(w),str(q),tag,"-","-","-","-"])

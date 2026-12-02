@@ -32,3 +32,4 @@ gray_enclosure_heat_flows	1	1	1		1	2	1	InvalidInput:emissivity	-	-	-	-
 gray_enclosure_heat_flows	1	1	1	0	1	2	1	InvalidInput:emissivity	-	-	-	-
 gray_enclosure_heat_flows	1	1	1	1		2	1	InvalidInput:eb	-	-	-	-
 gray_enclosure_heat_flows	1	1	1	1	-1	2	1	InvalidInput:eb	-	-	-	-
+gray_enclosure_heat_flows	2	0,1,1,0	1.7976931348623157e+308,1.7976931348623157e+308	1,1	1.7976931348623157e+308,0	6	2	NoValue	-	-	-	-
