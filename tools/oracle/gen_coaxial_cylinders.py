@@ -18,7 +18,7 @@ NAMES = ["coaxial_cylinders_" + s for s in
 
 def forms(r: Num, length: Num, m: ModuleType) -> list[Num]:
     """Evaluate closed forms in mpmath (O) or the numpy operation-order mirror."""
-    if isinstance(r, np.float32):
+    if m is np and r.dtype == np.dtype("float32"):
         values = forms(np.float64(r), np.float64(length), np)
         f21, f22 = np.float32(values[0]), np.float32(values[2])
         return [f21, r*f21, f22, (np.float32(1)-f21-f22)/np.float32(2)]
@@ -68,7 +68,6 @@ def generate(date: str) -> None:
             (1+2**-20, 1e-4), (1+2**-20, 1e4), (1.01, 100.),
             (2., 1e-4), (2., 1e4), (1e4, 1e-4), (1e4, 1.),
             (1e4, 1e4), (10., 1e-4), (100., 100.), (100., 1e4)]
-    mp.mp.dps = 70
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = [[] for _ in NAMES]
         for index, (raw_r, raw_l) in enumerate(grid):
@@ -122,4 +121,5 @@ def generate(date: str) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    generate(parser.parse_args().date)
+    with mp.workdps(70):
+        generate(parser.parse_args().date)
