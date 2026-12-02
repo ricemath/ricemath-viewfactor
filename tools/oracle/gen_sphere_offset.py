@@ -11,8 +11,6 @@ import numpy as np
 mp = import_module("mpmath")
 scipy = import_module("scipy")
 dblquad = import_module("scipy.integrate").dblquad
-
-
 Num = float | mp.mpf | np.float32 | np.float64
 
 
@@ -27,15 +25,13 @@ def evaluate(kind: str, a: list[Num], m: ModuleType) -> tuple[Num, Num]:
             terms.append(atan(x*y/m.sqrt((1+x*x)+y*y))/(4*pi))
         return terms[0]-terms[1]-terms[2]+terms[3], sum(map(abs, terms))
     if kind == "annulus":
-        ri, ro, h = a
-        scale = max(ro,h)
-        delta = (ro-ri)/scale
-        ri, ro, h = ri/scale, ro/scale, h/scale
+        scale = max(a[1:])
+        delta = (a[1]-a[0])/scale
+        ri, ro, h = [v/scale for v in a]
         si, so = m.hypot(h,ri), m.hypot(h,ro)
         f = h*delta*(ro+ri)/(2*si*so*(si+so))
     else:
-        p = [a[i:i+3] for i in (0,3,6)]
-        p = [[v/max(map(abs,q)) for v in q] for q in p]
+        p = [[v/max(map(abs,a[i:i+3])) for v in a[i:i+3]] for i in (0,3,6)]
         u, v, w = p
         def dot(q: list[Num], r: list[Num]) -> Num:
             return (q[0]*r[0]+q[1]*r[1])+q[2]*r[2]
@@ -103,19 +99,16 @@ def generate(date: str) -> None:
                 fields = [f"sphere_to_{names[kind]}",*[repr(float(v)) for v in a]]
                 rows.append("\t".join([*fields,*["-"]*(9-len(a)),error,*values]))
         header = (f"# generator: tools/oracle/gen_sphere_offset.py 1.0; date {date}; "
-                  f"Python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
-                  f"scipy {scipy.__version__}; O: 50 digits; "
-                  "f32 inputs rounded before O; o nearest f64; o_dec 30 digits; "
-                  "errors in argument order; "
+                  f"Python {platform.python_version()}; mpmath {mp.__version__}; "
+                  f"numpy {np.__version__}; scipy {scipy.__version__}; O: 50 digits; "
+                  "f32 inputs rounded before O; o nearest f64; o_dec 30 digits; errors in order; "
                   "|y-o| <= k*eps*scale; eps=2^-52 or 2^-23; "
-                  "scale=sum(abs(corner terms)) or abs(O); "
+                  "scale=sum(abs(corners)) or abs(O); "
                   "k=power of two >= max(16,4*mirror error/(eps*scale)) per row; "
                   "X: scipy dblquad all value rows f64; |y-x| <= k*eps*scale+|x-o|; '-' absent\n")
         columns = ("function\t"+"\t".join(f"a{i}" for i in range(1,10))
                    +"\terror\to\to_dec\tscale\tk\tx\n")
-        path = pathlib.Path(__file__).resolve().parents[2]/"tests"/"data"
-        path /= f"sphere_offset{suffix}.tsv"
+        path = pathlib.Path(__file__).resolve().parents[2]/f"tests/data/sphere_offset{suffix}.tsv"
         path.write_text(header+columns+"\n".join(rows)+"\n",encoding="utf-8")
 
 

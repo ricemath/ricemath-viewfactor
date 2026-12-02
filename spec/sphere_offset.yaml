@@ -8,9 +8,18 @@ summary: "Sphere solid angles to an offset rectangle, coaxial annulus, and trian
 fixture: ../data/sphere_offset.tsv sphere_to_parallel_rectangle_offset
 formula: "Rectangle C11-C01-C10+C00, C=atan(x*y/(h*sqrt(h*h+x*x+y*y)))/(4*pi); annulus h*(ro-ri)*(ro+ri)/(2*si*so*(si+so)); triangle atan2(abs(det),n0*n1*n2+dot01*n2+dot02*n1+dot12*n0)/(2*pi)"
 range_note: "Finite inputs checked in argument order; rectangle ordered bounds and positive h; annulus 0<=ri<ro and h>0, lengths divided by max(h,ro), radial difference taken before scaling; triangle each vertex scaled by its largest absolute coordinate, norms via hypot, zero determinant InvalidInput:p0; sphere must not cut target plane; nonfinite results NoValue; no clamp"
-citations: [{source: "van Oosterom and Strackee, triangle solid angle", locator: missing, read: none}]
+citations:
+  - source: "van Oosterom and Strackee, triangle solid angle"
+    locator: missing
+    read: none
 validation:
-  - {route: O, test: tests/sphere_offset.rs, what: "Given generated f64/f32 rows, when generated_rows runs, then mpmath 50-digit values meet numpy mirror bounds and errors match variants and names"}
-  - {route: X, test: tests/sphere_offset.rs, what: "Given f64 value rows, when generated_rows runs, then independent scipy dblquad surface integrals meet header comparison bounds"}
-  - {route: P, test: tests/sphere_offset.rs, what: "Given rectangles, disks and triangles, when geometric_properties runs, then tiles and corners agree, ri=0 equals disk, two triangles equal rectangle, centroid sums, reflection, winding and scaling hold; under one minute, no whole-board reads or Petri changes"}
+  - route: O
+    test: tests/sphere_offset.rs
+    what: "Given generated f64/f32 rows, when generated_rows runs, then mpmath 50-digit values meet numpy mirror bounds and errors match variants and names"
+  - route: X
+    test: tests/sphere_offset.rs
+    what: "Given f64 value rows, when generated_rows runs, then independent scipy dblquad surface integrals meet header comparison bounds"
+  - route: P
+    test: tests/sphere_offset.rs
+    what: "Given rectangles, disks and triangles, when geometric_properties runs, then tiles and corners agree, ri=0 equals disk, two triangles equal rectangle, centroid sums, reflection and winding hold; under one minute, no whole-board reads or Petri changes"
 types: [f32, f64]
