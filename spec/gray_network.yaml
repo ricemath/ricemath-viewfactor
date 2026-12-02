@@ -1,0 +1,26 @@
+name: gray_network
+module: relations
+status: implemented
+row: GRAY-N-SURFACE-RADIOSITY-SOLVER
+functions: [gray_enclosure_heat_flows]
+signatures: |
+  pub fn gray_enclosure_heat_flows<T: Float>(n: usize, f: &[T], area: &[T], emissivity: &[T], eb: &[T], work: &mut [T], q: &mut [T]) -> Result<(), Error>
+summary: "Caller-workspace gray diffuse enclosure radiosity solve and net outward heat flows"
+fixture: ../data/gray_network.tsv gray_enclosure_heat_flows
+formula: "J_i-(1-e_i)*sum_j F_ij J_j=e_i eb_i; q_i=A_i*(J_i-sum_j F_ij J_j). Ascending partial-pivot elimination, first maximum, then reverse back substitution."
+range_note: "n>=1; f n*n finite in [0,1], row sums within 2^-10 of 1; area positive finite; emissivity finite in (0,1]; eb nonnegative finite; vectors length n; workspace at least n*(n+1). Checks in argument order, checked sizes. Zero pivot or nonfinite result: NoValue. Reciprocity is the caller responsibility."
+citations:
+  - source: "Gray diffuse radiosity balance; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "generated_f64 and generated_f32: mpmath lu_solve at 50 digits on exact float inputs; mirror-calibrated component bounds; named error rows. Plate, crossed-string 3-4-5 triangle, and grouped cube faces."
+    test: tests/gray_network.rs
+  - route: X
+    what: "Independent numpy.linalg.solve checked against O and replayed for both precisions"
+    test: tests/gray_network.rs
+  - route: P
+    what: "Generated replays: two-surface closed form, black surfaces, equal eb, and energy conservation within summed component bounds"
+    test: tests/gray_network.rs
+types: [f32, f64]
