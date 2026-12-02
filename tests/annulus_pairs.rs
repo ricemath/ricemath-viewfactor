@@ -13,9 +13,9 @@ fn reciprocity_splitting_and_disk_limits() -> Result<(), Error> {
             let area1 = (b - a) * (b + a);
             let area2 = (d - c) * (d + c);
             assert!((area1 * f - area2 * rings(c, d, a, b, h)?).abs() < 1e-13);
-            let m = (c + d) / 2.0;
+            let m = f64::midpoint(c, d);
             assert!((f - rings(a, b, c, m, h)? - rings(a, b, m, d, h)?).abs() < 1e-13);
-            let m = (a + b) / 2.0;
+            let m = f64::midpoint(a, b);
             let split = (m - a) * (m + a) * rings(a, m, c, d, h)?
                 + (b - m) * (b + m) * rings(m, b, c, d, h)?;
             assert!((area1 * f - split).abs() < 1e-13);
