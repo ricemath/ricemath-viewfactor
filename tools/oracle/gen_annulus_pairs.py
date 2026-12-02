@@ -3,7 +3,9 @@ import argparse
 import math
 import pathlib
 import platform
+import runpy
 from collections.abc import Callable
+from functools import partial
 from importlib import import_module
 
 import numpy as np
@@ -14,18 +16,17 @@ tplquad = import_module("scipy.integrate").tplquad
 Num = float | mp.mpf | np.float32 | np.float64
 
 
-def disk(a: Num, b: Num, h: Num, sqrt: Callable[[Num], Num]) -> Num:
-    """Independent rationalized coaxial disk formula, also used as the float mirror."""
-    x, y = a/h, b/h
-    return 2*y*y/(((1+x*x)+y*y)+sqrt(1+(x-y)*(x-y))*sqrt(1+(x+y)*(x+y)))
+HERE = pathlib.Path(__file__).resolve().parent
+ORACLE = runpy.run_path(str(HERE / "formulas.py"))["o_coaxial_disks"]
+MIRROR = runpy.run_path(str(HERE / "mirror.py"))["coaxial_disks"]
 
 
-def terms(a: list[Num], sqrt: Callable[[Num], Num]) -> tuple[Num, Num]:
+def terms(a: list[Num], disk: Callable[[Num, Num, Num], Num]) -> tuple[Num, Num]:
     """Keep target subtraction order; return value and absolute-term scale."""
     ri, ro, ti, to, h = a
     def target(r: Num) -> tuple[Num, Num]:
-        inner = disk(r, ti, h, sqrt) if ti > 0 else 0*r
-        outer = disk(r, to, h, sqrt)
+        inner = disk(r, ti, h) if ti > 0 else 0*r
+        outer = disk(r, to, h)
         return outer-inner, abs(outer)+abs(inner)
     go, so = target(ro)
     gi, si = target(ri) if ri > 0 else (0*ro, 0*ro)
@@ -56,8 +57,8 @@ def rows(D: type, *, annulus: bool) -> list[str]:
             raw[2] = 0.
         a = list(map(D, raw))
         with mp.workdps(50), np.errstate(all="ignore"):
-            o, scale = terms([mp.mpf(float(v)) for v in a], mp.sqrt)
-            y, _ = terms(a, np.sqrt)
+            o, scale = terms([mp.mpf(float(v)) for v in a], ORACLE)
+            y, _ = terms(a, partial(MIRROR, D))
             worst = max(worst, float(abs(mp.mpf(float(y))-o)/(float(np.finfo(D).eps)*scale)))
             x = integral(a) if index < 4 and np.float64 == D else None
             if x is not None:
@@ -77,7 +78,7 @@ def rows(D: type, *, annulus: bool) -> list[str]:
         output.append("\t".join([name, *map(repr, a), f"InvalidInput:{arg}", *["-"]*5]))
     huge = [D(0), D(np.finfo(D).max), D(0), D(1), D(1)]
     with np.errstate(all="ignore"):
-        assert not np.isfinite(terms(huge, np.sqrt)[0])
+        assert not np.isfinite(terms(huge, partial(MIRROR, D))[0])
     args = huge if annulus else [huge[0], huge[1], huge[3], huge[4], D(0)]
     output.append("\t".join([name, *(repr(float(v)) for v in args), "NoValue", *["-"]*5]))
     return output
