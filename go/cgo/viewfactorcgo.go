@@ -68,7 +68,6 @@ func finish[T scalar](out T, st C.int32_t, d *C.rm_detail, names string) (T, err
 	}
 	return 0, fmt.Errorf("viewfactorcgo: %s (status %d): %s", C.GoString(C.rm_viewfactor_error_kind_name(st)), int(st), reason)
 }
-
 func fn2[T scalar](f C.rm_fn, n string) func(a, b T) (T, error) {
 	return func(a, b T) (T, error) { return call(f, n, a, b) }
 }
