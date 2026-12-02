@@ -41,18 +41,18 @@ func sphereReplay[T Float](t *testing.T) {
 
 // Given large targets and a distant small disk, when evaluated, then the half-space and far limits hold.
 func TestSphereToCoaxialDiskSphereToRectangleCornerLimits(t *testing.T) {
-	q := rectangleValue(t, SphereToRectangleCorner[float64], 1e8, 1e8, 1)
+	q := sphereValue(t, SphereToRectangleCorner[float64], 1e8, 1e8, 1)
 	rectangleClose(t, 4*q, 0.5, 1e-7)
-	d := rectangleValue(t, SphereToCoaxialDisk[float64], 1e8, 1)
+	d := sphereValue(t, SphereToCoaxialDisk[float64], 1e8, 1)
 	rectangleClose(t, d, 0.5, 1e-7)
-	d = rectangleValue(t, SphereToCoaxialDisk[float64], 1e-4, 1)
+	d = sphereValue(t, SphereToCoaxialDisk[float64], 1e-4, 1)
 	far := 1e-4 * 1e-4 / 4
 	rectangleClose(t, d, far, 1e-8*far)
 }
 
 // Given radii one and two, when the concentric factor is evaluated, then it is exactly one quarter.
 func TestConcentricSpheresRatioIsExact(t *testing.T) {
-	check(t, rectangleValue(t, ConcentricSpheres[float64], 1, 2) == 0.25, "ratio")
+	check(t, sphereValue(t, ConcentricSpheres[float64], 1, 2) == 0.25, "ratio")
 }
 
 // Given two points per original sphere function, when evaluated in both types, then they agree within 32 eps.
@@ -84,16 +84,16 @@ func TestSphereToCoaxialDiskSphereToRectangleCornerConcentricSpheresF32AgreesWit
 func TestSphereToParallelRectangleOffsetSphereToCoaxialAnnulusGeometricProperties(t *testing.T) {
 	for _, a := range [][3]float64{{1, 2, 1}, {0.1, 0.3, 2}, {4, 0.2, 1.5}} {
 		x, y, h := a[0], a[1], a[2]
-		f := rectangleValue(t, SphereToParallelRectangleOffset[float64], -x, x, -y, y, h)
-		rectangleClose(t, f, 4*rectangleValue(t, SphereToRectangleCorner[float64], x, y, h), 1e-14)
+		f := sphereValue(t, SphereToParallelRectangleOffset[float64], -x, x, -y, y, h)
+		rectangleClose(t, f, 4*sphereValue(t, SphereToRectangleCorner[float64], x, y, h), 1e-14)
 		tiles := 0.0
 		for _, xb := range [][2]float64{{-x, 0}, {0, x}} {
 			for _, yb := range [][2]float64{{-y, 0}, {0, y}} {
-				tiles += rectangleValue(t, SphereToParallelRectangleOffset[float64], xb[0], xb[1], yb[0], yb[1], h)
+				tiles += sphereValue(t, SphereToParallelRectangleOffset[float64], xb[0], xb[1], yb[0], yb[1], h)
 			}
 		}
 		rectangleClose(t, f, tiles, 1e-14)
-		rectangleClose(t, rectangleValue(t, SphereToCoaxialAnnulus[float64], 0, x, h), rectangleValue(t, SphereToCoaxialDisk[float64], x, h), 1e-14)
+		rectangleClose(t, sphereValue(t, SphereToCoaxialAnnulus[float64], 0, x, h), sphereValue(t, SphereToCoaxialDisk[float64], x, h), 1e-14)
 	}
 }
 
@@ -109,7 +109,7 @@ func TestSphereToTriangleGeometricProperties(t *testing.T) {
 			}
 			return f
 		}
-		f := rectangleValue(t, SphereToParallelRectangleOffset[float64], x0, x1, y0, y1, h)
+		f := sphereValue(t, SphereToParallelRectangleOffset[float64], x0, x1, y0, y1, h)
 		rectangleClose(t, f, tri(p, q, r)+tri(p, r, s), 1e-14)
 		var c [3]float64
 		for i := range c {
@@ -117,7 +117,7 @@ func TestSphereToTriangleGeometricProperties(t *testing.T) {
 		}
 		rectangleClose(t, tri(p, q, r), tri(p, q, c)+tri(q, r, c)+tri(r, p, c), 1e-14)
 		rectangleClose(t, tri(p, q, r), tri(r, q, p), 1e-14)
-		rectangleClose(t, f, rectangleValue(t, SphereToParallelRectangleOffset[float64], -x1, -x0, y0, y1, h), 1e-14)
+		rectangleClose(t, f, sphereValue(t, SphereToParallelRectangleOffset[float64], -x1, -x0, y0, y1, h), 1e-14)
 	}
 }
 
@@ -158,4 +158,24 @@ func TestSphereToTriangleSphereToParallelRectangleOffsetSphereToCoaxialAnnulusNo
 		_, e = SphereToCoaxialAnnulus(bad, 0, bad)
 		check(t, errorMatches(e, "InvalidInput:r_inner"), e)
 	}
+}
+
+func sphereValue(t *testing.T, f any, a ...float64) float64 {
+	t.Helper()
+	var v float64
+	var err error
+	switch call := f.(type) {
+	case func(float64, float64) (float64, error):
+		v, err = call(a[0], a[1])
+	case func(float64, float64, float64) (float64, error):
+		v, err = call(a[0], a[1], a[2])
+	case func(float64, float64, float64, float64, float64) (float64, error):
+		v, err = call(a[0], a[1], a[2], a[3], a[4])
+	default:
+		t.Fatal("unsupported sphere call")
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
 }
