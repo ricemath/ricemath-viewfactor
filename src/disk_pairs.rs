@@ -137,19 +137,16 @@ pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) ->
 }
 
 /// View factor from a coaxial parallel annulus to a disk.
-///
 /// # Usage
-/// Supply finite lengths in one unit: `0 <= r_inner < r_outer`, `r2 > 0`, `h > 0`.
-/// With `G(r) = coaxial_disks(r, r2, h)`, evaluates
+/// Finite lengths in one unit: `0 <= r_inner < r_outer`, `r2 > 0`, `h > 0`.
+/// With `G(r) = coaxial_disks(r, r2, h)`, evaluate
 /// `(r_outer² G(r_outer) - r_inner² G(r_inner)) / ((r_outer-r_inner)(r_outer+r_inner))`,
-/// omitting the inner term when its radius is zero. A thin source ring loses about
-/// `log10((r_outer+r_inner)/(r_outer-r_inner))` decimal digits by cancellation.
+/// omitting the zero-radius term. Thin rings lose about
+/// `log10((r_outer+r_inner)/(r_outer-r_inner))` decimal digits.
 /// The error scale is the sum of absolute numerator terms divided by the area difference.
-///
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument in signature order.
-/// [`Error::NoValue`] means intermediate arithmetic or the result is nonfinite.
-///
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means
+/// arithmetic gave a nonfinite result. Arguments are checked in signature order.
 /// # Examples
 /// ```
 /// use ricemath_viewfactor::disk_pairs::annulus_to_coaxial_disk;
@@ -177,20 +174,16 @@ pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) ->
 }
 
 /// View factor between coaxial parallel annuli, using disk superposition and reciprocity.
-///
 /// # Usage
-/// Supply finite lengths in one unit, `0 <= r1_inner < r1_outer`,
-/// `0 <= r2_inner < r2_outer`, and `h > 0`. Uses the source-area formula of
+/// Finite lengths in one unit: `0 <= r1_inner < r1_outer`,
+/// `0 <= r2_inner < r2_outer`, `h > 0`. Uses the source-area formula of
 /// [`annulus_to_coaxial_disk`] with `G(r) = disk_to_coaxial_annulus(r, r2_inner, r2_outer, h)`.
-/// Each target difference follows that function's operation order. Zero source inner
-/// radius omits its term. Thin source and target rings lose decimal digits; source loss
+/// Keeps target operation order and omits the zero-radius source term. Source loss
 /// is described above and target loss is about `log10((D_outer+D_inner)/abs(G))`.
 /// The error scale sums all four absolute weighted disk terms over the source area difference.
-///
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid argument in signature order.
 /// [`Error::NoValue`] means intermediate arithmetic or the result is nonfinite.
-///
 /// # Examples
 /// ```
 /// use ricemath_viewfactor::disk_pairs::annulus_to_coaxial_annulus;

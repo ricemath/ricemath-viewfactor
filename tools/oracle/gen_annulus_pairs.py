@@ -95,8 +95,8 @@ if __name__ == "__main__":
                   "# S/X: scipy tplquad defining integral, eight f64 rows; - absent",
                   ("# |y-o| <= k*eps*scale; eps=2^-52 or 2^-23; "
                    "scale=sum absolute weighted disk terms/source area difference"),
-                  ("# k=power of two >= max(16,4*worst numpy error/(eps*scale)), per function/type; "
-                   "|y-x|<=k*eps*scale+|x-o|"),
+                  ("# k=power of two >= max(16,4*worst numpy error/(eps*scale)), "
+                   "per function/type; |y-x|<=k*eps*scale+|x-o|"),
                   "function\ta1\ta2\ta3\ta4\ta5\terror\to\to_dec\tscale\tk\tx"]
         pathlib.Path(f"tests/data/annulus_pairs{suffix}.tsv").write_text(
             "\n".join(header+rows(D, annulus=False)+rows(D, annulus=True))+"\n", encoding="utf-8")
