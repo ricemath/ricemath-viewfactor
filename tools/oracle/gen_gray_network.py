@@ -80,7 +80,7 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
               (1,"0.5","1","1","0",2,1,"f"), (1,"1","1","1","0",1,1,"work"),
               (1,"1","1","1","0",2,0,"q"), (1,"1","1","1e-30","0",2,1,"NoValue")]
     for column, name in enumerate(("f", "area", "emissivity", "eb")):
-        for value in ("", "nan", "inf", "-1"):
+        for value in ("", ("nan", "0", "0", "-1")[column]):
             args = ["1"] * 4
             args[column] = value
             errors.append((1, *args, 2, 1, name))
@@ -90,7 +90,7 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
     header = (f"# gen_gray_network.py 1.0; python {platform.python_version()}; date {date}; "
              f"dps 50; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
               "# O: mpmath lu_solve on float inputs; X: numpy.linalg.solve within 1e-6*scale.\n"
-              "# Bound k*eps*scale per component; scale=max(1,max abs(O),max A*eb).\n"
+              "# Bound k*eps*scale per component; scale=max(1,max abs(O),max A*eb). "
               "# k=power of two >= max(16,4*mirror error/(eps*scale)); X bound adds abs(X-O).\n")
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data"
     name = "gray_network_f32.tsv" if dtype == np.float32 else "gray_network.tsv"

@@ -279,10 +279,8 @@ pub fn gray_enclosure_heat_flows<T: Float>(
     for &value in eb {
         check_non_negative("eb", value)?;
     }
-    let width = n.checked_add(1).ok_or(Error::InvalidInput {
-        name: "work",
-        reason: "size overflow",
-    })?;
+    // The validated n*n size also guarantees n+1 fits usize.
+    let width = n + 1;
     let fits = n.checked_mul(width).is_some_and(|s| work.len() >= s);
     require(fits, "work", "needs n*(n+1) entries")?;
     require(q.len() == n, "q", "must have n entries")?;
