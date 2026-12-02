@@ -1,6 +1,7 @@
 """Generate the C99 declarations from the deliberately restricted Rust C interface."""
 
 import argparse
+from collections.abc import Iterator
 import re
 import sys
 from pathlib import Path
@@ -47,7 +48,8 @@ extern "C" {
 
 def reject(line: int, text: str) -> None:
     """Stop on syntax that cannot be translated without guessing."""
-    sys.exit(f"capi/src/lib.rs:{line}: {text}")
+    print(f"capi/src/lib.rs:{line}: {text}", file=sys.stderr)
+    sys.exit(2)
 
 
 def ctype(text: str, line: int) -> str:
@@ -70,15 +72,15 @@ def field(text: str, line: int) -> str:
     return f"char {name}[{array[1]}]" if array else f"{ctype(typ, line)} {name}"
 
 
-def structure(lines: object, declaration: str, number: int) -> list[str]:
+def structure(lines: Iterator[tuple[int, str]], declaration: str, number: int) -> list[str]:
     """Read either of the two public C structs, retaining field order."""
     names = {"pub struct RmViewfactorRect<T> {": "rm_viewfactor_rect",
              "pub struct RmViewfactorErrorDetail {": "rm_viewfactor_error_detail"}
     if declaration not in names:
         reject(number, f"unknown struct {declaration}")
     fields = []
-    for line, text in lines:
-        text = text.strip()
+    for line, raw in lines:
+        text = raw.strip()
         if text == "}":
             break
         if text.startswith("///"):
@@ -87,7 +89,9 @@ def structure(lines: object, declaration: str, number: int) -> list[str]:
             reject(line, f"unknown struct field {text}")
         fields.append((line, text[4:-1]))
     name = names[declaration]
-    variants = [(name, None)] if "<T>" not in declaration else [(name, "f64"), (name + "_f32", "f32")]
+    variants = [(name, None)]
+    if "<T>" in declaration:
+        variants = [(name, "f64"), (name + "_f32", "f32")]
     return [f"typedef struct {tag} {{ " + " ".join(
         field(text.replace(": T", f": {typ}") if typ else text, line) + ";"
         for line, text in fields) + f" }} {tag};" for tag, typ in variants]
@@ -108,7 +112,8 @@ def function(signature: str, number: int) -> str:
 
 def macro(text: str, number: int) -> tuple[str, list[str]]:
     """Expand one supported vf invocation into its two declarations."""
-    match = re.fullmatch(r'vf!\("[^"\\]*", (\w+), (\w+), ricemath_viewfactor::(\w+)::\w+, ([\w, ]+)\);', text)
+    pattern = r'vf!\("[^"\\]*", (\w+), (\w+), ricemath_viewfactor::(\w+)::\w+, ([\w, ]+)\);'
+    match = re.fullmatch(pattern, text)
     if not match:
         reject(number, f"unknown vf invocation {text}")
     wide, narrow, module, args = match.groups()
@@ -136,19 +141,22 @@ def generate(source: str) -> str:
             output.extend(["/* " + " ".join(docs) + " */", f"#define {match[1]} {match[2]}"])
         elif text.startswith("pub struct RmViewfactor"):
             output.extend(structure(lines, text, number))
-        elif text.startswith("vf!("):
+        elif text.startswith("vf!(") and "$" not in text:
             label, declarations = macro(text, number)
             if label != group:
                 output.append(f"/* {label} */")
                 group = label
             output.extend(declarations)
-        elif re.match(r'pub (?:unsafe )?extern "C" fn ', text) and "$" not in text:
+        elif re.match(r'pub (?:unsafe )?extern "C" fn ', text) :
             signature = text
             while "{" not in signature:
                 signature += " " + next(lines)[1].strip()
-            output.append(function(signature, number))
+            signature = signature.replace("$($arg: $t,)+", "").replace("$t", "f64")
+            output.append(function(signature.replace("$name", "template"), number))
+            if "$name" in text:
+                output.pop()
         docs = []
-    return "\n".join(output) + '\n#ifdef __cplusplus\n}\n#endif\n#endif\n'
+    return "\n".join(output) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 
 def main() -> int:
