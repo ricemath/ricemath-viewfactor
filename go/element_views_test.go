@@ -43,6 +43,22 @@ func TestCoaxialDisksAndElementToParallelDiskOffsetArgumentOrder(t *testing.T) {
 			{"r1_inner", func() (float64, error) { return AnnulusToCoaxialAnnulus(bad, 0, 0, 0, 0) }},
 			{"r", func() (float64, error) { return ElementToParallelDiskOffset(bad, 0, -1) }},
 			{"e", func() (float64, error) { return ElementToParallelDiskOffset(1., 1, bad) }},
+			{"r_outer", func() (float64, error) { return AnnulusToCoaxialDisk(1., bad, 0, 0) }},
+			{"r2", func() (float64, error) { return AnnulusToCoaxialDisk(0., 1, bad, 0) }},
+			{"h", func() (float64, error) { return AnnulusToCoaxialDisk(0., 1, 1, bad) }},
+			{"r1_outer", func() (float64, error) { return AnnulusToCoaxialAnnulus(0., bad, 0, 0, 0) }},
+			{"r2_inner", func() (float64, error) { return AnnulusToCoaxialAnnulus(0., 1, bad, 0, 0) }},
+			{"r2_outer", func() (float64, error) { return AnnulusToCoaxialAnnulus(0., 1, 0, bad, 0) }},
+			{"h", func() (float64, error) { return AnnulusToCoaxialAnnulus(0., 1, 0, 1, bad) }},
+			{"r_inner", func() (float64, error) { return DiskToCoaxialAnnulus(1., bad, 0, 0) }},
+			{"r_outer", func() (float64, error) { return DiskToCoaxialAnnulus(1., 2, 1, bad) }},
+			{"r1_outer", func() (float64, error) { return AnnulusToCoaxialAnnulus(1., 1, bad, 0, 0) }},
+			{"r2_outer", func() (float64, error) { return AnnulusToCoaxialAnnulus(0., 1, 1, 1, bad) }},
+			{"h", func() (float64, error) { return ElementToParallelDiskOffset(1., bad, -1) }},
+			{"r_inner", func() (float64, error) { return ElementToParallelAnnulusOffset(bad, 0, 0, -1) }},
+			{"r_outer", func() (float64, error) { return ElementToParallelAnnulusOffset(1., bad, 0, -1) }},
+			{"h", func() (float64, error) { return ElementToParallelAnnulusOffset(1., 2, bad, -1) }},
+			{"e", func() (float64, error) { return ElementToParallelAnnulusOffset(1., 2, 1, bad) }},
 		} {
 			_, err := tc.f()
 			check(t, errorMatches(err, "InvalidInput:"+tc.name), err)
