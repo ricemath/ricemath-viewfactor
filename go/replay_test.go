@@ -24,20 +24,20 @@ func (c *checks) check(ok bool, detail string) {
 	}
 }
 
-// num accepts NaN, infinities, and round-trip decimal fields; opt skips '-'.
+// num parses special values and round-trip decimals; opt omits '-'.
 func num(s string) float64 {
-	v, ok, e := fixture.Float(s)
-	if e != nil || !ok {
-		panic(fmt.Sprintf("bad number %q: %v", s, e))
+	v, ok := opt(s)
+	if !ok {
+		panic("missing number")
 	}
 	return v
 }
-
 func opt(s string) (float64, bool) {
-	if s == "-" {
-		return 0, false
+	v, ok, e := fixture.Float(s)
+	if e != nil {
+		panic(e)
 	}
-	return num(s), true
+	return v, ok
 }
 
 // args preserves column order, omits absent fields, and rounds to T.
@@ -59,8 +59,7 @@ func suffix[T Float]() string {
 	return ""
 }
 
-// replay accepts arbitrary argument shapes via a slice adapter, including slices
-// and rectangle pairs. replay2 and replay3 accept function values directly.
+// replay supports all shapes via slices; replay2/3 accept function values.
 func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
 	return replayTable(t, fixturePath[T](), name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), f, false)
 }
@@ -82,9 +81,7 @@ func errorMatches(err error, want string) bool {
 	return want == "NoValue" && errors.As(err, &noValue)
 }
 
-// Route O: |y-o| <= k*eps*scale. Route X: |y-x| <= bound+|x-o|.
-// The separate coaxial table uses its Rust test's 1e-6*scale route X bound.
-// Collect all failures in one Errorf starting with 'failed rows'; reject no rows.
+// Routes O/X use checkValue; collect all failures once, including missing rows.
 func replayTable[T Float](t reporter, path, name string, columns []string, f func([]T) (T, error), coaxial bool) report {
 	table, err := fixture.Read(path)
 	if err != nil {
@@ -100,8 +97,7 @@ func replayTable[T Float](t reporter, path, name string, columns []string, f fun
 		r.rows++
 		a := args[T](table, row, columns)
 		y, e := f(a)
-		field := func(c string) string { return row[table.Col(c)] }
-		at := fmt.Sprintf("%s %s args=%v", path, name, a)
+		field, at := func(c string) string { return row[table.Col(c)] }, fmt.Sprintf("%s %s args=%v", path, name, a)
 		if field("error") != "-" || e != nil {
 			if field("error") != "-" {
 				r.errorRows++
@@ -118,6 +114,8 @@ func replayTable[T Float](t reporter, path, name string, columns []string, f fun
 	return r
 }
 
+// Route O: |y-o|<=k*eps*scale; X: |y-x|<=bound+|x-o|.
+// Coaxial tables use their Rust test's 1e-6*scale X allowance.
 func checkValue(r *report, at string, y float64, field func(string) string, eps float64, coaxial bool) []string {
 	failures := checks{}
 	o, scale := num(field("o")), num(field("scale"))
