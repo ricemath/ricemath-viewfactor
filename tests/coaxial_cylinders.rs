@@ -6,12 +6,13 @@ use ricemath_viewfactor::cylinder_enclosure::{
 use ricemath_viewfactor::{Error, Float};
 
 type View<T> = fn(T, T, T) -> Result<T, Error>;
-fn views<T: Float>() -> [View<T>; 4] {
-    [outer, inner, own, end]
-}
-
 #[test]
-fn enclosure_reciprocity_limits_and_precision() -> Result<(), Error> {
+fn references_enclosure_reciprocity_limits_precision_and_errors()
+-> Result<(), Box<dyn core::error::Error>> {
+    replay::<f64>(include_str!("data/coaxial_cylinders.tsv"), 32)?;
+    replay::<f32>(include_str!("data/coaxial_cylinders_f32.tsv"), 0)?;
+    let high_views: [View<f64>; 4] = [outer, inner, own, end];
+    let low_views: [View<f32>; 4] = [outer, inner, own, end];
     for (r, l) in [(1.1, 0.2), (2., 1.), (5., 10.)] {
         let a = outer(1., r, l)?;
         let b = inner(1., r, l)?;
@@ -19,15 +20,28 @@ fn enclosure_reciprocity_limits_and_precision() -> Result<(), Error> {
         let d = end(1., r, l)?;
         assert!((a + c + 2. * d - 1.0_f64).abs() < 1e-14);
         assert!((b - r * a).abs() < 1e-14);
-        for view in views::<f64>() {
+        for view in high_views {
             assert!((0.0..=1.0).contains(&view(1., r, l)?));
         }
     }
     let limit = ricemath_viewfactor::tubes_2d::concentric_cylinders(1., 2.)?;
     assert!((outer(1., 2., 1e6)? - limit).abs() < 1e-6);
-    for (high, low) in views::<f64>().into_iter().zip(views::<f32>()) {
+    for (high, low) in high_views.into_iter().zip(low_views) {
         assert!((high(1., 2., 1.)? - f64::from(low(1., 2., 1.)?)).abs() < 2e-6);
         assert!((high(1e-20, 2e-20, 1e-20)? - high(1., 2., 1.)?).abs() < 1e-14);
+    }
+    for view in high_views {
+        for (a, b, l, expected) in [
+            (0., 0., 0., "r_inner"),
+            (1., 0., 0., "r_outer"),
+            (2., 1., 0., "l"),
+            (2., 1., 1., "r_outer"),
+        ] {
+            assert!(
+                matches!(view(a, b, l), Err(Error::InvalidInput { name, .. })
+                if name == expected)
+            );
+        }
     }
     Ok(())
 }
@@ -77,30 +91,4 @@ fn replay<T: Float>(text: &str, expected_x: usize) -> Result<(), Box<dyn core::e
     assert_eq!(counts, [20; 4]);
     assert_eq!(xs, expected_x);
     Ok(())
-}
-
-#[test]
-fn generated_f64() -> Result<(), Box<dyn core::error::Error>> {
-    replay::<f64>(include_str!("data/coaxial_cylinders.tsv"), 32)
-}
-#[test]
-fn generated_f32() -> Result<(), Box<dyn core::error::Error>> {
-    replay::<f32>(include_str!("data/coaxial_cylinders_f32.tsv"), 0)
-}
-
-#[test]
-fn argument_order_before_geometry() {
-    for view in views::<f64>() {
-        for (a, b, l, expected) in [
-            (0., 0., 0., "r_inner"),
-            (1., 0., 0., "r_outer"),
-            (2., 1., 0., "l"),
-            (2., 1., 1., "r_outer"),
-        ] {
-            assert!(
-                matches!(view(a, b, l), Err(Error::InvalidInput { name, .. })
-                if name == expected)
-            );
-        }
-    }
 }
