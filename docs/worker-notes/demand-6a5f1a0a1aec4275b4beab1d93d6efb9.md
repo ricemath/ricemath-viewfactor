@@ -5,3 +5,5 @@ Read Rust formulas, replay helper, fixture headers, and all requested Rust tests
 - 2026-12-02T19:37:47Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-6a5f1a0a1aec4275b4beab1d93d6efb9.md, go/offset_rectangles_test.go, go/rectangle_pairs_test.go.
 Initial tests written and invoked without implementations; now ported Rust formulas with explicit product rounding and validation order.
 Base failure confirmed: undefined rectangle APIs. Added all requested Rust property-test ports and exact perpendicular fixture error counts (9 f64, 10 f32).
+Focused build found Reciprocity is not yet ported; test now checks its area relation directly without adding an out-of-scope API. Running focused race tests and full gate.
+Focused race tests passed: 416 reference rows across both precisions, all property ports, and validation-order checks. Full gate is running; changes remain within the four Go files and required notes.

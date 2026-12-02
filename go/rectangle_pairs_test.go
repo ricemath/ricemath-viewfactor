@@ -70,10 +70,7 @@ func TestParallelRectanglesSymmetryAndPerpendicularRectanglesReciprocity(t *test
 		rectangleClose(t, rectangleValue(t, ParallelRectangles[float64], h, w, l), f, 4*epsilon[float64]()*math.Abs(f))
 		f12 := rectangleValue(t, PerpendicularRectangles[float64], w, h, l)
 		f21 := rectangleValue(t, PerpendicularRectangles[float64], h, w, l)
-		back, err := Reciprocity(f12, w*l, h*l)
-		if err != nil {
-			t.Fatal(err)
-		}
+		back := f12 * (w * l) / (h * l)
 		rectangleClose(t, back, f21, 16*epsilon[float64]()*math.Abs(f21))
 	}
 }
