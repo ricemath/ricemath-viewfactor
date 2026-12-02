@@ -73,6 +73,11 @@ func TestCoaxialDisksAndAnnulusToCoaxialAnnulusProperties(t *testing.T) {
 		near(v(AnnulusToCoaxialAnnulus(0, 1, .5, 2, h)), v(DiskToCoaxialAnnulus(1, .5, 2, h)), 1e-15)
 		near(v(AnnulusToCoaxialAnnulus(.5, 1, 0, 2, h)), v(AnnulusToCoaxialDisk(.5, 1, 2, h)), 1e-15)
 	}
+}
+
+func TestCoaxialDisksAndDiskToCoaxialAnnulusPrecision(t *testing.T) {
+	v := func(y float64, e error) float64 { check(t, e == nil, e); return y }
+	near := func(a, b, tol float64) { check(t, math.Abs(a-b) <= tol, []float64{a, b, tol}) }
 	for _, p := range [][3]float32{{.5, 1.5, 1}, {2, .25, 3}} {
 		lo, e := CoaxialDisks(p[0], p[1], p[2])
 		check(t, e == nil, e)
