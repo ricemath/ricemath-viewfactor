@@ -127,3 +127,16 @@ fn bad_radius_is_named() {
         Err(Error::InvalidInput { name: "r1", .. })
     ));
 }
+
+/// Extreme intermediate magnitudes are reported as `NoValue`.
+#[test]
+fn extreme_intermediates_return_no_value() {
+    assert!(matches!(
+        parallel_cylinders_unequal(8.0e307_f64, 8.0e307, 1.7e308),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        parallel_cylinders_unequal(1.0e38_f32, 1.0e38, 2.0e38),
+        Err(Error::NoValue { .. })
+    ));
+}
