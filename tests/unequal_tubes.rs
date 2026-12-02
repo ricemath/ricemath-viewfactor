@@ -50,7 +50,11 @@ fn replay<T: Float>(text: &str) -> usize {
         if f("x") != "-" {
             let x = num(f("x"));
             assert!(
-                (y - x).abs() <= bound + (x - o).abs(),
+                (x - o).abs() <= 1e-6 * num(f("scale")),
+                "{row:?}: scipy {x:e}"
+            );
+            assert!(
+                (y - x).abs() <= bound + 1e-6 * num(f("scale")),
                 "{row:?}: scipy {x:e}"
             );
         }
