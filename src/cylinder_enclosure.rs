@@ -197,12 +197,17 @@ pub fn cylinder_side_to_self<T: Float>(r: T, h: T) -> Result<T, Error> {
 }
 
 /// Finite coaxial cylinders: normalize, form A/B/D, then evaluate F21 and F22.
+/// f32 uses f64 intermediates, rounded before reciprocity and the enclosure sum.
 /// acos(x/y) is atan2(sqrt(y*y-x*x), x); factored roots avoid lost endpoints.
 fn coaxial_parts<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<(T, T, T), Error> {
     check_positive("r_inner", r_inner)?;
     check_positive("r_outer", r_outer)?;
     check_positive("l", l)?;
     require(r_outer > r_inner, "r_outer", "must be greater than r_inner")?;
+    if T::MANTISSA_DIGITS < 53 {
+        let (r, f21, f22) = coaxial_parts(r_inner.to_f64(), r_outer.to_f64(), l.to_f64())?;
+        return Ok((T::from_f64(r), T::from_f64(f21), T::from_f64(f22)));
+    }
     let r = r_outer / r_inner;
     let l = l / r_inner;
     let gap = (r - T::ONE) * (r + T::ONE);
