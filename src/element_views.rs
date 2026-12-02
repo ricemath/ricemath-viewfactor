@@ -286,7 +286,7 @@ fn offset_scale<T: Float>(r: T, h: T, e: T) -> T {
 
 fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
     let q = h * h + e * e;
-    let a = q - r * r;
+    let a = h * h + (e - r) * (e + r);
     let s = h.hypot(r - e) * h.hypot(r + e);
     (q, a, s)
 }
@@ -295,7 +295,7 @@ fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
 /// # Usage
 /// All lengths use one unit; `r,h > 0`, `e >= 0`, and all inputs are finite.
 /// Divide lengths by their maximum before squaring. Set `q=h²+e²`, `a=q-r²`,
-/// `s=hypot(h,r-e)*hypot(h,r+e)`. For `a>=0`, use
+/// `a=h²+(e-r)*(e+r)`, `s=hypot(h,r-e)*hypot(h,r+e)`. For `a>=0`, use
 /// `2*r²*h²/(s*(s+a))`; otherwise use `(1-a/s)/2`.
 /// # Errors
 /// Invalid inputs give [`Error::InvalidInput`] in argument order; nonfinite

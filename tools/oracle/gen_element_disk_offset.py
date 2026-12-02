@@ -29,7 +29,7 @@ def mirror(a: list[Num], D: type, *, annulus: bool) -> Num:
     """Mirror the normalized arithmetic and rationalized annulus operation order."""
     def parts(r: Num, h: Num, e: Num) -> tuple[Num, Num, Num]:
         q = h*h + e*e
-        return q, q-r*r, np.hypot(h, r-e)*np.hypot(h, r+e)
+        return q, h*h+(e-r)*(e+r), np.hypot(h, r-e)*np.hypot(h, r+e)
     if not annulus:
         r, h, e = a[:3]
         scale = max(r, h, e)
@@ -69,7 +69,7 @@ def generate(date: str) -> None:
     for D, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = []
         for annulus in (False, True):
-            name = "annulus" if annulus else "disk"
+            name = "element_to_parallel_" + ("annulus" if annulus else "disk") + "_offset"
             grid = [[.5, 1., h, e] if annulus else [1., h, e, 0.]
                     for h, e in first + extra]
             grid += [[v*scale for v in grid[1]] for scale in (1e-30, 1e30)]
@@ -107,11 +107,14 @@ def generate(date: str) -> None:
                     a = base.copy()
                     a[i] = bad
                     rows.append("\t".join([name, *map(repr, a), f"InvalidInput:{arg}", *["-"]*5]))
-            a = [1., 1., 1., 0.] if annulus else [1., 1e-300, 1., 0.]
-            error = "InvalidInput:r_outer" if annulus else "NoValue"
-            rows.append("\t".join([name, *map(repr, a), error, *["-"]*5])
-                        if annulus or np.float64 == D
-                        else "\t".join([name, "1.0", "1e-30", "1.0", "0.0", error, *["-"]*5]))
+            if annulus:
+                rows.append("\t".join([name, "1.", "1.", "1.", "0.",
+                                       "InvalidInput:r_outer", *["-"]*5]))
+            a = ([1., 2., float(np.nextafter(D(0), D(1))), 1.] if annulus else
+                 [1., 1e-300 if np.float64 == D else 1e-30, 1., 0.])
+            with np.errstate(all="ignore"):
+                assert not np.isfinite(mirror(list(map(D, a)), D, annulus=annulus))
+            rows.append("\t".join([name, *map(repr, a), "NoValue", *["-"]*5]))
         header = [(f"# generator: tools/oracle/gen_element_disk_offset.py 1.0; date {date}; Python "
                   f"{platform.python_version()}; mpmath {mp.__version__}; "
                   f"numpy {np.__version__}; scipy {scipy.__version__}"),
