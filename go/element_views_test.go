@@ -73,11 +73,13 @@ func TestElementToParallelRectangleOffsetReplay(t *testing.T) {
 func replayElementToParallelRectangleOffset[T Float](t *testing.T) {
 	r := replayTable(t, "../tests/data/element_offset"+suffix[T]()+".tsv", "element_to_parallel_rectangle_offset", []string{"a1", "a2", "a3", "a4", "a5"}, func(a []T) (T, error) { return ElementToParallelRectangleOffset(a[0], a[1], a[2], a[3], a[4]) }, false)
 	t.Logf("element_to_parallel_rectangle_offset%s: %+v", suffix[T](), r)
+	wantErrors := 4
 	wantX := 8
 	if is32[T]() {
 		wantX = 0
+		wantErrors = 5
 	}
-	check(t, r.rows == 20 && r.errorRows == 4 && r.xRows == wantX, r)
+	check(t, r.rows == 20 && r.errorRows == wantErrors && r.xRows == wantX, r)
 }
 
 func TestElementToPerpendicularRectangleOffsetReplay(t *testing.T) {
@@ -88,11 +90,13 @@ func TestElementToPerpendicularRectangleOffsetReplay(t *testing.T) {
 func replayElementToPerpendicularRectangleOffset[T Float](t *testing.T) {
 	r := replayTable(t, "../tests/data/element_offset"+suffix[T]()+".tsv", "element_to_perpendicular_rectangle_offset", []string{"a1", "a2", "a3", "a4", "a5"}, func(a []T) (T, error) { return ElementToPerpendicularRectangleOffset(a[0], a[1], a[2], a[3], a[4]) }, false)
 	t.Logf("element_to_perpendicular_rectangle_offset%s: %+v", suffix[T](), r)
+	wantErrors := 4
 	wantX := 8
 	if is32[T]() {
 		wantX = 0
+		wantErrors = 5
 	}
-	check(t, r.rows == 20 && r.errorRows == 4 && r.xRows == wantX, r)
+	check(t, r.rows == 20 && r.errorRows == wantErrors && r.xRows == wantX, r)
 }
 
 func TestElementToParallelDiskOffsetReplay(t *testing.T) {
@@ -218,4 +222,51 @@ func TestElementToParallelRectangleOffsetTilesSymmetryAndPrecision(t *testing.T)
 	low, e := ElementToPerpendicularRectangleOffset(float32(1), -.5, 2, .2, 3)
 	check(t, e == nil, e)
 	check(t, math.Abs(q-float64(low)) < 1e-6, "perpendicular precision")
+}
+
+func TestElementToParallelDiskOffsetAndRectangleArgumentOrder(t *testing.T) {
+	for _, tc := range []struct {
+		names []string
+		base  []float64
+		f     func([]float64) (float64, error)
+	}{
+		{[]string{"r", "h", "e"}, []float64{1, 1, 0}, func(a []float64) (float64, error) { return ElementToParallelDiskOffset(a[0], a[1], a[2]) }},
+		{[]string{"r_inner", "r_outer", "h", "e"}, []float64{1, 2, 1, 0}, func(a []float64) (float64, error) { return ElementToParallelAnnulusOffset(a[0], a[1], a[2], a[3]) }},
+		{[]string{"x0", "x1", "y0", "y1", "c"}, []float64{0, 1, 0, 1, 1}, func(a []float64) (float64, error) {
+			return ElementToParallelRectangleOffset(a[0], a[1], a[2], a[3], a[4])
+		}},
+		{[]string{"d", "y0", "y1", "z0", "z1"}, []float64{1, 0, 1, 0, 1}, func(a []float64) (float64, error) {
+			return ElementToPerpendicularRectangleOffset(a[0], a[1], a[2], a[3], a[4])
+		}},
+	} {
+		for i, name := range tc.names {
+			for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+				a := append([]float64(nil), tc.base...)
+				a[i] = bad
+				_, e := tc.f(a)
+				check(t, errorMatches(e, "InvalidInput:"+name), e)
+			}
+		}
+	}
+	for _, bad := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
+		for _, tc := range []struct {
+			name string
+			f    func() (float64, error)
+		}{
+			{"r", func() (float64, error) { return ElementToParallelDiskOffset(bad, 1, 0) }},
+			{"h", func() (float64, error) { return ElementToParallelDiskOffset(1, bad, 0) }},
+			{"e", func() (float64, error) { return ElementToParallelDiskOffset(1, 1, bad) }},
+			{"r_inner", func() (float64, error) { return ElementToParallelAnnulusOffset(bad, 2, 1, 0) }},
+			{"r_outer", func() (float64, error) { return ElementToParallelAnnulusOffset(1, bad, 1, 0) }},
+			{"h", func() (float64, error) { return ElementToParallelAnnulusOffset(1, 2, bad, 0) }},
+			{"e", func() (float64, error) { return ElementToParallelAnnulusOffset(1, 2, 1, bad) }},
+		} {
+			_, e := tc.f()
+			check(t, errorMatches(e, "InvalidInput:"+tc.name), e)
+		}
+	}
+	_, e := ElementToParallelDiskOffset(0., 0, -1)
+	check(t, errorMatches(e, "InvalidInput:r"), e)
+	_, e = ElementToParallelAnnulusOffset(2., 1, 0, -1)
+	check(t, errorMatches(e, "InvalidInput:r_outer"), e)
 }
