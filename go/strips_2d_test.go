@@ -112,10 +112,14 @@ func TestCrossedStringsParallelStripsNamedInputAndRangeErrors(t *testing.T) {
 		a     []float64
 		input string
 	}{
-		{"strips_common_edge", []float64{1, 1, 0}, "angle"}, {"strips_common_edge", []float64{1, 1, math.Pi}, "angle"},
-		{"crossed_strings", []float64{-1, -1, -1}, "crossed"}, {"crossed_strings", []float64{1, 0, 0}, "uncrossed"},
-		{"crossed_strings", []float64{1, 1, 0}, "w1"}, {"crossed_strings", []float64{math.NaN(), 0, 0}, "crossed"},
-		{"crossed_strings", []float64{1, 2, 1}, ""}, {"crossed_strings", []float64{4, 1, 1}, ""},
+		{"strips_common_edge", []float64{1, 1, 0}, "angle"},
+		{"strips_common_edge", []float64{1, 1, math.Pi}, "angle"},
+		{"crossed_strings", []float64{-1, -1, -1}, "crossed"},
+		{"crossed_strings", []float64{1, 0, 0}, "uncrossed"},
+		{"crossed_strings", []float64{1, 1, 0}, "w1"},
+		{"crossed_strings", []float64{math.NaN(), 0, 0}, "crossed"},
+		{"crossed_strings", []float64{1, 2, 1}, ""},
+		{"crossed_strings", []float64{4, 1, 1}, ""},
 	} {
 		_, err := stripCalls[float64]()[tc.name](tc.a)
 		if tc.input == "" {
