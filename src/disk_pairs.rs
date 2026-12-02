@@ -165,9 +165,15 @@ pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) ->
     require(r_outer > r_inner, "r_outer", "must be greater than r_inner")?;
     check_positive("r2", r2)?;
     check_positive("h", h)?;
-    let inner = if r_inner > T::ZERO { r_inner * r_inner * disk(r_inner, r2, h) } else { T::ZERO };
-    finite_value((r_outer * r_outer * disk(r_outer, r2, h) - inner)
-        / ((r_outer - r_inner) * (r_outer + r_inner)))
+    let inner = if r_inner > T::ZERO {
+        r_inner * r_inner * disk(r_inner, r2, h)
+    } else {
+        T::ZERO
+    };
+    finite_value(
+        (r_outer * r_outer * disk(r_outer, r2, h) - inner)
+            / ((r_outer - r_inner) * (r_outer + r_inner)),
+    )
 }
 
 /// View factor between coaxial parallel annuli, using disk superposition and reciprocity.
@@ -195,18 +201,34 @@ pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) ->
 /// # See also
 /// [`disk_to_coaxial_annulus`] uses a full source disk.
 pub fn annulus_to_coaxial_annulus<T: Float>(
-    r1_inner: T, r1_outer: T, r2_inner: T, r2_outer: T, h: T,
+    r1_inner: T,
+    r1_outer: T,
+    r2_inner: T,
+    r2_outer: T,
+    h: T,
 ) -> Result<T, Error> {
     check_non_negative("r1_inner", r1_inner)?;
     check_positive("r1_outer", r1_outer)?;
-    require(r1_outer > r1_inner, "r1_outer", "must be greater than r1_inner")?;
+    require(
+        r1_outer > r1_inner,
+        "r1_outer",
+        "must be greater than r1_inner",
+    )?;
     check_non_negative("r2_inner", r2_inner)?;
     check_positive("r2_outer", r2_outer)?;
-    require(r2_outer > r2_inner, "r2_outer", "must be greater than r2_inner")?;
+    require(
+        r2_outer > r2_inner,
+        "r2_outer",
+        "must be greater than r2_inner",
+    )?;
     check_positive("h", h)?;
     let inner = if r1_inner > T::ZERO {
         r1_inner * r1_inner * disk_to_coaxial_annulus(r1_inner, r2_inner, r2_outer, h)?
-    } else { T::ZERO };
-    finite_value((r1_outer * r1_outer * disk_to_coaxial_annulus(r1_outer, r2_inner, r2_outer, h)? - inner)
-        / ((r1_outer - r1_inner) * (r1_outer + r1_inner)))
+    } else {
+        T::ZERO
+    };
+    finite_value(
+        (r1_outer * r1_outer * disk_to_coaxial_annulus(r1_outer, r2_inner, r2_outer, h)? - inner)
+            / ((r1_outer - r1_inner) * (r1_outer + r1_inner)),
+    )
 }
