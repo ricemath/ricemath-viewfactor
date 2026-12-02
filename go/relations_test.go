@@ -22,9 +22,9 @@ func relationsReplay[T Float](t *testing.T) {
 	}{
 		{"reciprocity", "../tests/fixtures/values", 79, func(a []T) (T, error) { return Reciprocity(a[0], a[1], a[2]) }},
 		{"summation_remainder", "../tests/fixtures/values", 18, SummationRemainder[T]},
-		{"two_surface_exchange", "../tests/data/gray_exchange", 18, func(a []T) (T, error) { return TwoSurfaceExchange(a[0], a[1], a[2], a[3], a[4]) }},
-		{"reradiating_exchange", "../tests/data/gray_exchange", 18, func(a []T) (T, error) { return ReradiatingExchange(a[0], a[1], a[2], a[3], a[4]) }},
-		{"shielded_plates_exchange", "../tests/data/gray_exchange", 14, func(a []T) (T, error) { return ShieldedPlatesExchange(a[0], a[1], a[2], uint32(a[3])) }},
+		{"two_surface_exchange", "../tests/data/gray_exchange", 17, func(a []T) (T, error) { return TwoSurfaceExchange(a[0], a[1], a[2], a[3], a[4]) }},
+		{"reradiating_exchange", "../tests/data/gray_exchange", 17, func(a []T) (T, error) { return ReradiatingExchange(a[0], a[1], a[2], a[3], a[4]) }},
+		{"shielded_plates_exchange", "../tests/data/gray_exchange", 16, func(a []T) (T, error) { return ShieldedPlatesExchange(a[0], a[1], a[2], uint32(a[3])) }},
 	} {
 		t.Run(tc.name+suffix[T](), func(t *testing.T) {
 			r := replayTable(t, tc.path+suffix[T]()+".tsv", tc.name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), tc.call, false)
@@ -116,7 +116,7 @@ func networkProperties[T Float](t *testing.T, n int, f, a, e, b, q []T, bound fl
 		if black {
 			var received T
 			for j := range b {
-				received = received + T(f[i*n+j]*b[j])
+				received += T(f[i*n+j] * b[j])
 			}
 			rectangleClose(t, float64(y-T(a[i]*(b[i]-received))), 0, bound)
 		}
