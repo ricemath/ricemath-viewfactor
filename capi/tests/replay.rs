@@ -159,6 +159,7 @@ macro_rules! ent {
     };
 }
 
+#[rustfmt::skip]
 macro_rules! table {
     ($fname:ident, $t:ty, $s:ident) => {
         fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
