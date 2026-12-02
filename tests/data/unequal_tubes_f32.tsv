@@ -1,5 +1,5 @@
-# generator: tools/oracle/gen_unequal_tubes.py; date 2026-12-01; precision f32
-# O: mpmath 70 digits; S: mpmath.quad (20 digits); X: scipy dblquad float64; k = 64
+# generator: tools/oracle/gen_unequal_tubes.py 1.0; date 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
+# O: mpmath 70 digits; S: mpmath.quad 15 digits; X: scipy dblquad float64, 8 rows; k=64
 function	error	a1	a2	a3	o	scale	k	x
 parallel_cylinders_unequal	-	1.0	2.0	3.5	0.19862733813269093	2.8585019843641244	64	-
 parallel_cylinders_unequal	-	1.0	2.0	3.0	0.2457551179367506	2.7542448820632495	64	-
