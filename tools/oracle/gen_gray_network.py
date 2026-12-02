@@ -3,8 +3,8 @@ import argparse
 import math
 import pathlib
 import platform
-from importlib import import_module
 from collections.abc import Iterable
+from importlib import import_module
 
 import numpy as np
 
@@ -69,12 +69,12 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
             x = a * (xj - f @ xj)
             scale = max(1.0, *(abs(float(v)) for v in o), *(float(v) for v in a*b))
             eps = float(np.finfo(dtype).eps)
-            worst = max(abs(float(y)-float(z))/(eps*scale) 
+            worst = max(abs(float(y)-float(z))/(eps*scale)
                         for y, z in zip(mirror(f,a,e,b), o, strict=True))
             k = 2 ** math.ceil(math.log2(max(16, 4*worst)))
             assert max(abs(float(y)-float(z)) for y, z in zip(x, o, strict=True)) <= 1e-6*scale
             rows.append(["gray_enclosure_heat_flows", str(n), encode(f.flat), encode(a), encode(e),
-                         encode(b), str(n*(n+1)), str(n), "-", encode(o), str(scale), 
+                         encode(b), str(n*(n+1)), str(n), "-", encode(o), str(scale),
                          str(k), encode(x)])
     for n, f, a, e, b, w, q, error in [
         (0,"","","","",0,0,"n"), (2,"0,1","1,1","1,1","1,0",6,2,"f"),
