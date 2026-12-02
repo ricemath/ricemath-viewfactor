@@ -7,9 +7,11 @@ fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
         let fields: Vec<_> = line.split('\t').collect();
         let field = |i: usize| fields.get(i).copied().ok_or("missing field");
         let list = |i| -> Result<Vec<T>, Box<dyn core::error::Error>> {
+            if field(i)?.is_empty() {
+                return Ok(Vec::new());
+            }
             field(i)?
                 .split(',')
-                .filter(|s| !s.is_empty())
                 .map(|s| Ok(T::from_f64(s.parse()?)))
                 .collect()
         };

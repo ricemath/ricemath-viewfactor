@@ -261,11 +261,8 @@ pub fn gray_enclosure_heat_flows<T: Float>(
             check_fraction("f", value)?;
             sum = sum + value;
         }
-        require(
-            (sum - T::ONE).abs() <= T::from_f64(1.0 / 1024.0),
-            "f",
-            "row must sum to 1",
-        )?;
+        let near_one = (sum - T::ONE).abs() <= T::from_f64(1.0 / 1024.0);
+        require(near_one, "f", "row must sum to 1")?;
     }
     require(area.len() == n, "area", "must have n entries")?;
     for &value in area {

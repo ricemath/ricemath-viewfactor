@@ -19,9 +19,9 @@ def encode(values: Iterable) -> str:
 
 def mirror(f: np.ndarray, a: np.ndarray, e: np.ndarray, b: np.ndarray) -> np.ndarray:
     """Mirror ascending partial-pivot elimination and back substitution in the input type."""
-    n, one = len(a), f.dtype.type(1)
+    n = len(a)
     w = np.zeros((n, n + 1), dtype=f.dtype)
-    w[:, :n] = np.eye(n, dtype=f.dtype) - (one - e[:, None]) * f
+    w[:, :n] = np.eye(n, dtype=f.dtype) - (1 - e[:, None]) * f
     w[:, n] = e * b
     for k in range(n):
         pivot = k + int(np.argmax(abs(w[k:, k])))
@@ -64,7 +64,7 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
                  for i in range(n)]
             xj = np.linalg.solve(np.eye(n)-(1-e.astype(float))[:, None]*f, e.astype(float)*b)
             x = a * (xj - f @ xj)
-            scale = max(1.0, *(abs(float(v)) for v in o), *(float(v) for v in a*b))
+            scale = max(1.0, *(abs(float(v)) for v in o), *(float(v*w) for v,w in zip(am,bm,strict=True)))
             eps = float(np.finfo(dtype).eps)
             worst = max(abs(float(y)-float(z))/(eps*scale)
                         for y, z in zip(mirror(f,a,e,b), o, strict=True))
@@ -88,7 +88,7 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
         rows.append(["gray_enclosure_heat_flows",str(n),f,a,e,b,str(w),str(q),tag,"-","-","-","-"])
     header = (f"# gen_gray_network.py 1.0; python {platform.python_version()}; date {date}; "
              f"dps 50; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
-              "# O: mpmath lu_solve on float inputs; X: numpy.linalg.solve within 1e-6*scale.\n"
+              "# O: mpmath lu_solve on float inputs; X: numpy.linalg.solve within 1e-6*scale. "
               "# Bound k*eps*scale per component; scale=max(1,max abs(O),max A*eb). "
               "# k=power of two >= max(16,4*mirror error/(eps*scale)); X bound adds abs(X-O).\n")
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data"
