@@ -7,7 +7,7 @@ functions: [parallel_cylinders_unequal]
 signatures: |
   pub fn parallel_cylinders_unequal<T: Float>(r1: T, r2: T, d: T) -> Result<T, Error>
 summary: "two infinitely long parallel cylinders of unequal radii, crossed strings with belts"
-fixture: values.tsv parallel_cylinders
+fixture: ../data/unequal_tubes.tsv parallel_cylinders_unequal
 formula: "F12 = (L_crossed - L_open) / (4 pi r1), L_crossed = 2 sqrt(d^2 - s^2) + s (pi + 2 asin(s/d)), L_open = 2 sqrt(d^2 - w^2) + r1 (pi - 2 phi) + r2 (pi + 2 phi), s = r1 + r2, w = r2 - r1, phi = asin(w/d)"
 range_note: "r1, r2, d finite and > 0, d >= r1 + r2 (else InvalidInput, in the order of the arguments); no validity range"
 citations:
@@ -15,7 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "mpmath (Python package), version 1.4.1"
-    locator: "routes O and S only (tools/oracle/gen_unequal_tubes.py)"
+    locator: "route O (tools/oracle/gen_unequal_tubes.py)"
     read: none
   - source: "scipy (Python package), version 1.18.1"
     locator: "route X only (scipy.integrate.dblquad of the kernel, float64); its source was not read"
