@@ -16,7 +16,7 @@ Num = float | mp.mpf | np.float32 | np.float64
 
 def evaluate(kind: str, a: list[Num], m: ModuleType) -> tuple[Num, Num]:
     """Return closed forms and absolute-term scale with an operation-order mirror."""
-    pi = m.pi if m is mp else a[0].dtype.type(math.pi)
+    pi = m.pi if m is mp else np.asarray(a[0]).dtype.type(math.pi)
     if kind == "rectangle":
         x0, x1, y0, y1, h = a
         terms, atan = [], (mp.atan if m is mp else np.arctan)
@@ -45,15 +45,15 @@ def evaluate(kind: str, a: list[Num], m: ModuleType) -> tuple[Num, Num]:
 
 def integral(kind: str, a: list[Num]) -> float:
     """Route X: independent surface quadrature of n.p/(4*pi*|p|^3)."""
-    a = np.array(a, dtype=float)
-    a /= max(abs(a))
+    coordinates = np.array(a, dtype=float)
+    coordinates /= max(abs(coordinates))
     if kind == "rectangle":
-        x0,x1,y0,y1,h = a
+        x0,x1,y0,y1,h = coordinates
         return dblquad(lambda y,x: h/(4*math.pi*(x*x+y*y+h*h)**1.5), x0,x1,y0,y1)[0]
     if kind == "annulus":
-        ri,ro,h = a
+        ri,ro,h = coordinates
         return dblquad(lambda r,_t: h*r/(4*math.pi*(r*r+h*h)**1.5), 0,2*math.pi,ri,ro)[0]
-    p,q,r = a.reshape(3,3)
+    p,q,r = coordinates.reshape(3,3)
     u,v = q-p,r-p
     determinant = abs(np.dot(p,np.cross(u,v)))
     return dblquad(lambda t,s: determinant/(4*math.pi*np.linalg.norm(p+s*u+t*v)**3),
