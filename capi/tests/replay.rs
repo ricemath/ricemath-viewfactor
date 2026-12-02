@@ -318,4 +318,12 @@ macro_rules! table {
         replay("values_f32.tsv", F32_FILE, call32);
         println!("seconds {:.2}", t.elapsed().as_secs_f64());
     }
+    #[test]
+    fn input_checks_both_types() {
+        let t = Instant::now();
+        input_checks(F64_FILE, call64);
+        input_checks(F32_FILE, call32);
+        println!("input seconds {:.6}", t.elapsed().as_secs_f64());
+    }
+
 }
