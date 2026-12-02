@@ -21,7 +21,7 @@
 //! `delta = 1 / (s + 2x)` equals `s - 2x`. The difference `1 - 2 side_to_end` cancels
 //! for a flat cylinder; this form does not.
 
-use crate::error::{Error, check_positive, finite_value};
+use crate::error::{Error, check_positive, finite_value, require};
 use crate::float::Float;
 
 /// `x = r / h`, `s = sqrt(1 + (2 x)^2)` and `den = (1 + 2 x^2) + s`.
@@ -194,4 +194,114 @@ pub fn cylinder_side_to_self<T: Float>(r: T, h: T) -> Result<T, Error> {
     let (x, s, den) = common_parts(r, h);
     let delta = T::ONE / (s + T::TWO * x);
     finite_value(((T::ONE + x) + delta * (T::ONE - x)) / den)
+}
+
+/// Finite coaxial cylinders: normalize, form A/B/D, then evaluate F21 and F22.
+/// acos(x/y) is atan2(sqrt(y*y-x*x), x); factored roots avoid lost endpoints.
+fn coaxial_parts<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<(T, T, T), Error> {
+    check_positive("r_inner", r_inner)?;
+    check_positive("r_outer", r_outer)?;
+    check_positive("l", l)?;
+    require(r_outer > r_inner, "r_outer", "must be greater than r_inner")?;
+    let r = r_outer / r_inner;
+    let l = l / r_inner;
+    let gap = (r - T::ONE) * (r + T::ONE);
+    let a = l * l + gap;
+    let b = l * l - gap;
+    let d = ((l * l + (r - T::ONE) * (r - T::ONE))
+        * (l * l + (r + T::ONE) * (r + T::ONE))).sqrt();
+    let w = gap.sqrt();
+    let f21 = T::ONE / r - ((T::TWO * l * w).atan2(b)
+        - (d * (w * d).atan2(b) + b * (T::ONE / r).asin()
+            - T::PI * a * T::HALF) / (T::TWO * l)) / (T::PI * r);
+    let h = l / (T::TWO * r);
+    let q = (T::ONE + h * h).sqrt();
+    let f22 = T::TWO / T::PI * (T::PI * T::HALF * (T::ONE + h - q)
+        - (h * r).atan2(w) / r - h * (T::ONE / r).asin()
+        + q * h.atan2(q * w));
+    Ok((r, f21, f22))
+}
+
+/// The view factor from the concave outer side to the convex inner side of equal-length coaxial cylinders.
+///
+/// # Usage
+/// Supply finite positive radii and common length in one unit, with `r_outer > r_inner`.
+/// The enclosure has two annular ends; the inner cylinder blocks outer self-view.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid lengths, checked in argument order, then radii order.
+/// [`Error::NoValue`] if the closed-form result is nonfinite.
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_inner;
+/// let f = coaxial_cylinders_outer_to_inner(1.0_f64, 2.0, 1.0).unwrap();
+/// assert!((0.0..=1.0).contains(&f));
+/// ```
+/// # See also
+/// [`coaxial_cylinders_outer_to_inner`], [`coaxial_cylinders_outer_to_self`].
+pub fn coaxial_cylinders_outer_to_inner<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error> {
+    let (_, f21, _) = coaxial_parts(r_inner, r_outer, l)?;
+    finite_value(f21)
+}
+
+/// The view factor from the convex inner side to the concave outer side of equal-length coaxial cylinders.
+///
+/// # Usage
+/// Supply finite positive radii and common length in one unit, with `r_outer > r_inner`.
+/// The enclosure has two annular ends; the inner cylinder blocks outer self-view.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid lengths, checked in argument order, then radii order.
+/// [`Error::NoValue`] if the closed-form result is nonfinite.
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_inner_to_outer;
+/// let f = coaxial_cylinders_inner_to_outer(1.0_f64, 2.0, 1.0).unwrap();
+/// assert!((0.0..=1.0).contains(&f));
+/// ```
+/// # See also
+/// [`coaxial_cylinders_outer_to_inner`], [`coaxial_cylinders_outer_to_self`].
+pub fn coaxial_cylinders_inner_to_outer<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error> {
+    let (r, f21, _) = coaxial_parts(r_inner, r_outer, l)?;
+    finite_value(r * f21)
+}
+
+/// The view factor from the concave outer side to itself of equal-length coaxial cylinders.
+///
+/// # Usage
+/// Supply finite positive radii and common length in one unit, with `r_outer > r_inner`.
+/// The enclosure has two annular ends; the inner cylinder blocks outer self-view.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid lengths, checked in argument order, then radii order.
+/// [`Error::NoValue`] if the closed-form result is nonfinite.
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_self;
+/// let f = coaxial_cylinders_outer_to_self(1.0_f64, 2.0, 1.0).unwrap();
+/// assert!((0.0..=1.0).contains(&f));
+/// ```
+/// # See also
+/// [`coaxial_cylinders_outer_to_inner`], [`coaxial_cylinders_outer_to_self`].
+pub fn coaxial_cylinders_outer_to_self<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error> {
+    let (_, _, f22) = coaxial_parts(r_inner, r_outer, l)?;
+    finite_value(f22)
+}
+
+/// The view factor from the concave outer side to one end annulus of equal-length coaxial cylinders.
+///
+/// # Usage
+/// Supply finite positive radii and common length in one unit, with `r_outer > r_inner`.
+/// The enclosure has two annular ends; the inner cylinder blocks outer self-view.
+/// # Errors
+/// [`Error::InvalidInput`] for invalid lengths, checked in argument order, then radii order.
+/// [`Error::NoValue`] if the closed-form result is nonfinite.
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_end;
+/// let f = coaxial_cylinders_outer_to_end(1.0_f64, 2.0, 1.0).unwrap();
+/// assert!((0.0..=1.0).contains(&f));
+/// ```
+/// # See also
+/// [`coaxial_cylinders_outer_to_inner`], [`coaxial_cylinders_outer_to_self`].
+pub fn coaxial_cylinders_outer_to_end<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error> {
+    let (_, f21, f22) = coaxial_parts(r_inner, r_outer, l)?;
+    finite_value((T::ONE - f21 - f22) * T::HALF)
 }
