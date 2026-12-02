@@ -103,6 +103,7 @@ mod thread_tests {
     #[test]
     fn concurrent_calls_match_single_thread() {
         let rows = rows();
+        assert_eq!(rows.len(), 205);
         let baseline: Vec<_> = rows
             .iter()
             .map(|(name, args, _)| call(name, args))
