@@ -51,18 +51,19 @@ def integrals(r: Num, length: Num, *, numeric: bool = False) -> list[Num]:
                                     epsrel=2e-12)[0]) if numeric else (
         lambda f, a, b: mp.quad(f, [a, b]))
     f1e = integrate(lambda u: m.atan((m.sqrt(r*r-u*u)-m.sqrt(1-u*u))/length), 0, 1)/m.pi
-    def kernel(d: Num) -> Num:
-        return d-length*m.atan(d/length)
     ee = 2/(m.pi*(r*r-1))*(2*integrate(
-        lambda y: kernel(m.sqrt(r*r-y*y)-m.sqrt(1-y*y)), 0, 1)
-        +integrate(lambda y: kernel(2*m.sqrt(r*r-y*y)), 1, r))
+        lambda y: (d := m.sqrt(r*r-y*y)-m.sqrt(1-y*y))-length*m.atan(d/length), 0, 1)
+        +integrate(lambda y: (d := 2*m.sqrt(r*r-y*y))-length*m.atan(d/length), 1, r))
     f21 = (1-2*f1e)/r
     f22 = 1-f21-(r*r-1)/(r*length)*(1-ee-2*length/(r*r-1)*f1e)
     return [f21, r*f21, f22, (1-f21-f22)/2]
 
 
-def generate(date: str) -> None:
-    """Generate 20 value rows per function and explicit input/overflow errors."""
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    mp.mp.dps = 70
     grid = [(1.1, .2), (1.5, 1.), (2., .5), (2., 1.), (3., 2.),
             (5., 1.), (2., 5.), (10., 10.), (1+2**-20, 1.),
             (1+2**-20, 1e-4), (1+2**-20, 1e4), (1.01, 100.),
@@ -116,10 +117,3 @@ def generate(date: str) -> None:
                   "function\tr_inner\tr_outer\tl\terror\to\to_dec\tscale\tk\tx"]
         path = pathlib.Path(f"tests/data/coaxial_cylinders{suffix}.tsv")
         path.write_text("\n".join(header+["\t".join(row) for group in rows for row in group])+"\n")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    with mp.workdps(70):
-        generate(parser.parse_args().date)
