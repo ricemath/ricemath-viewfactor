@@ -172,62 +172,96 @@ vf!("View factor of equal opposed parallel rectangles.", rm_viewfactor_parallel_
 #[rustfmt::skip]
 vf!("View factor of perpendicular rectangles with a common edge.", rm_viewfactor_perpendicular_rectangles, rm_viewfactor_perpendicular_rectangles_f32, ricemath_viewfactor::rectangle_pairs::perpendicular_rectangles, w, h, l);
 
-macro_rules! pointer_functions {
-    ($t:ty, $offset:ident, $sum:ident) => {
-        /// View factor of parallel rectangles with an offset.
-        /// # Safety
-        /// Non-null `r1` and `r2` must be valid and aligned for one read each.
-        /// `out` must be null or valid and aligned for one write.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $offset(
-            r1: *const RmViewfactorRect<$t>,
-            r2: *const RmViewfactorRect<$t>,
-            z: $t,
-            out: *mut $t,
-        ) -> i32 {
-            if r1.is_null() {
-                return null_code(0);
-            }
-            if r2.is_null() {
-                return null_code(1);
-            }
-            run(out, 3, &["r1", "r2", "z", "out"], || {
-                // SAFETY: r1 is non-null and the caller guarantees a valid aligned read.
-                let a = unsafe { r1.read() };
-                // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
-                let b = unsafe { r2.read() };
-                ricemath_viewfactor::parallel_rectangles_offset(rect_of(&a), rect_of(&b), z)
-            })
-        }
-        /// Last view factor by the summation rule.
-        /// # Safety
-        /// Non-null `known` must be aligned and readable for `known_len` contiguous elements
-        /// in one allocation, totaling at most `isize::MAX` bytes, even for zero length.
-        /// `out` must be null or valid and aligned for one write.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $sum(known: *const $t, known_len: usize, out: *mut $t) -> i32 {
-            if known.is_null() {
-                return null_code(0);
-            }
-            run(out, 2, &["known", "known_len", "out"], || {
-                // SAFETY: known is non-null; the caller guarantees alignment, extent and validity.
-                let values = unsafe { core::slice::from_raw_parts(known, known_len) };
-                ricemath_viewfactor::summation_remainder(values)
-            })
-        }
-    };
+/// View factor of parallel rectangles with an offset.
+/// # Safety
+/// Non-null `r1` and `r2` must be valid and aligned for one read each.
+/// `out` must be null or valid and aligned for one write.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset(
+    r1: *const RmViewfactorRect<f64>,
+    r2: *const RmViewfactorRect<f64>,
+    z: f64,
+    out: *mut f64,
+) -> i32 {
+    if r1.is_null() {
+        return null_code(0);
+    }
+    if r2.is_null() {
+        return null_code(1);
+    }
+    run(out, 3, &["r1", "r2", "z", "out"], || {
+        // SAFETY: r1 is non-null and the caller guarantees a valid aligned read.
+        let a = unsafe { r1.read() };
+        // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
+        let b = unsafe { r2.read() };
+        ricemath_viewfactor::parallel_rectangles_offset(rect_of(&a), rect_of(&b), z)
+    })
 }
-pointer_functions!(
-    f64,
-    rm_viewfactor_parallel_rectangles_offset,
-    rm_viewfactor_summation_remainder
-);
-pointer_functions!(
-    f32,
-    rm_viewfactor_parallel_rectangles_offset_f32,
-    rm_viewfactor_summation_remainder_f32
-);
-
+/// Last view factor by the summation rule.
+/// # Safety
+/// Non-null `known` must be aligned and readable for `known_len` contiguous elements
+/// in one allocation, totaling at most `isize::MAX` bytes, even for zero length.
+/// `out` must be null or valid and aligned for one write.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_viewfactor_summation_remainder(
+    known: *const f64,
+    known_len: usize,
+    out: *mut f64,
+) -> i32 {
+    if known.is_null() {
+        return null_code(0);
+    }
+    run(out, 2, &["known", "known_len", "out"], || {
+        // SAFETY: known is non-null; the caller guarantees alignment, extent and validity.
+        let values = unsafe { core::slice::from_raw_parts(known, known_len) };
+        ricemath_viewfactor::summation_remainder(values)
+    })
+}
+/// View factor of parallel rectangles with an offset.
+/// # Safety
+/// Non-null `r1` and `r2` must be valid and aligned for one read each.
+/// `out` must be null or valid and aligned for one write.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_f32(
+    r1: *const RmViewfactorRect<f32>,
+    r2: *const RmViewfactorRect<f32>,
+    z: f32,
+    out: *mut f32,
+) -> i32 {
+    if r1.is_null() {
+        return null_code(0);
+    }
+    if r2.is_null() {
+        return null_code(1);
+    }
+    run(out, 3, &["r1", "r2", "z", "out"], || {
+        // SAFETY: r1 is non-null and the caller guarantees a valid aligned read.
+        let a = unsafe { r1.read() };
+        // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
+        let b = unsafe { r2.read() };
+        ricemath_viewfactor::parallel_rectangles_offset(rect_of(&a), rect_of(&b), z)
+    })
+}
+/// Last view factor by the summation rule.
+/// # Safety
+/// Non-null `known` must be aligned and readable for `known_len` contiguous elements
+/// in one allocation, totaling at most `isize::MAX` bytes, even for zero length.
+/// `out` must be null or valid and aligned for one write.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_viewfactor_summation_remainder_f32(
+    known: *const f32,
+    known_len: usize,
+    out: *mut f32,
+) -> i32 {
+    if known.is_null() {
+        return null_code(0);
+    }
+    run(out, 2, &["known", "known_len", "out"], || {
+        // SAFETY: known is non-null; the caller guarantees alignment, extent and validity.
+        let values = unsafe { core::slice::from_raw_parts(known, known_len) };
+        ricemath_viewfactor::summation_remainder(values)
+    })
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -286,13 +320,12 @@ mod tests {
                     let marker: $t = -7.0;
                     let mut out = marker;
                     macro_rules! error {
-                                    ($call:expr, $code:expr) => {{
-                                        out = marker;
-                                        // SAFETY: Null pointers are allowed; others refer to live local storage.
-                                        assert_eq!(unsafe { $call }, $code);
-                                        assert_eq!(out.to_bits(), marker.to_bits());
-                                    }};
-                                }
+                                                ($call:expr, $code:expr) => {{
+                                                        // SAFETY: Null pointers are allowed; others refer to live local storage.
+                                                    assert_eq!(unsafe { $call }, $code);
+                                                    assert_eq!(out.to_bits(), marker.to_bits());
+                                                }};
+                                            }
                     error!($par(-1.0, 1.0, 1.0, &raw mut out), 257);
                     error!($per(1.0, 2.0, <$t>::NAN, &raw mut out), 769);
                     error!($rec(0.1, 1_000_000.0, 1.0, &raw mut out), 2);
@@ -315,24 +348,10 @@ mod tests {
             }
         };
     }
-    cases!(
-        values_f64,
-        f64,
-        rm_viewfactor_reciprocity,
-        rm_viewfactor_parallel_rectangles,
-        rm_viewfactor_perpendicular_rectangles,
-        rm_viewfactor_parallel_rectangles_offset,
-        rm_viewfactor_summation_remainder
-    );
-    cases!(
-        values_f32,
-        f32,
-        rm_viewfactor_reciprocity_f32,
-        rm_viewfactor_parallel_rectangles_f32,
-        rm_viewfactor_perpendicular_rectangles_f32,
-        rm_viewfactor_parallel_rectangles_offset_f32,
-        rm_viewfactor_summation_remainder_f32
-    );
+    #[rustfmt::skip]
+    cases!(values_f64, f64, rm_viewfactor_reciprocity, rm_viewfactor_parallel_rectangles, rm_viewfactor_perpendicular_rectangles, rm_viewfactor_parallel_rectangles_offset, rm_viewfactor_summation_remainder);
+    #[rustfmt::skip]
+    cases!(values_f32, f32, rm_viewfactor_reciprocity_f32, rm_viewfactor_parallel_rectangles_f32, rm_viewfactor_perpendicular_rectangles_f32, rm_viewfactor_parallel_rectangles_offset_f32, rm_viewfactor_summation_remainder_f32);
     #[test]
     fn metadata_and_layout() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["a"]), 2);
