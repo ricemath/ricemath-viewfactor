@@ -1,7 +1,6 @@
 package viewfactor
 
 import (
-	"math"
 	"strings"
 	"testing"
 )
