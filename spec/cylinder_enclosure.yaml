@@ -28,6 +28,7 @@ citations:
     read: none
 validation:
   - route: O
+    coverage: "replay_f64 and replay_f32 require at least 21 rows per function, exactly 8 input-error rows and no route X rows; denser grids may add value rows without changing these requirements"
     what: "the closed forms in mpmath at 70 digits; route S: the coaxial disks of route S (an integral) with the summation rule and reciprocity (the generator stops when O and S differ); values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
     test: tests/cylinder_enclosure.rs
   - route: X
