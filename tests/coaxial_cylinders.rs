@@ -1,14 +1,14 @@
 //! Finite coaxial-cylinder reference replay and enclosure properties.
 use ricemath_viewfactor::cylinder_enclosure::{
-    coaxial_cylinders_inner_to_outer as inner,
-    coaxial_cylinders_outer_to_end as end,
-    coaxial_cylinders_outer_to_inner as outer,
-    coaxial_cylinders_outer_to_self as own,
+    coaxial_cylinders_inner_to_outer as inner, coaxial_cylinders_outer_to_end as end,
+    coaxial_cylinders_outer_to_inner as outer, coaxial_cylinders_outer_to_self as own,
 };
 use ricemath_viewfactor::{Error, Float};
 
 type View<T> = fn(T, T, T) -> Result<T, Error>;
-fn views<T: Float>() -> [View<T>; 4] { [outer, inner, own, end] }
+fn views<T: Float>() -> [View<T>; 4] {
+    [outer, inner, own, end]
+}
 
 #[test]
 fn enclosure_reciprocity_limits_and_precision() -> Result<(), Error> {
@@ -19,7 +19,9 @@ fn enclosure_reciprocity_limits_and_precision() -> Result<(), Error> {
         let d = end(1., r, l)?;
         assert!((a + c + 2. * d - 1.0_f64).abs() < 1e-14);
         assert!((b - r * a).abs() < 1e-14);
-        for view in views::<f64>() { assert!((0.0..=1.0).contains(&view(1., r, l)?)); }
+        for view in views::<f64>() {
+            assert!((0.0..=1.0).contains(&view(1., r, l)?));
+        }
     }
     let limit = ricemath_viewfactor::tubes_2d::concentric_cylinders(1., 2.)?;
     assert!((outer(1., 2., 1e6)? - limit).abs() < 1e-6);
@@ -45,7 +47,11 @@ fn replay<T: Float>(text: &str, expected_x: usize) -> Result<(), Box<dyn core::e
             _ => return Err(format!("unknown fixture function {name}").into()),
         };
         let parse = |s: &str| s.parse::<f64>();
-        let got = view(T::from_f64(parse(a)?), T::from_f64(parse(b)?), T::from_f64(parse(l)?));
+        let got = view(
+            T::from_f64(parse(a)?),
+            T::from_f64(parse(b)?),
+            T::from_f64(parse(l)?),
+        );
         if error != "-" {
             let actual = match got {
                 Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
@@ -60,12 +66,12 @@ fn replay<T: Float>(text: &str, expected_x: usize) -> Result<(), Box<dyn core::e
         let o = parse(o)?;
         let scale = parse(scale)?;
         let bound = parse(k)? * T::EPSILON.to_f64() * scale;
-        assert!((y-o).abs() <= bound, "{line}: got {y}, bound {bound}");
+        assert!((y - o).abs() <= bound, "{line}: got {y}, bound {bound}");
         if x != "-" {
             xs += 1;
             let x = parse(x)?;
-            assert!((x-o).abs() <= 1e-6*scale);
-            assert!((y-x).abs() <= bound+1e-6*scale);
+            assert!((x - o).abs() <= 1e-6 * scale);
+            assert!((y - x).abs() <= bound + 1e-6 * scale);
         }
     }
     assert_eq!(counts, [20; 4]);

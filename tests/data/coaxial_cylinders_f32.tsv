@@ -27,7 +27,7 @@ coaxial_cylinders_outer_to_inner	1.0	0.0	1.0	InvalidInput:r_outer	-	-	-	-	-
 coaxial_cylinders_outer_to_inner	1.0	2.0	0.0	InvalidInput:l	-	-	-	-	-
 coaxial_cylinders_outer_to_inner	1.0	1.0	1.0	InvalidInput:r_outer	-	-	-	-	-
 coaxial_cylinders_outer_to_inner	2.0	1.0	1.0	InvalidInput:r_outer	-	-	-	-	-
-coaxial_cylinders_outer_to_inner	1.0000000031710769e-30	1.0000000150474662e+30	1.0	NoValue	-	-	-	-	-
+coaxial_cylinders_outer_to_inner	1.1754943508222875e-38	3.4028234663852886e+38	1.0	NoValue	-	-	-	-	-
 coaxial_cylinders_outer_to_inner	-1.0	2.0	1.0	InvalidInput:r_inner	-	-	-	-	-
 coaxial_cylinders_outer_to_inner	nan	2.0	1.0	InvalidInput:r_inner	-	-	-	-	-
 coaxial_cylinders_outer_to_inner	inf	2.0	1.0	InvalidInput:r_inner	-	-	-	-	-
@@ -65,7 +65,7 @@ coaxial_cylinders_inner_to_outer	1.0	0.0	1.0	InvalidInput:r_outer	-	-	-	-	-
 coaxial_cylinders_inner_to_outer	1.0	2.0	0.0	InvalidInput:l	-	-	-	-	-
 coaxial_cylinders_inner_to_outer	1.0	1.0	1.0	InvalidInput:r_outer	-	-	-	-	-
 coaxial_cylinders_inner_to_outer	2.0	1.0	1.0	InvalidInput:r_outer	-	-	-	-	-
-coaxial_cylinders_inner_to_outer	1.0000000031710769e-30	1.0000000150474662e+30	1.0	NoValue	-	-	-	-	-
+coaxial_cylinders_inner_to_outer	1.1754943508222875e-38	3.4028234663852886e+38	1.0	NoValue	-	-	-	-	-
 coaxial_cylinders_inner_to_outer	-1.0	2.0	1.0	InvalidInput:r_inner	-	-	-	-	-
 coaxial_cylinders_inner_to_outer	nan	2.0	1.0	InvalidInput:r_inner	-	-	-	-	-
 coaxial_cylinders_inner_to_outer	inf	2.0	1.0	InvalidInput:r_inner	-	-	-	-	-
@@ -103,7 +103,7 @@ coaxial_cylinders_outer_to_self	1.0	0.0	1.0	InvalidInput:r_outer	-	-	-	-	-
 coaxial_cylinders_outer_to_self	1.0	2.0	0.0	InvalidInput:l	-	-	-	-	-
 coaxial_cylinders_outer_to_self	1.0	1.0	1.0	InvalidInput:r_outer	-	-	-	-	-
 coaxial_cylinders_outer_to_self	2.0	1.0	1.0	InvalidInput:r_outer	-	-	-	-	-
-coaxial_cylinders_outer_to_self	1.0000000031710769e-30	1.0000000150474662e+30	1.0	NoValue	-	-	-	-	-
+coaxial_cylinders_outer_to_self	1.1754943508222875e-38	3.4028234663852886e+38	1.0	NoValue	-	-	-	-	-
 coaxial_cylinders_outer_to_self	-1.0	2.0	1.0	InvalidInput:r_inner	-	-	-	-	-
 coaxial_cylinders_outer_to_self	nan	2.0	1.0	InvalidInput:r_inner	-	-	-	-	-
 coaxial_cylinders_outer_to_self	inf	2.0	1.0	InvalidInput:r_inner	-	-	-	-	-
@@ -141,7 +141,7 @@ coaxial_cylinders_outer_to_end	1.0	0.0	1.0	InvalidInput:r_outer	-	-	-	-	-
 coaxial_cylinders_outer_to_end	1.0	2.0	0.0	InvalidInput:l	-	-	-	-	-
 coaxial_cylinders_outer_to_end	1.0	1.0	1.0	InvalidInput:r_outer	-	-	-	-	-
 coaxial_cylinders_outer_to_end	2.0	1.0	1.0	InvalidInput:r_outer	-	-	-	-	-
-coaxial_cylinders_outer_to_end	1.0000000031710769e-30	1.0000000150474662e+30	1.0	NoValue	-	-	-	-	-
+coaxial_cylinders_outer_to_end	1.1754943508222875e-38	3.4028234663852886e+38	1.0	NoValue	-	-	-	-	-
 coaxial_cylinders_outer_to_end	-1.0	2.0	1.0	InvalidInput:r_inner	-	-	-	-	-
 coaxial_cylinders_outer_to_end	nan	2.0	1.0	InvalidInput:r_inner	-	-	-	-	-
 coaxial_cylinders_outer_to_end	inf	2.0	1.0	InvalidInput:r_inner	-	-	-	-	-
