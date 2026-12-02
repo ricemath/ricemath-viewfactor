@@ -2,63 +2,35 @@ package viewfactor
 
 import "math"
 
-func commonParts[T Float](r, h T) (x, s, den T, err error) {
-	if err = checkPositive("r", r); err != nil {
-		return
-	}
-	if err = checkPositive("h", h); err != nil {
-		return
-	}
-	x = r / h
-	tr := 2 * x
-	s = sqrt(1 + T(tr*tr))
-	den = (1 + T(2*x*x)) + s
-	return
-}
-
 // CylinderEndToEnd gives 2*x*x/den, x=r/h, den=1+2*x*x+sqrt(1+4*x*x).
-// Lengths share one unit. InvalidInputError checks r then h for finite positive
-// values; NoValueError reports a nonfinite result.
-func CylinderEndToEnd[T Float](r, h T) (T, error) {
-	x, _, d, e := commonParts(r, h)
-	if e != nil {
-		return 0, e
-	}
-	return finiteValue(2 * x * x / d)
-}
+// One length unit; InvalidInputError: positive finite r then h; NoValueError: nonfinite result.
+func CylinderEndToEnd[T Float](r, h T) (T, error) { return cylinderView(r, h, 0) }
 
-// CylinderEndToSide gives (1+sqrt(1+4*x*x))/den, using CylinderEndToEnd's terms.
-// Lengths share one unit. InvalidInputError checks r then h for finite positive
-// values; NoValueError reports a nonfinite result.
-func CylinderEndToSide[T Float](r, h T) (T, error) {
-	_, s, d, e := commonParts(r, h)
-	if e != nil {
-		return 0, e
-	}
-	return finiteValue((1 + s) / d)
-}
+// CylinderEndToSide gives (1+sqrt(1+4*x*x))/den with CylinderEndToEnd's terms.
+// One length unit; InvalidInputError: positive finite r then h; NoValueError: nonfinite result.
+func CylinderEndToSide[T Float](r, h T) (T, error) { return cylinderView(r, h, 1) }
 
-// CylinderSideToEnd gives (x/2)*CylinderEndToSide(r,h), for one end disk.
-// Lengths share one unit. InvalidInputError checks r then h for finite positive
-// values; NoValueError reports a nonfinite result.
-func CylinderSideToEnd[T Float](r, h T) (T, error) {
-	x, s, d, e := commonParts(r, h)
-	if e != nil {
-		return 0, e
-	}
-	return finiteValue((x * fromF64[T](.5)) * ((1 + s) / d))
-}
+// CylinderSideToEnd gives (x/2)*CylinderEndToSide(r,h) for one end disk.
+// One length unit; InvalidInputError: positive finite r then h; NoValueError: nonfinite result.
+func CylinderSideToEnd[T Float](r, h T) (T, error) { return cylinderView(r, h, 2) }
 
 // CylinderSideToSelf gives ((1+x)+(1-x)/(s+2*x))/den without cancellation.
-// Lengths share one unit. InvalidInputError checks r then h for finite positive
-// values; NoValueError reports a nonfinite result.
-func CylinderSideToSelf[T Float](r, h T) (T, error) {
-	x, s, d, e := commonParts(r, h)
-	if e != nil {
-		return 0, e
+// One length unit; InvalidInputError: positive finite r then h; NoValueError: nonfinite result.
+func CylinderSideToSelf[T Float](r, h T) (T, error) { return cylinderView(r, h, 3) }
+
+func cylinderView[T Float](r, h T, index int) (T, error) {
+	if err := checkPositive("r", r); err != nil {
+		return 0, err
 	}
+	if err := checkPositive("h", h); err != nil {
+		return 0, err
+	}
+	x := r / h
+	tr := 2 * x
+	s := sqrt(1 + T(tr*tr))
+	den := (1 + T(2*x*x)) + s
 	delta := 1 / (s + 2*x)
-	return finiteValue(((1 + x) + T(delta*(1-x))) / d)
+	return finiteValue([4]T{2 * x * x / den, (1 + s) / den, (x * fromF64[T](.5)) * ((1 + s) / den), ((1 + x) + T(delta*(1-x))) / den}[index])
 }
 
 func coaxialParts[T Float](ri, ro, length T) (r, f21, f22 T, err error) {
@@ -103,46 +75,38 @@ func coaxialParts[T Float](ri, ro, length T) (r, f21, f22 T, err error) {
 // Normalize R=rOuter/rInner, L=l/rInner, g=R²-1, A=L²+g, B=L²-g,
 // D=sqrt((L²+(R-1)²)*(L²+(R+1)²)), w=sqrt(g):
 // F21=1/R-[atan2(2*L*w,B)-(D*atan2(w*D,B)+B*asin(1/R)-pi*A/2)/(2*L)]/(pi*R).
-// Lengths share one unit. InvalidInputError checks positive finite r_inner,
-// r_outer, l, then r_outer>r_inner; NoValueError reports nonfinite ratios/results.
+// Lengths share one unit. InvalidInputError: positive finite r_inner, r_outer, l,
+// then r_outer>r_inner. NoValueError: nonfinite ratios/results.
 func CoaxialCylindersOuterToInner[T Float](rInner, rOuter, l T) (T, error) {
-	_, f, _, e := coaxialParts(rInner, rOuter, l)
-	if e != nil {
-		return 0, e
-	}
-	return finiteValue(f)
+	return coaxialView(rInner, rOuter, l, 0)
 }
 
 // CoaxialCylindersInnerToOuter gives (rOuter/rInner)*F21 by reciprocity.
-// Lengths share one unit. InvalidInputError checks positive finite r_inner,
-// r_outer, l, then r_outer>r_inner; NoValueError reports nonfinite ratios/results.
+// Lengths share one unit. InvalidInputError: positive finite r_inner, r_outer, l,
+// then r_outer>r_inner. NoValueError: nonfinite ratios/results.
 func CoaxialCylindersInnerToOuter[T Float](rInner, rOuter, l T) (T, error) {
-	r, f, _, e := coaxialParts(rInner, rOuter, l)
-	if e != nil {
-		return 0, e
-	}
-	return finiteValue(r * f)
+	return coaxialView(rInner, rOuter, l, 1)
 }
 
 // CoaxialCylindersOuterToSelf gives 2/pi*(pi/2*(1+h-q)-atan2(h*R,w)/R
 // -h*asin(1/R)+q*atan2(h,q*w)), h=L/(2*R), q=sqrt(1+h²), w=sqrt(R²-1).
-// Lengths share one unit. InvalidInputError checks positive finite r_inner,
-// r_outer, l, then r_outer>r_inner; NoValueError reports nonfinite ratios/results.
+// Lengths share one unit. InvalidInputError: positive finite r_inner, r_outer, l,
+// then r_outer>r_inner. NoValueError: nonfinite ratios/results.
 func CoaxialCylindersOuterToSelf[T Float](rInner, rOuter, l T) (T, error) {
-	_, _, f, e := coaxialParts(rInner, rOuter, l)
-	if e != nil {
-		return 0, e
-	}
-	return finiteValue(f)
+	return coaxialView(rInner, rOuter, l, 2)
 }
 
 // CoaxialCylindersOuterToEnd gives (1-F21-F22)/2 for one annular end.
-// Lengths share one unit. InvalidInputError checks positive finite r_inner,
-// r_outer, l, then r_outer>r_inner; NoValueError reports nonfinite ratios/results.
+// Lengths share one unit. InvalidInputError: positive finite r_inner, r_outer, l,
+// then r_outer>r_inner. NoValueError: nonfinite ratios/results.
 func CoaxialCylindersOuterToEnd[T Float](rInner, rOuter, l T) (T, error) {
-	_, a, b, e := coaxialParts(rInner, rOuter, l)
-	if e != nil {
-		return 0, e
+	return coaxialView(rInner, rOuter, l, 3)
+}
+
+func coaxialView[T Float](ri, ro, l T, index int) (T, error) {
+	r, a, b, err := coaxialParts(ri, ro, l)
+	if err != nil {
+		return 0, err
 	}
-	return finiteValue((1 - a - b) * .5)
+	return finiteValue([4]T{a, r * a, b, (1 - a - b) * .5}[index])
 }

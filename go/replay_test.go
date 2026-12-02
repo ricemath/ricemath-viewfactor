@@ -28,6 +28,7 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func opt(s string) (float64, bool) {
 	if s == "-" {
 		return 0, false
@@ -108,29 +109,8 @@ func replayTable[T Float](t reporter, path, name string, columns []string, f fun
 			failures = append(failures, fmt.Sprintf("%s: expected value, got %v", at, e))
 			continue
 		}
-		o, scale := num(field("o")), num(field("scale"))
-		unit := epsilon[T]() * scale
-		bound := num(field("k")) * unit
-		delta := math.Abs(float64(y) - o)
-		if unit > 0 {
-			r.worst = math.Max(r.worst, delta/unit)
-		}
-		if delta > bound || isNaN(y) {
-			failures = append(failures, fmt.Sprintf("%s: route O: got %g oracle %g bound %g", at, y, o, bound))
-		}
-		if x, ok := opt(field("x")); ok {
-			r.xRows++
-			extra := math.Abs(x - o)
-			if coaxial {
-				extra = 1e-6 * scale
-				if math.Abs(x-o) > extra {
-					failures = append(failures, at+": route X oracle disagreement")
-				}
-			}
-			if math.Abs(float64(y)-x) > bound+extra || isNaN(y) {
-				failures = append(failures, at+": route X disagreement")
-			}
-		}
+		failures = append(failures, checkValue(&r, at, float64(y), field, epsilon[T](), coaxial)...)
+
 	}
 	if r.rows == 0 || r.errorRows > r.rows || r.xRows > r.rows || !isFinite(r.worst) {
 		failures = append(failures, fmt.Sprintf("%s: no rows or inconsistent report %+v", name, r))
@@ -139,4 +119,32 @@ func replayTable[T Float](t reporter, path, name string, columns []string, f fun
 		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
 	}
 	return r
+}
+
+func checkValue(r *report, at string, y float64, field func(string) string, eps float64, coaxial bool) []string {
+	failures := make([]string, 0)
+	o, scale := num(field("o")), num(field("scale"))
+	unit := eps * scale
+	bound := num(field("k")) * unit
+	delta := math.Abs(float64(y) - o)
+	if unit > 0 {
+		r.worst = math.Max(r.worst, delta/unit)
+	}
+	if delta > bound || math.IsNaN(y) {
+		failures = append(failures, fmt.Sprintf("%s: route O: got %g oracle %g bound %g", at, y, o, bound))
+	}
+	if x, ok := opt(field("x")); ok {
+		r.xRows++
+		extra := math.Abs(x - o)
+		if coaxial {
+			extra = 1e-6 * scale
+			if math.Abs(x-o) > extra {
+				failures = append(failures, at+": route X oracle disagreement")
+			}
+		}
+		if math.Abs(float64(y)-x) > bound+extra || math.IsNaN(y) {
+			failures = append(failures, at+": route X disagreement")
+		}
+	}
+	return failures
 }
