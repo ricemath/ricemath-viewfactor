@@ -1,5 +1,14 @@
 //! Replays every row of `values.tsv` and `values_f32.tsv` through the exported C functions and
 //! compares bits and codes with the core crate. The oracle columns are not used here.
+#![expect(
+    clippy::borrow_as_ptr,
+    clippy::panic,
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::similar_names,
+    clippy::print_stdout,
+    reason = "test file: helpers outside #[test] functions, a macro table of 26 functions"
+)]
 use core::ptr::null_mut;
 use ricemath_viewfactor::{Error, Float};
 use ricemath_viewfactor_capi::*;
@@ -172,174 +181,30 @@ macro_rules! table {
                     }
                 };
             }
-            e!(
-                "reciprocity",
-                c::relations::reciprocity,
-                rm_viewfactor_reciprocity,
-                rm_viewfactor_reciprocity_f32,
-                [f12, a1, a2]
-            );
-            e!(
-                "parallel_rectangles",
-                c::rectangle_pairs::parallel_rectangles,
-                rm_viewfactor_parallel_rectangles,
-                rm_viewfactor_parallel_rectangles_f32,
-                [a, b, c]
-            );
-            e!(
-                "perpendicular_rectangles",
-                c::rectangle_pairs::perpendicular_rectangles,
-                rm_viewfactor_perpendicular_rectangles,
-                rm_viewfactor_perpendicular_rectangles_f32,
-                [w, h, l]
-            );
-            e!(
-                "coaxial_disks",
-                c::disk_pairs::coaxial_disks,
-                rm_viewfactor_coaxial_disks,
-                rm_viewfactor_coaxial_disks_f32,
-                [r1, r2, h]
-            );
-            e!(
-                "disk_to_coaxial_annulus",
-                c::disk_pairs::disk_to_coaxial_annulus,
-                rm_viewfactor_disk_to_coaxial_annulus,
-                rm_viewfactor_disk_to_coaxial_annulus_f32,
-                [r1, r_inner, r_outer, h]
-            );
-            e!(
-                "cylinder_end_to_end",
-                c::cylinder_enclosure::cylinder_end_to_end,
-                rm_viewfactor_cylinder_end_to_end,
-                rm_viewfactor_cylinder_end_to_end_f32,
-                [r, h]
-            );
-            e!(
-                "cylinder_end_to_side",
-                c::cylinder_enclosure::cylinder_end_to_side,
-                rm_viewfactor_cylinder_end_to_side,
-                rm_viewfactor_cylinder_end_to_side_f32,
-                [r, h]
-            );
-            e!(
-                "cylinder_side_to_end",
-                c::cylinder_enclosure::cylinder_side_to_end,
-                rm_viewfactor_cylinder_side_to_end,
-                rm_viewfactor_cylinder_side_to_end_f32,
-                [r, h]
-            );
-            e!(
-                "cylinder_side_to_self",
-                c::cylinder_enclosure::cylinder_side_to_self,
-                rm_viewfactor_cylinder_side_to_self,
-                rm_viewfactor_cylinder_side_to_self_f32,
-                [r, h]
-            );
-            e!(
-                "sphere_to_coaxial_disk",
-                c::sphere_views::sphere_to_coaxial_disk,
-                rm_viewfactor_sphere_to_coaxial_disk,
-                rm_viewfactor_sphere_to_coaxial_disk_f32,
-                [r, h]
-            );
-            e!(
-                "sphere_to_rectangle_corner",
-                c::sphere_views::sphere_to_rectangle_corner,
-                rm_viewfactor_sphere_to_rectangle_corner,
-                rm_viewfactor_sphere_to_rectangle_corner_f32,
-                [a, b, h]
-            );
-            e!(
-                "concentric_spheres",
-                c::sphere_views::concentric_spheres,
-                rm_viewfactor_concentric_spheres,
-                rm_viewfactor_concentric_spheres_f32,
-                [r_inner, r_outer]
-            );
-            e!(
-                "crossed_strings",
-                c::strips_2d::crossed_strings,
-                rm_viewfactor_crossed_strings,
-                rm_viewfactor_crossed_strings_f32,
-                [crossed, uncrossed, w1]
-            );
-            e!(
-                "parallel_strips",
-                c::strips_2d::parallel_strips,
-                rm_viewfactor_parallel_strips,
-                rm_viewfactor_parallel_strips_f32,
-                [w, h]
-            );
-            e!(
-                "strips_common_edge",
-                c::strips_2d::strips_common_edge,
-                rm_viewfactor_strips_common_edge,
-                rm_viewfactor_strips_common_edge_f32,
-                [w1, w2, angle]
-            );
-            e!(
-                "parallel_strips_offset",
-                c::strips_2d::parallel_strips_offset,
-                rm_viewfactor_parallel_strips_offset,
-                rm_viewfactor_parallel_strips_offset_f32,
-                [w1, w2, s, h]
-            );
-            e!(
-                "parallel_cylinders",
-                c::tubes_2d::parallel_cylinders,
-                rm_viewfactor_parallel_cylinders,
-                rm_viewfactor_parallel_cylinders_f32,
-                [r, d]
-            );
-            e!(
-                "concentric_cylinders",
-                c::tubes_2d::concentric_cylinders,
-                rm_viewfactor_concentric_cylinders,
-                rm_viewfactor_concentric_cylinders_f32,
-                [r_inner, r_outer]
-            );
-            e!(
-                "plane_to_tube_row",
-                c::tubes_2d::plane_to_tube_row,
-                rm_viewfactor_plane_to_tube_row,
-                rm_viewfactor_plane_to_tube_row_f32,
-                [d, s]
-            );
-            e!(
-                "strip_to_cylinder",
-                c::tubes_2d::strip_to_cylinder,
-                rm_viewfactor_strip_to_cylinder,
-                rm_viewfactor_strip_to_cylinder_f32,
-                [r, b1, b2, c]
-            );
-            e!(
-                "element_to_parallel_rectangle",
-                c::element_views::element_to_parallel_rectangle,
-                rm_viewfactor_element_to_parallel_rectangle,
-                rm_viewfactor_element_to_parallel_rectangle_f32,
-                [a, b, c]
-            );
-            e!(
-                "element_to_perpendicular_rectangle",
-                c::element_views::element_to_perpendicular_rectangle,
-                rm_viewfactor_element_to_perpendicular_rectangle,
-                rm_viewfactor_element_to_perpendicular_rectangle_f32,
-                [a, b, c]
-            );
-            e!(
-                "element_to_coaxial_disk",
-                c::element_views::element_to_coaxial_disk,
-                rm_viewfactor_element_to_coaxial_disk,
-                rm_viewfactor_element_to_coaxial_disk_f32,
-                [r, h]
-            );
-            e!(
-                "element_to_sphere",
-                c::element_views::element_to_sphere,
-                rm_viewfactor_element_to_sphere,
-                rm_viewfactor_element_to_sphere_f32,
-                [r, d]
-            );
+            e!("reciprocity", c::relations::reciprocity, rm_viewfactor_reciprocity, rm_viewfactor_reciprocity_f32, [f12, a1, a2]);
+            e!("parallel_rectangles", c::rectangle_pairs::parallel_rectangles, rm_viewfactor_parallel_rectangles, rm_viewfactor_parallel_rectangles_f32, [a, b, c]);
+            e!("perpendicular_rectangles", c::rectangle_pairs::perpendicular_rectangles, rm_viewfactor_perpendicular_rectangles, rm_viewfactor_perpendicular_rectangles_f32, [w, h, l]);
+            e!("coaxial_disks", c::disk_pairs::coaxial_disks, rm_viewfactor_coaxial_disks, rm_viewfactor_coaxial_disks_f32, [r1, r2, h]);
+            e!("disk_to_coaxial_annulus", c::disk_pairs::disk_to_coaxial_annulus, rm_viewfactor_disk_to_coaxial_annulus, rm_viewfactor_disk_to_coaxial_annulus_f32, [r1, r_inner, r_outer, h]);
+            e!("cylinder_end_to_end", c::cylinder_enclosure::cylinder_end_to_end, rm_viewfactor_cylinder_end_to_end, rm_viewfactor_cylinder_end_to_end_f32, [r, h]);
+            e!("cylinder_end_to_side", c::cylinder_enclosure::cylinder_end_to_side, rm_viewfactor_cylinder_end_to_side, rm_viewfactor_cylinder_end_to_side_f32, [r, h]);
+            e!("cylinder_side_to_end", c::cylinder_enclosure::cylinder_side_to_end, rm_viewfactor_cylinder_side_to_end, rm_viewfactor_cylinder_side_to_end_f32, [r, h]);
+            e!("cylinder_side_to_self", c::cylinder_enclosure::cylinder_side_to_self, rm_viewfactor_cylinder_side_to_self, rm_viewfactor_cylinder_side_to_self_f32, [r, h]);
+            e!("sphere_to_coaxial_disk", c::sphere_views::sphere_to_coaxial_disk, rm_viewfactor_sphere_to_coaxial_disk, rm_viewfactor_sphere_to_coaxial_disk_f32, [r, h]);
+            e!("sphere_to_rectangle_corner", c::sphere_views::sphere_to_rectangle_corner, rm_viewfactor_sphere_to_rectangle_corner, rm_viewfactor_sphere_to_rectangle_corner_f32, [a, b, h]);
+            e!("concentric_spheres", c::sphere_views::concentric_spheres, rm_viewfactor_concentric_spheres, rm_viewfactor_concentric_spheres_f32, [r_inner, r_outer]);
+            e!("crossed_strings", c::strips_2d::crossed_strings, rm_viewfactor_crossed_strings, rm_viewfactor_crossed_strings_f32, [crossed, uncrossed, w1]);
+            e!("parallel_strips", c::strips_2d::parallel_strips, rm_viewfactor_parallel_strips, rm_viewfactor_parallel_strips_f32, [w, h]);
+            e!("strips_common_edge", c::strips_2d::strips_common_edge, rm_viewfactor_strips_common_edge, rm_viewfactor_strips_common_edge_f32, [w1, w2, angle]);
+            e!("parallel_strips_offset", c::strips_2d::parallel_strips_offset, rm_viewfactor_parallel_strips_offset, rm_viewfactor_parallel_strips_offset_f32, [w1, w2, s, h]);
+            e!("parallel_cylinders", c::tubes_2d::parallel_cylinders, rm_viewfactor_parallel_cylinders, rm_viewfactor_parallel_cylinders_f32, [r, d]);
+            e!("concentric_cylinders", c::tubes_2d::concentric_cylinders, rm_viewfactor_concentric_cylinders, rm_viewfactor_concentric_cylinders_f32, [r_inner, r_outer]);
+            e!("plane_to_tube_row", c::tubes_2d::plane_to_tube_row, rm_viewfactor_plane_to_tube_row, rm_viewfactor_plane_to_tube_row_f32, [d, s]);
+            e!("strip_to_cylinder", c::tubes_2d::strip_to_cylinder, rm_viewfactor_strip_to_cylinder, rm_viewfactor_strip_to_cylinder_f32, [r, b1, b2, c]);
+            e!("element_to_parallel_rectangle", c::element_views::element_to_parallel_rectangle, rm_viewfactor_element_to_parallel_rectangle, rm_viewfactor_element_to_parallel_rectangle_f32, [a, b, c]);
+            e!("element_to_perpendicular_rectangle", c::element_views::element_to_perpendicular_rectangle, rm_viewfactor_element_to_perpendicular_rectangle, rm_viewfactor_element_to_perpendicular_rectangle_f32, [a, b, c]);
+            e!("element_to_coaxial_disk", c::element_views::element_to_coaxial_disk, rm_viewfactor_element_to_coaxial_disk, rm_viewfactor_element_to_coaxial_disk_f32, [r, h]);
+            e!("element_to_sphere", c::element_views::element_to_sphere, rm_viewfactor_element_to_sphere, rm_viewfactor_element_to_sphere_f32, [r, d]);
             if name == "summation_remainder" {
                 let f = pick!(
                     $s,
