@@ -14,8 +14,8 @@ fn replay<T: Float>(text: &str, expected_x: usize) -> Result<(), Box<dyn core::e
         let parse = |i: usize| -> Result<f64, core::num::ParseFloatError> { fields[i].parse() };
         let [a, b, c, d] = [parse(1)?, parse(2)?, parse(3)?, parse(4)?].map(T::from_f64);
         let (index, got) = match fields[0] {
-            "disk" => (0, disk(a, b, c)),
-            "annulus" => (1, annulus(a, b, c, d)),
+            "element_to_parallel_disk_offset" => (0, disk(a, b, c)),
+            "element_to_parallel_annulus_offset" => (1, annulus(a, b, c, d)),
             other => return Err(format!("unknown function {other}").into()),
         };
         if fields[5] != "-" {
