@@ -5,7 +5,9 @@
 //! outer-to-self view factor of concentric spheres is `1 - (r_inner / r_outer)^2` by the
 //! summation rule; it is not a function of this module.
 
-use crate::error::{Error, check_finite, check_non_negative, check_positive, finite_value, require};
+use crate::error::{
+    Error, check_finite, check_non_negative, check_positive, finite_value, require,
+};
 use crate::float::Float;
 
 /// The view factor from a sphere to a coaxial disk of radius `r`.
@@ -182,7 +184,11 @@ pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> 
 /// # See also
 /// [`sphere_to_rectangle_corner`], [`sphere_to_triangle`].
 pub fn sphere_to_parallel_rectangle_offset<T: Float>(
-    x0: T, x1: T, y0: T, y1: T, h: T,
+    x0: T,
+    x1: T,
+    y0: T,
+    y1: T,
+    h: T,
 ) -> Result<T, Error> {
     check_finite("x0", x0)?;
     check_finite("x1", x1)?;
@@ -193,10 +199,11 @@ pub fn sphere_to_parallel_rectangle_offset<T: Float>(
     check_positive("h", h)?;
     let corner = |x: T, y: T| {
         let (x, y) = (x / h, y / h);
-        finite_value(((x * y) / ((T::ONE + x * x) + y * y).sqrt()).atan()
-            / (T::from_f64(4.0) * T::PI))
+        finite_value(
+            ((x * y) / ((T::ONE + x * x) + y * y).sqrt()).atan() / (T::from_f64(4.0) * T::PI),
+        )
     };
-    finite_value(corner(x1,y1)? - corner(x0,y1)? - corner(x1,y0)? + corner(x0,y0)?)
+    finite_value(corner(x1, y1)? - corner(x0, y1)? - corner(x1, y0)? + corner(x0, y0)?)
 }
 
 /// Sphere to a coaxial annulus, without subtracting nearly equal disk factors.
@@ -223,11 +230,11 @@ pub fn sphere_to_coaxial_annulus<T: Float>(r_inner: T, r_outer: T, h: T) -> Resu
     let scale = if h > r_outer { h } else { r_outer };
     let (ri, ro, h) = (r_inner / scale, r_outer / scale, h / scale);
     let (si, so) = (h.hypot(ri), h.hypot(ro));
-    finite_value(h * ((r_outer-r_inner)/scale) * (ro+ri) / (T::TWO*si*so*(si+so)))
+    finite_value(h * ((r_outer - r_inner) / scale) * (ro + ri) / (T::TWO * si * so * (si + so)))
 }
 
 fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
-    (a[0]*b[0] + a[1]*b[1]) + a[2]*b[2]
+    (a[0] * b[0] + a[1] * b[1]) + a[2] * b[2]
 }
 
 /// Sphere at the origin to a triangle, using its unsigned solid angle.
@@ -249,17 +256,32 @@ fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
 /// [`sphere_to_parallel_rectangle_offset`].
 pub fn sphere_to_triangle<T: Float>(p0: [T; 3], p1: [T; 3], p2: [T; 3]) -> Result<T, Error> {
     for (name, p) in [("p0", p0), ("p1", p1), ("p2", p2)] {
-        for v in p { check_finite(name, v)?; }
+        for v in p {
+            check_finite(name, v)?;
+        }
     }
     let normalize = |p: [T; 3]| {
-        let scale = p.into_iter().fold(T::ZERO, |a, v| if v.abs() > a { v.abs() } else { a });
+        let scale = p
+            .into_iter()
+            .fold(T::ZERO, |a, v| if v.abs() > a { v.abs() } else { a });
         p.map(|v| if scale == T::ZERO { T::ZERO } else { v / scale })
     };
-    let (a,b,c) = (normalize(p0), normalize(p1), normalize(p2));
-    let cross = [b[1]*c[2]-b[2]*c[1], b[2]*c[0]-b[0]*c[2], b[0]*c[1]-b[1]*c[0]];
-    let triple = dot(a,cross).abs();
-    require(triple > T::ZERO, "p0", "triangle plane must not pass through the center")?;
+    let (a, b, c) = (normalize(p0), normalize(p1), normalize(p2));
+    let cross = [
+        b[1] * c[2] - b[2] * c[1],
+        b[2] * c[0] - b[0] * c[2],
+        b[0] * c[1] - b[1] * c[0],
+    ];
+    let triple = dot(a, cross).abs();
+    require(
+        triple > T::ZERO,
+        "p0",
+        "triangle plane must not pass through the center",
+    )?;
     let norm = |p: [T; 3]| p[0].hypot(p[1]).hypot(p[2]);
-    let (na,nb,nc) = (norm(a),norm(b),norm(c));
-    finite_value(triple.atan2(((na*nb*nc + dot(a,b)*nc) + dot(a,c)*nb) + dot(b,c)*na) / (T::TWO*T::PI))
+    let (na, nb, nc) = (norm(a), norm(b), norm(c));
+    finite_value(
+        triple.atan2(((na * nb * nc + dot(a, b) * nc) + dot(a, c) * nb) + dot(b, c) * na)
+            / (T::TWO * T::PI),
+    )
 }
