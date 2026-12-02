@@ -14,17 +14,20 @@ import (
 	"github.com/ricemath/ricemath-viewfactor-rust/go/internal/fixture"
 )
 
-type vf = viewfactor.Rect[float64]
-type entry struct {
-	name                     string
-	go64, cgo64, go32, cgo32 any
-}
+type (
+	vf    = viewfactor.Rect[float64]
+	entry struct {
+		name                     string
+		go64, cgo64, go32, cgo32 any
+	}
+)
 
 func rects[T viewfactor.Float](f func(a, b viewfactor.Rect[T], z T) (T, error)) func([]T) (T, error) {
 	return func(a []T) (T, error) {
 		return f(viewfactor.Rect[T]{X0: a[0], X1: a[1], Y0: a[2], Y1: a[3]}, viewfactor.Rect[T]{X0: a[4], X1: a[5], Y0: a[6], Y1: a[7]}, a[8])
 	}
 }
+
 func entries() []entry {
 	return []entry{
 		{"reciprocity", viewfactor.Reciprocity[float64], Reciprocity, viewfactor.Reciprocity[float32], ReciprocityF32},
@@ -55,6 +58,7 @@ func entries() []entry {
 		{"summation_remainder", viewfactor.SummationRemainder[float64], SummationRemainder, viewfactor.SummationRemainder[float32], SummationRemainderF32},
 	}
 }
+
 func adapt[T viewfactor.Float](f any) func([]T) (T, error) {
 	if g, ok := f.(func([]T) (T, error)); ok {
 		return g
@@ -70,6 +74,7 @@ func adapt[T viewfactor.Float](f any) func([]T) (T, error) {
 		return T(res[0].Float()), err
 	}
 }
+
 func class(err error) string {
 	var invalid *viewfactor.InvalidInputError
 	switch {
@@ -82,6 +87,7 @@ func class(err error) string {
 	}
 	return "other:" + err.Error()
 }
+
 func rowArgs[T viewfactor.Float](tb testing.TB, table *fixture.Table, row []string) []T {
 	var a []T
 	for _, c := range []string{"a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9"} {
@@ -93,6 +99,7 @@ func rowArgs[T viewfactor.Float](tb testing.TB, table *fixture.Table, row []stri
 	}
 	return a
 }
+
 func number(tb testing.TB, s string) float64 {
 	v, _, err := fixture.Float(s)
 	if err != nil {
@@ -145,6 +152,7 @@ func TestCgoAgreesWithPureGoOnEveryFixtureRow(t *testing.T) {
 	}
 	t.Logf("rows %d, rows with equal bits %d", total, equal)
 }
+
 func TestCgoInvalidInputNamesTheInputOfPackageViewfactor(t *testing.T) {
 	bad := vf{X0: 1, X1: 0, Y0: 0, Y1: 1}
 	_, e1 := CylinderEndToEnd(-1, 1)
@@ -182,6 +190,7 @@ func TestCgoConcurrentCallsKeepTheirOwnResult(t *testing.T) {
 		t.Error(msg)
 	}
 }
+
 func firstGood(b *testing.B, name string) []float64 {
 	table, err := fixture.Read("../../tests/fixtures/values.tsv")
 	if err != nil {
@@ -195,6 +204,7 @@ func firstGood(b *testing.B, name string) []float64 {
 	b.Fatalf("no good row for %s", name)
 	return nil
 }
+
 func bench(b *testing.B, name string, f any) {
 	a, g := firstGood(b, name), adapt[float64](f)
 	b.ResetTimer()
@@ -204,10 +214,13 @@ func bench(b *testing.B, name string, f any) {
 		}
 	}
 }
+
 func BenchmarkCylinderEndToEndGo(b *testing.B) {
 	bench(b, "cylinder_end_to_end", viewfactor.CylinderEndToEnd[float64])
 }
+
 func BenchmarkCylinderEndToEndCgo(b *testing.B) { bench(b, "cylinder_end_to_end", CylinderEndToEnd) }
+
 func BenchmarkCrossedStringsGo(b *testing.B) {
 	bench(b, "crossed_strings", viewfactor.CrossedStrings[float64])
 }
