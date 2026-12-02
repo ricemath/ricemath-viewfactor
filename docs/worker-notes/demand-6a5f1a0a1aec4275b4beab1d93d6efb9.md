@@ -9,3 +9,4 @@ Focused build found Reciprocity is not yet ported; test now checks its area rela
 Focused race tests passed: 416 reference rows across both precisions, all property ports, and validation-order checks. Full gate is running; changes remain within the four Go files and required notes.
 Gate has passed Rust formatting, clippy, fixture checks, language lints, and workspace tests; no_std and remaining gate stages are in progress.
 Gate reached Go lint, then staticcheck could not write its default cache on the read-only filesystem. Rerunning with XDG_CACHE_HOME and lint cache paths under /tmp.
+Writable lint caches resolved the environment failure. Go lint reports zero issues; full Go race tests and benchmarks pass. Final cross-platform builds are running; diff whitespace check passes.
