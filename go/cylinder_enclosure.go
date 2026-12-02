@@ -62,10 +62,8 @@ func coaxialParts[T Float](ri, ro, length T) (r, f21, f22 T, err error) {
 	return
 }
 
-// CoaxialCylindersOuterToInner gives F21 from the finite coaxial closed form.
-// Normalize R=rOuter/rInner, L=l/rInner, g=R²-1, A=L²+g, B=L²-g,
-// D=sqrt((L²+(R-1)²)*(L²+(R+1)²)), w=sqrt(g):
-// F21=1/R-[atan2(2*L*w,B)-(D*atan2(w*D,B)+B*asin(1/R)-pi*A/2)/(2*L)]/(pi*R).
+// CoaxialCylindersOuterToInner gives F21=1/R-[atan2(2Lw,B)-(D*atan2(wD,B)+B*asin(1/R)-pi*A/2)/(2L)]/(pi*R),
+// R=rOuter/rInner, L=l/rInner, w=sqrt(R²-1), A=L²+w², B=L²-w², D=sqrt((L²+(R-1)²)*(L²+(R+1)²)).
 // One unit; InvalidInputError: finite positive r_inner, r_outer, l, then radii order; NoValueError: nonfinite ratios/results.
 func CoaxialCylindersOuterToInner[T Float](ri, ro, l T) (T, error) { return coaxView(ri, ro, l, 0) }
 
