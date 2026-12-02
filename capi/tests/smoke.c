@@ -64,11 +64,39 @@ static int in_range(double value) { return value >= 0 && value <= 1; }
 } while (0)
 #define D(name) rm_viewfactor_ ## name
 #define F(name) D(name)
+static void error_details(void)
+{
+    rm_viewfactor_error_detail detail;
+    const unsigned char *bytes = (const unsigned char *)&detail;
+    double out = -7;
+    CHECK("detail size", sizeof(detail) == 208);
+    CHECK("detail code offset", offsetof(rm_viewfactor_error_detail, code) == 0);
+    CHECK("detail set offset", offsetof(rm_viewfactor_error_detail, set) == 4);
+    CHECK("detail expected offset", offsetof(rm_viewfactor_error_detail, expected) == 8);
+    CHECK("detail found offset", offsetof(rm_viewfactor_error_detail, found) == 16);
+    CHECK("detail index offset", offsetof(rm_viewfactor_error_detail, index) == 24);
+    CHECK("detail expected value offset", offsetof(rm_viewfactor_error_detail, expected_value) == 32);
+    CHECK("detail found value offset", offsetof(rm_viewfactor_error_detail, found_value) == 40);
+    CHECK("detail field offset", offsetof(rm_viewfactor_error_detail, field) == 48);
+    CHECK("detail reason offset", offsetof(rm_viewfactor_error_detail, reason) == 80);
+    CHECK("detail invalid code", rm_viewfactor_parallel_rectangles(-1, 1, 1, &out, &detail) == 257);
+    CHECK("detail invalid stored code", detail.code == 257);
+    CHECK("detail invalid field", strcmp(detail.field, "a") == 0);
+    CHECK("detail invalid reason", detail.reason[0] != '\0');
+    CHECK("detail invalid set", detail.set == 0);
+    CHECK("detail no value code", rm_viewfactor_reciprocity(0.1, 1000000, 1, &out, &detail) == 2);
+    CHECK("detail no value field", detail.field[0] == '\0');
+    CHECK("detail success", rm_viewfactor_parallel_rectangles(1, 1, 1, &out, &detail) == 0);
+    for (size_t i = 0; i < sizeof(detail); ++i) {
+        CHECK("detail cleared", bytes[i] == 0);
+    }
+}
 int main(void)
 {
     static const char *const names[] = {
         "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"
     };
+    error_details();
     CHECK("double size", sizeof(double) == 8);
     CHECK("float size", sizeof(float) == 4);
     BOTH(double, D, rm_viewfactor_rect, 1e-14, 0.5, 0.1, 1.5707963267948966);

@@ -117,6 +117,13 @@ Route P tests reciprocity, summation, symmetry, limits and tilings; see [PLAN.md
 Fixture bounds are `|y - o| <= k * eps * scale`; scale accounts for cancellation, so this is not a universal relative-error claim.
 The report's `worst` records error in units of `eps * scale`; fixture `k` is 16. No speed claim is made.
 
+## C library
+
+The C library `capi/` exposes every function of its interface to C with the bits of the Rust
+result, as static and shared libraries, with a `no_std` static library option.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It is not published; see [docs/c-api.md](docs/c-api.md) for build commands and an example.
+
 ## Citations and licence
 
 The specs record these citations and read states; this README adds no source reading:
