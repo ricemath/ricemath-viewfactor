@@ -69,7 +69,8 @@ def field(text: str, line: int) -> str:
         reject(line, f"unknown field {text}")
     name, typ = match.groups()
     array = re.fullmatch(r"\[c_char; (32|128)\]", typ)
-    return f"char {name}[{array[1]}]" if array else f"{ctype(typ, line)} {name}"
+    return f"char {name}[{array[1]}]" if array else (
+        f"{ctype(typ, line)}{'' if typ.startswith('*') else ' '}{name}")
 
 
 def structure(lines: Iterator[tuple[int, str]], declaration: str, number: int) -> list[str]:
@@ -106,7 +107,7 @@ def function(signature: str, number: int) -> str:
     arguments = [arg.strip() for arg in args.split(",") if arg.strip()]
     if name not in FIXED and arguments[-1:] != ["detail: *mut RmViewfactorErrorDetail"]:
         reject(number, f"{name} needs last argument detail: *mut RmViewfactorErrorDetail")
-    return f"{ctype(result, number)} {name}(" + ", ".join(
+    return f"{ctype(result, number)}{'' if result.startswith('*') else ' '}{name}(" + ", ".join(
         field(arg, number) for arg in arguments) + ("" if arguments else "void") + ");"
 
 
@@ -132,6 +133,8 @@ def explicit(lines: Iterator[tuple[int, str]], text: str, number: int) -> list[s
         signature += " " + next(lines)[1].strip()
     signature = signature.replace("$($arg: $t,)+", "").replace("$t", "f64")
     result = function(signature.replace("$name", "template"), number)
+    if "fn rm_viewfactor_parallel_rectangles_offset(" in text:
+        return ["/* offset rectangles */", result]
     return [] if "$name" in text else [result]
 
 

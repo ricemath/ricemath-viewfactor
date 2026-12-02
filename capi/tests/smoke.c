@@ -37,6 +37,7 @@ static int failed = 0;
     CHECK(#T " perpendicular", S(perpendicular_rectangles)(1, 1, 1, &perpendicular, NULL) == 0); \
     CHECK(#T " cube", fabs((double)parallel + 4 * (double)perpendicular - 1) < EPS); \
     RUN(parallel_rectangles_offset, &rect, &rect, 1); \
+    CHECK(#T " offset agrees", fabs((double)out - (double)parallel) < EPS); \
     RUN(coaxial_disks, 1, 1, 1); \
     RUN(disk_to_coaxial_annulus, 1, 0, 1, 1); \
     RUN(cylinder_end_to_end, 1, 1); \

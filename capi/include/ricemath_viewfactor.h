@@ -49,8 +49,8 @@ typedef struct rm_viewfactor_error_detail { int32_t code; uint32_t set; uint64_t
 typedef struct rm_viewfactor_rect { double x0; double x1; double y0; double y1; } rm_viewfactor_rect;
 typedef struct rm_viewfactor_rect_f32 { float x0; float x1; float y0; float y1; } rm_viewfactor_rect_f32;
 int32_t rm_viewfactor_error_kind(int32_t code);
-const char * rm_viewfactor_error_kind_name(int32_t code);
-const char * rm_viewfactor_version(void);
+const char *rm_viewfactor_error_kind_name(int32_t code);
+const char *rm_viewfactor_version(void);
 /* relations */
 int32_t rm_viewfactor_reciprocity(double f12, double a1, double a2, double *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_reciprocity_f32(float f12, float a1, float a2, float *out, rm_viewfactor_error_detail *detail);
@@ -107,10 +107,11 @@ int32_t rm_viewfactor_element_to_coaxial_disk(double r, double h, double *out, r
 int32_t rm_viewfactor_element_to_coaxial_disk_f32(float r, float h, float *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_element_to_sphere(double r, double d, double *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_element_to_sphere_f32(float r, float d, float *out, rm_viewfactor_error_detail *detail);
-int32_t rm_viewfactor_parallel_rectangles_offset(const rm_viewfactor_rect * r1, const rm_viewfactor_rect * r2, double z, double * out, rm_viewfactor_error_detail * detail);
-int32_t rm_viewfactor_summation_remainder(const double * known, size_t known_len, double * out, rm_viewfactor_error_detail * detail);
-int32_t rm_viewfactor_parallel_rectangles_offset_f32(const rm_viewfactor_rect_f32 * r1, const rm_viewfactor_rect_f32 * r2, float z, float * out, rm_viewfactor_error_detail * detail);
-int32_t rm_viewfactor_summation_remainder_f32(const float * known, size_t known_len, float * out, rm_viewfactor_error_detail * detail);
+/* offset rectangles */
+int32_t rm_viewfactor_parallel_rectangles_offset(const rm_viewfactor_rect *r1, const rm_viewfactor_rect *r2, double z, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_summation_remainder(const double *known, size_t known_len, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_parallel_rectangles_offset_f32(const rm_viewfactor_rect_f32 *r1, const rm_viewfactor_rect_f32 *r2, float z, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_summation_remainder_f32(const float *known, size_t known_len, float *out, rm_viewfactor_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
