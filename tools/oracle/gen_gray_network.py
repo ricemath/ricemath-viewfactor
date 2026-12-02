@@ -49,13 +49,14 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
     geometries = [([1, 1], [[0, 1], [1, 0]]),
                   ([3, 4, 5], [[0, 1/3, 2/3], [1/4, 0, 3/4], [2/5, 3/5, 0]]),
                   ([1, 1, 2, 2], [[0, p, 2*t, 2*t], [p, 0, 2*t, 2*t],
-                                 [t, t, t, p+t], [t, t, p+t, t]]), ([1], [[1]])]
+                                 [t, t, t, p+t], [t, t, p+t, t]]), ([10, 1], [[0.9, 0.1], [1, 0]])]
     rows = []
     for areas, factors in geometries:
         a, f = np.array(areas, dtype=dtype), np.array(factors, dtype=dtype)
         n = len(a)
         for mode in range(4):
-            e = np.array([1 if mode == 0 else (1e-6 if mode == 3 else 0.2 + 0.15*i)
+            e = np.array([1 if mode == 0 or (mode == 1 and i == 0) else
+                          (1e-6 if mode == 3 else 0.2 + 0.15*i)
                           for i in range(n)], dtype=dtype)
             b = np.array([100 if mode == 2 else 1000 / (i+1) for i in range(n)], dtype=dtype)
             fm, am, em, bm = [[mp.mpf(float(v)) for v in v.flat] for v in (f, a, e, b)]
@@ -75,20 +76,19 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
             rows.append(["gray_enclosure_heat_flows", str(n), encode(f.flat), encode(a), encode(e),
                          encode(b), str(n*(n+1)), str(n), "-", encode(o), str(scale),
                          str(k), encode(x)])
-    for n, f, a, e, b, w, q, error in [
-        (0,"","","","",0,0,"n"), (2,"0,1","1,1","1,1","1,0",6,2,"f"),
-        (1,"nan","1","1","0",2,1,"f"), (1,"0.5","1","1","0",2,1,"f"),
-        (1,"1","0","1","0",2,1,"area"), (1,"1","1","0","0",2,1,"emissivity"),
-        (1,"1","1","1","-1",2,1,"eb"), (1,"1","1","1","0",1,1,"work"),
-        (1,"1","1","1","0",2,0,"q"),
-        (1,"1","1","1e-30","0",2,1,"NoValue"),
-        (2,"0,1,1,0","1e30,1e30","1,1","1e30,0",6,2,"overflow")]:
-        tag = "NoValue" if error in {"NoValue", "overflow"} else "InvalidInput:"+error
-        if error == "overflow" and dtype != np.float32:
-            continue
+    errors = [(0,"","","","",0,0,"n"), (2,"0,1","1,1","1,1","1,0",6,2,"f"),
+              (1,"0.5","1","1","0",2,1,"f"), (1,"1","1","1","0",1,1,"work"),
+              (1,"1","1","1","0",2,0,"q"), (1,"1","1","1e-30","0",2,1,"NoValue")]
+    for column, name in enumerate(("f", "area", "emissivity", "eb")):
+        for value in ("", "nan", "inf", "-1"):
+            args = ["1"] * 4
+            args[column] = value
+            errors.append((1, *args, 2, 1, name))
+    for n, f, a, e, b, w, q, error in errors:
+        tag = "NoValue" if error == "NoValue" else "InvalidInput:"+error
         rows.append(["gray_enclosure_heat_flows",str(n),f,a,e,b,str(w),str(q),tag,"-","-","-","-"])
     header = (f"# gen_gray_network.py 1.0; python {platform.python_version()}; date {date}; "
-              f"dps 50; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
+             f"dps 50; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
               "# O: mpmath lu_solve on float inputs; X: numpy.linalg.solve within 1e-6*scale.\n"
               "# Bound k*eps*scale per component; scale=max(1,max abs(O),max A*eb).\n"
               "# k=power of two >= max(16,4*mirror error/(eps*scale)); X bound adds abs(X-O).\n")
