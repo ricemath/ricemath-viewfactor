@@ -125,4 +125,97 @@ func replayElementToParallelAnnulusOffset[T Float](t *testing.T) {
 	check(t, r.rows == 46 && r.errorRows == 21 && r.xRows == wantX, r)
 }
 
-var _ = math.Pi
+// Given large or low targets, when evaluated, then the geometric limits hold.
+func TestElementToCoaxialDiskAndRectangleLimits(t *testing.T) {
+	v := func(y float64, e error) float64 { check(t, e == nil, e); return y }
+	check(t, math.Abs(4*v(ElementToParallelRectangle(1e8, 1e8, 1.))-1) <= 1e-7, "parallel plane")
+	check(t, math.Abs(v(ElementToCoaxialDisk(1e8, 1.))-1) <= 1e-15, "disk half-space")
+	check(t, math.Abs(2*v(ElementToPerpendicularRectangle(1e8, 1e8, 1e-8))-.5) <= 1e-7, "perpendicular limit")
+	b := 1e-8
+	for _, x := range []float64{.5, 1, 4} {
+		lead := (b * b / 2) * (math.Atan(x) + x/(1+x*x)) / (2 * math.Pi)
+		check(t, math.Abs(v(ElementToPerpendicularRectangle(x, b, 1))-lead) <= 1e-7*math.Abs(lead), "leading term")
+	}
+	for i, hi := range []func(float64, float64, float64) (float64, error){ElementToParallelRectangle[float64], ElementToPerpendicularRectangle[float64]} {
+		lo := []func(float32, float32, float32) (float32, error){ElementToParallelRectangle[float32], ElementToPerpendicularRectangle[float32]}[i]
+		for _, p := range [][3]float32{{1, 2, 3}, {.5, 4, 1}} {
+			y, e := lo(p[0], p[1], p[2])
+			check(t, e == nil, e)
+			z := v(hi(float64(p[0]), float64(p[1]), float64(p[2])))
+			check(t, math.Abs(float64(y)-z) <= 32*epsilon[float32]()*math.Abs(z), "rectangle precision")
+		}
+	}
+	for i, hi := range []func(float64, float64) (float64, error){ElementToCoaxialDisk[float64], ElementToSphere[float64]} {
+		points := [][][2]float32{{{1, 2}, {3, 1}}, {{1, 2}, {.5, 4}}}[i]
+		lo := []func(float32, float32) (float32, error){ElementToCoaxialDisk[float32], ElementToSphere[float32]}[i]
+		for _, p := range points {
+			y, e := lo(p[0], p[1])
+			check(t, e == nil, e)
+			z := v(hi(float64(p[0]), float64(p[1])))
+			check(t, math.Abs(float64(y)-z) <= 32*epsilon[float32]()*math.Abs(z), "disk/sphere precision")
+		}
+	}
+	_, e := ElementToSphere(2., 1.)
+	check(t, errorMatches(e, "InvalidInput:d"), e)
+}
+
+func TestElementToParallelDiskOffsetAdditivityDecayAndPrecision(t *testing.T) {
+	v := func(y float64, e error) float64 { check(t, e == nil, e); return y }
+	for _, h := range []float64{1e-6, .2, 1, 1e6} {
+		check(t, math.Abs(v(ElementToParallelDiskOffset(1, h, 0))-v(ElementToCoaxialDisk(1, h))) < 1e-15, "coaxial limit")
+		for _, e := range []float64{0, .5, 1, 2, 10} {
+			outer := v(ElementToParallelDiskOffset(1, h, e))
+			ring := v(ElementToParallelAnnulusOffset(.5, 1, h, e))
+			check(t, math.Abs(ring+v(ElementToParallelDiskOffset(.5, h, e))-outer) < 1e-14, "additivity")
+			if e >= 1 {
+				check(t, v(ElementToParallelDiskOffset(1, h, e+1)) < outer, "offset decay")
+			}
+			lo, err := ElementToParallelDiskOffset(float32(1), float32(h), float32(e))
+			check(t, err == nil, err)
+			check(t, math.Abs(float64(lo)-outer) < 2e-6, "disk precision")
+			low, err := ElementToParallelAnnulusOffset(float32(.5), 1, float32(h), float32(e))
+			check(t, err == nil, err)
+			check(t, math.Abs(float64(low)-ring) < 2e-6, "annulus precision")
+		}
+	}
+	for _, e := range []float64{0, .5, 1, 2} {
+		ro := 1. + 1e-12
+		thin := v(ElementToParallelAnnulusOffset(1, ro, 1, e))
+		check(t, thin > 0, "thin positive")
+		if e == 0 {
+			exact := (ro - 1) * (ro + 1) / (2 * (1 + ro*ro))
+			check(t, math.Abs(thin/exact-1) < 1e-14, "thin accuracy")
+		}
+		scaled := v(ElementToParallelAnnulusOffset(1e30, ro*1e30, 1e30, e*1e30))
+		check(t, math.Abs(scaled/thin-1) < 3e-4, "thin scale")
+	}
+}
+
+func TestElementToParallelRectangleOffsetTilesSymmetryAndPrecision(t *testing.T) {
+	v := func(y float64, e error) float64 { check(t, e == nil, e); return y }
+	par, perp := ElementToParallelRectangleOffset[float64], ElementToPerpendicularRectangleOffset[float64]
+	near := func(a, b float64) { check(t, math.Abs(a-b) < 1e-14, []float64{a, b}) }
+	for _, p := range [][3]float64{{1, 1, 1}, {.1, 2, 3}, {4, .2, 1.5}} {
+		a, b, c := p[0], p[1], p[2]
+		near(v(par(0, a, 0, b, c)), v(ElementToParallelRectangle(a, b, c)))
+		near(v(perp(c, 0, a, 0, b)), v(ElementToPerpendicularRectangle(a, b, c)))
+		tiled := 0.
+		for _, x := range [][2]float64{{-a, 0}, {0, a}} {
+			for _, y := range [][2]float64{{-b, 0}, {0, b}} {
+				tiled += v(par(x[0], x[1], y[0], y[1], c))
+			}
+		}
+		near(tiled, v(par(-a, a, -b, b, c)))
+	}
+	p, q := v(par(-.5, 2, .2, 3, 1)), v(perp(1, -.5, 2, .2, 3))
+	near(p, v(par(-2, .5, .2, 3, 1)))
+	near(p, v(par(-.5, 2, -3, -.2, 1)))
+	near(q, v(perp(1, -2, .5, .2, 3)))
+	near(q, v(perp(1, -.5, 2, .2, 1))+v(perp(1, -.5, 2, 1, 3)))
+	lo, e := ElementToParallelRectangleOffset(float32(-.5), 2, .2, 3, 1)
+	check(t, e == nil, e)
+	check(t, math.Abs(p-float64(lo)) < 1e-6, "parallel precision")
+	low, e := ElementToPerpendicularRectangleOffset(float32(1), -.5, 2, .2, 3)
+	check(t, e == nil, e)
+	check(t, math.Abs(q-float64(low)) < 1e-6, "perpendicular precision")
+}
