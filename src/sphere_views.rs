@@ -173,8 +173,7 @@ pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> 
 /// Finite bounds: `x0 < x1`, `y0 < y1`, `h > 0`; sphere clear of plane. Use `C11-C01-C10+C00`,
 /// `C(x,y)=atan((x/h)*(y/h)/sqrt(1+(x/h)^2+(y/h)^2))/(4*pi)`.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument; unordered bounds name `x1`/`y1`.
-/// Nonfinite arithmetic gives [`Error::NoValue`].
+/// [`Error::InvalidInput`]: first invalid argument, `x1`/`y1` for order; [`Error::NoValue`]: nonfinite.
 /// # Examples
 /// ```
 /// use ricemath_viewfactor::sphere_views::sphere_to_parallel_rectangle_offset;
@@ -204,15 +203,13 @@ pub fn sphere_to_parallel_rectangle_offset<T: Float>(
     };
     finite_value(corner(x1, y1)? - corner(x0, y1)? - corner(x1, y0)? + corner(x0, y0)?)
 }
-
 /// Sphere to a coaxial annulus, without subtracting nearly equal disk factors.
 /// # Usage
 /// Finite radii: `0 <= r_inner < r_outer`; `h > 0` from sphere center to the clear plane.
 /// Divide lengths by `max(h,r_outer)`, set `si=hypot(h,ri)`, `so=hypot(h,ro)`,
 /// then evaluate `h*(ro-ri)*(ro+ri)/(2*si*so*(si+so))`.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument (`r_outer` for unordered radii).
-/// Nonfinite arithmetic gives [`Error::NoValue`].
+/// [`Error::InvalidInput`]: first invalid input, `r_outer` for order; [`Error::NoValue`]: nonfinite.
 /// # Examples
 /// ```
 /// use ricemath_viewfactor::sphere_views::sphere_to_coaxial_annulus;
@@ -230,11 +227,9 @@ pub fn sphere_to_coaxial_annulus<T: Float>(r_inner: T, r_outer: T, h: T) -> Resu
     let (si, so) = (h.hypot(ri), h.hypot(ro));
     finite_value(h * ((r_outer - r_inner) / scale) * (ro + ri) / (T::TWO * si * so * (si + so)))
 }
-
 fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
     (a[0] * b[0] + a[1] * b[1]) + a[2] * b[2]
 }
-
 /// Sphere at the origin to a triangle, using its unsigned solid angle.
 /// # Usage
 /// Finite coordinates, one unit, sphere clear of plane. Scale each vertex by its max abs, then use

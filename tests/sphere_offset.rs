@@ -5,7 +5,6 @@ use ricemath_viewfactor::sphere_views::{
     sphere_to_triangle as tri,
 };
 use ricemath_viewfactor::{Error, Float};
-
 #[test]
 fn geometric_properties() -> Result<(), Error> {
     for (a, b, h) in [(1.0, 2.0, 1.0), (0.1, 0.3, 2.0), (4.0, 0.2, 1.5)] {
@@ -36,7 +35,6 @@ fn geometric_properties() -> Result<(), Error> {
     }
     Ok(())
 }
-
 fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
     let mut counts = [0; 3];
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
@@ -77,13 +75,11 @@ fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
     assert_eq!(counts, [8; 3]);
     Ok(())
 }
-
 #[test]
 fn generated_rows() -> Result<(), Box<dyn core::error::Error>> {
     replay::<f64>(include_str!("data/sphere_offset.tsv"))?;
     replay::<f32>(include_str!("data/sphere_offset_f32.tsv"))
 }
-
 fn invalid(got: Result<f32, Error>, expected: &str) {
     assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == expected));
 }

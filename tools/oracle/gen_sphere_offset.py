@@ -21,11 +21,10 @@ def evaluate(kind: str, a: list[Num], m: ModuleType) -> tuple[Num, Num]:
     pi = m.pi if m is mp else a[0].dtype.type(math.pi)
     if kind == "rectangle":
         x0, x1, y0, y1, h = a
-        terms = []
+        terms, atan = [], (mp.atan if m is mp else np.arctan)
         for rx, ry in ((x1,y1), (x0,y1), (x1,y0), (x0,y0)):
             x, y = rx/h, ry/h
-            terms.append(m.atan(x*y/m.sqrt((1+x*x)+y*y))/(4*pi) if m is mp else
-                         m.arctan(x*y/m.sqrt((1+x*x)+y*y))/(4*pi))
+            terms.append(atan(x*y/m.sqrt((1+x*x)+y*y))/(4*pi))
         return terms[0]-terms[1]-terms[2]+terms[3], sum(map(abs, terms))
     if kind == "annulus":
         ri, ro, h = a

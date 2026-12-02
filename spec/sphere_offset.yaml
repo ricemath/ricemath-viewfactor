@@ -3,10 +3,7 @@ module: sphere_views
 status: implemented
 row: SPHERE-OFFSET-RECT-ANNULUS-TRIANGLE
 functions: [sphere_to_parallel_rectangle_offset, sphere_to_coaxial_annulus, sphere_to_triangle]
-signatures: |
-  pub fn sphere_to_parallel_rectangle_offset<T: Float>(x0: T, x1: T, y0: T, y1: T, h: T) -> Result<T, Error>
-  pub fn sphere_to_coaxial_annulus<T: Float>(r_inner: T, r_outer: T, h: T) -> Result<T, Error>
-  pub fn sphere_to_triangle<T: Float>(p0: [T; 3], p1: [T; 3], p2: [T; 3]) -> Result<T, Error>
+signatures: "pub fn sphere_to_parallel_rectangle_offset<T: Float>(x0: T, x1: T, y0: T, y1: T, h: T) -> Result<T, Error>; pub fn sphere_to_coaxial_annulus<T: Float>(r_inner: T, r_outer: T, h: T) -> Result<T, Error>; pub fn sphere_to_triangle<T: Float>(p0: [T; 3], p1: [T; 3], p2: [T; 3]) -> Result<T, Error>"
 summary: "Sphere solid angles to an offset rectangle, coaxial annulus, and triangle"
 fixture: ../data/sphere_offset.tsv sphere_to_parallel_rectangle_offset
 formula: "Rectangle C11-C01-C10+C00, C=atan(x*y/(h*sqrt(h*h+x*x+y*y)))/(4*pi); annulus h*(ro-ri)*(ro+ri)/(2*si*so*(si+so)); triangle atan2(abs(det),n0*n1*n2+dot01*n2+dot02*n1+dot12*n0)/(2*pi)"
