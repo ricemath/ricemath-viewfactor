@@ -13,3 +13,4 @@ The normal generator run is still computing the three independent route-S integr
 Route S now splits each inner integral at exact visibility-boundary roots and uses 30-digit quadrature; checking tolerance on the full generation run.
 - 2026-12-02T02:48:07Z launcher: no commit for 60 s; 900 s elapsed. Files changed so far: docs/worker-notes/demand-ee61c3674ad5409d998fe0ab2c9b7acd.md, spec/unequal_tubes.yaml, tests/data/unequal_tubes.tsv, tests/data/unequal_tubes_f32.tsv, tests/unequal_tubes.rs, tools/oracle/gen_unequal_tubes.py.
 - 2026-12-02T02:49:07Z launcher: no commit for 60 s; 961 s elapsed. Files changed so far: docs/worker-notes/demand-ee61c3674ad5409d998fe0ab2c9b7acd.md, spec/unequal_tubes.yaml, tests/data/unequal_tubes.tsv, tests/data/unequal_tubes_f32.tsv, tests/unequal_tubes.rs, tools/oracle/gen_unequal_tubes.py.
+Final focused suite and full gate pass; gate ends with `GATE GREEN`. Task-local fixtures and spec remain consistent.
