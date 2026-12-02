@@ -228,9 +228,9 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
 /// nonnegative black-body emissive powers `eb`. Reciprocity is the caller's responsibility.
 /// Rows of `f` must sum to 1 within 2^-10. No normalization is performed.
 /// `work` needs n*(n+1) elements; `q` needs exactly n. No allocation occurs.
-/// The augmented radiosity system J_i-(1-e_i)*sum(F_ij*J_j)=e_i*eb_i is solved
+/// The augmented radiosity system `J_i-(1-e_i)*sum(F_ij*J_j)=e_i*eb_i` is solved
 /// by Gaussian elimination with partial pivoting (first maximum, ascending rows).
-/// Back substitution precedes q_i=A_i*(J_i-sum(F_ij*J_j)), also for black surfaces.
+/// Back substitution precedes `q_i=A_i*(J_i-sum(F_ij*J_j))`, also for black surfaces.
 /// Workspace and output may be modified on a numerical failure.
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid argument in signature order:
@@ -304,6 +304,18 @@ pub fn gray_enclosure_heat_flows<T: Float>(
         }
         *cell(work, i * width + n)? = e * power;
     }
+    solve_radiosity(n, width, work)?;
+    for (i, ((row, &a), output)) in f.chunks_exact(n).zip(area).zip(q).enumerate() {
+        let mut irradiation = T::ZERO;
+        for (j, &factor) in row.iter().enumerate() {
+            irradiation = irradiation + factor * *cell(work, j * width + n)?;
+        }
+        *output = finite_value(a * (*cell(work, i * width + n)? - irradiation))?;
+    }
+    Ok(())
+}
+
+fn solve_radiosity<T: Float>(n: usize, width: usize, work: &mut [T]) -> Result<(), Error> {
     for k in 0..n {
         let mut pivot = k;
         for i in k + 1..n {
@@ -336,13 +348,6 @@ pub fn gray_enclosure_heat_flows<T: Float>(
         }
         let diagonal = *cell(work, i * width + i)?;
         *cell(work, i * width + n)? = finite_value(rhs / diagonal)?;
-    }
-    for (i, ((row, &a), output)) in f.chunks_exact(n).zip(area).zip(q).enumerate() {
-        let mut irradiation = T::ZERO;
-        for (j, &factor) in row.iter().enumerate() {
-            irradiation = irradiation + factor * *cell(work, j * width + n)?;
-        }
-        *output = finite_value(a * (*cell(work, i * width + n)? - irradiation))?;
     }
     Ok(())
 }

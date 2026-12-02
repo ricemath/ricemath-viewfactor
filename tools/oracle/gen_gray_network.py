@@ -4,11 +4,17 @@ import math
 import pathlib
 import platform
 from importlib import import_module
+from collections.abc import Iterable
 
 import numpy as np
 
 mp = import_module("mpmath")
 scipy = import_module("scipy")
+
+
+def encode(values: Iterable) -> str:
+    """Serialize a vector without rounding its binary input values."""
+    return ",".join(repr(float(v)) for v in values)
 
 
 def mirror(f: np.ndarray, a: np.ndarray, e: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -63,12 +69,13 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
             x = a * (xj - f @ xj)
             scale = max(1.0, *(abs(float(v)) for v in o), *(float(v) for v in a*b))
             eps = float(np.finfo(dtype).eps)
-            worst = max(abs(float(y)-float(z))/(eps*scale) for y, z in zip(mirror(f,a,e,b), o, strict=True))
+            worst = max(abs(float(y)-float(z))/(eps*scale) 
+                        for y, z in zip(mirror(f,a,e,b), o, strict=True))
             k = 2 ** math.ceil(math.log2(max(16, 4*worst)))
             assert max(abs(float(y)-float(z)) for y, z in zip(x, o, strict=True)) <= 1e-6*scale
-            encode = lambda values: ",".join(repr(float(v)) for v in values)  # replaced below
             rows.append(["gray_enclosure_heat_flows", str(n), encode(f.flat), encode(a), encode(e),
-                         encode(b), str(n*(n+1)), str(n), "-", encode(o), str(scale), str(k), encode(x)])
+                         encode(b), str(n*(n+1)), str(n), "-", encode(o), str(scale), 
+                         str(k), encode(x)])
     for n, f, a, e, b, w, q, error in [
         (0,"","","","",0,0,"n"), (2,"0,1","1,1","1,1","1,0",6,2,"f"),
         (1,"nan","1","1","0",2,1,"f"), (1,"0.5","1","1","0",2,1,"f"),
@@ -77,18 +84,21 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
         (1,"1","1","1","0",2,0,"q"),
         (1,"1","1","1e-30","0",2,1,"NoValue"),
         (2,"0,1,1,0","1e30,1e30","1,1","1e30,0",6,2,"overflow")]:
-        tag = "NoValue" if error == "NoValue" or (error == "overflow" and dtype == np.float32) else "InvalidInput:"+error
+        tag = "NoValue" if error in {"NoValue", "overflow"} else (
+            "InvalidInput:"+error)
         if error == "overflow" and dtype != np.float32:
             continue
         rows.append(["gray_enclosure_heat_flows",str(n),f,a,e,b,str(w),str(q),tag,"-","-","-","-"])
-    header = (f"# gen_gray_network.py 1.0; python {platform.python_version()}; date {date}; dps 50; "
+    header = (f"# gen_gray_network.py 1.0; python {platform.python_version()}; date {date}; "
+              f"dps 50; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
-              "# O: mpmath lu_solve on exact float inputs; X: numpy.linalg.solve within 1e-6*scale.\n"
+              "# O: mpmath lu_solve on float inputs; X: numpy.linalg.solve within 1e-6*scale.\n"
               "# Bound k*eps*scale per component; scale=max(1,max abs(O),max A*eb).\n"
-              "# k=power of two >= max(16,4*worst mirror error/(eps*scale)); X bound adds abs(X-O).\n")
+              "# k=power of two >= max(16,4*mirror error/(eps*scale)); X bound adds abs(X-O).\n")
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data"
     name = "gray_network_f32.tsv" if dtype == np.float32 else "gray_network.tsv"
-    (path / name).write_text(header + "function\tn\tf\tarea\temissivity\teb\twork\tq\terror\to\tscale\tk\tx\n"
+    (path / name).write_text(header + "function\tn\tf\tarea\temissivity\teb"
+                             "\twork\tq\terror\to\tscale\tk\tx\n"
                              + "\n".join("\t".join(row) for row in rows) + "\n", encoding="utf-8")
 
 
