@@ -11,28 +11,63 @@ use ricemath_viewfactor::cylinder_enclosure::{
 /// Pairs `(r, h)` with `r/h` in {1e-4, 1, 1e4}: long, square and flat.
 const RATIOS: [(f64, f64); 3] = [(1e-4, 1.0), (1.0, 1.0), (1e4, 1.0)];
 
+/// Check that replay covers the original grid and its input errors.
+fn assert_replay_coverage(report: common::Report) {
+    // Denser oracle grids add value rows while retaining the original error rows.
+    assert!(report.rows >= 21, "missing fixture rows: {report:?}");
+    assert_eq!((report.error_rows, report.x_rows), (8, 0));
+}
+
+/// Given a denser grid, when replay succeeds, then extra value rows preserve coverage.
+#[test]
+fn denser_replay_keeps_coverage() {
+    assert_replay_coverage(common::Report {
+        rows: 135,
+        error_rows: 8,
+        x_rows: 0,
+        worst: 0.0,
+    });
+}
+
+/// Given incomplete coverage, when checked, then missing rows and changed routes fail.
+#[test]
+fn incomplete_replay_coverage_is_rejected() {
+    for (rows, error_rows, x_rows) in [(20, 8, 0), (135, 7, 0), (135, 9, 0), (135, 8, 1)] {
+        let report = common::Report {
+            rows,
+            error_rows,
+            x_rows,
+            worst: 0.0,
+        };
+        assert!(
+            std::panic::catch_unwind(|| assert_replay_coverage(report)).is_err(),
+            "accepted incomplete coverage: {report:?}"
+        );
+    }
+}
+
 #[test]
 fn replay_f64() {
     {
         let r =
             common::replay::<f64, _>("cylinder_end_to_end", |a| cylinder_end_to_end(a[0], a[1]));
-        assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
+        assert_replay_coverage(r);
     }
     {
         let r =
             common::replay::<f64, _>("cylinder_end_to_side", |a| cylinder_end_to_side(a[0], a[1]));
-        assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
+        assert_replay_coverage(r);
     }
     {
         let r =
             common::replay::<f64, _>("cylinder_side_to_end", |a| cylinder_side_to_end(a[0], a[1]));
-        assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
+        assert_replay_coverage(r);
     }
     {
         let r = common::replay::<f64, _>("cylinder_side_to_self", |a| {
             cylinder_side_to_self(a[0], a[1])
         });
-        assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
+        assert_replay_coverage(r);
     }
 }
 
@@ -41,23 +76,23 @@ fn replay_f32() {
     {
         let r =
             common::replay::<f32, _>("cylinder_end_to_end", |a| cylinder_end_to_end(a[0], a[1]));
-        assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
+        assert_replay_coverage(r);
     }
     {
         let r =
             common::replay::<f32, _>("cylinder_end_to_side", |a| cylinder_end_to_side(a[0], a[1]));
-        assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
+        assert_replay_coverage(r);
     }
     {
         let r =
             common::replay::<f32, _>("cylinder_side_to_end", |a| cylinder_side_to_end(a[0], a[1]));
-        assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
+        assert_replay_coverage(r);
     }
     {
         let r = common::replay::<f32, _>("cylinder_side_to_self", |a| {
             cylinder_side_to_self(a[0], a[1])
         });
-        assert_eq!((r.rows, r.error_rows, r.x_rows), (21, 8, 0));
+        assert_replay_coverage(r);
     }
 }
 
