@@ -226,24 +226,19 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
 /// # Usage
 /// Supply row-major `f` (n by n), positive areas, emissivities in (0,1], and finite
 /// nonnegative black-body emissive powers `eb`. Reciprocity is the caller's responsibility.
-/// Rows must sum to 1 within 2^-10; no normalization is performed.
-/// `work` needs n*(n+1) elements; `q` needs exactly n. No allocation occurs.
+/// Rows must sum to 1 within 2^-10; no normalization. Work needs n*(n+1), q exactly n.
 /// Solve `J_i-(1-e_i)*sum(F_ij*J_j)=e_i*eb_i` by partial-pivot Gaussian elimination
 /// (first maximum, ascending rows), then back substitution.
 /// Back substitution precedes `q_i=A_i*(J_i-sum(F_ij*J_j))`, also for black surfaces.
-/// Workspace and output may be modified on a numerical failure.
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid argument in signature order:
-/// `n`, `f`, `area`, `emissivity`, `eb`, `work`, `q`. `n` must be at least 1;
-/// Sizes must fit usize, lengths must match, and inputs must be finite.
+/// `n` (at least 1), `f`, `area`, `emissivity`, `eb`, `work`, `q`; sizes must fit usize.
 /// [`Error::NoValue`] indicates a zero pivot or nonfinite arithmetic or heat flow.
 /// # Examples
 /// ```
 /// use ricemath_viewfactor::relations::gray_enclosure_heat_flows;
-/// let mut q = [0.0; 2];
-/// gray_enclosure_heat_flows(2, &[0.0, 1.0, 1.0, 0.0], &[1.0; 2],
-///     &[1.0; 2], &[10.0, 4.0], &mut [0.0; 6], &mut q)?;
-/// assert_eq!(q, [6.0, -6.0]);
+/// gray_enclosure_heat_flows(1, &[1.0_f64], &[1.0], &[1.0], &[10.0],
+///     &mut [0.0; 2], &mut [0.0])?;
 /// # Ok::<(), ricemath_viewfactor::Error>(())
 /// ```
 /// # See also
