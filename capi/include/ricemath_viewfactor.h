@@ -11,11 +11,9 @@ extern "C" {
  * Kinds: 0 ok, 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
  * Only code 0 writes *out. Required null pointers give null_pointer with argument position,
  * including null known with known_len 0. Null detail is allowed; otherwise written on every
- * outcome, all zero on success. Pointers must be aligned and valid; known spans known_len
- * elements in one allocation, at most isize::MAX bytes. detail must not overlap arguments.
- * View factors have no unit; lengths in one call use one unit; angles radians. No stored
- * state: calls run concurrently without locks, each with its own detail. Returned strings
- * are static; do not free. Without feature std the library is no_std, no panic catching. */
+ * outcome, all zero on success. View factors have no unit; lengths use one unit; angles radians.
+ * No state: calls run concurrently without locks. Strings are static; do not free.
+ * Without feature std the library is no_std, no panic catching. */
 #define RM_VIEWFACTOR_OK 0 /* Success: the output was written. */
 #define RM_VIEWFACTOR_INVALID_INPUT 1 /* An argument is invalid (`Error::InvalidInput`). */
 #define RM_VIEWFACTOR_NO_VALUE 2 /* Valid arguments give no value (`Error::NoValue`). */
