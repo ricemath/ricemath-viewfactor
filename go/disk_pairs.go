@@ -11,13 +11,11 @@ func disk[T Float](r1, r2, h T) T {
 // Lengths share one unit. InvalidInputError names the first nonpositive or nonfinite
 // argument (r1, r2, h); NoValueError means a nonfinite result.
 func CoaxialDisks[T Float](r1, r2, h T) (T, error) {
-	if err := checkPositive("r1", r1); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("r2", r2); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("h", h); err != nil {
+	if err := firstInputError(
+		checkPositive("r1", r1),
+		checkPositive("r2", r2),
+		checkPositive("h", h),
+	); err != nil {
 		return 0, err
 	}
 	return finiteValue(disk(r1, r2, h))
@@ -27,19 +25,13 @@ func CoaxialDisks[T Float](r1, r2, h T) (T, error) {
 // Lengths share one unit. InvalidInputError checks r1>0, r_inner>=0,
 // r_outer>r_inner and >0, then h>0, all finite; NoValueError means a nonfinite result.
 func DiskToCoaxialAnnulus[T Float](r1, rInner, rOuter, h T) (T, error) {
-	if err := checkPositive("r1", r1); err != nil {
-		return 0, err
-	}
-	if err := checkNonNegative("r_inner", rInner); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("r_outer", rOuter); err != nil {
-		return 0, err
-	}
-	if err := require(rOuter > rInner, "r_outer", "must be greater than r_inner"); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("h", h); err != nil {
+	if err := firstInputError(
+		checkPositive("r1", r1),
+		checkNonNegative("r_inner", rInner),
+		checkPositive("r_outer", rOuter),
+		require(rOuter > rInner, "r_outer", "must be greater than r_inner"),
+		checkPositive("h", h),
+	); err != nil {
 		return 0, err
 	}
 	var inner T
@@ -54,19 +46,13 @@ func DiskToCoaxialAnnulus[T Float](r1, rInner, rOuter, h T) (T, error) {
 // finite r_inner>=0, r_outer>r_inner and >0, r2>0, h>0 in order;
 // NoValueError means a nonfinite result. Thin source annuli lose precision.
 func AnnulusToCoaxialDisk[T Float](rInner, rOuter, r2, h T) (T, error) {
-	if err := checkNonNegative("r_inner", rInner); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("r_outer", rOuter); err != nil {
-		return 0, err
-	}
-	if err := require(rOuter > rInner, "r_outer", "must be greater than r_inner"); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("r2", r2); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("h", h); err != nil {
+	if err := firstInputError(
+		checkNonNegative("r_inner", rInner),
+		checkPositive("r_outer", rOuter),
+		require(rOuter > rInner, "r_outer", "must be greater than r_inner"),
+		checkPositive("r2", r2),
+		checkPositive("h", h),
+	); err != nil {
 		return 0, err
 	}
 	var inner T
@@ -81,25 +67,15 @@ func AnnulusToCoaxialDisk[T Float](rInner, rOuter, r2, h T) (T, error) {
 // Lengths share one unit. InvalidInputError checks finite source radii, then target
 // radii (0<=inner<outer), then h>0; NoValueError means a nonfinite result.
 func AnnulusToCoaxialAnnulus[T Float](r1Inner, r1Outer, r2Inner, r2Outer, h T) (T, error) {
-	if err := checkNonNegative("r1_inner", r1Inner); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("r1_outer", r1Outer); err != nil {
-		return 0, err
-	}
-	if err := require(r1Outer > r1Inner, "r1_outer", "must be greater than r1_inner"); err != nil {
-		return 0, err
-	}
-	if err := checkNonNegative("r2_inner", r2Inner); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("r2_outer", r2Outer); err != nil {
-		return 0, err
-	}
-	if err := require(r2Outer > r2Inner, "r2_outer", "must be greater than r2_inner"); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("h", h); err != nil {
+	if err := firstInputError(
+		checkNonNegative("r1_inner", r1Inner),
+		checkPositive("r1_outer", r1Outer),
+		require(r1Outer > r1Inner, "r1_outer", "must be greater than r1_inner"),
+		checkNonNegative("r2_inner", r2Inner),
+		checkPositive("r2_outer", r2Outer),
+		require(r2Outer > r2Inner, "r2_outer", "must be greater than r2_inner"),
+		checkPositive("h", h),
+	); err != nil {
 		return 0, err
 	}
 	var inner T
@@ -115,4 +91,14 @@ func AnnulusToCoaxialAnnulus[T Float](r1Inner, r1Outer, r2Inner, r2Outer, h T) (
 		return 0, err
 	}
 	return finiteValue((T(r1Outer*r1Outer*outer) - inner) / ((r1Outer - r1Inner) * (r1Outer + r1Inner)))
+}
+
+// firstInputError preserves the argument order of pure input checks.
+func firstInputError(checks ...error) error {
+	for _, err := range checks {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }

@@ -7,13 +7,11 @@ import "math"
 // Lengths share one unit. InvalidInputError checks finite positive a,b,c in order;
 // NoValueError means a nonfinite result.
 func ElementToParallelRectangle[T Float](a, b, c T) (T, error) {
-	if err := checkPositive("a", a); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("b", b); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("c", c); err != nil {
+	if err := firstInputError(
+		checkPositive("a", a),
+		checkPositive("b", b),
+		checkPositive("c", c),
+	); err != nil {
 		return 0, err
 	}
 	x, y := a/c, b/c
@@ -27,13 +25,11 @@ func ElementToParallelRectangle[T Float](a, b, c T) (T, error) {
 // Lengths share one unit. InvalidInputError checks finite positive a,b,c in order;
 // NoValueError means a nonfinite result.
 func ElementToPerpendicularRectangle[T Float](a, b, c T) (T, error) {
-	if err := checkPositive("a", a); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("b", b); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("c", c); err != nil {
+	if err := firstInputError(
+		checkPositive("a", a),
+		checkPositive("b", b),
+		checkPositive("c", c),
+	); err != nil {
 		return 0, err
 	}
 	x, y := a/c, b/c
@@ -48,10 +44,10 @@ func ElementToPerpendicularRectangle[T Float](a, b, c T) (T, error) {
 // Lengths share one unit. InvalidInputError checks finite positive r then h;
 // NoValueError means a nonfinite result.
 func ElementToCoaxialDisk[T Float](r, h T) (T, error) {
-	if err := checkPositive("r", r); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("h", h); err != nil {
+	if err := firstInputError(
+		checkPositive("r", r),
+		checkPositive("h", h),
+	); err != nil {
 		return 0, err
 	}
 	x := r / h
@@ -63,13 +59,11 @@ func ElementToCoaxialDisk[T Float](r, h T) (T, error) {
 // Lengths share one unit. InvalidInputError checks finite positive r, then d>r;
 // NoValueError means a nonfinite result.
 func ElementToSphere[T Float](r, d T) (T, error) {
-	if err := checkPositive("r", r); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("d", d); err != nil {
-		return 0, err
-	}
-	if err := require(d > r, "d", "must be greater than r"); err != nil {
+	if err := firstInputError(
+		checkPositive("r", r),
+		checkPositive("d", d),
+		require(d > r, "d", "must be greater than r"),
+	); err != nil {
 		return 0, err
 	}
 	t := r / d
@@ -118,25 +112,15 @@ func cornerSum[T Float](x0, x1, y0, y1, c T, perpendicular bool) (T, error) {
 // InvalidInputError checks finite x0,x1 with x1>x0, then y0,y1 with y1>y0,
 // then finite positive c; NoValueError means nonfinite corner arithmetic or result.
 func ElementToParallelRectangleOffset[T Float](x0, x1, y0, y1, c T) (T, error) {
-	if err := checkFinite("x0", x0); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("x1", x1); err != nil {
-		return 0, err
-	}
-	if err := require(x0 < x1, "x1", "must be greater than x0"); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("y0", y0); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("y1", y1); err != nil {
-		return 0, err
-	}
-	if err := require(y0 < y1, "y1", "must be greater than y0"); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("c", c); err != nil {
+	if err := firstInputError(
+		checkFinite("x0", x0),
+		checkFinite("x1", x1),
+		require(x0 < x1, "x1", "must be greater than x0"),
+		checkFinite("y0", y0),
+		checkFinite("y1", y1),
+		require(y0 < y1, "y1", "must be greater than y0"),
+		checkPositive("c", c),
+	); err != nil {
 		return 0, err
 	}
 	return cornerSum(x0, x1, y0, y1, c, false)
@@ -147,25 +131,15 @@ func ElementToParallelRectangleOffset[T Float](x0, x1, y0, y1, c T) (T, error) {
 // InvalidInputError checks finite d>0, y0,y1 with y1>y0, z0>=0, z1>z0 in order;
 // NoValueError means nonfinite corner arithmetic or result.
 func ElementToPerpendicularRectangleOffset[T Float](d, y0, y1, z0, z1 T) (T, error) {
-	if err := checkPositive("d", d); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("y0", y0); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("y1", y1); err != nil {
-		return 0, err
-	}
-	if err := require(y0 < y1, "y1", "must be greater than y0"); err != nil {
-		return 0, err
-	}
-	if err := checkNonNegative("z0", z0); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("z1", z1); err != nil {
-		return 0, err
-	}
-	if err := require(z0 < z1, "z1", "must be greater than z0"); err != nil {
+	if err := firstInputError(
+		checkPositive("d", d),
+		checkFinite("y0", y0),
+		checkFinite("y1", y1),
+		require(y0 < y1, "y1", "must be greater than y0"),
+		checkNonNegative("z0", z0),
+		checkFinite("z1", z1),
+		require(z0 < z1, "z1", "must be greater than z0"),
+	); err != nil {
 		return 0, err
 	}
 	return cornerSum(y0, y1, z0, z1, d, true)
@@ -187,16 +161,12 @@ func offsetParts[T Float](r, h, e T) (q, a, s T) {
 // Lengths share one unit. InvalidInputError checks finite r>0,h>0,e>=0 in order;
 // NoValueError means a nonfinite result.
 func ElementToParallelDiskOffset[T Float](r, h, e T) (T, error) {
-	if err := checkPositive("r", r); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("h", h); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("e", e); err != nil {
-		return 0, err
-	}
-	if err := require(e >= 0, "e", "must be at least 0"); err != nil {
+	if err := firstInputError(
+		checkPositive("r", r),
+		checkPositive("h", h),
+		checkFinite("e", e),
+		require(e >= 0, "e", "must be at least 0"),
+	); err != nil {
 		return 0, err
 	}
 	scale := max(r, h, e)
@@ -216,22 +186,14 @@ func ElementToParallelDiskOffset[T Float](r, h, e T) (T, error) {
 // InvalidInputError checks finite r_inner>0,r_outer>r_inner,h>0,e>=0 in order;
 // NoValueError means a nonfinite result.
 func ElementToParallelAnnulusOffset[T Float](rInner, rOuter, h, e T) (T, error) {
-	if err := checkPositive("r_inner", rInner); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("r_outer", rOuter); err != nil {
-		return 0, err
-	}
-	if err := require(rOuter > rInner, "r_outer", "must be greater than r_inner"); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("h", h); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("e", e); err != nil {
-		return 0, err
-	}
-	if err := require(e >= 0, "e", "must be at least 0"); err != nil {
+	if err := firstInputError(
+		checkPositive("r_inner", rInner),
+		checkPositive("r_outer", rOuter),
+		require(rOuter > rInner, "r_outer", "must be greater than r_inner"),
+		checkPositive("h", h),
+		checkFinite("e", e),
+		require(e >= 0, "e", "must be at least 0"),
+	); err != nil {
 		return 0, err
 	}
 	scale := max(rOuter, h, e)
