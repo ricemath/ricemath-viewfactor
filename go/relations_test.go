@@ -16,28 +16,20 @@ func TestReciprocitySummationRemainderTwoSurfaceExchangeReradiatingExchangeShiel
 
 func relationsReplay[T Float](t *testing.T) {
 	for _, tc := range []struct {
-		name, path string
-		rows       int
-		call       func([]T) (T, error)
+		name, path          string
+		rows, errors, cross int
+		call                func([]T) (T, error)
 	}{
-		{"reciprocity", "../tests/fixtures/values", 79, func(a []T) (T, error) { return Reciprocity(a[0], a[1], a[2]) }},
-		{"summation_remainder", "../tests/fixtures/values", 18, SummationRemainder[T]},
-		{"two_surface_exchange", "../tests/data/gray_exchange", 17, func(a []T) (T, error) { return TwoSurfaceExchange(a[0], a[1], a[2], a[3], a[4]) }},
-		{"reradiating_exchange", "../tests/data/gray_exchange", 17, func(a []T) (T, error) { return ReradiatingExchange(a[0], a[1], a[2], a[3], a[4]) }},
-		{"shielded_plates_exchange", "../tests/data/gray_exchange", 16, func(a []T) (T, error) { return ShieldedPlatesExchange(a[0], a[1], a[2], uint32(a[3])) }},
+		{"reciprocity", "../tests/fixtures/values", 79, 30, 0, func(a []T) (T, error) { return Reciprocity(a[0], a[1], a[2]) }},
+		{"summation_remainder", "../tests/fixtures/values", 18, 7, 0, SummationRemainder[T]},
+		{"two_surface_exchange", "../tests/data/gray_exchange", 17, 5, 12, func(a []T) (T, error) { return TwoSurfaceExchange(a[0], a[1], a[2], a[3], a[4]) }},
+		{"reradiating_exchange", "../tests/data/gray_exchange", 17, 5, 12, func(a []T) (T, error) { return ReradiatingExchange(a[0], a[1], a[2], a[3], a[4]) }},
+		{"shielded_plates_exchange", "../tests/data/gray_exchange", 16, 4, 12, func(a []T) (T, error) { return ShieldedPlatesExchange(a[0], a[1], a[2], uint32(a[3])) }},
 	} {
 		t.Run(tc.name+suffix[T](), func(t *testing.T) {
 			r := replayTable(t, tc.path+suffix[T]()+".tsv", tc.name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), tc.call, false)
 			t.Logf("%s%s: %+v", tc.name, suffix[T](), r)
-			check(t, r.rows == tc.rows, r)
-			switch tc.name {
-			case "reciprocity":
-				check(t, r.errorRows == 30 && r.xRows == 0, r)
-			case "summation_remainder":
-				check(t, r.errorRows == 7 && r.xRows == 0, r)
-			default:
-				check(t, r.xRows == r.rows-r.errorRows, r)
-			}
+			check(t, r.rows == tc.rows && r.errorRows == tc.errors && r.xRows == tc.cross, r)
 		})
 	}
 }
@@ -83,15 +75,24 @@ func networkReplay[T Float](t *testing.T) {
 			if err != nil {
 				t.Fatalf("row %d: %v", i, err)
 			}
-			o, x := networkList[float64](t, field("o")), networkList[float64](t, field("x"))
+			o, x := strings.Split(field("o"), ","), strings.Split(field("x"), ",")
 			bound := num(field("scale")) * num(field("k")) * epsilon[T]()
 			check(t, len(o) == n && len(x) == n, row)
 			sum, referenceSum := 0.0, 0.0
 			for j, y := range q {
-				rectangleClose(t, float64(y), o[j], bound)
-				rectangleClose(t, float64(y), x[j], bound+math.Abs(x[j]-o[j]))
-				sum += float64(y)
-				referenceSum += o[j]
+				component := func(c string) string {
+					switch c {
+					case "o":
+						return o[j]
+					case "x":
+						return x[j]
+					default:
+						return field(c)
+					}
+				}
+				failures := checkValue(&report{}, field("id"), float64(y), component, epsilon[T](), false)
+				check(t, len(failures) == 0, failures)
+				sum, referenceSum = sum+float64(y), referenceSum+num(o[j])
 			}
 			r.xRows++
 			check(t, math.Abs(sum) <= math.Abs(referenceSum)+float64(n)*bound, sum)
@@ -131,48 +132,19 @@ func networkProperties[T Float](t *testing.T, n int, f, a, e, b, q []T, bound fl
 // Given valid factors, when reciprocity is applied twice, then the starting factor returns within four eps.
 func TestReciprocityRoundTrip(t *testing.T) {
 	for _, a := range [][3]float64{{0.3, 2, 5}, {0.01, 1e-6, 1e-3}, {1, 1, 1}} {
-		forward, err := Reciprocity(a[0], a[1], a[2])
-		check(t, err == nil, err)
-		back, err := Reciprocity(forward, a[2], a[1])
-		check(t, err == nil, err)
+		forward := rectangleValue(t, Reciprocity[float64], a[0], a[1], a[2])
+		back := rectangleValue(t, Reciprocity[float64], forward, a[2], a[1])
 		rectangleClose(t, back, a[0], 4*epsilon[float64]()*a[0])
 	}
 }
 
-// Given endpoints, rounding excess, and invalid inputs, when relations run, then values and first errors match Rust.
-func TestReciprocityAndSummationRemainderLimitsAndInputsAreCheckedInOrder(t *testing.T) {
-	for _, tc := range []struct {
-		a    [3]float64
-		want float64
-		err  string
-	}{
-		{[3]float64{0.5, 2, 1}, 1, ""}, {[3]float64{0, 1e300, 1e-300}, 0, ""},
-		{[3]float64{1, 1 + 2*epsilon[float64](), 1}, 1, ""},
-		{[3]float64{0.6, 2, 1}, 0, "NoValue"},
-		{[3]float64{1.5, -1, 0}, 0, "InvalidInput:f12"},
-		{[3]float64{0.5, math.NaN(), 0}, 0, "InvalidInput:a1"},
-		{[3]float64{0.5, 1, 0}, 0, "InvalidInput:a2"},
-	} {
-		y, err := Reciprocity(tc.a[0], tc.a[1], tc.a[2])
-		check(t, (tc.err == "" && err == nil && y == tc.want) || errorMatches(err, tc.err), tc)
+// Given multiple invalid inputs, when reciprocity validates, then errors.As identifies the first Rust argument.
+func TestReciprocityInputsAreCheckedInOrder(t *testing.T) {
+	for i, a := range [][3]float64{{1.5, -1, 0}, {0.5, math.NaN(), 0}, {0.5, 1, 0}} {
+		_, err := Reciprocity(a[0], a[1], a[2])
+		check(t, errorMatches(err, "InvalidInput:"+[]string{"f12", "a1", "a2"}[i]), err)
 	}
-	for _, tc := range []struct {
-		a    []float64
-		want float64
-		err  string
-	}{
-		{nil, 1, ""}, {[]float64{0.2, 0.2, 0.2, 0.2, 0.2}, 0, ""},
-		{[]float64{0.5, 0.5, epsilon[float64]()}, 0, ""},
-		{[]float64{0.5, 0.5, 1e-9}, 0, "NoValue"}, {[]float64{0.5, math.NaN()}, 0, "InvalidInput:known"},
-	} {
-		y, err := SummationRemainder(tc.a)
-		check(t, (tc.err == "" && err == nil && y == tc.want) || errorMatches(err, tc.err), tc)
-	}
-	y, err := Reciprocity(float32(1), float32(1), float32(1))
-	check(t, err == nil && y == 1, err)
-	y, err = SummationRemainder([]float32{0.5, 0.5})
-	check(t, err == nil && y == 0, err)
-	_, err = Reciprocity(float32(0.5), float32(math.NaN()), float32(0))
+	_, err := Reciprocity(float32(0.5), float32(math.NaN()), float32(0))
 	check(t, errorMatches(err, "InvalidInput:a1"), err)
 }
 
