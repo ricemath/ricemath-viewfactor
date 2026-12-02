@@ -9,66 +9,20 @@ import (
 	"testing"
 )
 
-func tubeCalls[T Float]() map[string]func([]T) (T, error) {
-	return map[string]func([]T) (T, error){
-		"parallel_cylinders":         func(a []T) (T, error) { return ParallelCylinders(a[0], a[1]) },
-		"concentric_cylinders":       func(a []T) (T, error) { return ConcentricCylinders(a[0], a[1]) },
-		"plane_to_tube_row":          func(a []T) (T, error) { return PlaneToTubeRow(a[0], a[1]) },
-		"strip_to_cylinder":          func(a []T) (T, error) { return StripToCylinder(a[0], a[1], a[2], a[3]) },
-		"parallel_cylinders_unequal": func(a []T) (T, error) { return ParallelCylindersUnequal(a[0], a[1], a[2]) },
-	}
-}
-
-// Given generated tube rows, when both types replay, then values, route X and named errors match.
-func TestParallelCylindersConcentricCylindersPlaneToTubeRowStripToCylinderParallelCylindersUnequalReplay(t *testing.T) {
-	tubeReplay[float64](t)
-	tubeReplay[float32](t)
-}
-
-func tubeReplay[T Float](t *testing.T) {
-	counts := map[string][3]int{"parallel_cylinders": {22, 10, 0}, "concentric_cylinders": {19, 10, 0}, "plane_to_tube_row": {22, 10, 0}, "strip_to_cylinder": {46, 18, 8}, "parallel_cylinders_unequal": {31, 6, 8}}
-	for name, call := range tubeCalls[T]() {
-		t.Run(name+suffix[T](), func(t *testing.T) {
-			path := "../tests/fixtures/values"
-			columns := "a1 a2 a3 a4 a5 a6 a7 a8 a9"
-			if name == "parallel_cylinders_unequal" {
-				path = "../tests/data/unequal_tubes"
-				columns = "a1 a2 a3"
-			}
-			r := replayTable(t, path+suffix[T]()+".tsv", name, strings.Fields(columns), call, name == "parallel_cylinders_unequal")
-			t.Logf("%s%s: %+v", name, suffix[T](), r)
-			want := counts[name]
-			if is32[T]() {
-				want[2] = 0
-			}
-			check(t, [3]int{r.rows, r.errorRows, r.xRows} == want, r)
-		})
-	}
-}
-
-func tubeValue(t *testing.T, name string, a ...float64) float64 {
-	t.Helper()
-	y, e := tubeCalls[float64]()[name](a)
-	if e != nil {
-		t.Fatal(e)
-	}
-	return y
-}
-
 // Given touching cylinders and touching or distant tube rows, when evaluated, then the known limits hold.
 func TestParallelCylindersPlaneToTubeRowLimits(t *testing.T) {
 	want := 0.5 - 1/math.Pi
-	rectangleClose(t, tubeValue(t, "parallel_cylinders", 1, 2), want, 4*epsilon[float64]()*want)
-	rectangleClose(t, tubeValue(t, "plane_to_tube_row", 1, 1), 1, 2*epsilon[float64]())
+	rectangleClose(t, twoDValue(t, "parallel_cylinders", 1, 2), want, 4*epsilon[float64]()*want)
+	rectangleClose(t, twoDValue(t, "plane_to_tube_row", 1, 1), 1, 2*epsilon[float64]())
 	want = math.Pi / 2 * 1e-6
-	rectangleClose(t, tubeValue(t, "plane_to_tube_row", 1, 1e6), want, 1e-6*want)
+	rectangleClose(t, twoDValue(t, "plane_to_tube_row", 1, 1e6), want, 1e-6*want)
 }
 
 // Given symmetric strips, when evaluated as a whole or half, then the factors agree.
 func TestStripToCylinderSymmetricStrip(t *testing.T) {
 	for _, a := range [][3]float64{{1, 1, 2}, {0.5, 0.9, 1}, {0.2, 3, 4}, {1e-4, 1e-3, 1}} {
-		f := tubeValue(t, "strip_to_cylinder", a[0], -a[1], a[1], a[2])
-		g := tubeValue(t, "strip_to_cylinder", a[0], 0, a[1], a[2])
+		f := twoDValue(t, "strip_to_cylinder", a[0], -a[1], a[1], a[2])
+		g := twoDValue(t, "strip_to_cylinder", a[0], 0, a[1], a[2])
 		rectangleClose(t, f, g, 1e-14*math.Abs(g))
 	}
 }
@@ -76,11 +30,11 @@ func TestStripToCylinderSymmetricStrip(t *testing.T) {
 // Given equal radii or reversed unequal radii, when evaluated, then specialization and reciprocity hold.
 func TestParallelCylindersUnequalEqualRadiiAndReciprocity(t *testing.T) {
 	for _, a := range [][2]float64{{1, 2}, {1, 4}, {0.5, 3}, {2, 40}} {
-		rectangleClose(t, tubeValue(t, "parallel_cylinders_unequal", a[0], a[0], a[1]), tubeValue(t, "parallel_cylinders", a[:]...), 1e-12)
+		rectangleClose(t, twoDValue(t, "parallel_cylinders_unequal", a[0], a[0], a[1]), twoDValue(t, "parallel_cylinders", a[:]...), 1e-12)
 	}
 	for _, a := range [][3]float64{{1, 2, 3.5}, {0.3, 1.1, 2}, {1, 1e-3, 1.5}} {
-		f := tubeValue(t, "parallel_cylinders_unequal", a[:]...)
-		g := tubeValue(t, "parallel_cylinders_unequal", a[1], a[0], a[2])
+		f := twoDValue(t, "parallel_cylinders_unequal", a[:]...)
+		g := twoDValue(t, "parallel_cylinders_unequal", a[1], a[0], a[2])
 		rectangleClose(t, a[0]*f, a[1]*g, 1e-12*math.Max(a[0], a[1]))
 	}
 }
@@ -89,30 +43,9 @@ func TestParallelCylindersUnequalEqualRadiiAndReciprocity(t *testing.T) {
 func TestParallelCylindersUnequalFallsWithDistance(t *testing.T) {
 	last := math.Inf(1)
 	for _, d := range []float64{3, 3.5, 4, 10, 100} {
-		f := tubeValue(t, "parallel_cylinders_unequal", 1, 2, d)
+		f := twoDValue(t, "parallel_cylinders_unequal", 1, 2, d)
 		check(t, f > 0 && f < last, f)
 		last = f
-	}
-}
-
-// Given representative tube inputs, when both types evaluate, then the Rust precision bounds hold.
-func TestParallelCylindersConcentricCylindersPlaneToTubeRowStripToCylinderPrecision(t *testing.T) {
-	points := map[string][][]float32{"parallel_cylinders": {{1, 2}, {1, 10}}, "concentric_cylinders": {{1, 2}, {3, 7}}, "plane_to_tube_row": {{1, 1}, {1, 10}}, "strip_to_cylinder": {{0.5, -1, 1, 2}, {0.25, 0, 1, 1}}, "parallel_cylinders_unequal": {{1, 2, 3.5}}}
-	for name, rows := range points {
-		for _, a := range rows {
-			b := make([]float64, len(a))
-			for i, v := range a {
-				b[i] = float64(v)
-			}
-			x, e := tubeCalls[float32]()[name](a)
-			check(t, e == nil, e)
-			y := tubeValue(t, name, b...)
-			tol := 32 * epsilon[float32]() * math.Abs(y)
-			if name == "parallel_cylinders_unequal" {
-				tol = 1e-6
-			}
-			rectangleClose(t, float64(x), y, tol)
-		}
 	}
 }
 
@@ -131,7 +64,7 @@ func TestParallelCylindersConcentricCylindersPlaneToTubeRowStripToCylinderNamedE
 		{"strip_to_cylinder", []float64{0.5, 2, 1, 1}, "b2"},
 		{"parallel_cylinders_unequal", []float64{0, 1, 3}, "r1"},
 	} {
-		_, e := tubeCalls[float64]()[tc.name](tc.a)
+		_, e := twoDCalls[float64]()[tc.name](tc.a)
 		check(t, errorMatches(e, "InvalidInput:"+tc.input), e)
 	}
 }
