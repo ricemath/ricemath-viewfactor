@@ -25,8 +25,7 @@ ROWS = [
     (0.5, 0.7, 1.2001), (1, 2, 5), (1, 2, 20), (2, 4, 6.5), (1, 1e-2, 1.02),
     (1, 100, 101 + 2**-12), (1, 0.25, 1.25 + 2**-30), (1, 5, 7), (0.1, 0.3, 0.45),
 ]
-ERRORS = [(0, 2, 3, "r1"), (1, -1, 3, "r2"), (1, 2, 2.9, "d"),
-          (1, 2, float("nan"), "d"), (float("inf"), 2, 4, "r1"), (1, 2, 0, "d")]
+ERRORS = [(0, 2, 3), (1, -1, 3), (1, 2, 2.9), (1, 2, float("nan")), (float("inf"), 2, 4), (1, 2, 0)]
 
 
 def error_of(r1, r2, d):
@@ -117,8 +116,6 @@ def main():
     ap.add_argument("--date", required=True)
     date = ap.parse_args().date
     rows = ROWS + ERRORS
-    for r1, r2, d, _ in ERRORS:
-        pass
     # Route S check on the f64 valid rows (1e-9 absolute, the kinks included).
     for r1, r2, d in ROWS:
         o, _ = closed_mp(r1, r2, d)
