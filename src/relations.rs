@@ -231,8 +231,8 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
 /// (first maximum, ascending rows), then back substitution.
 /// Back substitution precedes `q_i=A_i*(J_i-sum(F_ij*J_j))`, also for black surfaces.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument in signature order:
-/// `n` (at least 1), `f`, `area`, `emissivity`, `eb`, `work`, `q`; sizes must fit usize.
+/// [`Error::InvalidInput`] names `n` (>=1), `f`, `area`, `emissivity`, `eb`, `work`,
+/// `q`, checked in that order. Slice sizes must match; sizes must fit usize.
 /// [`Error::NoValue`] indicates a zero pivot or nonfinite arithmetic or heat flow.
 /// # Examples
 /// ```

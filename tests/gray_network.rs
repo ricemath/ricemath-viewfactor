@@ -33,16 +33,11 @@ fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
         let (o, x) = (parse(9)?, parse(12)?);
         let bound = field(10)?.parse::<f64>()? * field(11)?.parse::<f64>()? * T::EPSILON.to_f64();
         for ((&y, &reference), &cross) in q.iter().zip(&o).zip(&x) {
-            assert!(
-                (y.to_f64() - reference).abs() <= bound,
-                "{line}: {y}, bound {bound}"
-            );
+            assert!((y.to_f64() - reference).abs() <= bound, "{line}: {y}");
             assert!((y.to_f64() - cross).abs() <= bound + (cross - reference).abs());
         }
-        assert!(
-            q.iter().map(|v| v.to_f64()).sum::<f64>().abs()
-                <= o.iter().sum::<f64>().abs() + q.iter().map(|_| bound).sum::<f64>()
-        );
+        let sum = q.iter().map(|v| v.to_f64()).sum::<f64>().abs();
+        assert!(sum <= o.iter().sum::<f64>().abs() + q.iter().map(|_| bound).sum::<f64>());
         for (((row, &area), &power), &y) in f.chunks_exact(n).zip(&a).zip(&b).zip(&q) {
             if e.iter().all(|&v| v == T::ONE) {
                 let received = row.iter().zip(&b).fold(T::ZERO, |s, (&f, &p)| s + f * p);
