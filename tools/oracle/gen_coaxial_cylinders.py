@@ -39,26 +39,6 @@ def forms(r: Num, length: Num, m: ModuleType) -> list[Num]:
     return [f21, r*f21, f22, (one-f21-f22)/two]
 
 
-def integrals(r: Num, length: Num, *, numeric: bool = False) -> list[Num]:
-    """Integrate inner-to-end and end-to-end, split at the inner shadow edge (S/X).
-
-    For displacement d parallel to x, the visible overlap width is 2*(a-b-d)
-    below the shadow edge y=1, and 2*a-d above it. Integrating the displacement
-    kernel analytically leaves d-L*atan(d/L); quadrature remains only over y.
-    """
-    m = math if numeric else mp
-    integrate = (lambda f, a, b: quad(f, float(a), float(b), epsabs=2e-12,
-                                    epsrel=2e-12)[0]) if numeric else (
-        lambda f, a, b: mp.quad(f, [a, b]))
-    f1e = integrate(lambda u: m.atan((m.sqrt(r*r-u*u)-m.sqrt(1-u*u))/length), 0, 1)/m.pi
-    ee = 2/(m.pi*(r*r-1))*(2*integrate(
-        lambda y: (d := m.sqrt(r*r-y*y)-m.sqrt(1-y*y))-length*m.atan(d/length), 0, 1)
-        +integrate(lambda y: (d := 2*m.sqrt(r*r-y*y))-length*m.atan(d/length), 1, r))
-    f21 = (1-2*f1e)/r
-    f22 = 1-f21-(r*r-1)/(r*length)*(1-ee-2*length/(r*r-1)*f1e)
-    return [f21, r*f21, f22, (1-f21-f22)/2]
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -75,11 +55,32 @@ if __name__ == "__main__":
             r, length = dtype(raw_r), dtype(raw_l)
             mr, ml = mp.mpf(float(r)), mp.mpf(float(length))
             oracle = forms(mr, ml, mp)
-            independent = integrals(mr, ml)
-            assert all(abs(o-s) <= mp.mpf("1e-20")*max(abs(o), mp.mpf("1e-40"))
-                       for o, s in zip(oracle, independent, strict=True)), (r, length)
-            x = (integrals(float(r), float(length), numeric=True)
-                 if index < 8 and not suffix else [None]*4)
+            x = [None]*4
+            # S and X integrate the same visibility kernel in separate numeric backends.
+            # Split the end overlap at the inner shadow edge y=1.
+            for numeric in ((False, True) if index < 8 and not suffix else (False,)):
+                radius, height = (float(r), float(length)) if numeric else (mr, ml)
+                m = math if numeric else mp
+                integrate = (lambda f, a, b: quad(f, float(a), float(b), epsabs=2e-12,
+                                                epsrel=2e-12)[0]) if numeric else (
+                    lambda f, a, b: mp.quad(f, [a, b]))
+                f1e = integrate(
+                    lambda u, r=radius, h=height, m=m:
+                        m.atan((m.sqrt(r*r-u*u)-m.sqrt(1-u*u))/h), 0, 1)/m.pi
+                ee = 2/(m.pi*(radius*radius-1))*(2*integrate(
+                    lambda y, r=radius, h=height, m=m:
+                        (d := m.sqrt(r*r-y*y)-m.sqrt(1-y*y))-h*m.atan(d/h), 0, 1)
+                    +integrate(lambda y, r=radius, h=height, m=m:
+                        (d := 2*m.sqrt(r*r-y*y))-h*m.atan(d/h), 1, radius))
+                f21 = (1-2*f1e)/radius
+                f22 = 1-f21-(radius*radius-1)/(radius*height)*(1-ee-2*height/(radius*radius-1)*f1e)
+                values = [f21, radius*f21, f22, (1-f21-f22)/2]
+                if numeric:
+                    x = values
+                else:
+                    assert all(
+                        abs(o-v) <= mp.mpf("1e-20")*max(abs(o), mp.mpf("1e-40"))
+                        for o, v in zip(oracle, values, strict=True)), (r, length)
             with np.errstate(all="ignore"):
                 mirror = forms(r, length, np)
             for i, (o, v, xv) in enumerate(zip(oracle, mirror, x, strict=True)):
