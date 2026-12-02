@@ -32,6 +32,7 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func opt(s string) (float64, bool) {
 	v, ok, e := fixture.Float(s)
 	if e != nil {
@@ -50,7 +51,6 @@ func args[T Float](table *fixture.Table, row, columns []string) []T {
 	}
 	return a
 }
-
 func fixturePath[T Float]() string { return "../tests/fixtures/values" + suffix[T]() + ".tsv" }
 func suffix[T Float]() string {
 	if is32[T]() {
