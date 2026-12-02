@@ -4,9 +4,7 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-
-static int checks = 0;
-static int failed = 0;
+static int checks = 0, failed = 0;
 static void check(const char *name, int condition)
 {
     ++checks;
