@@ -7,3 +7,4 @@ Initial tests written and invoked without implementations; now ported Rust formu
 Base failure confirmed: undefined rectangle APIs. Added all requested Rust property-test ports and exact perpendicular fixture error counts (9 f64, 10 f32).
 Focused build found Reciprocity is not yet ported; test now checks its area relation directly without adding an out-of-scope API. Running focused race tests and full gate.
 Focused race tests passed: 416 reference rows across both precisions, all property ports, and validation-order checks. Full gate is running; changes remain within the four Go files and required notes.
+Gate has passed Rust formatting, clippy, fixture checks, language lints, and workspace tests; no_std and remaining gate stages are in progress.
