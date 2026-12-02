@@ -48,12 +48,13 @@ fn position_code(kind: i32, k: usize) -> i32 {
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     match e {
-        Error::InvalidInput { name, .. } => inputs
-            .iter()
-            .position(|input| input == name)
-            .map_or(RM_VIEWFACTOR_INVALID_INPUT, |k| {
-                position_code(RM_VIEWFACTOR_INVALID_INPUT, k)
-            }),
+        Error::InvalidInput { name, .. } => {
+            let kind = RM_VIEWFACTOR_INVALID_INPUT;
+            inputs
+                .iter()
+                .position(|input| input == name)
+                .map_or(kind, |k| position_code(kind, k))
+        }
         Error::NoValue { .. } => RM_VIEWFACTOR_NO_VALUE,
         _ => RM_VIEWFACTOR_UNKNOWN_ERROR,
     }
@@ -110,14 +111,9 @@ pub extern "C" fn rm_viewfactor_version() -> *const c_char {
     VERSION.as_ptr().cast::<c_char>()
 }
 // Callers ensure that a non-null out is valid and aligned for one write.
-fn run<V>(
-    out: *mut V,
-    out_pos: usize,
-    inputs: &[&str],
-    f: impl FnOnce() -> Result<V, Error>,
-) -> i32 {
+fn run<V>(out: *mut V, k: usize, inputs: &[&str], f: impl FnOnce() -> Result<V, Error>) -> i32 {
     if out.is_null() {
-        return null_code(out_pos);
+        return null_code(k);
     }
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
