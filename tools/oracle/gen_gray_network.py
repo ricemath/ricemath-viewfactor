@@ -49,7 +49,7 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
     geometries = [([1, 1], [[0, 1], [1, 0]]),
                   ([3, 4, 5], [[0, 1/3, 2/3], [1/4, 0, 3/4], [2/5, 3/5, 0]]),
                   ([1, 1, 2, 2], [[0, p, 2*t, 2*t], [p, 0, 2*t, 2*t],
-                                 [t, t, t, p+t], [t, t, p+t, t]]), ([10, 1], [[0.9, 0.1], [1, 0]])]
+                                 [t, t, t, p+t], [t, t, p+t, t]]), ([8, 1], [[0.875, 0.125], [1, 0]])]
     rows = []
     for areas, factors in geometries:
         a, f = np.array(areas, dtype=dtype), np.array(factors, dtype=dtype)
