@@ -74,8 +74,9 @@ def kernel(t1, t2, r1, r2, d, cos, sin):
 
 def route_s(r1, r2, d):
     """Route S: F12 = (r2 / 2 pi) double integral of the kernel over both circles."""
-    f = lambda t1: mp.quad(lambda t2: kernel(t1, t2, mp.mpf(r1), mp.mpf(r2), mp.mpf(d), mp.cos, mp.sin), [0, 2 * mp.pi])
-    return mp.mpf(r2) / (2 * mp.pi) * mp.quad(f, [0, 2 * mp.pi])
+    cuts = [0, mp.pi / 2, mp.pi, 3 * mp.pi / 2, 2 * mp.pi]
+    f = lambda t1: mp.quad(lambda t2: kernel(t1, t2, mp.mpf(r1), mp.mpf(r2), mp.mpf(d), mp.cos, mp.sin), cuts)
+    return mp.mpf(r2) / (2 * mp.pi) * mp.quad(f, cuts)
 
 
 def route_x(r1, r2, d):
@@ -121,7 +122,7 @@ def main():
     # Route S check on the f64 valid rows (1e-9 absolute, the kinks included).
     for r1, r2, d in (ROWS[0], ROWS[4], ROWS[9]):
         o, _ = closed_mp(r1, r2, d)
-        with mp.workdps(25):
+        with mp.workdps(15):
             s = route_s(r1, r2, d)
         if abs(s - o) > mp.mpf("1e-9"):
             raise SystemExit(f"route S disagrees with O at {r1} {r2} {d}: {s} {o}")
