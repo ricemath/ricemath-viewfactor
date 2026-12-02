@@ -204,6 +204,8 @@ fn coaxial_parts<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<(T, T, T), Er
     check_positive("r_outer", r_outer)?;
     check_positive("l", l)?;
     require(r_outer > r_inner, "r_outer", "must be greater than r_inner")?;
+    finite_value(r_outer / r_inner)?;
+    finite_value(l / r_inner)?;
     if T::MANTISSA_DIGITS < 53 {
         let (r, f21, f22) = coaxial_parts(r_inner.to_f64(), r_outer.to_f64(), l.to_f64())?;
         return Ok((T::from_f64(r), T::from_f64(f21), T::from_f64(f22)));

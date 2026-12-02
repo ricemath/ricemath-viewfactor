@@ -87,3 +87,20 @@ fn generated_f64() -> Result<(), Box<dyn core::error::Error>> {
 fn generated_f32() -> Result<(), Box<dyn core::error::Error>> {
     replay::<f32>(include_str!("data/coaxial_cylinders_f32.tsv"), 0)
 }
+
+#[test]
+fn argument_order_before_geometry() {
+    for view in views::<f64>() {
+        for (a, b, l, expected) in [
+            (0., 0., 0., "r_inner"),
+            (1., 0., 0., "r_outer"),
+            (2., 1., 0., "l"),
+            (2., 1., 1., "r_outer"),
+        ] {
+            assert!(
+                matches!(view(a, b, l), Err(Error::InvalidInput { name, .. })
+                if name == expected)
+            );
+        }
+    }
+}
