@@ -10,3 +10,4 @@ Focused race tests passed: 416 reference rows across both precisions, all proper
 Gate has passed Rust formatting, clippy, fixture checks, language lints, and workspace tests; no_std and remaining gate stages are in progress.
 Gate reached Go lint, then staticcheck could not write its default cache on the read-only filesystem. Rerunning with XDG_CACHE_HOME and lint cache paths under /tmp.
 Writable lint caches resolved the environment failure. Go lint reports zero issues; full Go race tests and benchmarks pass. Final cross-platform builds are running; diff whitespace check passes.
+Complete: tools/gate.sh exited 0 with final line GATE GREEN, using writable /tmp lint caches. All requested tests are ported; 416 replay rows pass. Final scope: four new Go files (490 lines) plus this required notes file; no fixture or shared-file edits.
