@@ -49,7 +49,7 @@ def closed_mp(r1, r2, d):
 
 
 def mirror(r1, r2, d):
-    """numpy float64 in the operation order of the Rust code."""
+    """Numpy float64 in the operation order of the Rust code."""
     s, w = r1 + r2, r2 - r1
     ds = np.sqrt((d - s) * (d + s))
     dw = np.sqrt((d - w) * (d + w))
