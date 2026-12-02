@@ -64,7 +64,7 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
                  for i in range(n)]
             xj = np.linalg.solve(np.eye(n)-(1-e.astype(float))[:, None]*f, e.astype(float)*b)
             x = a * (xj - f @ xj)
-            scale = max(1.0, *(abs(float(v)) for v in o), *(float(v*w) for v,w in zip(am,bm,strict=True)))
+            scale = float(max(1, *map(abs,o), *(v*w for v,w in zip(am,bm,strict=True))))
             eps = float(np.finfo(dtype).eps)
             worst = max(abs(float(y)-float(z))/(eps*scale)
                         for y, z in zip(mirror(f,a,e,b), o, strict=True))
