@@ -1,7 +1,7 @@
 # gen_gray_network.py 1.0; python 3.14.4; date 2026-12-01; dps 50; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
-# O: mpmath lu_solve on exact float inputs; X: numpy.linalg.solve within 1e-6*scale.
+# O: mpmath lu_solve on float inputs; X: numpy.linalg.solve within 1e-6*scale.
 # Bound k*eps*scale per component; scale=max(1,max abs(O),max A*eb).
-# k=power of two >= max(16,4*worst mirror error/(eps*scale)); X bound adds abs(X-O).
+# k=power of two >= max(16,4*mirror error/(eps*scale)); X bound adds abs(X-O).
 function	n	f	area	emissivity	eb	work	q	error	o	scale	k	x
 gray_enclosure_heat_flows	2	0.0,1.0,1.0,0.0	1.0,1.0	1.0,1.0	1000.0,500.0	6	2	-	500.0,-500.0	1000.0	16	500.0,-500.0
 gray_enclosure_heat_flows	2	0.0,1.0,1.0,0.0	1.0,1.0	0.2,0.35	1000.0,500.0	6	2	-	72.91666666666667,-72.91666666666667	1000.0	16	72.91666666666663,-72.91666666666663

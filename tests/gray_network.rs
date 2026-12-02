@@ -43,41 +43,24 @@ fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
             q.iter().map(|v| v.to_f64()).sum::<f64>().abs()
                 <= o.iter().sum::<f64>().abs() + q.iter().map(|_| bound).sum::<f64>()
         );
-        for (i, (&y, &area)) in q.iter().zip(&a).enumerate() {
+        for (((row, &area), &power), &y) in f.chunks_exact(n).zip(&a).zip(&b).zip(&q) {
             if e.iter().all(|&v| v == T::ONE) {
-                let irradiation = f
-                    .chunks_exact(n)
-                    .nth(i)
-                    .ok_or("row")?
-                    .iter()
-                    .zip(&b)
-                    .fold(T::ZERO, |sum, (&factor, &power)| sum + factor * power);
-                assert!(
-                    (y - area * (b.get(i).copied().ok_or("power")? - irradiation))
-                        .abs()
-                        .to_f64()
-                        <= bound
-                );
+                let received = row.iter().zip(&b).fold(T::ZERO, |s, (&f, &p)| s + f * p);
+                assert!((y - area * (power - received)).abs().to_f64() <= bound);
             }
             if b.windows(2).all(|pair| pair.first() == pair.last()) {
                 assert!(y.abs().to_f64() <= bound);
             }
         }
-        if n == 2 {
-            let mut factors = f.iter().map(|v| v.to_f64());
-            let mut areas = a.iter().map(|v| v.to_f64());
-            let mut powers = b.iter().map(|v| v.to_f64());
-            let mut emissions = e.iter().map(|v| v.to_f64());
-            let expected = a.first().ok_or("area")?.to_f64()
-                * two_surface_exchange(
-                    emissions.next().ok_or("e")?,
-                    emissions.next().ok_or("e")?,
-                    areas.next().ok_or("a")?,
-                    areas.next().ok_or("a")?,
-                    factors.nth(1).ok_or("f")?,
-                )?
-                * (powers.next().ok_or("b")? - powers.next().ok_or("b")?);
-            assert!((q.first().ok_or("q")?.to_f64() - expected).abs() <= bound);
+        if let ([a1, a2], [e1, e2], [b1, b2], [q1, _]) =
+            (a.as_slice(), e.as_slice(), b.as_slice(), q.as_slice())
+        {
+            let factor = f.get(1).ok_or("factor")?.to_f64();
+            let exchange =
+                two_surface_exchange(e1.to_f64(), e2.to_f64(), a1.to_f64(), a2.to_f64(), factor)?;
+            assert!(
+                (q1.to_f64() - a1.to_f64() * exchange * (b1.to_f64() - b2.to_f64())).abs() <= bound
+            );
         }
     }
     Ok(())

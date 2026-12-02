@@ -61,8 +61,7 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
             fm, am, em, bm = [[mp.mpf(float(v)) for v in v.flat] for v in (f, a, e, b)]
             matrix = mp.matrix([[int(i == j) - (1-em[i])*fm[i*n+j]
                                 for j in range(n)] for i in range(n)])
-            rhs = [em[i]*bm[i] for i in range(n)]
-            radiosity = mp.lu_solve(matrix, rhs)
+            radiosity = mp.lu_solve(matrix, [em[i]*bm[i] for i in range(n)])
             o = [am[i]*(radiosity[i]-sum(fm[i*n+j]*radiosity[j] for j in range(n)))
                  for i in range(n)]
             xj = np.linalg.solve(np.eye(n)-(1-e.astype(float))[:, None]*f, e.astype(float)*b)
@@ -84,14 +83,12 @@ def generate(date: str, dtype: type[np.float32] | type[np.float64]) -> None:
         (1,"1","1","1","0",2,0,"q"),
         (1,"1","1","1e-30","0",2,1,"NoValue"),
         (2,"0,1,1,0","1e30,1e30","1,1","1e30,0",6,2,"overflow")]:
-        tag = "NoValue" if error in {"NoValue", "overflow"} else (
-            "InvalidInput:"+error)
+        tag = "NoValue" if error in {"NoValue", "overflow"} else "InvalidInput:"+error
         if error == "overflow" and dtype != np.float32:
             continue
         rows.append(["gray_enclosure_heat_flows",str(n),f,a,e,b,str(w),str(q),tag,"-","-","-","-"])
     header = (f"# gen_gray_network.py 1.0; python {platform.python_version()}; date {date}; "
-              f"dps 50; "
-              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
+              f"dps 50; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
               "# O: mpmath lu_solve on float inputs; X: numpy.linalg.solve within 1e-6*scale.\n"
               "# Bound k*eps*scale per component; scale=max(1,max abs(O),max A*eb).\n"
               "# k=power of two >= max(16,4*mirror error/(eps*scale)); X bound adds abs(X-O).\n")
