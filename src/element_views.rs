@@ -346,7 +346,10 @@ pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, 
 /// # See also
 /// [`element_to_parallel_disk_offset`] for the inner and outer disks.
 pub fn element_to_parallel_annulus_offset<T: Float>(
-    r_inner: T, r_outer: T, h: T, e: T,
+    r_inner: T,
+    r_outer: T,
+    h: T,
+    e: T,
 ) -> Result<T, Error> {
     check_positive("r_inner", r_inner)?;
     check_positive("r_outer", r_outer)?;

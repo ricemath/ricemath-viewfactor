@@ -78,13 +78,27 @@ fn coaxial_additivity_decay_and_precision() -> Result<(), Error> {
 #[test]
 fn nonfinite_and_argument_order() {
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0] {
-        for (got, name) in [(disk(bad, 1.0, 0.0), "r"), (disk(1.0, bad, 0.0), "h"),
-            (disk(1.0, 1.0, bad), "e"), (annulus(bad, 2.0, 1.0, 0.0), "r_inner"),
+        for (got, name) in [
+            (disk(bad, 1.0, 0.0), "r"),
+            (disk(1.0, bad, 0.0), "h"),
+            (disk(1.0, 1.0, bad), "e"),
+            (annulus(bad, 2.0, 1.0, 0.0), "r_inner"),
             (annulus(1.0, bad, 1.0, 0.0), "r_outer"),
-            (annulus(1.0, 2.0, bad, 0.0), "h"), (annulus(1.0, 2.0, 1.0, bad), "e")] {
+            (annulus(1.0, 2.0, bad, 0.0), "h"),
+            (annulus(1.0, 2.0, 1.0, bad), "e"),
+        ] {
             assert!(matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == name));
         }
     }
-    assert!(matches!(disk(0.0, 0.0, -1.0), Err(Error::InvalidInput { name: "r", .. })));
-    assert!(matches!(annulus(2.0, 1.0, 0.0, -1.0), Err(Error::InvalidInput { name: "r_outer", .. })));
+    assert!(matches!(
+        disk(0.0, 0.0, -1.0),
+        Err(Error::InvalidInput { name: "r", .. })
+    ));
+    assert!(matches!(
+        annulus(2.0, 1.0, 0.0, -1.0),
+        Err(Error::InvalidInput {
+            name: "r_outer",
+            ..
+        })
+    ));
 }
