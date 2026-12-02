@@ -11,6 +11,8 @@ Run from the repository root:
 import argparse
 import math
 import pathlib
+import platform
+from typing import Any, Callable
 
 import mpmath as mp
 import numpy as np
@@ -27,17 +29,19 @@ ROWS = [
     (1, 100, 101 + 2**-12), (1, 0.25, 1.25 + 2**-30), (1, 5, 7), (0.1, 0.3, 0.45),
 ]
 ERRORS = [(0, 2, 3), (1, -1, 3), (1, 2, 2.9), (1, 2, float("nan")), (float("inf"), 2, 4), (1, 2, 0)]
+Number = Any
+Geometry = tuple[float, float, float]
 
 
-def error_of(r1, r2, d):
-    """The name of the input that fails the checks, in the order of the Rust code."""
+def error_of(r1: float, r2: float, d: float) -> str | None:
+    """Return name of first input that fails Rust checks."""
     for name, v in (("r1", r1), ("r2", r2), ("d", d)):
         if not (math.isfinite(v) and v > 0):
             return name
     return "d" if d < r1 + r2 else None
 
 
-def closed_mp(r1, r2, d):
+def closed_mp(r1: Number, r2: Number, d: Number) -> tuple[Number, Number]:
     """Route O: the form with asin and sqrt of differences, in 70-digit arithmetic."""
     r1, r2, d = mp.mpf(r1), mp.mpf(r2), mp.mpf(d)
     s, w = r1 + r2, r2 - r1
@@ -48,7 +52,7 @@ def closed_mp(r1, r2, d):
     return (lc - lo) / (4 * mp.pi * r1), scale
 
 
-def mirror(r1, r2, d):
+def mirror(r1: Number, r2: Number, d: Number) -> Number:
     """Numpy float64 in the operation order of the Rust code."""
     s, w = r1 + r2, r2 - r1
     ds = np.sqrt((d - s) * (d + s))
@@ -59,8 +63,9 @@ def mirror(r1, r2, d):
     return (lc - lo) / (4 * np.pi * r1)
 
 
-def kernel(t1, t2, r1, r2, d, cos, sin):
+def kernel(t1: Number, t2: Number, geometry: Geometry, cos: Callable, sin: Callable) -> Number:
     """Crossed-strings kernel: cos(beta1) cos(beta2) / (2 L), both cosines positive."""
+    r1, r2, d = geometry
     p1x, p1y = r1 * cos(t1), r1 * sin(t1)
     p2x, p2y = d + r2 * cos(t2), r2 * sin(t2)
     vx, vy = p2x - p1x, p2y - p1y
@@ -72,26 +77,36 @@ def kernel(t1, t2, r1, r2, d, cos, sin):
     return c1 * c2 / (2 * length)
 
 
-def route_s(r1, r2, d):
+def route_s(r1: float, r2: float, d: float) -> Number:
     """Route S: F12 = (r2 / 2 pi) double integral of the kernel over both circles."""
     cuts = [0, mp.pi / 2, mp.pi, 3 * mp.pi / 2, 2 * mp.pi]
-    f = lambda t1: mp.quad(lambda t2: kernel(t1, t2, mp.mpf(r1), mp.mpf(r2), mp.mpf(d), mp.cos, mp.sin), cuts)
-    return mp.mpf(r2) / (2 * mp.pi) * mp.quad(f, cuts)
+    geometry = (mp.mpf(r1), mp.mpf(r2), mp.mpf(d))
+
+    def integrate_t1(t1: Number) -> Number:
+        return mp.quad(
+            lambda t2: kernel(t1, t2, geometry, mp.cos, mp.sin), cuts
+        )
+
+    return mp.mpf(r2) / (2 * mp.pi) * mp.quad(integrate_t1, cuts)
 
 
-def route_x(r1, r2, d):
+def route_x(r1: float, r2: float, d: float) -> float:
     """Route X: scipy dblquad in float64."""
     cos, sin = math.cos, math.sin
     val, _ = integrate.dblquad(
-        lambda t2, t1: kernel(t1, t2, r1, r2, d, cos, sin), 0, 2 * math.pi,
+        lambda t2, t1: kernel(t1, t2, (r1, r2, d), cos, sin), 0, 2 * math.pi,
         0, 2 * math.pi)
     return r2 / (2 * math.pi) * val
 
 
-def write(path, date, precision, rows_in, x_every):
+def write(path: str, date: str, precision: str, rows_in: list[Geometry], x_every: int) -> int:
+    """Write oracle rows for one precision to a task-local TSV file."""
     eps = float(np.finfo(np.float64 if precision == "f64" else np.float32).eps)
-    lines = [f"# generator: tools/oracle/gen_unequal_tubes.py; date {date}; precision {precision}",
-             "# O: mpmath 70 digits; S: mpmath.quad (20 digits); X: scipy dblquad float64; k = 64",
+    lines = [
+             (f"# generator: tools/oracle/gen_unequal_tubes.py 1.0; date {date}; Python "
+              f"{platform.python_version()}; mpmath {mp.__version__}; "
+              f"numpy {np.__version__}; scipy {integrate.__name__.split(".")[0]}"),
+             "# O: mpmath 70 digits; S: mpmath.quad 15 digits; X: scipy dblquad float64, 8 rows; k=64",
              "function\terror\ta1\ta2\ta3\to\tscale\tk\tx"]
     valid = 0
     for r1, r2, d in rows_in:
@@ -102,19 +117,20 @@ def write(path, date, precision, rows_in, x_every):
         o, scale = closed_mp(r1, r2, d)
         o_f, sc_f = float(o), float(scale)
         if abs(float(mirror(r1, r2, d)) - o_f) > K_BOUND * eps * sc_f:
-            raise SystemExit(f"mirror check fails at {r1} {r2} {d}")
+            msg = f"mirror check fails at {r1} {r2} {d}"
+            raise SystemExit(msg)
         x = "-"
-        if precision == "f64" and valid % x_every == 0:
+        if precision == "f64" and valid < 8:
             x = repr(float(route_x(r1, r2, d)))
         valid += 1
         lines.append(f"parallel_cylinders_unequal\t-\t{r1!r}\t{r2!r}\t{d!r}\t{o_f!r}\t{sc_f!r}\t{K_BOUND}\t{x}")
     path = pathlib.Path(__file__).resolve().parents[2] / path
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return valid
 
 
-def main():
+def main() -> None:
+    """Generate both fixture precisions and validate the independent route."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--skip-s", action="store_true", help="skip the slow route S integration")
@@ -128,8 +144,9 @@ def main():
             with mp.workdps(15):
                 s = route_s(r1, r2, d)
             if abs(s - o) > mp.mpf("1e-9"):
-                raise SystemExit(f"route S disagrees with O at {r1} {r2} {d}: {s} {o}")
-    n64 = write("tests/data/unequal_tubes.tsv", date, "f64", rows, 100)
+                msg = f"route S disagrees with O at {r1} {r2} {d}: {s} {o}"
+                raise SystemExit(msg)
+    n64 = write("tests/data/unequal_tubes.tsv", date, "f64", rows, 8)
     n32 = write("tests/data/unequal_tubes_f32.tsv", date, "f32",
                 [(float(np.float32(a)), float(np.float32(b)), float(np.float32(c)))
                  for a, b, c in ROWS] + ERRORS, 1)
