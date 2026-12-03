@@ -37,7 +37,9 @@ def test_missing_library(tmp_path: Path) -> None:
     env = os.environ | {"RICEMATH_VIEWFACTOR_LIB": missing}
     opts = {"env": env, "capture_output": True, "text": True, "timeout": 10}
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_viewfactor"], check=False, **opts
+        [sys.executable, "-c", "import ricemath_viewfactor"],
+        check=False,
+        **opts,
     )
     require(
         result.returncode
