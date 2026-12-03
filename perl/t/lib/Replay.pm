@@ -61,8 +61,12 @@ sub names {
 sub read_table {
     my ($path) = @_;
     open my $fh, '<:raw', $path or croak "native results $path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "native results $path: $!";
     my ( @rows, $end );
-    while ( my $line = <$fh> ) {
+    my $line_number = 0;
+    for my $line (@lines) {
+        $line_number++;
         chomp $line;
         next if $line eq q{};
         if ( $line =~ /\AEND\s([0-9]+)\z/msx ) {
@@ -71,14 +75,14 @@ sub read_table {
             next;
         }
         my @fields = split /\t/msx, $line, -1;
-        croak "bad native result line $."  if defined $end || @fields != 8 || $fields[0] ne 'R';
-        croak "bad native precision at $." if $fields[1] !~ /\Af(?:32|64)\z/msx;
-        croak "bad native function at $."
+        croak "bad native result line $line_number"
+            if defined $end || @fields != 8 || $fields[0] ne 'R';
+        croak "bad native precision at $line_number" if $fields[1] !~ /\Af(?:32|64)\z/msx;
+        croak "bad native function at $line_number"
             if $fields[2] !~ /\A[0-9]+\z/msx || $fields[2] >= @table;
-        croak "bad native status at $." if $fields[6] !~ /\A[0-9]+\z/msx;
+        croak "bad native status at $line_number" if $fields[6] !~ /\A[0-9]+\z/msx;
         push @rows, \@fields;
     }
-    close $fh or croak "native results $path: $!";
     croak 'native results have no END' if !defined $end;
     return ( \@rows, $end );
 }
@@ -100,12 +104,15 @@ sub bits {
 
     # f32 results in the native file are promoted to f64. Compare those bits too,
     # so signed zero and NaN representations are never compared numerically.
-    return join q{,}, map {
-        my $wide = sprintf '%016x', unpack 'Q<', pack 'd<', $_;
-        $precision eq 'f32'
-            ? $wide . q{/} . sprintf '%08x', unpack 'L<', pack 'f<', $_
-            : $wide;
-    } @values;
+    return join q{,}, map { bit_pattern( $precision, $_ ) } @values;
+}
+
+sub bit_pattern {
+    my ( $precision, $value ) = @_;
+    my $wide = sprintf '%016x', unpack 'Q<', pack 'd<', $value;
+    return $precision eq 'f32'
+        ? $wide . q{/} . sprintf '%08x', unpack 'L<', pack 'f<', $value
+        : $wide;
 }
 
 sub arguments {
