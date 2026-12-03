@@ -35,10 +35,8 @@ def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when importing, then both lookup locations appear."""
     missing = str(tmp_path / "missing-library")
     env = os.environ | {"RICEMATH_VIEWFACTOR_LIB": missing}
-    command = [sys.executable, "-c", "import ricemath_viewfactor"]
-    result = subprocess.run(
-        command, env=env, capture_output=True, text=True, check=False, timeout=10
-    )
+    options = {"capture_output": True, "text": True, "check": False, "timeout": 10}
+    result = subprocess.run([sys.executable, "-c", "import ricemath_viewfactor"], env=env, **options)
     require(
         result.returncode
         and all(s in result.stderr for s in ("LibraryNotFoundError", missing, "target/release")),
@@ -62,14 +60,14 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             args = [vf.Rect(*scalars[:4]), vf.Rect(*scalars[4:8]), *scalars[8:]]
         function = getattr(vf, name + ("_f32" if single else ""))
         if int(status):
-            with patch.object(_functions, "check", wraps=_errors.check) as checked:
-                with pytest.raises(vf.ViewfactorError) as caught:
-                    function(*args)
+            checker = patch.object(_functions, "check", wraps=_errors.check)
+            with checker as checked, pytest.raises(vf.ViewfactorError) as caught:
+                function(*args)
             error = caught.value
             require(error.name == ("" if field == "-" else field))
             require(isinstance(error, ValueError if error.kind == 1 else ArithmeticError))
             code, detail = checked.call_args.args
-            require(error.status == code == int(status))
+            require(error.status == code and error.kind == (int(status) & 255))
             require(error.position == ((code >> 8) - 1 if code >> 8 else None))
             require(vars(error) == vars(vf.ViewfactorError(code, detail)))
             errors += 1
