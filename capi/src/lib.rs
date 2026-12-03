@@ -459,9 +459,13 @@ pub unsafe extern "C" fn rm_viewfactor_sphere_to_triangle(p0: *const f64, p1: *c
         if p.is_null() { return finish(Err(null_fault(i, name)), detail); }
     }
     finish(run(out, 3, &["p0", "p1", "p2"], || {
-        // SAFETY: The caller supplies three readable aligned elements per non-null point.
-        let points = unsafe { (p0.cast::<[_; 3]>().read(), p1.cast::<[_; 3]>().read(), p2.cast::<[_; 3]>().read()) };
-        ricemath_viewfactor::sphere_views::sphere_to_triangle(points.0, points.1, points.2)
+        // SAFETY: p0 points to three readable aligned elements.
+        let p0 = unsafe { p0.cast::<[_; 3]>().read() };
+        // SAFETY: p1 points to three readable aligned elements.
+        let p1 = unsafe { p1.cast::<[_; 3]>().read() };
+        // SAFETY: p2 points to three readable aligned elements.
+        let p2 = unsafe { p2.cast::<[_; 3]>().read() };
+        ricemath_viewfactor::sphere_views::sphere_to_triangle(p0, p1, p2)
     }), detail)
 }
 /// Gray enclosure heat flows.
@@ -476,8 +480,19 @@ pub unsafe extern "C" fn rm_viewfactor_gray_enclosure_heat_flows(n: usize, f: *c
     }
     let mut done = ();
     finish(run(&raw mut done, 13, &["n", "f", "f_len", "area", "area_len", "emissivity", "emissivity_len", "eb", "eb_len", "work", "work_len", "q", "q_len"], || {
-        // SAFETY: The caller supplies valid, aligned, nonoverlapping buffers of the stated lengths.
-        unsafe { ricemath_viewfactor::relations::gray_enclosure_heat_flows(n, core::slice::from_raw_parts(f, f_len), core::slice::from_raw_parts(area, area_len), core::slice::from_raw_parts(emissivity, emissivity_len), core::slice::from_raw_parts(eb, eb_len), core::slice::from_raw_parts_mut(work, work_len), core::slice::from_raw_parts_mut(q, q_len)) }
+        // SAFETY: f is aligned and valid for f_len elements, without mutable overlap.
+        let f = unsafe { core::slice::from_raw_parts(f, f_len) };
+        // SAFETY: area is aligned and valid for area_len elements, without mutable overlap.
+        let area = unsafe { core::slice::from_raw_parts(area, area_len) };
+        // SAFETY: emissivity is aligned and valid for emissivity_len elements, without mutable overlap.
+        let emissivity = unsafe { core::slice::from_raw_parts(emissivity, emissivity_len) };
+        // SAFETY: eb is aligned and valid for eb_len elements, without mutable overlap.
+        let eb = unsafe { core::slice::from_raw_parts(eb, eb_len) };
+        // SAFETY: work is aligned and valid for work_len elements, without mutable overlap.
+        let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+        // SAFETY: q is aligned and valid for q_len elements, without mutable overlap.
+        let q = unsafe { core::slice::from_raw_parts_mut(q, q_len) };
+        ricemath_viewfactor::relations::gray_enclosure_heat_flows(n, f, area, emissivity, eb, work, q)
     }), detail)
 }
 /// Shielded plates exchange.
@@ -500,9 +515,13 @@ pub unsafe extern "C" fn rm_viewfactor_sphere_to_triangle_f32(p0: *const f32, p1
         if p.is_null() { return finish(Err(null_fault(i, name)), detail); }
     }
     finish(run(out, 3, &["p0", "p1", "p2"], || {
-        // SAFETY: The caller supplies three readable aligned elements per non-null point.
-        let points = unsafe { (p0.cast::<[_; 3]>().read(), p1.cast::<[_; 3]>().read(), p2.cast::<[_; 3]>().read()) };
-        ricemath_viewfactor::sphere_views::sphere_to_triangle(points.0, points.1, points.2)
+        // SAFETY: p0 points to three readable aligned elements.
+        let p0 = unsafe { p0.cast::<[_; 3]>().read() };
+        // SAFETY: p1 points to three readable aligned elements.
+        let p1 = unsafe { p1.cast::<[_; 3]>().read() };
+        // SAFETY: p2 points to three readable aligned elements.
+        let p2 = unsafe { p2.cast::<[_; 3]>().read() };
+        ricemath_viewfactor::sphere_views::sphere_to_triangle(p0, p1, p2)
     }), detail)
 }
 /// Gray enclosure heat flows.
@@ -517,8 +536,19 @@ pub unsafe extern "C" fn rm_viewfactor_gray_enclosure_heat_flows_f32(n: usize, f
     }
     let mut done = ();
     finish(run(&raw mut done, 13, &["n", "f", "f_len", "area", "area_len", "emissivity", "emissivity_len", "eb", "eb_len", "work", "work_len", "q", "q_len"], || {
-        // SAFETY: The caller supplies valid, aligned, nonoverlapping buffers of the stated lengths.
-        unsafe { ricemath_viewfactor::relations::gray_enclosure_heat_flows(n, core::slice::from_raw_parts(f, f_len), core::slice::from_raw_parts(area, area_len), core::slice::from_raw_parts(emissivity, emissivity_len), core::slice::from_raw_parts(eb, eb_len), core::slice::from_raw_parts_mut(work, work_len), core::slice::from_raw_parts_mut(q, q_len)) }
+        // SAFETY: f is aligned and valid for f_len elements, without mutable overlap.
+        let f = unsafe { core::slice::from_raw_parts(f, f_len) };
+        // SAFETY: area is aligned and valid for area_len elements, without mutable overlap.
+        let area = unsafe { core::slice::from_raw_parts(area, area_len) };
+        // SAFETY: emissivity is aligned and valid for emissivity_len elements, without mutable overlap.
+        let emissivity = unsafe { core::slice::from_raw_parts(emissivity, emissivity_len) };
+        // SAFETY: eb is aligned and valid for eb_len elements, without mutable overlap.
+        let eb = unsafe { core::slice::from_raw_parts(eb, eb_len) };
+        // SAFETY: work is aligned and valid for work_len elements, without mutable overlap.
+        let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+        // SAFETY: q is aligned and valid for q_len elements, without mutable overlap.
+        let q = unsafe { core::slice::from_raw_parts_mut(q, q_len) };
+        ricemath_viewfactor::relations::gray_enclosure_heat_flows(n, f, area, emissivity, eb, work, q)
     }), detail)
 }
 
