@@ -57,6 +57,17 @@ static int in_range(double value) { return value >= 0 && value <= 1; }
     RUN(coaxial_cylinders_outer_to_inner, 1, 2, 3); RUN(coaxial_cylinders_inner_to_outer, 1, 2, 3); RUN(coaxial_cylinders_outer_to_self, 1, 2, 3); RUN(coaxial_cylinders_outer_to_end, 1, 2, 3); \
     RUN(annulus_to_coaxial_disk, 1, 2, 1, 1); RUN(annulus_to_coaxial_annulus, 1, 2, 1, 2, 1); RUN(element_to_parallel_rectangle_offset, 0, 1, 0, 1, 1); RUN(element_to_perpendicular_rectangle_offset, 1, 0, 1, 0, 1); \
     RUN(element_to_parallel_disk_offset, 1, 1, 0); RUN(element_to_parallel_annulus_offset, 1, 2, 1, 0); RUN(perpendicular_rectangles_offset, &rect, &rect); \
+    RUN(two_surface_exchange, HALF, HALF, 1, 1, 1); \
+    RUN(reradiating_exchange, HALF, HALF, 1, 1, HALF); \
+    RUN(shielded_plates_exchange, HALF, HALF, HALF, 2); \
+    RUN(sphere_to_parallel_rectangle_offset, 0, 1, 0, 1, 1); \
+    RUN(sphere_to_coaxial_annulus, 1, 2, 1); \
+    RUN(parallel_cylinders_unequal, 1, 2, 4); \
+    const T p0[] = {0, 0, 1}; const T p1[] = {1, 0, 1}; const T p2[] = {0, 1, 1}; \
+    RUN(sphere_to_triangle, p0, p1, p2); \
+    const T matrix[] = {1}; const T area[] = {1}; const T power[] = {10}; T work[2]; T q[1]; \
+    CHECK(#T " enclosure", S(gray_enclosure_heat_flows)(1, matrix, 1, area, 1, area, 1, power, 1, work, 2, q, 1, NULL) == 0); \
+    CHECK(#T " enclosure flow", q[0] == 0); \
     out = -7; \
     CHECK(#T " invalid", S(parallel_rectangles)(-1, 1, 1, &out, NULL) == 257); \
     CHECK(#T " marker", out == -7); \

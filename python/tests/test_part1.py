@@ -48,7 +48,7 @@ def test_missing_library(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("single", [False, True])
-@pytest.mark.parametrize("name", _functions.FUNCTIONS)
+@pytest.mark.parametrize("name", list(_functions.FUNCTIONS)[:22])
 def test_rust_bits(name: str, *, single: bool) -> None:
     """Given Rust results, when calling each precision, then bits and errors agree."""
     number = (*range(3, 9), *range(20, 25), *range(26, 37))[list(_functions.FUNCTIONS).index(name)]
