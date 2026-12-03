@@ -37,85 +37,56 @@ RECTS = {
 }
 
 # Each entry holds the C name and argument kinds, in C export order.
-PROTOTYPES = (
-    ("error_kind", "i", "i"),
-    ("error_kind_name", "c", "i"),
-    ("version", "c", ""),
-    ("reciprocity", "i", "dddDe"),
-    ("reciprocity_f32", "i", "fffFe"),
-    ("parallel_rectangles", "i", "dddDe"),
-    ("parallel_rectangles_f32", "i", "fffFe"),
-    ("perpendicular_rectangles", "i", "dddDe"),
-    ("perpendicular_rectangles_f32", "i", "fffFe"),
-    ("coaxial_disks", "i", "dddDe"),
-    ("coaxial_disks_f32", "i", "fffFe"),
-    ("disk_to_coaxial_annulus", "i", "ddddDe"),
-    ("disk_to_coaxial_annulus_f32", "i", "ffffFe"),
-    ("cylinder_end_to_end", "i", "ddDe"),
-    ("cylinder_end_to_end_f32", "i", "ffFe"),
-    ("cylinder_end_to_side", "i", "ddDe"),
-    ("cylinder_end_to_side_f32", "i", "ffFe"),
-    ("cylinder_side_to_end", "i", "ddDe"),
-    ("cylinder_side_to_end_f32", "i", "ffFe"),
-    ("cylinder_side_to_self", "i", "ddDe"),
-    ("cylinder_side_to_self_f32", "i", "ffFe"),
-    ("sphere_to_coaxial_disk", "i", "ddDe"),
-    ("sphere_to_coaxial_disk_f32", "i", "ffFe"),
-    ("sphere_to_rectangle_corner", "i", "dddDe"),
-    ("sphere_to_rectangle_corner_f32", "i", "fffFe"),
-    ("concentric_spheres", "i", "ddDe"),
-    ("concentric_spheres_f32", "i", "ffFe"),
-    ("crossed_strings", "i", "dddDe"),
-    ("crossed_strings_f32", "i", "fffFe"),
-    ("parallel_strips", "i", "ddDe"),
-    ("parallel_strips_f32", "i", "ffFe"),
-    ("strips_common_edge", "i", "dddDe"),
-    ("strips_common_edge_f32", "i", "fffFe"),
-    ("parallel_strips_offset", "i", "ddddDe"),
-    ("parallel_strips_offset_f32", "i", "ffffFe"),
-    ("parallel_cylinders", "i", "ddDe"),
-    ("parallel_cylinders_f32", "i", "ffFe"),
-    ("concentric_cylinders", "i", "ddDe"),
-    ("concentric_cylinders_f32", "i", "ffFe"),
-    ("plane_to_tube_row", "i", "ddDe"),
-    ("plane_to_tube_row_f32", "i", "ffFe"),
-    ("strip_to_cylinder", "i", "ddddDe"),
-    ("strip_to_cylinder_f32", "i", "ffffFe"),
-    ("element_to_parallel_rectangle", "i", "dddDe"),
-    ("element_to_parallel_rectangle_f32", "i", "fffFe"),
-    ("element_to_perpendicular_rectangle", "i", "dddDe"),
-    ("element_to_perpendicular_rectangle_f32", "i", "fffFe"),
-    ("element_to_coaxial_disk", "i", "ddDe"),
-    ("element_to_coaxial_disk_f32", "i", "ffFe"),
-    ("element_to_sphere", "i", "ddDe"),
-    ("element_to_sphere_f32", "i", "ffFe"),
-    ("parallel_rectangles_offset", "i", "RRdDe"),
-    ("summation_remainder", "i", "DsDe"),
-    ("parallel_rectangles_offset_f32", "i", "rrfFe"),
-    ("summation_remainder_f32", "i", "FsFe"),
-    ("coaxial_cylinders_outer_to_inner", "i", "dddDe"),
-    ("coaxial_cylinders_outer_to_inner_f32", "i", "fffFe"),
-    ("coaxial_cylinders_inner_to_outer", "i", "dddDe"),
-    ("coaxial_cylinders_inner_to_outer_f32", "i", "fffFe"),
-    ("coaxial_cylinders_outer_to_self", "i", "dddDe"),
-    ("coaxial_cylinders_outer_to_self_f32", "i", "fffFe"),
-    ("coaxial_cylinders_outer_to_end", "i", "dddDe"),
-    ("coaxial_cylinders_outer_to_end_f32", "i", "fffFe"),
-    ("annulus_to_coaxial_disk", "i", "ddddDe"),
-    ("annulus_to_coaxial_disk_f32", "i", "ffffFe"),
-    ("annulus_to_coaxial_annulus", "i", "dddddDe"),
-    ("annulus_to_coaxial_annulus_f32", "i", "fffffFe"),
-    ("element_to_parallel_rectangle_offset", "i", "dddddDe"),
-    ("element_to_parallel_rectangle_offset_f32", "i", "fffffFe"),
-    ("element_to_perpendicular_rectangle_offset", "i", "dddddDe"),
-    ("element_to_perpendicular_rectangle_offset_f32", "i", "fffffFe"),
-    ("element_to_parallel_disk_offset", "i", "dddDe"),
-    ("element_to_parallel_disk_offset_f32", "i", "fffFe"),
-    ("element_to_parallel_annulus_offset", "i", "ddddDe"),
-    ("element_to_parallel_annulus_offset_f32", "i", "ffffFe"),
-    ("perpendicular_rectangles_offset", "i", "RRDe"),
-    ("perpendicular_rectangles_offset_f32", "i", "rrFe"),
-)
+DECLARATIONS = """\
+error_kind i i
+error_kind_name c i
+version c -
+reciprocity i dddDe
+parallel_rectangles i dddDe
+perpendicular_rectangles i dddDe
+coaxial_disks i dddDe
+disk_to_coaxial_annulus i ddddDe
+cylinder_end_to_end i ddDe
+cylinder_end_to_side i ddDe
+cylinder_side_to_end i ddDe
+cylinder_side_to_self i ddDe
+sphere_to_coaxial_disk i ddDe
+sphere_to_rectangle_corner i dddDe
+concentric_spheres i ddDe
+crossed_strings i dddDe
+parallel_strips i ddDe
+strips_common_edge i dddDe
+parallel_strips_offset i ddddDe
+parallel_cylinders i ddDe
+concentric_cylinders i ddDe
+plane_to_tube_row i ddDe
+strip_to_cylinder i ddddDe
+element_to_parallel_rectangle i dddDe
+element_to_perpendicular_rectangle i dddDe
+element_to_coaxial_disk i ddDe
+element_to_sphere i ddDe
+parallel_rectangles_offset i RRdDe
+summation_remainder i DsDe
+coaxial_cylinders_outer_to_inner i dddDe
+coaxial_cylinders_inner_to_outer i dddDe
+coaxial_cylinders_outer_to_self i dddDe
+coaxial_cylinders_outer_to_end i dddDe
+annulus_to_coaxial_disk i ddddDe
+annulus_to_coaxial_annulus i dddddDe
+element_to_parallel_rectangle_offset i dddddDe
+element_to_perpendicular_rectangle_offset i dddddDe
+element_to_parallel_disk_offset i dddDe
+element_to_parallel_annulus_offset i ddddDe
+perpendicular_rectangles_offset i RRDe
+"""
+PROTOTYPES = []
+for _name, _result, _args in (line.split() for line in DECLARATIONS.splitlines()):
+    PROTOTYPES.append((_name, _result, _args.replace("-", "")))
+    if _result == "i" and _args.endswith("e"):
+        PROTOTYPES.append((_name + "_f32", _result, _args.translate(str.maketrans("dDR", "fFr"))))
+# Explicit rectangle and slice declarations interleave their two precisions in C.
+PROTOTYPES[51:55] = [PROTOTYPES[i] for i in (51, 53, 52, 54)]
+
 KINDS = {
     "d": ct.c_double,
     "f": ct.c_float,
