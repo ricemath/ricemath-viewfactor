@@ -18,7 +18,6 @@ from ricemath_viewfactor import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 
-
 require = TestCase().assertTrue
 
 
@@ -88,16 +87,7 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             ]
             native = getattr(_native.LIB, "rm_viewfactor_" + function.__name__)
             code = native(*values, ct.byref(out), ct.byref(detail))
-            require(
-                (error.status, error.kind, error.name, error.reason, error.position)
-                == (
-                    code,
-                    code & 255,
-                    detail.field.decode(),
-                    detail.reason.decode(),
-                    (code >> 8) - 1 if code >> 8 else None,
-                ),
-            )
+            require(vars(error) == vars(vf.ViewfactorError(code, detail)))
             errors += 1
         else:
             # Hex comes from one Rust core run; f32 results there are widened to f64.

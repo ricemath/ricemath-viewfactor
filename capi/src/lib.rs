@@ -327,20 +327,7 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset(
     out: *mut f64,
     detail: *mut RmViewfactorErrorDetail,
 ) -> i32 {
-    if r1.is_null() {
-        return finish(Err(null_fault(0, "r1")), detail);
-    }
-    if r2.is_null() {
-        return finish(Err(null_fault(1, "r2")), detail);
-    }
-    let result = run(out, 3, &["r1", "r2", "z", "out"], || {
-        // SAFETY: r1 is non-null and the caller guarantees a valid aligned read.
-        let a = unsafe { r1.read() };
-        // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
-        let b = unsafe { r2.read() };
-        ricemath_viewfactor::parallel_rectangles_offset(rect_of(&a), rect_of(&b), z)
-    });
-    finish(result, detail)
+    rectangle_pair(r1, r2, Some(z), out, detail)
 }
 /// Last view factor by the summation rule.
 /// # Safety
@@ -382,20 +369,7 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_f32(
     out: *mut f32,
     detail: *mut RmViewfactorErrorDetail,
 ) -> i32 {
-    if r1.is_null() {
-        return finish(Err(null_fault(0, "r1")), detail);
-    }
-    if r2.is_null() {
-        return finish(Err(null_fault(1, "r2")), detail);
-    }
-    let result = run(out, 3, &["r1", "r2", "z", "out"], || {
-        // SAFETY: r1 is non-null and the caller guarantees a valid aligned read.
-        let a = unsafe { r1.read() };
-        // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
-        let b = unsafe { r2.read() };
-        ricemath_viewfactor::parallel_rectangles_offset(rect_of(&a), rect_of(&b), z)
-    });
-    finish(result, detail)
+    rectangle_pair(r1, r2, Some(z), out, detail)
 }
 /// Last view factor by the summation rule.
 /// # Safety
@@ -442,9 +416,10 @@ vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfact
 vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_element_to_parallel_disk_offset, rm_viewfactor_element_to_parallel_disk_offset_f32, ricemath_viewfactor::element_views::element_to_parallel_disk_offset, r, h, e);
 #[rustfmt::skip]
 vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_element_to_parallel_annulus_offset, rm_viewfactor_element_to_parallel_annulus_offset_f32, ricemath_viewfactor::element_views::element_to_parallel_annulus_offset, r_inner, r_outer, h, e);
-fn perpendicular_offset<T: ricemath_viewfactor::Float>(
+fn rectangle_pair<T: ricemath_viewfactor::Float>(
     r1: *const RmViewfactorRect<T>,
     r2: *const RmViewfactorRect<T>,
+    z: Option<T>,
     out: *mut T,
     detail: *mut RmViewfactorErrorDetail,
 ) -> i32 {
@@ -453,15 +428,23 @@ fn perpendicular_offset<T: ricemath_viewfactor::Float>(
             return finish(Err(null_fault(position, field)), detail);
         }
     }
-    let result = run(out, 2, &["r1", "r2", "out"], || {
+    let names: &[&str] = if z.is_some() {
+        &["r1", "r2", "z", "out"]
+    } else {
+        &["r1", "r2", "out"]
+    };
+    let result = run(out, names.len() - 1, names, || {
         // SAFETY: Exports require aligned readable rectangles; nulls were checked above.
         let a = unsafe { r1.read() };
         // SAFETY: Exports require aligned readable rectangles; nulls were checked above.
         let b = unsafe { r2.read() };
-        ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset(
-            rect_of(&a),
-            rect_of(&b),
-        )
+        match z {
+            Some(z) => ricemath_viewfactor::parallel_rectangles_offset(rect_of(&a), rect_of(&b), z),
+            None => ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset(
+                rect_of(&a),
+                rect_of(&b),
+            ),
+        }
     });
     finish(result, detail)
 }
@@ -476,7 +459,7 @@ pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset(
     out: *mut f64,
     detail: *mut RmViewfactorErrorDetail,
 ) -> i32 {
-    perpendicular_offset(r1, r2, out, detail)
+    rectangle_pair(r1, r2, None, out, detail)
 }
 /// View factor of perpendicular rectangles with an offset.
 /// # Safety
@@ -489,7 +472,7 @@ pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset_f32(
     out: *mut f32,
     detail: *mut RmViewfactorErrorDetail,
 ) -> i32 {
-    perpendicular_offset(r1, r2, out, detail)
+    rectangle_pair(r1, r2, None, out, detail)
 }
 
 #[cfg(test)]

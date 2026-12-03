@@ -90,7 +90,6 @@ The table lists all 37 functions exposed by this C interface. Names omit the
 | `element_views` | `element_to_coaxial_disk` | `r, h` (radius, separation) |
 | `element_views` | `element_to_sphere` | `r, d` (radius, center distance) |
 | `offset_rectangles` | `parallel_rectangles_offset` | `r1, r2, z` (rectangle pointers, separation) |
-
 | `cylinder_enclosure` | `coaxial_cylinders_outer_to_inner` | `r_inner, r_outer, l` |
 | `cylinder_enclosure` | `coaxial_cylinders_inner_to_outer` | `r_inner, r_outer, l` |
 | `cylinder_enclosure` | `coaxial_cylinders_outer_to_self` | `r_inner, r_outer, l` |
