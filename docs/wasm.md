@@ -1,0 +1,73 @@
+# WebAssembly module and JavaScript wrapper
+
+The workspace member `wasm/` builds a `WebAssembly` module with a plain C ABI (no wasm-bindgen).
+It has no import. It is not published.
+
+## Status
+
+| Part | Content | State |
+| --- | --- | --- |
+| 1 | Crate, call exports, functions of `cylinder_enclosure`, `disk_pairs`, `element_views`, `offset_rectangles` | done |
+| 2 | The other function numbers | open |
+| 3 | JavaScript wrapper | open |
+| 4 | Gate step: types check and fixture replay | open |
+| 5 | This document in full, and the example | open |
+
+## Module ABI
+
+Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm`.
+
+Exports (all names start with `rm_viewfactor_wasm_`):
+
+| Export | Meaning |
+| --- | --- |
+| `args(count) -> u32` | Size the argument list to `count` f64 values; return its address (0 if `count` is above 16777216). |
+| `call(function) -> i32` | Call function number `function` in f64; return the status. |
+| `call_f32(function) -> i32` | Same, but each argument is rounded to f32 first. |
+| `result_ptr() -> u32`, `result_len() -> u32` | Address and length (f64 values) of the result list. |
+| `error_ptr() -> u32` | Address of the detail record of the last call. |
+| `function_count() -> u32` | Number of functions (45). |
+| `function_name(function) -> u32` | Address of the NUL-terminated name; 0 for an unknown number. |
+| `status_name(status) -> u32` | Address of the NUL-terminated status name. |
+| `version() -> u32` | Address of the NUL-terminated version text. |
+
+Call order: `args(n)`, write `n` f64 values at the address (read the address again after any call
+that can grow the memory), `call(function)`, then read the status, the result list and, if the
+status is not 0, the detail record. An address is valid until the next `args` call.
+
+Record layout: the detail record is `RmViewfactorErrorDetail` of the C library (`docs/c-api.md`):
+`code` i32, `set` u32, `expected` u64, `found` u64, `index` u64, `expected_value` f64,
+`found_value` f64, `field` 32 bytes, `reason` 128 bytes. An integer wider than 53 bits travels as
+its bit pattern in an f64 slot.
+
+Status codes: 0 is success; 1 to 5 with the argument position in the upper bits are the C codes of a
+core error; 100 (`bad_call`) is a wrong argument count, an unknown function number, a number that a
+later part adds, or a list above 16777216 values. After a status other than 0 the result list is empty.
+
+Function numbers: 0 to 25 follow the C export order of `capi/src/lib.rs`; 26 to 44 are core functions
+without a C export yet, in module order. Parts 1 lists the numbers it calls; the others give status 100.
+
+| No. | Function | Arguments | Result |
+| --- | --- | --- | --- |
+| 3 | `coaxial_disks` | r1, r2, h | factor |
+| 4 | `disk_to_coaxial_annulus` | r1, r_inner, r_outer, h | factor |
+| 5 | `cylinder_end_to_end` | r, h | factor |
+| 6 | `cylinder_end_to_side` | r, h | factor |
+| 7 | `cylinder_side_to_end` | r, h | factor |
+| 8 | `cylinder_side_to_self` | r, h | factor |
+| 20 | `element_to_parallel_rectangle` | a, b, c | factor |
+| 21 | `element_to_perpendicular_rectangle` | a, b, c | factor |
+| 22 | `element_to_coaxial_disk` | r, h | factor |
+| 23 | `element_to_sphere` | r, d | factor |
+| 24 | `parallel_rectangles_offset` | r1 (x0, x1, y0, y1), r2 (x0, x1, y0, y1), z | factor |
+| 26 | `coaxial_cylinders_outer_to_inner` | r_inner, r_outer, l | factor |
+| 27 | `coaxial_cylinders_inner_to_outer` | r_inner, r_outer, l | factor |
+| 28 | `coaxial_cylinders_outer_to_self` | r_inner, r_outer, l | factor |
+| 29 | `coaxial_cylinders_outer_to_end` | r_inner, r_outer, l | factor |
+| 30 | `annulus_to_coaxial_disk` | r_inner, r_outer, r2, h | factor |
+| 31 | `annulus_to_coaxial_annulus` | r1_inner, r1_outer, r2_inner, r2_outer, h | factor |
+| 32 | `element_to_parallel_rectangle_offset` | x0, x1, y0, y1, c | factor |
+| 33 | `element_to_perpendicular_rectangle_offset` | d, y0, y1, z0, z1 | factor |
+| 34 | `element_to_parallel_disk_offset` | r, h, e | factor |
+| 35 | `element_to_parallel_annulus_offset` | r_inner, r_outer, h, e | factor |
+| 36 | `perpendicular_rectangles_offset` | r1 (4 values), r2 (4 values) | factor |
