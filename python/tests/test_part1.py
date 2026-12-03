@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 import ricemath_viewfactor as vf
 from ricemath_viewfactor import _functions, _native
 
@@ -51,7 +50,7 @@ def test_missing_library(tmp_path: Path) -> None:
 @pytest.mark.parametrize("name", _functions.FUNCTIONS)
 def test_rust_bits(name: str, *, single: bool) -> None:
     """Given Rust fixture results, when calling ctypes, then bits and errors agree."""
-    number = _functions.NUMBERS[name]
+    number = {"parallel_rectangles": 1, "perpendicular_rectangles": 2, "coaxial_disks": 3, "disk_to_coaxial_annulus": 4, "cylinder_end_to_end": 5, "cylinder_end_to_side": 6, "cylinder_side_to_end": 7, "cylinder_side_to_self": 8, "element_to_parallel_rectangle": 20, "element_to_perpendicular_rectangle": 21, "element_to_coaxial_disk": 22, "element_to_sphere": 23, "parallel_rectangles_offset": 24, "coaxial_cylinders_outer_to_inner": 26, "coaxial_cylinders_inner_to_outer": 27, "coaxial_cylinders_outer_to_self": 28, "coaxial_cylinders_outer_to_end": 29, "annulus_to_coaxial_disk": 30, "annulus_to_coaxial_annulus": 31, "element_to_parallel_rectangle_offset": 32, "element_to_perpendicular_rectangle_offset": 33, "element_to_parallel_disk_offset": 34, "element_to_parallel_annulus_offset": 35, "perpendicular_rectangles_offset": 36}[name]
     matched = successes = errors = 0
     for line in Path(os.environ["RICEMATH_VIEWFACTOR_RESULTS"]).read_text().splitlines():
         parts = line.split("\t")
