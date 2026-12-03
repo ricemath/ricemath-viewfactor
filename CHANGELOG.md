@@ -4,6 +4,8 @@
 
 - C library `capi/` (static and shared library, `no_std` static library, generated header `capi/include/ricemath_viewfactor.h`, every function in f64 and f32, optional caller-owned error details, not published).
 
+- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` for all 45 functions in f64 and f32, with `docs/wasm.md` and a Node example (not published).
+
 ## 0.1.0 (not published)
 
 - Relations: reciprocity and the enclosure summation rule.
