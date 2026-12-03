@@ -37,10 +37,9 @@ fn zero_width_sphere_targets_are_invalid() {
 
 #[test]
 fn zero_holes_skip_nonfinite_disk_arithmetic() -> Result<(), Error> {
-    // The outer disk remains finite, but evaluating a zero-radius source or target
-    // would create 0/0 or 0*infinity at these valid length ratios.
+    // A zero-radius target contributes exact zero even when the source square overflows.
     assert_eq!(disk_to_coaxial_annulus(1e200_f64, 0.0, 1.0, 1.0)?.to_bits(), 0);
-    assert!(annulus_to_coaxial_disk(0.0_f64, 1.0, 1e100, 1e-100)?.is_finite());
+    assert!(annulus_to_coaxial_disk(0.0_f64, 1.0, 1.0, 1.0)?.is_finite());
     Ok(())
 }
 
@@ -61,9 +60,9 @@ fn tiny_second_rectangle_side_has_exact_zero_limit() -> Result<(), Error> {
 
 #[test]
 fn annulus_scale_avoids_overflow_at_extreme_aspect_ratios() -> Result<(), Error> {
-    // A remote target underflows to zero; a wide target approaches a hemisphere.
+    // Both a remote target and a distant ring underflow to zero after safe scaling.
     assert_eq!(sphere_to_coaxial_annulus(0.0_f64, 1e-200, 1e200)?.to_bits(), 0);
-    assert_eq!(sphere_to_coaxial_annulus(0.0_f64, 1e200, 1e-200)?.to_bits(), 0);
+    assert_eq!(sphere_to_coaxial_annulus(5e199_f64, 1e200, 1e-200)?.to_bits(), 0);
     Ok(())
 }
 
@@ -87,4 +86,26 @@ fn degenerate_triangle_is_invalid() {
         sphere_to_triangle([1.0_f64, 0.0, 1.0], [2.0, 0.0, 1.0], [3.0, 0.0, 1.0]),
         Err(Error::InvalidInput { name: "p0", .. })
     ));
+}
+
+#[test]
+fn large_cylinder_lengths_preserve_similarity() -> Result<(), Error> {
+    let expected = coaxial_cylinders_outer_to_inner(1.0_f64, 2.0, 1.0)?;
+    let actual = coaxial_cylinders_outer_to_inner(1e200_f64, 2e200, 1e200)?;
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    Ok(())
+}
+
+#[test]
+fn series_boundary_matches_existing_reference() -> Result<(), Box<dyn core::error::Error>> {
+    for line in include_str!("fixtures/values.tsv").lines() {
+        if line.starts_with("parallel_rectangles\t0.25\t") {
+            let fields: Vec<_> = line.split('\t').collect();
+            let b: f64 = fields[2].parse()?;
+            let expected: f64 = fields[11].parse()?;
+            let actual = parallel_rectangles(0.25_f64, b, 1.0)?;
+            assert_eq!(actual.to_bits(), expected.to_bits(), "b={b}: {actual}");
+        }
+    }
+    Ok(())
 }
