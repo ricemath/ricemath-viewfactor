@@ -93,6 +93,43 @@ for my $case (
     }
 }
 
+# Given boundary and malformed inputs, when converted, then C sees safe buffers.
+for my $suffix ( q{}, '_f32' ) {
+    my $sum = Math::RiceMath::Viewfactor->can( 'summation_remainder' . $suffix );
+    is( $sum->( [] ), 1, 'empty slice has a non-null pointer and zero length' );
+    my @known = ( 0.1, 0.2 );
+    $sum->( \@known );
+    is( \@known, [ 0.1, 0.2 ], 'input arrays remain unchanged after f32 conversion' );
+    my $error = dies { $sum->( [ 1, 1 ] ) };
+    isa_ok( $error, ['Math::RiceMath::Viewfactor::Error::NoValue'] );
+    is( $error->status,   2,     'NoValue has no argument position' );
+    is( $error->position, undef, 'NoValue position is absent' );
+    like( dies { $sum->(1) }, qr/array\sreference/msx, 'non-array slice rejected' );
+    my $triangle = Math::RiceMath::Viewfactor->can( 'sphere_to_triangle' . $suffix );
+    like(
+        dies { $triangle->( [], [ 0, 1, 0 ], [ 0, 0, 1 ] ) },
+        qr/three\scoordinates/msx,
+        'short point rejected before C'
+    );
+    my $shield = Math::RiceMath::Viewfactor->can( 'shielded_plates_exchange' . $suffix );
+
+    for my $count ( -1, 0.5, 4_294_967_296 ) {
+        like( dies { $shield->( 1, 1, 1, $count ) }, qr/shields/msx, 'invalid uint32 rejected' );
+    }
+    like( dies { $shield->(1) }, qr/expects/msx, 'arity checked before FFI' );
+    my $network = Math::RiceMath::Viewfactor->can( 'gray_enclosure_heat_flows' . $suffix );
+    my @work    = (0) x 6;
+    my @q       = (0) x 2;
+    is( $network->( 2, [ 0, 1, 1, 0 ], [ 1, 1 ], [ 1, 1 ], [ 2, 1 ], \@work, \@q ),
+        undef, 'enclosure returns undef on success' );
+    is( \@q, [ 1, -1 ], 'enclosure mutates caller heat flows' );
+    ok( scalar( grep { $_ != 0 } @work ), 'enclosure mutates caller workspace' );
+    $error = dies { $network->( 2, [ 0, 1, 1, 0 ], [ 1, 1 ], [ 1, 1 ], [ 2, 1 ], [], \@q ) };
+    isa_ok( $error, ['Math::RiceMath::Viewfactor::Error::InvalidInput'] );
+    is( $error->field,    'work', 'short workspace preserves C field' );
+    is( $error->position, 9,      'workspace maps to C pointer position' );
+}
+
 # Given exports, when POD is inspected, then every function is documented.
 open my $pod, '<', 'perl/lib/Math/RiceMath/Viewfactor.pm' or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };

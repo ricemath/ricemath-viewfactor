@@ -100,14 +100,23 @@ sub argument_types {
     my ( $type, $suffix, $rectangle, @args ) = @_;
     my @types;
     for my $arg (@args) {
-        if    ( $rectangle && $arg =~ /\Ar[12]\z/msx ) { push @types, "rect$suffix"; }
-        elsif ( $arg eq 'shields' )                    { push @types, 'uint32'; }
-        elsif ( $arg eq 'n' )                          { push @types, 'size_t'; }
-        elsif ( $arg =~ /\Ap[012]\z/msx )              { push @types, $type . '[3]'; }
-        elsif ( $arg =~ /\A(?:known|f|area|emissivity|eb|work|q)\z/msx ) {
-            push @types, $type . '[]', 'size_t';
+        if ( $rectangle && $arg =~ /\Ar[12]\z/msx ) {
+            push @types, "rect$suffix";
+            next;
         }
-        else { push @types, $type; }
+        if ( $arg eq 'shields' || $arg eq 'n' ) {
+            push @types, $arg eq 'shields' ? 'uint32' : 'size_t';
+            next;
+        }
+        if ( $arg =~ /\Ap[012]\z/msx ) {
+            push @types, $type . '[3]';
+            next;
+        }
+        if ( $arg =~ /\A(?:known|f|area|emissivity|eb|work|q)\z/msx ) {
+            push @types, $type . '[]', 'size_t';
+            next;
+        }
+        push @types, $type;
     }
     return @types;
 }
@@ -126,11 +135,12 @@ sub prepare_values {
             croak "$name must be an array reference" if ref $value ne 'ARRAY';
             if ( $name =~ /\Ap[012]\z/msx ) {
                 croak "$name needs three coordinates" if @{$value} != 3;
-                push @prepared, $value;
+                push @prepared, [ @{$value} ];
             }
             else {
                 # Keep a non-null pointer even for a valid empty slice.
-                push @prepared, ( @{$value} ? $value : [0] ), scalar @{$value};
+                my $buffer = $name eq 'work' || $name eq 'q' ? $value : [ @{$value} ];
+                push @prepared, ( @{$buffer} ? $buffer : [0] ), scalar @{$value};
             }
         }
         else { push @prepared, $value; }
@@ -154,7 +164,7 @@ Math::RiceMath::Viewfactor - radiation view factors over the ricemath-viewfactor
 =head1 DESCRIPTION
 
 This module binds the C library built by the C<capi/> crate with L<FFI::Platypus>.
-Functions are optional exports. Each returns a scalar view factor; C<_f32> variants
+Functions are optional exports. Except for the enclosure solver, each returns a scalar; C<_f32> variants
 round inputs and compute in single precision. Lengths use one consistent unit.
 Rectangle arguments are hash references with C<x0>, C<x1>, C<y0>, C<y1> fields.
 
