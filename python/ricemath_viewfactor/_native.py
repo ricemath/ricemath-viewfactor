@@ -57,17 +57,9 @@ for _name, _result, _args in (line.split() for line in DECLARATIONS.replace("\n"
 PROTOTYPES[51:55] = [PROTOTYPES[i] for i in (51, 53, 52, 54)]
 
 KINDS = {"d": ct.c_double, "f": ct.c_float, "i": ct.c_int32, "s": ct.c_size_t, "c": ct.c_char_p}
+KINDS.update({k.upper(): ct.POINTER(KINDS[k]) for k in "df"})
 KINDS.update(
-    {
-        key: ct.POINTER(typ)
-        for key, typ in (
-            ("D", ct.c_double),
-            ("F", ct.c_float),
-            ("R", RECTS[ct.c_double]),
-            ("r", RECTS[ct.c_float]),
-            ("e", Detail),
-        )
-    }
+    R=ct.POINTER(RECTS[ct.c_double]), r=ct.POINTER(RECTS[ct.c_float]), e=ct.POINTER(Detail)
 )
 
 
@@ -77,14 +69,8 @@ def load() -> ct.CDLL:
         "darwin": "libricemath_viewfactor_capi.dylib",
         "win32": "ricemath_viewfactor_capi.dll",
     }
-    default = (
-        Path(__file__).resolve().parents[2]
-        / "target/release"
-        / filename.get(
-            sys.platform,
-            "libricemath_viewfactor_capi.so",
-        )
-    )
+    basename = filename.get(sys.platform, "libricemath_viewfactor_capi.so")
+    default = Path(__file__).resolve().parents[2] / "target/release" / basename
     override = os.environ.get("RICEMATH_VIEWFACTOR_LIB")
     path = Path(override) if override else default
     if not path.is_file():
@@ -93,10 +79,8 @@ def load() -> ct.CDLL:
     library = ct.CDLL(str(path.resolve()))
     for name, result, args in PROTOTYPES:
         function = getattr(library, "rm_viewfactor_" + name)
-        for attribute, value in {
-            "restype": KINDS[result],
-            "argtypes": [KINDS[k] for k in args],
-        }.items():
+        attributes = {"restype": KINDS[result], "argtypes": [KINDS[k] for k in args]}
+        for attribute, value in attributes.items():
             setattr(function, attribute, value)
     return library
 

@@ -34,7 +34,8 @@ def test_public_api() -> None:
             value = getattr(vf, node.name)
             require(
                 value.__doc__
-                and list(inspect.signature(value).parameters) == [arg.arg for arg in node.args.args]
+                and list(inspect.signature(value).parameters)
+                == [arg.arg for arg in node.args.args],
             )
     require(f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
@@ -52,7 +53,7 @@ def test_missing_library(tmp_path: Path) -> None:
     )
     require(
         result.returncode
-        and all(s in result.stderr for s in ("LibraryNotFoundError", missing, "target/release"))
+        and all(s in result.stderr for s in ("LibraryNotFoundError", missing, "target/release")),
     )
 
 
@@ -99,7 +100,7 @@ def test_rust_bits(name: str, *, single: bool) -> None:
                     detail.field.decode(),
                     detail.reason.decode(),
                     (code >> 8) - 1 if code >> 8 else None,
-                )
+                ),
             )
             errors += 1
         else:
