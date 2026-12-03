@@ -142,7 +142,9 @@ def replay(parts: list[str]) -> tuple[int, list[float], str]:
     try:
         result = function(*args)
     except vf.ViewfactorError as error:
-        return error.status, [], error.name or "-"
+        # The package status also carries the argument position in the bits above the kind
+        # byte; the native line holds the kind byte alone, so compare that byte.
+        return error.status & 255, [], error.name or "-"
     return 0, (args[-1] if TABLE[name] == "gray" else [result]), "-"
 
 
