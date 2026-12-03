@@ -125,6 +125,7 @@ It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It is not published; see [docs/c-api.md](docs/c-api.md) for build commands and an example.
 
 A pure Go port of every function is in `go/` (package `viewfactor`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The Perl binding in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
 
 ## JavaScript and WebAssembly
 
