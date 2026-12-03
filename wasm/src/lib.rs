@@ -94,7 +94,8 @@ fn arg_names(function: u32) -> Option<&'static [&'static str]> {
         0 => &["f12", "a1", "a2"],
         1 => &["a", "b", "c"],
         2 => &["w", "h", "l"],
-        9 | 13 => &["r", "h"],
+        9 => &["r", "h"],
+        13 => &["w", "h"],
         10 => &["a", "b", "h"],
         11 | 17 => &["r_inner", "r_outer"],
         12 => &["crossed", "uncrossed", "w1"],
@@ -560,7 +561,7 @@ mod tests {
             assert!(field(name), "field of function {f}");
             no_result();
         }
-        load(&[1.0, 0.5, 1.0, 1.0, 1.0]);
+        load(&[2.0, 1.0]);
         assert_eq!(rm_viewfactor_wasm_call(40), 100);
     }
 

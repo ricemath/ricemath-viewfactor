@@ -49,17 +49,32 @@ without a C export yet, in module order. Parts 1 lists the numbers it calls; the
 
 | No. | Function | Arguments | Result |
 | --- | --- | --- | --- |
+| 0 | `reciprocity` | f12, a1, a2 | factor |
+| 1 | `parallel_rectangles` | a, b, c | factor |
+| 2 | `perpendicular_rectangles` | w, h, l | factor |
 | 3 | `coaxial_disks` | r1, r2, h | factor |
 | 4 | `disk_to_coaxial_annulus` | r1, r_inner, r_outer, h | factor |
 | 5 | `cylinder_end_to_end` | r, h | factor |
 | 6 | `cylinder_end_to_side` | r, h | factor |
 | 7 | `cylinder_side_to_end` | r, h | factor |
 | 8 | `cylinder_side_to_self` | r, h | factor |
+| 9 | `sphere_to_coaxial_disk` | r, h | factor |
+| 10 | `sphere_to_rectangle_corner` | a, b, h | factor |
+| 11 | `concentric_spheres` | r_inner, r_outer | factor |
+| 12 | `crossed_strings` | crossed, uncrossed, w1 | factor |
+| 13 | `parallel_strips` | w, h | factor |
+| 14 | `strips_common_edge` | w1, w2, angle | factor |
+| 15 | `parallel_strips_offset` | w1, w2, s, h | factor |
+| 16 | `parallel_cylinders` | r, d | factor |
+| 17 | `concentric_cylinders` | r_inner, r_outer | factor |
+| 18 | `plane_to_tube_row` | d, s | factor |
+| 19 | `strip_to_cylinder` | r, b1, b2, c | factor |
 | 20 | `element_to_parallel_rectangle` | a, b, c | factor |
 | 21 | `element_to_perpendicular_rectangle` | a, b, c | factor |
 | 22 | `element_to_coaxial_disk` | r, h | factor |
 | 23 | `element_to_sphere` | r, d | factor |
 | 24 | `parallel_rectangles_offset` | r1 (x0, x1, y0, y1), r2 (x0, x1, y0, y1), z | factor |
+| 25 | `summation_remainder` | known (any number of f64 values) | remainder |
 | 26 | `coaxial_cylinders_outer_to_inner` | r_inner, r_outer, l | factor |
 | 27 | `coaxial_cylinders_inner_to_outer` | r_inner, r_outer, l | factor |
 | 28 | `coaxial_cylinders_outer_to_self` | r_inner, r_outer, l | factor |
