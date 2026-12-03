@@ -79,7 +79,28 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             error = caught.value
             require((error.kind, error.name) == (int(status) & 255, "" if field == "-" else field))
             require(isinstance(error, ValueError if error.kind == 1 else ArithmeticError))
-            require(error.reason)
+            typ = ct.c_float if single else ct.c_double
+            detail, out = _native.Detail(), typ()
+            values = [
+                ct.byref(_native.RECTS[typ](v.x0, v.x1, v.y0, v.y1))
+                if isinstance(v, vf.Rect)
+                else v
+                for v in args
+            ]
+            code = getattr(_native.LIB, "rm_viewfactor_" + function.__name__)(
+                *values,
+                ct.byref(out),
+                ct.byref(detail),
+            )
+            require(
+                (error.status, error.name, error.reason, error.position)
+                == (
+                    code,
+                    detail.field.decode(),
+                    detail.reason.decode(),
+                    (code >> 8) - 1 if code >> 8 else None,
+                ),
+            )
             errors += 1
         else:
             # Hex comes from one Rust core run; f32 results there are widened to f64.
@@ -88,34 +109,3 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             require(struct.pack(fmt, function(*args)) == struct.pack(fmt, expected))
             successes += 1
     require(successes > 1 and errors)
-
-
-@pytest.mark.parametrize("single", [False, True])
-@pytest.mark.parametrize(
-    "name",
-    ["coaxial_disks", "cylinder_end_to_end", "element_to_sphere", "parallel_rectangles_offset"],
-)
-def test_error_detail(name: str, *, single: bool) -> None:
-    """Given invalid geometry, when called, then each module preserves C detail."""
-    typ = ct.c_float if single else ct.c_double
-    detail, out = _native.Detail(), typ()
-    args = [-1] + [1] * (len(_functions.FUNCTIONS[name].split()) - 1)
-    if "rectangles_offset" in name:
-        args = [vf.Rect(1, 0, 0, 1), vf.Rect(0, 1, 0, 1), 1]
-    native_args = [
-        ct.byref(_native.RECTS[typ](v.x0, v.x1, v.y0, v.y1)) if isinstance(v, vf.Rect) else v
-        for v in args
-    ]
-    suffix = "_f32" if single else ""
-    code = getattr(_native.LIB, "rm_viewfactor_" + name + suffix)(
-        *native_args,
-        ct.byref(out),
-        ct.byref(detail),
-    )
-    with pytest.raises(vf.InvalidInputError) as caught:
-        getattr(vf, name + suffix)(*args)
-    e = caught.value
-    require(
-        (e.status, e.name, e.reason, e.position)
-        == (code, detail.field.decode(), detail.reason.decode(), (code >> 8) - 1),
-    )
