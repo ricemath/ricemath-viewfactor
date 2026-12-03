@@ -4,7 +4,7 @@
 from . import _errors, _functions, _native
 
 __version__ = _native.LIB.rm_viewfactor_version().decode()
-_exports = {n: getattr(_errors, n) for n in _errors.EXPORTS}
+_exports = {n: v for n, v in vars(_errors).items() if n.endswith(("Error", "Kind"))}
 _exports.update(Rect=_functions.Rect, LibraryNotFoundError=_native.LibraryNotFoundError)
 for _name, _parameters in _functions.FUNCTIONS.items():
     for _single in (False, True):

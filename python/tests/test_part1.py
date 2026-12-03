@@ -18,22 +18,25 @@ from ricemath_viewfactor import _functions, _native
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def require(condition: object) -> None:
+    """Check a contract even when Python runs with optimization enabled."""
+    if not condition:
+        pytest.fail("ctypes contract mismatch")
+
+
 def test_public_api() -> None:
     """Given public exports, when inspecting stubs, then names and signatures agree."""
     tree = ast.parse((ROOT / "python/ricemath_viewfactor/__init__.pyi").read_text())
-    declarations = {
-        n.name: n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.alias))
-    }
-    for name in vf.__all__:
-        assert name in declarations
-        if inspect.isfunction(value := getattr(vf, name)):
-            assert value.__doc__
-            assert (
-                list(inspect.signature(value).parameters) == [arg.arg for arg in node.args.args]
-                if isinstance(node := declarations[name], ast.FunctionDef)
-                else False,
+    names = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.alias))}
+    require(set(vf.__all__) == names)
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            value = getattr(vf, node.name)
+            require(
+                value.__doc__
+                and list(inspect.signature(value).parameters) == [arg.arg for arg in node.args.args]
             )
-    assert f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text()
+    require(f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -47,9 +50,9 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
         timeout=10,
     )
-    assert (
+    require(
         result.returncode
-        and all(s in result.stderr for s in ("LibraryNotFoundError", missing, "target/release")),
+        and all(s in result.stderr for s in ("LibraryNotFoundError", missing, "target/release"))
     )
 
 
@@ -57,8 +60,7 @@ def test_missing_library(tmp_path: Path) -> None:
 @pytest.mark.parametrize("name", _functions.FUNCTIONS)
 def test_rust_bits(name: str, *, single: bool) -> None:
     """Given Rust results, when calling each precision, then bits and errors agree."""
-    ids = (*range(3, 9), *range(20, 25), *range(26, 37))
-    number = ids[list(_functions.FUNCTIONS).index(name)]
+    number = (*range(3, 9), *range(20, 25), *range(26, 37))[list(_functions.FUNCTIONS).index(name)]
     successes = errors = 0
     for line in Path(os.environ["RICEMATH_VIEWFACTOR_RESULTS"]).read_text().splitlines():
         parts = line.split("\t")
@@ -74,8 +76,8 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             with pytest.raises(vf.ViewfactorError) as caught:
                 function(*args)
             error = caught.value
-            assert (error.kind, error.name) == (int(status) & 255, "" if field == "-" else field)
-            assert isinstance(error, ValueError if error.kind == 1 else ArithmeticError)
+            require(error.name == ("" if field == "-" else field))
+            require(isinstance(error, ValueError if error.kind == 1 else ArithmeticError))
             typ = ct.c_float if single else ct.c_double
             detail, out = _native.Detail(), typ()
             values = [
@@ -89,20 +91,21 @@ def test_rust_bits(name: str, *, single: bool) -> None:
                 ct.byref(out),
                 ct.byref(detail),
             )
-            assert (
-                (error.status, error.name, error.reason, error.position)
+            require(
+                (error.status, error.kind, error.name, error.reason, error.position)
                 == (
                     code,
+                    code & 255,
                     detail.field.decode(),
                     detail.reason.decode(),
                     (code >> 8) - 1 if code >> 8 else None,
-                ),
+                )
             )
             errors += 1
         else:
             # Hex comes from one Rust core run; f32 results there are widened to f64.
             expected = struct.unpack("<d", bytes.fromhex(results)[::-1])[0]
             fmt = "<f" if single else "<d"
-            assert struct.pack(fmt, function(*args)) == struct.pack(fmt, expected)
+            require(struct.pack(fmt, function(*args)) == struct.pack(fmt, expected))
             successes += 1
-    assert successes > 1 and errors
+    require(successes > 1 and errors)

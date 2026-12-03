@@ -14,29 +14,11 @@ class LibraryNotFoundError(OSError):
 class Detail(ct.Structure):
     """Mirror the C error detail, including its optional numeric fields."""
 
-    _fields_ = list(
-        zip(
-            [
-                "code",
-                "set",
-                "expected",
-                "found",
-                "index",
-                "expected_value",
-                "found_value",
-                "field",
-                "reason",
-            ],
-            (
-                ct.c_int32,
-                ct.c_uint32,
-                *(ct.c_uint64,) * 3,
-                *(ct.c_double,) * 2,
-                ct.c_char * 32,
-                ct.c_char * 128,
-            ),
-            strict=True,
-        )
+    _fields_ = (
+        [("code", ct.c_int32), ("set", ct.c_uint32)]
+        + [(p, ct.c_uint64) for p in ("expected", "found", "index")]
+        + [(p, ct.c_double) for p in ("expected_value", "found_value")]
+        + [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
     )
 
 
@@ -74,23 +56,18 @@ for _name, _result, _args in (line.split() for line in DECLARATIONS.replace("\n"
 # Explicit rectangle and slice declarations interleave their two precisions in C.
 PROTOTYPES[51:55] = [PROTOTYPES[i] for i in (51, 53, 52, 54)]
 
-KINDS = dict(
-    zip(
-        "dfiscDFRre",
-        (
-            ct.c_double,
-            ct.c_float,
-            ct.c_int32,
-            ct.c_size_t,
-            ct.c_char_p,
-            ct.POINTER(ct.c_double),
-            ct.POINTER(ct.c_float),
-            ct.POINTER(RECTS[ct.c_double]),
-            ct.POINTER(RECTS[ct.c_float]),
-            ct.POINTER(Detail),
-        ),
-        strict=True,
-    )
+KINDS = {"d": ct.c_double, "f": ct.c_float, "i": ct.c_int32, "s": ct.c_size_t, "c": ct.c_char_p}
+KINDS.update(
+    {
+        key: ct.POINTER(typ)
+        for key, typ in (
+            ("D", ct.c_double),
+            ("F", ct.c_float),
+            ("R", RECTS[ct.c_double]),
+            ("r", RECTS[ct.c_float]),
+            ("e", Detail),
+        )
+    }
 )
 
 
