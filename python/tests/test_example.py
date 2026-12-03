@@ -22,8 +22,9 @@ def test_example_output_matches_documents() -> None:
     """Given the example, then its output equals the Python block and the C block."""
     opts = {"capture_output": True, "text": True, "timeout": 60}
     run = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         check=True,
+        cwd=ROOT,
         **opts,
     )
     expected = block(ROOT / "docs/python.md", PYTHON_MARK)
