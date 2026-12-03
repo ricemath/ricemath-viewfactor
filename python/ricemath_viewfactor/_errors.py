@@ -24,14 +24,11 @@ class ViewfactorError(Exception):
 
 
 ERRORS = {
-    kind: type(
-        kind.name.title().replace("_", "").removesuffix("Error") + "Error",
-        (ViewfactorError, base),
-        {},
-    )
-    for kind, base in zip(
-        ErrorKind,
-        (Exception, ValueError, ArithmeticError, ValueError, ArithmeticError, Exception),
+    kind: type(name, (ViewfactorError, base), {})
+    for kind, name, base in zip(
+        range(1, 6),
+        ("InvalidInputError", "NoValueError", "NullPointerError", "PanicError", "UnknownError"),
+        (ValueError, ArithmeticError, ValueError, ArithmeticError, Exception),
         strict=True,
     )
 }
@@ -41,4 +38,4 @@ globals().update((error.__name__, error) for error in ERRORS.values())
 def check(code: int, detail: Detail) -> None:
     """Raise the exception corresponding to a nonzero status."""
     if code:
-        raise ERRORS[min(code & 255, ErrorKind.UNKNOWN_ERROR)](code, detail)
+        raise ERRORS.get(code & 255, ERRORS[5])(code, detail)

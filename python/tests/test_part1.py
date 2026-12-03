@@ -10,12 +10,14 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from unittest import TestCase
 
 import pytest
 import ricemath_viewfactor as vf
 from ricemath_viewfactor import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
+require = TestCase().assertTrue
 
 
 def test_public_api() -> None:
@@ -26,7 +28,7 @@ def test_public_api() -> None:
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
             value = getattr(vf, node.name)
-            assert (
+            require(
                 value.__doc__
                 and list(inspect.signature(value).parameters)
                 == [arg.arg for arg in node.args.args],
@@ -46,7 +48,7 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
         timeout=10,
     )
-    assert (
+    require(
         result.returncode
         and all(s in result.stderr for s in ("LibraryNotFoundError", missing, "target/release")),
     )
