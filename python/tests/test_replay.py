@@ -92,8 +92,8 @@ def read_table(path: Path) -> tuple[list[list[str]], int | None]:
     # detail field may hold, which made a good line look bad.
     for line in path.read_bytes().decode("latin-1").split("\n"):
         parts = line.split("\t")
-        if parts[0] == "END":
-            end = int(parts[1])
+        if line.startswith("END "):
+            end = int(line[4:])
         elif parts[0] == "R" and len(parts) == FIELDS:
             rows.append(parts)
         elif line:
