@@ -18,6 +18,7 @@ my @names = qw(
 my @numbers = ( 0 .. 2, 9 .. 19, 25, 37 .. 44 );
 my %name_for;
 @name_for{@numbers} = @names;
+
 for my $name (@names) {
     for my $suffix ( q{}, '_f32' ) {
         ok( Math::RiceMath::Viewfactor->can( $name . $suffix ), "$name$suffix exists" );
@@ -39,14 +40,15 @@ sub replay {
         my $name = $name_for{$number} . ( $precision eq 'f32' ? '_f32' : q{} );
         next if ( $seen{$name} // 0 ) >= 2;
         my @args = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $args;
-        @args = ( [@args] ) if $number == 25;
+        @args = ( [@args] )                           if $number == 25;
         @args = map { [ splice @args, 0, 3 ] } 1 .. 3 if $number == 43;
         my @q;
+
         if ( $number == 40 ) {
-            my $n = shift @args;
+            my $n     = shift @args;
             my @lists = map { [ splice @args, 0, $_ ] } ( $n * $n, $n, $n, $n );
-            my @work = (0) x ( $n * ( $n + 1 ) );
-            @q = (0) x $n;
+            my @work  = (0) x ( $n * ( $n + 1 ) );
+            @q    = (0) x $n;
             @args = ( $n, @lists, \@work, \@q );
         }
         my $function = Math::RiceMath::Viewfactor->can($name);
@@ -68,17 +70,17 @@ replay();
 
 # Given invalid first arguments in each module, when called, then C details survive.
 for my $case (
-    [ 'parallel_rectangles', [ 0, 1, 1 ], 'a', 'must be greater than 0' ],
-    [ 'reciprocity', [ -1, 1, 1 ], 'f12', 'must be non-negative' ],
-    [ 'sphere_to_coaxial_disk', [ 0, 1 ], 'r', 'must be greater than 0' ],
-    [ 'parallel_strips', [ 0, 1 ], 'w', 'must be greater than 0' ],
-    [ 'parallel_cylinders', [ 0, 1 ], 'r', 'must be greater than 0' ],
+    [ 'parallel_rectangles',    [ 0, 1, 1 ],  'a',   'must be greater than 0' ],
+    [ 'reciprocity',            [ -1, 1, 1 ], 'f12', 'must be at least 0' ],
+    [ 'sphere_to_coaxial_disk', [ 0, 1 ],     'r',   'must be greater than 0' ],
+    [ 'parallel_strips',        [ 0, 1 ],     'w',   'must be greater than 0' ],
+    [ 'parallel_cylinders',     [ 0, 1 ],     'r',   'must be greater than 0' ],
     )
 {
     for my $suffix ( q{}, '_f32' ) {
         my $function = Math::RiceMath::Viewfactor->can( $case->[0] . $suffix );
         next if !$function;
-        my $error    = dies { $function->( @{ $case->[1] } ) };
+        my $error = dies { $function->( @{ $case->[1] } ) };
         isa_ok( $error, ['Math::RiceMath::Viewfactor::Error::InvalidInput'] );
         is( $error->status,    257,             'status preserves argument position' );
         is( $error->kind,      1,               'invalid input kind' );
