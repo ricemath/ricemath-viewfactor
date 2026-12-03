@@ -47,7 +47,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = str(tmp_path / "missing-library")
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_viewfactor"],
-        env={**os.environ, "RICEMATH_VIEWFACTOR_LIB": missing},
+        env=os.environ | {"RICEMATH_VIEWFACTOR_LIB": missing},
         capture_output=True,
         text=True,
         check=False,
@@ -74,7 +74,7 @@ def test_rust_bits(name: str, *, single: bool) -> None:
         scalars = [
             struct.unpack("<d", bytes.fromhex(v)[::-1])[0] for v in arguments.split(",")
         ]
-        args: list[float | vf.Rect] = list(scalars)
+        args: list[float | vf.Rect] = scalars.copy()
         if "rectangles_offset" in name:
             args = [vf.Rect(*scalars[:4]), vf.Rect(*scalars[4:8]), *scalars[8:]]
         function = getattr(vf, name + ("_f32" if single else ""))
