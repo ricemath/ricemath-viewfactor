@@ -11,7 +11,7 @@ from pathlib import Path
 from ._errors import check
 from ._native import LIB, RECTS, Detail
 
-Rect = make_dataclass("Rect", [(p, float) for p in ["x0", "x1", "y0", "y1"]], frozen=True)
+Rect = make_dataclass("Rect", [(p, float) for p in ("x0", "x1", "y0", "y1")], frozen=True)
 
 # The stub is the single source of public parameter names.
 FUNCTIONS = {

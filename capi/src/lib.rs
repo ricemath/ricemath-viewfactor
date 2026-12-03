@@ -422,13 +422,10 @@ fn rectangle_pair<T: ricemath_viewfactor::Float>(
             return finish(Err(null_fault(position, field)), detail);
         }
     }
-    let names = ["r1", "r2", if z.is_some() { "z" } else { "out" }, "out"];
-    let names = &names[..if z.is_some() { 4 } else { 3 }];
-    let result = run(out, names.len() - 1, names, || {
-        // SAFETY: Exports require aligned readable rectangles; nulls were checked above.
-        let a = unsafe { r1.read() };
-        // SAFETY: Exports require aligned readable rectangles; nulls were checked above.
-        let b = unsafe { r2.read() };
+    let position = if z.is_some() { 3 } else { 2 };
+    let result = run(out, position, &["r1", "r2", "z"], || {
+        // SAFETY: Both pointers are non-null; exports require aligned readable rectangles.
+        let (a, b) = unsafe { (r1.read(), r2.read()) };
         let (a, b) = (rect_of(&a), rect_of(&b));
         match z {
             Some(z) => ricemath_viewfactor::parallel_rectangles_offset(a, b, z),
