@@ -12,6 +12,7 @@ from pathlib import Path
 from ._errors import check
 from ._native import KINDS, LIB, RECTS, Detail
 
+
 @dataclass(frozen=True)
 class Rect:
     """Rectangle bounds in a plane."""
@@ -20,6 +21,7 @@ class Rect:
     x1: float
     y0: float
     y1: float
+
 
 # The stub is the single source of public parameter names.
 FUNCTIONS = {
