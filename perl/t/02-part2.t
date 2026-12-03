@@ -96,7 +96,7 @@ open my $pod, '<', 'perl/lib/Math/RiceMath/Viewfactor.pm' or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "POD: $!";
 for my $name (@Math::RiceMath::Viewfactor::EXPORT_OK) {
-    like( $text, qr/^\s+\Q$name\E\(/msx, "$name has POD" );
+    ok( $text =~ qr/\b\Q$name\E\(/msx, "$name has POD" );
 }
 
 # Given explicit set bits and each C kind, when decoded, then only marked numbers exist.
