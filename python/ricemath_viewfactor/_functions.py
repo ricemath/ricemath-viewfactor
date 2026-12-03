@@ -5,14 +5,21 @@ import ast
 import ctypes as ct
 import operator
 from collections.abc import Callable
-from dataclasses import make_dataclass
+from dataclasses import dataclass
 from inspect import Parameter, Signature
 from pathlib import Path
 
 from ._errors import check
 from ._native import KINDS, LIB, RECTS, Detail
 
-Rect = make_dataclass("Rect", [(p, float) for p in ("x0", "x1", "y0", "y1")], frozen=True)
+@dataclass(frozen=True)
+class Rect:
+    """Rectangle bounds in a plane."""
+
+    x0: float
+    x1: float
+    y0: float
+    y1: float
 
 # The stub is the single source of public parameter names.
 FUNCTIONS = {
@@ -22,7 +29,7 @@ FUNCTIONS = {
 }
 
 
-def prepare(name: str, values: list, typ: type) -> list:
+def prepare(name: str, values: list, typ: type[ct.c_float] | type[ct.c_double]) -> list:
     """Convert fixed points, slices and unsigned counts to C storage."""
     if name == "shielded_plates_exchange":
         values[3] = operator.index(values[3])
@@ -39,7 +46,7 @@ def prepare(name: str, values: list, typ: type) -> list:
     return values
 
 
-def enclosure(native: Callable, values: list, typ: type) -> None:
+def enclosure(native: Callable, values: list, typ: type[ct.c_float] | type[ct.c_double]) -> None:
     """Call the enclosure solver and copy workspace and heat flows back."""
     targets = values[-2:]
     n = operator.index(values[0])
@@ -74,7 +81,9 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | N
         code = codes.get(name, "d" * len(parameters.split()) + "De")
         if single:
             code = code.translate(str.maketrans("dD", "fF"))
-        native.restype, native.argtypes = ct.c_int32, [KINDS.get(k, ct.c_uint32) for k in code]
+        native = ct.CFUNCTYPE(ct.c_int32, *[KINDS.get(k, ct.c_uint32) for k in code])(
+            ("rm_viewfactor_" + public_name, LIB)
+        )
 
     def function(*args: float | Rect, **kwargs: float | Rect) -> float | None:
         bound = signature.bind(*args, **kwargs)
