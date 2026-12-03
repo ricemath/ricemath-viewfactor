@@ -5,16 +5,11 @@ from enum import IntEnum
 
 from ._native import LIB, Detail
 
-
-class ErrorKind(IntEnum):
-    """The stable C status kinds."""
-
-    OK = 0
-    INVALID_INPUT = 1
-    NO_VALUE = 2
-    NULL_POINTER = 3
-    PANIC = 4
-    UNKNOWN_ERROR = 5
+ErrorKind = IntEnum(
+    "ErrorKind",
+    "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR",
+    start=0,
+)
 
 
 class ViewfactorError(Exception):
