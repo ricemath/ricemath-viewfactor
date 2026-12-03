@@ -113,7 +113,7 @@ def test_buffer_and_count_edges(*, single: bool) -> None:
             shield(1, 1, 1, count)
     with pytest.raises(ValueError, match="three coordinates"):
         getattr(vf, "sphere_to_triangle" + suffix)([], [0, 0, 1], [1, 0, 1])
-    for work, q, field, position in [([], [0], "work", 9), ([0, 0], [], "q", 11)]:
+    for work, q, field, position in (([], [0], "work", 9), ([0, 0], [], "q", 11)):
         with pytest.raises(vf.InvalidInputError) as caught:
             getattr(vf, "gray_enclosure_heat_flows" + suffix)(1, [1], [1], [1], [10], work, q)
         assert (caught.value.name, caught.value.position) == (field, position)
