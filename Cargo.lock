@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-viewfactor",
 ]
+
+[[package]]
+name = "ricemath-viewfactor-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-viewfactor",
+ "ricemath-viewfactor-capi",
+]
