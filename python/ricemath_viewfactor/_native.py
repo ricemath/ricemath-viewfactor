@@ -26,7 +26,7 @@ RECTS = {
     typ: type(
         "NativeRect",
         (ct.Structure,),
-        {"_fields_": [(p, typ) for p in ["x0", "x1", "y0", "y1"]]},
+        {"_fields_": [(p, typ) for p in ("x0", "x1", "y0", "y1")]},
     )
     for typ in (ct.c_double, ct.c_float)
 }
