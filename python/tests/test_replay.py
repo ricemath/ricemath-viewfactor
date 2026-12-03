@@ -142,8 +142,6 @@ def replay(parts: list[str]) -> tuple[int, list[float], str]:
     try:
         result = function(*args)
     except vf.ViewfactorError as error:
-        # The package status also carries the argument position in the bits above the kind
-        # byte; the native line holds the kind byte alone, so compare that byte.
         return error.status & 255, [], error.name or "-"
     return 0, (args[-1] if TABLE[name] == "gray" else [result]), "-"
 
@@ -151,7 +149,10 @@ def replay(parts: list[str]) -> tuple[int, list[float], str]:
 def difference(parts: list[str]) -> str | None:
     """Text of the first difference between a native line and the package, or None."""
     status, values, field = replay(parts)
-    want_status, want_bits, want_field = int(parts[6]), parts[5], parts[7]
+    # The argument position in the bits above the kind byte depends on the argument order of
+    # the caller (the native module and the C library list some arguments differently), so
+    # both sides compare the kind byte and the field name.
+    want_status, want_bits, want_field = int(parts[6]) & 255, parts[5], parts[7]
     want = [] if want_bits == "-" else want_bits.split(",")
     got = (status, bits(values), field)
     if got == (want_status, want, want_field):
