@@ -10,6 +10,5 @@ for _name, _parameters in _functions.FUNCTIONS.items():
     for _single in (False, True):
         _function = _functions.make(_name, _parameters, single=_single)
         _exports[_function.__name__] = _function
-globals().update(_exports)
-_export_names = list(_exports)
-__all__ = _export_names
+__all__: list[str]
+globals().update(_exports, __all__=list(_exports))

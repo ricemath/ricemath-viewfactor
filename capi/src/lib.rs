@@ -442,13 +442,28 @@ vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfact
 vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_element_to_parallel_disk_offset, rm_viewfactor_element_to_parallel_disk_offset_f32, ricemath_viewfactor::element_views::element_to_parallel_disk_offset, r, h, e);
 #[rustfmt::skip]
 vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_element_to_parallel_annulus_offset, rm_viewfactor_element_to_parallel_annulus_offset_f32, ricemath_viewfactor::element_views::element_to_parallel_annulus_offset, r_inner, r_outer, h, e);
+fn perpendicular_offset<T: Float>(
+    r1: *const RmViewfactorRect<T>, r2: *const RmViewfactorRect<T>,
+    out: *mut T, detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
+    for (position, pointer, field) in [(0, r1, "r1"), (1, r2, "r2")] {
+        if pointer.is_null() {
+            return finish(Err(null_fault(position, field)), detail);
+        }
+    }
+    let result = run(out, 2, &["r1", "r2", "out"], || {
+        // SAFETY: Exports require aligned readable rectangles; nulls were checked above.
+        let (a, b) = unsafe { (r1.read(), r2.read()) };
+        ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset(
+            rect_of(&a), rect_of(&b),
+        )
+    });
+    finish(result, detail)
+}
 /// View factor of perpendicular rectangles with an offset.
 /// # Safety
-/// Non-null `r1` and `r2` must be valid and aligned for one read each.
-/// `out` must be null or valid and aligned for one write.
-/// `detail` is null, or aligned and valid for a write of one struct, and it does
-/// not overlap another argument. The library does not check overlap.
-/// A thread or task uses its own struct for each call in progress.
+/// Non-null inputs must be aligned and readable; outputs and optional detail must be
+/// aligned, writable, separate caller-owned storage for this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset(
     r1: *const RmViewfactorRect<f64>,
@@ -456,31 +471,12 @@ pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset(
     out: *mut f64,
     detail: *mut RmViewfactorErrorDetail,
 ) -> i32 {
-    if r1.is_null() {
-        return finish(Err(null_fault(0, "r1")), detail);
-    }
-    if r2.is_null() {
-        return finish(Err(null_fault(1, "r2")), detail);
-    }
-    let result = run(out, 2, &["r1", "r2", "out"], || {
-        // SAFETY: r1 is non-null and the caller guarantees a valid aligned read.
-        let a = unsafe { r1.read() };
-        // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
-        let b = unsafe { r2.read() };
-        ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset(
-            rect_of(&a),
-            rect_of(&b),
-        )
-    });
-    finish(result, detail)
+    perpendicular_offset(r1, r2, out, detail)
 }
 /// View factor of perpendicular rectangles with an offset.
 /// # Safety
-/// Non-null `r1` and `r2` must be valid and aligned for one read each.
-/// `out` must be null or valid and aligned for one write.
-/// `detail` is null, or aligned and valid for a write of one struct, and it does
-/// not overlap another argument. The library does not check overlap.
-/// A thread or task uses its own struct for each call in progress.
+/// Non-null inputs must be aligned and readable; outputs and optional detail must be
+/// aligned, writable, separate caller-owned storage for this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset_f32(
     r1: *const RmViewfactorRect<f32>,
@@ -488,23 +484,7 @@ pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset_f32(
     out: *mut f32,
     detail: *mut RmViewfactorErrorDetail,
 ) -> i32 {
-    if r1.is_null() {
-        return finish(Err(null_fault(0, "r1")), detail);
-    }
-    if r2.is_null() {
-        return finish(Err(null_fault(1, "r2")), detail);
-    }
-    let result = run(out, 2, &["r1", "r2", "out"], || {
-        // SAFETY: r1 is non-null and the caller guarantees a valid aligned read.
-        let a = unsafe { r1.read() };
-        // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
-        let b = unsafe { r2.read() };
-        ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset(
-            rect_of(&a),
-            rect_of(&b),
-        )
-    });
-    finish(result, detail)
+    perpendicular_offset(r1, r2, out, detail)
 }
 
 #[cfg(test)]
