@@ -88,7 +88,9 @@ def read_table(path: Path) -> tuple[list[list[str]], int | None]:
     """Split the file into the `R` lines (as fields) and the count of the `END` line."""
     rows: list[list[str]] = []
     end = None
-    for line in path.read_text().splitlines():
+    # Split on the newline only: `splitlines` also splits on other control characters that a
+    # detail field may hold, which made a good line look bad.
+    for line in path.read_bytes().decode("latin-1").split("\n"):
         parts = line.split("\t")
         if parts[0] == "END":
             end = int(parts[1])
