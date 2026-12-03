@@ -329,8 +329,7 @@ def rule_r5(root: pathlib.Path) -> list[str]:
     ]
     if not py:
         return []
-    run = subprocess.run(
-        [
+    run = subprocess.run(        [
             ruff,
             "check",
             "--config",
