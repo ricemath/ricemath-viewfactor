@@ -14,30 +14,14 @@ class LibraryNotFoundError(OSError):
 class Detail(ct.Structure):
     """Mirror the C error detail, including its optional numeric fields."""
 
-    _fields_ = list(
-        zip(
-            [
-                "code",
-                "set",
-                "expected",
-                "found",
-                "index",
-                "expected_value",
-                "found_value",
-                "field",
-                "reason",
-            ],
-            (
-                ct.c_int32,
-                ct.c_uint32,
-                *(ct.c_uint64,) * 3,
-                *(ct.c_double,) * 2,
-                ct.c_char * 32,
-                ct.c_char * 128,
-            ),
-            strict=True,
-        ),
-    )
+    _fields_ = [
+        ("code", ct.c_int32),
+        ("set", ct.c_uint32),
+        *((p, ct.c_uint64) for p in ("expected", "found", "index")),
+        *((p, ct.c_double) for p in ("expected_value", "found_value")),
+        ("field", ct.c_char * 32),
+        ("reason", ct.c_char * 128),
+    ]
 
 
 RECTS = {
@@ -110,7 +94,7 @@ def load() -> ct.CDLL:
     library = ct.CDLL(str(path.resolve()))
     for name, result, args in PROTOTYPES:
         function = getattr(library, "rm_viewfactor_" + name)
-        function.restype, function.argtypes = KINDS[result], [KINDS[k] for k in args]
+        function.__dict__.update(restype=KINDS[result], argtypes=[KINDS[k] for k in args])
     return library
 
 

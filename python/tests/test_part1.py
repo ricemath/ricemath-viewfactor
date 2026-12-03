@@ -34,8 +34,9 @@ def test_public_api() -> None:
         require(name in declarations)
         if inspect.isfunction(value := getattr(vf, name)):
             require(
-                list(inspect.signature(value).parameters)
-                == [arg.arg for arg in declarations[name].args.args],
+                list(inspect.signature(value).parameters) == [arg.arg for arg in node.args.args]
+                if isinstance(node := declarations[name], ast.FunctionDef)
+                else False,
             )
     require(f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
@@ -69,7 +70,9 @@ def test_rust_bits(name: str, *, single: bool) -> None:
         if parts[:3] != ["R", "f32" if single else "f64", str(number)]:
             continue
         _, _, _, _, arguments, results, status, field = parts
-        args = [struct.unpack("<d", bytes.fromhex(v)[::-1])[0] for v in arguments.split(",")]
+        args: list[float | vf.Rect] = [
+            struct.unpack("<d", bytes.fromhex(v)[::-1])[0] for v in arguments.split(",")
+        ]
         if "rectangles_offset" in name:
             args = [vf.Rect(*args[:4]), vf.Rect(*args[4:8]), *args[8:]]
         function = getattr(vf, name + ("_f32" if single else ""))
