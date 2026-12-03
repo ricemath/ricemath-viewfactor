@@ -79,9 +79,9 @@ fn arg_names(function: u32) -> Option<&'static [&'static str]> {
     Some(match function {
         3 => &["r1", "r2", "h"],
         4 => &["r1", "r_inner", "r_outer", "h"],
-        5..=8 | 22 => &["r", "h"],
-        20 | 21 => &["a", "b", "c"],
-        23 => &["r", "d"],
+        5..=9 | 22 => &["r", "h"],
+        1 | 20 | 21 => &["a", "b", "c"],
+        16 | 23 => &["r", "d"],
         24 => &["x0", "x1", "y0", "y1", "x0", "x1", "y0", "y1", "z"],
         26..=29 => &["r_inner", "r_outer", "l"],
         30 => &["r_inner", "r_outer", "r2", "h"],
@@ -92,16 +92,13 @@ fn arg_names(function: u32) -> Option<&'static [&'static str]> {
         35 => &["r_inner", "r_outer", "h", "e"],
         36 => &RECT_PAIR,
         0 => &["f12", "a1", "a2"],
-        1 => &["a", "b", "c"],
         2 => &["w", "h", "l"],
-        9 => &["r", "h"],
         13 => &["w", "h"],
         10 => &["a", "b", "h"],
         11 | 17 => &["r_inner", "r_outer"],
         12 => &["crossed", "uncrossed", "w1"],
         14 => &["w1", "w2", "angle"],
         15 => &["w1", "w2", "s", "h"],
-        16 => &["r", "d"],
         18 => &["d", "s"],
         19 => &["r", "b1", "b2", "c"],
         25 => &["known"],
@@ -118,7 +115,7 @@ fn arg_names(function: u32) -> Option<&'static [&'static str]> {
 
 // An exact whole number in `lo..=hi` that `x` holds, found without a cast.
 fn whole(x: f64, hi: u16) -> Option<u16> {
-    (0..=hi).find(|&k| f64::from(k) == x)
+    (0..=hi).find(|&k| f64::from(k).total_cmp(&x).is_eq())
 }
 
 // The size `n` of a gray enclosure call: the list is `n`, `n*n` view factors, then 3 lists of `n`.
