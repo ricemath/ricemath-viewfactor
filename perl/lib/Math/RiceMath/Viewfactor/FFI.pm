@@ -1,5 +1,6 @@
 package Math::RiceMath::Viewfactor::FFI;
 
+## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes belong with the internal loader.
 use strict;
 use warnings;
 use File::Basename qw(dirname);
@@ -31,7 +32,6 @@ my $records_done;
 sub records {
     return 1 if $records_done;
     require FFI::Platypus::Record;
-    ## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes belong with the internal loader.
     {
 
         package Math::RiceMath::Viewfactor::FFI::Detail;
