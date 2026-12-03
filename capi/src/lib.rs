@@ -429,6 +429,111 @@ pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset_f32(r1: *
     rectangle_pair(r1, r2, None, out, detail)
 }
 
+#[rustfmt::skip]
+vf!("Two surface exchange.", rm_viewfactor_two_surface_exchange, rm_viewfactor_two_surface_exchange_f32, ricemath_viewfactor::relations::two_surface_exchange, e1, e2, a1, a2, f12);
+#[rustfmt::skip]
+vf!("Reradiating exchange.", rm_viewfactor_reradiating_exchange, rm_viewfactor_reradiating_exchange_f32, ricemath_viewfactor::relations::reradiating_exchange, e1, e2, a1, a2, f12);
+#[rustfmt::skip]
+vf!("Sphere to parallel rectangle offset.", rm_viewfactor_sphere_to_parallel_rectangle_offset, rm_viewfactor_sphere_to_parallel_rectangle_offset_f32, ricemath_viewfactor::sphere_views::sphere_to_parallel_rectangle_offset, x0, x1, y0, y1, h);
+#[rustfmt::skip]
+vf!("Sphere to coaxial annulus.", rm_viewfactor_sphere_to_coaxial_annulus, rm_viewfactor_sphere_to_coaxial_annulus_f32, ricemath_viewfactor::sphere_views::sphere_to_coaxial_annulus, r_inner, r_outer, h);
+#[rustfmt::skip]
+vf!("Parallel cylinders unequal.", rm_viewfactor_parallel_cylinders_unequal, rm_viewfactor_parallel_cylinders_unequal_f32, ricemath_viewfactor::tubes_2d::parallel_cylinders_unequal, r1, r2, d);
+#[doc = "Shielded plates exchange.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_viewfactor_shielded_plates_exchange(e1: f64, e2: f64, e_shield: f64, shields: u32, out: *mut f64, detail: *mut RmViewfactorErrorDetail) -> i32 {
+    finish(run(out, 4, &["e1", "e2", "e_shield", "shields"], || ricemath_viewfactor::relations::shielded_plates_exchange(e1, e2, e_shield, shields)), detail)
+}
+#[doc = "Sphere to triangle.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_viewfactor_sphere_to_triangle(p0: *const f64, p1: *const f64, p2: *const f64, out: *mut f64, detail: *mut RmViewfactorErrorDetail) -> i32 {
+    for (i, (p, name)) in [(p0, "p0"), (p1, "p1"), (p2, "p2")].into_iter().enumerate() {
+        if p.is_null() { return finish(Err(null_fault(i, name)), detail); }
+    }
+    finish(run(out, 3, &["p0", "p1", "p2"], || {
+        // SAFETY: p0 points to three readable aligned elements.
+        let p0 = unsafe { p0.cast::<[_; 3]>().read() };
+        // SAFETY: p1 points to three readable aligned elements.
+        let p1 = unsafe { p1.cast::<[_; 3]>().read() };
+        // SAFETY: p2 points to three readable aligned elements.
+        let p2 = unsafe { p2.cast::<[_; 3]>().read() };
+        ricemath_viewfactor::sphere_views::sphere_to_triangle(p0, p1, p2)
+    }), detail)
+}
+#[doc = "Gray enclosure heat flows.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_viewfactor_gray_enclosure_heat_flows(n: usize, f: *const f64, f_len: usize, area: *const f64, area_len: usize, emissivity: *const f64, emissivity_len: usize, eb: *const f64, eb_len: usize, work: *mut f64, work_len: usize, q: *mut f64, q_len: usize, detail: *mut RmViewfactorErrorDetail) -> i32 {
+    for (i, (p, name)) in [(f, "f"), (area, "area"), (emissivity, "emissivity"), (eb, "eb"), (work.cast_const(), "work"), (q.cast_const(), "q")].into_iter().enumerate() {
+        if p.is_null() { return finish(Err(null_fault(1 + 2 * i, name)), detail); }
+    }
+    let mut done = ();
+    finish(run(&raw mut done, 13, &["n", "f", "f_len", "area", "area_len", "emissivity", "emissivity_len", "eb", "eb_len", "work", "work_len", "q", "q_len"], || {
+        // SAFETY: f is aligned and valid for f_len elements, without mutable overlap.
+        let f = unsafe { core::slice::from_raw_parts(f, f_len) };
+        // SAFETY: area is aligned and valid for area_len elements, without mutable overlap.
+        let area = unsafe { core::slice::from_raw_parts(area, area_len) };
+        // SAFETY: emissivity is aligned and valid for emissivity_len elements, without mutable overlap.
+        let emissivity = unsafe { core::slice::from_raw_parts(emissivity, emissivity_len) };
+        // SAFETY: eb is aligned and valid for eb_len elements, without mutable overlap.
+        let eb = unsafe { core::slice::from_raw_parts(eb, eb_len) };
+        // SAFETY: work is aligned and valid for work_len elements, without mutable overlap.
+        let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+        // SAFETY: q is aligned and valid for q_len elements, without mutable overlap.
+        let q = unsafe { core::slice::from_raw_parts_mut(q, q_len) };
+        ricemath_viewfactor::relations::gray_enclosure_heat_flows(n, f, area, emissivity, eb, work, q)
+    }), detail)
+}
+#[doc = "Shielded plates exchange.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_viewfactor_shielded_plates_exchange_f32(e1: f32, e2: f32, e_shield: f32, shields: u32, out: *mut f32, detail: *mut RmViewfactorErrorDetail) -> i32 {
+    finish(run(out, 4, &["e1", "e2", "e_shield", "shields"], || ricemath_viewfactor::relations::shielded_plates_exchange(e1, e2, e_shield, shields)), detail)
+}
+#[doc = "Sphere to triangle.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_viewfactor_sphere_to_triangle_f32(p0: *const f32, p1: *const f32, p2: *const f32, out: *mut f32, detail: *mut RmViewfactorErrorDetail) -> i32 {
+    for (i, (p, name)) in [(p0, "p0"), (p1, "p1"), (p2, "p2")].into_iter().enumerate() {
+        if p.is_null() { return finish(Err(null_fault(i, name)), detail); }
+    }
+    finish(run(out, 3, &["p0", "p1", "p2"], || {
+        // SAFETY: p0 points to three readable aligned elements.
+        let p0 = unsafe { p0.cast::<[_; 3]>().read() };
+        // SAFETY: p1 points to three readable aligned elements.
+        let p1 = unsafe { p1.cast::<[_; 3]>().read() };
+        // SAFETY: p2 points to three readable aligned elements.
+        let p2 = unsafe { p2.cast::<[_; 3]>().read() };
+        ricemath_viewfactor::sphere_views::sphere_to_triangle(p0, p1, p2)
+    }), detail)
+}
+#[doc = "Gray enclosure heat flows.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_viewfactor_gray_enclosure_heat_flows_f32(n: usize, f: *const f32, f_len: usize, area: *const f32, area_len: usize, emissivity: *const f32, emissivity_len: usize, eb: *const f32, eb_len: usize, work: *mut f32, work_len: usize, q: *mut f32, q_len: usize, detail: *mut RmViewfactorErrorDetail) -> i32 {
+    for (i, (p, name)) in [(f, "f"), (area, "area"), (emissivity, "emissivity"), (eb, "eb"), (work.cast_const(), "work"), (q.cast_const(), "q")].into_iter().enumerate() {
+        if p.is_null() { return finish(Err(null_fault(1 + 2 * i, name)), detail); }
+    }
+    let mut done = ();
+    finish(run(&raw mut done, 13, &["n", "f", "f_len", "area", "area_len", "emissivity", "emissivity_len", "eb", "eb_len", "work", "work_len", "q", "q_len"], || {
+        // SAFETY: f is aligned and valid for f_len elements, without mutable overlap.
+        let f = unsafe { core::slice::from_raw_parts(f, f_len) };
+        // SAFETY: area is aligned and valid for area_len elements, without mutable overlap.
+        let area = unsafe { core::slice::from_raw_parts(area, area_len) };
+        // SAFETY: emissivity is aligned and valid for emissivity_len elements, without mutable overlap.
+        let emissivity = unsafe { core::slice::from_raw_parts(emissivity, emissivity_len) };
+        // SAFETY: eb is aligned and valid for eb_len elements, without mutable overlap.
+        let eb = unsafe { core::slice::from_raw_parts(eb, eb_len) };
+        // SAFETY: work is aligned and valid for work_len elements, without mutable overlap.
+        let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+        // SAFETY: q is aligned and valid for q_len elements, without mutable overlap.
+        let q = unsafe { core::slice::from_raw_parts_mut(q, q_len) };
+        ricemath_viewfactor::relations::gray_enclosure_heat_flows(n, f, area, emissivity, eb, work, q)
+    }), detail)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

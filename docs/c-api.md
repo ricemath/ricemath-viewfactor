@@ -58,7 +58,7 @@ segments. Angles are in radians.
 `x0 < x1` and `y0 < y1`. `rm_viewfactor_rect_f32` has the same fields as
 `float`. Pass pointers to these structs to the offset-rectangle functions.
 
-The table lists all 37 functions exposed by this C interface. Names omit the
+The table lists all 45 functions exposed by this C interface. Names omit the
 `rm_viewfactor_` prefix and optional `_f32` suffix; arguments omit `out` and
 `detail`. Scalar arguments use the matching floating type.
 
@@ -94,6 +94,16 @@ The table lists all 37 functions exposed by this C interface. Names omit the
 | `disk_pairs` | `annulus_to_coaxial_disk`; `annulus_to_coaxial_annulus` | `r_inner, r_outer, r2, h`; `r1_inner, r1_outer, r2_inner, r2_outer, h` |
 | `element_views` | `element_to_parallel_rectangle_offset`, `element_to_perpendicular_rectangle_offset`, `element_to_parallel_disk_offset`, `element_to_parallel_annulus_offset` | `x0, x1, y0, y1, c`; `d, y0, y1, z0, z1`; `r, h, e`; `r_inner, r_outer, h, e` |
 | `offset_rectangles` | `perpendicular_rectangles_offset` | `r1, r2` (rectangle pointers) |
+| `relations` | `two_surface_exchange`, `reradiating_exchange` | `e1, e2, a1, a2, f12` |
+| `relations` | `shielded_plates_exchange` | `e1, e2, e_shield, shields` (`uint32_t` count) |
+| `relations` | `gray_enclosure_heat_flows` | `n, f, f_len, area, area_len, emissivity, emissivity_len, eb, eb_len, work, work_len, q, q_len` |
+| `sphere_views` | `sphere_to_parallel_rectangle_offset`, `sphere_to_coaxial_annulus` | `x0, x1, y0, y1, h`; `r_inner, r_outer, h` |
+| `sphere_views` | `sphere_to_triangle` | `p0, p1, p2` (each points to three coordinates) |
+| `tubes_2d` | `parallel_cylinders_unequal` | `r1, r2, d` |
+
+The enclosure solver has no scalar `out`: it writes caller-owned `work` and `q`.
+Buffers must be non-null, aligned, valid for their counts, and must not overlap mutable storage or detail. Core errors identify the corresponding C argument.
+As in the core solver, work and q may be partly modified on arithmetic failure.
 
 ## Status codes and outputs
 
