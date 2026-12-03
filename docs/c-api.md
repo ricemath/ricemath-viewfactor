@@ -58,7 +58,7 @@ segments. Angles are in radians.
 `x0 < x1` and `y0 < y1`. `rm_viewfactor_rect_f32` has the same fields as
 `float`. Pass pointers to these structs to the offset-rectangle functions.
 
-The table lists all 26 functions exposed by this C interface. Names omit the
+The table lists all 37 functions exposed by this C interface. Names omit the
 `rm_viewfactor_` prefix and optional `_f32` suffix; arguments omit `out` and
 `detail`. Scalar arguments use the matching floating type.
 
@@ -90,6 +90,10 @@ The table lists all 26 functions exposed by this C interface. Names omit the
 | `element_views` | `element_to_coaxial_disk` | `r, h` (radius, separation) |
 | `element_views` | `element_to_sphere` | `r, d` (radius, center distance) |
 | `offset_rectangles` | `parallel_rectangles_offset` | `r1, r2, z` (rectangle pointers, separation) |
+| `cylinder_enclosure` | `coaxial_cylinders_outer_to_inner`, `coaxial_cylinders_inner_to_outer`, `coaxial_cylinders_outer_to_self`, `coaxial_cylinders_outer_to_end` | `r_inner, r_outer, l` |
+| `disk_pairs` | `annulus_to_coaxial_disk`; `annulus_to_coaxial_annulus` | `r_inner, r_outer, r2, h`; `r1_inner, r1_outer, r2_inner, r2_outer, h` |
+| `element_views` | `element_to_parallel_rectangle_offset`, `element_to_perpendicular_rectangle_offset`, `element_to_parallel_disk_offset`, `element_to_parallel_annulus_offset` | `x0, x1, y0, y1, c`; `d, y0, y1, z0, z1`; `r, h, e`; `r_inner, r_outer, h, e` |
+| `offset_rectangles` | `perpendicular_rectangles_offset` | `r1, r2` (rectangle pointers) |
 
 ## Status codes and outputs
 

@@ -54,6 +54,9 @@ static int in_range(double value) { return value >= 0 && value <= 1; }
     RUN(strip_to_cylinder, 1, 0, 1, 2); \
     RUN(element_to_parallel_rectangle, 1, 1, 1); RUN(element_to_perpendicular_rectangle, 1, 1, 1); \
     RUN(element_to_coaxial_disk, 1, 1); RUN(element_to_sphere, 1, 2); \
+    RUN(coaxial_cylinders_outer_to_inner, 1, 2, 3); RUN(coaxial_cylinders_inner_to_outer, 1, 2, 3); RUN(coaxial_cylinders_outer_to_self, 1, 2, 3); RUN(coaxial_cylinders_outer_to_end, 1, 2, 3); \
+    RUN(annulus_to_coaxial_disk, 1, 2, 1, 1); RUN(annulus_to_coaxial_annulus, 1, 2, 1, 2, 1); RUN(element_to_parallel_rectangle_offset, 0, 1, 0, 1, 1); RUN(element_to_perpendicular_rectangle_offset, 1, 0, 1, 0, 1); \
+    RUN(element_to_parallel_disk_offset, 1, 1, 0); RUN(element_to_parallel_annulus_offset, 1, 2, 1, 0); RUN(perpendicular_rectangles_offset, &rect, &rect); \
     out = -7; \
     CHECK(#T " invalid", S(parallel_rectangles)(-1, 1, 1, &out, NULL) == 257); \
     CHECK(#T " marker", out == -7); \
