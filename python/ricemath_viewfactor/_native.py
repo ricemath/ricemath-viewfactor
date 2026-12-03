@@ -11,24 +11,21 @@ class LibraryNotFoundError(OSError):
     """The requested C library could not be found."""
 
 
-class Detail(ct.Structure):
-    """Mirror the C error detail, including its optional numeric fields."""
-
-    _fields_ = (
-        [("code", ct.c_int32), ("set", ct.c_uint32)]
-        + [(p, ct.c_uint64) for p in ("expected", "found", "index")]
-        + [(p, ct.c_double) for p in ("expected_value", "found_value")]
-        + [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
-    )
+def structure(name: str, fields: list[tuple[str, type]]) -> type[ct.Structure]:
+    """Build a C storage type from its ordered fields."""
+    return type(name, (ct.Structure,), {"_fields_": fields})
 
 
+Detail = structure(
+    "Detail",
+    [("code", ct.c_int32), ("set", ct.c_uint32)]
+    + [(p, ct.c_uint64) for p in ("expected", "found", "index")]
+    + [(p, ct.c_double) for p in ("expected_value", "found_value")]
+    + [("field", ct.c_char * 32), ("reason", ct.c_char * 128)],
+)
 RECTS = {
-    typ: type(
-        "NativeRect",
-        (ct.Structure,),
-        {"_fields_": [(p, typ) for p in ("x0", "x1", "y0", "y1")]},
-    )
-    for typ in (ct.c_double, ct.c_float)
+    t: structure("NativeRect", [(p, t) for p in ("x0", "x1", "y0", "y1")])
+    for t in (ct.c_double, ct.c_float)
 }
 
 # Each entry holds the C name and argument kinds, in C export order.

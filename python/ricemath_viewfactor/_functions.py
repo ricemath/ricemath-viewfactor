@@ -23,16 +23,8 @@ FUNCTIONS = {
 
 def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
     """Create a checked call with the core's parameter names and C precision."""
-    annotations = dict.fromkeys(parameters.split(), float)
-    if "rectangles_offset" in name:
-        annotations.update(r1=Rect, r2=Rect)
-    signature = Signature(
-        [
-            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t)
-            for p, t in annotations.items()
-        ],
-        return_annotation=float,
-    )
+    kind = Parameter.POSITIONAL_OR_KEYWORD
+    signature = Signature([Parameter(p, kind) for p in parameters.split()], return_annotation=float)
     typ = ct.c_float if single else ct.c_double
     public_name = name + ("_f32" if single else "")
     native = getattr(LIB, "rm_viewfactor_" + public_name)
