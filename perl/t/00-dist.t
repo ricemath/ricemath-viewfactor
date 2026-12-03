@@ -30,7 +30,8 @@ while ( my $line = <$fh> ) {
 close $fh or die "MANIFEST: $!";
 
 # Build output and test scratch files are not part of the dist.
-my @missing = grep { !$listed{$_} && !m{^(?:blib|pm_to_blib|Makefile$|MYMETA)}msx } sort keys %on_disk;
+my $scratch = qr{^(?:blib|pm_to_blib|Makefile$|MYMETA)}msx;
+my @missing = grep { !$listed{$_} && $_ !~ $scratch } sort keys %on_disk;
 is( \@missing, [], 'every file of perl/ is in MANIFEST' );
 
 my @gone = grep { !-e File::Spec->catfile( $root, $_ ) } sort keys %listed;
