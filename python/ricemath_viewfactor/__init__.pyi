@@ -12,7 +12,6 @@ from ._functions import Rect as Rect
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
-__all__ = []
 
 def coaxial_disks(r1: f, r2: f, h: f) -> f: ...
 def coaxial_disks_f32(r1: f, r2: f, h: f) -> f: ...
