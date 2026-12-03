@@ -1,10 +1,12 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Build the public geometry functions from one signature table."""
 
+import ast
 import ctypes as ct
 from collections.abc import Callable
 from dataclasses import dataclass
 from inspect import Parameter, Signature
+from pathlib import Path
 
 from ._errors import check
 from ._native import LIB, RECTS, Detail
@@ -20,29 +22,11 @@ class Rect:
     y1: float
 
 
+# The stub is the single source of public parameter names.
 FUNCTIONS = {
-    "coaxial_disks": "r1 r2 h",
-    "disk_to_coaxial_annulus": "r1 r_inner r_outer h",
-    "cylinder_end_to_end": "r h",
-    "cylinder_end_to_side": "r h",
-    "cylinder_side_to_end": "r h",
-    "cylinder_side_to_self": "r h",
-    "element_to_parallel_rectangle": "a b c",
-    "element_to_perpendicular_rectangle": "a b c",
-    "element_to_coaxial_disk": "r h",
-    "element_to_sphere": "r d",
-    "parallel_rectangles_offset": "r1 r2 z",
-    "coaxial_cylinders_outer_to_inner": "r_inner r_outer l",
-    "coaxial_cylinders_inner_to_outer": "r_inner r_outer l",
-    "coaxial_cylinders_outer_to_self": "r_inner r_outer l",
-    "coaxial_cylinders_outer_to_end": "r_inner r_outer l",
-    "annulus_to_coaxial_disk": "r_inner r_outer r2 h",
-    "annulus_to_coaxial_annulus": "r1_inner r1_outer r2_inner r2_outer h",
-    "element_to_parallel_rectangle_offset": "x0 x1 y0 y1 c",
-    "element_to_perpendicular_rectangle_offset": "d y0 y1 z0 z1",
-    "element_to_parallel_disk_offset": "r h e",
-    "element_to_parallel_annulus_offset": "r_inner r_outer h e",
-    "perpendicular_rectangles_offset": "r1 r2",
+    node.name: " ".join(arg.arg for arg in node.args.args)
+    for node in ast.parse(Path(__file__).with_name("__init__.pyi").read_text()).body
+    if isinstance(node, ast.FunctionDef) and not node.name.endswith("_f32")
 }
 
 

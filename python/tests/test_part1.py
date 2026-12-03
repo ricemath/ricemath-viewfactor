@@ -18,12 +18,6 @@ from ricemath_viewfactor import _functions, _native
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def require(condition: object) -> None:
-    """Check a contract even when Python runs with optimization enabled."""
-    if not condition:
-        pytest.fail("ctypes contract mismatch")
-
-
 def test_public_api() -> None:
     """Given public exports, when inspecting stubs, then names and signatures agree."""
     tree = ast.parse((ROOT / "python/ricemath_viewfactor/__init__.pyi").read_text())
@@ -31,15 +25,15 @@ def test_public_api() -> None:
         n.name: n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.alias))
     }
     for name in vf.__all__:
-        require(name in declarations)
+        assert name in declarations
         if inspect.isfunction(value := getattr(vf, name)):
-            require(value.__doc__)
-            require(
+            assert value.__doc__
+            assert (
                 list(inspect.signature(value).parameters) == [arg.arg for arg in node.args.args]
                 if isinstance(node := declarations[name], ast.FunctionDef)
                 else False,
             )
-    require(f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text())
+    assert f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -53,7 +47,7 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
         timeout=10,
     )
-    require(
+    assert (
         result.returncode
         and all(s in result.stderr for s in ("LibraryNotFoundError", missing, "target/release")),
     )
@@ -71,10 +65,8 @@ def test_rust_bits(name: str, *, single: bool) -> None:
         if parts[:3] != ["R", "f32" if single else "f64", str(number)]:
             continue
         _, _, _, _, arguments, results, status, field = parts
-        scalars = [
-            struct.unpack("<d", bytes.fromhex(v)[::-1])[0] for v in arguments.split(",")
-        ]
-        args: list[float | vf.Rect] = scalars.copy()
+        scalars = [struct.unpack("<d", bytes.fromhex(v)[::-1])[0] for v in arguments.split(",")]
+        args: list[float | vf.Rect] = [*scalars]
         if "rectangles_offset" in name:
             args = [vf.Rect(*scalars[:4]), vf.Rect(*scalars[4:8]), *scalars[8:]]
         function = getattr(vf, name + ("_f32" if single else ""))
@@ -82,8 +74,8 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             with pytest.raises(vf.ViewfactorError) as caught:
                 function(*args)
             error = caught.value
-            require((error.kind, error.name) == (int(status) & 255, "" if field == "-" else field))
-            require(isinstance(error, ValueError if error.kind == 1 else ArithmeticError))
+            assert (error.kind, error.name) == (int(status) & 255, "" if field == "-" else field)
+            assert isinstance(error, ValueError if error.kind == 1 else ArithmeticError)
             typ = ct.c_float if single else ct.c_double
             detail, out = _native.Detail(), typ()
             values = [
@@ -97,7 +89,7 @@ def test_rust_bits(name: str, *, single: bool) -> None:
                 ct.byref(out),
                 ct.byref(detail),
             )
-            require(
+            assert (
                 (error.status, error.name, error.reason, error.position)
                 == (
                     code,
@@ -111,6 +103,6 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             # Hex comes from one Rust core run; f32 results there are widened to f64.
             expected = struct.unpack("<d", bytes.fromhex(results)[::-1])[0]
             fmt = "<f" if single else "<d"
-            require(struct.pack(fmt, function(*args)) == struct.pack(fmt, expected))
+            assert struct.pack(fmt, function(*args)) == struct.pack(fmt, expected)
             successes += 1
-    require(successes > 1 and errors)
+    assert successes > 1 and errors

@@ -443,8 +443,10 @@ vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfact
 #[rustfmt::skip]
 vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_element_to_parallel_annulus_offset, rm_viewfactor_element_to_parallel_annulus_offset_f32, ricemath_viewfactor::element_views::element_to_parallel_annulus_offset, r_inner, r_outer, h, e);
 fn perpendicular_offset<T: Float>(
-    r1: *const RmViewfactorRect<T>, r2: *const RmViewfactorRect<T>,
-    out: *mut T, detail: *mut RmViewfactorErrorDetail,
+    r1: *const RmViewfactorRect<T>,
+    r2: *const RmViewfactorRect<T>,
+    out: *mut T,
+    detail: *mut RmViewfactorErrorDetail,
 ) -> i32 {
     for (position, pointer, field) in [(0, r1, "r1"), (1, r2, "r2")] {
         if pointer.is_null() {
@@ -455,7 +457,8 @@ fn perpendicular_offset<T: Float>(
         // SAFETY: Exports require aligned readable rectangles; nulls were checked above.
         let (a, b) = unsafe { (r1.read(), r2.read()) };
         ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset(
-            rect_of(&a), rect_of(&b),
+            rect_of(&a),
+            rect_of(&b),
         )
     });
     finish(result, detail)
