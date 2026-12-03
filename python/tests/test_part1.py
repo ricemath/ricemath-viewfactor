@@ -48,10 +48,10 @@ def test_missing_library(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("single", [False, True])
-@pytest.mark.parametrize("name", ['coaxial_disks', 'disk_to_coaxial_annulus', 'cylinder_end_to_end', 'cylinder_end_to_side', 'cylinder_side_to_end', 'cylinder_side_to_self', 'element_to_parallel_rectangle', 'element_to_perpendicular_rectang <<cut 474 chars by kit>>
+@pytest.mark.parametrize("name", list(_functions.FUNCTIONS)[:22])
 def test_rust_bits(name: str, *, single: bool) -> None:
     """Given Rust results, when calling each precision, then bits and errors agree."""
-    number = (*range(3, 9), *range(20, 25), *range(26, 37))[['coaxial_disks', 'disk_to_coaxial_annulus', 'cylinder_end_to_end', 'cylinder_end_to_side', 'cylinder_side_to_end', 'cylinder_side_to_self', 'element_to_parallel_rectangle', 'eleme <<cut 513 chars by kit>>
+    number = (*range(3, 9), *range(20, 25), *range(26, 37))[list(_functions.FUNCTIONS).index(name)]
     successes = errors = 0
     for line in Path(os.environ["RICEMATH_VIEWFACTOR_RESULTS"]).read_text().splitlines():
         parts = line.split("\t")
@@ -82,5 +82,3 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             require(struct.pack(fmt, function(*args)) == struct.pack(fmt, expected))
             successes += 1
     require(successes > 1 and errors)
-
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 937 bytes)

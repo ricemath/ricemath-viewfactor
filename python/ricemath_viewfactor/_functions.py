@@ -38,19 +38,21 @@ def prepare(name: str, values: list, typ: type) -> list:
         values = [(typ * len(values[0]))(*values[0]), len(values[0])]
     return values
 
+
 def enclosure(native: Callable, values: list, typ: type) -> None:
     """Call the enclosure solver and copy workspace and heat flows back."""
     targets = values[-2:]
-        n = operator.index(values[0])
-        if not 0 <= n <= ct.c_size_t(-1).value:
-            message = "n must fit size_t"
+    n = operator.index(values[0])
+    if not 0 <= n <= ct.c_size_t(-1).value:
+        message = "n must fit size_t"
         raise OverflowError(message)
-        buffers = [(typ * len(v))(*v) for v in values[1:]]
-        values = [n, *[item for v in buffers for item in (v, len(v))]]
-        detail = Detail()
-        check(native(*values, ct.byref(detail)), detail)
-        for target, buffer in zip((targets[0], targets[1]), buffers[-2:], strict=True):
-            target[:] = buffer[:]
+    buffers = [(typ * len(v))(*v) for v in values[1:]]
+    values = [n, *[item for v in buffers for item in (v, len(v))]]
+    detail = Detail()
+    check(native(*values, ct.byref(detail)), detail)
+    for target, buffer in zip(targets, buffers[-2:], strict=True):
+        target[:] = buffer[:]
+
 
 def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
     """Create a checked call with the core's parameter names and C precision."""
@@ -60,9 +62,21 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
     public_name = name + ("_f32" if single else "")
     native = getattr(LIB, "rm_viewfactor_" + public_name)
 
-    if name in {"two_surface_exchange", "reradiating_exchange", "sphere_to_parallel_rectangle_offset", "sphere_to_coaxial_annulus", "parallel_cylinders_unequal", "shielded_plates_exchange", "sphere_to_triangle", "gray_enclosure_heat_flows"}:
-        codes = {"shielded_plates_exchange": "ddduDe", "sphere_to_triangle": "DDDDe",
-                 "gray_enclosure_heat_flows": "sDsDsDsDsDsDse"}
+    if name in {
+        "two_surface_exchange",
+        "reradiating_exchange",
+        "sphere_to_parallel_rectangle_offset",
+        "sphere_to_coaxial_annulus",
+        "parallel_cylinders_unequal",
+        "shielded_plates_exchange",
+        "sphere_to_triangle",
+        "gray_enclosure_heat_flows",
+    }:
+        codes = {
+            "shielded_plates_exchange": "ddduDe",
+            "sphere_to_triangle": "DDDDe",
+            "gray_enclosure_heat_flows": "sDsDsDsDsDsDse",
+        }
         code = codes.get(name, "d" * len(parameters.split()) + "De")
         if single:
             code = code.translate(str.maketrans("dD", "fF"))
