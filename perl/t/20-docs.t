@@ -5,7 +5,7 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use File::Spec;
-use FindBin qw($Bin);
+use FindBin                    qw($Bin);
 use Math::RiceMath::Viewfactor ();
 
 sub read_text {
@@ -16,8 +16,8 @@ sub read_text {
     return $text;
 }
 
-my $root = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
-my $doc = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
+my $root   = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
+my $doc    = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 
 # Given the document, when compared with the example, then its Perl block is exact.
@@ -31,10 +31,8 @@ for my $name (@Math::RiceMath::Viewfactor::EXPORT_OK) {
 }
 
 # Given a run, when checking the marked text block, then every output line agrees.
-my ($expected) = $doc =~ /
-    ^<!--\ expected\ output\ of\ perl\/examples\/example.pl\ -->\n
-    ```text\n (.*?) ^```\n
-/msx;
+my $marker = q{<!-- expected output of perl/examples/example.pl -->};
+my ($expected) = $doc =~ /^\Q$marker\E\n```text\n(.*?)^```\n/msx;
 ok( defined $expected, 'marked expected output block exists' );
 open my $run, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), $script
     or croak "example: $!";
@@ -42,6 +40,7 @@ my @actual = <$run>;
 ok( close($run), 'example exits successfully' );
 my @expected = split /\n/msx, $expected // q{};
 is( scalar @actual, scalar @expected, 'example output line count' );
+
 for my $i ( 0 .. $#expected ) {
     chomp $actual[$i] if defined $actual[$i];
     is( $actual[$i], $expected[$i], 'example output line ' . ( $i + 1 ) );
