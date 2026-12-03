@@ -38,10 +38,12 @@ UnknownError = type("UnknownError", (ViewfactorError,), {})
 def check(code: int, detail: Detail) -> None:
     """Raise the exception corresponding to a nonzero status."""
     if code:
-        errors = {
-            int(ErrorKind.INVALID_INPUT): InvalidInputError,
-            2: NoValueError,
-            3: NullPointerError,
-            4: PanicError,
-        }
-        raise errors.get(code & 255, UnknownError)(code, detail)
+        errors = (
+            UnknownError,
+            InvalidInputError,
+            NoValueError,
+            NullPointerError,
+            PanicError,
+            UnknownError,
+        )
+        raise errors[min(code & 255, ErrorKind.UNKNOWN_ERROR)](code, detail)
