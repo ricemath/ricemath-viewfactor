@@ -68,3 +68,12 @@ fn extreme_disk_scales_have_exact_limits() -> Result<(), Error> {
     );
     Ok(())
 }
+
+#[test]
+fn distant_disk_retains_a_positive_subnormal_solid_angle() -> Result<(), Error> {
+    // A finite disk at positive height subtends a strictly positive solid angle.
+    // These representable results require scaling before the denominator product.
+    assert!(disk(1.0_f64, 1.0, 1e80)? > 0.0);
+    assert!(disk(1.0_f32, 1.0, 1e10)? > 0.0);
+    Ok(())
+}
