@@ -1,6 +1,0 @@
-VIEWF-PERL-3: Perl module compiles without FFI::Platypus so the gate perl -c step passes
-
-FFI.pm loads FFI::Platypus and its record classes lazily. Viewfactor.pm
-installs croaking stubs when the module is missing; the prove step skips.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
