@@ -137,7 +137,9 @@ def test_error_detail(name: str, args: tuple, *, single: bool) -> None:
     ]
     suffix = "_f32" if single else ""
     code = getattr(_native.LIB, "rm_viewfactor_" + name + suffix)(
-        *native_args, ct.byref(out), ct.byref(detail),
+        *native_args,
+        ct.byref(out),
+        ct.byref(detail),
     )
     with pytest.raises(vf.InvalidInputError) as caught:
         getattr(vf, name + suffix)(*args)
