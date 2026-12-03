@@ -73,32 +73,10 @@ def test_missing_library(tmp_path: Path) -> None:
 @pytest.mark.parametrize("name", _functions.FUNCTIONS)
 def test_rust_bits(name: str, *, single: bool) -> None:
     """Given Rust fixture results, when calling ctypes, then bits and errors agree."""
-    number = {
-        "parallel_rectangles": 1,
-        "perpendicular_rectangles": 2,
-        "coaxial_disks": 3,
-        "disk_to_coaxial_annulus": 4,
-        "cylinder_end_to_end": 5,
-        "cylinder_end_to_side": 6,
-        "cylinder_side_to_end": 7,
-        "cylinder_side_to_self": 8,
-        "element_to_parallel_rectangle": 20,
-        "element_to_perpendicular_rectangle": 21,
-        "element_to_coaxial_disk": 22,
-        "element_to_sphere": 23,
-        "parallel_rectangles_offset": 24,
-        "coaxial_cylinders_outer_to_inner": 26,
-        "coaxial_cylinders_inner_to_outer": 27,
-        "coaxial_cylinders_outer_to_self": 28,
-        "coaxial_cylinders_outer_to_end": 29,
-        "annulus_to_coaxial_disk": 30,
-        "annulus_to_coaxial_annulus": 31,
-        "element_to_parallel_rectangle_offset": 32,
-        "element_to_perpendicular_rectangle_offset": 33,
-        "element_to_parallel_disk_offset": 34,
-        "element_to_parallel_annulus_offset": 35,
-        "perpendicular_rectangles_offset": 36,
-    }[name]
+    numbers = dict(
+        zip(_functions.FUNCTIONS, (*range(3, 9), *range(20, 25), *range(26, 37)), strict=True),
+    )
+    number = numbers[name]
     matched = successes = errors = 0
     for line in Path(os.environ["RICEMATH_VIEWFACTOR_RESULTS"]).read_text().splitlines():
         parts = line.split("\t")
@@ -139,10 +117,32 @@ def test_rust_bits(name: str, *, single: bool) -> None:
     require(errors)
 
 
-def test_error_detail() -> None:
+@pytest.mark.parametrize("single", [False, True])
+@pytest.mark.parametrize(
+    ("name", "args"),
+    [
+        ("coaxial_disks", (-1, 1, 1)),
+        ("cylinder_end_to_end", (-1, 1)),
+        ("element_to_sphere", (-1, 1)),
+        ("parallel_rectangles_offset", (vf.Rect(1, 0, 0, 1), vf.Rect(0, 1, 0, 1), 1)),
+    ],
+)
+def test_error_detail(name: str, args: tuple, *, single: bool) -> None:
     """Given a bad radius, when calling, then the exception preserves C detail."""
-    detail, out = _native.Detail(), ct.c_double()
-    code = _native.LIB.rm_viewfactor_coaxial_disks(-1, 1, 1, ct.byref(out), ct.byref(detail))
+    typ = ct.c_float if single else ct.c_double
+    detail, out = _native.Detail(), typ()
+    native_args = [
+        ct.byref(_native.RECTS[typ](v.x0, v.x1, v.y0, v.y1)) if isinstance(v, vf.Rect) else v
+        for v in args
+    ]
+    suffix = "_f32" if single else ""
+    code = getattr(_native.LIB, "rm_viewfactor_" + name + suffix)(
+        *native_args, ct.byref(out), ct.byref(detail),
+    )
     with pytest.raises(vf.InvalidInputError) as caught:
-        vf.coaxial_disks(-1, 1, 1)
-    require((caught.value.status, caught.value.reason) == (code, detail.reason.decode()))
+        getattr(vf, name + suffix)(*args)
+    error = caught.value
+    require(
+        (error.status, error.name, error.reason, error.position)
+        == (code, detail.field.decode(), detail.reason.decode(), (code >> 8) - 1),
+    )
