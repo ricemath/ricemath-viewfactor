@@ -106,11 +106,8 @@ for my $suffix ( q{}, '_f32' ) {
     is( $error->position, undef, 'NoValue position is absent' );
     like( dies { $sum->(1) }, qr/array\sreference/msx, 'non-array slice rejected' );
     my $triangle = Math::RiceMath::Viewfactor->can( 'sphere_to_triangle' . $suffix );
-    like(
-        dies { $triangle->( [], [ 0, 1, 0 ], [ 0, 0, 1 ] ) },
-        qr/three\scoordinates/msx,
-        'short point rejected before C'
-    );
+    like( dies { $triangle->( [], [ 0, 1, 0 ], [ 0, 0, 1 ] ) },
+        qr/three\scoordinates/msx, 'short point rejected before C' );
     my $shield = Math::RiceMath::Viewfactor->can( 'shielded_plates_exchange' . $suffix );
 
     for my $count ( -1, 0.5, 4_294_967_296 ) {
