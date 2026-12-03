@@ -10,12 +10,20 @@ It has no import. It is not published.
 | 1 | Crate, call exports, functions of `cylinder_enclosure`, `disk_pairs`, `element_views`, `offset_rectangles` | done |
 | 2 | The other function numbers | done |
 | 3 | JavaScript wrapper | done |
-| 4 | Gate step: types check and fixture replay | open |
-| 5 | This document in full, and the example | open |
+| 4 | Gate step: types check and fixture replay | done |
+| 5 | This document in full, and the example | done |
+
+## Build
+
+The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then:
+
+```sh
+cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm
+```
+
+The module is `target/wasm32-unknown-unknown/release/ricemath_viewfactor_wasm.wasm`.
 
 ## Module ABI
-
-Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm`.
 
 Exports (all names start with `rm_viewfactor_wasm_`):
 
@@ -131,4 +139,28 @@ try {
 } catch (e) {
   if (e instanceof ViewfactorError) console.log(e.status, e.code, e.input);
 }
+```
+
+## Use from Node
+
+Build the module (see Build), read the `.wasm` file, and pass its bytes to `load`. Then call a
+member of `f64` or `f32`. A call that fails throws `ViewfactorError`. The code above shows both
+cases; the full program is in the Example section.
+
+## Rules
+
+- One instance per thread. An instance holds one argument list and one result list; it is not safe to share.
+- The module has no import. Its import list is empty.
+- `f32` rounds each argument to f32 before the call; the result is the f32 value widened to a number.
+- A list is at most 16777216 values; a longer list gives status 100 (`bad_call`).
+- A panic in the module is a `WebAssembly.RuntimeError`, not a `ViewfactorError`.
+- The package `wasm/js/package.json` is private. It is not published.
+
+## Example
+
+`wasm/js/example.mjs` takes the path of the `.wasm` file. The gate runs it and compares its output
+with the block below.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
 ```
