@@ -2,6 +2,7 @@ package Math::RiceMath::Viewfactor::Error;
 
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
 
 my @classes = qw(UnknownError InvalidInput NoValue NullPointer Panic UnknownError);
@@ -18,7 +19,7 @@ for my $field (qw(status kind kind_name field reason position expected found ind
 
 sub throw {
     my ( $class, $fields ) = @_;
-    die bless $fields, $class;
+    return croak bless $fields, $class;
 }
 
 sub from_detail {

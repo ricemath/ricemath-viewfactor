@@ -14,7 +14,7 @@ sub library {
     my $default = File::Spec->rel2abs( File::Spec->catfile( $root, 'target', 'release', $file ) );
     my $path = $ENV{RICEMATH_VIEWFACTOR_LIB} // $default;
     return $path if -f $path;
-    Math::RiceMath::Viewfactor::Error::LibraryNotFound->throw(
+    return Math::RiceMath::Viewfactor::Error::LibraryNotFound->throw(
         { message => "C library not found: RICEMATH_VIEWFACTOR_LIB=$path; repository default=$default" }
     );
 }
@@ -28,6 +28,7 @@ sub create {
     return $ffi;
 }
 
+## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes belong with the internal loader.
 package Math::RiceMath::Viewfactor::FFI::Detail;
 use FFI::Platypus::Record;
 record_layout_1(
@@ -36,10 +37,12 @@ record_layout_1(
     'string(32)' => 'field', 'string(128)' => 'reason',
 );
 
+## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes belong with the internal loader.
 package Math::RiceMath::Viewfactor::FFI::Rect;
 use FFI::Platypus::Record;
 record_layout_1( map { ( 'double', $_ ) } qw(x0 x1 y0 y1) );
 
+## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes belong with the internal loader.
 package Math::RiceMath::Viewfactor::FFI::RectF32;
 use FFI::Platypus::Record;
 record_layout_1( map { ( 'float', $_ ) } qw(x0 x1 y0 y1) );

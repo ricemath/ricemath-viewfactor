@@ -36,7 +36,7 @@ for my $row (@functions) {
     for my $suffix ( q{}, '_f32' ) {
         my ( $name, $arguments ) = @{$row};
         $name .= $suffix;
-        my @args = split / /msx, $arguments;
+        my @args = split /\s+/msx, $arguments;
         my $rectangle = $name =~ /rectangles_offset/msx;
         my $type = $suffix ? 'float' : 'double';
         my @types = map { $rectangle && /^r[12]$/msx ? "rect$suffix" : $type } @args;
@@ -47,13 +47,13 @@ for my $row (@functions) {
             croak "$name expects: $arguments" if @_ != @args;
             my @values = @_;
             if ($rectangle) {
-                my $record = 'Math::RiceMath::Viewfactor::FFI::' . ( $suffix ? 'RectF32' : 'Rect' );
-                @values[0, 1] = map { $record->new( %{$_} ) } @values[0, 1];
+                my $record_class = 'Math::RiceMath::Viewfactor::FFI::' . ( $suffix ? 'RectF32' : 'Rect' );
+                @values[0, 1] = map { $record_class->new( %{$_} ) } @values[0, 1];
             }
             my $detail = Math::RiceMath::Viewfactor::FFI::Detail->new();
             my $out = 0;
             my $status = $call->call( @values, \$out, $detail );
-            die Math::RiceMath::Viewfactor::Error->from_detail(
+            croak Math::RiceMath::Viewfactor::Error->from_detail(
                 $status, $detail, $kind_name->call($status) ) if $status;
             return $out;
         };
