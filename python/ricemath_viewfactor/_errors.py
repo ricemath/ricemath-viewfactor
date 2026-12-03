@@ -23,15 +23,19 @@ class ViewfactorError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-ERRORS = tuple(
-    type(name + "Error", (ViewfactorError, base), {})
-    for name, base in zip(
-        "Unknown InvalidInput NoValue NullPointer Panic Unknown".split(),
+ERRORS = {
+    kind: type(
+        kind.name.title().replace("_", "").removesuffix("Error") + "Error",
+        (ViewfactorError, base),
+        {},
+    )
+    for kind, base in zip(
+        ErrorKind,
         (Exception, ValueError, ArithmeticError, ValueError, ArithmeticError, Exception),
         strict=True,
     )
-)
-globals().update((error.__name__, error) for error in ERRORS)
+}
+globals().update((error.__name__, error) for error in ERRORS.values())
 
 
 def check(code: int, detail: Detail) -> None:
