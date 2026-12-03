@@ -117,6 +117,25 @@ int32_t rm_viewfactor_element_to_parallel_annulus_offset(double r_inner, double 
 int32_t rm_viewfactor_element_to_parallel_annulus_offset_f32(float r_inner, float r_outer, float h, float e, float *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_perpendicular_rectangles_offset(const rm_viewfactor_rect *r1, const rm_viewfactor_rect *r2, double *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_perpendicular_rectangles_offset_f32(const rm_viewfactor_rect_f32 *r1, const rm_viewfactor_rect_f32 *r2, float *out, rm_viewfactor_error_detail *detail);
+/* relations */
+int32_t rm_viewfactor_two_surface_exchange(double e1, double e2, double a1, double a2, double f12, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_two_surface_exchange_f32(float e1, float e2, float a1, float a2, float f12, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_reradiating_exchange(double e1, double e2, double a1, double a2, double f12, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_reradiating_exchange_f32(float e1, float e2, float a1, float a2, float f12, float *out, rm_viewfactor_error_detail *detail);
+/* spheres */
+int32_t rm_viewfactor_sphere_to_parallel_rectangle_offset(double x0, double x1, double y0, double y1, double h, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_sphere_to_parallel_rectangle_offset_f32(float x0, float x1, float y0, float y1, float h, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_sphere_to_coaxial_annulus(double r_inner, double r_outer, double h, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_sphere_to_coaxial_annulus_f32(float r_inner, float r_outer, float h, float *out, rm_viewfactor_error_detail *detail);
+/* 2D tubes */
+int32_t rm_viewfactor_parallel_cylinders_unequal(double r1, double r2, double d, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_parallel_cylinders_unequal_f32(float r1, float r2, float d, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_shielded_plates_exchange(double e1, double e2, double e_shield, uint32_t shields, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_sphere_to_triangle(const double *p0, const double *p1, const double *p2, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_gray_enclosure_heat_flows(size_t n, const double *f, size_t f_len, const double *area, size_t area_len, const double *emissivity, size_t emissivity_len, const double *eb, size_t eb_len, double *work, size_t work_len, double *q, size_t q_len, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_shielded_plates_exchange_f32(float e1, float e2, float e_shield, uint32_t shields, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_sphere_to_triangle_f32(const float *p0, const float *p1, const float *p2, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_gray_enclosure_heat_flows_f32(size_t n, const float *f, size_t f_len, const float *area, size_t area_len, const float *emissivity, size_t emissivity_len, const float *eb, size_t eb_len, float *work, size_t work_len, float *q, size_t q_len, rm_viewfactor_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
