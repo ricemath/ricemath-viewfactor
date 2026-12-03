@@ -3,8 +3,9 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_viewfactor::{
-    Float, Rect, cylinder_enclosure as cyl, disk_pairs as dp, element_views as ev,
-    offset_rectangles as off,
+    Error, Float, Rect, cylinder_enclosure as cyl, disk_pairs as dp, element_views as ev,
+    offset_rectangles as off, rectangle_pairs as rp, relations as rel, sphere_views as sv,
+    strips_2d as st, tubes_2d as tb,
 };
 use ricemath_viewfactor_capi::{RmViewfactorErrorDetail, fault_of};
 
@@ -78,9 +79,9 @@ fn arg_names(function: u32) -> Option<&'static [&'static str]> {
     Some(match function {
         3 => &["r1", "r2", "h"],
         4 => &["r1", "r_inner", "r_outer", "h"],
-        5..=8 | 22 => &["r", "h"],
-        20 | 21 => &["a", "b", "c"],
-        23 => &["r", "d"],
+        5..=9 | 22 => &["r", "h"],
+        1 | 20 | 21 => &["a", "b", "c"],
+        16 | 23 => &["r", "d"],
         24 => &["x0", "x1", "y0", "y1", "x0", "x1", "y0", "y1", "z"],
         26..=29 => &["r_inner", "r_outer", "l"],
         30 => &["r_inner", "r_outer", "r2", "h"],
@@ -90,8 +91,72 @@ fn arg_names(function: u32) -> Option<&'static [&'static str]> {
         34 => &["r", "h", "e"],
         35 => &["r_inner", "r_outer", "h", "e"],
         36 => &RECT_PAIR,
+        0 => &["f12", "a1", "a2"],
+        2 => &["w", "h", "l"],
+        13 => &["w", "h"],
+        10 => &["a", "b", "h"],
+        11 | 17 => &["r_inner", "r_outer"],
+        12 => &["crossed", "uncrossed", "w1"],
+        14 => &["w1", "w2", "angle"],
+        15 => &["w1", "w2", "s", "h"],
+        18 => &["d", "s"],
+        19 => &["r", "b1", "b2", "c"],
+        25 => &["known"],
+        37 | 38 => &["e1", "e2", "a1", "a2", "f12"],
+        39 => &["e1", "e2", "e_shield", "shields"],
+        40 => &["n", "f", "area", "emissivity", "eb"],
+        41 => &["x0", "x1", "y0", "y1", "h"],
+        42 => &["r_inner", "r_outer", "h"],
+        43 => &["p0", "p0", "p0", "p1", "p1", "p1", "p2", "p2", "p2"],
+        44 => &["r1", "r2", "d"],
         _ => return None,
     })
+}
+
+// An exact whole number in `lo..=hi` that `x` holds, found without a cast.
+fn whole(x: f64, hi: u16) -> Option<u16> {
+    (0..=hi).find(|&k| f64::from(k).total_cmp(&x).is_eq())
+}
+
+// The size `n` of a gray enclosure call: the list is `n`, `n*n` view factors, then 3 lists of `n`.
+fn enclosure_size(args: &[f64]) -> Option<usize> {
+    let n = usize::from(whole(*args.first()?, 4096)?);
+    (n >= 1 && args.len() == 1 + n * n + 3 * n).then_some(n)
+}
+
+fn count_ok(function: u32, names: &[&str], args: &[f64]) -> bool {
+    match function {
+        25 => true,
+        39 => {
+            args.len() == names.len() && args.get(3).is_some_and(|&s| whole(s, u16::MAX).is_some())
+        }
+        40 => enclosure_size(args).is_some(),
+        _ => args.len() == names.len(),
+    }
+}
+
+fn point<T: Float>(v: &[T], k: usize) -> [T; 3] {
+    let g = |i: usize| v.get(k + i).copied().unwrap_or_else(|| T::from_f64(0.0));
+    [g(0), g(1), g(2)]
+}
+
+// Gray enclosure: the results are the `n` heat flows.
+fn enclosure<T: Float>(args: &[f64], v: &[T], out: &mut Vec<f64>) -> Result<(), Error> {
+    let n = enclosure_size(args).unwrap_or(0);
+    let part = |from: usize, len: usize| v.get(from..from + len).unwrap_or(&[]);
+    let mut work = vec![T::from_f64(0.0); n * (n + 1)];
+    let mut q = vec![T::from_f64(0.0); n];
+    rel::gray_enclosure_heat_flows(
+        n,
+        part(1, n * n),
+        part(1 + n * n, n),
+        part(1 + n * n + n, n),
+        part(1 + n * n + 2 * n, n),
+        &mut work,
+        &mut q,
+    )?;
+    out.extend(q.iter().map(|x| x.to_f64()));
+    Ok(())
 }
 
 fn rect<T: Float>(v: &[T], k: usize) -> Rect<T> {
@@ -114,12 +179,44 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         return Err(Fault::BadCall("too many values"));
     }
     let names = arg_names(function).ok_or(Fault::BadCall("unknown function number"))?;
-    if args.len() != names.len() {
+    if !count_ok(function, names, args) {
         return Err(Fault::BadCall("wrong argument count"));
     }
     let v: Vec<T> = args.iter().map(|&x| T::from_f64(x)).collect();
     let a = |k: usize| v.get(k).copied().unwrap_or_else(|| T::from_f64(0.0));
+    if function == 40 {
+        return enclosure(args, &v, out).map_err(|e| Fault::Core(fault_of(&e, names)));
+    }
     let r = match function {
+        0 => rel::reciprocity(a(0), a(1), a(2)),
+        1 => rp::parallel_rectangles(a(0), a(1), a(2)),
+        2 => rp::perpendicular_rectangles(a(0), a(1), a(2)),
+        9 => sv::sphere_to_coaxial_disk(a(0), a(1)),
+        10 => sv::sphere_to_rectangle_corner(a(0), a(1), a(2)),
+        11 => sv::concentric_spheres(a(0), a(1)),
+        12 => st::crossed_strings(a(0), a(1), a(2)),
+        13 => st::parallel_strips(a(0), a(1)),
+        14 => st::strips_common_edge(a(0), a(1), a(2)),
+        15 => st::parallel_strips_offset(a(0), a(1), a(2), a(3)),
+        16 => tb::parallel_cylinders(a(0), a(1)),
+        17 => tb::concentric_cylinders(a(0), a(1)),
+        18 => tb::plane_to_tube_row(a(0), a(1)),
+        19 => tb::strip_to_cylinder(a(0), a(1), a(2), a(3)),
+        25 => rel::summation_remainder(&v),
+        37 => rel::two_surface_exchange(a(0), a(1), a(2), a(3), a(4)),
+        38 => rel::reradiating_exchange(a(0), a(1), a(2), a(3), a(4)),
+        39 => rel::shielded_plates_exchange(
+            a(0),
+            a(1),
+            a(2),
+            args.get(3)
+                .and_then(|&s| whole(s, u16::MAX))
+                .map_or(0, u32::from),
+        ),
+        41 => sv::sphere_to_parallel_rectangle_offset(a(0), a(1), a(2), a(3), a(4)),
+        42 => sv::sphere_to_coaxial_annulus(a(0), a(1), a(2)),
+        43 => sv::sphere_to_triangle(point(&v, 0), point(&v, 3), point(&v, 6)),
+        44 => tb::parallel_cylinders_unequal(a(0), a(1), a(2)),
         3 => dp::coaxial_disks(a(0), a(1), a(2)),
         4 => dp::disk_to_coaxial_annulus(a(0), a(1), a(2), a(3)),
         5 => cyl::cylinder_end_to_end(a(0), a(1)),
@@ -142,7 +239,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         34 => ev::element_to_parallel_disk_offset(a(0), a(1), a(2)),
         35 => ev::element_to_parallel_annulus_offset(a(0), a(1), a(2), a(3)),
         36 => off::perpendicular_rectangles_offset(rect(&v, 0), rect(&v, 4)),
-        _ => return Err(Fault::BadCall("function number of a later part")),
+        _ => return Err(Fault::BadCall("unknown function number")),
     };
     match r {
         Ok(x) => {
@@ -283,10 +380,30 @@ pub extern "C" fn rm_viewfactor_wasm_version() -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ricemath_viewfactor::Error;
-
     type Row = (u32, &'static [f64]);
-    const CASES: [Row; 22] = [
+    const CASES: [Row; 44] = [
+        (0, &[0.5, 1.0, 2.0]),
+        (1, &[1.0, 2.0, 3.0]),
+        (2, &[1.0, 2.0, 3.0]),
+        (9, &[1.0, 2.0]),
+        (10, &[1.0, 2.0, 3.0]),
+        (11, &[1.0, 2.0]),
+        (12, &[5.0, 3.0, 2.0]),
+        (13, &[1.0, 2.0]),
+        (14, &[1.0, 2.0, 1.0]),
+        (15, &[1.0, 2.0, 0.5, 1.0]),
+        (16, &[1.0, 3.0]),
+        (17, &[1.0, 2.0]),
+        (18, &[1.0, 3.0]),
+        (19, &[1.0, -1.0, 1.0, 3.0]),
+        (25, &[0.2, 0.3]),
+        (37, &[0.5, 0.6, 1.0, 2.0, 0.4]),
+        (38, &[0.5, 0.6, 1.0, 2.0, 0.4]),
+        (39, &[0.5, 0.6, 0.7, 2.0]),
+        (41, &[0.0, 1.0, 0.0, 1.0, 1.0]),
+        (42, &[0.5, 1.0, 1.0]),
+        (43, &[1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0]),
+        (44, &[1.0, 2.0, 4.0]),
         (5, &[1.0, 2.0]),
         (6, &[1.0, 2.0]),
         (7, &[1.0, 2.0]),
@@ -342,6 +459,34 @@ mod tests {
             34 => ev::element_to_parallel_disk_offset(a(0), a(1), a(2)),
             35 => ev::element_to_parallel_annulus_offset(a(0), a(1), a(2), a(3)),
             24 => ricemath_viewfactor::parallel_rectangles_offset(r(0), r(4), a(8)),
+            0 => ricemath_viewfactor::reciprocity(a(0), a(1), a(2)),
+            1 => ricemath_viewfactor::parallel_rectangles(a(0), a(1), a(2)),
+            2 => ricemath_viewfactor::perpendicular_rectangles(a(0), a(1), a(2)),
+            9 => ricemath_viewfactor::sphere_to_coaxial_disk(a(0), a(1)),
+            10 => ricemath_viewfactor::sphere_to_rectangle_corner(a(0), a(1), a(2)),
+            11 => ricemath_viewfactor::concentric_spheres(a(0), a(1)),
+            12 => ricemath_viewfactor::crossed_strings(a(0), a(1), a(2)),
+            13 => ricemath_viewfactor::parallel_strips(a(0), a(1)),
+            14 => ricemath_viewfactor::strips_common_edge(a(0), a(1), a(2)),
+            15 => ricemath_viewfactor::parallel_strips_offset(a(0), a(1), a(2), a(3)),
+            16 => ricemath_viewfactor::parallel_cylinders(a(0), a(1)),
+            17 => ricemath_viewfactor::concentric_cylinders(a(0), a(1)),
+            18 => ricemath_viewfactor::plane_to_tube_row(a(0), a(1)),
+            19 => ricemath_viewfactor::strip_to_cylinder(a(0), a(1), a(2), a(3)),
+            25 => ricemath_viewfactor::summation_remainder(&[a(0), a(1)]),
+            37 => {
+                ricemath_viewfactor::relations::two_surface_exchange(a(0), a(1), a(2), a(3), a(4))
+            }
+            38 => {
+                ricemath_viewfactor::relations::reradiating_exchange(a(0), a(1), a(2), a(3), a(4))
+            }
+            39 => ricemath_viewfactor::relations::shielded_plates_exchange(a(0), a(1), a(2), 2),
+            41 => sv::sphere_to_parallel_rectangle_offset(a(0), a(1), a(2), a(3), a(4)),
+            42 => sv::sphere_to_coaxial_annulus(a(0), a(1), a(2)),
+            43 => {
+                sv::sphere_to_triangle([a(0), a(1), a(2)], [a(3), a(4), a(5)], [a(6), a(7), a(8)])
+            }
+            44 => tb::parallel_cylinders_unequal(a(0), a(1), a(2)),
             _ => off::perpendicular_rectangles_offset(r(0), r(4)),
         }
     }
@@ -403,7 +548,62 @@ mod tests {
     }
 
     #[test]
+    fn a_core_error_of_each_new_module_gives_its_code() {
+        let field =
+            |c: u8| STATE.with_borrow(|s| s.detail.field.first().copied() == Some(c.cast_signed()));
+        for (f, x, code, name) in [
+            (1_u32, &[1.0, -1.0, 1.0][..], 513, b'b'),
+            (0, &[2.0, 1.0, 1.0], 257, b'f'),
+            (11, &[2.0, 1.0], 513, b'r'),
+            (13, &[-1.0, 1.0], 257, b'w'),
+            (16, &[1.0, -3.0], 513, b'd'),
+        ] {
+            load(x);
+            assert_eq!(rm_viewfactor_wasm_call(f), code, "function {f}");
+            assert!(field(name), "field of function {f}");
+            no_result();
+        }
+        load(&[2.0, 1.0]);
+        assert_eq!(rm_viewfactor_wasm_call(40), 100);
+    }
+
+    #[test]
+    fn the_gray_enclosure_gives_the_core_flows() {
+        let x = [2.0, 0.5, 0.5, 0.5, 0.5, 1.0, 2.0, 0.8, 0.6, 10.0, 5.0];
+        load(&x);
+        assert_eq!(rm_viewfactor_wasm_call(40), 0);
+        let (mut work, mut q) = ([0.0_f64; 6], [0.0_f64; 2]);
+        let core = ricemath_viewfactor::relations::gray_enclosure_heat_flows(
+            2,
+            &x[1..5],
+            &x[5..7],
+            &x[7..9],
+            &x[9..11],
+            &mut work,
+            &mut q,
+        );
+        assert!(core.is_ok());
+        assert_eq!(
+            result().iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            q.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+        );
+        assert_eq!(rm_viewfactor_wasm_call_f32(40), 0);
+        assert_eq!(result().len(), 2);
+        load(&[1.0, 0.5, 1.0, 1.0, 1.0]);
+        assert_eq!(rm_viewfactor_wasm_call(40) & 255, 1);
+        no_result();
+    }
+
+    #[test]
     fn a_wrong_call_gives_100_and_no_result() {
+        load(&[1.0, 2.0, 3.0]);
+        assert_eq!(rm_viewfactor_wasm_call(1), 0);
+        load(&[1.0, 2.0]);
+        assert_eq!(rm_viewfactor_wasm_call(1), RM_VIEWFACTOR_WASM_BAD_CALL);
+        no_result();
+        load(&[0.5, 0.6, 0.7, 1.5]);
+        assert_eq!(rm_viewfactor_wasm_call(39), RM_VIEWFACTOR_WASM_BAD_CALL);
+        no_result();
         load(&[1.0]);
         assert_eq!(rm_viewfactor_wasm_call(5), RM_VIEWFACTOR_WASM_BAD_CALL);
         no_result();
