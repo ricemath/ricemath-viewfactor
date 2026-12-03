@@ -1,7 +1,0 @@
-VIEWF-PERL-1-FFI-DIST-LINT-CONFIGS-AND-GATE: shorten an over-long line in perl/t/00-dist.t
-
-The line was longer than the 100 columns of perl/.perltidyrc, so perltidy -st would
-show a change on a host that has perltidy. The gate is green here; the Perl lint
-and prove steps are skipped on this machine.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
