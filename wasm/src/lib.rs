@@ -1,0 +1,438 @@
+//! `WebAssembly` module with a plain C ABI: one numbered call export for `f64`, one for `f32`.
+//! The host writes the argument list into the memory of the module, calls, and reads the results.
+use core::cell::RefCell;
+use core::ffi::{CStr, c_char};
+use ricemath_viewfactor::{
+    Float, Rect, cylinder_enclosure as cyl, disk_pairs as dp, element_views as ev,
+    offset_rectangles as off,
+};
+use ricemath_viewfactor_capi::{RmViewfactorErrorDetail, fault_of};
+
+/// Status for a call that the module refuses before the core runs.
+pub const RM_VIEWFACTOR_WASM_BAD_CALL: i32 = 100;
+const MAX_VALUES: usize = 16_777_216;
+
+/// The function names. The index is the function number: the C export order of the C library
+/// first, then the core functions that have no C export yet.
+pub const FUNCTION_NAMES: [&CStr; 45] = [
+    c"reciprocity",
+    c"parallel_rectangles",
+    c"perpendicular_rectangles",
+    c"coaxial_disks",
+    c"disk_to_coaxial_annulus",
+    c"cylinder_end_to_end",
+    c"cylinder_end_to_side",
+    c"cylinder_side_to_end",
+    c"cylinder_side_to_self",
+    c"sphere_to_coaxial_disk",
+    c"sphere_to_rectangle_corner",
+    c"concentric_spheres",
+    c"crossed_strings",
+    c"parallel_strips",
+    c"strips_common_edge",
+    c"parallel_strips_offset",
+    c"parallel_cylinders",
+    c"concentric_cylinders",
+    c"plane_to_tube_row",
+    c"strip_to_cylinder",
+    c"element_to_parallel_rectangle",
+    c"element_to_perpendicular_rectangle",
+    c"element_to_coaxial_disk",
+    c"element_to_sphere",
+    c"parallel_rectangles_offset",
+    c"summation_remainder",
+    c"coaxial_cylinders_outer_to_inner",
+    c"coaxial_cylinders_inner_to_outer",
+    c"coaxial_cylinders_outer_to_self",
+    c"coaxial_cylinders_outer_to_end",
+    c"annulus_to_coaxial_disk",
+    c"annulus_to_coaxial_annulus",
+    c"element_to_parallel_rectangle_offset",
+    c"element_to_perpendicular_rectangle_offset",
+    c"element_to_parallel_disk_offset",
+    c"element_to_parallel_annulus_offset",
+    c"perpendicular_rectangles_offset",
+    c"two_surface_exchange",
+    c"reradiating_exchange",
+    c"shielded_plates_exchange",
+    c"gray_enclosure_heat_flows",
+    c"sphere_to_parallel_rectangle_offset",
+    c"sphere_to_coaxial_annulus",
+    c"sphere_to_triangle",
+    c"parallel_cylinders_unequal",
+];
+
+/// The reason that a call failed.
+#[derive(Clone, Copy, Debug)]
+pub enum Fault {
+    /// The module refused the call: wrong count, unknown number, or a list that is too long.
+    BadCall(&'static str),
+    /// A core function returned an error.
+    Core(ricemath_viewfactor_capi::Fault),
+}
+
+const RECT_PAIR: [&str; 8] = ["x0", "x1", "y0", "y1", "x0", "x1", "y0", "y1"];
+
+// Argument names of the functions that this part calls; `None` is a number of a later part.
+fn arg_names(function: u32) -> Option<&'static [&'static str]> {
+    Some(match function {
+        3 => &["r1", "r2", "h"],
+        4 => &["r1", "r_inner", "r_outer", "h"],
+        5..=8 | 22 => &["r", "h"],
+        20 | 21 => &["a", "b", "c"],
+        23 => &["r", "d"],
+        24 => &["x0", "x1", "y0", "y1", "x0", "x1", "y0", "y1", "z"],
+        26..=29 => &["r_inner", "r_outer", "l"],
+        30 => &["r_inner", "r_outer", "r2", "h"],
+        31 => &["r1_inner", "r1_outer", "r2_inner", "r2_outer", "h"],
+        32 => &["x0", "x1", "y0", "y1", "c"],
+        33 => &["d", "y0", "y1", "z0", "z1"],
+        34 => &["r", "h", "e"],
+        35 => &["r_inner", "r_outer", "h", "e"],
+        36 => &RECT_PAIR,
+        _ => return None,
+    })
+}
+
+fn rect<T: Float>(v: &[T], k: usize) -> Rect<T> {
+    let g = |i: usize| v.get(k + i).copied().unwrap_or_else(|| T::from_f64(0.0));
+    Rect {
+        x0: g(0),
+        x1: g(1),
+        y0: g(2),
+        y1: g(3),
+    }
+}
+
+/// Call one function. The arguments are rounded to `T`; the results are pushed as `f64`.
+///
+/// # Errors
+/// [`Fault::BadCall`] for a wrong count, an unknown number or too many values;
+/// [`Fault::Core`] for an error of the core function.
+pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("too many values"));
+    }
+    let names = arg_names(function).ok_or(Fault::BadCall("unknown function number"))?;
+    if args.len() != names.len() {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    let v: Vec<T> = args.iter().map(|&x| T::from_f64(x)).collect();
+    let a = |k: usize| v.get(k).copied().unwrap_or_else(|| T::from_f64(0.0));
+    let r = match function {
+        3 => dp::coaxial_disks(a(0), a(1), a(2)),
+        4 => dp::disk_to_coaxial_annulus(a(0), a(1), a(2), a(3)),
+        5 => cyl::cylinder_end_to_end(a(0), a(1)),
+        6 => cyl::cylinder_end_to_side(a(0), a(1)),
+        7 => cyl::cylinder_side_to_end(a(0), a(1)),
+        8 => cyl::cylinder_side_to_self(a(0), a(1)),
+        20 => ev::element_to_parallel_rectangle(a(0), a(1), a(2)),
+        21 => ev::element_to_perpendicular_rectangle(a(0), a(1), a(2)),
+        22 => ev::element_to_coaxial_disk(a(0), a(1)),
+        23 => ev::element_to_sphere(a(0), a(1)),
+        24 => off::parallel_rectangles_offset(rect(&v, 0), rect(&v, 4), a(8)),
+        26 => cyl::coaxial_cylinders_outer_to_inner(a(0), a(1), a(2)),
+        27 => cyl::coaxial_cylinders_inner_to_outer(a(0), a(1), a(2)),
+        28 => cyl::coaxial_cylinders_outer_to_self(a(0), a(1), a(2)),
+        29 => cyl::coaxial_cylinders_outer_to_end(a(0), a(1), a(2)),
+        30 => dp::annulus_to_coaxial_disk(a(0), a(1), a(2), a(3)),
+        31 => dp::annulus_to_coaxial_annulus(a(0), a(1), a(2), a(3), a(4)),
+        32 => ev::element_to_parallel_rectangle_offset(a(0), a(1), a(2), a(3), a(4)),
+        33 => ev::element_to_perpendicular_rectangle_offset(a(0), a(1), a(2), a(3), a(4)),
+        34 => ev::element_to_parallel_disk_offset(a(0), a(1), a(2)),
+        35 => ev::element_to_parallel_annulus_offset(a(0), a(1), a(2), a(3)),
+        36 => off::perpendicular_rectangles_offset(rect(&v, 0), rect(&v, 4)),
+        _ => return Err(Fault::BadCall("function number of a later part")),
+    };
+    match r {
+        Ok(x) => {
+            out.push(x.to_f64());
+            Ok(())
+        }
+        Err(e) => Err(Fault::Core(fault_of(&e, names))),
+    }
+}
+
+#[derive(Debug)]
+struct State {
+    args: Vec<f64>,
+    result: Vec<f64>,
+    detail: RmViewfactorErrorDetail,
+}
+
+fn empty_detail(code: i32) -> RmViewfactorErrorDetail {
+    RmViewfactorErrorDetail {
+        code,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+
+std::thread_local! {
+    static STATE: RefCell<State> = const {
+        RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: RmViewfactorErrorDetail {
+            code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
+            found_value: 0.0, field: [0; 32], reason: [0; 128],
+        } })
+    };
+}
+
+fn addr<T>(p: *const T) -> u32 {
+    u32::try_from(p.addr()).unwrap_or(0)
+}
+
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        s.result.clear();
+        let outcome = call::<T>(function, &s.args, &mut s.result);
+        let (code, detail) = match outcome {
+            Ok(()) => (0, empty_detail(0)),
+            Err(Fault::BadCall(_)) => (
+                RM_VIEWFACTOR_WASM_BAD_CALL,
+                empty_detail(RM_VIEWFACTOR_WASM_BAD_CALL),
+            ),
+            Err(Fault::Core(f)) => (f.detail().code, f.detail()),
+        };
+        s.detail = detail;
+        code
+    })
+}
+
+/// Size the argument list to `count` values and return its address; 0 when `count` is too large.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_args(count: u32) -> u32 {
+    STATE.with_borrow_mut(|s| {
+        let n = usize::try_from(count).unwrap_or(usize::MAX);
+        if n > MAX_VALUES {
+            return 0;
+        }
+        s.args.clear();
+        s.args.resize(n, 0.0);
+        addr(s.args.as_ptr())
+    })
+}
+
+/// Call function number `function` with the argument list, in `f64`. Returns the status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_call(function: u32) -> i32 {
+    run::<f64>(function)
+}
+
+/// As `rm_viewfactor_wasm_call`, but each argument is rounded to `f32` first.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_call_f32(function: u32) -> i32 {
+    run::<f32>(function)
+}
+
+/// Address of the result list of the last call.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_result_ptr() -> u32 {
+    STATE.with_borrow(|s| addr(s.result.as_ptr()))
+}
+
+/// Number of values in the result list of the last call.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_result_len() -> u32 {
+    STATE.with_borrow(|s| u32::try_from(s.result.len()).unwrap_or(0))
+}
+
+/// Address of the detail record of the last call (the record of the C library).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_error_ptr() -> u32 {
+    STATE.with_borrow(|s| addr(&raw const s.detail))
+}
+
+/// Number of functions.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_function_count() -> u32 {
+    u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0)
+}
+
+/// Address of the NUL-terminated name of a function, or 0 for an unknown number.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_function_name(function: u32) -> u32 {
+    usize::try_from(function)
+        .ok()
+        .and_then(|i| FUNCTION_NAMES.get(i))
+        .map_or(0, |n| addr(n.as_ptr()))
+}
+
+/// Address of the NUL-terminated name of a status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_status_name(status: i32) -> u32 {
+    if status == RM_VIEWFACTOR_WASM_BAD_CALL {
+        return addr(c"bad_call".as_ptr());
+    }
+    addr(ricemath_viewfactor_capi::rm_viewfactor_error_kind_name(
+        status,
+    ))
+}
+
+/// Address of the NUL-terminated version text.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_version() -> u32 {
+    addr::<c_char>(ricemath_viewfactor_capi::rm_viewfactor_version())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ricemath_viewfactor::Error;
+
+    type Row = (u32, &'static [f64]);
+    const CASES: [Row; 22] = [
+        (5, &[1.0, 2.0]),
+        (6, &[1.0, 2.0]),
+        (7, &[1.0, 2.0]),
+        (8, &[1.0, 2.0]),
+        (26, &[0.5, 1.0, 2.0]),
+        (27, &[0.5, 1.0, 2.0]),
+        (28, &[0.5, 1.0, 2.0]),
+        (29, &[0.5, 1.0, 2.0]),
+        (3, &[1.0, 2.0, 1.5]),
+        (4, &[1.0, 0.5, 1.5, 1.0]),
+        (30, &[0.5, 1.0, 1.5, 1.0]),
+        (31, &[0.5, 1.0, 0.5, 1.0, 1.0]),
+        (20, &[1.0, 2.0, 3.0]),
+        (21, &[1.0, 2.0, 3.0]),
+        (22, &[1.0, 2.0]),
+        (23, &[1.0, 3.0]),
+        (32, &[0.0, 1.0, 0.0, 1.0, 1.0]),
+        (33, &[1.0, 0.0, 1.0, 0.0, 1.0]),
+        (34, &[1.0, 2.0, 0.5]),
+        (35, &[0.5, 1.0, 2.0, 0.5]),
+        (24, &[0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0]),
+        (36, &[0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 2.0]),
+    ];
+
+    // The core called directly, with the argument order of the core signature.
+    fn direct<T: Float>(f: u32, x: &[f64]) -> Result<T, Error> {
+        let a = |k: usize| T::from_f64(x.get(k).copied().unwrap_or(0.0));
+        let r = |k: usize| Rect {
+            x0: a(k),
+            x1: a(k + 1),
+            y0: a(k + 2),
+            y1: a(k + 3),
+        };
+        match f {
+            5 => ricemath_viewfactor::cylinder_end_to_end(a(0), a(1)),
+            6 => ricemath_viewfactor::cylinder_end_to_side(a(0), a(1)),
+            7 => ricemath_viewfactor::cylinder_side_to_end(a(0), a(1)),
+            8 => ricemath_viewfactor::cylinder_side_to_self(a(0), a(1)),
+            26 => cyl::coaxial_cylinders_outer_to_inner(a(0), a(1), a(2)),
+            27 => cyl::coaxial_cylinders_inner_to_outer(a(0), a(1), a(2)),
+            28 => cyl::coaxial_cylinders_outer_to_self(a(0), a(1), a(2)),
+            29 => cyl::coaxial_cylinders_outer_to_end(a(0), a(1), a(2)),
+            3 => ricemath_viewfactor::coaxial_disks(a(0), a(1), a(2)),
+            4 => ricemath_viewfactor::disk_to_coaxial_annulus(a(0), a(1), a(2), a(3)),
+            30 => dp::annulus_to_coaxial_disk(a(0), a(1), a(2), a(3)),
+            31 => dp::annulus_to_coaxial_annulus(a(0), a(1), a(2), a(3), a(4)),
+            20 => ricemath_viewfactor::element_to_parallel_rectangle(a(0), a(1), a(2)),
+            21 => ricemath_viewfactor::element_to_perpendicular_rectangle(a(0), a(1), a(2)),
+            22 => ricemath_viewfactor::element_to_coaxial_disk(a(0), a(1)),
+            23 => ricemath_viewfactor::element_to_sphere(a(0), a(1)),
+            32 => ev::element_to_parallel_rectangle_offset(a(0), a(1), a(2), a(3), a(4)),
+            33 => ev::element_to_perpendicular_rectangle_offset(a(0), a(1), a(2), a(3), a(4)),
+            34 => ev::element_to_parallel_disk_offset(a(0), a(1), a(2)),
+            35 => ev::element_to_parallel_annulus_offset(a(0), a(1), a(2), a(3)),
+            24 => ricemath_viewfactor::parallel_rectangles_offset(r(0), r(4), a(8)),
+            _ => off::perpendicular_rectangles_offset(r(0), r(4)),
+        }
+    }
+
+    fn load(x: &[f64]) {
+        // A native address does not fit in u32, so the test sets the list directly.
+        STATE.with_borrow_mut(|s| s.args = x.to_vec());
+    }
+
+    fn result() -> Vec<f64> {
+        STATE.with_borrow(|s| s.result.clone())
+    }
+
+    fn no_result() {
+        assert_eq!(result().len(), 0);
+    }
+
+    #[test]
+    fn each_function_gives_the_core_bits() {
+        for (f, x) in CASES {
+            load(x);
+            assert_eq!(rm_viewfactor_wasm_call(f), 0, "f64 function {f}");
+            let want = direct::<f64>(f, x).map(f64::to_bits);
+            assert_eq!(
+                result().iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                [want.unwrap_or(0)]
+            );
+            assert_eq!(rm_viewfactor_wasm_call_f32(f), 0, "f32 function {f}");
+            let want = direct::<f32>(f, x).map(|v| f64::from(v).to_bits());
+            assert_eq!(
+                result().iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                [want.unwrap_or(0)]
+            );
+        }
+    }
+
+    #[test]
+    fn a_core_error_gives_its_c_code_and_detail() {
+        load(&[-1.0, 2.0]);
+        assert_eq!(rm_viewfactor_wasm_call(5), 257);
+        no_result();
+        STATE.with_borrow(|s| {
+            assert_eq!(s.detail.code, 257);
+            assert_eq!(s.detail.field.first().copied(), Some(b'r'.cast_signed()));
+        });
+        load(&[0.5, 1.0, -2.0]);
+        assert_eq!(rm_viewfactor_wasm_call(26), 769);
+        load(&[1.0, 0.5, 1.5, -1.0]);
+        assert_eq!(rm_viewfactor_wasm_call(4), 1025);
+        load(&[1.0, 2.0, 3.0]);
+        assert_eq!(rm_viewfactor_wasm_call(20), 0);
+        load(&[1.0, -2.0, 3.0]);
+        assert_eq!(rm_viewfactor_wasm_call(20), 513);
+        load(&[1.0, 3.0, 0.5]);
+        assert_eq!(rm_viewfactor_wasm_call(34), 0);
+        load(&[1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 5.0]);
+        let status = rm_viewfactor_wasm_call(36);
+        assert!(status == 0 || status & 255 == 1);
+    }
+
+    #[test]
+    fn a_wrong_call_gives_100_and_no_result() {
+        load(&[1.0]);
+        assert_eq!(rm_viewfactor_wasm_call(5), RM_VIEWFACTOR_WASM_BAD_CALL);
+        no_result();
+        load(&[1.0, 2.0]);
+        assert_eq!(rm_viewfactor_wasm_call(9999), RM_VIEWFACTOR_WASM_BAD_CALL);
+        assert_eq!(rm_viewfactor_wasm_call_f32(0), RM_VIEWFACTOR_WASM_BAD_CALL);
+        no_result();
+        assert_eq!(rm_viewfactor_wasm_result_len(), 0);
+        assert_eq!(rm_viewfactor_wasm_args(16_777_217), 0);
+        let mut out = Vec::new();
+        assert!(matches!(
+            call::<f64>(5, &[1.0], &mut out),
+            Err(Fault::BadCall(_))
+        ));
+    }
+
+    #[test]
+    fn function_names_have_the_count_of_the_c_exports() {
+        let c_exports = include_str!("../../capi/src/lib.rs")
+            .lines()
+            .filter(|l| {
+                l.starts_with("vf!(\"")
+                    || (l.starts_with("pub unsafe extern \"C\" fn rm_viewfactor_")
+                        && !l.contains("_f32"))
+            })
+            .count();
+        let appended = 19;
+        assert_eq!(c_exports + appended, FUNCTION_NAMES.len());
+        assert_eq!(rm_viewfactor_wasm_function_count(), 45);
+        assert_eq!(rm_viewfactor_wasm_function_name(45), 0);
+    }
+}
