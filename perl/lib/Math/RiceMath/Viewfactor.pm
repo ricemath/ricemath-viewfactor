@@ -11,7 +11,10 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
 # Without FFI::Platypus the module still compiles; each function then croaks when called.
-my $ffi = Math::RiceMath::Viewfactor::FFI::available() ? Math::RiceMath::Viewfactor::FFI::create() : undef;
+my $ffi
+    = Math::RiceMath::Viewfactor::FFI::available()
+    ? Math::RiceMath::Viewfactor::FFI::create()
+    : undef;
 my $kind_name = $ffi && $ffi->function( 'rm_viewfactor_error_kind_name', ['sint32'], 'string' );
 my @functions = (
     [ 'cylinder_end_to_end',                       'r h' ],
