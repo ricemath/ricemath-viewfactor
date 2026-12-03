@@ -314,8 +314,7 @@ vf!("View factor (no unit) of a differential plane element to a coaxial disk. Le
 vf!("View factor (no unit) of a differential plane element to a sphere. Lengths are in one unit of the caller.", rm_viewfactor_element_to_sphere, rm_viewfactor_element_to_sphere_f32, ricemath_viewfactor::element_views::element_to_sphere, r, d);
 /// View factor of parallel rectangles with an offset.
 /// # Safety
-/// Non-null inputs must be aligned and readable; outputs and optional detail must be aligned,
-/// writable, separate caller-owned storage for this call.
+/// Non-null inputs must be aligned and readable; outputs and optional detail must be aligned, writable, separate caller-owned storage for this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset(
     r1: *const RmViewfactorRect<f64>,
@@ -353,8 +352,7 @@ pub unsafe extern "C" fn rm_viewfactor_summation_remainder(
 }
 /// View factor of parallel rectangles with an offset.
 /// # Safety
-/// Non-null inputs must be aligned and readable; outputs and optional detail must be aligned,
-/// writable, separate caller-owned storage for this call.
+/// Non-null inputs must be aligned and readable; outputs and optional detail must be aligned, writable, separate caller-owned storage for this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_f32(
     r1: *const RmViewfactorRect<f32>,
@@ -430,15 +428,13 @@ fn rectangle_pair<T: ricemath_viewfactor::Float>(r1: *const RmViewfactorRect<T>,
 }
 /// View factor of perpendicular rectangles with an offset.
 /// # Safety
-/// Non-null inputs must be aligned and readable; outputs and optional detail must be aligned,
-/// writable, separate caller-owned storage for this call.
+/// Non-null inputs must be aligned and readable; outputs and optional detail must be aligned, writable, separate caller-owned storage for this call.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset(r1: *const RmViewfactorRect<f64>, r2: *const RmViewfactorRect<f64>, out: *mut f64, detail: *mut RmViewfactorErrorDetail) -> i32 { rectangle_pair(r1, r2, None, out, detail) }
 /// View factor of perpendicular rectangles with an offset.
 /// # Safety
-/// Non-null inputs must be aligned and readable; outputs and optional detail must be aligned,
-/// writable, separate caller-owned storage for this call.
+/// Non-null inputs must be aligned and readable; outputs and optional detail must be aligned, writable, separate caller-owned storage for this call.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset_f32(r1: *const RmViewfactorRect<f32>, r2: *const RmViewfactorRect<f32>, out: *mut f32, detail: *mut RmViewfactorErrorDetail) -> i32 { rectangle_pair(r1, r2, None, out, detail) }

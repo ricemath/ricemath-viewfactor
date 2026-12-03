@@ -54,7 +54,8 @@ for _name, _result, _args in (line.split() for line in DECLARATIONS.replace("\n"
 PROTOTYPES[51:55] = [PROTOTYPES[i] for i in (51, 53, 52, 54)]
 
 KINDS = {"d": ct.c_double, "f": ct.c_float, "i": ct.c_int32, "s": ct.c_size_t, "c": ct.c_char_p}
-KINDS.update({k.upper(): ct.POINTER(KINDS[k]) for k in "df"})
+PTR = ct.POINTER
+KINDS.update({k.upper(): PTR(KINDS[k]) for k in "df"})
 KINDS.update(
     R=ct.POINTER(RECTS[ct.c_double]),
     r=ct.POINTER(RECTS[ct.c_float]),
