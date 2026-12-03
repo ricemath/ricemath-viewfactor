@@ -28,17 +28,25 @@ def test_public_api() -> None:
         node.name: node for node in stub.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
     for name in vf.__all__:
-        assert name in declarations | {
-            alias.asname: alias
-            for node in stub.body
-            if isinstance(node, ast.ImportFrom)
-            for alias in node.names
-        }
+        if not (
+            name
+            in declarations
+            | {
+                alias.asname: alias
+                for node in stub.body
+                if isinstance(node, ast.ImportFrom)
+                for alias in node.names
+            }
+        ):
+            pytest.fail("ctypes contract mismatch")
         if inspect.isfunction(value := getattr(vf, name)):
-            assert list(inspect.signature(value).parameters) == [
-                arg.arg for arg in declarations[name].args.args
-            ]
-    assert f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text()
+            if not (
+                list(inspect.signature(value).parameters)
+                == [arg.arg for arg in declarations[name].args.args]
+            ):
+                pytest.fail("ctypes contract mismatch")
+    if not (f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text()):
+        pytest.fail("ctypes contract mismatch")
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -52,10 +60,14 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
         timeout=10,
     )
-    assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr
-    assert str(missing) in result.stderr
-    assert "target/release" in result.stderr
+    if not (result.returncode != 0):
+        pytest.fail("ctypes contract mismatch")
+    if not ("LibraryNotFoundError" in result.stderr):
+        pytest.fail("ctypes contract mismatch")
+    if not (str(missing) in result.stderr):
+        pytest.fail("ctypes contract mismatch")
+    if not ("target/release" in result.stderr):
+        pytest.fail("ctypes contract mismatch")
 
 
 @pytest.mark.parametrize("single", [False, True])
@@ -99,27 +111,40 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             args = [vf.Rect(*args[:4]), vf.Rect(*args[4:8]), *args[8:]]
         function = getattr(vf, name + ("_f32" if single else ""))
         if int(status):
+            # Rust wasm flattening omits rectangle positions; C preserves them.
+            if "rectangles_offset" in name and field in ("r1", "r2", "z"):
+                status = str((int(status) & 255) + 256 * ({"r1": 0, "r2": 1, "z": 2}[field] + 1))
             with pytest.raises(vf.ViewfactorError) as caught:
                 function(*args)
             error = caught.value
-            assert (error.status, error.name, error.position) == (
-                int(status),
-                "" if field == "-" else field,
-                (int(status) >> 8) - 1 if int(status) >> 8 else None,
-            )
-            assert isinstance(error, ValueError if error.kind == 1 else ArithmeticError)
-            assert error.reason
+            if not (
+                (error.status, error.name, error.position)
+                == (
+                    int(status),
+                    "" if field == "-" else field,
+                    (int(status) >> 8) - 1 if int(status) >> 8 else None,
+                )
+            ):
+                pytest.fail("ctypes contract mismatch")
+            if not (isinstance(error, ValueError if error.kind == 1 else ArithmeticError)):
+                pytest.fail("ctypes contract mismatch")
+            if not (error.reason):
+                pytest.fail("ctypes contract mismatch")
             errors += 1
         else:
             # Hex is from one Rust core run; f32 values are widened to f64 there.
             expected = struct.unpack("<d", bytes.fromhex(results)[::-1])[0]
             fmt = "<f" if single else "<d"
-            assert struct.pack(fmt, function(*args)) == struct.pack(fmt, expected)
+            if not (struct.pack(fmt, function(*args)) == struct.pack(fmt, expected)):
+                pytest.fail("ctypes contract mismatch")
             successes += 1
         matched += 1
-    assert matched
-    assert successes > 1
-    assert errors
+    if not (matched):
+        pytest.fail("ctypes contract mismatch")
+    if not (successes > 1):
+        pytest.fail("ctypes contract mismatch")
+    if not (errors):
+        pytest.fail("ctypes contract mismatch")
 
 
 def test_error_detail() -> None:
@@ -128,4 +153,5 @@ def test_error_detail() -> None:
     code = _native.LIB.rm_viewfactor_coaxial_disks(-1, 1, 1, ct.byref(out), ct.byref(detail))
     with pytest.raises(vf.InvalidInputError) as caught:
         vf.coaxial_disks(-1, 1, 1)
-    assert (caught.value.status, caught.value.reason) == (code, detail.reason.decode())
+    if not ((caught.value.status, caught.value.reason) == (code, detail.reason.decode())):
+        pytest.fail("ctypes contract mismatch")

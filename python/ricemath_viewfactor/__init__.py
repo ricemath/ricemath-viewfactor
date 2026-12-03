@@ -22,4 +22,4 @@ for _name, _parameters in _functions.FUNCTIONS.items():
     for _single in (False, True):
         _function = _functions.make(_name, _parameters, single=_single)
         globals()[_function.__name__] = _function
-        __all__ = [*__all__, _function.__name__]
+        __all__ += list((_function.__name__,))
