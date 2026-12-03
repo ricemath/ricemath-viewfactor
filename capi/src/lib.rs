@@ -316,13 +316,8 @@ vf!("View factor (no unit) of a differential plane element to a sphere. Lengths 
 /// # Safety
 /// Non-null inputs must be aligned and readable; outputs and optional detail must be aligned, writable, separate caller-owned storage for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset(
-    r1: *const RmViewfactorRect<f64>,
-    r2: *const RmViewfactorRect<f64>,
-    z: f64,
-    out: *mut f64,
-    detail: *mut RmViewfactorErrorDetail,
-) -> i32 {
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset(r1: *const RmViewfactorRect<f64>, r2: *const RmViewfactorRect<f64>, z: f64, out: *mut f64, detail: *mut RmViewfactorErrorDetail) -> i32 {
     rectangle_pair(r1, r2, Some(z), out, detail)
 }
 /// Last view factor by the summation rule.
@@ -354,13 +349,8 @@ pub unsafe extern "C" fn rm_viewfactor_summation_remainder(
 /// # Safety
 /// Non-null inputs must be aligned and readable; outputs and optional detail must be aligned, writable, separate caller-owned storage for this call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_f32(
-    r1: *const RmViewfactorRect<f32>,
-    r2: *const RmViewfactorRect<f32>,
-    z: f32,
-    out: *mut f32,
-    detail: *mut RmViewfactorErrorDetail,
-) -> i32 {
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_f32(r1: *const RmViewfactorRect<f32>, r2: *const RmViewfactorRect<f32>, z: f32, out: *mut f32, detail: *mut RmViewfactorErrorDetail) -> i32 {
     rectangle_pair(r1, r2, Some(z), out, detail)
 }
 /// Last view factor by the summation rule.
