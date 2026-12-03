@@ -8,7 +8,7 @@ It has no import. It is not published.
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | Crate, call exports, functions of `cylinder_enclosure`, `disk_pairs`, `element_views`, `offset_rectangles` | done |
-| 2 | The other function numbers | open |
+| 2 | The other function numbers | done |
 | 3 | JavaScript wrapper | open |
 | 4 | Gate step: types check and fixture replay | open |
 | 5 | This document in full, and the example | open |
@@ -45,7 +45,7 @@ core error; 100 (`bad_call`) is a wrong argument count, an unknown function numb
 later part adds, or a list above 16777216 values. After a status other than 0 the result list is empty.
 
 Function numbers: 0 to 25 follow the C export order of `capi/src/lib.rs`; 26 to 44 are core functions
-without a C export yet, in module order. Parts 1 lists the numbers it calls; the others give status 100.
+without a C export yet, in module order. All 45 numbers are called. A number above 44 gives status 100.
 
 | No. | Function | Arguments | Result |
 | --- | --- | --- | --- |
@@ -86,3 +86,11 @@ without a C export yet, in module order. Parts 1 lists the numbers it calls; the
 | 34 | `element_to_parallel_disk_offset` | r, h, e | factor |
 | 35 | `element_to_parallel_annulus_offset` | r_inner, r_outer, h, e | factor |
 | 36 | `perpendicular_rectangles_offset` | r1 (4 values), r2 (4 values) | factor |
+| 37 | `two_surface_exchange` | e1, e2, a1, a2, f12 | factor |
+| 38 | `reradiating_exchange` | e1, e2, a1, a2, f12 | factor |
+| 39 | `shielded_plates_exchange` | e1, e2, e_shield, shields (whole number 0 to 65535) | factor |
+| 40 | `gray_enclosure_heat_flows` | n, f (n*n), area (n), emissivity (n), eb (n) | q (n values) |
+| 41 | `sphere_to_parallel_rectangle_offset` | x0, x1, y0, y1, h | factor |
+| 42 | `sphere_to_coaxial_annulus` | r_inner, r_outer, h | factor |
+| 43 | `sphere_to_triangle` | p0, p1, p2 (3 values each) | factor |
+| 44 | `parallel_cylinders_unequal` | r1, r2, d | factor |
