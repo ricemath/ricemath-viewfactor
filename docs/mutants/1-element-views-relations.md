@@ -28,3 +28,10 @@ The tests are in `tests/mutants_1_element_views_relations.rs` and the private
 | `relations.rs:111,116` (`+` to `*` or `-`, delete unary `-`) | Summation accepts exactly two epsilons of excess for two terms and rejects three. |
 | `relations.rs:305` (six listed mutations) | Exact-solution systems exercise later rows and columns, retain the maximum pivot, and preserve the first equal-magnitude pivot. |
 | `relations.rs:321:24` (`+` to `*`) | The private solver tests check that eliminated columns remain exactly zero in the workspace. |
+
+Validation uses cargo-mutants 27.1.0 with two workers (the repository CPU limit).
+The unrestricted 517-mutant campaign was interrupted for the session time limit;
+two targeted campaigns select the exact 34 mutations supplied in the work packet.
+The second campaign includes the positive-subnormal disk regression added after
+the first campaign exposed premature underflow. The full unrestricted campaign
+remains unverified; these counts apply to the supplied 34 mutations only.
