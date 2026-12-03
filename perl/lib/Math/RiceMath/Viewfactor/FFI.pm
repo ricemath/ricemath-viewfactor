@@ -9,21 +9,25 @@ use Math::RiceMath::Viewfactor::Error;
 
 sub library {
     my $root = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
-    my $file = $^O eq 'darwin' ? 'libricemath_viewfactor_capi.dylib'
+    my $file
+        = $^O eq 'darwin'
+        ? 'libricemath_viewfactor_capi.dylib'
         : 'libricemath_viewfactor_capi.so';
     my $default = File::Spec->rel2abs( File::Spec->catfile( $root, 'target', 'release', $file ) );
-    my $path = $ENV{RICEMATH_VIEWFACTOR_LIB} // $default;
+    my $path    = $ENV{RICEMATH_VIEWFACTOR_LIB} // $default;
     return $path if -f $path;
     return Math::RiceMath::Viewfactor::Error::LibraryNotFound->throw(
-        { message => "C library not found: RICEMATH_VIEWFACTOR_LIB=$path; repository default=$default" }
+        {   message =>
+                "C library not found: RICEMATH_VIEWFACTOR_LIB=$path; repository default=$default"
+        }
     );
 }
 
 sub create {
     my $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib( library() );
-    $ffi->type( 'record(Math::RiceMath::Viewfactor::FFI::Detail)*' => 'detail' );
-    $ffi->type( 'record(Math::RiceMath::Viewfactor::FFI::Rect)*' => 'rect' );
+    $ffi->type( 'record(Math::RiceMath::Viewfactor::FFI::Detail)*'  => 'detail' );
+    $ffi->type( 'record(Math::RiceMath::Viewfactor::FFI::Rect)*'    => 'rect' );
     $ffi->type( 'record(Math::RiceMath::Viewfactor::FFI::RectF32)*' => 'rect_f32' );
     return $ffi;
 }
@@ -32,9 +36,15 @@ sub create {
 package Math::RiceMath::Viewfactor::FFI::Detail;
 use FFI::Platypus::Record;
 record_layout_1(
-    'sint32' => 'code', 'uint32' => 'set', 'uint64' => 'expected', 'uint64' => 'found',
-    'uint64' => 'index', 'double' => 'expected_value', 'double' => 'found_value',
-    'string(32)' => 'field', 'string(128)' => 'reason',
+    'sint32'      => 'code',
+    'uint32'      => 'set',
+    'uint64'      => 'expected',
+    'uint64'      => 'found',
+    'uint64'      => 'index',
+    'double'      => 'expected_value',
+    'double'      => 'found_value',
+    'string(32)'  => 'field',
+    'string(128)' => 'reason',
 );
 
 ## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes belong with the internal loader.

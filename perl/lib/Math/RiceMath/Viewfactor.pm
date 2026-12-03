@@ -10,51 +10,61 @@ use Math::RiceMath::Viewfactor::FFI;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
-my $ffi = Math::RiceMath::Viewfactor::FFI::create();
+my $ffi       = Math::RiceMath::Viewfactor::FFI::create();
 my $kind_name = $ffi->function( 'rm_viewfactor_error_kind_name', ['sint32'], 'string' );
 my @functions = (
-    [ 'cylinder_end_to_end', 'r h' ], [ 'cylinder_end_to_side', 'r h' ],
-    [ 'cylinder_side_to_end', 'r h' ], [ 'cylinder_side_to_self', 'r h' ],
-    [ 'coaxial_cylinders_outer_to_inner', 'r_inner r_outer l' ],
-    [ 'coaxial_cylinders_inner_to_outer', 'r_inner r_outer l' ],
-    [ 'coaxial_cylinders_outer_to_self', 'r_inner r_outer l' ],
-    [ 'coaxial_cylinders_outer_to_end', 'r_inner r_outer l' ],
-    [ 'coaxial_disks', 'r1 r2 h' ], [ 'disk_to_coaxial_annulus', 'r1 r_inner r_outer h' ],
-    [ 'annulus_to_coaxial_disk', 'r_inner r_outer r2 h' ],
-    [ 'annulus_to_coaxial_annulus', 'r1_inner r1_outer r2_inner r2_outer h' ],
-    [ 'element_to_parallel_rectangle', 'a b c' ],
-    [ 'element_to_perpendicular_rectangle', 'a b c' ],
-    [ 'element_to_coaxial_disk', 'r h' ], [ 'element_to_sphere', 'r d' ],
-    [ 'element_to_parallel_rectangle_offset', 'x0 x1 y0 y1 c' ],
+    [ 'cylinder_end_to_end',                       'r h' ],
+    [ 'cylinder_end_to_side',                      'r h' ],
+    [ 'cylinder_side_to_end',                      'r h' ],
+    [ 'cylinder_side_to_self',                     'r h' ],
+    [ 'coaxial_cylinders_outer_to_inner',          'r_inner r_outer l' ],
+    [ 'coaxial_cylinders_inner_to_outer',          'r_inner r_outer l' ],
+    [ 'coaxial_cylinders_outer_to_self',           'r_inner r_outer l' ],
+    [ 'coaxial_cylinders_outer_to_end',            'r_inner r_outer l' ],
+    [ 'coaxial_disks',                             'r1 r2 h' ],
+    [ 'disk_to_coaxial_annulus',                   'r1 r_inner r_outer h' ],
+    [ 'annulus_to_coaxial_disk',                   'r_inner r_outer r2 h' ],
+    [ 'annulus_to_coaxial_annulus',                'r1_inner r1_outer r2_inner r2_outer h' ],
+    [ 'element_to_parallel_rectangle',             'a b c' ],
+    [ 'element_to_perpendicular_rectangle',        'a b c' ],
+    [ 'element_to_coaxial_disk',                   'r h' ],
+    [ 'element_to_sphere',                         'r d' ],
+    [ 'element_to_parallel_rectangle_offset',      'x0 x1 y0 y1 c' ],
     [ 'element_to_perpendicular_rectangle_offset', 'd y0 y1 z0 z1' ],
-    [ 'element_to_parallel_disk_offset', 'r h e' ],
-    [ 'element_to_parallel_annulus_offset', 'r_inner r_outer h e' ],
-    [ 'parallel_rectangles_offset', 'r1 r2 z' ],
-    [ 'perpendicular_rectangles_offset', 'r1 r2' ],
+    [ 'element_to_parallel_disk_offset',           'r h e' ],
+    [ 'element_to_parallel_annulus_offset',        'r_inner r_outer h e' ],
+    [ 'parallel_rectangles_offset',                'r1 r2 z' ],
+    [ 'perpendicular_rectangles_offset',           'r1 r2' ],
 );
+
 for my $row (@functions) {
     for my $suffix ( q{}, '_f32' ) {
         my ( $name, $arguments ) = @{$row};
         $name .= $suffix;
-        my @args = split /\s+/msx, $arguments;
+        my @args      = split /\s+/msx, $arguments;
         my $rectangle = $name =~ /rectangles_offset/msx;
-        my $type = $suffix ? 'float' : 'double';
-        my @types = map { $rectangle && /^r[12]$/msx ? "rect$suffix" : $type } @args;
-        my $call = $ffi->function( "rm_viewfactor_$name", [ @types, "$type*", 'detail' ], 'sint32' );
+        my $type      = $suffix ? 'float' : 'double';
+        my @types     = map { $rectangle && /^r[12]$/msx ? "rect$suffix" : $type } @args;
+        my $call
+            = $ffi->function( "rm_viewfactor_$name", [ @types, "$type*", 'detail' ], 'sint32' );
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined public functions.
         no strict 'refs';
         *{$name} = sub {
             croak "$name expects: $arguments" if @_ != @args;
             my @values = @_;
             if ($rectangle) {
-                my $record_class = 'Math::RiceMath::Viewfactor::FFI::' . ( $suffix ? 'RectF32' : 'Rect' );
-                @values[0, 1] = map { $record_class->new( %{$_} ) } @values[0, 1];
+                my $record_class
+                    = 'Math::RiceMath::Viewfactor::FFI::' . ( $suffix ? 'RectF32' : 'Rect' );
+                @values[ 0, 1 ] = map { $record_class->new( %{$_} ) } @values[ 0, 1 ];
             }
             my $detail = Math::RiceMath::Viewfactor::FFI::Detail->new();
-            my $out = 0;
+            my $out    = 0;
             my $status = $call->call( @values, \$out, $detail );
-            croak( Math::RiceMath::Viewfactor::Error->from_detail(
-                $status, $detail, $kind_name->call($status) ) ) if $status;
+            croak(
+                Math::RiceMath::Viewfactor::Error->from_detail(
+                    $status, $detail, $kind_name->call($status)
+                )
+            ) if $status;
             return $out;
         };
         push @EXPORT_OK, $name;
