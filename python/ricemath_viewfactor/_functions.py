@@ -3,22 +3,13 @@
 
 import ctypes as ct
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import make_dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import LIB, RECTS, Detail
 
-
-@dataclass(frozen=True)
-class Rect:
-    """Rectangle bounds in the core order x0, x1, y0, y1."""
-
-    x0: float
-    x1: float
-    y0: float
-    y1: float
-
+Rect = make_dataclass("Rect", [(p, float) for p in ["x0", "x1", "y0", "y1"]], frozen=True)
 
 FUNCTIONS = {
     "coaxial_disks": "r1 r2 h",
@@ -48,17 +39,11 @@ FUNCTIONS = {
 
 def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
     """Create a checked call with the core's parameter names and C precision."""
-    signature = Signature(
-        [
-            Parameter(
-                p,
-                Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=Rect if p in ("r1", "r2") and "rectangles_offset" in name else float,
-            )
-            for p in parameters.split()
-        ],
-        return_annotation=float,
-    )
+    parameters_list = []
+    for p in parameters.split():
+        annotation = Rect if p in ("r1", "r2") and "rectangles_offset" in name else float
+        parameters_list.append(Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=annotation))
+    signature = Signature(parameters_list, return_annotation=float)
     typ = ct.c_float if single else ct.c_double
     public_name = name + ("_f32" if single else "")
     native = getattr(LIB, "rm_viewfactor_" + public_name)
