@@ -40,9 +40,9 @@ def check(code: int, detail: Detail) -> None:
     if code:
         errors = dict(
             zip(
-                list(ErrorKind)[1:],
+                (int(k) for k in list(ErrorKind)[1:]),
                 (InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError),
                 strict=True,
-            )
+            ),
         )
         raise errors.get(code & 255, UnknownError)(code, detail)
