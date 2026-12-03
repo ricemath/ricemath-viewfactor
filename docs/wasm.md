@@ -9,7 +9,7 @@ It has no import. It is not published.
 | --- | --- | --- |
 | 1 | Crate, call exports, functions of `cylinder_enclosure`, `disk_pairs`, `element_views`, `offset_rectangles` | done |
 | 2 | The other function numbers | done |
-| 3 | JavaScript wrapper | open |
+| 3 | JavaScript wrapper | done |
 | 4 | Gate step: types check and fixture replay | open |
 | 5 | This document in full, and the example | open |
 
@@ -94,3 +94,41 @@ without a C export yet, in module order. All 45 numbers are called. A number abo
 | 42 | `sphere_to_coaxial_annulus` | r_inner, r_outer, h | factor |
 | 43 | `sphere_to_triangle` | p0, p1, p2 (3 values each) | factor |
 | 44 | `parallel_cylinders_unequal` | r1, r2, d | factor |
+
+## JavaScript wrapper
+
+`wasm/js/viewfactor.js` is an ES module for Node 22 and browsers. It has no import and no network
+use, and it computes nothing: every number comes from the module. Types are in
+`wasm/js/viewfactor.d.ts` (hand-written) and in JSDoc.
+
+Exports:
+
+- `STATUS`: frozen object with the C kinds (`OK` 0 to `UNKNOWN_ERROR` 5) and `BAD_CALL: 100`.
+- `ViewfactorError`: extends `Error`; members `status`, `code` (name of the kind), `input` (the
+  `field` of the detail record), `reason`, and `detail` (a frozen object with the field names of the
+  detail struct).
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It returns
+  `version`, `exports`, `functionNames`, `f64` and `f32`. A function number is found by its name in
+  `functionNames`.
+
+Each of `f64` and `f32` has `call(name, args)` and one camelCase member per function, made from one
+table of (member, function name, argument names). The views of the memory are made again after each
+export call, because the memory can grow. An unknown name throws status 100 and no call is made.
+A call that fails throws `ViewfactorError`. A result of one value is a number; a longer result
+(`gray_enclosure_heat_flows`) is a frozen array. Array arguments are flattened in order.
+
+The member of a function is its name in camelCase: `parallel_rectangles` is `parallelRectangles`,
+`gray_enclosure_heat_flows` is `grayEnclosureHeatFlows`, and so on for all 45 functions.
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load, ViewfactorError } from './wasm/js/viewfactor.js';
+
+const m = await load(await readFile('ricemath_viewfactor_wasm.wasm'));
+console.log(m.f64.parallelRectangles(1, 2, 3));
+try {
+  m.f64.coaxialDisks(-1, 2, 1.5);
+} catch (e) {
+  if (e instanceof ViewfactorError) console.log(e.status, e.code, e.input);
+}
+```
