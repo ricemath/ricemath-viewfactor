@@ -130,3 +130,33 @@ fn cylinder_f32_rounds_promoted_intermediates() -> Result<(), Error> {
     }
     Ok(())
 }
+
+#[test]
+fn perpendicular_intervals_touching_zero_preserve_translation() -> Result<(), Error> {
+    let first = Rect {
+        x0: 0.0_f64,
+        x1: 1.0,
+        y0: -1.0,
+        y1: 0.0,
+    };
+    let second = Rect {
+        y0: 1.0,
+        y1: 2.0,
+        ..first
+    };
+    let shifted_first = Rect {
+        y0: 1.0,
+        y1: 2.0,
+        ..first
+    };
+    let shifted_second = Rect {
+        y0: 3.0,
+        y1: 4.0,
+        ..second
+    };
+    let actual = perpendicular_rectangles_offset(first, second)?;
+    let shifted = perpendicular_rectangles_offset(shifted_first, shifted_second)?;
+    assert!(actual > 0.0);
+    assert_eq!(actual.to_bits(), shifted.to_bits());
+    Ok(())
+}
