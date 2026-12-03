@@ -141,6 +141,12 @@ fn row(file: &str, line_no: usize, columns: &[&str], line: &str) -> Result<Strin
             args.push(item.parse::<f64>().map_err(|e| format!("{at}: {item}: {e}"))?);
         }
     }
+    // These files have a trailing placeholder column after the last argument of the function.
+    match name {
+        "annulus_to_coaxial_disk" => args.truncate(4),
+        "element_to_parallel_disk_offset" => args.truncate(3),
+        _ => {}
+    }
     let number = u32::try_from(number).map_err(|e| format!("{at}: {e}"))?;
     let mut out = Vec::new();
     let single = file.ends_with("_f32");
