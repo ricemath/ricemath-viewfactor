@@ -90,7 +90,9 @@ const FILES: [(&str, &str); 20] = [
 ];
 
 /// Columns that hold no argument.
-const NOT_ARGS: [&str; 9] = ["function", "error", "o", "o_dec", "scale", "k", "x", "work", "q"];
+const NOT_ARGS: [&str; 9] = [
+    "function", "error", "o", "o_dec", "scale", "k", "x", "work", "q",
+];
 
 fn hex(list: &[f64]) -> String {
     if list.is_empty() {
@@ -98,7 +100,12 @@ fn hex(list: &[f64]) -> String {
     }
     let mut text = String::new();
     for (i, v) in list.iter().enumerate() {
-        let _ = write!(text, "{}{:016x}", if i == 0 { "" } else { "," }, v.to_bits());
+        let _ = write!(
+            text,
+            "{}{:016x}",
+            if i == 0 { "" } else { "," },
+            v.to_bits()
+        );
     }
     text
 }
@@ -109,17 +116,12 @@ fn field_of(f: &ricemath_viewfactor_capi::Fault) -> String {
         .field
         .iter()
         .take_while(|&&c| c != 0)
-        .map(|&c| char::from(c.cast_unsigned()))
+        .map(|&c| char::from(c.to_ne_bytes()[0]))
         .collect()
 }
 
 // One row: the line, or the text of the failure.
-fn row(
-    file: &str,
-    line_no: usize,
-    columns: &[&str],
-    line: &str,
-) -> Result<Option<String>, String> {
+fn row(file: &str, line_no: usize, columns: &[&str], line: &str) -> Result<Option<String>, String> {
     let at = format!("{file}:{line_no}");
     let fields: Vec<&str> = line.split('\t').collect();
     if fields.len() != columns.len() {
@@ -143,7 +145,10 @@ fn row(
             continue;
         }
         for item in f.split(',').filter(|s| !s.is_empty()) {
-            args.push(item.parse::<f64>().map_err(|e| format!("{at}: {item}: {e}"))?);
+            args.push(
+                item.parse::<f64>()
+                    .map_err(|e| format!("{at}: {item}: {e}"))?,
+            );
         }
     }
     // These files have a trailing placeholder column after the last argument of the function.
@@ -172,7 +177,10 @@ fn row(
             if !ok {
                 return Err(format!("{at}: expected {e}, got code {}", f.detail().code));
             }
-            (f.detail().code, if field.is_empty() { "-".into() } else { field })
+            (
+                f.detail().code,
+                if field.is_empty() { "-".into() } else { field },
+            )
         }
         // The module has one list for the whole enclosure: it cannot hold a row whose sizes
         // disagree (the core refuses those with an error row, the module refuses the list).
@@ -195,8 +203,13 @@ fn row(
 fn run() -> Result<Vec<String>, String> {
     let mut lines = Vec::new();
     for (file, text) in FILES {
-        let mut rows = text.lines().enumerate().filter(|(_, l)| !l.starts_with('#'));
-        let (_, header) = rows.next().ok_or_else(|| format!("{file}: no column line"))?;
+        let mut rows = text
+            .lines()
+            .enumerate()
+            .filter(|(_, l)| !l.starts_with('#'));
+        let (_, header) = rows
+            .next()
+            .ok_or_else(|| format!("{file}: no column line"))?;
         let columns: Vec<&str> = header.split('\t').collect();
         for (i, line) in rows {
             lines.extend(row(file, i + 1, &columns, line)?);
