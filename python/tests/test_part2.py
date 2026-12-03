@@ -101,3 +101,19 @@ def test_rust_bits(name: str, number: int, *, single: bool) -> None:
             successes += 1
     assert successes >= 2
     assert errors >= 1
+
+
+@pytest.mark.parametrize("single", [False, True])
+def test_buffer_and_count_edges(*, single: bool) -> None:
+    """Given malformed buffers or counts, when called, then reject before unsafe access."""
+    suffix = "_f32" if single else ""
+    shield = getattr(vf, "shielded_plates_exchange" + suffix)
+    for count in (-1, 2**32):
+        with pytest.raises(OverflowError):
+            shield(1, 1, 1, count)
+    with pytest.raises(ValueError, match="three coordinates"):
+        getattr(vf, "sphere_to_triangle" + suffix)([], [0, 0, 1], [1, 0, 1])
+    for work, q, field, position in [([], [0], "work", 9), ([0, 0], [], "q", 11)]:
+        with pytest.raises(vf.InvalidInputError) as caught:
+            getattr(vf, "gray_enclosure_heat_flows" + suffix)(1, [1], [1], [1], [10], work, q)
+        assert (caught.value.name, caught.value.position) == (field, position)

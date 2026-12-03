@@ -439,19 +439,13 @@ vf!("Sphere to parallel rectangle offset.", rm_viewfactor_sphere_to_parallel_rec
 vf!("Sphere to coaxial annulus.", rm_viewfactor_sphere_to_coaxial_annulus, rm_viewfactor_sphere_to_coaxial_annulus_f32, ricemath_viewfactor::sphere_views::sphere_to_coaxial_annulus, r_inner, r_outer, h);
 #[rustfmt::skip]
 vf!("Parallel cylinders unequal.", rm_viewfactor_parallel_cylinders_unequal, rm_viewfactor_parallel_cylinders_unequal_f32, ricemath_viewfactor::tubes_2d::parallel_cylinders_unequal, r1, r2, d);
-/// Shielded plates exchange.
-/// # Safety
-/// Pointers must be aligned and valid for their stated lengths (points: three elements).
-/// Mutable buffers and optional detail must not overlap any other argument.
+#[doc = "Shielded plates exchange.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_viewfactor_shielded_plates_exchange(e1: f64, e2: f64, e_shield: f64, shields: u32, out: *mut f64, detail: *mut RmViewfactorErrorDetail) -> i32 {
     finish(run(out, 4, &["e1", "e2", "e_shield", "shields"], || ricemath_viewfactor::relations::shielded_plates_exchange(e1, e2, e_shield, shields)), detail)
 }
-/// Sphere to triangle.
-/// # Safety
-/// Pointers must be aligned and valid for their stated lengths (points: three elements).
-/// Mutable buffers and optional detail must not overlap any other argument.
+#[doc = "Sphere to triangle.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_viewfactor_sphere_to_triangle(p0: *const f64, p1: *const f64, p2: *const f64, out: *mut f64, detail: *mut RmViewfactorErrorDetail) -> i32 {
@@ -468,10 +462,7 @@ pub unsafe extern "C" fn rm_viewfactor_sphere_to_triangle(p0: *const f64, p1: *c
         ricemath_viewfactor::sphere_views::sphere_to_triangle(p0, p1, p2)
     }), detail)
 }
-/// Gray enclosure heat flows.
-/// # Safety
-/// Pointers must be aligned and valid for their stated lengths (points: three elements).
-/// Mutable buffers and optional detail must not overlap any other argument.
+#[doc = "Gray enclosure heat flows.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_viewfactor_gray_enclosure_heat_flows(n: usize, f: *const f64, f_len: usize, area: *const f64, area_len: usize, emissivity: *const f64, emissivity_len: usize, eb: *const f64, eb_len: usize, work: *mut f64, work_len: usize, q: *mut f64, q_len: usize, detail: *mut RmViewfactorErrorDetail) -> i32 {
@@ -495,19 +486,13 @@ pub unsafe extern "C" fn rm_viewfactor_gray_enclosure_heat_flows(n: usize, f: *c
         ricemath_viewfactor::relations::gray_enclosure_heat_flows(n, f, area, emissivity, eb, work, q)
     }), detail)
 }
-/// Shielded plates exchange.
-/// # Safety
-/// Pointers must be aligned and valid for their stated lengths (points: three elements).
-/// Mutable buffers and optional detail must not overlap any other argument.
+#[doc = "Shielded plates exchange.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_viewfactor_shielded_plates_exchange_f32(e1: f32, e2: f32, e_shield: f32, shields: u32, out: *mut f32, detail: *mut RmViewfactorErrorDetail) -> i32 {
     finish(run(out, 4, &["e1", "e2", "e_shield", "shields"], || ricemath_viewfactor::relations::shielded_plates_exchange(e1, e2, e_shield, shields)), detail)
 }
-/// Sphere to triangle.
-/// # Safety
-/// Pointers must be aligned and valid for their stated lengths (points: three elements).
-/// Mutable buffers and optional detail must not overlap any other argument.
+#[doc = "Sphere to triangle.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_viewfactor_sphere_to_triangle_f32(p0: *const f32, p1: *const f32, p2: *const f32, out: *mut f32, detail: *mut RmViewfactorErrorDetail) -> i32 {
@@ -524,10 +509,7 @@ pub unsafe extern "C" fn rm_viewfactor_sphere_to_triangle_f32(p0: *const f32, p1
         ricemath_viewfactor::sphere_views::sphere_to_triangle(p0, p1, p2)
     }), detail)
 }
-/// Gray enclosure heat flows.
-/// # Safety
-/// Pointers must be aligned and valid for their stated lengths (points: three elements).
-/// Mutable buffers and optional detail must not overlap any other argument.
+#[doc = "Gray enclosure heat flows.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_viewfactor_gray_enclosure_heat_flows_f32(n: usize, f: *const f32, f_len: usize, area: *const f32, area_len: usize, emissivity: *const f32, emissivity_len: usize, eb: *const f32, eb_len: usize, work: *mut f32, work_len: usize, q: *mut f32, q_len: usize, detail: *mut RmViewfactorErrorDetail) -> i32 {
