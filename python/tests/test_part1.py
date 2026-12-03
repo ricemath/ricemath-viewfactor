@@ -41,10 +41,14 @@ def test_public_api() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when importing, then both lookup locations appear."""
     missing = str(tmp_path / "missing-library")
-    command = [sys.executable, "-c", "import ricemath_viewfactor"]
     env = os.environ | {"RICEMATH_VIEWFACTOR_LIB": missing}
     result = subprocess.run(
-        command, env=env, capture_output=True, text=True, check=False, timeout=10
+        [sys.executable, "-c", "import ricemath_viewfactor"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
     )
     require(
         result.returncode
