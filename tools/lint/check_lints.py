@@ -24,10 +24,10 @@ Prints "check_lints: <path>: <fault>" per fault and exits 1; else
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import tomllib
@@ -193,6 +193,28 @@ def files(root: pathlib.Path, suffixes: tuple[str, ...]) -> list[pathlib.Path]:
     )
 
 
+def run_captured(argv: list[str]) -> tuple[str, str]:
+    """Run argv (no shell) with posix_spawn and return its stdout and stderr text."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out_path = pathlib.Path(tmp) / "out"
+        err_path = pathlib.Path(tmp) / "err"
+        with out_path.open("wb") as out, err_path.open("wb") as err:
+            pid = os.posix_spawn(
+                argv[0],
+                argv,
+                os.environ,
+                file_actions=[
+                    (os.POSIX_SPAWN_DUP2, out.fileno(), 1),
+                    (os.POSIX_SPAWN_DUP2, err.fileno(), 2),
+                ],
+            )
+            os.waitpid(pid, 0)
+        return (
+            out_path.read_text(encoding="utf-8", errors="replace"),
+            err_path.read_text(encoding="utf-8", errors="replace"),
+        )
+
+
 def significant(text: str) -> list[str]:
     """Return the lines of a text without blank lines and # comment lines."""
     return [
@@ -329,31 +351,28 @@ def rule_r5(root: pathlib.Path) -> list[str]:
     ]
     if not py:
         return []
-    run = subprocess.run(        [
-            ruff,
-            "check",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--output-format",
-            "json",
-            "--exit-zero",
-            *py,
-        ],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    argv = [
+        ruff,
+        "check",
+        "--config",
+        str(root / "tools" / "lint" / "ruff.toml"),
+        "--output-format",
+        "json",
+        "--exit-zero",
+        str(root / "tools"),
+        str(root / "tests"),
+    ]
+    stdout, stderr = run_captured(argv)
     try:
         found = {
             (
                 pathlib.Path(d["filename"]).resolve().relative_to(root.resolve()).as_posix(),
                 d["code"],
             )
-            for d in json.loads(run.stdout or "[]")
+            for d in json.loads(stdout or "[]")
         }
     except (ValueError, KeyError):
-        return [f"ruff: no JSON output: {run.stderr.strip()[:200]}"]
+        return [f"ruff: no JSON output: {stderr.strip()[:200]}"]
     if found != want:
         extra = sorted(found - want)
         gone = sorted(want - found)
