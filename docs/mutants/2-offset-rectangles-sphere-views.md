@@ -46,3 +46,17 @@ The threshold helper test does not duplicate its formula: it checks the
 specified branch behavior for an infinite square of a finite side ratio.
 The offset tests use translation invariance and the separate common-edge API;
 no new fixture values or production formulas are embedded in the tests.
+
+## Verification
+
+With cargo-mutants 27.1.0, selecting exactly the 22 mutations listed in the
+work packet completed in four minutes: 16 caught, six missed, no timeouts,
+and no unviable mutations. Every missed mutation is in the equivalent table.
+The subtraction-to-division mutation at `offset_rectangles.rs:180` was also
+rerun separately against the final regression file and was caught.
+
+The unrestricted six-file command found 849 mutations. Its initial baseline
+run was interrupted after 72 outcomes because its measured throughput would
+exceed the session time limit; it is not a completed unrestricted scan.
+The two survivors reported before interruption were the two NaN predicates,
+which the completed 22-case run subsequently caught.
