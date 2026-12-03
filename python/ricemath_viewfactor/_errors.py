@@ -33,24 +33,11 @@ class ViewfactorError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-class InvalidInputError(ViewfactorError, ValueError):
-    """An invalid geometry argument."""
-
-
-class NoValueError(ViewfactorError, ArithmeticError):
-    """A numerical failure."""
-
-
-class NullPointerError(ViewfactorError, ValueError):
-    """A required C pointer was null."""
-
-
-class PanicError(ViewfactorError, ArithmeticError):
-    """The C boundary caught a panic."""
-
-
-class UnknownError(ViewfactorError):
-    """The C boundary returned an unknown error."""
+InvalidInputError = type("InvalidInputError", (ViewfactorError, ValueError), {})
+NoValueError = type("NoValueError", (ViewfactorError, ArithmeticError), {})
+NullPointerError = type("NullPointerError", (ViewfactorError, ValueError), {})
+PanicError = type("PanicError", (ViewfactorError, ArithmeticError), {})
+UnknownError = type("UnknownError", (ViewfactorError,), {})
 
 
 def check(code: int, detail: Detail) -> None:
