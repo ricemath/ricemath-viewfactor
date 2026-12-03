@@ -3,13 +3,22 @@
 
 import ctypes as ct
 from collections.abc import Callable
-from dataclasses import make_dataclass
+from dataclasses import dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import LIB, RECTS, Detail
 
-Rect = make_dataclass("Rect", [(p, float) for p in ["x0", "x1", "y0", "y1"]], frozen=True)
+
+@dataclass(frozen=True)
+class Rect:
+    """Rectangle bounds in its plane."""
+
+    x0: float
+    x1: float
+    y0: float
+    y1: float
+
 
 FUNCTIONS = {
     "coaxial_disks": "r1 r2 h",
@@ -48,7 +57,7 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
     public_name = name + ("_f32" if single else "")
     native = getattr(LIB, "rm_viewfactor_" + public_name)
 
-    def function(*args: float, **kwargs: float) -> float:
+    def function(*args: float | Rect, **kwargs: float | Rect) -> float:
         bound = signature.bind(*args, **kwargs)
         values = [
             ct.byref(RECTS[typ](v.x0, v.x1, v.y0, v.y1)) if isinstance(v, Rect) else v
@@ -58,6 +67,7 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
         check(native(*values, ct.byref(out), ct.byref(detail)), detail)
         return out.value
 
-    function.__name__, function.__doc__ = public_name, f"View factor: {name}{signature}."
-    function.__signature__ = signature
+    function.__dict__.update(__signature__=signature)
+    function.__name__ = public_name
+    setattr(function, "__doc__", f"View factor: {name}{signature}.")
     return function
