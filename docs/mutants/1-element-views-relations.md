@@ -38,3 +38,7 @@ remains unverified; these counts apply to the supplied 34 mutations only.
 
 Final targeted result: 34 tested, 23 caught, 11 missed (the table above),
 zero timeouts and zero unviable mutations. New test binaries finish in 0.01 seconds or less.
+
+The project gate exited 0 with `GATE GREEN`, using
+`XDG_CACHE_HOME="$PWD/target/gate-cache" nice -n 10 tools/gate.sh`
+to keep the Go analyzer cache inside the writable checkout.
