@@ -380,10 +380,30 @@ pub extern "C" fn rm_viewfactor_wasm_version() -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ricemath_viewfactor::Error;
-
     type Row = (u32, &'static [f64]);
-    const CASES: [Row; 22] = [
+    const CASES: [Row; 44] = [
+        (0, &[0.5, 1.0, 2.0]),
+        (1, &[1.0, 2.0, 3.0]),
+        (2, &[1.0, 2.0, 3.0]),
+        (9, &[1.0, 2.0]),
+        (10, &[1.0, 2.0, 3.0]),
+        (11, &[1.0, 2.0]),
+        (12, &[5.0, 3.0, 2.0]),
+        (13, &[1.0, 2.0]),
+        (14, &[1.0, 2.0, 1.0]),
+        (15, &[1.0, 2.0, 0.5, 1.0]),
+        (16, &[1.0, 3.0]),
+        (17, &[1.0, 2.0]),
+        (18, &[1.0, 3.0]),
+        (19, &[1.0, -1.0, 1.0, 3.0]),
+        (25, &[0.2, 0.3]),
+        (37, &[0.5, 0.6, 1.0, 2.0, 0.4]),
+        (38, &[0.5, 0.6, 1.0, 2.0, 0.4]),
+        (39, &[0.5, 0.6, 0.7, 2.0]),
+        (41, &[0.0, 1.0, 0.0, 1.0, 1.0]),
+        (42, &[0.5, 1.0, 1.0]),
+        (43, &[1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0]),
+        (44, &[1.0, 2.0, 4.0]),
         (5, &[1.0, 2.0]),
         (6, &[1.0, 2.0]),
         (7, &[1.0, 2.0]),
@@ -439,7 +459,33 @@ mod tests {
             34 => ev::element_to_parallel_disk_offset(a(0), a(1), a(2)),
             35 => ev::element_to_parallel_annulus_offset(a(0), a(1), a(2), a(3)),
             24 => ricemath_viewfactor::parallel_rectangles_offset(r(0), r(4), a(8)),
-            _ => off::perpendicular_rectangles_offset(r(0), r(4)),
+            0 => ricemath_viewfactor::reciprocity(a(0), a(1), a(2)),
+            1 => ricemath_viewfactor::parallel_rectangles(a(0), a(1), a(2)),
+            2 => ricemath_viewfactor::perpendicular_rectangles(a(0), a(1), a(2)),
+            9 => ricemath_viewfactor::sphere_to_coaxial_disk(a(0), a(1)),
+            10 => ricemath_viewfactor::sphere_to_rectangle_corner(a(0), a(1), a(2)),
+            11 => ricemath_viewfactor::concentric_spheres(a(0), a(1)),
+            12 => ricemath_viewfactor::crossed_strings(a(0), a(1), a(2)),
+            13 => ricemath_viewfactor::parallel_strips(a(0), a(1)),
+            14 => ricemath_viewfactor::strips_common_edge(a(0), a(1), a(2)),
+            15 => ricemath_viewfactor::parallel_strips_offset(a(0), a(1), a(2), a(3)),
+            16 => ricemath_viewfactor::parallel_cylinders(a(0), a(1)),
+            17 => ricemath_viewfactor::concentric_cylinders(a(0), a(1)),
+            18 => ricemath_viewfactor::plane_to_tube_row(a(0), a(1)),
+            19 => ricemath_viewfactor::strip_to_cylinder(a(0), a(1), a(2), a(3)),
+            25 => ricemath_viewfactor::summation_remainder(&[a(0), a(1)]),
+            37 => ricemath_viewfactor::relations::two_surface_exchange(a(0), a(1), a(2), a(3), a(4)),
+            38 => ricemath_viewfactor::relations::reradiating_exchange(a(0), a(1), a(2), a(3), a(4)),
+            39 => ricemath_viewfactor::relations::shielded_plates_exchange(a(0), a(1), a(2), 2),
+            41 => sv::sphere_to_parallel_rectangle_offset(a(0), a(1), a(2), a(3), a(4)),
+            42 => sv::sphere_to_coaxial_annulus(a(0), a(1), a(2)),
+            43 => sv::sphere_to_triangle(
+                [a(0), a(1), a(2)],
+                [a(3), a(4), a(5)],
+                [a(6), a(7), a(8)],
+            ),
+            44 => tb::parallel_cylinders_unequal(a(0), a(1), a(2)),
+            _ =>off::perpendicular_rectangles_offset(r(0), r(4)),
         }
     }
 
@@ -500,7 +546,61 @@ mod tests {
     }
 
     #[test]
+    fn a_core_error_of_each_new_module_gives_its_code() {
+        let field = |c: u8| STATE.with_borrow(|s| s.detail.field.first().copied() == Some(c.cast_signed()));
+        for (f, x, code, name) in [
+            (1_u32, &[1.0, -1.0, 1.0][..], 513, b'b'),
+            (0, &[2.0, 1.0, 1.0], 257, b'f'),
+            (11, &[2.0, 1.0], 513, b'r'),
+            (13, &[-1.0, 1.0], 257, b'w'),
+            (16, &[1.0, -3.0], 513, b'd'),
+        ] {
+            load(x);
+            assert_eq!(rm_viewfactor_wasm_call(f), code, "function {f}");
+            assert!(field(name), "field of function {f}");
+            no_result();
+        }
+        load(&[1.0, 0.5, 1.0, 1.0, 1.0]);
+        assert_eq!(rm_viewfactor_wasm_call(40), 100);
+    }
+
+    #[test]
+    fn the_gray_enclosure_gives_the_core_flows() {
+        let x = [2.0, 0.5, 0.5, 0.5, 0.5, 1.0, 2.0, 0.8, 0.6, 10.0, 5.0];
+        load(&x);
+        assert_eq!(rm_viewfactor_wasm_call(40), 0);
+        let (mut work, mut q) = ([0.0_f64; 6], [0.0_f64; 2]);
+        let core = ricemath_viewfactor::relations::gray_enclosure_heat_flows(
+            2,
+            &x[1..5],
+            &x[5..7],
+            &x[7..9],
+            &x[9..11],
+            &mut work,
+            &mut q,
+        );
+        assert!(core.is_ok());
+        assert_eq!(
+            result().iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            q.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+        );
+        assert_eq!(rm_viewfactor_wasm_call_f32(40), 0);
+        assert_eq!(result().len(), 2);
+        load(&[1.0, 0.5, 1.0, 1.0, 1.0]);
+        assert_eq!(rm_viewfactor_wasm_call(40) & 255, 1);
+        no_result();
+    }
+
+    #[test]
     fn a_wrong_call_gives_100_and_no_result() {
+        load(&[1.0, 2.0, 3.0]);
+        assert_eq!(rm_viewfactor_wasm_call(1), 0);
+        load(&[1.0, 2.0]);
+        assert_eq!(rm_viewfactor_wasm_call(1), RM_VIEWFACTOR_WASM_BAD_CALL);
+        no_result();
+        load(&[0.5, 0.6, 0.7, 1.5]);
+        assert_eq!(rm_viewfactor_wasm_call(39), RM_VIEWFACTOR_WASM_BAD_CALL);
+        no_result();
         load(&[1.0]);
         assert_eq!(rm_viewfactor_wasm_call(5), RM_VIEWFACTOR_WASM_BAD_CALL);
         no_result();
