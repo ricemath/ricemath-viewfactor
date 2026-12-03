@@ -22,6 +22,36 @@ FUNCTIONS = {
 }
 
 
+def prepare(name: str, values: list, typ: type) -> list:
+    """Convert fixed points, slices and unsigned counts to C storage."""
+    if name == "shielded_plates_exchange":
+        values[3] = operator.index(values[3])
+        if not 0 <= values[3] <= 0xFFFFFFFF:
+            message = "shields must fit uint32"
+            raise OverflowError(message)
+    if name == "sphere_to_triangle":
+        if any(len(v) != 3 for v in values):
+            message = "points must have three coordinates"
+            raise ValueError(message)
+        values = [(typ * 3)(*v) for v in values]
+    if name == "summation_remainder":
+        values = [(typ * len(values[0]))(*values[0]), len(values[0])]
+    return values
+
+def enclosure(native: Callable, values: list, typ: type) -> None:
+    """Call the enclosure solver and copy workspace and heat flows back."""
+    targets = values[-2:]
+        n = operator.index(values[0])
+        if not 0 <= n <= ct.c_size_t(-1).value:
+            message = "n must fit size_t"
+        raise OverflowError(message)
+        buffers = [(typ * len(v))(*v) for v in values[1:]]
+        values = [n, *[item for v in buffers for item in (v, len(v))]]
+        detail = Detail()
+        check(native(*values, ct.byref(detail)), detail)
+        for target, buffer in zip((targets[0], targets[1]), buffers[-2:], strict=True):
+            target[:] = buffer[:]
+
 def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
     """Create a checked call with the core's parameter names and C precision."""
     kind = Parameter.POSITIONAL_OR_KEYWORD
@@ -44,27 +74,10 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
             ct.byref(RECTS[typ](v.x0, v.x1, v.y0, v.y1)) if isinstance(v, Rect) else v
             for v in bound.arguments.values()
         ]
-        if name == "shielded_plates_exchange":
-            values[3] = operator.index(values[3])
-            if not 0 <= values[3] <= 0xFFFFFFFF:
-                raise OverflowError("shields must fit uint32")
-        if name == "sphere_to_triangle":
-            if any(len(v) != 3 for v in values):
-                raise ValueError("points must have three coordinates")
-            values = [(typ * 3)(*v) for v in values]
-        if name == "summation_remainder":
-            values = [(typ * len(values[0]))(*values[0]), len(values[0])]
         if name == "gray_enclosure_heat_flows":
-            n = operator.index(values[0])
-            if not 0 <= n <= ct.c_size_t(-1).value:
-                raise OverflowError("n must fit size_t")
-            buffers = [(typ * len(v))(*v) for v in values[1:]]
-            values = [n, *[item for v in buffers for item in (v, len(v))]]
-            detail = Detail()
-            check(native(*values, ct.byref(detail)), detail)
-            for target, buffer in zip((bound.arguments["work"], bound.arguments["q"]), buffers[-2:], strict=True):
-                target[:] = buffer[:]
+            enclosure(native, values, typ)
             return None
+        values = prepare(name, values, typ)
         out, detail = typ(), Detail()
         check(native(*values, ct.byref(out), ct.byref(detail)), detail)
         return out.value
