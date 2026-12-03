@@ -22,9 +22,9 @@ sub library {
 sub create {
     my $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib( library() );
-    $ffi->type( 'record(Math::RiceMath::Viewfactor::FFI::Detail)' => 'detail' );
-    $ffi->type( 'record(Math::RiceMath::Viewfactor::FFI::Rect)' => 'rect' );
-    $ffi->type( 'record(Math::RiceMath::Viewfactor::FFI::RectF32)' => 'rect_f32' );
+    $ffi->type( 'record(Math::RiceMath::Viewfactor::FFI::Detail)*' => 'detail' );
+    $ffi->type( 'record(Math::RiceMath::Viewfactor::FFI::Rect)*' => 'rect' );
+    $ffi->type( 'record(Math::RiceMath::Viewfactor::FFI::RectF32)*' => 'rect_f32' );
     return $ffi;
 }
 

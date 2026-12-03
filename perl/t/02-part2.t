@@ -28,7 +28,9 @@ sub replay {
 my $results = $ENV{RICEMATH_VIEWFACTOR_RESULTS} or croak 'native Rust results are required';
 open my $fh, '<', $results or croak "native results: $!";
 my %seen;
-while ( my $line = <$fh> ) {
+my @lines = <$fh>;
+close $fh or croak "native results: $!";
+for my $line (@lines) {
     chomp $line;
     my ( $tag, $precision, $number, $case, $args, $expected, $status ) = split /\t/msx, $line;
     next if $tag ne 'R' || $status || !exists $name_for{$number};
@@ -53,7 +55,6 @@ while ( my $line = <$fh> ) {
     is( pack( $format, $actual ), pack( $format, $native ), "$name Rust bits: $case" );
     $seen{$name}++;
 }
-close $fh or croak "native results: $!";
 for my $name (@names) {
     is( $seen{$name}, 2, "$name has two native cases" );
     is( $seen{"${name}_f32"}, 2, "${name}_f32 has two native cases" );
