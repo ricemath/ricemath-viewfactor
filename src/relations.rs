@@ -360,6 +360,24 @@ mod mutation_tests {
     }
 
     #[test]
+    fn largest_pivot_wins_over_later_smaller_candidate() -> Result<(), Error> {
+        // Substitution of (1,2,3) satisfies all three integer equations.
+        let mut work = [
+            1.0_f64, 1.0, 1.0, 6.0, 4.0, 2.0, 1.0, 11.0, 2.0, 8.0, 2.0, 24.0,
+        ];
+        solve_radiosity(3, 4, &mut work)?;
+        // The first pivot must be 4, rather than the later candidate 2.
+        assert_eq!(work.first().copied(), Some(4.0));
+        for (row, expected) in work.chunks_exact(4).zip([1.0, 2.0, 3.0]) {
+            let solved = row.last().copied().ok_or(Error::NoValue {
+                reason: "missing solution",
+            })?;
+            assert!((solved - expected).abs() <= 8.0 * f64::EPSILON);
+        }
+        Ok(())
+    }
+
+    #[test]
     fn equal_magnitude_pivots_keep_first_row() -> Result<(), Error> {
         // x=1 and -x+y=1 have solution (1,2); equal pivot magnitudes
         // must retain the first equation, as required by the solver order.
