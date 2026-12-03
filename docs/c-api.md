@@ -102,8 +102,7 @@ The table lists all 45 functions exposed by this C interface. Names omit the
 | `tubes_2d` | `parallel_cylinders_unequal` | `r1, r2, d` |
 
 The enclosure solver has no scalar `out`: it writes caller-owned `work` and `q`.
-Buffers must be non-null, aligned, valid for their counts, and must not overlap
-mutable storage or detail. Core errors identify the corresponding C argument.
+Buffers must be non-null, aligned, valid for their counts, and must not overlap mutable storage or detail. Core errors identify the corresponding C argument.
 As in the core solver, work and q may be partly modified on arithmetic failure.
 
 ## Status codes and outputs
