@@ -10,6 +10,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from unittest import TestCase
 
 import pytest
 import ricemath_viewfactor as vf
@@ -18,10 +19,7 @@ from ricemath_viewfactor import _functions, _native
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def require(condition: object) -> None:
-    """Check a contract even when Python runs with optimization enabled."""
-    if not condition:
-        pytest.fail("ctypes contract mismatch")
+require = TestCase().assertTrue
 
 
 def test_public_api() -> None:
@@ -43,13 +41,10 @@ def test_public_api() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when importing, then both lookup locations appear."""
     missing = str(tmp_path / "missing-library")
+    command = [sys.executable, "-c", "import ricemath_viewfactor"]
+    env = os.environ | {"RICEMATH_VIEWFACTOR_LIB": missing}
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_viewfactor"],
-        env=os.environ | {"RICEMATH_VIEWFACTOR_LIB": missing},
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=10,
+        command, env=env, capture_output=True, text=True, check=False, timeout=10
     )
     require(
         result.returncode
@@ -87,11 +82,8 @@ def test_rust_bits(name: str, *, single: bool) -> None:
                 else v
                 for v in args
             ]
-            code = getattr(_native.LIB, "rm_viewfactor_" + function.__name__)(
-                *values,
-                ct.byref(out),
-                ct.byref(detail),
-            )
+            native = getattr(_native.LIB, "rm_viewfactor_" + function.__name__)
+            code = native(*values, ct.byref(out), ct.byref(detail))
             require(
                 (error.status, error.kind, error.name, error.reason, error.position)
                 == (
