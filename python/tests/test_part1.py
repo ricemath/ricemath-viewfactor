@@ -21,7 +21,7 @@ CHECK = unittest.TestCase()
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def require(condition: bool) -> None:
+def require(condition: object) -> None:
     """Fail a contract check without relying on optimized-away assertions."""
     if not condition:
         pytest.fail("ctypes contract mismatch")
@@ -42,12 +42,12 @@ def test_public_api() -> None:
                 for node in stub.body
                 if isinstance(node, ast.ImportFrom)
                 for alias in node.names
-            }
+            },
         )
         if inspect.isfunction(value := getattr(vf, name)):
             require(
                 list(inspect.signature(value).parameters)
-                == [arg.arg for arg in declarations[name].args.args]
+                == [arg.arg for arg in declarations[name].args.args],
             )
     require(f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
@@ -122,7 +122,7 @@ def test_rust_bits(name: str, *, single: bool) -> None:
                     int(status),
                     "" if field == "-" else field,
                     (int(status) >> 8) - 1 if int(status) >> 8 else None,
-                )
+                ),
             )
             require(isinstance(error, ValueError if error.kind == 1 else ArithmeticError))
             require(error.reason)
