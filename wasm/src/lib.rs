@@ -130,7 +130,9 @@ fn enclosure_size(args: &[f64]) -> Option<usize> {
 fn count_ok(function: u32, names: &[&str], args: &[f64]) -> bool {
     match function {
         25 => true,
-        39 => args.len() == names.len() && args.get(3).is_some_and(|&s| whole(s, u16::MAX).is_some()),
+        39 => {
+            args.len() == names.len() && args.get(3).is_some_and(|&s| whole(s, u16::MAX).is_some())
+        }
         40 => enclosure_size(args).is_some(),
         _ => args.len() == names.len(),
     }
@@ -475,18 +477,20 @@ mod tests {
             18 => ricemath_viewfactor::plane_to_tube_row(a(0), a(1)),
             19 => ricemath_viewfactor::strip_to_cylinder(a(0), a(1), a(2), a(3)),
             25 => ricemath_viewfactor::summation_remainder(&[a(0), a(1)]),
-            37 => ricemath_viewfactor::relations::two_surface_exchange(a(0), a(1), a(2), a(3), a(4)),
-            38 => ricemath_viewfactor::relations::reradiating_exchange(a(0), a(1), a(2), a(3), a(4)),
+            37 => {
+                ricemath_viewfactor::relations::two_surface_exchange(a(0), a(1), a(2), a(3), a(4))
+            }
+            38 => {
+                ricemath_viewfactor::relations::reradiating_exchange(a(0), a(1), a(2), a(3), a(4))
+            }
             39 => ricemath_viewfactor::relations::shielded_plates_exchange(a(0), a(1), a(2), 2),
             41 => sv::sphere_to_parallel_rectangle_offset(a(0), a(1), a(2), a(3), a(4)),
             42 => sv::sphere_to_coaxial_annulus(a(0), a(1), a(2)),
-            43 => sv::sphere_to_triangle(
-                [a(0), a(1), a(2)],
-                [a(3), a(4), a(5)],
-                [a(6), a(7), a(8)],
-            ),
+            43 => {
+                sv::sphere_to_triangle([a(0), a(1), a(2)], [a(3), a(4), a(5)], [a(6), a(7), a(8)])
+            }
             44 => tb::parallel_cylinders_unequal(a(0), a(1), a(2)),
-            _ =>off::perpendicular_rectangles_offset(r(0), r(4)),
+            _ => off::perpendicular_rectangles_offset(r(0), r(4)),
         }
     }
 
@@ -548,7 +552,8 @@ mod tests {
 
     #[test]
     fn a_core_error_of_each_new_module_gives_its_code() {
-        let field = |c: u8| STATE.with_borrow(|s| s.detail.field.first().copied() == Some(c.cast_signed()));
+        let field =
+            |c: u8| STATE.with_borrow(|s| s.detail.field.first().copied() == Some(c.cast_signed()));
         for (f, x, code, name) in [
             (1_u32, &[1.0, -1.0, 1.0][..], 513, b'b'),
             (0, &[2.0, 1.0, 1.0], 257, b'f'),
