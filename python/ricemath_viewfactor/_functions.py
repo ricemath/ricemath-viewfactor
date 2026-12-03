@@ -54,24 +54,18 @@ def enclosure(native: Callable, values: list, typ: type) -> None:
         target[:] = buffer[:]
 
 
-def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
+def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | None]:
     """Create a checked call with the core's parameter names and C precision."""
     kind = Parameter.POSITIONAL_OR_KEYWORD
-    signature = Signature([Parameter(p, kind) for p in parameters.split()], return_annotation=float)
+    signature = Signature(
+        [Parameter(p, kind) for p in parameters.split()],
+        return_annotation=None if name == "gray_enclosure_heat_flows" else float,
+    )
     typ = ct.c_float if single else ct.c_double
     public_name = name + ("_f32" if single else "")
     native = getattr(LIB, "rm_viewfactor_" + public_name)
 
-    if name in {
-        "two_surface_exchange",
-        "reradiating_exchange",
-        "sphere_to_parallel_rectangle_offset",
-        "sphere_to_coaxial_annulus",
-        "parallel_cylinders_unequal",
-        "shielded_plates_exchange",
-        "sphere_to_triangle",
-        "gray_enclosure_heat_flows",
-    }:
+    if native.argtypes is None:
         codes = {
             "shielded_plates_exchange": "ddduDe",
             "sphere_to_triangle": "DDDDe",
@@ -82,7 +76,7 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
             code = code.translate(str.maketrans("dD", "fF"))
         native.restype, native.argtypes = ct.c_int32, [KINDS.get(k, ct.c_uint32) for k in code]
 
-    def function(*args: float | Rect, **kwargs: float | Rect) -> float:
+    def function(*args: float | Rect, **kwargs: float | Rect) -> float | None:
         bound = signature.bind(*args, **kwargs)
         values = [
             ct.byref(RECTS[typ](v.x0, v.x1, v.y0, v.y1)) if isinstance(v, Rect) else v
