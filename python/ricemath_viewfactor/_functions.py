@@ -4,7 +4,7 @@
 import ast
 import ctypes as ct
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import make_dataclass
 from inspect import Parameter, Signature
 from pathlib import Path
 
@@ -12,15 +12,7 @@ from ._errors import check
 from ._native import LIB, RECTS, Detail
 
 
-@dataclass(frozen=True)
-class Rect:
-    """Rectangle bounds in its plane."""
-
-    x0: float
-    x1: float
-    y0: float
-    y1: float
-
+Rect = make_dataclass("Rect", [(p, float) for p in "x0 x1 y0 y1".split()], frozen=True)
 
 # The stub is the single source of public parameter names.
 FUNCTIONS = {
@@ -32,11 +24,17 @@ FUNCTIONS = {
 
 def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
     """Create a checked call with the core's parameter names and C precision."""
-    parameters_list = []
-    for p in parameters.split():
-        annotation = Rect if p in ("r1", "r2") and "rectangles_offset" in name else float
-        parameters_list.append(Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=annotation))
-    signature = Signature(parameters_list, return_annotation=float)
+    signature = Signature(
+        [
+            Parameter(
+                p,
+                Parameter.POSITIONAL_OR_KEYWORD,
+                annotation=Rect if "rectangles_offset" in name and p != "z" else float,
+            )
+            for p in parameters.split()
+        ],
+        return_annotation=float,
+    )
     typ = ct.c_float if single else ct.c_double
     public_name = name + ("_f32" if single else "")
     native = getattr(LIB, "rm_viewfactor_" + public_name)
