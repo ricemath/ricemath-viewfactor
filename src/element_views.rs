@@ -375,3 +375,19 @@ pub fn element_to_parallel_annulus_offset<T: Float>(
         T::TWO * h * h * (d / si) * ((ai * q + ri * ri * ao) / (ai * so + ao * si)) / so
     })
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::offset_parts;
+
+    #[test]
+    fn radius_at_height_preserves_small_offset_square() {
+        // With r=h, q-r² is exactly e²; subtracting rounded squares loses it.
+        let e = 1.0_f64 / 134_217_728.0;
+        let (_, difference, _) = offset_parts(1.0, 1.0, e);
+        assert_eq!(
+            difference.to_bits(),
+            (1.0_f64 / 18_014_398_509_481_984.0).to_bits()
+        );
+    }
+}

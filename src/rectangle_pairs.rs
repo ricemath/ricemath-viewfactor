@@ -182,3 +182,17 @@ pub fn perpendicular_rectangles<T: Float>(w: T, h: T, l: T) -> Result<T, Error> 
         + yy * log_part(y, x, r, r2);
     finite_value((j + T::from_f64(0.25) * lsum) / (T::PI * x))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::d_term;
+    use crate::Float;
+
+    #[test]
+    fn series_limit_uses_closed_form_for_overflowed_square() {
+        // A finite side ratio may have an infinite square. At the threshold,
+        // the specified closed form propagates it rather than using the series.
+        assert!(Float::is_nan(d_term(0.25_f64, 0.0625, f64::INFINITY)));
+        assert!(Float::is_nan(d_term(0.25_f32, 0.0625, f32::INFINITY)));
+    }
+}
