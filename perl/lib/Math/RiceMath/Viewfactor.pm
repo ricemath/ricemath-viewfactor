@@ -10,8 +10,9 @@ use Math::RiceMath::Viewfactor::FFI;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
-my $ffi       = Math::RiceMath::Viewfactor::FFI::create();
-my $kind_name = $ffi->function( 'rm_viewfactor_error_kind_name', ['sint32'], 'string' );
+# Without FFI::Platypus the module still compiles; each function then croaks when called.
+my $ffi = Math::RiceMath::Viewfactor::FFI::available() ? Math::RiceMath::Viewfactor::FFI::create() : undef;
+my $kind_name = $ffi && $ffi->function( 'rm_viewfactor_error_kind_name', ['sint32'], 'string' );
 my @functions = (
     [ 'cylinder_end_to_end',                       'r h' ],
     [ 'cylinder_end_to_side',                      'r h' ],
@@ -64,6 +65,13 @@ for my $row (@functions) {
     for my $suffix ( q{}, '_f32' ) {
         my ( $name, $arguments ) = @{$row};
         $name .= $suffix;
+        if ( !$ffi ) {
+            ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined public functions.
+            no strict 'refs';
+            *{$name} = sub { croak "$name needs FFI::Platypus, which is not installed" };
+            push @EXPORT_OK, $name;
+            next;
+        }
         my @args      = split /\s+/msx, $arguments;
         my $rectangle = $name =~ /rectangles_offset/msx;
         my $type      = $suffix ? 'float' : 'double';

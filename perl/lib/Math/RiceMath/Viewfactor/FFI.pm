@@ -22,6 +22,10 @@ sub library {
     );
 }
 
+sub available {
+    return eval { require FFI::Platypus; 1 } ? 1 : 0;
+}
+
 my $records_done;
 
 sub records {
