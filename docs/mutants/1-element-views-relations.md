@@ -1,4 +1,4 @@
-Previously uncaught: 34; killed by this row: 22; equivalent: 12.
+Previously uncaught: 34; killed by this row: 23; equivalent: 11.
 
 Locations below refer to the original production line numbers, which this row preserves.
 The tests are in `tests/mutants_1_element_views_relations.rs` and the private
@@ -17,11 +17,6 @@ The tests are in `tests/mutants_1_element_views_relations.rs` and the private
 | `relations.rs:165:35`, `reradiating_exchange` | `&&` to `||` | The newly admitted cases have exactly one zero path and a positive denominator, so their added conductance is zero. |
 | `relations.rs:165:44`, `reradiating_exchange` | `>` to `>=` | The newly admitted right=0 case has left>0 and ratio>=1, so its added conductance is exactly zero. |
 | `relations.rs:304:20`, `solve_radiosity` | `+` to `*` | Starting the pivot scan at k instead of k+1 only compares the finite pivot magnitude with itself, which cannot satisfy strict greater-than. |
-| `relations.rs:321:24`, `solve_radiosity` | `+` to `*` | The extra update touches only the already-eliminated column k, which subsequent pivot scans, elimination updates and back substitution never read. |
-
-The last equivalence concerns the solver result and public heat flows: the
-caller-provided workspace has no specified post-call contents except its role as scratch
-storage; the extra lower-triangle value does not affect any calculation.
 
 | Killed locations | Regression evidence |
 |---|---|
@@ -32,3 +27,4 @@ storage; the extra lower-triangle value does not affect any calculation.
 | `relations.rs:61` (`+` to `*` or `-`) | Reciprocity accepts positive excesses up to exactly two epsilons. |
 | `relations.rs:111,116` (`+` to `*` or `-`, delete unary `-`) | Summation accepts exactly two epsilons of excess for two terms and rejects three. |
 | `relations.rs:305` (six listed mutations) | Exact-solution systems exercise later rows and columns, retain the maximum pivot, and preserve the first equal-magnitude pivot. |
+| `relations.rs:321:24` (`+` to `*`) | The private solver tests check that eliminated columns remain exactly zero in the workspace. |
