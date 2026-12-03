@@ -29,7 +29,9 @@ class Detail(ct.Structure):
 
 RECTS = {
     typ: type(
-        "NativeRect", (ct.Structure,), {"_fields_": [(p, typ) for p in ("x0", "x1", "y0", "y1")]}
+        "NativeRect",
+        (ct.Structure,),
+        {"_fields_": [(p, typ) for p in ("x0", "x1", "y0", "y1")]},
     )
     for typ in (ct.c_double, ct.c_float)
 }
@@ -114,18 +116,18 @@ PROTOTYPES = (
     ("perpendicular_rectangles_offset", "i", "RRDe"),
     ("perpendicular_rectangles_offset_f32", "i", "rrFe"),
 )
-KINDS = dict(
-    d=ct.c_double,
-    f=ct.c_float,
-    i=ct.c_int32,
-    s=ct.c_size_t,
-    c=ct.c_char_p,
-    D=ct.POINTER(ct.c_double),
-    F=ct.POINTER(ct.c_float),
-    R=ct.POINTER(RECTS[ct.c_double]),
-    r=ct.POINTER(RECTS[ct.c_float]),
-    e=ct.POINTER(Detail),
-)
+KINDS = {
+    "d": ct.c_double,
+    "f": ct.c_float,
+    "i": ct.c_int32,
+    "s": ct.c_size_t,
+    "c": ct.c_char_p,
+    "D": ct.POINTER(ct.c_double),
+    "F": ct.POINTER(ct.c_float),
+    "R": ct.POINTER(RECTS[ct.c_double]),
+    "r": ct.POINTER(RECTS[ct.c_float]),
+    "e": ct.POINTER(Detail),
+}
 
 
 def load() -> ct.CDLL:
