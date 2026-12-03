@@ -33,6 +33,7 @@ def test_public_api() -> None:
     for name in vf.__all__:
         require(name in declarations)
         if inspect.isfunction(value := getattr(vf, name)):
+            require(value.__doc__)
             require(
                 list(inspect.signature(value).parameters) == [arg.arg for arg in node.args.args]
                 if isinstance(node := declarations[name], ast.FunctionDef)
@@ -73,8 +74,9 @@ def test_rust_bits(name: str, *, single: bool) -> None:
         args: list[float | vf.Rect] = [
             struct.unpack("<d", bytes.fromhex(v)[::-1])[0] for v in arguments.split(",")
         ]
+        args: list[float | vf.Rect] = list(scalars)
         if "rectangles_offset" in name:
-            args = [vf.Rect(*args[:4]), vf.Rect(*args[4:8]), *args[8:]]
+            args = [vf.Rect(*scalars[:4]), vf.Rect(*scalars[4:8]), *scalars[8:]]
         function = getattr(vf, name + ("_f32" if single else ""))
         if int(status):
             with pytest.raises(vf.ViewfactorError) as caught:

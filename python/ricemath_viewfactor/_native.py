@@ -94,7 +94,11 @@ def load() -> ct.CDLL:
     library = ct.CDLL(str(path.resolve()))
     for name, result, args in PROTOTYPES:
         function = getattr(library, "rm_viewfactor_" + name)
-        function.__dict__.update(restype=KINDS[result], argtypes=[KINDS[k] for k in args])
+        for attribute, value in {
+            "restype": KINDS[result],
+            "argtypes": [KINDS[k] for k in args],
+        }.items():
+            setattr(function, attribute, value)
     return library
 
 
