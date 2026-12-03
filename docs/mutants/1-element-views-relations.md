@@ -35,3 +35,6 @@ two targeted campaigns select the exact 34 mutations supplied in the work packet
 The second campaign includes the positive-subnormal disk regression added after
 the first campaign exposed premature underflow. The full unrestricted campaign
 remains unverified; these counts apply to the supplied 34 mutations only.
+
+Final targeted result: 34 tested, 23 caught, 11 missed (the table above),
+zero timeouts and zero unviable mutations. New test binaries finish in 0.01 seconds or less.
