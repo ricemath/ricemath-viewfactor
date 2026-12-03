@@ -24,7 +24,7 @@ def test_public_api() -> None:
     """Given public exports, when inspecting stubs, then names and signatures agree."""
     tree = ast.parse((ROOT / "python/ricemath_viewfactor/__init__.pyi").read_text())
     names = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.alias))}
-    assert set(vars(vf)["__all__"]) <= names
+    require(set(vars(vf)["__all__"]) <= names)
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
             value = getattr(vf, node.name)
@@ -33,7 +33,7 @@ def test_public_api() -> None:
                 and list(inspect.signature(value).parameters)
                 == [arg.arg for arg in node.args.args],
             )
-    assert f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text()
+    require(f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -74,8 +74,8 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             with pytest.raises(vf.ViewfactorError) as caught:
                 function(*args)
             error = caught.value
-            assert error.name == ("" if field == "-" else field)
-            assert isinstance(error, ValueError if error.kind == 1 else ArithmeticError)
+            require(error.name == ("" if field == "-" else field))
+            require(isinstance(error, ValueError if error.kind == 1 else ArithmeticError))
             typ = ct.c_float if single else ct.c_double
             detail, out = _native.Detail(), typ()
             values = [
@@ -86,12 +86,12 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             ]
             native = getattr(_native.LIB, "rm_viewfactor_" + function.__name__)
             code = native(*values, ct.byref(out), ct.byref(detail))
-            assert vars(error) == vars(vf.ViewfactorError(code, detail))
+            require(vars(error) == vars(vf.ViewfactorError(code, detail)))
             errors += 1
         else:
             # Hex comes from one Rust core run; f32 results there are widened to f64.
             expected = struct.unpack("<d", bytes.fromhex(results)[::-1])[0]
             fmt = "<f" if single else "<d"
-            assert struct.pack(fmt, function(*args)) == struct.pack(fmt, expected)
+            require(struct.pack(fmt, function(*args)) == struct.pack(fmt, expected))
             successes += 1
-    assert successes > 1 and errors
+    require(successes > 1 and errors)
