@@ -412,11 +412,8 @@ vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfact
 vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_element_to_parallel_annulus_offset, rm_viewfactor_element_to_parallel_annulus_offset_f32, ricemath_viewfactor::element_views::element_to_parallel_annulus_offset, r_inner, r_outer, h, e);
 #[rustfmt::skip]
 fn rectangle_pair<T: ricemath_viewfactor::Float>(r1: *const RmViewfactorRect<T>, r2: *const RmViewfactorRect<T>, z: Option<T>, out: *mut T, detail: *mut RmViewfactorErrorDetail) -> i32 {
-    for (position, pointer, field) in [(0, r1, "r1"), (1, r2, "r2")] {
-        if pointer.is_null() {
-            return finish(Err(null_fault(position, field)), detail);
-        }
-    }
+    if r1.is_null() { return finish(Err(null_fault(0, "r1")), detail); }
+    if r2.is_null() { return finish(Err(null_fault(1, "r2")), detail); }
     let position = if z.is_some() { 3 } else { 2 };
     let result = run(out, position, &["r1", "r2", "z"], || {
         // SAFETY: r1 is non-null; exports require aligned readable rectangles.
