@@ -1,0 +1,6 @@
+VIEWF-WASM-5: wasm example, docs sections, gate step, README/CHANGELOG/PLAN lines
+
+The expected-output block of docs/wasm.md is empty: the wasm32 target is not installed here, so
+the example could not run. The changed-number try was not done for the same reason.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
