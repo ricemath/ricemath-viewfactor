@@ -59,7 +59,9 @@ PROTOTYPES[51:55] = [PROTOTYPES[i] for i in (51, 53, 52, 54)]
 KINDS = {"d": ct.c_double, "f": ct.c_float, "i": ct.c_int32, "s": ct.c_size_t, "c": ct.c_char_p}
 KINDS.update({k.upper(): ct.POINTER(KINDS[k]) for k in "df"})
 KINDS.update(
-    R=ct.POINTER(RECTS[ct.c_double]), r=ct.POINTER(RECTS[ct.c_float]), e=ct.POINTER(Detail)
+    R=ct.POINTER(RECTS[ct.c_double]),
+    r=ct.POINTER(RECTS[ct.c_float]),
+    e=ct.POINTER(Detail),
 )
 
 

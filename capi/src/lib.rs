@@ -442,7 +442,7 @@ vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfact
 vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_element_to_parallel_disk_offset, rm_viewfactor_element_to_parallel_disk_offset_f32, ricemath_viewfactor::element_views::element_to_parallel_disk_offset, r, h, e);
 #[rustfmt::skip]
 vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_element_to_parallel_annulus_offset, rm_viewfactor_element_to_parallel_annulus_offset_f32, ricemath_viewfactor::element_views::element_to_parallel_annulus_offset, r_inner, r_outer, h, e);
-fn perpendicular_offset<T: Float>(
+fn perpendicular_offset<T: ricemath_viewfactor::Float>(
     r1: *const RmViewfactorRect<T>,
     r2: *const RmViewfactorRect<T>,
     out: *mut T,
