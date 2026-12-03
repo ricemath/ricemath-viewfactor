@@ -84,7 +84,7 @@ export interface Functions {
   reradiatingExchange(e1: Num, e2: Num, a1: Num, a2: Num, f12: Num): number;
   shieldedPlatesExchange(e1: Num, e2: Num, e_shield: Num, shields: Num): number;
   grayEnclosureHeatFlows(n: Num, f: List, area: List, emissivity: List, eb: List): Result;
-  sphereToParallelRectangleOffset(x0: Num, y0: Num, x1: Num, y1: Num, h: Num): number;
+  sphereToParallelRectangleOffset(x0: Num, x1: Num, y0: Num, y1: Num, h: Num): number;
   sphereToCoaxialAnnulus(r_inner: Num, r_outer: Num, h: Num): number;
   sphereToTriangle(p0: List, p1: List, p2: List): number;
   parallelCylindersUnequal(r1: Num, r2: Num, d: Num): number;
