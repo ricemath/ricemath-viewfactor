@@ -163,4 +163,11 @@ with the block below.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
+version 0.1.0
+parallelRectangles(1, 2, 3) = 0.06033138536995367
+coaxialDisks(1, 1, 1) = 0.38196601125010515
+cylinderEndToSide(1, 2) = 0.8284271247461901
+concentricSpheres(1, 2) = 0.25
+parallelStrips(1, 1) = 0.4142135623730951
+error status=257 code=invalid_input input=r1 reason=must be at least 0
 ```
