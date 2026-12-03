@@ -24,6 +24,7 @@ is( [ sort @Math::RiceMath::Viewfactor::EXPORT_OK ],
 
 # Given fixture inputs, when called through Perl, then bits match one native Rust run
 # (wasm/examples/fixture_results.rs, invoked by the gate), including f32 rounding.
+sub replay {
 my $results = $ENV{RICEMATH_VIEWFACTOR_RESULTS} or croak 'native Rust results are required';
 open my $fh, '<', $results or croak "native results: $!";
 my %seen;
@@ -57,6 +58,10 @@ for my $name (@names) {
     is( $seen{$name}, 2, "$name has two native cases" );
     is( $seen{"${name}_f32"}, 2, "${name}_f32 has two native cases" );
 }
+
+return;
+}
+replay();
 
 # Given invalid first arguments in each module, when called, then C details survive.
 for my $case (
