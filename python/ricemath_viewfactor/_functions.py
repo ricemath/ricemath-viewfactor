@@ -11,8 +11,7 @@ from pathlib import Path
 from ._errors import check
 from ._native import LIB, RECTS, Detail
 
-
-Rect = make_dataclass("Rect", [(p, float) for p in "x0 x1 y0 y1".split()], frozen=True)
+Rect = make_dataclass("Rect", [(p, float) for p in ["x0", "x1", "y0", "y1"]], frozen=True)
 
 # The stub is the single source of public parameter names.
 FUNCTIONS = {
@@ -24,14 +23,13 @@ FUNCTIONS = {
 
 def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
     """Create a checked call with the core's parameter names and C precision."""
+    annotations = dict.fromkeys(parameters.split(), float)
+    if "rectangles_offset" in name:
+        annotations.update(r1=Rect, r2=Rect)
     signature = Signature(
         [
-            Parameter(
-                p,
-                Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=Rect if "rectangles_offset" in name and p != "z" else float,
-            )
-            for p in parameters.split()
+            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t)
+            for p, t in annotations.items()
         ],
         return_annotation=float,
     )

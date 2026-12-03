@@ -90,16 +90,11 @@ The table lists all 37 functions exposed by this C interface. Names omit the
 | `element_views` | `element_to_coaxial_disk` | `r, h` (radius, separation) |
 | `element_views` | `element_to_sphere` | `r, d` (radius, center distance) |
 | `offset_rectangles` | `parallel_rectangles_offset` | `r1, r2, z` (rectangle pointers, separation) |
-| `cylinder_enclosure` | `coaxial_cylinders_outer_to_inner` | `r_inner, r_outer, l` |
-| `cylinder_enclosure` | `coaxial_cylinders_inner_to_outer` | `r_inner, r_outer, l` |
-| `cylinder_enclosure` | `coaxial_cylinders_outer_to_self` | `r_inner, r_outer, l` |
-| `cylinder_enclosure` | `coaxial_cylinders_outer_to_end` | `r_inner, r_outer, l` |
+| `cylinder_enclosure` | `coaxial_cylinders_outer_to_inner`, `coaxial_cylinders_inner_to_outer`, `coaxial_cylinders_outer_to_self`, `coaxial_cylinders_outer_to_end` | `r_inner, r_outer, l` |
 | `disk_pairs` | `annulus_to_coaxial_disk` | `r_inner, r_outer, r2, h` |
 | `disk_pairs` | `annulus_to_coaxial_annulus` | `r1_inner, r1_outer, r2_inner, r2_outer, h` |
-| `element_views` | `element_to_parallel_rectangle_offset` | `x0, x1, y0, y1, c` |
-| `element_views` | `element_to_perpendicular_rectangle_offset` | `d, y0, y1, z0, z1` |
-| `element_views` | `element_to_parallel_disk_offset` | `r, h, e` |
-| `element_views` | `element_to_parallel_annulus_offset` | `r_inner, r_outer, h, e` |
+| `element_views` | `element_to_parallel_rectangle_offset`, `element_to_perpendicular_rectangle_offset` | `x0, x1, y0, y1, c`; `d, y0, y1, z0, z1` |
+| `element_views` | `element_to_parallel_disk_offset`, `element_to_parallel_annulus_offset` | `r, h, e`; `r_inner, r_outer, h, e` |
 | `offset_rectangles` | `perpendicular_rectangles_offset` | `r1, r2` (rectangle pointers) |
 
 ## Status codes and outputs

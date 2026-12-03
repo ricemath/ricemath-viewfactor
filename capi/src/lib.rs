@@ -314,11 +314,8 @@ vf!("View factor (no unit) of a differential plane element to a coaxial disk. Le
 vf!("View factor (no unit) of a differential plane element to a sphere. Lengths are in one unit of the caller.", rm_viewfactor_element_to_sphere, rm_viewfactor_element_to_sphere_f32, ricemath_viewfactor::element_views::element_to_sphere, r, d);
 /// View factor of parallel rectangles with an offset.
 /// # Safety
-/// Non-null `r1` and `r2` must be valid and aligned for one read each.
-/// `out` must be null or valid and aligned for one write.
-/// `detail` is null, or aligned and valid for a write of one struct, and it does
-/// not overlap another argument. The library does not check overlap.
-/// A thread or task uses its own struct for each call in progress.
+/// Non-null inputs must be aligned and readable; outputs and optional detail must be
+/// aligned, writable, separate caller-owned storage for this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset(
     r1: *const RmViewfactorRect<f64>,
@@ -356,11 +353,8 @@ pub unsafe extern "C" fn rm_viewfactor_summation_remainder(
 }
 /// View factor of parallel rectangles with an offset.
 /// # Safety
-/// Non-null `r1` and `r2` must be valid and aligned for one read each.
-/// `out` must be null or valid and aligned for one write.
-/// `detail` is null, or aligned and valid for a write of one struct, and it does
-/// not overlap another argument. The library does not check overlap.
-/// A thread or task uses its own struct for each call in progress.
+/// Non-null inputs must be aligned and readable; outputs and optional detail must be
+/// aligned, writable, separate caller-owned storage for this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_f32(
     r1: *const RmViewfactorRect<f32>,
