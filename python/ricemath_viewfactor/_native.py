@@ -28,7 +28,6 @@ RECTS = {
     for t in (ct.c_double, ct.c_float)
 }
 
-# Each entry holds the C name and argument kinds, in C export order.
 DECLARATIONS = """\
 error_kind i i;error_kind_name c i;version c -;reciprocity i dddDe;parallel_rectangles i dddDe
 perpendicular_rectangles i dddDe;coaxial_disks i dddDe;disk_to_coaxial_annulus i ddddDe
