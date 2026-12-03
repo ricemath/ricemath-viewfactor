@@ -1,0 +1,116 @@
+# Python package
+
+The package `ricemath_viewfactor` in `python/` calls the C library `capi/` through `ctypes`. It uses
+the standard library only.
+
+## Status
+
+Not published: there is no wheel, no PyPI upload and no release. Use it from this checkout.
+
+## Why ctypes
+
+`ctypes` is in the standard library, so the package has no build step and no dependency. The C
+library already returns the bits of the Rust result, and the package adds no arithmetic.
+
+## Setup
+
+Build the C library, then point Python at the package:
+
+```sh
+cargo build --offline --locked --release -p ricemath-viewfactor-capi
+PYTHONPATH=python RICEMATH_VIEWFACTOR_LIB=target/release/libricemath_viewfactor_capi.so python3 python/examples/example.py
+```
+
+`RICEMATH_VIEWFACTOR_LIB` names the shared library. Without it the package searches its own
+locations and raises `LibraryNotFoundError` when it finds none.
+
+## API
+
+Each function takes the arguments of the core function by position or name, and returns a float.
+The `_f32` form calls the C f32 function. `parallel_rectangles_offset` and
+`perpendicular_rectangles_offset` take two `Rect` values. `gray_enclosure_heat_flows` returns
+`None` and fills its two output lists. `summation_remainder` takes a list of floats.
+
+| Python function | C function |
+| --- | --- |
+| `coaxial_disks`, `coaxial_disks_f32` | `rm_viewfactor_coaxial_disks`, `rm_viewfactor_coaxial_disks_f32` |
+| `disk_to_coaxial_annulus`, `disk_to_coaxial_annulus_f32` | `rm_viewfactor_disk_to_coaxial_annulus`, `rm_viewfactor_disk_to_coaxial_annulus_f32` |
+| `cylinder_end_to_end`, `cylinder_end_to_end_f32` | `rm_viewfactor_cylinder_end_to_end`, `rm_viewfactor_cylinder_end_to_end_f32` |
+| `cylinder_end_to_side`, `cylinder_end_to_side_f32` | `rm_viewfactor_cylinder_end_to_side`, `rm_viewfactor_cylinder_end_to_side_f32` |
+| `cylinder_side_to_end`, `cylinder_side_to_end_f32` | `rm_viewfactor_cylinder_side_to_end`, `rm_viewfactor_cylinder_side_to_end_f32` |
+| `cylinder_side_to_self`, `cylinder_side_to_self_f32` | `rm_viewfactor_cylinder_side_to_self`, `rm_viewfactor_cylinder_side_to_self_f32` |
+| `element_to_parallel_rectangle`, `element_to_parallel_rectangle_f32` | `rm_viewfactor_element_to_parallel_rectangle`, `rm_viewfactor_element_to_parallel_rectangle_f32` |
+| `element_to_perpendicular_rectangle`, `element_to_perpendicular_rectangle_f32` | `rm_viewfactor_element_to_perpendicular_rectangle`, `rm_viewfactor_element_to_perpendicular_rectangle_f32` |
+| `element_to_coaxial_disk`, `element_to_coaxial_disk_f32` | `rm_viewfactor_element_to_coaxial_disk`, `rm_viewfactor_element_to_coaxial_disk_f32` |
+| `element_to_sphere`, `element_to_sphere_f32` | `rm_viewfactor_element_to_sphere`, `rm_viewfactor_element_to_sphere_f32` |
+| `parallel_rectangles_offset`, `parallel_rectangles_offset_f32` | `rm_viewfactor_parallel_rectangles_offset`, `rm_viewfactor_parallel_rectangles_offset_f32` |
+| `coaxial_cylinders_outer_to_inner`, `coaxial_cylinders_outer_to_inner_f32` | `rm_viewfactor_coaxial_cylinders_outer_to_inner`, `rm_viewfactor_coaxial_cylinders_outer_to_inner_f32` |
+| `coaxial_cylinders_inner_to_outer`, `coaxial_cylinders_inner_to_outer_f32` | `rm_viewfactor_coaxial_cylinders_inner_to_outer`, `rm_viewfactor_coaxial_cylinders_inner_to_outer_f32` |
+| `coaxial_cylinders_outer_to_self`, `coaxial_cylinders_outer_to_self_f32` | `rm_viewfactor_coaxial_cylinders_outer_to_self`, `rm_viewfactor_coaxial_cylinders_outer_to_self_f32` |
+| `coaxial_cylinders_outer_to_end`, `coaxial_cylinders_outer_to_end_f32` | `rm_viewfactor_coaxial_cylinders_outer_to_end`, `rm_viewfactor_coaxial_cylinders_outer_to_end_f32` |
+| `annulus_to_coaxial_disk`, `annulus_to_coaxial_disk_f32` | `rm_viewfactor_annulus_to_coaxial_disk`, `rm_viewfactor_annulus_to_coaxial_disk_f32` |
+| `annulus_to_coaxial_annulus`, `annulus_to_coaxial_annulus_f32` | `rm_viewfactor_annulus_to_coaxial_annulus`, `rm_viewfactor_annulus_to_coaxial_annulus_f32` |
+| `element_to_parallel_rectangle_offset`, `element_to_parallel_rectangle_offset_f32` | `rm_viewfactor_element_to_parallel_rectangle_offset`, `rm_viewfactor_element_to_parallel_rectangle_offset_f32` |
+| `element_to_perpendicular_rectangle_offset`, `element_to_perpendicular_rectangle_offset_f32` | `rm_viewfactor_element_to_perpendicular_rectangle_offset`, `rm_viewfactor_element_to_perpendicular_rectangle_offset_f32` |
+| `element_to_parallel_disk_offset`, `element_to_parallel_disk_offset_f32` | `rm_viewfactor_element_to_parallel_disk_offset`, `rm_viewfactor_element_to_parallel_disk_offset_f32` |
+| `element_to_parallel_annulus_offset`, `element_to_parallel_annulus_offset_f32` | `rm_viewfactor_element_to_parallel_annulus_offset`, `rm_viewfactor_element_to_parallel_annulus_offset_f32` |
+| `perpendicular_rectangles_offset`, `perpendicular_rectangles_offset_f32` | `rm_viewfactor_perpendicular_rectangles_offset`, `rm_viewfactor_perpendicular_rectangles_offset_f32` |
+| `parallel_rectangles`, `parallel_rectangles_f32` | `rm_viewfactor_parallel_rectangles`, `rm_viewfactor_parallel_rectangles_f32` |
+| `perpendicular_rectangles`, `perpendicular_rectangles_f32` | `rm_viewfactor_perpendicular_rectangles`, `rm_viewfactor_perpendicular_rectangles_f32` |
+| `reciprocity`, `reciprocity_f32` | `rm_viewfactor_reciprocity`, `rm_viewfactor_reciprocity_f32` |
+| `two_surface_exchange`, `two_surface_exchange_f32` | `rm_viewfactor_two_surface_exchange`, `rm_viewfactor_two_surface_exchange_f32` |
+| `reradiating_exchange`, `reradiating_exchange_f32` | `rm_viewfactor_reradiating_exchange`, `rm_viewfactor_reradiating_exchange_f32` |
+| `sphere_to_coaxial_disk`, `sphere_to_coaxial_disk_f32` | `rm_viewfactor_sphere_to_coaxial_disk`, `rm_viewfactor_sphere_to_coaxial_disk_f32` |
+| `sphere_to_rectangle_corner`, `sphere_to_rectangle_corner_f32` | `rm_viewfactor_sphere_to_rectangle_corner`, `rm_viewfactor_sphere_to_rectangle_corner_f32` |
+| `concentric_spheres`, `concentric_spheres_f32` | `rm_viewfactor_concentric_spheres`, `rm_viewfactor_concentric_spheres_f32` |
+| `sphere_to_parallel_rectangle_offset`, `sphere_to_parallel_rectangle_offset_f32` | `rm_viewfactor_sphere_to_parallel_rectangle_offset`, `rm_viewfactor_sphere_to_parallel_rectangle_offset_f32` |
+| `sphere_to_coaxial_annulus`, `sphere_to_coaxial_annulus_f32` | `rm_viewfactor_sphere_to_coaxial_annulus`, `rm_viewfactor_sphere_to_coaxial_annulus_f32` |
+| `crossed_strings`, `crossed_strings_f32` | `rm_viewfactor_crossed_strings`, `rm_viewfactor_crossed_strings_f32` |
+| `parallel_strips`, `parallel_strips_f32` | `rm_viewfactor_parallel_strips`, `rm_viewfactor_parallel_strips_f32` |
+| `strips_common_edge`, `strips_common_edge_f32` | `rm_viewfactor_strips_common_edge`, `rm_viewfactor_strips_common_edge_f32` |
+| `parallel_strips_offset`, `parallel_strips_offset_f32` | `rm_viewfactor_parallel_strips_offset`, `rm_viewfactor_parallel_strips_offset_f32` |
+| `parallel_cylinders`, `parallel_cylinders_f32` | `rm_viewfactor_parallel_cylinders`, `rm_viewfactor_parallel_cylinders_f32` |
+| `concentric_cylinders`, `concentric_cylinders_f32` | `rm_viewfactor_concentric_cylinders`, `rm_viewfactor_concentric_cylinders_f32` |
+| `plane_to_tube_row`, `plane_to_tube_row_f32` | `rm_viewfactor_plane_to_tube_row`, `rm_viewfactor_plane_to_tube_row_f32` |
+| `strip_to_cylinder`, `strip_to_cylinder_f32` | `rm_viewfactor_strip_to_cylinder`, `rm_viewfactor_strip_to_cylinder_f32` |
+| `parallel_cylinders_unequal`, `parallel_cylinders_unequal_f32` | `rm_viewfactor_parallel_cylinders_unequal`, `rm_viewfactor_parallel_cylinders_unequal_f32` |
+| `summation_remainder`, `summation_remainder_f32` | `rm_viewfactor_summation_remainder`, `rm_viewfactor_summation_remainder_f32` |
+| `shielded_plates_exchange`, `shielded_plates_exchange_f32` | `rm_viewfactor_shielded_plates_exchange`, `rm_viewfactor_shielded_plates_exchange_f32` |
+| `sphere_to_triangle`, `sphere_to_triangle_f32` | `rm_viewfactor_sphere_to_triangle`, `rm_viewfactor_sphere_to_triangle_f32` |
+| `gray_enclosure_heat_flows`, `gray_enclosure_heat_flows_f32` | `rm_viewfactor_gray_enclosure_heat_flows`, `rm_viewfactor_gray_enclosure_heat_flows_f32` |
+
+Result types: `float` (`None` for `gray_enclosure_heat_flows`). Other public names: `Rect`
+(fields `x0`, `x1`, `y0`, `y1`), `ErrorKind`, `LibraryNotFoundError`.
+
+Errors: `ViewfactorError` is the base class. Its subclasses are `InvalidInputError`,
+`NoValueError`, `NullPointerError`, `PanicError` and `UnknownError`. Fields: `status` (the C code),
+`kind`, `kind_name`, `name` (the argument name), `reason`, `position`, and the numeric detail
+fields (`None` when not set).
+
+## Threads
+
+Calls from several threads are safe. The C library has no state, each call makes its own detail
+struct, and `ctypes` releases the interpreter lock during the call.
+`python/tests/test_threads.py` runs every fixture call 4 times from 8 threads.
+
+## Equal bits
+
+`python/tests/test_replay.py` replays every native fixture line. Values equal the Rust core bit for
+bit; errors carry the same status and argument name.
+
+## Example
+
+[python/examples/example.py](../python/examples/example.py) prints the same lines as the C example.
+`python/tests/test_example.py` compares its output with the block below and the block of
+[c-api.md](c-api.md).
+
+<!-- expected output of python/examples/example.py -->
+```text
+opposite: 0.199824895698387
+four sides: 0.800175104301613
+cube remainder: 1.11022302462516e-16
+reciprocity: 0.05
+offset rectangles: 0.167210696884375
+disks f32: 0.381966
+error: 513 kind: 1 position: 1 name: invalid_input field: r_outer reason: must be greater than r_inner
+```
