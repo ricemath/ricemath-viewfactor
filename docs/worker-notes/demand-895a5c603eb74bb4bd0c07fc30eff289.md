@@ -1,4 +1,0 @@
-- start: run gate, find failing step, fix.
-- 2026-12-03T13:46:41Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-895a5c603eb74bb4bd0c07fc30eff289.md.
-- 2026-12-03T13:47:41Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-895a5c603eb74bb4bd0c07fc30eff289.md.
-- fixed perl/t/00-dist.t: package main, croak, 1;, lives{} for require_ok. gate green.
