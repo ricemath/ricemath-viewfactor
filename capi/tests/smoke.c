@@ -65,7 +65,7 @@ static int in_range(double value) { return value >= 0 && value <= 1; }
     RUN(parallel_cylinders_unequal, 1, 2, 4); \
     const T p0[] = {0, 0, 1}; const T p1[] = {1, 0, 1}; const T p2[] = {0, 1, 1}; \
     RUN(sphere_to_triangle, p0, p1, p2); \
-    T matrix[] = {1}; T area[] = {1}; T power[] = {10}; T work[2]; T q[1]; \
+    const T matrix[] = {1}; const T area[] = {1}; const T power[] = {10}; T work[2]; T q[1]; \
     CHECK(#T " enclosure", S(gray_enclosure_heat_flows)(1, matrix, 1, area, 1, area, 1, power, 1, work, 2, q, 1, NULL) == 0); \
     CHECK(#T " enclosure flow", q[0] == 0); \
     out = -7; \
