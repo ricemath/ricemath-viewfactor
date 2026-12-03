@@ -1,6 +1,9 @@
 .perlcriticrc
 .perltidyrc
 lib/Math/RiceMath/Viewfactor.pm
+lib/Math/RiceMath/Viewfactor/FFI.pm
+lib/Math/RiceMath/Viewfactor/Error.pm
 Makefile.PL
 MANIFEST
 t/00-dist.t
+t/02-part2.t
