@@ -31,14 +31,20 @@ fn zero_width_sphere_targets_are_invalid() {
     }
     assert!(matches!(
         sphere_to_coaxial_annulus(1.0_f64, 1.0, 1.0),
-        Err(Error::InvalidInput { name: "r_outer", .. })
+        Err(Error::InvalidInput {
+            name: "r_outer",
+            ..
+        })
     ));
 }
 
 #[test]
 fn zero_holes_skip_nonfinite_disk_arithmetic() -> Result<(), Error> {
     // A zero-radius target contributes exact zero even when the source square overflows.
-    assert_eq!(disk_to_coaxial_annulus(1e200_f64, 0.0, 1.0, 1.0)?.to_bits(), 0);
+    assert_eq!(
+        disk_to_coaxial_annulus(1e200_f64, 0.0, 1.0, 1.0)?.to_bits(),
+        0
+    );
     assert!(annulus_to_coaxial_disk(0.0_f64, 1.0, 1.0, 1.0)?.is_finite());
     Ok(())
 }
@@ -61,8 +67,14 @@ fn tiny_second_rectangle_side_has_exact_zero_limit() -> Result<(), Error> {
 #[test]
 fn annulus_scale_avoids_overflow_at_extreme_aspect_ratios() -> Result<(), Error> {
     // Both a remote target and a distant ring underflow to zero after safe scaling.
-    assert_eq!(sphere_to_coaxial_annulus(0.0_f64, 1e-200, 1e200)?.to_bits(), 0);
-    assert_eq!(sphere_to_coaxial_annulus(5e199_f64, 1e200, 1e-200)?.to_bits(), 0);
+    assert_eq!(
+        sphere_to_coaxial_annulus(0.0_f64, 1e-200, 1e200)?.to_bits(),
+        0
+    );
+    assert_eq!(
+        sphere_to_coaxial_annulus(5e199_f64, 1e200, 1e-200)?.to_bits(),
+        0
+    );
     Ok(())
 }
 
@@ -72,10 +84,18 @@ fn perpendicular_translation_preserves_shared_edge_geometry() -> Result<(), Erro
     for origin in [0.0, 1e308, -1e308] {
         let end = origin + side;
         let width = end - origin;
-        let r = Rect { x0: 0.0, x1: width, y0: origin, y1: end };
+        let r = Rect {
+            x0: 0.0,
+            x1: width,
+            y0: origin,
+            y1: end,
+        };
         let actual = perpendicular_rectangles_offset(r, r)?;
         let expected = perpendicular_rectangles(width, width, width)?;
-        assert!((actual - expected).abs() < 1e-14, "origin={origin}: {actual}");
+        assert!(
+            (actual - expected).abs() < 1e-14,
+            "origin={origin}: {actual}"
+        );
     }
     Ok(())
 }
@@ -97,16 +117,16 @@ fn large_cylinder_lengths_preserve_similarity() -> Result<(), Error> {
 }
 
 #[test]
-fn series_boundary_matches_existing_reference() -> Result<(), Box<dyn core::error::Error>> {
-    for line in include_str!("fixtures/values.tsv").lines() {
-        if line.starts_with("parallel_rectangles\t0.25\t") {
-            let fields: Vec<_> = line.split('\t').collect();
-            let b: f64 = fields[2].parse()?;
-            let expected: f64 = fields[11].parse()?;
-            let actual = parallel_rectangles(0.25_f64, b, 1.0)?;
-            eprintln!("b={b}: actual={actual:?}, expected={expected:?}, ulps={}", actual.to_bits().abs_diff(expected.to_bits()));
-            assert!(actual.to_bits().abs_diff(expected.to_bits()) <= 8);
-        }
+fn cylinder_f32_rounds_promoted_intermediates() -> Result<(), Error> {
+    for (inner, outer, length) in [(1.0_f32, 2.0, 1.0), (0.5, 1.5, 0.25)] {
+        let high = coaxial_cylinders_outer_to_inner(
+            f64::from(inner),
+            f64::from(outer),
+            f64::from(length),
+        )?;
+        let expected: f32 = Float::from_f64(high);
+        let actual = coaxial_cylinders_outer_to_inner(inner, outer, length)?;
+        assert_eq!(actual.to_bits(), expected.to_bits());
     }
     Ok(())
 }
