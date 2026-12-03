@@ -102,12 +102,9 @@ The table lists all 45 functions exposed by this C interface. Names omit the
 | `tubes_2d` | `parallel_cylinders_unequal` | `r1, r2, d` |
 
 The enclosure solver has no scalar `out`: it writes caller-owned `work` and `q`.
-Each buffer has its own element count; `n` and counts use `size_t`.
-Work requires at least `n*(n+1)` elements, q exactly `n`.
 Buffers must be non-null, aligned, valid for their counts, and must not overlap
 mutable storage or detail. Core errors identify the corresponding C argument.
 As in the core solver, work and q may be partly modified on arithmetic failure.
-Triangle points need three readable elements each. Null points report their position.
 
 ## Status codes and outputs
 
