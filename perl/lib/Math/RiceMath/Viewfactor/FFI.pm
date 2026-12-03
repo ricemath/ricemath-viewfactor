@@ -2,7 +2,6 @@ package Math::RiceMath::Viewfactor::FFI;
 
 use strict;
 use warnings;
-use FFI::Platypus;
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Viewfactor::Error;
@@ -23,7 +22,44 @@ sub library {
     );
 }
 
+my $records_done;
+
+sub records {
+    return 1 if $records_done;
+    require FFI::Platypus::Record;
+    ## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes belong with the internal loader.
+    {
+
+        package Math::RiceMath::Viewfactor::FFI::Detail;
+        FFI::Platypus::Record::record_layout_1(
+            'sint32'      => 'code',
+            'uint32'      => 'set',
+            'uint64'      => 'expected',
+            'uint64'      => 'found',
+            'uint64'      => 'index',
+            'double'      => 'expected_value',
+            'double'      => 'found_value',
+            'string(32)'  => 'field',
+            'string(128)' => 'reason',
+        );
+    }
+    {
+
+        package Math::RiceMath::Viewfactor::FFI::Rect;
+        FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) } qw(x0 x1 y0 y1) );
+    }
+    {
+
+        package Math::RiceMath::Viewfactor::FFI::RectF32;
+        FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) } qw(x0 x1 y0 y1) );
+    }
+    $records_done = 1;
+    return 1;
+}
+
 sub create {
+    require FFI::Platypus;
+    records();
     my $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib( library() );
     $ffi->type( 'record(Math::RiceMath::Viewfactor::FFI::Detail)*'  => 'detail' );
@@ -32,30 +68,6 @@ sub create {
     return $ffi;
 }
 
-## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes belong with the internal loader.
-package Math::RiceMath::Viewfactor::FFI::Detail;
-use FFI::Platypus::Record;
-record_layout_1(
-    'sint32'      => 'code',
-    'uint32'      => 'set',
-    'uint64'      => 'expected',
-    'uint64'      => 'found',
-    'uint64'      => 'index',
-    'double'      => 'expected_value',
-    'double'      => 'found_value',
-    'string(32)'  => 'field',
-    'string(128)' => 'reason',
-);
-
-## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes belong with the internal loader.
-package Math::RiceMath::Viewfactor::FFI::Rect;
-use FFI::Platypus::Record;
-record_layout_1( map { ( 'double', $_ ) } qw(x0 x1 y0 y1) );
-
-## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes belong with the internal loader.
-package Math::RiceMath::Viewfactor::FFI::RectF32;
-use FFI::Platypus::Record;
-record_layout_1( map { ( 'float', $_ ) } qw(x0 x1 y0 y1) );
 1;
 
 __END__
