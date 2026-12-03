@@ -434,18 +434,14 @@ fn rectangle_pair<T: ricemath_viewfactor::Float>(r1: *const RmViewfactorRect<T>,
 /// writable, separate caller-owned storage for this call.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
-pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset(r1: *const RmViewfactorRect<f64>, r2: *const RmViewfactorRect<f64>, out: *mut f64, detail: *mut RmViewfactorErrorDetail) -> i32 {
-    rectangle_pair(r1, r2, None, out, detail)
-}
+pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset(r1: *const RmViewfactorRect<f64>, r2: *const RmViewfactorRect<f64>, out: *mut f64, detail: *mut RmViewfactorErrorDetail) -> i32 { rectangle_pair(r1, r2, None, out, detail) }
 /// View factor of perpendicular rectangles with an offset.
 /// # Safety
 /// Non-null inputs must be aligned and readable; outputs and optional detail must be aligned,
 /// writable, separate caller-owned storage for this call.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
-pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset_f32(r1: *const RmViewfactorRect<f32>, r2: *const RmViewfactorRect<f32>, out: *mut f32, detail: *mut RmViewfactorErrorDetail) -> i32 {
-    rectangle_pair(r1, r2, None, out, detail)
-}
+pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset_f32(r1: *const RmViewfactorRect<f32>, r2: *const RmViewfactorRect<f32>, out: *mut f32, detail: *mut RmViewfactorErrorDetail) -> i32 { rectangle_pair(r1, r2, None, out, detail) }
 
 #[cfg(test)]
 mod tests {

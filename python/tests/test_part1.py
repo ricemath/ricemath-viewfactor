@@ -35,8 +35,10 @@ def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when importing, then both lookup locations appear."""
     missing = str(tmp_path / "missing-library")
     env = os.environ | {"RICEMATH_VIEWFACTOR_LIB": missing}
-    options = {"capture_output": True, "text": True, "check": False, "timeout": 10}
-    result = subprocess.run([sys.executable, "-c", "import ricemath_viewfactor"], env=env, **options)
+    opts = {"env": env, "capture_output": True, "text": True, "timeout": 10}
+    result = subprocess.run(
+        [sys.executable, "-c", "import ricemath_viewfactor"], check=False, **opts
+    )
     require(
         result.returncode
         and all(s in result.stderr for s in ("LibraryNotFoundError", missing, "target/release")),
