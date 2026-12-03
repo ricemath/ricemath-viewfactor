@@ -3,7 +3,6 @@
 """Check the Python API against C details and Rust core bit patterns."""
 
 import ast
-import ctypes as ct
 import inspect
 import os
 import struct
@@ -14,7 +13,7 @@ from unittest import TestCase
 
 import pytest
 import ricemath_viewfactor as vf
-from ricemath_viewfactor import _functions, _native
+from ricemath_viewfactor import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 require = TestCase().assertTrue
@@ -56,8 +55,15 @@ def test_missing_library(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("single", [False, True])
 @pytest.mark.parametrize("name", _functions.FUNCTIONS)
-def test_rust_bits(name: str, *, single: bool) -> None:
+def test_rust_bits(name: str, monkeypatch: pytest.MonkeyPatch, *, single: bool) -> None:
     """Given Rust results, when calling each precision, then bits and errors agree."""
+    observed = []
+
+    def capture(code: int, detail: _native.Detail) -> None:
+        observed.append((code, bytes(detail)))
+        _errors.check(code, detail)
+
+    monkeypatch.setattr(_functions, "check", capture)
     number = (*range(3, 9), *range(20, 25), *range(26, 37))[list(_functions.FUNCTIONS).index(name)]
     successes = errors = 0
     for line in Path(os.environ["RICEMATH_VIEWFACTOR_RESULTS"]).read_text().splitlines():
@@ -76,16 +82,10 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             error = caught.value
             require(error.name == ("" if field == "-" else field))
             require(isinstance(error, ValueError if error.kind == 1 else ArithmeticError))
-            typ = ct.c_float if single else ct.c_double
-            detail, out = _native.Detail(), typ()
-            values = [
-                ct.byref(_native.RECTS[typ](v.x0, v.x1, v.y0, v.y1))
-                if isinstance(v, vf.Rect)
-                else v
-                for v in args
-            ]
-            native = getattr(_native.LIB, "rm_viewfactor_" + function.__name__)
-            code = native(*values, ct.byref(out), ct.byref(detail))
+            code, raw = observed[-1]
+            detail = _native.Detail.from_buffer_copy(raw)
+            require(error.status == code == int(status))
+            require(error.position == ((code >> 8) - 1 if code >> 8 else None))
             require(vars(error) == vars(vf.ViewfactorError(code, detail)))
             errors += 1
         else:
