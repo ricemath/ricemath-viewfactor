@@ -422,6 +422,85 @@ pub unsafe extern "C" fn rm_viewfactor_summation_remainder_f32(
     });
     finish(result, detail)
 }
+#[rustfmt::skip]
+vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_coaxial_cylinders_outer_to_inner, rm_viewfactor_coaxial_cylinders_outer_to_inner_f32, ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_inner, r_inner, r_outer, l);
+#[rustfmt::skip]
+vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_coaxial_cylinders_inner_to_outer, rm_viewfactor_coaxial_cylinders_inner_to_outer_f32, ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_inner_to_outer, r_inner, r_outer, l);
+#[rustfmt::skip]
+vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_coaxial_cylinders_outer_to_self, rm_viewfactor_coaxial_cylinders_outer_to_self_f32, ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_self, r_inner, r_outer, l);
+#[rustfmt::skip]
+vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_coaxial_cylinders_outer_to_end, rm_viewfactor_coaxial_cylinders_outer_to_end_f32, ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_end, r_inner, r_outer, l);
+#[rustfmt::skip]
+vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_annulus_to_coaxial_disk, rm_viewfactor_annulus_to_coaxial_disk_f32, ricemath_viewfactor::disk_pairs::annulus_to_coaxial_disk, r_inner, r_outer, r2, h);
+#[rustfmt::skip]
+vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_annulus_to_coaxial_annulus, rm_viewfactor_annulus_to_coaxial_annulus_f32, ricemath_viewfactor::disk_pairs::annulus_to_coaxial_annulus, r1_inner, r1_outer, r2_inner, r2_outer, h);
+#[rustfmt::skip]
+vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_element_to_parallel_rectangle_offset, rm_viewfactor_element_to_parallel_rectangle_offset_f32, ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset, x0, x1, y0, y1, c);
+#[rustfmt::skip]
+vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_element_to_perpendicular_rectangle_offset, rm_viewfactor_element_to_perpendicular_rectangle_offset_f32, ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset, d, y0, y1, z0, z1);
+#[rustfmt::skip]
+vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_element_to_parallel_disk_offset, rm_viewfactor_element_to_parallel_disk_offset_f32, ricemath_viewfactor::element_views::element_to_parallel_disk_offset, r, h, e);
+#[rustfmt::skip]
+vf!("View factor (no unit). Lengths are in one unit of the caller.", rm_viewfactor_element_to_parallel_annulus_offset, rm_viewfactor_element_to_parallel_annulus_offset_f32, ricemath_viewfactor::element_views::element_to_parallel_annulus_offset, r_inner, r_outer, h, e);
+/// View factor of perpendicular rectangles with an offset.
+/// # Safety
+/// Non-null `r1` and `r2` must be valid and aligned for one read each.
+/// `out` must be null or valid and aligned for one write.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does
+/// not overlap another argument. The library does not check overlap.
+/// A thread or task uses its own struct for each call in progress.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset(
+    r1: *const RmViewfactorRect<f64>,
+    r2: *const RmViewfactorRect<f64>,
+    out: *mut f64,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
+    if r1.is_null() {
+        return finish(Err(null_fault(0, "r1")), detail);
+    }
+    if r2.is_null() {
+        return finish(Err(null_fault(1, "r2")), detail);
+    }
+    let result = run(out, 2, &["r1", "r2", "out"], || {
+        // SAFETY: r1 is non-null and the caller guarantees a valid aligned read.
+        let a = unsafe { r1.read() };
+        // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
+        let b = unsafe { r2.read() };
+        ricemath_viewfactor::perpendicular_rectangles_offset(rect_of(&a), rect_of(&b))
+    });
+    finish(result, detail)
+}
+/// View factor of perpendicular rectangles with an offset.
+/// # Safety
+/// Non-null `r1` and `r2` must be valid and aligned for one read each.
+/// `out` must be null or valid and aligned for one write.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does
+/// not overlap another argument. The library does not check overlap.
+/// A thread or task uses its own struct for each call in progress.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset_f32(
+    r1: *const RmViewfactorRect<f32>,
+    r2: *const RmViewfactorRect<f32>,
+    out: *mut f32,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
+    if r1.is_null() {
+        return finish(Err(null_fault(0, "r1")), detail);
+    }
+    if r2.is_null() {
+        return finish(Err(null_fault(1, "r2")), detail);
+    }
+    let result = run(out, 2, &["r1", "r2", "out"], || {
+        // SAFETY: r1 is non-null and the caller guarantees a valid aligned read.
+        let a = unsafe { r1.read() };
+        // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
+        let b = unsafe { r2.read() };
+        ricemath_viewfactor::perpendicular_rectangles_offset(rect_of(&a), rect_of(&b))
+    });
+    finish(result, detail)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
