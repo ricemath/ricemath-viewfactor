@@ -9,84 +9,18 @@ use ricemath_viewfactor_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::Write as _;
 use std::process::ExitCode;
 
-const FILES: [(&str, &str); 20] = [
+// Both precisions of one fixture file under `tests/data/`.
+macro_rules! data {
+    ($($n:literal),*) => {[$(
+        ($n, include_str!(concat!("../../tests/data/", $n, ".tsv"))),
+        (concat!($n, "_f32"), include_str!(concat!("../../tests/data/", $n, "_f32.tsv"))),
+    )*]};
+}
+
+const DATA: [(&str, &str); 18] = data!("annulus_pairs", "coaxial_cylinders", "element_disk_offset", "element_offset", "gray_exchange", "gray_network", "perp_offset", "sphere_offset", "unequal_tubes");
+const VALUES: [(&str, &str); 2] = [
     ("values", include_str!("../../tests/fixtures/values.tsv")),
-    (
-        "values_f32",
-        include_str!("../../tests/fixtures/values_f32.tsv"),
-    ),
-    (
-        "annulus_pairs",
-        include_str!("../../tests/data/annulus_pairs.tsv"),
-    ),
-    (
-        "annulus_pairs_f32",
-        include_str!("../../tests/data/annulus_pairs_f32.tsv"),
-    ),
-    (
-        "coaxial_cylinders",
-        include_str!("../../tests/data/coaxial_cylinders.tsv"),
-    ),
-    (
-        "coaxial_cylinders_f32",
-        include_str!("../../tests/data/coaxial_cylinders_f32.tsv"),
-    ),
-    (
-        "element_disk_offset",
-        include_str!("../../tests/data/element_disk_offset.tsv"),
-    ),
-    (
-        "element_disk_offset_f32",
-        include_str!("../../tests/data/element_disk_offset_f32.tsv"),
-    ),
-    (
-        "element_offset",
-        include_str!("../../tests/data/element_offset.tsv"),
-    ),
-    (
-        "element_offset_f32",
-        include_str!("../../tests/data/element_offset_f32.tsv"),
-    ),
-    (
-        "gray_exchange",
-        include_str!("../../tests/data/gray_exchange.tsv"),
-    ),
-    (
-        "gray_exchange_f32",
-        include_str!("../../tests/data/gray_exchange_f32.tsv"),
-    ),
-    (
-        "gray_network",
-        include_str!("../../tests/data/gray_network.tsv"),
-    ),
-    (
-        "gray_network_f32",
-        include_str!("../../tests/data/gray_network_f32.tsv"),
-    ),
-    (
-        "perp_offset",
-        include_str!("../../tests/data/perp_offset.tsv"),
-    ),
-    (
-        "perp_offset_f32",
-        include_str!("../../tests/data/perp_offset_f32.tsv"),
-    ),
-    (
-        "sphere_offset",
-        include_str!("../../tests/data/sphere_offset.tsv"),
-    ),
-    (
-        "sphere_offset_f32",
-        include_str!("../../tests/data/sphere_offset_f32.tsv"),
-    ),
-    (
-        "unequal_tubes",
-        include_str!("../../tests/data/unequal_tubes.tsv"),
-    ),
-    (
-        "unequal_tubes_f32",
-        include_str!("../../tests/data/unequal_tubes_f32.tsv"),
-    ),
+    ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv")),
 ];
 
 /// Columns that hold no argument.
@@ -202,7 +136,7 @@ fn row(file: &str, line_no: usize, columns: &[&str], line: &str) -> Result<Optio
 
 fn run() -> Result<Vec<String>, String> {
     let mut lines = Vec::new();
-    for (file, text) in FILES {
+    for (file, text) in VALUES.into_iter().chain(DATA) {
         let mut rows = text
             .lines()
             .enumerate()
