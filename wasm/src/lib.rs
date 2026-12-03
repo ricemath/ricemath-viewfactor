@@ -630,7 +630,7 @@ mod tests {
                         && !l.contains("_f32"))
             })
             .count();
-        let appended = 19;
+        let appended = 8;
         assert_eq!(c_exports + appended, FUNCTION_NAMES.len());
         assert_eq!(rm_viewfactor_wasm_function_count(), 45);
         assert_eq!(rm_viewfactor_wasm_function_name(45), 0);

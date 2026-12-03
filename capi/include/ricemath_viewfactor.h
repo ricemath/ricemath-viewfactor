@@ -92,6 +92,31 @@ int32_t rm_viewfactor_parallel_rectangles_offset(const rm_viewfactor_rect *r1, c
 int32_t rm_viewfactor_summation_remainder(const double *known, size_t known_len, double *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_parallel_rectangles_offset_f32(const rm_viewfactor_rect_f32 *r1, const rm_viewfactor_rect_f32 *r2, float z, float *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_summation_remainder_f32(const float *known, size_t known_len, float *out, rm_viewfactor_error_detail *detail);
+/* cylinder */
+int32_t rm_viewfactor_coaxial_cylinders_outer_to_inner(double r_inner, double r_outer, double l, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_coaxial_cylinders_outer_to_inner_f32(float r_inner, float r_outer, float l, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_coaxial_cylinders_inner_to_outer(double r_inner, double r_outer, double l, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_coaxial_cylinders_inner_to_outer_f32(float r_inner, float r_outer, float l, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_coaxial_cylinders_outer_to_self(double r_inner, double r_outer, double l, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_coaxial_cylinders_outer_to_self_f32(float r_inner, float r_outer, float l, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_coaxial_cylinders_outer_to_end(double r_inner, double r_outer, double l, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_coaxial_cylinders_outer_to_end_f32(float r_inner, float r_outer, float l, float *out, rm_viewfactor_error_detail *detail);
+/* disks */
+int32_t rm_viewfactor_annulus_to_coaxial_disk(double r_inner, double r_outer, double r2, double h, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_annulus_to_coaxial_disk_f32(float r_inner, float r_outer, float r2, float h, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_annulus_to_coaxial_annulus(double r1_inner, double r1_outer, double r2_inner, double r2_outer, double h, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_annulus_to_coaxial_annulus_f32(float r1_inner, float r1_outer, float r2_inner, float r2_outer, float h, float *out, rm_viewfactor_error_detail *detail);
+/* elements */
+int32_t rm_viewfactor_element_to_parallel_rectangle_offset(double x0, double x1, double y0, double y1, double c, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_element_to_parallel_rectangle_offset_f32(float x0, float x1, float y0, float y1, float c, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_element_to_perpendicular_rectangle_offset(double d, double y0, double y1, double z0, double z1, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_element_to_perpendicular_rectangle_offset_f32(float d, float y0, float y1, float z0, float z1, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_element_to_parallel_disk_offset(double r, double h, double e, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_element_to_parallel_disk_offset_f32(float r, float h, float e, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_element_to_parallel_annulus_offset(double r_inner, double r_outer, double h, double e, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_element_to_parallel_annulus_offset_f32(float r_inner, float r_outer, float h, float e, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_perpendicular_rectangles_offset(const rm_viewfactor_rect *r1, const rm_viewfactor_rect *r2, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_perpendicular_rectangles_offset_f32(const rm_viewfactor_rect_f32 *r1, const rm_viewfactor_rect_f32 *r2, float *out, rm_viewfactor_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

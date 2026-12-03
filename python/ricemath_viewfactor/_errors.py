@@ -1,0 +1,41 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Translate C status and caller-owned details into Python exceptions."""
+
+from enum import IntEnum
+
+from ._native import LIB, Detail
+
+KINDS = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
+ErrorKind = IntEnum("ErrorKind", KINDS, start=0)
+
+
+class ViewfactorError(Exception):
+    """A C failure with the original status, field, reason and numeric detail."""
+
+    def __init__(self, status: int, detail: Detail) -> None:
+        """Copy the detail so later calls cannot change the exception."""
+        self.status, self.kind = status, status & 255
+        self.kind_name = LIB.rm_viewfactor_error_kind_name(status).decode()
+        self.name, self.reason = detail.field.decode(), detail.reason.decode()
+        self.position = (status >> 8) - 1 if status >> 8 else None
+        for bit, (field, _) in enumerate(Detail._fields_[2:7]):
+            setattr(self, field, getattr(detail, field) if detail.set & (1 << bit) else None)
+        super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
+
+
+ERRORS = {
+    kind: type(name, (ViewfactorError, base), {})
+    for kind, name, base in zip(
+        range(1, 6),
+        ("InvalidInputError", "NoValueError", "NullPointerError", "PanicError", "UnknownError"),
+        (ValueError, ArithmeticError, ValueError, ArithmeticError, Exception),
+        strict=True,
+    )
+}
+globals().update((error.__name__, error) for error in ERRORS.values())
+
+
+def check(code: int, detail: Detail) -> None:
+    """Raise the exception corresponding to a nonzero status."""
+    if code:
+        raise ERRORS.get(code & 255, ERRORS[5])(code, detail)
