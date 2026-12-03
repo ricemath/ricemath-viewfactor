@@ -17,10 +17,23 @@ macro_rules! data {
     )*]};
 }
 
-const DATA: [(&str, &str); 18] = data!("annulus_pairs", "coaxial_cylinders", "element_disk_offset", "element_offset", "gray_exchange", "gray_network", "perp_offset", "sphere_offset", "unequal_tubes");
+const DATA: [(&str, &str); 18] = data!(
+    "annulus_pairs",
+    "coaxial_cylinders",
+    "element_disk_offset",
+    "element_offset",
+    "gray_exchange",
+    "gray_network",
+    "perp_offset",
+    "sphere_offset",
+    "unequal_tubes"
+);
 const VALUES: [(&str, &str); 2] = [
     ("values", include_str!("../../tests/fixtures/values.tsv")),
-    ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv")),
+    (
+        "values_f32",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+    ),
 ];
 
 /// Columns that hold no argument.
