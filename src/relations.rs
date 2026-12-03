@@ -372,7 +372,7 @@ mod mutation_tests {
             let solved = row.last().copied().ok_or(Error::NoValue {
                 reason: "missing solution",
             })?;
-            assert!((solved - expected).abs() <= 8.0 * f64::EPSILON);
+            assert!(libm::fabs(solved - expected) <= 8.0 * f64::EPSILON);
         }
         Ok(())
     }
