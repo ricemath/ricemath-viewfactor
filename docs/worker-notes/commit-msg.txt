@@ -1,0 +1,3 @@
+VIEWF-PYTHON-3: read the result file by newline only, not splitlines
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
