@@ -50,9 +50,21 @@ fn extreme_disk_scales_have_exact_limits() -> Result<(), Error> {
     // are a complete hemisphere or a zero solid angle, respectively.
     assert_eq!(disk(1e200_f64, 1e-200, 0.0)?.to_bits(), 1.0_f64.to_bits());
     assert_eq!(disk(1e-200_f64, 1e200, 0.0)?.to_bits(), 0.0_f64.to_bits());
-    assert_eq!(disk(1e-200_f64, 1e-200, 1e200)?.to_bits(), 0.0_f64.to_bits());
-    assert_eq!(annulus(5e199_f64, 1e200, 1e-200, 0.0)?.to_bits(), 0.0_f64.to_bits());
-    assert_eq!(annulus(5e-201_f64, 1e-200, 1e200, 0.0)?.to_bits(), 0.0_f64.to_bits());
-    assert_eq!(annulus(5e-201_f64, 1e-200, 1e-200, 1e200)?.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(
+        disk(1e-200_f64, 1e-200, 1e200)?.to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        annulus(5e199_f64, 1e200, 1e-200, 0.0)?.to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        annulus(5e-201_f64, 1e-200, 1e200, 0.0)?.to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        annulus(5e-201_f64, 1e-200, 1e-200, 1e200)?.to_bits(),
+        0.0_f64.to_bits()
+    );
     Ok(())
 }

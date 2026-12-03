@@ -385,6 +385,9 @@ mod mutation_tests {
         // With r=h, q-r² is exactly e²; subtracting rounded squares loses it.
         let e = 1.0_f64 / 134_217_728.0;
         let (_, difference, _) = offset_parts(1.0, 1.0, e);
-        assert_eq!(difference.to_bits(), (1.0_f64 / 18_014_398_509_481_984.0).to_bits());
+        assert_eq!(
+            difference.to_bits(),
+            (1.0_f64 / 18_014_398_509_481_984.0).to_bits()
+        );
     }
 }
