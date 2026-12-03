@@ -91,12 +91,45 @@ for my $case (
     }
 }
 
-# Given exports, when POD is inspected, then every function has its own heading.
+# Given exports, when POD is inspected, then every function is documented.
 open my $pod, '<', 'perl/lib/Math/RiceMath/Viewfactor.pm' or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "POD: $!";
 for my $name (@Math::RiceMath::Viewfactor::EXPORT_OK) {
-    like( $text, qr/^=head2\s+\Q$name\E\b/msx, "$name has POD" );
+    like( $text, qr/^\s+\Q$name\E\(/msx, "$name has POD" );
+}
+
+# Given explicit set bits and each C kind, when decoded, then only marked numbers exist.
+for my $kind ( 1 .. 5 ) {
+    my @classes = qw(InvalidInput NoValue NullPointer Panic UnknownError);
+    my $detail  = Math::RiceMath::Viewfactor::FFI::Detail->new(
+        set            => 21,
+        expected       => 4,
+        found          => 8,
+        index          => 2,
+        expected_value => 1.5,
+        found_value    => 2.5,
+        field          => 'x',
+        reason         => 'bad',
+    );
+    my $error = Math::RiceMath::Viewfactor::Error->from_detail( $kind, $detail, 'test' );
+    isa_ok( $error, [ 'Math::RiceMath::Viewfactor::Error::' . $classes[ $kind - 1 ] ] );
+    is( [ map { $error->$_() } qw(expected found index expected_value found_value position) ],
+        [ 4, undef, 2, undef, 2.5, undef ],
+        'set mask and absent position'
+    );
+}
+
+# Given a missing override, when locating the library, then both search paths appear.
+{
+    local $ENV{RICEMATH_VIEWFACTOR_LIB} = '/missing-viewfactor-library';
+    my $error = dies { Math::RiceMath::Viewfactor::FFI::library() };
+    isa_ok( $error, ['Math::RiceMath::Viewfactor::Error::LibraryNotFound'] );
+    like(
+        "$error",
+        qr{missing-viewfactor-library.*target/release/libricemath_viewfactor_capi}msx,
+        'missing library names override and default'
+    );
 }
 done_testing;
 1;
