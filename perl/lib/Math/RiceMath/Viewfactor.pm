@@ -53,8 +53,8 @@ for my $row (@functions) {
             my $detail = Math::RiceMath::Viewfactor::FFI::Detail->new();
             my $out = 0;
             my $status = $call->call( @values, \$out, $detail );
-            croak Math::RiceMath::Viewfactor::Error->from_detail(
-                $status, $detail, $kind_name->call($status) ) if $status;
+            croak( Math::RiceMath::Viewfactor::Error->from_detail(
+                $status, $detail, $kind_name->call($status) ) ) if $status;
             return $out;
         };
         push @EXPORT_OK, $name;
