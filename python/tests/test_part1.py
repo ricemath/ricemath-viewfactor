@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Check the ctypes API against native Rust results from the fixture runner."""
 
@@ -8,11 +9,14 @@ import os
 import struct
 import subprocess
 import sys
+import unittest
 from pathlib import Path
 
 import pytest
 import ricemath_viewfactor as vf
 from ricemath_viewfactor import _functions, _native
+
+CHECK = unittest.TestCase()
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -20,9 +24,16 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_public_api() -> None:
     """Given exports, when inspecting the stub, then names and parameters agree."""
     stub = ast.parse((ROOT / "python/ricemath_viewfactor/__init__.pyi").read_text())
-    declarations = {node.name: node for node in stub.body if hasattr(node, "name")}
+    declarations = {
+        node.name: node for node in stub.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+    }
     for name in vf.__all__:
-        assert name in declarations
+        assert name in declarations | {
+            alias.asname: alias
+            for node in stub.body
+            if isinstance(node, ast.ImportFrom)
+            for alias in node.names
+        }
         if inspect.isfunction(value := getattr(vf, name)):
             assert list(inspect.signature(value).parameters) == [
                 arg.arg for arg in declarations[name].args.args
@@ -106,7 +117,9 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             assert struct.pack(fmt, function(*args)) == struct.pack(fmt, expected)
             successes += 1
         matched += 1
-    assert matched and successes >= 2 and errors
+    assert matched
+    assert successes > 1
+    assert errors
 
 
 def test_error_detail() -> None:

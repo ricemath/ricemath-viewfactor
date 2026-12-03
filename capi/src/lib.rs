@@ -467,7 +467,10 @@ pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset(
         let a = unsafe { r1.read() };
         // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
         let b = unsafe { r2.read() };
-        ricemath_viewfactor::perpendicular_rectangles_offset(rect_of(&a), rect_of(&b))
+        ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset(
+            rect_of(&a),
+            rect_of(&b),
+        )
     });
     finish(result, detail)
 }
@@ -496,7 +499,10 @@ pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset_f32(
         let a = unsafe { r1.read() };
         // SAFETY: r2 is non-null and the caller guarantees a valid aligned read.
         let b = unsafe { r2.read() };
-        ricemath_viewfactor::perpendicular_rectangles_offset(rect_of(&a), rect_of(&b))
+        ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset(
+            rect_of(&a),
+            rect_of(&b),
+        )
     });
     finish(result, detail)
 }

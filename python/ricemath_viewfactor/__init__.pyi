@@ -44,30 +44,60 @@ def coaxial_cylinders_outer_to_end_f32(r_inner: float, r_outer: float, l: float)
 def annulus_to_coaxial_disk(r_inner: float, r_outer: float, r2: float, h: float) -> float: ...
 def annulus_to_coaxial_disk_f32(r_inner: float, r_outer: float, r2: float, h: float) -> float: ...
 def annulus_to_coaxial_annulus(
-    r1_inner: float, r1_outer: float, r2_inner: float, r2_outer: float, h: float
+    r1_inner: float,
+    r1_outer: float,
+    r2_inner: float,
+    r2_outer: float,
+    h: float,
 ) -> float: ...
 def annulus_to_coaxial_annulus_f32(
-    r1_inner: float, r1_outer: float, r2_inner: float, r2_outer: float, h: float
+    r1_inner: float,
+    r1_outer: float,
+    r2_inner: float,
+    r2_outer: float,
+    h: float,
 ) -> float: ...
 def element_to_parallel_rectangle_offset(
-    x0: float, x1: float, y0: float, y1: float, c: float
+    x0: float,
+    x1: float,
+    y0: float,
+    y1: float,
+    c: float,
 ) -> float: ...
 def element_to_parallel_rectangle_offset_f32(
-    x0: float, x1: float, y0: float, y1: float, c: float
+    x0: float,
+    x1: float,
+    y0: float,
+    y1: float,
+    c: float,
 ) -> float: ...
 def element_to_perpendicular_rectangle_offset(
-    d: float, y0: float, y1: float, z0: float, z1: float
+    d: float,
+    y0: float,
+    y1: float,
+    z0: float,
+    z1: float,
 ) -> float: ...
 def element_to_perpendicular_rectangle_offset_f32(
-    d: float, y0: float, y1: float, z0: float, z1: float
+    d: float,
+    y0: float,
+    y1: float,
+    z0: float,
+    z1: float,
 ) -> float: ...
 def element_to_parallel_disk_offset(r: float, h: float, e: float) -> float: ...
 def element_to_parallel_disk_offset_f32(r: float, h: float, e: float) -> float: ...
 def element_to_parallel_annulus_offset(
-    r_inner: float, r_outer: float, h: float, e: float
+    r_inner: float,
+    r_outer: float,
+    h: float,
+    e: float,
 ) -> float: ...
 def element_to_parallel_annulus_offset_f32(
-    r_inner: float, r_outer: float, h: float, e: float
+    r_inner: float,
+    r_outer: float,
+    h: float,
+    e: float,
 ) -> float: ...
 def perpendicular_rectangles_offset(r1: Rect, r2: Rect) -> float: ...
 def perpendicular_rectangles_offset_f32(r1: Rect, r2: Rect) -> float: ...
