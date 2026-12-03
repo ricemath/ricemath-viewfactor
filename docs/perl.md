@@ -64,13 +64,15 @@ Arguments below are positional. Array and record arguments use these shapes:
 - `p0`, `p1`, `p2`: array references of exactly three coordinates each, relative
   to the sphere center, for `sphere_to_triangle`.
 - `shields`: a nonnegative integer no larger than 4,294,967,295.
-- `n`: a nonnegative integer. For the enclosure solver, `f` is a row-major
+- `n`: a positive integer for the enclosure solver. `f` is a row-major
   `n*n` view-factor array; `area`, `emissivity`, `eb`, and `q` have `n` entries.
   `work` has at least `n*(n+1)` entries. All six buffers are array references.
   The solver returns `undef` on success and changes caller-owned `work` and `q`
   in place; `q` contains heat flows in the units implied by area and the blackbody
   powers `eb`. These output buffers may be partly changed on arithmetic failure.
-  Input arrays are copied for conversion. Emissivities are in `(0, 1]`.
+  Input arrays are copied for conversion. Emissivities are in `(0, 1]`; `eb`
+  values must be finite and nonnegative. Each row of `f` must sum to one within
+  `2^-10`; callers must supply reciprocal view factors.
 
 | Functions (f64 / f32) | Arguments in order | Result on success |
 |---|---|---|
