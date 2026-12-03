@@ -339,3 +339,33 @@ fn cell<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
         reason: "matrix index outside workspace",
     })
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::solve_radiosity;
+    use crate::Error;
+
+    #[test]
+    fn pivoting_reaches_later_rows_and_columns() -> Result<(), Error> {
+        // Three independent equations: y=2, 2z=6, 4x=4.
+        let mut work = [
+            0.0_f64, 1.0, 0.0, 2.0, 0.0, 0.0, 2.0, 6.0, 4.0, 0.0, 0.0, 4.0,
+        ];
+        solve_radiosity(3, 4, &mut work)?;
+        assert_eq!(
+            work,
+            [4.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 2.0, 0.0, 0.0, 2.0, 3.0]
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn equal_magnitude_pivots_keep_first_row() -> Result<(), Error> {
+        // x=1 and -x+y=1 have solution (1,2); equal pivot magnitudes
+        // must retain the first equation, as required by the solver order.
+        let mut work = [1.0_f64, 0.0, 1.0, -1.0, 1.0, 1.0];
+        solve_radiosity(2, 3, &mut work)?;
+        assert_eq!(work, [1.0, 0.0, 1.0, 0.0, 1.0, 2.0]);
+        Ok(())
+    }
+}
