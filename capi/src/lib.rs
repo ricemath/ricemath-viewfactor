@@ -455,7 +455,9 @@ fn perpendicular_offset<T: ricemath_viewfactor::Float>(
     }
     let result = run(out, 2, &["r1", "r2", "out"], || {
         // SAFETY: Exports require aligned readable rectangles; nulls were checked above.
-        let (a, b) = unsafe { (r1.read(), r2.read()) };
+        let a = unsafe { r1.read() };
+        // SAFETY: Exports require aligned readable rectangles; nulls were checked above.
+        let b = unsafe { r2.read() };
         ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset(
             rect_of(&a),
             rect_of(&b),
