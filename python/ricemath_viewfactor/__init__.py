@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Radiation view factors through the native C library, with caller-owned errors."""
 
 from . import _errors, _functions, _native
@@ -21,4 +22,4 @@ for _name, _parameters in _functions.FUNCTIONS.items():
     for _single in (False, True):
         _function = _functions.make(_name, _parameters, single=_single)
         globals()[_function.__name__] = _function
-        __all__.append(_function.__name__)
+        __all__ += [_function.__name__]

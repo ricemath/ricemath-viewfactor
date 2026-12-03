@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Build the public geometry functions from one signature table."""
 
 import ctypes as ct
@@ -47,18 +48,27 @@ FUNCTIONS = {
 
 def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
     """Create a checked call with the core's parameter names and C precision."""
-    signature = Signature([
-        Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=Rect if p in ("r1", "r2")
-                  and "rectangles_offset" in name else float) for p in parameters.split()
-    ], return_annotation=float)
+    signature = Signature(
+        [
+            Parameter(
+                p,
+                Parameter.POSITIONAL_OR_KEYWORD,
+                annotation=Rect if p in ("r1", "r2") and "rectangles_offset" in name else float,
+            )
+            for p in parameters.split()
+        ],
+        return_annotation=float,
+    )
     typ = ct.c_float if single else ct.c_double
     public_name = name + ("_f32" if single else "")
     native = getattr(LIB, "rm_viewfactor_" + public_name)
 
     def function(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs)
-        values = [ct.byref(RECTS[typ](v.x0, v.x1, v.y0, v.y1)) if isinstance(v, Rect) else v
-                  for v in bound.arguments.values()]
+        values = [
+            ct.byref(RECTS[typ](v.x0, v.x1, v.y0, v.y1)) if isinstance(v, Rect) else v
+            for v in bound.arguments.values()
+        ]
         out, detail = typ(), Detail()
         check(native(*values, ct.byref(out), ct.byref(detail)), detail)
         return out.value
