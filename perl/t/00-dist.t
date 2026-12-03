@@ -50,7 +50,7 @@ close $cfh or croak "Cargo.toml: $!";
 
 ok( defined $version, 'Cargo.toml has a version' );
 
-require_ok('Math::RiceMath::Viewfactor');
+ok( lives { require Math::RiceMath::Viewfactor; 1 }, 'Math::RiceMath::Viewfactor loads' );
 is( $Math::RiceMath::Viewfactor::VERSION, $version, 'VERSION equals Cargo.toml' );
 
 done_testing;
