@@ -3,13 +3,14 @@
 
 import ast
 import ctypes as ct
+import operator
 from collections.abc import Callable
 from dataclasses import make_dataclass
 from inspect import Parameter, Signature
 from pathlib import Path
 
 from ._errors import check
-from ._native import LIB, RECTS, Detail
+from ._native import KINDS, LIB, RECTS, Detail
 
 Rect = make_dataclass("Rect", [(p, float) for p in ("x0", "x1", "y0", "y1")], frozen=True)
 
@@ -29,12 +30,41 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
     public_name = name + ("_f32" if single else "")
     native = getattr(LIB, "rm_viewfactor_" + public_name)
 
+    if name in {"two_surface_exchange", "reradiating_exchange", "sphere_to_parallel_rectangle_offset", "sphere_to_coaxial_annulus", "parallel_cylinders_unequal", "shielded_plates_exchange", "sphere_to_triangle", "gray_enclosure_heat_flows"}:
+        codes = {"shielded_plates_exchange": "ddduDe", "sphere_to_triangle": "DDDDe",
+                 "gray_enclosure_heat_flows": "sDsDsDsDsDsDse"}
+        code = codes.get(name, "d" * len(parameters.split()) + "De")
+        if single:
+            code = code.translate(str.maketrans("dD", "fF"))
+        native.restype, native.argtypes = ct.c_int32, [KINDS.get(k, ct.c_uint32) for k in code]
+
     def function(*args: float | Rect, **kwargs: float | Rect) -> float:
         bound = signature.bind(*args, **kwargs)
         values = [
             ct.byref(RECTS[typ](v.x0, v.x1, v.y0, v.y1)) if isinstance(v, Rect) else v
             for v in bound.arguments.values()
         ]
+        if name == "shielded_plates_exchange":
+            values[3] = operator.index(values[3])
+            if not 0 <= values[3] <= 0xFFFFFFFF:
+                raise OverflowError("shields must fit uint32")
+        if name == "sphere_to_triangle":
+            if any(len(v) != 3 for v in values):
+                raise ValueError("points must have three coordinates")
+            values = [(typ * 3)(*v) for v in values]
+        if name == "summation_remainder":
+            values = [(typ * len(values[0]))(*values[0]), len(values[0])]
+        if name == "gray_enclosure_heat_flows":
+            n = operator.index(values[0])
+            if not 0 <= n <= ct.c_size_t(-1).value:
+                raise OverflowError("n must fit size_t")
+            buffers = [(typ * len(v))(*v) for v in values[1:]]
+            values = [n, *[item for v in buffers for item in (v, len(v))]]
+            detail = Detail()
+            check(native(*values, ct.byref(detail)), detail)
+            for target, buffer in zip((bound.arguments["work"], bound.arguments["q"]), buffers[-2:], strict=True):
+                target[:] = buffer[:]
+            return None
         out, detail = typ(), Detail()
         check(native(*values, ct.byref(out), ct.byref(detail)), detail)
         return out.value
