@@ -3,15 +3,25 @@
 
 import ast
 import ctypes as ct
+import operator
 from collections.abc import Callable
-from dataclasses import make_dataclass
+from dataclasses import dataclass
 from inspect import Parameter, Signature
 from pathlib import Path
 
 from ._errors import check
-from ._native import LIB, RECTS, Detail
+from ._native import KINDS, LIB, RECTS, Detail
 
-Rect = make_dataclass("Rect", [(p, float) for p in ("x0", "x1", "y0", "y1")], frozen=True)
+
+@dataclass(frozen=True)
+class Rect:
+    """Rectangle bounds in a plane."""
+
+    x0: float
+    x1: float
+    y0: float
+    y1: float
+
 
 # The stub is the single source of public parameter names.
 FUNCTIONS = {
@@ -21,20 +31,72 @@ FUNCTIONS = {
 }
 
 
-def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
+def prepare(name: str, values: list, typ: type[ct.c_float] | type[ct.c_double]) -> list:
+    """Convert fixed points, slices and unsigned counts to C storage."""
+    if name == "shielded_plates_exchange":
+        values[3] = operator.index(values[3])
+        if not 0 <= values[3] <= 0xFFFFFFFF:
+            message = "shields must fit uint32"
+            raise OverflowError(message)
+    if name == "sphere_to_triangle":
+        if any(len(v) != 3 for v in values):
+            message = "points must have three coordinates"
+            raise ValueError(message)
+        values = [(typ * 3)(*v) for v in values]
+    if name == "summation_remainder":
+        values = [(typ * len(values[0]))(*values[0]), len(values[0])]
+    return values
+
+
+def enclosure(native: Callable, values: list, typ: type[ct.c_float] | type[ct.c_double]) -> None:
+    """Call the enclosure solver and copy workspace and heat flows back."""
+    targets = values[-2:]
+    n = operator.index(values[0])
+    if not 0 <= n <= ct.c_size_t(-1).value:
+        message = "n must fit size_t"
+        raise OverflowError(message)
+    buffers = [(typ * len(v))(*v) for v in values[1:]]
+    values = [n, *[item for v in buffers for item in (v, len(v))]]
+    detail = Detail()
+    check(native(*values, ct.byref(detail)), detail)
+    for target, buffer in zip(targets, buffers[-2:], strict=True):
+        target[:] = buffer[:]
+
+
+def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | None]:
     """Create a checked call with the core's parameter names and C precision."""
     kind = Parameter.POSITIONAL_OR_KEYWORD
-    signature = Signature([Parameter(p, kind) for p in parameters.split()], return_annotation=float)
+    signature = Signature(
+        [Parameter(p, kind) for p in parameters.split()],
+        return_annotation=None if name == "gray_enclosure_heat_flows" else float,
+    )
     typ = ct.c_float if single else ct.c_double
     public_name = name + ("_f32" if single else "")
     native = getattr(LIB, "rm_viewfactor_" + public_name)
 
-    def function(*args: float | Rect, **kwargs: float | Rect) -> float:
+    if native.argtypes is None:
+        codes = {
+            "shielded_plates_exchange": "ddduDe",
+            "sphere_to_triangle": "DDDDe",
+            "gray_enclosure_heat_flows": "sDsDsDsDsDsDse",
+        }
+        code = codes.get(name, "d" * len(parameters.split()) + "De")
+        if single:
+            code = code.translate(str.maketrans("dD", "fF"))
+        native = ct.CFUNCTYPE(ct.c_int32, *[KINDS.get(k, ct.c_uint32) for k in code])(
+            ("rm_viewfactor_" + public_name, LIB)
+        )
+
+    def function(*args: float | Rect, **kwargs: float | Rect) -> float | None:
         bound = signature.bind(*args, **kwargs)
         values = [
             ct.byref(RECTS[typ](v.x0, v.x1, v.y0, v.y1)) if isinstance(v, Rect) else v
             for v in bound.arguments.values()
         ]
+        if name == "gray_enclosure_heat_flows":
+            enclosure(native, values, typ)
+            return None
+        values = prepare(name, values, typ)
         out, detail = typ(), Detail()
         check(native(*values, ct.byref(out), ct.byref(detail)), detail)
         return out.value
