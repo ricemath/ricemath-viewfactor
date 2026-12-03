@@ -20,8 +20,35 @@ my @numbers = ( 5 .. 8, 26 .. 29, 3, 4, 30, 31, 20 .. 23, 32 .. 35, 24, 36 );
 my %name_for;
 @name_for{@numbers} = @names;
 is( [ sort @Math::RiceMath::Viewfactor::EXPORT_OK ],
-    [ sort map { ( $_, "${_}_f32" ) } @names ],
-    'all 44 names are exportable'
+    [   sort map { ( $_, "${_}_f32" ) } (
+            @names, qw(
+                parallel_rectangles
+                perpendicular_rectangles
+                reciprocity
+                summation_remainder
+                two_surface_exchange
+                reradiating_exchange
+                shielded_plates_exchange
+                gray_enclosure_heat_flows
+                sphere_to_coaxial_disk
+                sphere_to_rectangle_corner
+                concentric_spheres
+                sphere_to_parallel_rectangle_offset
+                sphere_to_coaxial_annulus
+                sphere_to_triangle
+                crossed_strings
+                parallel_strips
+                strips_common_edge
+                parallel_strips_offset
+                parallel_cylinders
+                concentric_cylinders
+                plane_to_tube_row
+                strip_to_cylinder
+                parallel_cylinders_unequal
+            )
+        )
+    ],
+    'all 90 names are exportable'
 );
 
 # Given fixture inputs, when called through Perl, then bits match one native Rust run
