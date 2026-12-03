@@ -16,7 +16,7 @@ The tests are in `tests/mutants_1_element_views_relations.rs` and the private
 | `relations.rs:165:25`, `reradiating_exchange` | `>` to `>=` | The newly admitted left=0 case has right>0, so its added conductance is exactly zero and space remains f12. |
 | `relations.rs:165:35`, `reradiating_exchange` | `&&` to `||` | The newly admitted cases have exactly one zero path and a positive denominator, so their added conductance is zero. |
 | `relations.rs:165:44`, `reradiating_exchange` | `>` to `>=` | The newly admitted right=0 case has left>0 and ratio>=1, so its added conductance is exactly zero. |
-| `relations.rs:304:20`, `solve_radiosity` | `+` to `*` | Starting the pivot scan at k instead of k+1 only compares the finite pivot magnitude with itself, which cannot satisfy strict greater-than. |
+| `relations.rs:304:20`, `solve_radiosity` | `+` to `*` | Starting the pivot scan at k instead of k+1 only compares the pivot magnitude with itself, which cannot satisfy strict greater-than. |
 
 | Killed locations | Regression evidence |
 |---|---|
