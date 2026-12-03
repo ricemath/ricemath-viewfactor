@@ -20,69 +20,72 @@ my @numbers = ( 5 .. 8, 26 .. 29, 3, 4, 30, 31, 20 .. 23, 32 .. 35, 24, 36 );
 my %name_for;
 @name_for{@numbers} = @names;
 is( [ sort @Math::RiceMath::Viewfactor::EXPORT_OK ],
-    [ sort map { ( $_, "${_}_f32" ) } @names ], 'all 44 names are exportable' );
+    [ sort map { ( $_, "${_}_f32" ) } @names ],
+    'all 44 names are exportable'
+);
 
 # Given fixture inputs, when called through Perl, then bits match one native Rust run
 # (wasm/examples/fixture_results.rs, invoked by the gate), including f32 rounding.
 sub replay {
-my $results = $ENV{RICEMATH_VIEWFACTOR_RESULTS} or croak 'native Rust results are required';
-open my $fh, '<', $results or croak "native results: $!";
-my %seen;
-my @lines = <$fh>;
-close $fh or croak "native results: $!";
-for my $line (@lines) {
-    chomp $line;
-    my ( $tag, $precision, $number, $case, $args, $expected, $status ) = split /\t/msx, $line;
-    next if $tag ne 'R' || $status || !exists $name_for{$number};
-    my $name = $name_for{$number} . ( $precision eq 'f32' ? '_f32' : q{} );
-    next if ( $seen{$name} // 0 ) >= 2;
-    my @args = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $args;
-    if ( $number == 24 || $number == 36 ) {
-        my @rects;
-        for ( 1 .. 2 ) {
-            my %rect;
-            @rect{qw(x0 x1 y0 y1)} = splice @args, 0, 4;
-            push @rects, \%rect;
+    my $results = $ENV{RICEMATH_VIEWFACTOR_RESULTS} or croak 'native Rust results are required';
+    open my $fh, '<', $results or croak "native results: $!";
+    my %seen;
+    my @lines = <$fh>;
+    close $fh or croak "native results: $!";
+    for my $line (@lines) {
+        chomp $line;
+        my ( $tag, $precision, $number, $case, $args, $expected, $status ) = split /\t/msx, $line;
+        next if $tag ne 'R' || $status || !exists $name_for{$number};
+        my $name = $name_for{$number} . ( $precision eq 'f32' ? '_f32' : q{} );
+        next if ( $seen{$name} // 0 ) >= 2;
+        my @args = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $args;
+        if ( $number == 24 || $number == 36 ) {
+            my @rects;
+            for ( 1 .. 2 ) {
+                my %rect;
+                @rect{qw(x0 x1 y0 y1)} = splice @args, 0, 4;
+                push @rects, \%rect;
+            }
+            unshift @args, @rects;
         }
-        unshift @args, @rects;
+        my $function = Math::RiceMath::Viewfactor->can($name);
+        ok( $function, "$name exists" );
+        next if !$function;
+        my $actual = $function->(@args);
+        my $native = unpack 'd>', pack 'H*', $expected;
+        my $format = $precision eq 'f32' ? 'f' : 'd';
+        is( pack( $format, $actual ), pack( $format, $native ), "$name Rust bits: $case" );
+        $seen{$name}++;
     }
-    my $function = Math::RiceMath::Viewfactor->can($name);
-    ok( $function, "$name exists" );
-    next if !$function;
-    my $actual = $function->(@args);
-    my $native = unpack 'd>', pack 'H*', $expected;
-    my $format = $precision eq 'f32' ? 'f' : 'd';
-    is( pack( $format, $actual ), pack( $format, $native ), "$name Rust bits: $case" );
-    $seen{$name}++;
-}
-for my $name (@names) {
-    is( $seen{$name}, 2, "$name has two native cases" );
-    is( $seen{"${name}_f32"}, 2, "${name}_f32 has two native cases" );
-}
+    for my $name (@names) {
+        is( $seen{$name},         2, "$name has two native cases" );
+        is( $seen{"${name}_f32"}, 2, "${name}_f32 has two native cases" );
+    }
 
-return;
+    return;
 }
 replay();
 
 # Given invalid first arguments in each module, when called, then C details survive.
 for my $case (
-    [ 'cylinder_end_to_end', [ 0, 1 ], 'r', 'must be greater than 0' ],
-    [ 'coaxial_disks', [ 0, 1, 1 ], 'r1', 'must be greater than 0' ],
-    [ 'element_to_sphere', [ 0, 1 ], 'r', 'must be greater than 0' ],
-    [ 'parallel_rectangles_offset',
-        [ { x0 => 1, x1 => 0, y0 => 0, y1 => 1 }, {}, 1 ],
-        'r1', 'x0 must be less than x1 and y0 less than y1' ],
-) {
+    [ 'cylinder_end_to_end', [ 0, 1 ],    'r',  'must be greater than 0' ],
+    [ 'coaxial_disks',       [ 0, 1, 1 ], 'r1', 'must be greater than 0' ],
+    [ 'element_to_sphere',   [ 0, 1 ],    'r',  'must be greater than 0' ],
+    [   'parallel_rectangles_offset', [ { x0 => 1, x1 => 0, y0 => 0, y1 => 1 }, {}, 1 ],
+        'r1',                         'x0 must be less than x1 and y0 less than y1'
+    ],
+    )
+{
     for my $suffix ( q{}, '_f32' ) {
         my $function = Math::RiceMath::Viewfactor->can( $case->[0] . $suffix );
-        my $error = dies { $function->( @{ $case->[1] } ) };
+        my $error    = dies { $function->( @{ $case->[1] } ) };
         isa_ok( $error, ['Math::RiceMath::Viewfactor::Error::InvalidInput'] );
-        is( $error->status, 257, 'status preserves argument position' );
-        is( $error->kind, 1, 'invalid input kind' );
+        is( $error->status,    257,             'status preserves argument position' );
+        is( $error->kind,      1,               'invalid input kind' );
         is( $error->kind_name, 'invalid_input', 'C kind name' );
-        is( $error->position, 0, 'zero-based position' );
-        is( $error->field, $case->[2], 'core argument name' );
-        is( $error->reason, $case->[3], 'core reason' );
+        is( $error->position,  0,               'zero-based position' );
+        is( $error->field,     $case->[2],      'core argument name' );
+        is( $error->reason,    $case->[3],      'core reason' );
         ok( !defined $error->expected, 'unset number is absent' );
         like( "$error", qr/\Q$case->[2]\E/msx, 'message names field' );
     }

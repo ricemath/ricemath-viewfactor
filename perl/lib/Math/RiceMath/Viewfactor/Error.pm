@@ -11,7 +11,9 @@ for my $name ( @classes, 'LibraryNotFound' ) {
     no strict 'refs';
     @{ __PACKAGE__ . "::${name}::ISA" } = (__PACKAGE__);
 }
-for my $field (qw(status kind kind_name field reason position expected found index expected_value found_value)) {
+for my $field (
+    qw(status kind kind_name field reason position expected found index expected_value found_value))
+{
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Generate the fixed field accessors.
     no strict 'refs';
     *{$field} = sub { return $_[0]->{$field}; };
@@ -24,12 +26,16 @@ sub throw {
 
 sub from_detail {
     my ( $class, $status, $detail, $kind_name ) = @_;
-    my $kind = $status & 255;
+    my $kind   = $status & 255;
     my %fields = (
-        status => $status, kind => $kind, kind_name => $kind_name,
-        field => $detail->field, reason => $detail->reason,
-        position => $status >= 256 ? int( $status / 256 ) - 1 : undef,
+        status    => $status,
+        kind      => $kind,
+        kind_name => $kind_name,
+        field     => $detail->field,
+        reason    => $detail->reason,
+        position  => $status >= 256 ? int( $status / 256 ) - 1 : undef,
     );
+    $fields{$_} = unpack 'Z*', $fields{$_} for qw(field reason);
     my $bit = 1;
     for my $field (qw(expected found index expected_value found_value)) {
         $fields{$field} = $detail->$field() if $detail->set & $bit;
