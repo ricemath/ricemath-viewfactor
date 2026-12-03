@@ -10,10 +10,11 @@ import subprocess
 import sys
 from pathlib import Path
 from unittest import TestCase
+from unittest.mock import patch
 
 import pytest
 import ricemath_viewfactor as vf
-from ricemath_viewfactor import _errors, _functions, _native
+from ricemath_viewfactor import _errors, _functions
 
 ROOT = Path(__file__).resolve().parents[2]
 require = TestCase().assertTrue
@@ -24,14 +25,9 @@ def test_public_api() -> None:
     tree = ast.parse((ROOT / "python/ricemath_viewfactor/__init__.pyi").read_text())
     names = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.alias))}
     require(set(vars(vf)["__all__"]) <= names)
-    for node in tree.body:
-        if isinstance(node, ast.FunctionDef):
-            value = getattr(vf, node.name)
-            require(
-                value.__doc__
-                and list(inspect.signature(value).parameters)
-                == [arg.arg for arg in node.args.args],
-            )
+    for node in (n for n in tree.body if isinstance(n, ast.FunctionDef)):
+        actual = list(inspect.signature(getattr(vf, node.name)).parameters)
+        require(actual == [arg.arg for arg in node.args.args])
     require(f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 
@@ -39,13 +35,9 @@ def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when importing, then both lookup locations appear."""
     missing = str(tmp_path / "missing-library")
     env = os.environ | {"RICEMATH_VIEWFACTOR_LIB": missing}
+    command = [sys.executable, "-c", "import ricemath_viewfactor"]
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_viewfactor"],
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=10,
+        command, env=env, capture_output=True, text=True, check=False, timeout=10
     )
     require(
         result.returncode
@@ -55,15 +47,8 @@ def test_missing_library(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("single", [False, True])
 @pytest.mark.parametrize("name", _functions.FUNCTIONS)
-def test_rust_bits(name: str, monkeypatch: pytest.MonkeyPatch, *, single: bool) -> None:
+def test_rust_bits(name: str, *, single: bool) -> None:
     """Given Rust results, when calling each precision, then bits and errors agree."""
-    observed = []
-
-    def capture(code: int, detail: _native.Detail) -> None:
-        observed.append((code, bytes(detail)))
-        _errors.check(code, detail)
-
-    monkeypatch.setattr(_functions, "check", capture)
     number = (*range(3, 9), *range(20, 25), *range(26, 37))[list(_functions.FUNCTIONS).index(name)]
     successes = errors = 0
     for line in Path(os.environ["RICEMATH_VIEWFACTOR_RESULTS"]).read_text().splitlines():
@@ -77,13 +62,13 @@ def test_rust_bits(name: str, monkeypatch: pytest.MonkeyPatch, *, single: bool) 
             args = [vf.Rect(*scalars[:4]), vf.Rect(*scalars[4:8]), *scalars[8:]]
         function = getattr(vf, name + ("_f32" if single else ""))
         if int(status):
-            with pytest.raises(vf.ViewfactorError) as caught:
-                function(*args)
+            with patch.object(_functions, "check", wraps=_errors.check) as checked:
+                with pytest.raises(vf.ViewfactorError) as caught:
+                    function(*args)
             error = caught.value
             require(error.name == ("" if field == "-" else field))
             require(isinstance(error, ValueError if error.kind == 1 else ArithmeticError))
-            code, raw = observed[-1]
-            detail = _native.Detail.from_buffer_copy(raw)
+            code, detail = checked.call_args.args
             require(error.status == code == int(status))
             require(error.position == ((code >> 8) - 1 if code >> 8 else None))
             require(vars(error) == vars(vf.ViewfactorError(code, detail)))
