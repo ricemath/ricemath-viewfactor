@@ -60,3 +60,5 @@ run was interrupted after 72 outcomes because its measured throughput would
 exceed the session time limit; it is not a completed unrestricted scan.
 The two survivors reported before interruption were the two NaN predicates,
 which the completed 22-case run subsequently caught.
+
+With XDG_CACHE_HOME under target, tools/gate.sh exited 0 with final line GATE GREEN.
