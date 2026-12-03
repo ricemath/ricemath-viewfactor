@@ -1,12 +1,12 @@
 //! `WebAssembly` module with a plain C ABI: one numbered call export for `f64`, one for `f32`.
 //! The host writes the argument list into the memory of the module, calls, and reads the results.
+use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_viewfactor::{
     Float, Rect, cylinder_enclosure as cyl, disk_pairs as dp, element_views as ev,
     offset_rectangles as off,
 };
 use ricemath_viewfactor_capi::{RmViewfactorErrorDetail, fault_of};
-use std::cell::RefCell;
 
 /// Status for a call that the module refuses before the core runs.
 pub const RM_VIEWFACTOR_WASM_BAD_CALL: i32 = 100;
@@ -78,9 +78,8 @@ fn arg_names(function: u32) -> Option<&'static [&'static str]> {
     Some(match function {
         3 => &["r1", "r2", "h"],
         4 => &["r1", "r_inner", "r_outer", "h"],
-        5..=8 => &["r", "h"],
+        5..=8 | 22 => &["r", "h"],
         20 | 21 => &["a", "b", "c"],
-        22 => &["r", "h"],
         23 => &["r", "d"],
         24 => &["x0", "x1", "y0", "y1", "x0", "x1", "y0", "y1", "z"],
         26..=29 => &["r_inner", "r_outer", "l"],
@@ -270,7 +269,9 @@ pub extern "C" fn rm_viewfactor_wasm_status_name(status: i32) -> u32 {
     if status == RM_VIEWFACTOR_WASM_BAD_CALL {
         return addr(c"bad_call".as_ptr());
     }
-    addr(ricemath_viewfactor_capi::rm_viewfactor_error_kind_name(status))
+    addr(ricemath_viewfactor_capi::rm_viewfactor_error_kind_name(
+        status,
+    ))
 }
 
 /// Address of the NUL-terminated version text.
@@ -313,7 +314,12 @@ mod tests {
     // The core called directly, with the argument order of the core signature.
     fn direct<T: Float>(f: u32, x: &[f64]) -> Result<T, Error> {
         let a = |k: usize| T::from_f64(x.get(k).copied().unwrap_or(0.0));
-        let r = |k: usize| Rect { x0: a(k), x1: a(k + 1), y0: a(k + 2), y1: a(k + 3) };
+        let r = |k: usize| Rect {
+            x0: a(k),
+            x1: a(k + 1),
+            y0: a(k + 2),
+            y1: a(k + 3),
+        };
         match f {
             5 => ricemath_viewfactor::cylinder_end_to_end(a(0), a(1)),
             6 => ricemath_viewfactor::cylinder_end_to_side(a(0), a(1)),
@@ -349,16 +355,26 @@ mod tests {
         STATE.with_borrow(|s| s.result.clone())
     }
 
+    fn no_result() {
+        assert_eq!(result().len(), 0);
+    }
+
     #[test]
     fn each_function_gives_the_core_bits() {
         for (f, x) in CASES {
             load(x);
             assert_eq!(rm_viewfactor_wasm_call(f), 0, "f64 function {f}");
             let want = direct::<f64>(f, x).map(f64::to_bits);
-            assert_eq!(result().iter().map(|v| v.to_bits()).collect::<Vec<_>>(), [want.unwrap_or(0)]);
+            assert_eq!(
+                result().iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                [want.unwrap_or(0)]
+            );
             assert_eq!(rm_viewfactor_wasm_call_f32(f), 0, "f32 function {f}");
             let want = direct::<f32>(f, x).map(|v| f64::from(v).to_bits());
-            assert_eq!(result().iter().map(|v| v.to_bits()).collect::<Vec<_>>(), [want.unwrap_or(0)]);
+            assert_eq!(
+                result().iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                [want.unwrap_or(0)]
+            );
         }
     }
 
@@ -366,7 +382,7 @@ mod tests {
     fn a_core_error_gives_its_c_code_and_detail() {
         load(&[-1.0, 2.0]);
         assert_eq!(rm_viewfactor_wasm_call(5), 257);
-        assert!(result().is_empty());
+        no_result();
         STATE.with_borrow(|s| {
             assert_eq!(s.detail.code, 257);
             assert_eq!(s.detail.field.first().copied(), Some(b'r'.cast_signed()));
@@ -390,15 +406,18 @@ mod tests {
     fn a_wrong_call_gives_100_and_no_result() {
         load(&[1.0]);
         assert_eq!(rm_viewfactor_wasm_call(5), RM_VIEWFACTOR_WASM_BAD_CALL);
-        assert!(result().is_empty());
+        no_result();
         load(&[1.0, 2.0]);
         assert_eq!(rm_viewfactor_wasm_call(9999), RM_VIEWFACTOR_WASM_BAD_CALL);
         assert_eq!(rm_viewfactor_wasm_call_f32(0), RM_VIEWFACTOR_WASM_BAD_CALL);
-        assert!(result().is_empty());
+        no_result();
         assert_eq!(rm_viewfactor_wasm_result_len(), 0);
         assert_eq!(rm_viewfactor_wasm_args(16_777_217), 0);
         let mut out = Vec::new();
-        assert!(matches!(call::<f64>(5, &[1.0], &mut out), Err(Fault::BadCall(_))));
+        assert!(matches!(
+            call::<f64>(5, &[1.0], &mut out),
+            Err(Fault::BadCall(_))
+        ));
     }
 
     #[test]
