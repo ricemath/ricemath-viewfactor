@@ -21,6 +21,12 @@ CHECK = unittest.TestCase()
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def require(condition: bool) -> None:
+    """Fail a contract check without relying on optimized-away assertions."""
+    if not condition:
+        pytest.fail("ctypes contract mismatch")
+
+
 def test_public_api() -> None:
     """Given exports, when inspecting the stub, then names and parameters agree."""
     stub = ast.parse((ROOT / "python/ricemath_viewfactor/__init__.pyi").read_text())
@@ -28,7 +34,7 @@ def test_public_api() -> None:
         node.name: node for node in stub.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
     for name in vf.__all__:
-        if not (
+        require(
             name
             in declarations
             | {
@@ -37,16 +43,13 @@ def test_public_api() -> None:
                 if isinstance(node, ast.ImportFrom)
                 for alias in node.names
             }
-        ):
-            pytest.fail("ctypes contract mismatch")
+        )
         if inspect.isfunction(value := getattr(vf, name)):
-            if not (
+            require(
                 list(inspect.signature(value).parameters)
                 == [arg.arg for arg in declarations[name].args.args]
-            ):
-                pytest.fail("ctypes contract mismatch")
-    if not (f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text()):
-        pytest.fail("ctypes contract mismatch")
+            )
+    require(f'version = "{vf.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -60,14 +63,10 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
         timeout=10,
     )
-    if not (result.returncode != 0):
-        pytest.fail("ctypes contract mismatch")
-    if not ("LibraryNotFoundError" in result.stderr):
-        pytest.fail("ctypes contract mismatch")
-    if not (str(missing) in result.stderr):
-        pytest.fail("ctypes contract mismatch")
-    if not ("target/release" in result.stderr):
-        pytest.fail("ctypes contract mismatch")
+    require(result.returncode != 0)
+    require("LibraryNotFoundError" in result.stderr)
+    require(str(missing) in result.stderr)
+    require("target/release" in result.stderr)
 
 
 @pytest.mark.parametrize("single", [False, True])
@@ -117,34 +116,27 @@ def test_rust_bits(name: str, *, single: bool) -> None:
             with pytest.raises(vf.ViewfactorError) as caught:
                 function(*args)
             error = caught.value
-            if not (
+            require(
                 (error.status, error.name, error.position)
                 == (
                     int(status),
                     "" if field == "-" else field,
                     (int(status) >> 8) - 1 if int(status) >> 8 else None,
                 )
-            ):
-                pytest.fail("ctypes contract mismatch")
-            if not (isinstance(error, ValueError if error.kind == 1 else ArithmeticError)):
-                pytest.fail("ctypes contract mismatch")
-            if not (error.reason):
-                pytest.fail("ctypes contract mismatch")
+            )
+            require(isinstance(error, ValueError if error.kind == 1 else ArithmeticError))
+            require(error.reason)
             errors += 1
         else:
             # Hex is from one Rust core run; f32 values are widened to f64 there.
             expected = struct.unpack("<d", bytes.fromhex(results)[::-1])[0]
             fmt = "<f" if single else "<d"
-            if not (struct.pack(fmt, function(*args)) == struct.pack(fmt, expected)):
-                pytest.fail("ctypes contract mismatch")
+            require(struct.pack(fmt, function(*args)) == struct.pack(fmt, expected))
             successes += 1
         matched += 1
-    if not (matched):
-        pytest.fail("ctypes contract mismatch")
-    if not (successes > 1):
-        pytest.fail("ctypes contract mismatch")
-    if not (errors):
-        pytest.fail("ctypes contract mismatch")
+    require(matched)
+    require(successes > 1)
+    require(errors)
 
 
 def test_error_detail() -> None:
@@ -153,5 +145,4 @@ def test_error_detail() -> None:
     code = _native.LIB.rm_viewfactor_coaxial_disks(-1, 1, 1, ct.byref(out), ct.byref(detail))
     with pytest.raises(vf.InvalidInputError) as caught:
         vf.coaxial_disks(-1, 1, 1)
-    if not ((caught.value.status, caught.value.reason) == (code, detail.reason.decode())):
-        pytest.fail("ctypes contract mismatch")
+    require((caught.value.status, caught.value.reason) == (code, detail.reason.decode()))

@@ -4,7 +4,7 @@
 from . import _errors, _functions, _native
 
 __version__ = _native.LIB.rm_viewfactor_version().decode()
-__all__ = [
+_exports = [
     "ErrorKind",
     "InvalidInputError",
     "LibraryNotFoundError",
@@ -15,11 +15,13 @@ __all__ = [
     "UnknownError",
     "ViewfactorError",
 ]
-for _name in __all__:
+for _name in _exports:
     globals()[_name] = getattr(_errors, _name, getattr(_functions, _name, None))
 LibraryNotFoundError = _native.LibraryNotFoundError
 for _name, _parameters in _functions.FUNCTIONS.items():
     for _single in (False, True):
         _function = _functions.make(_name, _parameters, single=_single)
         globals()[_function.__name__] = _function
-        __all__ += list((_function.__name__,))
+        _exports.append(_function.__name__)
+
+__all__ = list(_exports)
