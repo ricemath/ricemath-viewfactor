@@ -229,8 +229,9 @@ C<eb>, C<work> and C<q> are array references. C<f> is row-major with n*n entries
 C<area>, C<emissivity>, C<eb> and C<q> have n entries, and C<work> needs at least
 n*(n+1) entries. The enclosure function updates C<work> and C<q> in place and
 returns undef on success. C<q> holds the heat flows; C<eb> holds blackbody powers.
-All arrays are separate caller-owned buffers. Input shape errors throw before C
-is called; invalid numerical inputs throw the typed C error described above.
+Input arrays are copied for conversion; C<work> and C<q> are mutable caller buffers.
+Non-array inputs and malformed points throw before C is called. Other invalid
+inputs throw the typed C error described above.
 
     parallel_rectangles(a, b, c); parallel_rectangles_f32(a, b, c)
     perpendicular_rectangles(w, h, l); perpendicular_rectangles_f32(w, h, l)
