@@ -1,0 +1,7 @@
+VIEWF-PERL-1: Perl dist perl/ with lint configs, 00-dist.t and Perl gate steps
+
+Adds perl/ (Makefile.PL, MANIFEST, .perlcriticrc, .perltidyrc, Viewfactor.pm, t/00-dist.t),
+the Perl gate steps and AGENTS.md rule 8. The Python ruff step no longer uses --select ALL
+(owner rule 5). No function signature changed: no function is bound yet.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
