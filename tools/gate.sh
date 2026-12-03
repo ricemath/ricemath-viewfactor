@@ -117,9 +117,19 @@ else
   echo "SKIPPED: cc is not installed; C library example"
 fi
 
-step "WebAssembly: example of docs/wasm.md, output as in the document"
+step "WebAssembly: release build, types check and fixture replay"
 if have node && rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
   cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm
+  node wasm/tests/check-types.mjs target/wasm32-unknown-unknown/release/ricemath_viewfactor_wasm.wasm
+  mkdir -p target/wasm
+  cargo run --offline --locked $J --release -p ricemath-viewfactor-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs target/wasm32-unknown-unknown/release/ricemath_viewfactor_wasm.wasm target/wasm/fixture_results.tsv
+else
+  echo "SKIPPED: node or rust target wasm32-unknown-unknown is not installed on this host; WebAssembly checks"
+fi
+
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+if have node && rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
   mkdir -p target/wasm-example
   awk '
     $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
