@@ -71,7 +71,7 @@ def test_rust_bits(name: str, *, single: bool) -> None:
         if parts[:3] != ["R", "f32" if single else "f64", str(number)]:
             continue
         _, _, _, _, arguments, results, status, field = parts
-        args: list[float | vf.Rect] = [
+        scalars = [
             struct.unpack("<d", bytes.fromhex(v)[::-1])[0] for v in arguments.split(",")
         ]
         args: list[float | vf.Rect] = list(scalars)
