@@ -114,7 +114,12 @@ fn field_of(f: &ricemath_viewfactor_capi::Fault) -> String {
 }
 
 // One row: the line, or the text of the failure.
-fn row(file: &str, line_no: usize, columns: &[&str], line: &str) -> Result<String, String> {
+fn row(
+    file: &str,
+    line_no: usize,
+    columns: &[&str],
+    line: &str,
+) -> Result<Option<String>, String> {
     let at = format!("{file}:{line_no}");
     let fields: Vec<&str> = line.split('\t').collect();
     if fields.len() != columns.len() {
@@ -169,15 +174,22 @@ fn row(file: &str, line_no: usize, columns: &[&str], line: &str) -> Result<Strin
             }
             (f.detail().code, if field.is_empty() { "-".into() } else { field })
         }
+        // The module has one list for the whole enclosure: it cannot hold a row whose sizes
+        // disagree (the core refuses those with an error row, the module refuses the list).
+        (Err(Fault::BadCall(_)), e) if e != "-" && name == "gray_enclosure_heat_flows" => {
+            return Ok(None);
+        }
+        // The module owns the work and result buffers: a row about their sizes has no call.
+        (Ok(()), "InvalidInput:work" | "InvalidInput:q") => return Ok(None),
         (Err(Fault::BadCall(why)), _) => return Err(format!("{at}: BadCall: {why}")),
         _ => return Err(format!("{at}: expected {error:?}, got {outcome:?}")),
     };
-    Ok(format!(
+    Ok(Some(format!(
         "R\t{}\t{number}\t{at}\t{}\t{}\t{status}\t{detail}",
         if single { "f32" } else { "f64" },
         hex(&args),
         hex(&out)
-    ))
+    )))
 }
 
 fn run() -> Result<Vec<String>, String> {
@@ -187,7 +199,7 @@ fn run() -> Result<Vec<String>, String> {
         let (_, header) = rows.next().ok_or_else(|| format!("{file}: no column line"))?;
         let columns: Vec<&str> = header.split('\t').collect();
         for (i, line) in rows {
-            lines.push(row(file, i + 1, &columns, line)?);
+            lines.extend(row(file, i + 1, &columns, line)?);
         }
     }
     Ok(lines)
