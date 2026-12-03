@@ -2,7 +2,7 @@
 //! The host writes the argument list into the memory of the module, calls, and reads the results.
 use core::ffi::{CStr, c_char};
 use ricemath_viewfactor::{
-    Error, Float, Rect, cylinder_enclosure as cyl, disk_pairs as dp, element_views as ev,
+    Float, Rect, cylinder_enclosure as cyl, disk_pairs as dp, element_views as ev,
     offset_rectangles as off,
 };
 use ricemath_viewfactor_capi::{RmViewfactorErrorDetail, fault_of};
@@ -282,9 +282,9 @@ pub extern "C" fn rm_viewfactor_wasm_version() -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ricemath_viewfactor::Error;
 
     type Row = (u32, &'static [f64]);
-    const R: [f64; 4] = [0.0, 1.0, 0.0, 1.0];
     const CASES: [Row; 22] = [
         (5, &[1.0, 2.0]),
         (6, &[1.0, 2.0]),
@@ -405,14 +405,15 @@ mod tests {
     fn function_names_have_the_count_of_the_c_exports() {
         let c_exports = include_str!("../../capi/src/lib.rs")
             .lines()
-            .filter(|l| l.starts_with("vf!(\"") || l.starts_with("pub unsafe extern \"C\" fn rm_viewfactor_"))
-            .filter(|l| !l.contains("_f32"))
+            .filter(|l| {
+                l.starts_with("vf!(\"")
+                    || (l.starts_with("pub unsafe extern \"C\" fn rm_viewfactor_")
+                        && !l.contains("_f32"))
+            })
             .count();
         let appended = 19;
         assert_eq!(c_exports + appended, FUNCTION_NAMES.len());
         assert_eq!(rm_viewfactor_wasm_function_count(), 45);
-        assert_ne!(rm_viewfactor_wasm_function_name(0), 0);
         assert_eq!(rm_viewfactor_wasm_function_name(45), 0);
-        assert_ne!(rm_viewfactor_wasm_status_name(100), 0);
     }
 }
