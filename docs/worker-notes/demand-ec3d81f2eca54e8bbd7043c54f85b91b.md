@@ -6,3 +6,4 @@ Replay tests and fixture readers written first; building wasm and native results
 Confirmed base API test fails on reciprocity and missing results fail without a skip; added all 21 documented wrappers.
 Focused type, lint and Node checks running; replay uses native f64 bits and verifies fixture error fields.
 All 9 Node tests passed; 929 bound f64 rows replayed. Corrected four strict lint string conversions and added fixture coverage checks.
+Strict eslint and prettier pass; complete fixture coverage proves no bound f64 row is omitted. Full gate running.

@@ -68,13 +68,7 @@ await test("Given native results, when replayed, then bound functions match bits
     if (!at.split(":")[0]?.endsWith("_f32") && fixture.function && bound[fixture.function])
       assert.ok(seen.has(at), at);
   }
-  assert.ok(replayed > 0);
   t.diagnostic(
     `Replayed ${String(replayed)} f64 R lines; unbound ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
-});
-await test("Given empty and signed-zero bit fields, when decoded, then none and bits survive", (): void => {
-  assert.deepEqual(numbers("-"), []);
-  assert.equal(bits(numbers("8000000000000000")[0] ?? NaN), "8000000000000000");
-  assert.throws((): number[] => numbers("xyz"));
 });

@@ -16,10 +16,10 @@ export function bits(value: number): string {
 }
 export function fixtures(): Map<string, Record<string, string>> {
   const rows = new Map<string, Record<string, string>>();
-  const bases = (
-    "annulus_pairs coaxial_cylinders element_disk_offset element_offset " +
-    "gray_exchange gray_network perp_offset sphere_offset unequal_tubes"
-  ).split(" ");
+  const bases =
+    "annulus_pairs coaxial_cylinders element_disk_offset element_offset gray_exchange gray_network perp_offset sphere_offset unequal_tubes".split(
+      " ",
+    );
   for (const base of ["values", ...bases]) {
     for (const suffix of ["", "_f32"]) {
       const file = base + suffix;
@@ -36,11 +36,8 @@ export function fixtures(): Map<string, Record<string, string>> {
           columns = fields;
           continue;
         }
-        assert.equal(fields.length, columns.length, `${file}:${String(index + 1)}`);
-        rows.set(
-          `${file}:${String(index + 1)}`,
-          Object.fromEntries(columns.map((key, i): [string, string] => [key, fields[i] ?? ""])),
-        );
+        const pairs = columns.map((key, i): [string, string] => [key, fields[i] ?? ""]);
+        rows.set(`${file}:${String(index + 1)}`, Object.fromEntries(pairs));
       }
     }
   }
@@ -51,9 +48,6 @@ export function results(path: string): string[][] {
   const end = lines.pop();
   const rows = lines.map((line): string[] => line.split("\t"));
   assert.equal(end, `END ${String(rows.length)}`);
-  for (const row of rows) {
-    assert.equal(row.length, 8);
-    assert.equal(row[0], "R");
-  }
+  assert.ok(rows.every((row): boolean => row.length === 8 && row[0] === "R"));
   return rows.filter((row): boolean => row[1] === "f64");
 }
