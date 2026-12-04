@@ -253,7 +253,6 @@ fi
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
-
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 if grep -rn --include='*.m' 'mh:ignore_style' matlab | grep -vE 'mh:ignore_style -- [^[:space:]].*'; then
   echo "MATLAB style exceptions need a reason"; exit 1
@@ -267,7 +266,6 @@ for tool in mh_style mh_lint mh_metric; do
     else "$tool" matlab; fi
   fi
 done
-
 step "MATLAB: MEX gateway C lint"
 if have mkoctfile; then
   MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
@@ -278,7 +276,6 @@ if have mkoctfile; then
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$OCTAVE_INC"; fi
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC matlab/src/mex_core.c; fi
 fi
-
 step "MATLAB: mkoctfile --mex build and Octave tests"
 if have octave && have mkoctfile; then
   cargo build --offline --locked $J --release -p ricemath-viewfactor-capi
@@ -288,5 +285,4 @@ if have octave && have mkoctfile; then
   RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 fi
 printf 'MATLAB steps: %s seconds\n' "$((SECONDS - matlab_start))"
-
 printf '\nGATE GREEN\n'
