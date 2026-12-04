@@ -107,7 +107,7 @@ static int enclosure_operands(const double *a, size_t count, XLOPER12 *v, XLOPER
         if (count != 1 + n * n + 3 * n) { return 0; }
         v[0] = range(cells, a + 1, n * n);
         for (size_t i = 1; i < 4; ++i) { v[i] = range(cells + n * n + (i - 1) * n, a + 1 + n * n + (i - 1) * n, n); }
-    double zeros[1056] = {0};
+    const double zeros[1056] = {0};
     v[4] = range(cells + count, zeros, n * (n + 1));
     v[5] = range(cells + count + n * (n + 1), zeros, n);
     return 1;
@@ -196,7 +196,7 @@ static void edge_cases(HMODULE library) {
     for (size_t i = 0; i < 3; ++i) { a[3] = invalid[i]; check(same_result(invoke(library,"shielded_plates_exchange",a,v),a,0,1),"checked shield integer"); }
     v[0] = range(cells,a,4); cells[1].xltype = xltypeNil;
     check(same_result(invoke(library,"summation_remainder",a,v),a,0,5),"nonnumeric slice");
-    cells[1].xltype = xltypeNum; reject_coercion = 1;
+    reject_coercion = 1;
     check(same_result(invoke(library,"summation_remainder",a,v),a,0,5),"failed coercion");
     reject_coercion = 0; v[1] = v[0]; v[0].val.array.columns = 3;
     check(same_result(invoke(library,"parallel_rectangles_offset",a,v),a,0,1),"rectangle size");
