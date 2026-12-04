@@ -10,3 +10,5 @@ README comparison confirms only the requested MATLAB/Octave bullet was added. Th
 Full gate has passed Rust tests in std and no_std modes, rustdoc, the microcontroller core build, and the C smoke checks; waiting for the binding stages.
 The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME under target gives build tools a writable cache.
 The gate rerun has reached Go lint with the writable cache; focused MATLAB changes and mutation checks remain green.
+- 2026-12-04T15:15:54Z launcher: no commit for 60 s; 427 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-cd794aada37f461da8803b16dde6cacf.md, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
+Go race tests and benchmarks passed; gate is cross-building the supported Go targets before Perl and MATLAB checks.
