@@ -40,8 +40,7 @@ function test_replay()
     end
     assert(ending == counts(1), 'END count differs from the R line count');
     % The native producer has no rows for these bindings; any change needs review.
-    missing = {};
-    assert(sort(names(~seen)), sort(missing));
+    assert(isempty(names(~seen)), 'A bound function has no native R line');
     assert(counts(2) == 0, 'MATLAB replay differences');
 end
 

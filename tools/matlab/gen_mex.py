@@ -109,7 +109,8 @@ def vector_binding(name: str, signature: str) -> tuple[str, str, str]:
         f"function varargout = {name}({usage})\n% {name.upper()} C library vector binding.\n"
         f"% Usage: [out, err] = {name}({usage})\n{doc}"
         "% Errors: ricemath:viewfactor:<C kind name>, with C detail text.\n"
-        f"{COPYRIGHT}    [varargout{{1:nargout}}] = ricemath_viewfactor_call('{name}', {usage});\nend\n"
+        f"{COPYRIGHT}    [varargout{{1:nargout}}] = "
+        f"ricemath_viewfactor_call('{name}', {usage});\nend\n"
     )
     return adapter, entry, wrapper_text
 
