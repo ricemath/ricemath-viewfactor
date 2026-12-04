@@ -18,3 +18,4 @@ Writable cache environment fixed staticcheck; Go lint reports zero issues and ra
 Go race-detector tests passed for the core and cgo packages; waiting for the remaining gate steps.
 Gate remains active in cross-platform and binding checks; no additional source finding has been reported.
 Gate remains active in cross-platform and binding checks; no additional source finding has been reported.
+Go cross builds and 99 Python binding tests passed; Perl checks are next. No further source changes.
