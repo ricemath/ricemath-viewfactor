@@ -7,3 +7,4 @@ Wrote docs.c before the guide and connected it through harness.c. It calls expor
 Built the windows-gnu library and fixture results. An initial shell extraction of gate commands failed; explicit gate-equivalent compiler commands are now running with all warning flags.
 Drafted all guide sections and the single README bullet. The manual fallback native-library list was insufficient for this Rust toolchain; querying Rust native-static-libs as the gate does before retrying the harness.
 Wine could not create its server directory under the read-only runtime path. Retrying with a private writable XDG_RUNTIME_DIR under target/xll. The launcher advanced HEAD, so compare README with the original dependency head instead of current HEAD.
+The gate rejected an additional NOLINT baseline entry, so removed that exception and checked the include with clang-tidy. Wine ignores XDG_RUNTIME_DIR here; testing a private bubblewrap mount of its runtime directory without host changes.
