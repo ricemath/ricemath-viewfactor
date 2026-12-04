@@ -86,7 +86,7 @@ other range, with reciprocity between areas and factors supplied by the caller; 
 | Failure | Cell |
 | --- | --- |
 | Core `InvalidInput` or `NoValue` (wrapper `invalid_input` or `no_value`) | `#NUM!` |
-| Other wrapper failures, including `bad_call`, wrong range sizes, and invalid integer counts | `#VALUE!` |
+| Other wrapper failures, including `bad_call`, wrong argument counts, and invalid integer counts | `#VALUE!` |
 
 The runtime passes the wrapper message to `CustomFunctions.Error`. Hover over an error cell
 in Excel to see the message, including the argument name and reason when available.
