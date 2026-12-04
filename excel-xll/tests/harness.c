@@ -96,7 +96,7 @@ static void test_udf(HMODULE library, const char *name,
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid height");
 }
 /* The fixed gate builds this harness as one translation unit. */
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds replay with the harness in one translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
