@@ -97,6 +97,7 @@ static void test_udf(HMODULE library, const char *name,
 }
 /* The fixed gate builds this harness as one translation unit. */
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds replay with the harness in one translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the document check with the harness in one translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
@@ -118,6 +119,7 @@ int main(int argc, char **argv) {
     test_udf(library, "xll_cylinder_end_to_end", rm_viewfactor_cylinder_end_to_end);
     edge_cases(library);
     coverage();
+    test_docs(library);
     replay(library, argv[2]);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
