@@ -153,7 +153,9 @@ test('both Windows binaries link the GCC runtime statically', () => {
   assert.equal(invocations.length, 2);
   for (const invocation of invocations) {
     assert.ok(invocation.split(' ').includes('-static-libgcc'), invocation);
+    assert.ok(invocation.split(' ').includes('target/xll/synch_compat.o'), invocation);
   }
+  assert.match(text, /int __stdcall WaitOnAddress/);
   assert.match(invocations[0], /-shared .*ricemath_viewfactor\.xll$/);
   assert.match(invocations[1], /harness\.exe$/);
 });
