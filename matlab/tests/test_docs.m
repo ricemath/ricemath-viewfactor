@@ -8,10 +8,6 @@ end
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! script_file = fullfile(root, 'matlab', 'examples', 'example.m');
-%! old_path = path();
-%! restore_path = onCleanup(@() path(old_path));
-%! addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-%!         fileparts(which('ricemath_viewfactor_mex')));
 %! section = doc(strfind(doc, '## Example'):end);
 %! block = regexp(section, '```matlab\n(.*?)```', 'tokens', 'once', 'dotall');
 %! assert(~isempty(block), 'docs/matlab.md has no matlab block in Example');
@@ -21,7 +17,8 @@ end
 %! after = doc(strfind(doc, marker) + numel(marker):end);
 %! expected = regexp(after, '```text\n(.*?)```', 'tokens', 'once', 'dotall');
 %! assert(~isempty(expected), 'no text block after the marker');
-%! actual = evalc(sprintf('run(''%s'')', script_file));
+%! % Evaluate the script without run changing directory and invalidating relative paths.
+%! actual = evalc(fileread(script_file));
 %! want_lines = strsplit(strtrim(expected{1}), '\n');
 %! got_lines = strsplit(strtrim(actual), '\n');
 %! for k = 1:min(numel(want_lines), numel(got_lines))
