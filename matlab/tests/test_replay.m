@@ -14,9 +14,9 @@ function test_replay()
     ending = NaN;
     for k = 1:numel(lines)
         fields = strsplit(lines{k}, '\t');
-        if strcmp(fields{1}, 'END')
-            assert(isnan(ending) && k == numel(lines) && numel(fields) == 2);
-            ending = str2double(fields{2});
+        if strncmp(lines{k}, 'END ', 4)
+            assert(isnan(ending) && k == numel(lines));
+            ending = str2double(lines{k}(5:end));
             continue
         end
         assert(numel(fields) == 8 && strcmp(fields{1}, 'R'), 'Malformed R line %d', k);
@@ -30,7 +30,7 @@ function test_replay()
             counts(2) = counts(2) + 1;
             if numel(differences) < 10
                 differences{end + 1} = sprintf('line %d %s %s: %s', ...
-                                              k, fields{4}, name, err.message);
+                                               k, fields{4}, name, err.message);
             end
         end
     end
@@ -40,7 +40,7 @@ function test_replay()
     end
     assert(ending == counts(1), 'END count differs from the R line count');
     % The native producer has no rows for these bindings; any change needs review.
-    missing = {'sphere_to_triangle'};
+    missing = {};
     assert(sort(names(~seen)), sort(missing));
     assert(counts(2) == 0, 'MATLAB replay differences');
 end
@@ -96,8 +96,8 @@ function args = arguments_for(name, values)
             args = {values(1:3), values(4:6), values(7:9)};
         case 'gray_enclosure_heat_flows'
             n = double(values(1));
-            args = {n, values(2:1 + n*n), values(2 + n*n:1 + n*n + n), ...
-                    values(2 + n*n + n:1 + n*n + 2*n), values(2 + n*n + 2*n:end)};
+            args = {n, values(2:1 + n * n), values(2 + n * n:1 + n * n + n), ...
+                    values(2 + n * n + n:1 + n * n + 2 * n), values(2 + n * n + 2 * n:end)};
     end
 end
 

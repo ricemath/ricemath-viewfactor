@@ -133,8 +133,8 @@ static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray
     mxDestroyArray(work);
     if (status != 0) {
         mxDestroyArray(out);
-            *err = failure(status, &detail);
-            return mxCreateDoubleMatrix(0, 0, mxREAL);
+        *err = failure(status, &detail);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
     }
     return out;
 }
