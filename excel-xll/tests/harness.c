@@ -61,7 +61,8 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
             char signature[16]; (void)snprintf(signature,sizeof(signature),"Q%s$",rows[i].shape);
             for (size_t j = 0; signature[j] != 0; ++j) { if (signature[j] == 'I') { signature[j] = 'B'; } }
             check(text_is(args[2], signature), "thread safe type text");
-            check(text_is(args[4], rows[i].shape), "argument order");
+            const char *const argument_names[] = {"", "a", "a,b", "a,b,c", "a,b,c,d", "a,b,c,d,e", "a,b,c,d,e,f", "a,b,c,d,e,f,g"};
+            check(text_is(args[4], argument_names[strlen(rows[i].shape)]), "argument order");
             check(text_is(args[9], rows[i].help), "function help");
         }
     }
@@ -95,8 +96,7 @@ static void test_udf(HMODULE library, const char *name,
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid height");
 }
 /* The fixed gate builds this harness as one translation unit. */
-#define XLL_REPLAY_SOURCE "replay.c"
-#include XLL_REPLAY_SOURCE
+#include "replay.c"
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
