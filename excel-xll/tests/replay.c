@@ -83,7 +83,7 @@ static XLOPER12 *invoke(HMODULE library, const char *name, const double *a, cons
 static size_t hex_list(char *source, double *out, size_t capacity) {
     if (strcmp(source, "-") == 0) { return 0; }
     size_t count = 0; char *context = NULL;
-    for (char *item = strtok_s(source, ",", &context); item != NULL; item = strtok_s(NULL, ",", &context)) {
+    for (const char *item = strtok_s(source, ",", &context); item != NULL; item = strtok_s(NULL, ",", &context)) {
         char *end = NULL; const uint64_t word = strtoull(item, &end, 16);
         if (*end != '\0' || strlen(item) != 16 || count == capacity) { return SIZE_MAX; }
         (void)memcpy(&out[count++], &word, sizeof(word));
