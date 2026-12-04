@@ -375,7 +375,12 @@ export function shielded_plates_exchange(
   shields: number,
 ): number {
   return call(() => {
-    return engine().f64.shieldedPlatesExchange(e1, e2, e_shield, integer(shields, "shields", 0, 65535));
+    return engine().f64.shieldedPlatesExchange(
+      e1,
+      e2,
+      e_shield,
+      integer(shields, "shields", 0, 65535),
+    );
   });
 }
 /** Net outward heat flows; the wrapper owns work and q buffers.
