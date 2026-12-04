@@ -15,3 +15,4 @@ Go race tests and benchmarks passed; gate is cross-building the supported Go tar
 - 2026-12-04T15:16:57Z launcher: no commit for 60 s; 490 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-cd794aada37f461da8803b16dde6cacf.md, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
 The gate remains active in Go cross builds with no reported failures; waiting for the remaining binding checks.
 Perl passed 1011 tests. MATLAB generated-file and MISS_HIT checks passed, and the gate has reached the MEX build and Octave suite that previously failed.
+Completed: unchanged tools/gate.sh exited 0 with final line GATE GREEN using XDG_CACHE_HOME under target. MATLAB suite took 44 seconds and replayed 3038 rows with zero differences; focused tests, mutation check, and README-only-bullet check passed.
