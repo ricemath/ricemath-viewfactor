@@ -340,9 +340,49 @@ NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGE
 NATIVE=$(printf '%s\n' "$NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p')
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_viewfactor_capi.a"
+# Rust std calls WaitOnAddress. Define the three symbols in this image so the
+# link does not import api-ms-win-core-synch-l1-2-0.dll (LoadLibrary error 126).
+cat > target/xll/synch_compat.c << 'EOF'
+#include <stddef.h>
+#include <string.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+typedef int (__stdcall *wait_fn)(volatile void *, void *, size_t, unsigned long);
+typedef void (__stdcall *wake_fn)(void *);
+int __stdcall WaitOnAddress(volatile void *address, void *compare, size_t size, unsigned long milliseconds);
+void __stdcall WakeByAddressAll(void *address);
+void __stdcall WakeByAddressSingle(void *address);
+static FARPROC lookup(const char *name) {
+    HMODULE base = GetModuleHandleA("kernelbase.dll");
+    if (base == NULL) { base = LoadLibraryA("kernelbase.dll"); }
+    return base == NULL ? NULL : GetProcAddress(base, name);
+}
+int __stdcall WaitOnAddress(volatile void *address, void *compare, size_t size, unsigned long milliseconds) {
+    FARPROC slot = lookup("WaitOnAddress");
+    wait_fn function = NULL;
+    if (slot == NULL) { return 0; }
+    memcpy(&function, &slot, sizeof(function));
+    return function(address, compare, size, milliseconds);
+}
+void __stdcall WakeByAddressAll(void *address) {
+    FARPROC slot = lookup("WakeByAddressAll");
+    wake_fn function = NULL;
+    if (slot == NULL) { return; }
+    memcpy(&function, &slot, sizeof(function));
+    function(address);
+}
+void __stdcall WakeByAddressSingle(void *address) {
+    FARPROC slot = lookup("WakeByAddressSingle");
+    wake_fn function = NULL;
+    if (slot == NULL) { return; }
+    memcpy(&function, &slot, sizeof(function));
+    function(address);
+}
+EOF
+"$XLL_CC" -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -c -o target/xll/synch_compat.o target/xll/synch_compat.c
 # Keep the XLL and harness independent of a separate MinGW GCC runtime DLL.
-$XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_viewfactor.xll
-$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+$XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" target/xll/synch_compat.o $NATIVE -o target/xll/ricemath_viewfactor.xll
+$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" target/xll/synch_compat.o $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
 XLL_INCLUDE="$(dirname "$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")")/include"
 clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- \
