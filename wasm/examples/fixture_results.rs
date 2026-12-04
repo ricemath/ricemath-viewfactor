@@ -243,3 +243,40 @@ fn main() -> ExitCode {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::c_status;
+    use ricemath_viewfactor::Error;
+    use ricemath_viewfactor_capi::fault_of;
+
+    #[test]
+    fn c_abi_positions_follow_pointer_and_length_arguments() {
+        for (number, name, expected) in [
+            (24, "r1", 257),
+            (24, "r2", 513),
+            (24, "z", 769),
+            (36, "r2", 513),
+            (40, "area", 1025),
+            (40, "emissivity", 1537),
+            (40, "eb", 2049),
+            (43, "p1", 513),
+            (43, "p2", 769),
+        ] {
+            let detail = fault_of(&Error::InvalidInput { name, reason: "" }, &[]).detail();
+            assert_eq!(c_status(number, &detail), expected);
+            assert_eq!(detail.code, 1);
+        }
+        let detail = fault_of(&Error::NoValue { reason: "" }, &[]).detail();
+        assert_eq!(c_status(24, &detail), 2);
+        let detail = fault_of(
+            &Error::InvalidInput {
+                name: "r2",
+                reason: "",
+            },
+            &["r1", "r2"],
+        )
+        .detail();
+        assert_eq!(c_status(3, &detail), 513);
+    }
+}
