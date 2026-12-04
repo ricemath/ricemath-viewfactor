@@ -17,3 +17,4 @@ Wine cannot start its server: /run/user/1001/wine is read-only even with TMPDIR,
 C ABI header is unchanged from 26e0cb236953. Changes total 300 added lines including notes; only authorized source paths changed. Missing-Wine skip behavior also passes.
 Excel C API facts: public Microsoft reference, own declarations (owner decision 2026-12-04).
 Fresh and kept Wine prefix XLL step seconds cannot be measured: Wine server fails before loading the harness because its runtime directory is read-only.
+Final: all requested code and harness tests are written. Full gate passes every preceding step, including strict XLL cross-build, clang-tidy, and cppcheck, then fails only at Wine server startup (/run/user/1001/wine read-only); no GATE GREEN claimed. Harness execution and fresh/kept-prefix timing require a host where Wine can start.
