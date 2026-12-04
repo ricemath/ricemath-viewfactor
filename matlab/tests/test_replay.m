@@ -8,6 +8,7 @@ function test_replay()
     names = regexp(table{1}, 'c"([^"]+)"', 'tokens');
     names = cellfun(@(x) x{1}, names, 'UniformOutput', false);
     lines = strsplit(strtrim(fileread(path)), '\n');
+    assert(sort(names(:)), sort(ricemath_viewfactor_mex('functions')));
     seen = false(size(names));
     counts = [0, 0];
     differences = {};
@@ -39,7 +40,7 @@ function test_replay()
         fprintf('%s\n', differences{k});
     end
     assert(ending == counts(1), 'END count differs from the R line count');
-    % The native producer has no rows for these bindings; any change needs review.
+    % Every currently bound function must have a native reference row.
     assert(isempty(names(~seen)), 'A bound function has no native R line');
     assert(counts(2) == 0, 'MATLAB replay differences');
 end
