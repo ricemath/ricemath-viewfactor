@@ -105,7 +105,7 @@ await test("Given registration, when Office loads, then its map matches every me
   for (const [id, fn] of Object.entries(associations))
     assert.equal(fn, functions[id.toLowerCase() as keyof typeof functions]);
   Object.assign(globalThis, {
-    fetch: async (): Promise<Response> => new Response(null, { status: 404 }),
+    fetch: (): Promise<Response> => Promise.resolve(new Response(null, { status: 404 })),
   });
   await assert.rejects(ready, /Wasm fetch failed: 404/);
 });
