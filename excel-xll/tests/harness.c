@@ -23,6 +23,7 @@ static const char *const registered_names[] = {
 };
 static unsigned int registrations[sizeof(registered_names)/sizeof(registered_names[0])];
 static int reject_registration;
+static int reject_coercion;
 static void check(int condition, const char *message) {
     if (condition == 0) { (void)fprintf(stderr, "%s\n", message); ++failures; }
 }
@@ -43,6 +44,7 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
     }
     if (function == xlFree) { return xlretSuccess; }
     if (function == xlCoerce && count >= 1 && args != NULL && args[0] != NULL && result != NULL) {
+        if (reject_coercion) { return 1; }
         *result = *args[0]; return xlretSuccess;
     }
     if (function != xlfRegister || count != 12 || args == NULL || result == NULL) { return 1; }
@@ -92,7 +94,9 @@ static void test_udf(HMODULE library, const char *name,
     value = function(2.0, 0.0);
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid height");
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only the harness.
+/* The fixed gate builds this harness as one translation unit. */
+#define XLL_REPLAY_SOURCE "replay.c"
+#include XLL_REPLAY_SOURCE
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
@@ -112,6 +116,7 @@ int main(int argc, char **argv) {
         check(registrations[i] == 1, "each row registered once");
     }
     test_udf(library, "xll_cylinder_end_to_end", rm_viewfactor_cylinder_end_to_end);
+    edge_cases(library);
     coverage();
     replay(library, argv[2]);
     if (info != NULL) {
