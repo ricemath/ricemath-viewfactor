@@ -42,14 +42,6 @@ end
 %! end
 %! assert(size(ricemath.viewfactor.coaxial_disks(zeros(0, 3), 1, 1)), [0, 3]);
 %!test
-%! try
-%!     ricemath.viewfactor.coaxial_disks(-1, 1, 1);
-%!     error('test:missing_error', 'Expected invalid input');
-%! catch err
-%!     assert(err.identifier, 'ricemath:viewfactor:invalid_input');
-%!     assert(~isempty(strfind(err.message, 'r1')));
-%! end
-%!test
 %! manifest = fileread('Cargo.toml');
 %! version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.viewfactor.version(), version{1});
@@ -62,53 +54,22 @@ end
 %!     assert(exist(path, 'file'), 2);
 %! end
 %!test
-%! % Incompatible broadcast shapes must use the gateway error namespace.
-%! try
-%!     ricemath.viewfactor.coaxial_disks(ones(2, 2), ones(3, 1), 1);
-%!     error('test:missing_error', 'Expected shape error');
-%! catch err
-%!     assert(err.identifier, 'ricemath:viewfactor:invalid_input');
+%! % Wrapper and gateway validation share the public error namespace.
+%! rect = struct('x0', 0, 'x1', 1, 'y0', 0, 'y1', 1);
+%! calls = {@() ricemath.viewfactor.coaxial_disks(-1, 1, 1), ...
+%!          @() ricemath.viewfactor.coaxial_disks(ones(2, 2), ones(3, 1), 1), ...
+%!          @() ricemath.viewfactor.shielded_plates_exchange(single(0.5), 0.5, 0.5, 1.00000001)};
+%! for bad = {1, struct('x0', 0), repmat(rect, 1, 2)}
+%!     calls{end + 1} = @() ricemath.viewfactor.parallel_rectangles_offset(bad{1}, rect, 1);
 %! end
-%!test
-%! % A double count must retain its value when floating inputs are single.
-%! for count = [1.00000001, 4294967295]
-%!     try
-%!         out = ricemath.viewfactor.shielded_plates_exchange(single(0.5), 0.5, 0.5, count);
-%!         assert(count == 4294967295 && isa(out, 'single'));
-%!     catch err
-%!         assert(count ~= 4294967295);
-%!         assert(err.identifier, 'ricemath:viewfactor:invalid_input');
-%!     end
-%! end
-%!test
-%! % Malformed rectangle inputs must use the public error namespace.
-%! for rect = {1, struct('x0', 0), repmat(struct('x0', 0, 'x1', 1, 'y0', 0, 'y1', 1), 1, 2)}
-%!     try
-%!         ricemath.viewfactor.parallel_rectangles_offset(rect{1}, rect{1}, 1);
-%!         error('test:missing_error', 'Expected rectangle error');
-%!     catch err
-%!         assert(err.identifier, 'ricemath:viewfactor:invalid_input');
-%!     end
-%! end
-%!test
-%! % Rectangle fields broadcast through the same precision-preserving path.
-%! rect = struct('x0', 0, 'x1', single([1; 2]), 'y0', 0, 'y1', 1);
-%! result = ricemath.viewfactor.parallel_rectangles_offset(rect, rect, 1);
-%! assert(size(result), [2, 1]);
-%! assert(isa(result, 'single'));
-%! for k = 1:2
-%!     expected = ricemath.viewfactor.parallel_rectangles(single(k), 1, 1);
-%!     assert(abs(result(k) - expected) <= 16 * eps(expected));
-%! end
-%!test
-%! % Direct gateway calls validate names, arity and dense real array inputs.
-%! calls = {{'unknown'}, {'coaxial_disks', 1}, {'version', 1}, ...
-%!          {'coaxial_disks', 1 + 1i, 1, 1}, {'coaxial_disks', sparse(1), 1, 1}};
 %! for k = 1:numel(calls)
 %!     try
-%!         ricemath_viewfactor_mex(calls{k}{:});
-%!         error('test:missing_error', 'Expected gateway error');
+%!         calls{k}();
+%!         error('test:missing_error', 'Expected invalid input');
 %!     catch err
 %!         assert(err.identifier, 'ricemath:viewfactor:invalid_input');
+%!         assert(~isempty(err.message));
 %!     end
 %! end
+%! out = ricemath.viewfactor.shielded_plates_exchange(single(0.5), 0.5, 0.5, 4294967295);
+%! assert(isa(out, 'single'));

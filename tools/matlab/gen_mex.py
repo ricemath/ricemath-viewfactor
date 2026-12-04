@@ -44,13 +44,9 @@ def wrapper(name: str, args: list[str], inputs: list[str]) -> str:
     body = f"ricemath_viewfactor_call('{name}'"
     if inputs:
         body += ", " + ", ".join(inputs)
+    help_text = "\n".join(help_lines)
     return (
-        f"function out = {name}({usage})\n"
-        + "\n".join(help_lines)
-        + "\n"
-        + COPYRIGHT
-        + checks
-        + f"    out = {body});\nend\n"
+        f"function out = {name}({usage})\n{help_text}\n{COPYRIGHT}{checks}    out = {body});\nend\n"
     )
 
 
@@ -97,14 +93,8 @@ def generate() -> tuple[dict[Path, str], list[str]]:
                     if not suffix:
                         inputs.append(arg)
             call_args += [f"({ctype} *)out", "detail"]
-            variants.append(
-                "\n".join(
-                    [
-                        *setup,
-                        f"        return rm_viewfactor_{name}{suffix}({', '.join(call_args)});",
-                    ]
-                )
-            )
+            call = f"        return rm_viewfactor_{name}{suffix}({', '.join(call_args)});"
+            variants.append("\n".join([*setup, call]))
         adapters.append(
             f"static int32_t call_{name}(const double *x, void *out,\n"
             "    rm_viewfactor_error_detail *detail, int single) {\n"
@@ -132,9 +122,8 @@ def main() -> int:
     """Write generated files, or compare every generated file in memory."""
     parser = argparse.ArgumentParser(description=__doc__)
     options = parser.add_mutually_exclusive_group()
-    options.add_argument("--check", action="store_true")
-    options.add_argument("--list", action="store_true")
-    options.add_argument("--list-skipped", action="store_true")
+    for option in ("--check", "--list", "--list-skipped"):
+        options.add_argument(option, action="store_true")
     args = parser.parse_args()
     files, skipped = generate()
     if args.list or args.list_skipped:
@@ -153,17 +142,13 @@ def main() -> int:
         if args.check:
             if actual != expected or path in stale or not path.exists():
                 different = True
-                print(
-                    "".join(
-                        difflib.unified_diff(
-                            actual.splitlines(keepends=True),
-                            expected.splitlines(keepends=True),
-                            fromfile=str(path),
-                            tofile=f"{path} (generated)",
-                        )
-                    ),
-                    end="",
+                diff = difflib.unified_diff(
+                    actual.splitlines(keepends=True),
+                    expected.splitlines(keepends=True),
+                    fromfile=str(path),
+                    tofile=f"{path} (generated)",
                 )
+                print("".join(diff), end="")
                 print(f"Generated file mismatch: {path.relative_to(ROOT)}")
         elif path in stale:
             path.unlink()
