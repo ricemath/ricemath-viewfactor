@@ -87,6 +87,7 @@ function checkManifest() {
   const stack = [];
   let roots = 0;
   const clean = xml.replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*<\?xml[^?]*\?>/, "");
+  requireThat(!/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(clean), "Invalid XML entity");
   const tokens = clean.match(/<[^>]*>|[^<]+/g) ?? [];
   requireThat(tokens.join("") === clean, "Malformed XML");
   for (const token of tokens) {
@@ -98,11 +99,7 @@ function checkManifest() {
     requireThat(tag, "Malformed XML tag");
     const [, close, name, attrs, self] = tag;
     const names = [...attrs.matchAll(/([\w:.-]+)=/g)].map((m) => m[1]);
-    requireThat(
-      new Set(names).size === names.length &&
-        !/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(token),
-      "Invalid XML attribute",
-    );
+    requireThat(new Set(names).size === names.length, "Duplicate XML attribute");
     if (close) requireThat(!attrs.trim() && !self && stack.pop() === name, "Mismatched XML tag");
     else {
       if (!stack.length) roots++;
@@ -110,6 +107,10 @@ function checkManifest() {
     }
   }
   requireThat(!stack.length && roots === 1, "Unclosed XML or multiple roots");
+  const ids = [...clean.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  requireThat(new Set(ids).size === ids.length, "Duplicate resource id");
+  for (const match of clean.matchAll(/\bresid="([^"]+)"/g))
+    requireThat(ids.includes(match[1]), `Missing resource id: ${match[1]}`);
   requireThat(/<Id>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}<\/Id>/i.test(xml), "Invalid GUID Id");
   requireThat(
     xml.includes(`<Version>${JSON.parse(read("excel/package.json")).version}.0</Version>`),
