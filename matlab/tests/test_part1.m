@@ -68,7 +68,7 @@ end
 %!         error('test:missing_error', 'Expected invalid input');
 %!     catch err
 %!         assert(err.identifier, 'ricemath:viewfactor:invalid_input');
-%!         assert(~isempty(err.message));
+%!         assert(k ~= 1 || ~isempty(strfind(err.message, 'r1')));
 %!     end
 %! end
 %! out = ricemath.viewfactor.shielded_plates_exchange(single(0.5), 0.5, 0.5, 4294967295);
