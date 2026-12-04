@@ -12,3 +12,4 @@ No_std test compilation continues without a reported test failure; focused XLL c
 No_std tests, documentation, microcontroller build, and 450 C smoke checks passed; gate is checking language bindings.
 WebAssembly build and documentation example passed; gate reached Go checks, with no failures reported.
 Gate stopped on staticcheck cache writes outside the sandbox; rerunning with XDG and Go lint caches under target, without changing gate code.
+Gate rerun uses writable cache locations; no code or test changes were needed for the cache failure.
