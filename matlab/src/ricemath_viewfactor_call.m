@@ -4,7 +4,7 @@ function out = ricemath_viewfactor_call(name, varargin)
     if any(strcmp(name, {'summation_remainder', 'gray_enclosure_heat_flows', ...
                          'sphere_to_triangle'}))
         out = call_vectors(name, varargin{:});
-        return;
+        return
     end
     shape = 0;
     use_single = false;
