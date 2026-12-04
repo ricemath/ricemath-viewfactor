@@ -61,7 +61,8 @@ end
 %! names = strsplit(strtrim(output), '\n');
 %! assert(sort(names(:)), sort(ricemath_viewfactor_mex('functions')));
 %! for k = 1:numel(names)
-%!     assert(exist(fullfile('matlab/generated/+ricemath/+viewfactor', [names{k} '.m']), 'file'), 2);
+%!     path = fullfile('matlab/generated/+ricemath/+viewfactor', [names{k} '.m']);
+%!     assert(exist(path, 'file'), 2);
 %! end
 
 %!test
