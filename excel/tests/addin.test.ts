@@ -75,12 +75,12 @@ await test("Given invalid manifest resources or XML, when checked, then validati
       source.replace("</OfficeApp>", "</Wrong>"),
       source.replace("0.1.0.0", "9.0.0.0"),
       source.replace('resid="metadata"', 'resid="absent"'),
-      source.replace('id="metadata"', 'id="page"'),
+      source.replace('<bt:Url id="metadata"', '<bt:Url id="page"'),
       source.replace("Radiation view factors", "Radiation &bogus; view factors"),
       source.replace("</ProviderName>", " &bogus;</ProviderName>"),
     ]) {
       writeFileSync(file, changed);
-      assert.notEqual(run(dir, "check-manifest").status, 0);
+      assert.notEqual(run(dir, "check-manifest").status, 0, changed);
     }
     writeFileSync(file, source);
     rmSync(path.join(dir, "excel/src/functions.html"));
