@@ -19,3 +19,4 @@ Go race-detector tests passed for the core and cgo packages; waiting for the rem
 Gate remains active in cross-platform and binding checks; no additional source finding has been reported.
 Gate remains active in cross-platform and binding checks; no additional source finding has been reported.
 Go cross builds and 99 Python binding tests passed; Perl checks are next. No further source changes.
+All 1011 Perl tests passed; MATLAB lint passed and Octave tests are running.
