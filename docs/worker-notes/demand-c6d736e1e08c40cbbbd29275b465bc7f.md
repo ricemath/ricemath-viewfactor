@@ -12,3 +12,5 @@ The gate now passes Go lint using a writable cache and is continuing through lan
 Final syntax and whitespace checks pass, as do all 37 original prerequisite regressions. Go race tests passed; waiting for the remaining gate stages without changing their required checks or file guards.
 Confirmed both the XLL and harness import tables exclude the GCC runtime DLL; focused lint_gate tests still pass. Full gate is at Go cross builds; runtime validation under Wine remains blocked by the sandbox directory.
 - 2026-12-04T18:11:44Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: docs/worker-notes/demand-c6d736e1e08c40cbbbd29275b465bc7f.md, tools/gate.sh.
+The full gate passed Go cross builds, Python (99 tests), Perl (1011 assertions), and MATLAB/Octave (3038 replay rows, zero differences). It has reached the Excel checks.
+Excel lint, formatting, manifest validation, and initial Node scenarios passed. Continuing through the final XLL cross-build/lint stages with all required tools still mandatory.
