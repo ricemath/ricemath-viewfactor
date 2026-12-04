@@ -84,8 +84,9 @@ static void test_udf(HMODULE library, const char *name,
     value = function(2.0, 0.0);
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid height");
 }
+#include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE library = LoadLibraryW(path);
@@ -105,6 +106,7 @@ int main(int argc, char **argv) {
 #define UDF(name, id, shape, help) test_udf(library, "xll_" #name, rm_viewfactor_##name);
 #include "udf_list.h"
 #undef UDF
+    replay(library, argv[2]);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
         check(text_is(info(&action), "ricemath viewfactor"), "manager name");
