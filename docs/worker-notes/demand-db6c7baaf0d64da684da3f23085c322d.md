@@ -5,3 +5,4 @@ Run focused checks, mutation checks, and the project gate; leave commits to the 
 Verified the current checkout; CodeGraph has no indexed symbols, so inspected the named files directly. The gate includes replay.c through harness.c; use the same approach for docs.c.
 Wrote docs.c before the guide and connected it through harness.c. It calls exported UDFs, checks all registered function table rows, and reports the first differing example line. Building the focused Wine harness next.
 Built the windows-gnu library and fixture results. An initial shell extraction of gate commands failed; explicit gate-equivalent compiler commands are now running with all warning flags.
+Drafted all guide sections and the single README bullet. The manual fallback native-library list was insufficient for this Rust toolchain; querying Rust native-static-libs as the gate does before retrying the harness.
