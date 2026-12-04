@@ -50,7 +50,7 @@ for (const name of names) {
         letter.toUpperCase(),
       );
       const expected = Reflect.apply(
-        wrapper.f64[member as keyof typeof wrapper.f64],
+        wrapper.f64[member as keyof typeof wrapper.f64].bind(wrapper.f64),
         undefined,
         input(name, values),
       ) as number | readonly number[];
