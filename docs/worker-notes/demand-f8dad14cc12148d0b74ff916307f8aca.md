@@ -11,3 +11,4 @@ Metadata, manifest, TypeScript, ESLint, Prettier, and whitespace checks pass; fu
 - 2026-12-04T06:48:20Z launcher: no commit for 60 s; 402 s elapsed. Files changed so far: docs/worker-notes/demand-f8dad14cc12148d0b74ff916307f8aca.md, excel/tests/addin.test.ts, excel/tools/addin.mjs.
 - 2026-12-04T06:49:22Z launcher: no commit for 60 s; 463 s elapsed. Files changed so far: docs/worker-notes/demand-f8dad14cc12148d0b74ff916307f8aca.md, excel/tests/addin.test.ts, excel/tools/addin.mjs.
 - 2026-12-04T06:50:23Z launcher: no commit for 60 s; 525 s elapsed. Files changed so far: docs/worker-notes/demand-f8dad14cc12148d0b74ff916307f8aca.md, excel/tests/addin.test.ts, excel/tools/addin.mjs.
+Full gate stopped at Go staticcheck because its external cache is read-only. Rerun with XDG_CACHE_HOME inside target; no source or gate changes needed.
