@@ -1,6 +1,11 @@
 import { ViewfactorError, STATUS } from "../../wasm/js/viewfactor.js";
 import { call, engine } from "./engine.ts";
 
+function integer(value: number, name: string, min: number, max: number): number {
+  if (!Number.isInteger(value) || value < min || value > max)
+    throw new ViewfactorError(STATUS.BAD_CALL, "bad_call", name, "invalid integer");
+  return value;
+}
 /**
  * View factor from one end disk of a closed right circular cylinder to the other.
  * @customfunction CYLINDER_END_TO_END
@@ -370,15 +375,7 @@ export function shielded_plates_exchange(
   shields: number,
 ): number {
   return call(() => {
-    if (!Number.isInteger(shields) || shields < 0 || shields > 65535)
-      throw new ViewfactorError(
-        STATUS.BAD_CALL,
-        "bad_call",
-        "shields",
-        "must be a whole number in [0,65535]",
-      );
-    const result = engine().f64.shieldedPlatesExchange(e1, e2, e_shield, shields);
-    return result;
+    return engine().f64.shieldedPlatesExchange(e1, e2, e_shield, integer(shields, "shields", 0, 65535));
   });
 }
 /** Net outward heat flows; the wrapper owns work and q buffers.
@@ -398,15 +395,8 @@ export function gray_enclosure_heat_flows(
   eb: number[][],
 ): number[][] {
   return call(() => {
-    if (!Number.isInteger(n) || n < 1 || n > 4096)
-      throw new ViewfactorError(
-        STATUS.BAD_CALL,
-        "bad_call",
-        "n",
-        "must be a whole number in [1,4096]",
-      );
     const result = engine().f64.grayEnclosureHeatFlows(
-      n,
+      integer(n, "n", 1, 4096),
       f.flat(),
       area.flat(),
       emissivity.flat(),
