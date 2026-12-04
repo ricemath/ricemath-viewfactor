@@ -1,0 +1,12 @@
+function out = element_to_parallel_rectangle(a, b, c)
+% ELEMENT_TO_PARALLEL_RECTANGLE C library view factor binding.
+% Usage: out = element_to_parallel_rectangle(a, b, c)
+% Input a: real array; lengths in one consistent unit.
+% Input b: real array; lengths in one consistent unit.
+% Input c: real array; lengths in one consistent unit.
+% Output: dimensionless array; broadcast shape; single if any input is single.
+% Rectangle inputs: scalar structs with x0, x1, y0, y1 coordinate arrays.
+% Errors: ricemath:viewfactor:<C kind name>, with C detail text.
+% Copyright (c) 2026 Kevin J. Rice
+    out = ricemath_viewfactor_call('element_to_parallel_rectangle', a, b, c);
+end
