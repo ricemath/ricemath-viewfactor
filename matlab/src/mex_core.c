@@ -81,7 +81,7 @@ static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray
         n = lengths[1];
         if (!mxIsDouble(prhs[1]) || mxIsComplex(prhs[1]) || mxIsSparse(prhs[1]) ||
             mxGetNumberOfElements(prhs[1]) != 1 || n == 0 ||
-            mxGetScalar(prhs[1]) != (double)n || n >= SIZE_MAX / (n + 1) ||
+            mxGetScalar(prhs[1]) != (double)n || n == SIZE_MAX || n > SIZE_MAX / (n + 1) ||
             n * (n + 1) > (size_t)PTRDIFF_MAX / sizeof(double) ||
             lengths[0] != n * n || lengths[2] != n || lengths[3] != n) {
             mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Invalid enclosure lengths or n");
