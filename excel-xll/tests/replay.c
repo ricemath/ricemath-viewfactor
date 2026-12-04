@@ -1,6 +1,7 @@
 /* Included by the harness so the fixed gate builds the replay in the same translation unit. */
 #include <stdlib.h>
 #include <inttypes.h>
+#include <limits.h>
 #define PARAM_BB double, double
 #define PARAM_BBB PARAM_BB, double
 #define PARAM_BBBB PARAM_BBB, double
@@ -11,7 +12,7 @@
 #define PARAM_QQ PARAM_Q, PARAM_Q
 #define PARAM_QQQ PARAM_QQ, PARAM_Q
 #define PARAM_QQB PARAM_QQ, double
-#define PARAM_BQQQQ double, PARAM_QQ, PARAM_QQ
+#define PARAM_BQQQQQQ double, PARAM_QQ, PARAM_QQ, PARAM_QQ
 #define CALL_BB a[0], a[1]
 #define CALL_BBB CALL_BB, a[2]
 #define CALL_BBBB CALL_BBB, a[3]
@@ -20,7 +21,7 @@
 #define CALL_QQ CALL_Q, &v[1]
 #define CALL_QQQ CALL_QQ, &v[2]
 #define CALL_QQB CALL_QQ, a[8]
-#define CALL_BQQQQ a[0], &v[0], &v[1], &v[2], &v[3]
+#define CALL_BQQQQQQ a[0], &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]
 static const char *const function_names[] = {
     "reciprocity",
     "parallel_rectangles",
@@ -106,6 +107,9 @@ static int enclosure_operands(const double *a, size_t count, XLOPER12 *v, XLOPER
         if (count != 1 + n * n + 3 * n) { return 0; }
         v[0] = range(cells, a + 1, n * n);
         for (size_t i = 1; i < 4; ++i) { v[i] = range(cells + n * n + (i - 1) * n, a + 1 + n * n + (i - 1) * n, n); }
+    double zeros[1056] = {0};
+    v[4] = range(cells + count, zeros, n * (n + 1));
+    v[5] = range(cells + count + n * (n + 1), zeros, n);
     return 1;
 }
 static int operands(unsigned int number, const double *a, size_t count, XLOPER12 *v, XLOPER12 *cells) {
@@ -136,7 +140,7 @@ static int same_result(const XLOPER12 *got, const double *want, size_t count, in
 static unsigned int replay_line(HMODULE library, char **f, unsigned int *skipped, unsigned int *valid) {
     const unsigned long number = strtoul(f[2], NULL, 10);
     if (number >= sizeof(function_names) / sizeof(function_names[0])) { return 1; }
-    double a[2048] = {0}; double want[2048] = {0}; XLOPER12 cells[2048]; XLOPER12 v[4] = {0};
+    double a[2048] = {0}; double want[2048] = {0}; XLOPER12 cells[4096]; XLOPER12 v[6] = {0};
     const size_t count = hex_list(f[4], a, 2048); const size_t outputs = hex_list(f[5], want, 2048);
     if (count == SIZE_MAX || outputs == SIZE_MAX || !operands((unsigned int)number, a, count, v, cells)) { return 1; }
     const XLOPER12 *got = invoke(library, function_names[number], a, v);
