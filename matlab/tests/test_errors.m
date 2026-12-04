@@ -9,7 +9,7 @@ end
 %!          @() ricemath.viewfactor.summation_remainder([1, 1])};
 %! kinds = {'invalid_input', 'no_value'};
 %! messages = {'invalid input r1: must be at least 0', ...
-%!             'no value: the sum of the known view factors is greater than 1'};
+%!             'no value: the known view factors sum to more than 1'};
 %! for k = 1:numel(calls)
 %!     [out, err] = calls{k}();
 %!     assert(isempty(out));
