@@ -27,7 +27,7 @@ static int slice(const XLOPER12 *source, Slice *out) {
     input = *source; XLOPER12 *args[] = {&input, &type};
     if (callback(xlCoerce, &coerced, 2, args) != xlretSuccess) { return 0; }
     int ok = 0;
-    if (coerced.xltype == xltypeMulti && coerced.val.array.rows >= 0 && coerced.val.array.columns >= 0) {
+    if ((coerced.xltype & 0xFFFU) == xltypeMulti && coerced.val.array.rows >= 0 && coerced.val.array.columns >= 0) {
         const size_t rows = (size_t)coerced.val.array.rows; const size_t columns = (size_t)coerced.val.array.columns;
         if (columns == 0 || rows <= SIZE_MAX / columns / sizeof(double)) {
             out->count = rows * columns; out->data = calloc(out->count + 1, sizeof(double));
@@ -124,7 +124,9 @@ static void text(XLOPER12 *operand, uint64_t slot, const char *source) {
 static int register_udf(const XLOPER12 *module, const char *procedure, const char *name, const char *shape, const char *help) {
     char signature[16]; (void)snprintf(signature,sizeof(signature),"Q%s$",shape);
     for (size_t i = 0; signature[i] != 0; ++i) { if (signature[i] == 'I') { signature[i] = 'B'; } }
-    const char *texts[] = {"", procedure, signature, name, shape, "", "ricemath viewfactor", "", "", help,
+    char argument_names[16] = {0}; const size_t count = strlen(shape);
+    for (size_t i = 0; i < count; ++i) { argument_names[2*i] = (char)('a' + (int)i); if (i+1 < count) { argument_names[2*i+1] = ','; } }
+    const char *texts[] = {"", procedure, signature, name, argument_names, "", "ricemath viewfactor", "", "", help,
                            "Numbers or ranges in C argument order.", "Lengths use a shared unit; angles radians; areas squared units."};
     XLOPER12 operands[12] = {0}; XLOPER12 *args[12]; XLOPER12 registration = {0};
     for (uint64_t i = 0; i < 12; ++i) { text(&operands[i], i, texts[i]); }
