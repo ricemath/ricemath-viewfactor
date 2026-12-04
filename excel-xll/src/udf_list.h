@@ -43,4 +43,4 @@ UDF(sphere_to_coaxial_annulus, SPHERE_TO_COAXIAL_ANNULUS, BBB, "sphere to coaxia
 UDF(parallel_cylinders_unequal, PARALLEL_CYLINDERS_UNEQUAL, BBB, "parallel cylinders unequal. Lengths share one unit; view factors unitless; angles radians; areas squared units; emissivities unitless.")
 UDF(shielded_plates_exchange, SHIELDED_PLATES_EXCHANGE, BBBI, "shielded plates exchange. Lengths share one unit; view factors unitless; angles radians; areas squared units; emissivities unitless.")
 UDF(sphere_to_triangle, SPHERE_TO_TRIANGLE, QQQ, "sphere to triangle. Lengths share one unit; view factors unitless; angles radians; areas squared units; emissivities unitless.")
-UDF(gray_enclosure_heat_flows, GRAY_ENCLOSURE_HEAT_FLOWS, BQQQQ, "gray enclosure heat flows. Lengths share one unit; view factors unitless; angles radians; areas squared units; emissivities unitless.")
+UDF(gray_enclosure_heat_flows, GRAY_ENCLOSURE_HEAT_FLOWS, BQQQQQQ, "gray enclosure heat flows. Lengths share one unit; view factors unitless; angles radians; areas squared units; emissivities unitless.")

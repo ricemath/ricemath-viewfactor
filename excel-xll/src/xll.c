@@ -89,29 +89,25 @@ static int whole(double value, uint32_t maximum) {
         if (!whole(d,UINT32_MAX)) { return finish(1,0); } \
         const int32_t code = rm_viewfactor_##name(a,b,c,(uint32_t)d,&value,NULL); return finish(code,value); }
 static _Thread_local XLOPER12 heat_cells[16384];
-#define SHAPE_BQQQQ(name) \
-    __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double n, const XLOPER12 *f, const XLOPER12 *area, const XLOPER12 *emissivity, const XLOPER12 *eb); \
-    XLOPER12 *__stdcall xll_##name(double n, const XLOPER12 *f, const XLOPER12 *area, const XLOPER12 *emissivity, const XLOPER12 *eb) { \
-        return heat(n,f,area,emissivity,eb); }
-static XLOPER12 *heat(double number, const XLOPER12 *f, const XLOPER12 *area, const XLOPER12 *emissivity, const XLOPER12 *eb) {
+#define SHAPE_BQQQQQQ(name) \
+    __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double n, const XLOPER12 *f, const XLOPER12 *area, const XLOPER12 *emissivity, const XLOPER12 *eb, const XLOPER12 *work_input, const XLOPER12 *q_input); \
+    XLOPER12 *__stdcall xll_##name(double n, const XLOPER12 *f, const XLOPER12 *area, const XLOPER12 *emissivity, const XLOPER12 *eb, const XLOPER12 *work_input, const XLOPER12 *q_input) { \
+        return heat(n,f,area,emissivity,eb,work_input,q_input); }
+static XLOPER12 *heat(double number, const XLOPER12 *f, const XLOPER12 *area, const XLOPER12 *emissivity, const XLOPER12 *eb, const XLOPER12 *work_input, const XLOPER12 *q_input) {
     if (!whole(number,INT32_MAX) || number < 1) { return finish(1,0); }
-    Slice v[4] = {0}; int32_t code = 5; double *work = NULL; double *q = NULL;
-    if (slice(f,&v[0]) && slice(area,&v[1]) && slice(emissivity,&v[2]) && slice(eb,&v[3])) {
-        const size_t n = v[1].count;
-        /* Excel has at most 16384 columns in a one-row result. */
-        if (n == 0 || n > 16384 || number != (double)n) { code = 1; }
-        else {
-            work = calloc(n * (n + 1),sizeof(double)); q = calloc(n,sizeof(double));
-            if (work != NULL && q != NULL) { code = rm_viewfactor_gray_enclosure_heat_flows(n,v[0].data,v[0].count,v[1].data,n,v[2].data,v[2].count,v[3].data,v[3].count,work,n*(n+1),q,n,NULL); }
-        }
+    const size_t n = (size_t)number;
+    /* Excel has at most 16384 columns in a one-row result. */
+    if (n > 16384) { return finish(1,0); }
+    Slice v[6] = {0}; int32_t code = 5;
+    if (slice(f,&v[0]) && slice(area,&v[1]) && slice(emissivity,&v[2]) && slice(eb,&v[3]) && slice(work_input,&v[4]) && slice(q_input,&v[5])) {
+        code = rm_viewfactor_gray_enclosure_heat_flows(n,v[0].data,v[0].count,v[1].data,v[1].count,v[2].data,v[2].count,v[3].data,v[3].count,v[4].data,v[4].count,v[5].data,v[5].count,NULL);
     }
-    const size_t n = v[1].count;
     (void)finish(code,0);
     if (code == 0) {
-        for (size_t i = 0; i < n; ++i) { heat_cells[i] = (XLOPER12){.val.num=q[i],.xltype=xltypeNum}; }
+        for (size_t i = 0; i < n; ++i) { heat_cells[i] = (XLOPER12){.val.num=v[5].data[i],.xltype=xltypeNum}; }
         result = (XLOPER12){.val.array={heat_cells,1,(int32_t)n},.xltype=xltypeMulti};
     }
-    for (size_t i = 0; i < 4; ++i) { free(v[i].data); } free(work); free(q); return &result;
+    for (size_t i = 0; i < 6; ++i) { free(v[i].data); } return &result;
 }
 #define UDF(name, id, shape, help) SHAPE_##shape(name)
 #include "udf_list.h"
