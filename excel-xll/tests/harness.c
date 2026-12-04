@@ -1,5 +1,3 @@
-#include <windows.h>
-#include <stddef.h>
 #include <stdint.h>
 /* Host callback and ABI checks for the native Excel add-in. */
 #include "xll_abi.h"

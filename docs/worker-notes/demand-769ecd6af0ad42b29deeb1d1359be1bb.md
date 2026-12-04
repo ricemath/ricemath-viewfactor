@@ -6,3 +6,4 @@ Harness written first: registration, bit equality, invalid inputs, lifecycle, an
 Initial harness compile failed on missing xll_abi.h as intended. Added own ABI, four wrappers, registration, provenance, and XLL rules.
 Strict GCC syntax checks pass. Focused XLL build/lint/Wine steps now running; no existing gate steps changed.
 Cross-build passes. clang-tidy requires direct includes and explicit pointer conversions; fixing these without suppressions. Matched Office.js help text.
+Strict cross-build succeeds; resolving include-cleaner header-order diagnostics before full gate. Help texts now match Office.js metadata.
