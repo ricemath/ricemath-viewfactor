@@ -11,7 +11,7 @@ function test_pkg(work, archive)
     assert(exist(fullfile(work, 'prefix'), 'dir') == 7);
     pkg('unload', 'ricemath-viewfactor');
     pkg('uninstall', '-local', 'ricemath-viewfactor');
-    assert(isempty(pkg('list')));
+    assert(isempty(pkg('list', 'ricemath-viewfactor')));
 end
 
 %!function pkg_cleanup(work)

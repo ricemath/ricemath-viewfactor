@@ -144,5 +144,10 @@ fprintf('error: message = %s\n', err.message);
 <!-- expected output of matlab/examples/example.m -->
 
 ```text
-OUTPUT_PLACEHOLDER
+parallel_rectangles(1, 1, 1) = 0.199824895698
+coaxial_disks(1, 1, 1) = 0.38196601125
+concentric_spheres(1, 2) = 0.25
+cylinder_end_to_end(1, 2) = 0.171572875254
+error: isempty(f) = 1, kind = invalid_input
+error: message = invalid input r1: must be at least 0
 ```
