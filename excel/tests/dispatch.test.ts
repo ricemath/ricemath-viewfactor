@@ -80,7 +80,7 @@ const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8
 const policy = gate.split("python3 -I - <<'CHECK'\n")[1]?.split("\nCHECK")[0];
 assert.ok(policy, "Excel lint exception checker must be present");
 
-await test("Given missing lint tools, when gate checks run, then skips are explicit", (): void => {
+await test("Given missing lint dependencies, when gate checks run, then the gate fails", (): void => {
   const section = gate.slice(
     gate.indexOf('step "Excel: tsc'),
     gate.indexOf('step "Excel: manifest'),
@@ -91,7 +91,8 @@ await test("Given missing lint tools, when gate checks run, then skips are expli
       "-c",
       `set -eu
 step() { :; }
-have() { echo "SKIPPED: $1 is not installed"; return 1; }
+tsc() { :; }
+fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
 JS_TOOLS=/nonexistent
 ${section}
 printf '\\nGATE GREEN\\n'
@@ -99,11 +100,9 @@ printf '\\nGATE GREEN\\n'
     ],
     { encoding: "utf8" },
   );
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  for (const tool of ["tsc", "eslint", "prettier"]) {
-    assert.match(result.stdout, new RegExp(`SKIPPED:.*${tool}`));
-  }
-  assert.match(result.stdout, /GATE GREEN\n$/);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /gate: ERROR: required Node module @types\/node is missing/);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
 });
 
 await test("Given malformed lint exceptions, when checked, then file and line are reported", (): void => {
