@@ -18,11 +18,8 @@ end
 %!     assert(err.code, err.status);
 %!     assert(err.set, 0);
 %!     assert(err.message, messages{k});
-%!     assert(~isfield(err, 'expected'));
-%!     assert(~isfield(err, 'found'));
-%!     assert(~isfield(err, 'index'));
-%!     assert(~isfield(err, 'expected_value'));
-%!     assert(~isfield(err, 'found_value'));
+%!     assert(~any(isfield(err, {'expected', 'found', 'index', ...
+%!                                'expected_value', 'found_value'})));
 %!     try
 %!         calls{k}();
 %!         error('test:missing_error', 'Expected a C error');
