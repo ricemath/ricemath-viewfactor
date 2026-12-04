@@ -28,11 +28,9 @@ static XLOPER12 *finish(int32_t code, double value) {
 
 static void text(XLOPER12 *operand, uint64_t slot, const char *source) {
     if (slot >= 12) { return; }
-    const uint64_t source_length = strlen(source);
-    uint64_t length = 0;
-    while (length < source_length && length < 255) {
-        strings[slot][length + 1] = (XCHAR)(unsigned char)source[length]; ++length;
-    }
+    const uint64_t length = strlen(source);
+    if (length > 255) { return; }
+    for (uint64_t i = 0; i < length; ++i) { strings[slot][i + 1] = (XCHAR)(unsigned char)source[i]; }
     strings[slot][0] = (XCHAR)length;
     operand->xltype = xltypeStr; operand->val.str = strings[slot];
 }
@@ -40,9 +38,10 @@ static int register_udf(const XLOPER12 *module, const char *procedure, const cha
     const char *texts[] = {"", procedure, "QBB$", name, "r,h", "", "ricemath viewfactor", "", "", help,
                            "Radius in the shared length unit; finite and greater than zero.", "Axial height in the shared length unit; finite and greater than zero."};
     XLOPER12 operands[12] = {0}; XLOPER12 *args[12]; XLOPER12 registration = {0};
-    for (uint64_t i = 0; i < 12; ++i) { text(&operands[i], i, texts[i]); args[i] = &operands[i]; }
+    for (uint64_t i = 0; i < 12; ++i) { text(&operands[i], i, texts[i]); }
     operands[0] = *module;
     operands[5] = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum};
+    for (uint64_t i = 0; i < 12; ++i) { args[i] = &operands[i]; }
     return callback(xlfRegister, &registration, 12, args) == xlretSuccess && registration.xltype == xltypeNum;
 }
 __declspec(dllexport) int __stdcall xlAutoOpen(void);
