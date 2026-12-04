@@ -13,7 +13,8 @@ COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 def wrapper(name: str, args: list[str], inputs: list[str]) -> str:
     """Render a documented namespace function."""
     usage = ", ".join(args)
-    help_lines = [f"% {name.upper()} C library view factor binding.", f"% Usage: out = {name}({usage})"]
+    help_lines = [f"% {name.upper()} C library view factor binding.",
+                  f"% Usage: out = {name}({usage})"]
     for arg in args:
         unit = "radians" if arg == "angle" else "lengths in one consistent unit"
         if arg in {"f12", "e1", "e2", "e_shield"}:
@@ -33,6 +34,12 @@ def wrapper(name: str, args: list[str], inputs: list[str]) -> str:
             + f"    out = {body});\nend\n")
 
 
+def supported(signature: str, params: list[str]) -> bool:
+    """Accept scalar and rectangle inputs with one floating output."""
+    return signature.endswith("double *out, rm_viewfactor_error_detail *detail") and all(
+        re.fullmatch(r"(?:double |uint32_t |const rm_viewfactor_rect \*)\w+", p) for p in params)
+
+
 def generate() -> tuple[dict[Path, str], list[str]]:
     """Parse declarations and emit typed adapters and wrappers, without upstream code."""
     header = (ROOT / "capi/include/ricemath_viewfactor.h").read_text()
@@ -43,10 +50,7 @@ def generate() -> tuple[dict[Path, str], list[str]]:
         if name.endswith("_f32") or name == "error_kind":
             continue
         params = signature.split(", ")[:-2]
-        if not signature.endswith("double *out, rm_viewfactor_error_detail *detail") or any(
-            not re.fullmatch(r"(?:double |uint32_t |const rm_viewfactor_rect \*)\w+", p)
-            for p in params
-        ):
+        if not supported(signature, params):
             skipped.append(name)
             continue
         args, inputs, variants = [], [], []
@@ -73,7 +77,7 @@ def generate() -> tuple[dict[Path, str], list[str]]:
                     if not suffix:
                         inputs.append(arg)
             call_args += [f"({ctype} *)out", "detail"]
-            variants.append("\n".join(setup + [
+            variants.append("\n".join([*setup,
                 f"        return rm_viewfactor_{name}{suffix}({', '.join(call_args)});"]))
         adapters.append(f"static int32_t call_{name}(const double *x, void *out,\n"
                         "    rm_viewfactor_error_detail *detail, int single) {\n"

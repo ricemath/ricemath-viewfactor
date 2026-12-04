@@ -21,7 +21,7 @@ static void check_arrays(int nrhs, const mxArray *prhs[]) {
             mxIsSparse(prhs[k]) || mxGetClassID(prhs[k]) != mxGetClassID(prhs[1]) ||
             mxGetNumberOfDimensions(prhs[k]) != mxGetNumberOfDimensions(prhs[1]) ||
             memcmp(mxGetDimensions(prhs[k]), mxGetDimensions(prhs[1]),
-                mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
+                (size_t)mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
             mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Expected matching real dense arrays");
         }
     }
@@ -31,7 +31,7 @@ static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[]
     const int single = mxIsSingle(prhs[1]);
     mxArray *out = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]),
         mxGetDimensions(prhs[1]), single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
-    for (mwIndex i = 0; i < mxGetNumberOfElements(prhs[1]); ++i) {
+    for (size_t i = 0; i < mxGetNumberOfElements(prhs[1]); ++i) {
         double x[9] = {0};
         for (int k = 1; k < nrhs; ++k) {
             x[k - 1] = single ? (double)((const float *)mxGetData(prhs[k]))[i] :
@@ -61,7 +61,7 @@ static mxArray *dispatch(int nrhs, const mxArray *prhs[]) {
     }
     if (nrhs == 1 && strcmp(name, "functions") == 0) {
         mxArray *out = mxCreateCellMatrix(sizeof(bindings) / sizeof(bindings[0]), 1);
-        for (mwIndex i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
+        for (mwIndex i = 0; i < (mwIndex)(sizeof(bindings) / sizeof(bindings[0])); ++i) {
             mxSetCell(out, i, mxCreateString(bindings[i].name));
         }
         return out;
@@ -74,7 +74,6 @@ static mxArray *dispatch(int nrhs, const mxArray *prhs[]) {
     mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Unknown function or wrong argument count");
     return NULL;
 }
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nlhs > 1) {
         mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Expected at most one output");
