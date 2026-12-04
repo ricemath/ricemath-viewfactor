@@ -33,14 +33,14 @@ static int read_doc_line(FILE *document, char *line, size_t capacity) {
 static int compare_doc_line(FILE *document, const char *expected, size_t number) {
     char line[2048];
     if (read_doc_line(document, line, sizeof(line)) == 0) {
-        (void)fprintf(stderr, "docs/excel-xll.md example line %zu: expected [%s], found [EOF]\n",
-                      number, expected);
+        (void)fprintf(stderr, "docs/excel-xll.md example line %lu: expected [%s], found [EOF]\n",
+                      (unsigned long)number, expected);
         check(0, "document example differs");
         return 0;
     }
     if (strcmp(line, expected) != 0) {
-        (void)fprintf(stderr, "docs/excel-xll.md example line %zu: expected [%s], found [%s]\n",
-                      number, expected, line);
+        (void)fprintf(stderr, "docs/excel-xll.md example line %lu: expected [%s], found [%s]\n",
+                      (unsigned long)number, expected, line);
         check(0, "document example differs");
         return 0;
     }
