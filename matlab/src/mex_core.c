@@ -6,8 +6,11 @@
 #include "ricemath_viewfactor.h"
 typedef struct {
     const char *name;
-    int count;
     int32_t (*call)(const double *, void *, rm_viewfactor_error_detail *, int);
+    int32_t (*vector_call)(size_t, const void *const *, const size_t *, void *, void *,
+        rm_viewfactor_error_detail *, int);
+    int count;
+    int vector;
 } Binding;
 static void check_count(double value) {
     if (!isfinite(value) || value < 0 || value > UINT32_MAX || floor(value) != value) {
@@ -52,6 +55,68 @@ static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[]
     }
     return out;
 }
+static int check_vectors(int first, int nrhs, const mxArray *prhs[], size_t *lengths) {
+    int single = 0;
+    for (int k = first; k < nrhs; ++k) {
+        const mxArray *v = prhs[k];
+        const size_t length = mxGetNumberOfElements(v);
+        if ((!mxIsDouble(v) && !mxIsSingle(v)) || mxIsComplex(v) || mxIsSparse(v) ||
+            mxGetNumberOfDimensions(v) != 2 ||
+            (mxGetM(v) != 1 && mxGetN(v) != 1 && length != 0)) {
+            mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Expected real dense vectors");
+        }
+        lengths[k - first] = length;
+        single = single || mxIsSingle(v);
+    }
+    for (int k = first; k < nrhs; ++k) {
+        if ((mxIsSingle(prhs[k]) != 0) != single) {
+            mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Vector precisions must match");
+        }
+    }
+    return single;
+}
+static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray *prhs[]) {
+    const int first = binding->vector == 2 ? 2 : 1;
+    size_t lengths[4] = {0};
+    const void *inputs[4] = {NULL};
+    const int single = check_vectors(first, nrhs, prhs, lengths);
+    size_t n = 1;
+    if (binding->vector == 2) {
+        n = lengths[1];
+        if (!mxIsDouble(prhs[1]) || mxIsComplex(prhs[1]) || mxIsSparse(prhs[1]) ||
+            mxGetNumberOfElements(prhs[1]) != 1 || n == 0 ||
+            mxGetScalar(prhs[1]) != (double)n || n == SIZE_MAX || n > SIZE_MAX / (n + 1) ||
+            n * (n + 1) > (size_t)PTRDIFF_MAX / sizeof(double) ||
+            lengths[0] != n * n || lengths[2] != n || lengths[3] != n) {
+            mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Invalid enclosure lengths or n");
+        }
+    } else if (binding->vector == 3 &&
+        (lengths[0] != 3 || lengths[1] != 3 || lengths[2] != 3)) {
+        mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Points need three coordinates");
+    }
+    const double empty_double = 0;
+    const float empty_single = 0;
+    const void *empty = single ? (const void *)&empty_single : (const void *)&empty_double;
+    for (int k = first; k < nrhs; ++k) {
+        inputs[k - first] = lengths[k - first] != 0 ? mxGetData(prhs[k]) : empty;
+    }
+    const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    mxArray *out = mxCreateNumericMatrix((mwSize)n, 1, precision, mxREAL);
+    mxArray *work = mxCreateNumericMatrix((mwSize)(binding->vector == 2 ? n * (n + 1) : 1),
+        1, precision, mxREAL);
+    rm_viewfactor_error_detail detail = {0};
+    const int32_t status = binding->vector_call(n, inputs, lengths,
+        mxGetData(work), mxGetData(out), &detail, single);
+    mxDestroyArray(work);
+    if (status != 0) {
+        char identifier[128];
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:viewfactor:%s",
+            rm_viewfactor_error_kind_name(status));
+        mxDestroyArray(out);
+        mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
+    }
+    return out;
+}
 static mxArray *dispatch(int nrhs, const mxArray *prhs[]) {
     char name[128];
     if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name)) != 0) {
@@ -69,7 +134,8 @@ static mxArray *dispatch(int nrhs, const mxArray *prhs[]) {
     }
     for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
         if (strcmp(name, bindings[i].name) == 0 && nrhs == bindings[i].count + 1) {
-            return evaluate(&bindings[i], nrhs, prhs);
+            return bindings[i].vector ? evaluate_vectors(&bindings[i], nrhs, prhs) :
+                evaluate(&bindings[i], nrhs, prhs);
         }
     }
     mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Unknown function or wrong argument count");

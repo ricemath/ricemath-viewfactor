@@ -203,6 +203,17 @@ static int32_t call_parallel_rectangles_offset(const double *x, void *out,
         return rm_viewfactor_parallel_rectangles_offset(&r1, &r2, (double)x[8], (double *)out, detail);
 }
 
+static int32_t vector_summation_remainder(size_t n, const void *const *x,
+    const size_t *lengths, void *work, void *out,
+    rm_viewfactor_error_detail *detail, int single) {
+    (void)n;
+    (void)work;
+    if (single) {
+        return rm_viewfactor_summation_remainder_f32((const float *)x[0], lengths[0], (float *)out, detail);
+    }
+        return rm_viewfactor_summation_remainder((const double *)x[0], lengths[0], (double *)out, detail);
+}
+
 static int32_t call_coaxial_cylinders_outer_to_inner(const double *x, void *out,
     rm_viewfactor_error_detail *detail, int single) {
     if (single) {
@@ -345,47 +356,71 @@ static int32_t call_shielded_plates_exchange(const double *x, void *out,
         return rm_viewfactor_shielded_plates_exchange((double)x[0], (double)x[1], (double)x[2], (uint32_t)x[3], (double *)out, detail);
 }
 
+static int32_t vector_sphere_to_triangle(size_t n, const void *const *x,
+    const size_t *lengths, void *work, void *out,
+    rm_viewfactor_error_detail *detail, int single) {
+    (void)n;
+    (void)lengths;
+    (void)work;
+    if (single) {
+        return rm_viewfactor_sphere_to_triangle_f32((const float *)x[0], (const float *)x[1], (const float *)x[2], (float *)out, detail);
+    }
+        return rm_viewfactor_sphere_to_triangle((const double *)x[0], (const double *)x[1], (const double *)x[2], (double *)out, detail);
+}
+
+static int32_t vector_gray_enclosure_heat_flows(size_t n, const void *const *x,
+    const size_t *lengths, void *work, void *out,
+    rm_viewfactor_error_detail *detail, int single) {
+    if (single) {
+        return rm_viewfactor_gray_enclosure_heat_flows_f32(n, (const float *)x[0], lengths[0], (const float *)x[1], lengths[1], (const float *)x[2], lengths[2], (const float *)x[3], lengths[3], (float *)work, n * (n + 1), (float *)out, n, detail);
+    }
+        return rm_viewfactor_gray_enclosure_heat_flows(n, (const double *)x[0], lengths[0], (const double *)x[1], lengths[1], (const double *)x[2], lengths[2], (const double *)x[3], lengths[3], (double *)work, n * (n + 1), (double *)out, n, detail);
+}
+
 static const Binding bindings[] = {
-    {"reciprocity", 3, call_reciprocity},
-    {"parallel_rectangles", 3, call_parallel_rectangles},
-    {"perpendicular_rectangles", 3, call_perpendicular_rectangles},
-    {"coaxial_disks", 3, call_coaxial_disks},
-    {"disk_to_coaxial_annulus", 4, call_disk_to_coaxial_annulus},
-    {"cylinder_end_to_end", 2, call_cylinder_end_to_end},
-    {"cylinder_end_to_side", 2, call_cylinder_end_to_side},
-    {"cylinder_side_to_end", 2, call_cylinder_side_to_end},
-    {"cylinder_side_to_self", 2, call_cylinder_side_to_self},
-    {"sphere_to_coaxial_disk", 2, call_sphere_to_coaxial_disk},
-    {"sphere_to_rectangle_corner", 3, call_sphere_to_rectangle_corner},
-    {"concentric_spheres", 2, call_concentric_spheres},
-    {"crossed_strings", 3, call_crossed_strings},
-    {"parallel_strips", 2, call_parallel_strips},
-    {"strips_common_edge", 3, call_strips_common_edge},
-    {"parallel_strips_offset", 4, call_parallel_strips_offset},
-    {"parallel_cylinders", 2, call_parallel_cylinders},
-    {"concentric_cylinders", 2, call_concentric_cylinders},
-    {"plane_to_tube_row", 2, call_plane_to_tube_row},
-    {"strip_to_cylinder", 4, call_strip_to_cylinder},
-    {"element_to_parallel_rectangle", 3, call_element_to_parallel_rectangle},
-    {"element_to_perpendicular_rectangle", 3, call_element_to_perpendicular_rectangle},
-    {"element_to_coaxial_disk", 2, call_element_to_coaxial_disk},
-    {"element_to_sphere", 2, call_element_to_sphere},
-    {"parallel_rectangles_offset", 9, call_parallel_rectangles_offset},
-    {"coaxial_cylinders_outer_to_inner", 3, call_coaxial_cylinders_outer_to_inner},
-    {"coaxial_cylinders_inner_to_outer", 3, call_coaxial_cylinders_inner_to_outer},
-    {"coaxial_cylinders_outer_to_self", 3, call_coaxial_cylinders_outer_to_self},
-    {"coaxial_cylinders_outer_to_end", 3, call_coaxial_cylinders_outer_to_end},
-    {"annulus_to_coaxial_disk", 4, call_annulus_to_coaxial_disk},
-    {"annulus_to_coaxial_annulus", 5, call_annulus_to_coaxial_annulus},
-    {"element_to_parallel_rectangle_offset", 5, call_element_to_parallel_rectangle_offset},
-    {"element_to_perpendicular_rectangle_offset", 5, call_element_to_perpendicular_rectangle_offset},
-    {"element_to_parallel_disk_offset", 3, call_element_to_parallel_disk_offset},
-    {"element_to_parallel_annulus_offset", 4, call_element_to_parallel_annulus_offset},
-    {"perpendicular_rectangles_offset", 8, call_perpendicular_rectangles_offset},
-    {"two_surface_exchange", 5, call_two_surface_exchange},
-    {"reradiating_exchange", 5, call_reradiating_exchange},
-    {"sphere_to_parallel_rectangle_offset", 5, call_sphere_to_parallel_rectangle_offset},
-    {"sphere_to_coaxial_annulus", 3, call_sphere_to_coaxial_annulus},
-    {"parallel_cylinders_unequal", 3, call_parallel_cylinders_unequal},
-    {"shielded_plates_exchange", 4, call_shielded_plates_exchange},
+    {"reciprocity", call_reciprocity, NULL, 3, 0},
+    {"parallel_rectangles", call_parallel_rectangles, NULL, 3, 0},
+    {"perpendicular_rectangles", call_perpendicular_rectangles, NULL, 3, 0},
+    {"coaxial_disks", call_coaxial_disks, NULL, 3, 0},
+    {"disk_to_coaxial_annulus", call_disk_to_coaxial_annulus, NULL, 4, 0},
+    {"cylinder_end_to_end", call_cylinder_end_to_end, NULL, 2, 0},
+    {"cylinder_end_to_side", call_cylinder_end_to_side, NULL, 2, 0},
+    {"cylinder_side_to_end", call_cylinder_side_to_end, NULL, 2, 0},
+    {"cylinder_side_to_self", call_cylinder_side_to_self, NULL, 2, 0},
+    {"sphere_to_coaxial_disk", call_sphere_to_coaxial_disk, NULL, 2, 0},
+    {"sphere_to_rectangle_corner", call_sphere_to_rectangle_corner, NULL, 3, 0},
+    {"concentric_spheres", call_concentric_spheres, NULL, 2, 0},
+    {"crossed_strings", call_crossed_strings, NULL, 3, 0},
+    {"parallel_strips", call_parallel_strips, NULL, 2, 0},
+    {"strips_common_edge", call_strips_common_edge, NULL, 3, 0},
+    {"parallel_strips_offset", call_parallel_strips_offset, NULL, 4, 0},
+    {"parallel_cylinders", call_parallel_cylinders, NULL, 2, 0},
+    {"concentric_cylinders", call_concentric_cylinders, NULL, 2, 0},
+    {"plane_to_tube_row", call_plane_to_tube_row, NULL, 2, 0},
+    {"strip_to_cylinder", call_strip_to_cylinder, NULL, 4, 0},
+    {"element_to_parallel_rectangle", call_element_to_parallel_rectangle, NULL, 3, 0},
+    {"element_to_perpendicular_rectangle", call_element_to_perpendicular_rectangle, NULL, 3, 0},
+    {"element_to_coaxial_disk", call_element_to_coaxial_disk, NULL, 2, 0},
+    {"element_to_sphere", call_element_to_sphere, NULL, 2, 0},
+    {"parallel_rectangles_offset", call_parallel_rectangles_offset, NULL, 9, 0},
+    {"summation_remainder", NULL, vector_summation_remainder, 1, 1},
+    {"coaxial_cylinders_outer_to_inner", call_coaxial_cylinders_outer_to_inner, NULL, 3, 0},
+    {"coaxial_cylinders_inner_to_outer", call_coaxial_cylinders_inner_to_outer, NULL, 3, 0},
+    {"coaxial_cylinders_outer_to_self", call_coaxial_cylinders_outer_to_self, NULL, 3, 0},
+    {"coaxial_cylinders_outer_to_end", call_coaxial_cylinders_outer_to_end, NULL, 3, 0},
+    {"annulus_to_coaxial_disk", call_annulus_to_coaxial_disk, NULL, 4, 0},
+    {"annulus_to_coaxial_annulus", call_annulus_to_coaxial_annulus, NULL, 5, 0},
+    {"element_to_parallel_rectangle_offset", call_element_to_parallel_rectangle_offset, NULL, 5, 0},
+    {"element_to_perpendicular_rectangle_offset", call_element_to_perpendicular_rectangle_offset, NULL, 5, 0},
+    {"element_to_parallel_disk_offset", call_element_to_parallel_disk_offset, NULL, 3, 0},
+    {"element_to_parallel_annulus_offset", call_element_to_parallel_annulus_offset, NULL, 4, 0},
+    {"perpendicular_rectangles_offset", call_perpendicular_rectangles_offset, NULL, 8, 0},
+    {"two_surface_exchange", call_two_surface_exchange, NULL, 5, 0},
+    {"reradiating_exchange", call_reradiating_exchange, NULL, 5, 0},
+    {"sphere_to_parallel_rectangle_offset", call_sphere_to_parallel_rectangle_offset, NULL, 5, 0},
+    {"sphere_to_coaxial_annulus", call_sphere_to_coaxial_annulus, NULL, 3, 0},
+    {"parallel_cylinders_unequal", call_parallel_cylinders_unequal, NULL, 3, 0},
+    {"shielded_plates_exchange", call_shielded_plates_exchange, NULL, 4, 0},
+    {"sphere_to_triangle", NULL, vector_sphere_to_triangle, 3, 3},
+    {"gray_enclosure_heat_flows", NULL, vector_gray_enclosure_heat_flows, 5, 2},
 };
