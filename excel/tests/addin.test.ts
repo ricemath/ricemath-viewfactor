@@ -84,7 +84,14 @@ await test("Given invalid manifest resources or XML, when checked, then validati
   });
 });
 await test("Given registration, when Office loads, then its map matches every metadata id", async (): Promise<void> => {
-  Object.assign(globalThis, { Office: { onReady: (): void => {} } });
+  let ready: (() => Promise<void>) | undefined;
+  Object.assign(globalThis, {
+    Office: {
+      onReady: (fn: () => Promise<void>): void => {
+        ready = fn;
+      },
+    },
+  });
   const { associations } = await import("../src/register.ts");
   const metadata = JSON.parse(
     readFileSync(path.join(root, "excel/generated/functions.json"), "utf8"),
@@ -93,5 +100,6 @@ await test("Given registration, when Office loads, then its map matches every me
     Object.keys(associations).sort(),
     metadata.functions.map((fn): string => fn.id).sort(),
   );
+  assert.ok(ready);
   assert.ok(Object.values(associations).every((fn): boolean => typeof fn === "function"));
 });

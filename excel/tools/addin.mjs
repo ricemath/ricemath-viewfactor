@@ -36,7 +36,7 @@ function metadata() {
         dimensionality: type === "number" ? "scalar" : "matrix",
       });
       const parameters = [...match[3].matchAll(/(\w+)\s*:\s*(number(?:\[\]\[\])?)/g)].map((arg) => {
-        const text = new RegExp(`@param\\s+${arg[1]}([^\\n]*)`).exec(doc)?.[1]?.trim();
+        const text = new RegExp(`@param\\s+${arg[1]}\\b([^\\n]*)`).exec(doc)?.[1]?.trim();
         requireThat(text, `${id}: missing @param ${arg[1]} text`);
         return { name: arg[1], description: text, ...shape(arg[2]) };
       });
@@ -87,7 +87,9 @@ function checkManifest() {
   const stack = [];
   let roots = 0;
   const clean = xml.replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*<\?xml[^?]*\?>/, "");
-  for (const token of clean.match(/<[^>]*>|[^<]+/g) ?? []) {
+  const tokens = clean.match(/<[^>]*>|[^<]+/g) ?? [];
+  requireThat(tokens.join("") === clean, "Malformed XML");
+  for (const token of tokens) {
     if (!token.startsWith("<")) {
       requireThat(!token.includes(">") && (stack.length || !token.trim()), "Invalid XML text");
       continue;
