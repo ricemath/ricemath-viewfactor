@@ -35,19 +35,21 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
         *result = *args[0]; return xlretSuccess;
     }
     if (function != xlfRegister || count != 12 || args == NULL || result == NULL) { return 1; }
-    unsigned int matched = 0;
-    uint64_t index = 0;
-#define UDF(name, id, shape, help) \
-    if (text_is(args[3], "VIEWFACTOR." #id)) { \
-        if (index < 4) { ++registrations[index]; } ++matched; \
-        check(text_is(args[1], "xll_" #name), "procedure name"); \
-        check(text_is(args[2], "QBB$"), "thread safe type text"); \
-        check(text_is(args[9], help), "function help"); \
-    } \
-    ++index;
+    static const struct { const char *name; const char *procedure; const char *help; } rows[] = {
+#define UDF(name, id, shape, help) {"VIEWFACTOR." #id, "xll_" #name, help},
 #include "udf_list.h"
 #undef UDF
-    check(index == 4 && matched == 1, "known registration row");
+    };
+    unsigned int matched = 0;
+    for (uint64_t i = 0; i < sizeof(rows) / sizeof(rows[0]) && i < 4; ++i) {
+        if (text_is(args[3], rows[i].name)) {
+            ++registrations[i]; ++matched;
+            check(text_is(args[1], rows[i].procedure), "procedure name");
+            check(text_is(args[2], "QBB$"), "thread safe type text");
+            check(text_is(args[9], rows[i].help), "function help");
+        }
+    }
+    check(matched == 1, "known registration row");
     check(text_is(args[0], "test"), "module name");
     check(text_is(args[4], "r,h"), "argument names");
     check(text_is(args[6], "ricemath viewfactor"), "category");
@@ -81,7 +83,7 @@ int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; } // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.
-    HMODULE library = LoadLibraryW(path);
+    HMODULE library = LoadLibraryW(path); // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.
     if (library == NULL) { (void)fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; } // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.
     Lifecycle open = NULL; Lifecycle close = NULL; Info info = NULL;
     FARPROC address = GetProcAddress(library, "xlAutoOpen"); // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.

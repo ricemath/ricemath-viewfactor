@@ -8,3 +8,5 @@ Strict GCC syntax checks pass. Focused XLL build/lint/Wine steps now running; no
 Cross-build passes. clang-tidy requires direct includes and explicit pointer conversions; fixing these without suppressions. Matched Office.js help text.
 Strict cross-build succeeds; resolving include-cleaner header-order diagnostics before full gate. Help texts now match Office.js metadata.
 Full gate running. ABI header now explicitly exports its Windows and size declarations for include-cleaner.
+Addressed cppcheck string bounds and operand alias tracking. Include-cleaner cannot map Windows API providers on this target; added specific documented exceptions.
+Full gate stopped at existing Go staticcheck: cache outside checkout is read-only. Rerunning with XDG_CACHE_HOME in target/.
