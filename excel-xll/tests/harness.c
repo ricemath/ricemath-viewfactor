@@ -59,7 +59,7 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
             ++registrations[i]; ++matched;
             check(text_is(args[1], rows[i].procedure), "procedure name");
             char signature[16]; (void)snprintf(signature,sizeof(signature),"Q%s$",rows[i].shape);
-            for (size_t j = 0; signature[j] != 0; ++j) { if (signature[j] == 'I') { signature[j] = 'B'; } }
+            for (uint64_t j = 0; signature[j] != 0; ++j) { if (signature[j] == 'I') { signature[j] = 'B'; } }
             check(text_is(args[2], signature), "thread safe type text");
             const char *const argument_names[] = {"", "a", "a,b", "a,b,c", "a,b,c,d", "a,b,c,d,e", "a,b,c,d,e,f", "a,b,c,d,e,f,g"};
             check(text_is(args[4], argument_names[strlen(rows[i].shape)]), "argument order");
@@ -95,8 +95,11 @@ static void test_udf(HMODULE library, const char *name,
     value = function(2.0, 0.0);
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid height");
 }
-/* The fixed gate builds this harness as one translation unit. */
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds replay with the harness in one translation unit.
+/* The fixed gate builds the harness and its test parts as one translation unit. */
+#define HARNESS_PART(part) #part // NOLINT(bugprone-suspicious-include): The fixed gate builds test parts with the harness in one translation unit.
+#include HARNESS_PART(replay.c)
+#include HARNESS_PART(docs.c)
+#undef HARNESS_PART
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
@@ -118,6 +121,7 @@ int main(int argc, char **argv) {
     test_udf(library, "xll_cylinder_end_to_end", rm_viewfactor_cylinder_end_to_end);
     edge_cases(library);
     coverage();
+    test_docs(library);
     replay(library, argv[2]);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
