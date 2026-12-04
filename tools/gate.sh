@@ -72,6 +72,94 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_actions_pinned .github/workflows
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - CITATION.cff .zenodo.json <<'RELEASE_FILES'
+import json
+import re
+import sys
+from pathlib import Path
+
+OWNER_KEYS = ("orcid", "doi", "date-released")
+
+
+def fail(message):
+    print(f"gate: ERROR: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def unquote(value):
+    text = value.strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        return text[1:-1]
+    return text
+
+
+def parse_citation(text):
+    # A field is a line key. A colon inside a quoted value is not another field.
+    scalars = {}
+    owners = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("- "):
+            stripped = stripped[2:].strip()
+        matched = re.fullmatch(r"([A-Za-z][A-Za-z0-9_-]*):[ \t]*(.*)", stripped)
+        if matched is None:
+            continue
+        key, raw = matched.group(1), matched.group(2)
+        value = unquote(raw)
+        if key not in scalars:
+            scalars[key] = value
+        if key in OWNER_KEYS:
+            owners.append((key, value))
+    return scalars, owners
+
+
+def check(citation_path, zenodo_path):
+    try:
+        citation_text = Path(citation_path).read_text(encoding="utf-8")
+    except OSError as exc:
+        fail(f"CITATION.cff cannot be read: {exc}")
+    scalars, owners = parse_citation(citation_text)
+    if scalars.get("cff-version") != "1.2.0":
+        fail("CITATION.cff cff-version is not 1.2.0")
+    title = scalars.get("title", "")
+    if title == "":
+        fail("CITATION.cff title is missing")
+    if scalars.get("license") != "MIT OR Apache-2.0":
+        fail('CITATION.cff license is not "MIT OR Apache-2.0"')
+    for key, value in owners:
+        if value != "":
+            fail(f"CITATION.cff {key} is not empty")
+    try:
+        zenodo_text = Path(zenodo_path).read_text(encoding="utf-8")
+        zenodo = json.loads(zenodo_text)
+    except json.JSONDecodeError as exc:
+        fail(f".zenodo.json is not JSON: {exc.msg}")
+    except OSError as exc:
+        fail(f".zenodo.json cannot be read: {exc}")
+    if not isinstance(zenodo, dict):
+        fail(".zenodo.json is not a JSON object")
+    if zenodo.get("title") != title:
+        fail(".zenodo.json title does not equal the CITATION.cff title")
+    if zenodo.get("license") != "MIT OR Apache-2.0":
+        fail('.zenodo.json license is not "MIT OR Apache-2.0"')
+    if zenodo.get("doi") != "":
+        fail(".zenodo.json doi is not empty")
+    if zenodo.get("publication_date") != "":
+        fail(".zenodo.json publication_date is not empty")
+    creators = zenodo.get("creators")
+    if not isinstance(creators, list) or len(creators) == 0:
+        fail(".zenodo.json creators are missing")
+    for index, creator in enumerate(creators):
+        if not isinstance(creator, dict) or creator.get("orcid") != "":
+            fail(f".zenodo.json creator {index} orcid is not empty")
+
+
+if len(sys.argv) != 3:
+    fail("release files check needs CITATION.cff and .zenodo.json")
+check(sys.argv[1], sys.argv[2])
+RELEASE_FILES
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
