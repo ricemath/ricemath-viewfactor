@@ -213,3 +213,9 @@ The negative-radius formula `=VIEWFACTOR.CYLINDER_END_TO_END(-1,3)` produces
 `#NUM!`. The harness prints these results with 12 significant digits (`%.12g`):
 
 <!-- expected output of the XLL harness example -->
+```text
+VIEWFACTOR.CYLINDER_END_TO_END(2,3) = 0.25
+VIEWFACTOR.SPHERE_TO_COAXIAL_DISK(2,3) = 0.0839748528311
+VIEWFACTOR.PARALLEL_STRIPS(2,3) = 0.302775637732
+VIEWFACTOR.CYLINDER_END_TO_END(-1,3) = #NUM!
+```

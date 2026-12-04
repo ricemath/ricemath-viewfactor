@@ -95,12 +95,11 @@ static void test_udf(HMODULE library, const char *name,
     value = function(2.0, 0.0);
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid height");
 }
-/* The fixed gate builds this harness as one translation unit. */
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds replay with the harness in one translation unit.
-/* Keep the document check in the fixed gate's single translation unit. */
-#define XLL_DOC_CHECK "docs.c"
-#include XLL_DOC_CHECK
-#undef XLL_DOC_CHECK
+/* The fixed gate builds the harness and its test parts as one translation unit. */
+#define HARNESS_PART(part) #part // NOLINT(bugprone-suspicious-include): The fixed gate builds test parts with the harness in one translation unit.
+#include HARNESS_PART(replay.c)
+#include HARNESS_PART(docs.c)
+#undef HARNESS_PART
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
