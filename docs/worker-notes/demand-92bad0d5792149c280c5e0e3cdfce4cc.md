@@ -4,3 +4,5 @@ Write failing checks first where additions are needed, then run focused checks a
 The inherited implementation contains 45 rows and replay; checking ABI lint and available cross-test tools before changes.
 Focused GCC and clang-tidy checks started; Windows Rust target is absent, so the gate will skip wine replay.
 Reproduced the ABI header readability failure and replaced its equivalent condition with #ifndef under the owner lint-only exception; gate is running.
+GCC and cppcheck pass for XLL; the full gate has passed lint checks and is compiling tests. The source change is only the ABI preprocessor spelling.
+Standalone XLL clang-tidy is now clean (only suppressed system-header diagnostics); cppcheck and GCC also passed. Waiting for the full gate.
