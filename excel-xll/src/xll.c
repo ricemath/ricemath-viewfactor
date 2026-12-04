@@ -1,5 +1,3 @@
-#include <windows.h>
-#include <stddef.h>
 #include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_viewfactor.h"
