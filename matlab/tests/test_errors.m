@@ -42,3 +42,20 @@ end
 %! [out, clean] = ricemath.viewfactor.summation_remainder([]);
 %! assert(out, 1);
 %! assert(isempty(clean));
+
+%!test
+%! % Given either precision, one-output assignment throws and two outputs retain details.
+%! for convert = {@double, @single}
+%!     bad = convert{1}(-1);
+%!     [out, err] = ricemath.viewfactor.coaxial_disks(bad, 1, 1);
+%!     assert(isempty(out));
+%!     assert(err.field, 'r1');
+%!     assert(err.reason, 'must be at least 0');
+%!     try
+%!         out = ricemath.viewfactor.coaxial_disks(bad, 1, 1);
+%!         error('test:missing_error', 'Expected invalid input');
+%!     catch thrown
+%!         assert(thrown.identifier, 'ricemath:viewfactor:invalid_input');
+%!         assert(thrown.message, err.message);
+%!     end
+%! end
