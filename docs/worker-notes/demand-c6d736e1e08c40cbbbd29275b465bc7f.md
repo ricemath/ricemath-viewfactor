@@ -14,3 +14,5 @@ Confirmed both the XLL and harness import tables exclude the GCC runtime DLL; fo
 - 2026-12-04T18:11:44Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: docs/worker-notes/demand-c6d736e1e08c40cbbbd29275b465bc7f.md, tools/gate.sh.
 The full gate passed Go cross builds, Python (99 tests), Perl (1011 assertions), and MATLAB/Octave (3038 replay rows, zero differences). It has reached the Excel checks.
 Excel lint, formatting, manifest validation, and initial Node scenarios passed. Continuing through the final XLL cross-build/lint stages with all required tools still mandatory.
+All 39 Excel Node tests and the add-in build passed. The gate rebuilt the XLL and harness successfully with -Werror and is running their C lint before Wine.
+Final: implementation complete. All gate stages before Wine passed, including XLL cross-build and C lint; the final Wine harness cannot start because /run/user/1000/wine is read-only. No GATE GREEN claimed. Verify the Wine harness on the unrestricted gate runner. Retained file guards: absent C/JavaScript files, wasm/js files, excel/manifest.xml, and excel/tools/addin.mjs; missing tools remain errors.
