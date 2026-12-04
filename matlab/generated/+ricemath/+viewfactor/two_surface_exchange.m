@@ -1,6 +1,6 @@
-function out = two_surface_exchange(e1, e2, a1, a2, f12)
+function varargout = two_surface_exchange(e1, e2, a1, a2, f12)
 % TWO_SURFACE_EXCHANGE C library view factor binding.
-% Usage: out = two_surface_exchange(e1, e2, a1, a2, f12)
+% Usage: [out, err] = two_surface_exchange(e1, e2, a1, a2, f12)
 % Input e1: real array; dimensionless.
 % Input e2: real array; dimensionless.
 % Input a1: real array; lengths in one consistent unit.
@@ -10,5 +10,5 @@ function out = two_surface_exchange(e1, e2, a1, a2, f12)
 % Rectangle inputs: scalar structs with x0, x1, y0, y1 coordinate arrays.
 % Errors: ricemath:viewfactor:<C kind name>, with C detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_viewfactor_call('two_surface_exchange', e1, e2, a1, a2, f12);
+    [varargout{1:nargout}] = ricemath_viewfactor_call('two_surface_exchange', e1, e2, a1, a2, f12);
 end

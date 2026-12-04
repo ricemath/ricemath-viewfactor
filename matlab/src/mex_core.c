@@ -29,7 +29,31 @@ static void check_arrays(int nrhs, const mxArray *prhs[]) {
         }
     }
 }
-static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[]) {
+static mxArray *failure(int32_t status, const rm_viewfactor_error_detail *detail) {
+    const char *fields[] = {"status", "kind_name", "code", "set", "field", "reason"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 6, fields);
+    mxSetField(out, 0, "status", mxCreateDoubleScalar((double)status));
+    mxSetField(out, 0, "kind_name", mxCreateString(rm_viewfactor_error_kind_name(status)));
+    mxSetField(out, 0, "code", mxCreateDoubleScalar((double)detail->code));
+    mxSetField(out, 0, "set", mxCreateDoubleScalar((double)detail->set));
+    mxSetField(out, 0, "field", mxCreateString(detail->field));
+    mxSetField(out, 0, "reason", mxCreateString(detail->reason));
+    const char *names[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {detail->expected, detail->found, detail->index};
+    const double values[] = {detail->expected_value, detail->found_value};
+    for (unsigned int k = 0; k < 5; ++k) {
+        if ((detail->set & (1U << k)) != 0) {
+            mxArray *value = mxCreateNumericMatrix(1, 1,
+                k < 3 ? mxUINT64_CLASS : mxDOUBLE_CLASS, mxREAL);
+            if (k < 3) { *(uint64_t *)mxGetData(value) = integers[k]; }
+            else { *(double *)mxGetData(value) = values[k - 3]; }
+            (void)mxAddField(out, names[k]);
+            mxSetField(out, 0, names[k], value);
+        }
+    }
+    return out;
+}
+static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[], mxArray **err) {
     check_arrays(nrhs, prhs);
     int single = 0;
     for (int k = 1; k < nrhs; ++k) { single = single || mxIsSingle(prhs[k]); }
@@ -46,11 +70,9 @@ static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[]
             (void *)&((double *)mxGetData(out))[i];
         const int32_t status = binding->call(x, slot, &detail, single);
         if (status != 0) {
-            char identifier[128];
-            (void)snprintf(identifier, sizeof(identifier), "ricemath:viewfactor:%s",
-                rm_viewfactor_error_kind_name(status));
             mxDestroyArray(out);
-            mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
+            *err = failure(status, &detail);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
     }
     return out;
@@ -75,7 +97,8 @@ static int check_vectors(int first, int nrhs, const mxArray *prhs[], size_t *len
     }
     return single;
 }
-static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray *prhs[]) {
+static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray *prhs[],
+    mxArray **err) {
     const int first = binding->vector == 2 ? 2 : 1;
     size_t lengths[4] = {0};
     const void *inputs[4] = {NULL};
@@ -109,15 +132,13 @@ static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray
         mxGetData(work), mxGetData(out), &detail, single);
     mxDestroyArray(work);
     if (status != 0) {
-        char identifier[128];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:viewfactor:%s",
-            rm_viewfactor_error_kind_name(status));
         mxDestroyArray(out);
-        mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
+            *err = failure(status, &detail);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
     }
     return out;
 }
-static mxArray *dispatch(int nrhs, const mxArray *prhs[]) {
+static mxArray *dispatch(int nrhs, const mxArray *prhs[], mxArray **err) {
     char name[128];
     if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name)) != 0) {
         mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Expected a function name");
@@ -134,19 +155,29 @@ static mxArray *dispatch(int nrhs, const mxArray *prhs[]) {
     }
     for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
         if (strcmp(name, bindings[i].name) == 0 && nrhs == bindings[i].count + 1) {
-            return bindings[i].vector ? evaluate_vectors(&bindings[i], nrhs, prhs) :
-                evaluate(&bindings[i], nrhs, prhs);
+            return bindings[i].vector ? evaluate_vectors(&bindings[i], nrhs, prhs, err) :
+                evaluate(&bindings[i], nrhs, prhs, err);
         }
     }
     mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Unknown function or wrong argument count");
     return NULL;
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
-    if (nlhs > 1) {
-        mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Expected at most one output");
+    if (nlhs > 2) {
+        mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Expected at most two outputs");
     }
-    mxArray *out = dispatch(nrhs, prhs);
-    if (nlhs == 1) {
+    mxArray *err = NULL;
+    mxArray *out = dispatch(nrhs, prhs, &err);
+    if (nlhs < 2 && err != NULL) {
+        char identifier[128], kind[32], field[32], reason[128];
+        (void)mxGetString(mxGetField(err, 0, "kind_name"), kind, sizeof(kind));
+        (void)mxGetString(mxGetField(err, 0, "field"), field, sizeof(field));
+        (void)mxGetString(mxGetField(err, 0, "reason"), reason, sizeof(reason));
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:viewfactor:%s", kind);
+        mexErrMsgIdAndTxt(identifier, "%s: %s", field, reason);
+    }
+    if (nlhs == 2) { plhs[1] = err != NULL ? err : mxCreateDoubleMatrix(0, 0, mxREAL); }
+    if (nlhs >= 1) {
         plhs[0] = out;
     } else {
         mxDestroyArray(out);
