@@ -127,6 +127,8 @@ It is not published; see [docs/c-api.md](docs/c-api.md) for build commands and a
 A pure Go port of every function is in `go/` (package `viewfactor`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 The Perl binding in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
 
+- [Excel add-in](docs/excel.md)
+
 ## JavaScript and WebAssembly
 
 The workspace member `wasm/` builds a WebAssembly module with a plain C ABI, and `wasm/js/` holds an
