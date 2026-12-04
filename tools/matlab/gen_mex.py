@@ -43,9 +43,7 @@ def wrapper(name: str, args: list[str], inputs: list[str]) -> str:
             )
     body = f"ricemath_viewfactor_call('{name}', " + ", ".join(inputs)
     help_text = "\n".join(help_lines)
-    return (
-        f"function out = {name}({usage})\n{help_text}\n{COPYRIGHT}{checks}    out = {body});\nend\n"
-    )
+    return f"function out = {name}({usage})\n{help_text}\n{COPYRIGHT}{checks}    out = {body});\nend\n"
 
 
 def vector_binding(name: str, signature: str) -> tuple[str, str, str]:
@@ -63,15 +61,23 @@ def vector_binding(name: str, signature: str) -> tuple[str, str, str]:
             slot += 1
         elif arg.endswith("_len"):
             base = arg[:-4]
-            calls.append("n * (n + 1)" if base == "work" else "n" if base == "q" else f"lengths[{slot - 1}]")
+            length = "n * (n + 1)" if base == "work" else "n"
+            calls.append(length if base in {"work", "q"} else f"lengths[{slot - 1}]")
         elif arg in {"out", "work", "q"}:
             calls.append("({ctype} *)" + ("work" if arg == "work" else "out"))
     variants = []
     for ctype, suffix in (("double", ""), ("float", "_f32")):
         call = ", ".join(c.format(ctype=ctype) for c in calls)
         variants.append(f"        return rm_viewfactor_{name}{suffix}({call}, detail);")
-    unused = [v for v, used in (("n", "n" in args), ("lengths", "size_t" in signature),
-                               ("work", "double *work" in signature)) if not used]
+    unused = [
+        v
+        for v, used in (
+            ("n", "n" in args),
+            ("lengths", "size_t" in signature),
+            ("work", "double *work" in signature),
+        )
+        if not used
+    ]
     adapter = (
         f"static int32_t vector_{name}(size_t n, const void *const *x,\n"
         "    const size_t *lengths, void *work, void *out,\n"
@@ -85,13 +91,17 @@ def vector_binding(name: str, signature: str) -> tuple[str, str, str]:
     usage = ", ".join(args)
     doc = "% Inputs: real dense vectors; single if any vector input is single.\n"
     if kind == 2:
-        doc += ("% n: positive integer surface count; f: n*n row-major view factors.\n"
-                "% area, emissivity, eb: n entries each; output: n-by-1 heat flows.\n"
-                "% Work storage n*(n+1) is allocated internally.\n")
+        doc += (
+            "% n: positive integer surface count; f: n*n row-major view factors.\n"
+            "% area, emissivity, eb: n entries each; output: n-by-1 heat flows.\n"
+            "% Work storage n*(n+1) is allocated internally.\n"
+        )
     elif kind == 3:
         doc += "% p0, p1, p2: three coordinates each; output: scalar view factor.\n"
     else:
-        doc += "% known: row or column vector, possibly empty; output: scalar remainder.\n"
+        doc += (
+            "% known: row or column vector, possibly empty; output: scalar remainder.\n"
+        )
     wrapper_text = (
         f"function out = {name}({usage})\n% {name.upper()} C library vector binding.\n"
         f"% Usage: out = {name}({usage})\n{doc}"
@@ -99,6 +109,14 @@ def vector_binding(name: str, signature: str) -> tuple[str, str, str]:
         f"{COPYRIGHT}    out = ricemath_viewfactor_call('{name}', {usage});\nend\n"
     )
     return adapter, entry, wrapper_text
+
+
+def scalar_params(params: list[str]) -> bool:
+    """Identify the elementwise scalar/rectangle declarations."""
+    return all(
+        re.fullmatch(r"(?:double |uint32_t |const rm_viewfactor_rect \*)\w+", p)
+        for p in params
+    )
 
 
 def generate() -> tuple[dict[Path, str], list[str]]:
@@ -111,16 +129,20 @@ def generate() -> tuple[dict[Path, str], list[str]]:
         if name.endswith("_f32") or name == "error_kind":
             continue
         params = signature.split(", ")[:-2]
-        scalar_output = signature.endswith("double *out, rm_viewfactor_error_detail *detail")
-        if name in {"summation_remainder", "gray_enclosure_heat_flows", "sphere_to_triangle"}:
+        scalar_output = signature.endswith(
+            "double *out, rm_viewfactor_error_detail *detail"
+        )
+        if name in {
+            "summation_remainder",
+            "gray_enclosure_heat_flows",
+            "sphere_to_triangle",
+        }:
             adapter, entry, text = vector_binding(name, signature)
             adapters.append(adapter)
             entries.append(entry)
             files[DEST / "+ricemath/+viewfactor" / f"{name}.m"] = text
             continue
-        if not scalar_output or not all(
-            re.fullmatch(r"(?:double |uint32_t |const rm_viewfactor_rect \*)\w+", p) for p in params
-        ):
+        if not scalar_output or not scalar_params(params):
             skipped.append(name)
             continue
         args = [param.split()[-1].lstrip("*") for param in params]
@@ -132,7 +154,9 @@ def generate() -> tuple[dict[Path, str], list[str]]:
                 if "rect *" in param:
                     fields = ["x0", "x1", "y0", "y1"]
                     values = ", ".join(f"({ctype})x[{index + j}]" for j in range(4))
-                    setup.append(f"        const rm_viewfactor_rect{suffix} {arg} = {{{values}}};")
+                    setup.append(
+                        f"        const rm_viewfactor_rect{suffix} {arg} = {{{values}}};"
+                    )
                     call_args.append(f"&{arg}")
                     index += 4
                     if not suffix:
@@ -146,7 +170,9 @@ def generate() -> tuple[dict[Path, str], list[str]]:
                     if not suffix:
                         inputs.append(arg)
             call_args += [f"({ctype} *)out", "detail"]
-            call = f"        return rm_viewfactor_{name}{suffix}({', '.join(call_args)});"
+            call = (
+                f"        return rm_viewfactor_{name}{suffix}({', '.join(call_args)});"
+            )
             variants.append("\n".join([*setup, call]))
         adapters.append(
             f"static int32_t call_{name}(const double *x, void *out,\n"
@@ -154,7 +180,9 @@ def generate() -> tuple[dict[Path, str], list[str]]:
             f"    if (single) {{\n{variants[1]}\n    }}\n{variants[0]}\n}}\n"
         )
         entries.append(f'    {{"{name}", {index}, call_{name}, 0, NULL}},')
-        files[DEST / "+ricemath/+viewfactor" / f"{name}.m"] = wrapper(name, args, inputs)
+        files[DEST / "+ricemath/+viewfactor" / f"{name}.m"] = wrapper(
+            name, args, inputs
+        )
     files[DEST / "+ricemath/+viewfactor/version.m"] = (
         "function out = version()\n% VERSION Return the C library version string.\n"
         f"% Usage: out = ricemath.viewfactor.version()\n{COPYRIGHT}"
@@ -162,7 +190,9 @@ def generate() -> tuple[dict[Path, str], list[str]]:
     )
     files[DEST / "ricemath_viewfactor_mex_table.h"] = (
         "/* Generated by tools/matlab/gen_mex.py; do not edit. */\n"
-        + "\n".join([*adapters, "static const Binding bindings[] = {", *entries, "};\n"])
+        + "\n".join(
+            [*adapters, "static const Binding bindings[] = {", *entries, "};\n"]
+        )
     )
     return files, skipped
 
@@ -176,7 +206,9 @@ def main() -> int:
     args = parser.parse_args()
     files, skipped = generate()
     if args.list or args.list_skipped:
-        names = sorted(p.stem for p in files if p.suffix == ".m" and p.stem != "version")
+        names = sorted(
+            p.stem for p in files if p.suffix == ".m" and p.stem != "version"
+        )
         output = skipped if args.list_skipped else names
         if output:
             print("\n".join(output))
