@@ -1,11 +1,11 @@
-function out = concentric_cylinders(r_inner, r_outer)
+function varargout = concentric_cylinders(r_inner, r_outer)
 % CONCENTRIC_CYLINDERS C library view factor binding.
-% Usage: out = concentric_cylinders(r_inner, r_outer)
+% Usage: [out, err] = concentric_cylinders(r_inner, r_outer)
 % Input r_inner: real array; lengths in one consistent unit.
 % Input r_outer: real array; lengths in one consistent unit.
 % Output: dimensionless array; broadcast shape; single if any input is single.
 % Rectangle inputs: scalar structs with x0, x1, y0, y1 coordinate arrays.
 % Errors: ricemath:viewfactor:<C kind name>, with C detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_viewfactor_call('concentric_cylinders', r_inner, r_outer);
+    [varargout{1:nargout}] = ricemath_viewfactor_call('concentric_cylinders', r_inner, r_outer);
 end
