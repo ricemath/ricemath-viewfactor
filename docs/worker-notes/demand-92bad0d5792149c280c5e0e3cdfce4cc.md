@@ -16,3 +16,4 @@ Gate rerun uses writable cache locations; no code or test changes were needed fo
 The cache-adjusted gate has passed Rust, no_std, C smoke, and documentation checks again; checking the remaining bindings.
 Writable cache environment fixed staticcheck; Go lint reports zero issues and race-detector tests are running.
 Go race-detector tests passed for the core and cgo packages; waiting for the remaining gate steps.
+Gate remains active in cross-platform and binding checks; no additional source finding has been reported.
