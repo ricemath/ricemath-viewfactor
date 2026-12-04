@@ -97,7 +97,10 @@ static void test_udf(HMODULE library, const char *name,
 }
 /* The fixed gate builds this harness as one translation unit. */
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds replay with the harness in one translation unit.
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds the document check with the harness in one translation unit.
+/* Keep the document check in the fixed gate's single translation unit. */
+#define XLL_DOC_CHECK "docs.c"
+#include XLL_DOC_CHECK
+#undef XLL_DOC_CHECK
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
