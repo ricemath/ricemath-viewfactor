@@ -154,7 +154,7 @@ static void replay(HMODULE library, const char *path) {
             ++differences;
         }
     }
-    check(ferror(input) == 0 && fclose(input) == 0, "results read");
+    check(ferror(input) == 0, "results read"); check(fclose(input) == 0, "results close");
     check(end == total, "results END count"); check(differences == 0, "fixture replay differences");
     for (size_t i = 0; i < 45; ++i) {
         if (valid[i] == 0) { (void)fprintf(stderr, "no valid replay: rm_viewfactor_%s\n", function_names[i]); ++failures; }
