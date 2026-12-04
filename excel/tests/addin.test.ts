@@ -23,17 +23,40 @@ function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
 await test("Given JSDoc, when checked, then 45 generated functions match", (): void => {
   const result = run(root, "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
-  const metadata = JSON.parse(readFileSync(path.join(root, "excel/generated/functions.json"), "utf8")) as { functions: { id: string; parameters: { dimensionality: string }[]; result: { dimensionality: string } }[] };
+  const metadata = JSON.parse(
+    readFileSync(path.join(root, "excel/generated/functions.json"), "utf8"),
+  ) as {
+    functions: {
+      id: string;
+      parameters: { dimensionality: string }[];
+      result: { dimensionality: string };
+    }[];
+  };
   assert.equal(metadata.functions.length, 45);
   assert.equal(new Set(metadata.functions.map((fn): string => fn.id)).size, 45);
-  assert.equal(metadata.functions.find((fn): boolean => fn.id === "SUMMATION_REMAINDER")?.parameters[0]?.dimensionality, "matrix");
-  assert.equal(metadata.functions.find((fn): boolean => fn.id === "GRAY_ENCLOSURE_HEAT_FLOWS")?.result.dimensionality, "matrix");
+  assert.equal(
+    metadata.functions.find((fn): boolean => fn.id === "SUMMATION_REMAINDER")?.parameters[0]
+      ?.dimensionality,
+    "matrix",
+  );
+  assert.equal(
+    metadata.functions.find((fn): boolean => fn.id === "GRAY_ENCLOSURE_HEAT_FLOWS")?.result
+      .dimensionality,
+    "matrix",
+  );
 });
 await test("Given changed or missing JSDoc text, when checked, then the function is named", (): void => {
   sandbox((dir): void => {
     const file = path.join(dir, "excel/src/functions.ts");
     const source = readFileSync(file, "utf8");
-    for (const changed of [source.replace("@param r Radius", "@param r Changed radius"), source.replace(/@param r [^\n]+/, "@param r"), source.replace("View factor from one end disk of a closed right circular cylinder to the other.", "")]) {
+    for (const changed of [
+      source.replace("@param r Radius", "@param r Changed radius"),
+      source.replace(/@param r [^\n]+/, "@param r"),
+      source.replace(
+        "View factor from one end disk of a closed right circular cylinder to the other.",
+        "",
+      ),
+    ]) {
       writeFileSync(file, changed);
       const result = run(dir, "functions-json", "--check");
       assert.notEqual(result.status, 0);
@@ -46,7 +69,12 @@ await test("Given invalid manifest resources or XML, when checked, then validati
   sandbox((dir): void => {
     const file = path.join(dir, "excel/manifest.xml");
     const source = readFileSync(file, "utf8");
-    for (const changed of [source.replace("VIEWFACTOR", "WRONG"), source.replace("functions.html", "missing.html"), source.replace("</OfficeApp>", "</Wrong>"), source.replace("0.1.0.0", "9.0.0.0")]) {
+    for (const changed of [
+      source.replace("VIEWFACTOR", "WRONG"),
+      source.replace("functions.html", "missing.html"),
+      source.replace("</OfficeApp>", "</Wrong>"),
+      source.replace("0.1.0.0", "9.0.0.0"),
+    ]) {
       writeFileSync(file, changed);
       assert.notEqual(run(dir, "check-manifest").status, 0);
     }
@@ -58,7 +86,12 @@ await test("Given invalid manifest resources or XML, when checked, then validati
 await test("Given registration, when Office loads, then its map matches every metadata id", async (): Promise<void> => {
   Object.assign(globalThis, { Office: { onReady: (): void => {} } });
   const { associations } = await import("../src/register.ts");
-  const metadata = JSON.parse(readFileSync(path.join(root, "excel/generated/functions.json"), "utf8")) as { functions: { id: string }[] };
-  assert.deepEqual(Object.keys(associations).sort(), metadata.functions.map((fn): string => fn.id).sort());
+  const metadata = JSON.parse(
+    readFileSync(path.join(root, "excel/generated/functions.json"), "utf8"),
+  ) as { functions: { id: string }[] };
+  assert.deepEqual(
+    Object.keys(associations).sort(),
+    metadata.functions.map((fn): string => fn.id).sort(),
+  );
   assert.ok(Object.values(associations).every((fn): boolean => typeof fn === "function"));
 });
