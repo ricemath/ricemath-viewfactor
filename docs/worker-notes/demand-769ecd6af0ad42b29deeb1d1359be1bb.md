@@ -14,3 +14,6 @@ Repository lint baseline forbids new suppression comments; removed them and incl
 Both C linters now pass with no exceptions. Full gate running with writable cache; focused XLL run will measure fresh Wine prefix.
 Missing compiler and Rust target paths each print four SKIPPED lines and GATE GREEN. Wine startup blocked by read-only /run; retrying with writable XDG_RUNTIME_DIR.
 Wine cannot start its server: /run/user/1001/wine is read-only even with TMPDIR, XDG_RUNTIME_DIR, and direct wine64/wineserver64. Harness execution and fresh/kept timing remain environment-blocked.
+C ABI header is unchanged from 26e0cb236953. Changes total 300 added lines including notes; only authorized source paths changed. Missing-Wine skip behavior also passes.
+Excel C API facts: public Microsoft reference, own declarations (owner decision 2026-12-04).
+Fresh and kept Wine prefix XLL step seconds cannot be measured: Wine server fails before loading the harness because its runtime directory is read-only.
