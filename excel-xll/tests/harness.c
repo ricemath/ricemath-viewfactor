@@ -1,7 +1,11 @@
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 /* Host callback and ABI checks for the native Excel add-in. */
 #include "xll_abi.h"
 #include "ricemath_viewfactor.h"
 #include <stdio.h>
+#include <wchar.h>
 #include <string.h>
 
 typedef XLOPER12 * (WINAPI *Udf)(double, double);
@@ -53,18 +57,21 @@ int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **ar
     result->val.num = 1.0;
     return xlretSuccess;
 }
+static uint64_t bits(double value) {
+    uint64_t word = 0; (void)memcpy(&word, &value, sizeof(word)); return word;
+}
 static void test_udf(HMODULE library, const char *name,
                      int32_t (*core)(double, double, double *, rm_viewfactor_error_detail *)) {
     FARPROC address = GetProcAddress(library, name);
     Udf function = NULL;
-    (void)memcpy(&function, &address, sizeof(function));
+    (void)memcpy((void *)&function, (const void *)&address, sizeof(function));
     check(function != NULL, "missing UDF");
     if (function == NULL) { return; }
     double expected = 0.0;
     check(core(2.0, 3.0, &expected, NULL) == RM_VIEWFACTOR_OK, "C valid input");
     XLOPER12 *value = function(2.0, 3.0);
     check(value != NULL && value->xltype == xltypeNum &&
-          memcmp(&value->val.num, &expected, sizeof(expected)) == 0, "result bits");
+          bits(value->val.num) == bits(expected), "result bits");
     value = function(-1.0, 3.0);
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid radius");
     value = function(2.0, 0.0);
@@ -78,11 +85,11 @@ int main(int argc, char **argv) {
     if (library == NULL) { (void)fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
     Lifecycle open = NULL; Lifecycle close = NULL; Info info = NULL;
     FARPROC address = GetProcAddress(library, "xlAutoOpen");
-    (void)memcpy(&open, &address, sizeof(open));
+    (void)memcpy((void *)&open, (const void *)&address, sizeof(open));
     address = GetProcAddress(library, "xlAutoClose");
-    (void)memcpy(&close, &address, sizeof(close));
+    (void)memcpy((void *)&close, (const void *)&address, sizeof(close));
     address = GetProcAddress(library, "xlAddInManagerInfo12");
-    (void)memcpy(&info, &address, sizeof(info));
+    (void)memcpy((void *)&info, (const void *)&address, sizeof(info));
     check(open != NULL && close != NULL && info != NULL, "lifecycle exports");
     if (open != NULL) { check(open() == 1, "xlAutoOpen"); }
     for (size_t i = 0; i < sizeof(registrations) / sizeof(registrations[0]); ++i) {
