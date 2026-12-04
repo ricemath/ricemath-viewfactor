@@ -6,3 +6,4 @@ Added regression cases first: unresolved/duplicate manifest resources and undecl
 Manifest regression tests now cover undefined and duplicate IDs plus invalid entities; corrected the duplicate-ID test to mutate the URL definition rather than its reference. Full gate is running.
 Focused tests pass. Prettier exposed a long added line; formatted it and kept the five-file implementation at 400 lines. TypeScript and ESLint checks are underway.
 Metadata, manifest, TypeScript, ESLint, Prettier, and whitespace checks pass; full gate has passed Rust tests, no_std tests, documentation, and C smoke checks.
+- 2026-12-04T06:46:15Z launcher: no commit for 60 s; 277 s elapsed. Files changed so far: docs/worker-notes/demand-f8dad14cc12148d0b74ff916307f8aca.md, excel/tests/addin.test.ts, excel/tools/addin.mjs.
