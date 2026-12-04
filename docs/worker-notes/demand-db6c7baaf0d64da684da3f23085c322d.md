@@ -16,3 +16,4 @@ The full gate passed Rust default/no_std tests, doctests, documentation, microco
 The gate reached Go lint but staticcheck tried to write its default cache outside the checkout. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE redirected into target/xll; no source or gate change is needed.
 Redirected caches resolved Go lint: staticcheck and golangci-lint report zero issues. The gate now runs Go race tests and remaining language bindings; the XLL source and guide remain unchanged after their focused checks.
 Go race tests and benchmark smoke runs passed. The gate is cross-building Go targets before Perl, MATLAB, Excel, and the final XLL steps.
+- 2026-12-04T16:01:22Z launcher: no commit for 60 s; 672 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-db6c7baaf0d64da684da3f23085c322d.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
