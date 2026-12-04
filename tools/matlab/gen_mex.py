@@ -53,13 +53,12 @@ def generate() -> tuple[dict[Path, str], list[str]]:
         if not supported(signature, params):
             skipped.append(name)
             continue
-        args, inputs, variants = [], [], []
+        args = [param.split()[-1].lstrip("*") for param in params]
+        inputs, variants = [], []
         for ctype, suffix in (("double", ""), ("float", "_f32")):
             setup, call_args, index = [], [], 0
             for param in params:
                 arg = param.split()[-1].lstrip("*")
-                if not suffix:
-                    args.append(arg)
                 if "rect *" in param:
                     fields = ["x0", "x1", "y0", "y1"]
                     values = ", ".join(f"({ctype})x[{index + j}]" for j in range(4))
