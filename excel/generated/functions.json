@@ -1,0 +1,1339 @@
+{
+  "functions": [
+    {
+      "id": "CYLINDER_END_TO_END",
+      "name": "CYLINDER_END_TO_END",
+      "description": "View factor from one end disk of a closed right circular cylinder to the other.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Radius in the shared length unit; finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Axial height in the shared length unit; finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CYLINDER_END_TO_SIDE",
+      "name": "CYLINDER_END_TO_SIDE",
+      "description": "View factor from one end disk of a closed right circular cylinder to its side.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Radius in the shared length unit; finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Axial height in the shared length unit; finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CYLINDER_SIDE_TO_END",
+      "name": "CYLINDER_SIDE_TO_END",
+      "description": "View factor from the side of a closed right circular cylinder to one end disk.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Radius in the shared length unit; finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Axial height in the shared length unit; finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CYLINDER_SIDE_TO_SELF",
+      "name": "CYLINDER_SIDE_TO_SELF",
+      "description": "View factor from the side of a closed right circular cylinder to itself.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Radius in the shared length unit; finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Axial height in the shared length unit; finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COAXIAL_CYLINDERS_OUTER_TO_INNER",
+      "name": "COAXIAL_CYLINDERS_OUTER_TO_INNER",
+      "description": "View factor from the concave outer side to the convex inner side of equal-length coaxial cylinders.",
+      "parameters": [
+        {
+          "name": "r_inner",
+          "description": "Inner radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_outer",
+          "description": "Outer radius in the shared length unit; finite and greater than r_inner.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Common axial length in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COAXIAL_CYLINDERS_INNER_TO_OUTER",
+      "name": "COAXIAL_CYLINDERS_INNER_TO_OUTER",
+      "description": "View factor from the convex inner side to the concave outer side of equal-length coaxial cylinders.",
+      "parameters": [
+        {
+          "name": "r_inner",
+          "description": "Inner radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_outer",
+          "description": "Outer radius in the shared length unit; finite and greater than r_inner.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Common axial length in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COAXIAL_CYLINDERS_OUTER_TO_SELF",
+      "name": "COAXIAL_CYLINDERS_OUTER_TO_SELF",
+      "description": "View factor from the concave outer side to itself of equal-length coaxial cylinders.",
+      "parameters": [
+        {
+          "name": "r_inner",
+          "description": "Inner radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_outer",
+          "description": "Outer radius in the shared length unit; finite and greater than r_inner.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Common axial length in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COAXIAL_CYLINDERS_OUTER_TO_END",
+      "name": "COAXIAL_CYLINDERS_OUTER_TO_END",
+      "description": "View factor from the concave outer side to one end annulus of equal-length coaxial cylinders.",
+      "parameters": [
+        {
+          "name": "r_inner",
+          "description": "Inner radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_outer",
+          "description": "Outer radius in the shared length unit; finite and greater than r_inner.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Common axial length in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COAXIAL_DISKS",
+      "name": "COAXIAL_DISKS",
+      "description": "View factor between coaxial parallel disks.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Source radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2",
+          "description": "Target radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plane separation in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DISK_TO_COAXIAL_ANNULUS",
+      "name": "DISK_TO_COAXIAL_ANNULUS",
+      "description": "View factor from a disk to a coaxial parallel annulus.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Source radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_inner",
+          "description": "Inner radius in the shared length unit; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_outer",
+          "description": "Outer radius in the shared length unit; finite and greater than r_inner.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plane separation in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANNULUS_TO_COAXIAL_DISK",
+      "name": "ANNULUS_TO_COAXIAL_DISK",
+      "description": "View factor from a coaxial parallel annulus to a disk.",
+      "parameters": [
+        {
+          "name": "r_inner",
+          "description": "Inner radius in the shared length unit; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_outer",
+          "description": "Outer radius in the shared length unit; finite and greater than r_inner.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2",
+          "description": "Target radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plane separation in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANNULUS_TO_COAXIAL_ANNULUS",
+      "name": "ANNULUS_TO_COAXIAL_ANNULUS",
+      "description": "View factor between coaxial parallel annuli.",
+      "parameters": [
+        {
+          "name": "r1_inner",
+          "description": "Source inner radius in the shared length unit; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r1_outer",
+          "description": "Source outer radius in the shared length unit; finite and greater than r1_inner.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2_inner",
+          "description": "Target inner radius in the shared length unit; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2_outer",
+          "description": "Target outer radius in the shared length unit; finite and greater than r2_inner.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plane separation in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELEMENT_TO_PARALLEL_RECTANGLE",
+      "name": "ELEMENT_TO_PARALLEL_RECTANGLE",
+      "description": "View factor from a differential element to a parallel corner rectangle.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Target width in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Target height in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Plane distance in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELEMENT_TO_PERPENDICULAR_RECTANGLE",
+      "name": "ELEMENT_TO_PERPENDICULAR_RECTANGLE",
+      "description": "View factor from a differential element to a perpendicular corner rectangle.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Target width in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Target height in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Plane distance in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELEMENT_TO_COAXIAL_DISK",
+      "name": "ELEMENT_TO_COAXIAL_DISK",
+      "description": "View factor from a differential element to a coaxial parallel disk.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Disk radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Normal distance in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELEMENT_TO_SPHERE",
+      "name": "ELEMENT_TO_SPHERE",
+      "description": "View factor from a differential element to a sphere along its normal.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Sphere radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Center distance in the shared length unit; finite and greater than r.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELEMENT_TO_PARALLEL_RECTANGLE_OFFSET",
+      "name": "ELEMENT_TO_PARALLEL_RECTANGLE_OFFSET",
+      "description": "View factor from the origin with normal +z to a rectangle in z = c.",
+      "parameters": [
+        {
+          "name": "x0",
+          "description": "Lower x bound in the shared length unit; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x1",
+          "description": "Upper x bound, greater than x0 in the shared length unit; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y0",
+          "description": "Lower y bound in the shared length unit; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y1",
+          "description": "Upper y bound, greater than y0 in the shared length unit; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Plane height in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELEMENT_TO_PERPENDICULAR_RECTANGLE_OFFSET",
+      "name": "ELEMENT_TO_PERPENDICULAR_RECTANGLE_OFFSET",
+      "description": "View factor from the origin with normal +z to a rectangle in x = d.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Plane distance in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y0",
+          "description": "Lower y bound in the shared length unit; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y1",
+          "description": "Upper y bound, greater than y0 in the shared length unit; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z0",
+          "description": "Lower z bound in the shared length unit; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z1",
+          "description": "Upper z bound, greater than z0 in the shared length unit; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELEMENT_TO_PARALLEL_DISK_OFFSET",
+      "name": "ELEMENT_TO_PARALLEL_DISK_OFFSET",
+      "description": "View factor from a differential element to an offset parallel disk.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Disk radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plane height in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Axis offset in the shared length unit; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELEMENT_TO_PARALLEL_ANNULUS_OFFSET",
+      "name": "ELEMENT_TO_PARALLEL_ANNULUS_OFFSET",
+      "description": "View factor from a differential element to an offset parallel annulus.",
+      "parameters": [
+        {
+          "name": "r_inner",
+          "description": "Inner radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_outer",
+          "description": "Outer radius in the shared length unit; finite and greater than r_inner.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plane height in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Axis offset in the shared length unit; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARALLEL_RECTANGLES_OFFSET",
+      "name": "PARALLEL_RECTANGLES_OFFSET",
+      "description": "View factor between offset parallel rectangles with parallel edges.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Range read row by row: x0,x1,y0,y1 in one length unit; finite, x0<x1, y0<y1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r2",
+          "description": "Range read row by row: x0,x1,y0,y1 in one length unit; finite, x0<x1, y0<y1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Plane separation in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PERPENDICULAR_RECTANGLES_OFFSET",
+      "name": "PERPENDICULAR_RECTANGLES_OFFSET",
+      "description": "View factor between offset perpendicular rectangles with parallel edges.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Range read row by row: x0,x1,y0,y1 in one length unit; finite, x0<x1, y0<y1. x0>=0; r2 x denotes z.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r2",
+          "description": "Range read row by row: x0,x1,y0,y1 in one length unit; finite, x0<x1, y0<y1. x0>=0; r2 x denotes z.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARALLEL_RECTANGLES",
+      "name": "PARALLEL_RECTANGLES",
+      "description": "View factor between equal directly opposed parallel rectangles.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Width in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Height in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Plane separation in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PERPENDICULAR_RECTANGLES",
+      "name": "PERPENDICULAR_RECTANGLES",
+      "description": "View factor between perpendicular rectangles sharing an edge.",
+      "parameters": [
+        {
+          "name": "w",
+          "description": "Source width in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Target height in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Common edge length in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RECIPROCITY",
+      "name": "RECIPROCITY",
+      "description": "Reverse view factor from reciprocity F21 = F12 A1 / A2.",
+      "parameters": [
+        {
+          "name": "f12",
+          "description": "Dimensionless forward factor; finite in [0,1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a1",
+          "description": "Source area in the shared squared length unit (length for 2D); finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2",
+          "description": "Target area in the same unit as a1; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SUMMATION_REMAINDER",
+      "name": "SUMMATION_REMAINDER",
+      "description": "Last view factor from the enclosure summation rule.",
+      "parameters": [
+        {
+          "name": "known",
+          "description": "Dimensionless factors read row by row; finite in [0,1], sum at most 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TWO_SURFACE_EXCHANGE",
+      "name": "TWO_SURFACE_EXCHANGE",
+      "description": "Gray diffuse two-surface exchange factor normalized to area a1.",
+      "parameters": [
+        {
+          "name": "e1",
+          "description": "Dimensionless emissivity; finite in (0,1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e2",
+          "description": "Dimensionless emissivity; finite in (0,1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a1",
+          "description": "Area in the shared squared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2",
+          "description": "Area in the same unit as a1; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f12",
+          "description": "Dimensionless factor; finite in (0,1], f12*a1/a2<=1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RERADIATING_EXCHANGE",
+      "name": "RERADIATING_EXCHANGE",
+      "description": "Exchange factor with an adiabatic third surface.",
+      "parameters": [
+        {
+          "name": "e1",
+          "description": "Dimensionless emissivity; finite in (0,1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e2",
+          "description": "Dimensionless emissivity; finite in (0,1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a1",
+          "description": "Area in the shared squared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2",
+          "description": "Area in the same unit as a1; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f12",
+          "description": "Dimensionless factor; finite in (0,1], f12*a1/a2<=1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHIELDED_PLATES_EXCHANGE",
+      "name": "SHIELDED_PLATES_EXCHANGE",
+      "description": "Exchange factor for parallel gray plates with identical shields.",
+      "parameters": [
+        {
+          "name": "e1",
+          "description": "Dimensionless emissivity; finite in (0,1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e2",
+          "description": "Dimensionless emissivity; finite in (0,1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_shield",
+          "description": "Dimensionless shield emissivity; finite in (0,1], even for zero shields.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shields",
+          "description": "Dimensionless count; finite whole number in [0,65535] (wrapper limit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRAY_ENCLOSURE_HEAT_FLOWS",
+      "name": "GRAY_ENCLOSURE_HEAT_FLOWS",
+      "description": "Net outward heat flows; the wrapper owns work and q buffers.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless surface count; finite whole number in [1,4096] (wrapper limit).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f",
+          "description": "Dimensionless n-by-n factors read row by row; finite in [0,1], row sums within 2^-10 of 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "area",
+          "description": "n areas read row by row; finite and positive in one squared length unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "emissivity",
+          "description": "n dimensionless emissivities read row by row; finite in (0,1].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "eb",
+          "description": "n emissive powers per area read row by row; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERE_TO_COAXIAL_DISK",
+      "name": "SPHERE_TO_COAXIAL_DISK",
+      "description": "View factor from a sphere to a coaxial disk; sphere clear of disk plane.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Disk radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Center-to-plane distance in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPHERE_TO_RECTANGLE_CORNER",
+      "name": "SPHERE_TO_RECTANGLE_CORNER",
+      "description": "View factor from a sphere centered above a rectangle corner; sphere clear of plane.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Rectangle width in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Rectangle height in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Center-to-plane distance in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONCENTRIC_SPHERES",
+      "name": "CONCENTRIC_SPHERES",
+      "description": "View factor from the outer sphere to the concentric inner sphere.",
+      "parameters": [
+        {
+          "name": "r_inner",
+          "description": "Inner radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_outer",
+          "description": "Outer radius in the shared length unit; finite and greater than r_inner.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPHERE_TO_PARALLEL_RECTANGLE_OFFSET",
+      "name": "SPHERE_TO_PARALLEL_RECTANGLE_OFFSET",
+      "description": "View factor from a sphere at the origin to a rectangle; sphere clear of plane.",
+      "parameters": [
+        {
+          "name": "x0",
+          "description": "Lower x bound in the shared length unit; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x1",
+          "description": "Upper x bound in the shared length unit; finite and greater than x0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y0",
+          "description": "Lower y bound in the shared length unit; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y1",
+          "description": "Upper y bound in the shared length unit; finite and greater than y0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Center-to-plane distance in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPHERE_TO_COAXIAL_ANNULUS",
+      "name": "SPHERE_TO_COAXIAL_ANNULUS",
+      "description": "View factor from a sphere to a coaxial annulus; sphere clear of plane.",
+      "parameters": [
+        {
+          "name": "r_inner",
+          "description": "Inner radius in the shared length unit; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_outer",
+          "description": "Outer radius in the shared length unit; finite and greater than r_inner.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Center-to-plane distance in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPHERE_TO_TRIANGLE",
+      "name": "SPHERE_TO_TRIANGLE",
+      "description": "View factor from a sphere at the origin to a triangle; sphere clear of plane.",
+      "parameters": [
+        {
+          "name": "p0",
+          "description": "Three finite coordinates in one length unit read row by row; nondegenerate plane clear of origin.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p1",
+          "description": "Three finite coordinates in one length unit read row by row; nondegenerate plane clear of origin.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p2",
+          "description": "Three finite coordinates in one length unit read row by row; nondegenerate plane clear of origin.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CROSSED_STRINGS",
+      "name": "CROSSED_STRINGS",
+      "description": "View factor from the crossed-strings rule; resulting factor must be in [0,1].",
+      "parameters": [
+        {
+          "name": "crossed",
+          "description": "Crossed string length sum in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "uncrossed",
+          "description": "Uncrossed string length sum in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w1",
+          "description": "Source width in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARALLEL_STRIPS",
+      "name": "PARALLEL_STRIPS",
+      "description": "View factor between equal opposed infinitely long strips.",
+      "parameters": [
+        {
+          "name": "w",
+          "description": "Width in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Perpendicular gap in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STRIPS_COMMON_EDGE",
+      "name": "STRIPS_COMMON_EDGE",
+      "description": "View factor between infinitely long strips sharing an edge.",
+      "parameters": [
+        {
+          "name": "w1",
+          "description": "Source width in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Target width in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Included angle in radians; finite and strictly between 0 and pi.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARALLEL_STRIPS_OFFSET",
+      "name": "PARALLEL_STRIPS_OFFSET",
+      "description": "View factor between offset infinitely long parallel strips.",
+      "parameters": [
+        {
+          "name": "w1",
+          "description": "Source width in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Target width in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Offset between strip starts in the shared length unit; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Perpendicular gap in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARALLEL_CYLINDERS",
+      "name": "PARALLEL_CYLINDERS",
+      "description": "View factor between equal infinitely long parallel cylinders.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Axis separation in the shared length unit; finite and at least 2*r.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONCENTRIC_CYLINDERS",
+      "name": "CONCENTRIC_CYLINDERS",
+      "description": "View factor from the outer cylinder to the concentric inner cylinder.",
+      "parameters": [
+        {
+          "name": "r_inner",
+          "description": "Inner radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_outer",
+          "description": "Outer radius in the shared length unit; finite and greater than r_inner.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PLANE_TO_TUBE_ROW",
+      "name": "PLANE_TO_TUBE_ROW",
+      "description": "View factor from an infinite plane to a parallel row of tubes.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Tube diameter in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Center pitch in the shared length unit; finite and at least d.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STRIP_TO_CYLINDER",
+      "name": "STRIP_TO_CYLINDER",
+      "description": "View factor from a strip to an infinitely long parallel cylinder.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b1",
+          "description": "Start coordinate from axis projection in the shared length unit; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b2",
+          "description": "End coordinate in the shared length unit; finite and greater than b1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Axis-to-plane distance in the shared length unit; finite and greater than r.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARALLEL_CYLINDERS_UNEQUAL",
+      "name": "PARALLEL_CYLINDERS_UNEQUAL",
+      "description": "View factor between unequal infinitely long parallel cylinders.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Source radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2",
+          "description": "Target radius in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Axis separation in the shared length unit; finite and at least r1+r2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
