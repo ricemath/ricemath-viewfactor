@@ -59,7 +59,7 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
             ++registrations[i]; ++matched;
             check(text_is(args[1], rows[i].procedure), "procedure name");
             char signature[16]; (void)snprintf(signature,sizeof(signature),"Q%s$",rows[i].shape);
-            for (size_t j = 0; signature[j] != 0; ++j) { if (signature[j] == 'I') { signature[j] = 'B'; } }
+            for (uint64_t j = 0; signature[j] != 0; ++j) { if (signature[j] == 'I') { signature[j] = 'B'; } }
             check(text_is(args[2], signature), "thread safe type text");
             const char *const argument_names[] = {"", "a", "a,b", "a,b,c", "a,b,c,d", "a,b,c,d,e", "a,b,c,d,e,f", "a,b,c,d,e,f,g"};
             check(text_is(args[4], argument_names[strlen(rows[i].shape)]), "argument order");
