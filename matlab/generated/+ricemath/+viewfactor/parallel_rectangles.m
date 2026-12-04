@@ -1,6 +1,6 @@
-function out = parallel_rectangles(a, b, c)
+function varargout = parallel_rectangles(a, b, c)
 % PARALLEL_RECTANGLES C library view factor binding.
-% Usage: out = parallel_rectangles(a, b, c)
+% Usage: [out, err] = parallel_rectangles(a, b, c)
 % Input a: real array; lengths in one consistent unit.
 % Input b: real array; lengths in one consistent unit.
 % Input c: real array; lengths in one consistent unit.
@@ -8,5 +8,5 @@ function out = parallel_rectangles(a, b, c)
 % Rectangle inputs: scalar structs with x0, x1, y0, y1 coordinate arrays.
 % Errors: ricemath:viewfactor:<C kind name>, with C detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_viewfactor_call('parallel_rectangles', a, b, c);
+    [varargout{1:nargout}] = ricemath_viewfactor_call('parallel_rectangles', a, b, c);
 end

@@ -15,7 +15,7 @@ def wrapper(name: str, args: list[str], inputs: list[str]) -> str:
     usage = ", ".join(args)
     help_lines = [
         f"% {name.upper()} C library view factor binding.",
-        f"% Usage: out = {name}({usage})",
+        f"% Usage: [out, err] = {name}({usage})",
     ]
     for arg in args:
         unit = "radians" if arg == "angle" else "lengths in one consistent unit"
@@ -44,8 +44,8 @@ def wrapper(name: str, args: list[str], inputs: list[str]) -> str:
     body = f"ricemath_viewfactor_call('{name}', " + ", ".join(inputs)
     help_text = "\n".join(help_lines)
     return (
-        f"function out = {name}({usage})\n{help_text}\n"
-        f"{COPYRIGHT}{checks}    out = {body});\nend\n"
+        f"function varargout = {name}({usage})\n{help_text}\n"
+        f"{COPYRIGHT}{checks}    [varargout{{1:nargout}}] = {body});\nend\n"
     )
 
 
@@ -106,10 +106,11 @@ def vector_binding(name: str, signature: str) -> tuple[str, str, str]:
             "% known: row or column vector, possibly empty; output: scalar remainder.\n"
         )
     wrapper_text = (
-        f"function out = {name}({usage})\n% {name.upper()} C library vector binding.\n"
-        f"% Usage: out = {name}({usage})\n{doc}"
+        f"function varargout = {name}({usage})\n% {name.upper()} C library vector binding.\n"
+        f"% Usage: [out, err] = {name}({usage})\n{doc}"
         "% Errors: ricemath:viewfactor:<C kind name>, with C detail text.\n"
-        f"{COPYRIGHT}    out = ricemath_viewfactor_call('{name}', {usage});\nend\n"
+        f"{COPYRIGHT}    [varargout{{1:nargout}}] = "
+        f"ricemath_viewfactor_call('{name}', {usage});\nend\n"
     )
     return adapter, entry, wrapper_text
 

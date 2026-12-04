@@ -1,6 +1,6 @@
-function out = coaxial_disks(r1, r2, h)
+function varargout = coaxial_disks(r1, r2, h)
 % COAXIAL_DISKS C library view factor binding.
-% Usage: out = coaxial_disks(r1, r2, h)
+% Usage: [out, err] = coaxial_disks(r1, r2, h)
 % Input r1: real array; lengths in one consistent unit.
 % Input r2: real array; lengths in one consistent unit.
 % Input h: real array; lengths in one consistent unit.
@@ -8,5 +8,5 @@ function out = coaxial_disks(r1, r2, h)
 % Rectangle inputs: scalar structs with x0, x1, y0, y1 coordinate arrays.
 % Errors: ricemath:viewfactor:<C kind name>, with C detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_viewfactor_call('coaxial_disks', r1, r2, h);
+    [varargout{1:nargout}] = ricemath_viewfactor_call('coaxial_disks', r1, r2, h);
 end

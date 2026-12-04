@@ -1,6 +1,6 @@
-function out = element_to_perpendicular_rectangle(a, b, c)
+function varargout = element_to_perpendicular_rectangle(a, b, c)
 % ELEMENT_TO_PERPENDICULAR_RECTANGLE C library view factor binding.
-% Usage: out = element_to_perpendicular_rectangle(a, b, c)
+% Usage: [out, err] = element_to_perpendicular_rectangle(a, b, c)
 % Input a: real array; lengths in one consistent unit.
 % Input b: real array; lengths in one consistent unit.
 % Input c: real array; lengths in one consistent unit.
@@ -8,5 +8,5 @@ function out = element_to_perpendicular_rectangle(a, b, c)
 % Rectangle inputs: scalar structs with x0, x1, y0, y1 coordinate arrays.
 % Errors: ricemath:viewfactor:<C kind name>, with C detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_viewfactor_call('element_to_perpendicular_rectangle', a, b, c);
+    [varargout{1:nargout}] = ricemath_viewfactor_call('element_to_perpendicular_rectangle', a, b, c);
 end
