@@ -37,7 +37,7 @@ function writeExe(dir, name, body) {
   chmodSync(path, 0o755);
 }
 
-function makeBin(home, { missingTool = null, targets = TARGETS, rustupExit = 0 } = {}) {
+function makeBin(home, { missingTool = null, targets = TARGETS, rustupExit = 0, failingCheck = null } = {}) {
   const bin = join(home, 'bin');
   mkdirSync(bin);
   for (const tool of TOOLS) {
@@ -45,7 +45,13 @@ function makeBin(home, { missingTool = null, targets = TARGETS, rustupExit = 0 }
       continue;
     }
     if (tool === 'cargo') {
-      writeExe(bin, tool, '#!/bin/sh\necho "unexpected cargo invocation"\nexit 73\n');
+      const versionChecks = failingCheck === null ? '' : `
+if [ "$2" = --version ]; then
+  [ "$1" != '${failingCheck}' ]
+  exit $?
+fi
+`;
+      writeExe(bin, tool, `#!/bin/sh\n${versionChecks}echo "unexpected cargo invocation"\nexit 73\n`);
     } else if (tool === 'rustup') {
       if (rustupExit !== 0) {
         writeExe(bin, tool, `#!/bin/sh\nexit ${rustupExit}\n`);
@@ -53,6 +59,8 @@ function makeBin(home, { missingTool = null, targets = TARGETS, rustupExit = 0 }
         const quoted = targets.map((name) => `'${name}'`).join(' ');
         writeExe(bin, tool, `#!/bin/sh\nprintf '%s\\n' ${quoted}\n`);
       }
+    } else if (tool === 'perl' || tool === 'python3') {
+      writeExe(bin, tool, `#!/bin/sh\n[ "$*" != '${failingCheck}' ]\n`);
     } else {
       writeExe(bin, tool, '#!/bin/sh\nexit 0\n');
     }
@@ -112,6 +120,42 @@ test('failing rustup cannot list installed Rust targets', () => {
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
+});
+
+for (const [failingCheck, message] of [
+  ['-MFFI::Platypus -e1', 'required Perl module FFI::Platypus is missing'],
+  ['-MTest2::V0 -e1', 'required Perl module Test2::V0 is missing'],
+  ['-c import pytest', 'required Python module pytest is missing'],
+  ['fmt', 'required rustfmt component is not installed'],
+  ['clippy', 'required clippy component is not installed'],
+]) {
+  test(`${message} fails before any build`, () => {
+    const home = mkdtempSync(join(tmpdir(), 'gate-component-'));
+    try {
+      assertClosed(runGate(makeBin(home, { failingCheck })), message);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+}
+
+test('both Windows binaries link the GCC runtime statically', () => {
+  const text = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');
+  const flags = text.match(/^XLL_FLAGS=.*$/m)?.[0];
+  const builds = text.split('\n').filter((line) => line.startsWith('$XLL_CC '));
+  assert.ok(flags, 'Windows compiler flags must be defined');
+  assert.equal(builds.length, 2, 'check both the XLL and harness builds');
+  const script = `set -euo pipefail\n${flags}\nXLL_LIB=unused\nNATIVE=\nXLL_CC=compiler\n` +
+    'compiler() { printf "%s\\n" "$*"; }\n' + builds.join('\n');
+  const result = spawnSync('/bin/bash', ['-c', script], { encoding: 'utf8', timeout: 1000 });
+  assert.equal(result.status, 0, result.stderr);
+  const invocations = result.stdout.trim().split('\n');
+  assert.equal(invocations.length, 2);
+  for (const invocation of invocations) {
+    assert.ok(invocation.split(' ').includes('-static-libgcc'), invocation);
+  }
+  assert.match(invocations[0], /-shared .*ricemath_viewfactor\.xll$/);
+  assert.match(invocations[1], /harness\.exe$/);
 });
 
 test('SKIPPED lines that remain name a repository file', () => {
