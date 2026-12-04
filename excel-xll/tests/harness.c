@@ -1,6 +1,11 @@
 #include <stdint.h>
 /* Host callback and ABI checks for the native Excel add-in. */
 #include "xll_abi.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <errhandlingapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
 #include "ricemath_viewfactor.h"
 #include <stdio.h>
 #include <wchar.h>
@@ -41,7 +46,7 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
 #undef UDF
     };
     unsigned int matched = 0;
-    for (uint64_t i = 0; i < sizeof(rows) / sizeof(rows[0]) && i < 4; ++i) {
+    for (uint64_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
         if (text_is(args[3], rows[i].name)) {
             ++registrations[i]; ++matched;
             check(text_is(args[1], rows[i].procedure), "procedure name");
@@ -62,9 +67,9 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
 static uint64_t bits(double value) {
     uint64_t word = 0; (void)memcpy(&word, &value, sizeof(word)); return word;
 }
-static void test_udf(HMODULE library, const char *name, // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.
+static void test_udf(HMODULE library, const char *name,
                      int32_t (*core)(double, double, double *, rm_viewfactor_error_detail *)) {
-    FARPROC address = GetProcAddress(library, name); // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.
+    FARPROC address = GetProcAddress(library, name);
     Udf function = NULL;
     (void)memcpy((void *)&function, (const void *)&address, sizeof(function));
     check(function != NULL, "missing UDF");
@@ -82,11 +87,11 @@ static void test_udf(HMODULE library, const char *name, // NOLINT(misc-include-c
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     wchar_t path[1024];
-    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; } // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.
-    HMODULE library = LoadLibraryW(path); // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.
-    if (library == NULL) { (void)fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; } // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+    HMODULE library = LoadLibraryW(path);
+    if (library == NULL) { (void)fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
     Lifecycle open = NULL; Lifecycle close = NULL; Info info = NULL;
-    FARPROC address = GetProcAddress(library, "xlAutoOpen"); // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.
+    FARPROC address = GetProcAddress(library, "xlAutoOpen");
     (void)memcpy((void *)&open, (const void *)&address, sizeof(open));
     address = GetProcAddress(library, "xlAutoClose");
     (void)memcpy((void *)&close, (const void *)&address, sizeof(close));
@@ -108,7 +113,7 @@ int main(int argc, char **argv) {
     reject_registration = 1;
     if (open != NULL) { check(open() == 0, "registration failure propagated"); }
     if (close != NULL) { check(close() == 1, "xlAutoClose"); }
-    check(FreeLibrary(library) != 0, "FreeLibrary"); // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.
+    check(FreeLibrary(library) != 0, "FreeLibrary");
     (void)printf("XLL harness: %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

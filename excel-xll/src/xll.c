@@ -1,5 +1,7 @@
 #include <stdint.h>
 #include "xll_abi.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include "ricemath_viewfactor.h"
 #include <string.h>
 
@@ -48,7 +50,7 @@ __declspec(dllexport) int __stdcall xlAutoOpen(void);
 __declspec(dllexport) int __stdcall xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action);
 int __stdcall xlAutoOpen(void) {
-    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.
+    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     (void)memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
