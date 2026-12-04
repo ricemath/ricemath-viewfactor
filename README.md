@@ -128,6 +128,7 @@ A pure Go port of every function is in `go/` (package `viewfactor`, standard lib
 The Perl binding in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
 
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 - MATLAB and Octave functions: [docs/matlab.md](docs/matlab.md)
 
 ## JavaScript and WebAssembly
