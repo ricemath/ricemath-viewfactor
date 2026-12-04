@@ -114,6 +114,7 @@ static int operands(unsigned int number, const double *a, size_t count, XLOPER12
         const size_t width = number == 43 ? 3 : 4;
         if (count < width * (number == 43 ? 3U : 2U)) { return 0; }
         for (size_t i = 0; i < (number == 43 ? 3U : 2U); ++i) { v[i] = range(cells + i * width, a + i * width, width); }
+        if (width == 4) { v[0].val.array.rows = 2; v[0].val.array.columns = 2; }
     }
     return number != 40 || enclosure_operands(a,count,v,cells);
 }
@@ -150,7 +151,7 @@ static void replay(HMODULE library, const char *path) {
     char line[131072]; unsigned int rows = 0; unsigned int total = 0; unsigned int skipped = 0;
     unsigned int differences = 0; unsigned int valid[45] = {0}; unsigned int end = UINT_MAX;
     while (fgets(line, sizeof(line), input) != NULL) {
-        if (strncmp(line,"END\t",4) == 0 || strncmp(line,"END ",4) == 0) { end = (unsigned int)strtoul(line+4,NULL,10); continue; }
+        if (strncmp(line,"END",3) == 0) { end = (unsigned int)strtoul(line+4,NULL,10); continue; }
         char *fields[8] = {0}; char *context = NULL; size_t count = 0;
         for (char *field = strtok_s(line, "\t\r\n", &context); field != NULL && count < 8; field = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = field; }
         if (count != 8 || strcmp(fields[0], "R") != 0) { ++differences; continue; }
