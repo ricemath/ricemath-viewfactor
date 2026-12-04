@@ -21,7 +21,7 @@ function out = ricemath_viewfactor_call(name, varargin)
         dims(end + 1:ndims(shape)) = 1;
         repeats = size(shape) ./ dims;
         repeats(dims == 0) = 1;
-        if use_single
+        if use_single && ~(strcmp(name, 'shielded_plates_exchange') && k == 4)
             value = single(value);
         else
             value = double(value);
