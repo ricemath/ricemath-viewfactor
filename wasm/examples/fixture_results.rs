@@ -1,4 +1,5 @@
-//! Native results of every fixture row, one `R` line per row, for the replay under `WebAssembly`.
+//! Native results of every fixture row for replay under `WebAssembly` or C bindings.
+//! Pass `--c-abi` to encode C argument positions; the default encodes flattened wasm inputs.
 //!
 //! Line: `R`, type (`f64` or `f32`), function number, case (file and row), arguments, results,
 //! status, detail field or `-`; the lists are comma separated 16-digit hex of `to_bits`
