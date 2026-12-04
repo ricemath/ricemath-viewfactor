@@ -16,14 +16,14 @@ setEngine(wrapper);
 
 await test("Given wasm, when cylinder functions run, then every result has wrapper bits", (): void => {
   const pairs = [
-    [functions.cylinder_end_to_end, wrapper.f64.cylinderEndToEnd],
-    [functions.cylinder_end_to_side, wrapper.f64.cylinderEndToSide],
-    [functions.cylinder_side_to_end, wrapper.f64.cylinderSideToEnd],
-    [functions.cylinder_side_to_self, wrapper.f64.cylinderSideToSelf],
+    [functions.cylinder_end_to_end, "cylinderEndToEnd"],
+    [functions.cylinder_end_to_side, "cylinderEndToSide"],
+    [functions.cylinder_side_to_end, "cylinderSideToEnd"],
+    [functions.cylinder_side_to_self, "cylinderSideToSelf"],
   ] as const;
   for (const [actual, expected] of pairs) {
     for (const [r, h] of [[1, 2], [1e-30, 1e-30], [1, 1e6], [1e6, 1]] as const) {
-      assert.equal(actual(r, h), expected(r, h));
+      assert.equal(actual(r, h), wrapper.f64[expected](r, h));
     }
   }
 });
