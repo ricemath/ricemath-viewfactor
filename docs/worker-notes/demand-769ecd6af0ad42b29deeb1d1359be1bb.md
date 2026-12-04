@@ -13,3 +13,4 @@ Full gate stopped at existing Go staticcheck: cache outside checkout is read-onl
 Repository lint baseline forbids new suppression comments; removed them and included Windows provider headers directly. Simplified harness registration checks.
 Both C linters now pass with no exceptions. Full gate running with writable cache; focused XLL run will measure fresh Wine prefix.
 Missing compiler and Rust target paths each print four SKIPPED lines and GATE GREEN. Wine startup blocked by read-only /run; retrying with writable XDG_RUNTIME_DIR.
+Wine cannot start its server: /run/user/1001/wine is read-only even with TMPDIR, XDG_RUNTIME_DIR, and direct wine64/wineserver64. Harness execution and fresh/kept timing remain environment-blocked.
