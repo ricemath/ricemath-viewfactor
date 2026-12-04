@@ -63,3 +63,12 @@ end
 %! for k = 1:numel(names)
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+viewfactor', [names{k} '.m']), 'file'), 2);
 %! end
+
+%!test
+%! % Incompatible broadcast shapes must use the gateway error namespace.
+%! try
+%!     ricemath.viewfactor.coaxial_disks(ones(2, 2), ones(3, 1), 1);
+%!     error('test:missing_error', 'Expected shape error');
+%! catch err
+%!     assert(err.identifier, 'ricemath:viewfactor:invalid_input');
+%! end
