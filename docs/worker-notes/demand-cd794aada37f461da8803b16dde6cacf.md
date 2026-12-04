@@ -1,0 +1,3 @@
+I will resolve the retained Octave package-test failure within the named task files.
+I will inspect the repository plan and current package cleanup to identify why the default package list is touched.
+I will run the focused MATLAB/Octave tests and the declared gate, preserving the existing documentation criteria.
