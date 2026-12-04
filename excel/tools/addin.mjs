@@ -55,8 +55,7 @@ function metadata() {
   return functions;
 }
 function functionsJson(check) {
-  const functions = metadata();
-  const expected = JSON.stringify({ functions }, null, 2) + "\n";
+  const expected = JSON.stringify({ functions: metadata() }, null, 2) + "\n";
   const file = "excel/generated/functions.json";
   if (!check) {
     mkdirSync(path.join(root, "excel/generated"), { recursive: true });
