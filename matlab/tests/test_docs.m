@@ -8,6 +8,10 @@ end
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! script_file = fullfile(root, 'matlab', 'examples', 'example.m');
+%! old_path = path();
+%! restore_path = onCleanup(@() path(old_path));
+%! addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
+%!         fileparts(which('ricemath_viewfactor_mex')));
 %! section = doc(strfind(doc, '## Example'):end);
 %! block = regexp(section, '```matlab\n(.*?)```', 'tokens', 'once', 'dotall');
 %! assert(~isempty(block), 'docs/matlab.md has no matlab block in Example');
