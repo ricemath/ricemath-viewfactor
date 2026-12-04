@@ -9,3 +9,4 @@ Standalone XLL clang-tidy is now clean (only suppressed system-header diagnostic
 All focused checks are green; the gate remains in cargo test compilation without reported failures.
 The standard Rust suite and doctests passed; gate has moved to no_std tests. Windows replay is the only known unavailable check.
 No_std test compilation continues without a reported test failure; focused XLL checks remain green.
+No_std tests, documentation, microcontroller build, and 450 C smoke checks passed; gate is checking language bindings.
