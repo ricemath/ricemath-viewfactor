@@ -340,6 +340,7 @@ NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGE
 NATIVE=$(printf '%s\n' "$NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p')
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_viewfactor_capi.a"
+# Keep the XLL and harness independent of a separate MinGW GCC runtime DLL.
 $XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_viewfactor.xll
 $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
@@ -349,6 +350,6 @@ clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe "$PWD/target/xll/ricemath_viewfactor.xll" target/xll/fixture_results.tsv tests/fixtures
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_viewfactor.xll target/xll/fixture_results.tsv tests/fixtures
 printf 'XLL steps: %s seconds\n' "$((SECONDS - xll_start))"
 printf '\nGATE GREEN\n'
