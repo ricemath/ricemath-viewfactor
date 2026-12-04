@@ -68,16 +68,22 @@ static const char *const function_names[] = {
     "sphere_to_triangle",
     "parallel_cylinders_unequal",
 };
-static XLOPER12 *invoke(HMODULE library, const char *name, const double *a, const XLOPER12 *v) {
-#define UDF(name_, id, shape, help) \
-    if (strcmp(name, #name_) == 0) { \
+#define UDF(name, id, shape, help) \
+    static XLOPER12 *invoke_##name(HMODULE library, const double *a, const XLOPER12 *v) { \
+        (void)a; (void)v; \
         typedef XLOPER12 * (__stdcall *Function)(PARAM_##shape); Function function = NULL; \
-        FARPROC address = GetProcAddress(library, "xll_" #name_); \
-        (void)memcpy(&function, &address, sizeof(function)); \
-        return function == NULL ? NULL : function(CALL_##shape); \
-    }
+        FARPROC address = GetProcAddress(library, "xll_" #name); \
+        (void)memcpy((void *)&function, (const void *)&address, sizeof(function)); \
+        return function == NULL ? NULL : function(CALL_##shape); }
 #include "udf_list.h"
 #undef UDF
+static XLOPER12 *invoke(HMODULE library, const char *name, const double *a, const XLOPER12 *v) {
+    static const struct { const char *name; XLOPER12 *(*call)(HMODULE, const double *, const XLOPER12 *); } rows[] = {
+#define UDF(name, id, shape, help) {#name, invoke_##name},
+#include "udf_list.h"
+#undef UDF
+    };
+    for (size_t i = 0; i < sizeof(rows)/sizeof(rows[0]); ++i) { if (strcmp(name,rows[i].name) == 0) { return rows[i].call(library,a,v); } }
     return NULL;
 }
 static size_t hex_list(char *source, double *out, size_t capacity) {

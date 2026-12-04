@@ -148,7 +148,7 @@ int __stdcall xlAutoOpen(void) {
     if (callback(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int success = 1;
 #define UDF(name, id, shape, help) \
-    if (!register_udf(&module, "xll_" #name, "VIEWFACTOR." #id, #shape, help)) { success = 0; }
+    success &= register_udf(&module, "xll_" #name, "VIEWFACTOR." #id, #shape, help);
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *args[] = {&module};
