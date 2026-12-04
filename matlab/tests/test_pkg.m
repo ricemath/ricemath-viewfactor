@@ -3,6 +3,15 @@ function test_pkg()
     % Copyright (c) 2026 Kevin J. Rice
 end
 
+%!function pkg_cleanup(work, old_prefix, old_arch, old_list)
+%! pkg('prefix', old_prefix, old_arch);
+%! pkg('local_list', old_list);
+%! if exist(work, 'dir') == 7
+%!     confirm_recursive_rmdir(false, 'local');
+%!     rmdir(work, 's');
+%! end
+%! endfunction
+
 %!test
 %! % Given build_pkg, the package installs and loads from a temporary prefix.
 %! root = fileparts(fileparts(fileparts(which('test_pkg'))));
