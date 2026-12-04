@@ -1,3 +1,6 @@
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_viewfactor.h"
 #include <string.h>
@@ -46,7 +49,7 @@ __declspec(dllexport) int WINAPI xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    (void)memcpy(&callback, &address, sizeof(callback));
+    (void)memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (callback(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
