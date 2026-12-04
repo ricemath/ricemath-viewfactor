@@ -197,3 +197,9 @@ test('pinned uses line passes the workflow pin step', () => {
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   });
 });
+
+test('Wine harness loads the XLL using an absolute path', () => {
+  // Given a harness beside the XLL, Wine must not resolve a relative DLL path twice.
+  const text = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');
+  assert.match(text, /wine target\/xll\/harness\.exe "\$PWD\/target\/xll\/ricemath_viewfactor\.xll"/);
+});
