@@ -4,6 +4,8 @@
 #define PARAM_BB double, double
 #define PARAM_BBB PARAM_BB, double
 #define PARAM_BBBB PARAM_BBB, double
+#define PARAM_BBBI PARAM_BBBB
+#define CALL_BBBI CALL_BBBB
 #define PARAM_BBBBB PARAM_BBBB, double
 #define PARAM_Q const XLOPER12 *
 #define PARAM_QQ PARAM_Q, PARAM_Q

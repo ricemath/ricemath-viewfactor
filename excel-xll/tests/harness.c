@@ -15,7 +15,12 @@ typedef XLOPER12 * (__stdcall *Udf)(double, double);
 typedef int (__stdcall *Lifecycle)(void);
 typedef XLOPER12 * (__stdcall *Info)(const XLOPER12 *);
 static unsigned int failures;
-static unsigned int registrations[4];
+enum { UDF_COUNT = 0
+#define UDF(name, id, shape, help) + 1
+#include "udf_list.h"
+#undef UDF
+};
+static unsigned int registrations[UDF_COUNT];
 static int reject_registration;
 static void check(int condition, const char *message) {
     if (condition == 0) { (void)fprintf(stderr, "%s\n", message); ++failures; }
@@ -40,8 +45,8 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
         *result = *args[0]; return xlretSuccess;
     }
     if (function != xlfRegister || count != 12 || args == NULL || result == NULL) { return 1; }
-    static const struct { const char *name; const char *procedure; const char *help; } rows[] = {
-#define UDF(name, id, shape, help) {"VIEWFACTOR." #id, "xll_" #name, help},
+    static const struct { const char *name; const char *procedure; const char *shape; const char *help; } rows[] = {
+#define UDF(name, id, shape, help) {"VIEWFACTOR." #id, "xll_" #name, #shape, help},
 #include "udf_list.h"
 #undef UDF
     };
@@ -50,16 +55,18 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
         if (text_is(args[3], rows[i].name)) {
             ++registrations[i]; ++matched;
             check(text_is(args[1], rows[i].procedure), "procedure name");
-            check(text_is(args[2], "QBB$"), "thread safe type text");
+            char signature[16]; (void)snprintf(signature,sizeof(signature),"Q%s$",rows[i].shape);
+            for (size_t j = 0; signature[j] != 0; ++j) { if (signature[j] == 'I') { signature[j] = 'B'; } }
+            check(text_is(args[2], signature), "thread safe type text");
+            check(text_is(args[4], rows[i].shape), "argument order");
             check(text_is(args[9], rows[i].help), "function help");
         }
     }
     check(matched == 1, "known registration row");
     check(text_is(args[0], "test"), "module name");
-    check(text_is(args[4], "r,h"), "argument names");
     check(text_is(args[6], "ricemath viewfactor"), "category");
-    check(text_is(args[10], "Radius in the shared length unit; finite and greater than zero."), "radius help");
-    check(text_is(args[11], "Axial height in the shared length unit; finite and greater than zero."), "height help");
+    check(text_is(args[10], "Numbers or ranges in C argument order."), "radius help");
+    check(text_is(args[11], "Lengths use a shared unit; angles radians; areas squared units."), "height help");
     result->xltype = reject_registration != 0 ? xltypeErr : xltypeNum;
     result->val.num = 1.0;
     return xlretSuccess;
@@ -103,9 +110,7 @@ int main(int argc, char **argv) {
     for (uint64_t i = 0; i < sizeof(registrations) / sizeof(registrations[0]); ++i) {
         check(registrations[i] == 1, "each row registered once");
     }
-#define UDF(name, id, shape, help) test_udf(library, "xll_" #name, rm_viewfactor_##name);
-#include "udf_list.h"
-#undef UDF
+    test_udf(library, "xll_cylinder_end_to_end", rm_viewfactor_cylinder_end_to_end);
     replay(library, argv[2]);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
