@@ -46,7 +46,14 @@ for (const name of names) {
       const fn = bound[name];
       assert.ok(fn);
       const actual = Reflect.apply(fn, undefined, input(name, values)) as number | number[][];
-      const expected = wrapper.f64.call(name, values);
+      const member = name.replace(/_([a-z0-9])/g, (_, letter: string): string =>
+        letter.toUpperCase(),
+      );
+      const expected = Reflect.apply(
+        wrapper.f64[member as keyof typeof wrapper.f64],
+        undefined,
+        input(name, values),
+      ) as number | readonly number[];
       const flat = typeof actual === "number" ? [actual] : actual.flat();
       assert.deepEqual(
         flat.map(bits),
