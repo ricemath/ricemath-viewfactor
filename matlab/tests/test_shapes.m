@@ -18,7 +18,10 @@ end
 %!         if ~any(number == [25, 43, 40])
 %!             continue;
 %!         end
-%!         values = cellfun(@hex2num, strsplit(fields{5}, ','));
+%!         values = [];
+%!         if ~strcmp(fields{5}, '-')
+%!             values = cellfun(@hex2num, strsplit(fields{5}, ','));
+%!         end
 %!         expected = cellfun(@hex2num, strsplit(fields{6}, ','));
 %!         if strcmp(precision{1}, 'f32')
 %!             values = single(values);
@@ -32,7 +35,7 @@ end
 %!                 actual = ricemath.viewfactor.sphere_to_triangle( ...
 %!                     values(1:3), values(4:6), values(7:9));
 %!                 found(2) = true;
-%!             case 43
+%!             case 40
 %!                 n = double(values(1));
 %!                 actual = ricemath.viewfactor.gray_enclosure_heat_flows( ...
 %!                     n, values(2:1 + n*n), values(2 + n*n:1 + n*n + n), ...

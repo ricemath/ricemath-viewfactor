@@ -1,6 +1,24 @@
 function out = ricemath_viewfactor_call(name, varargin)
     % RICEMATH_VIEWFACTOR_CALL Broadcast real inputs and dispatch through the MEX gateway.
     % Copyright (c) 2026 Kevin J. Rice
+    if any(strcmp(name, {'summation_remainder', 'gray_enclosure_heat_flows', ...
+                         'sphere_to_triangle'}))
+        first = 1 + strcmp(name, 'gray_enclosure_heat_flows');
+        use_single = any(cellfun(@(x) isa(x, 'single'), varargin(first:end)));
+        for k = 1:numel(varargin)
+            value = varargin{k};
+            if ~isnumeric(value) || ~isreal(value) || issparse(value)
+                error('ricemath:viewfactor:invalid_input', 'Inputs must be real dense numeric arrays');
+            end
+            if use_single && k >= first
+                varargin{k} = single(value);
+            else
+                varargin{k} = double(value);
+            end
+        end
+        out = ricemath_viewfactor_mex(name, varargin{:});
+        return;
+    end
     shape = 0;
     use_single = false;
     for k = 1:numel(varargin)
