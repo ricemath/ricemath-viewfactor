@@ -148,102 +148,68 @@ cargo rustc --offline --locked $J --release -p ricemath-viewfactor-capi --lib --
 test -s target/thumbv7em-none-eabihf/release/libricemath_viewfactor_capi.a
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-if command -v cc >/dev/null 2>&1; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_viewfactor_capi.a -lm -o target/capi/example
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_viewfactor_capi -lm -o target/capi/example-shared
-  awk '
-    $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
-    marker && $0 == "```text" { block = 1; marker = 0; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/c-api.md > target/capi/example.expected
-  test -s target/capi/example.expected
-  target/capi/example > target/capi/example.actual
-  diff -u target/capi/example.expected target/capi/example.actual
-  LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
-  diff -u target/capi/example.expected target/capi/example-shared.actual
-else
-  echo "SKIPPED: cc is not installed; C library example"
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_viewfactor_capi.a -lm -o target/capi/example
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_viewfactor_capi -lm -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; marker = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/c-api.md > target/capi/example.expected
+test -s target/capi/example.expected
+target/capi/example > target/capi/example.actual
+diff -u target/capi/example.expected target/capi/example.actual
+LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
+diff -u target/capi/example.expected target/capi/example-shared.actual
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-if have node && rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm
-  mkdir -p target/wasm-example
-  awk '
-    $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
-    marker && $0 == "```text" { block = 1; marker = 0; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/wasm.md > target/wasm-example/example.expected
-  test -s target/wasm-example/example.expected
-  node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_viewfactor_wasm.wasm > target/wasm-example/example.actual
-  diff -u target/wasm-example/example.expected target/wasm-example/example.actual
-else
-  echo "SKIPPED: node or rust target wasm32-unknown-unknown is not installed on this host; WebAssembly example"
-fi
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm
+mkdir -p target/wasm-example
+awk '
+  $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; marker = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/wasm.md > target/wasm-example/example.expected
+test -s target/wasm-example/example.expected
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_viewfactor_wasm.wasm > target/wasm-example/example.actual
+diff -u target/wasm-example/example.expected target/wasm-example/example.actual
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
-have_go() { command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }; }
 
 step "Go: build, vet, standard library only (go/)"
-if have_go "build, vet, standard library only (go/)"; then
-  test ! -e go/go.sum
-  ! grep -q '^require' go/go.mod
-  (cd go && go build ./... && go vet ./...)
-fi
+test ! -e go/go.sum
+! grep -q '^require' go/go.mod
+(cd go && go build ./... && go vet ./...)
 
 step "Go: gofumpt -l and goimports -l print nothing"
-if have_go "gofumpt -l and goimports -l print nothing"; then
-  for tool in gofumpt goimports; do
-    if have "$tool"; then
-      out=$("$tool" -l go)
-      if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-    fi
-  done
-fi
+for tool in gofumpt goimports; do
+  out=$("$tool" -l go)
+  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
+done
 
 step "Go: staticcheck and golangci-lint"
-if have_go "staticcheck and golangci-lint"; then
-  if have staticcheck; then (cd go && staticcheck ./...); fi
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
-fi
+(cd go && staticcheck ./...)
+(cd go && golangci-lint run ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-if have_go "tests with the race detector, benchmarks once"; then
-  if command -v cc >/dev/null 2>&1; then
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
-  else
-    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
-  fi
-fi
+(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
-if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"; then
-  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
-    (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
-  done
-  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
-fi
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
+done
+(cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "Python: ruff check and ruff format --check (python/)"
-if have ruff; then
-  ruff check --config tools/lint/ruff.toml python
-  ruff format --config tools/lint/ruff.toml --check python
-fi
+ruff check --config tools/lint/ruff.toml python
+ruff format --config tools/lint/ruff.toml --check python
 
 step "Python: package tests under pytest (ctypes over the C library)"
-if python3 -c 'import pytest' >/dev/null 2>&1; then
-  mkdir -p target/python
-  cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-else
-  echo "SKIPPED: pytest is not installed"
-fi
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
-PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 
 step "Perl: perl -c and podchecker (perl/)"
