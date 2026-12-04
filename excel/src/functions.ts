@@ -328,7 +328,13 @@ export function summation_remainder(known: number[][]): number {
  * @param f12 Dimensionless factor; finite in (0,1], f12*a1/a2<=1.
  * @returns Dimensionless exchange factor.
  */
-export function two_surface_exchange(e1: number, e2: number, a1: number, a2: number, f12: number): number {
+export function two_surface_exchange(
+  e1: number,
+  e2: number,
+  a1: number,
+  a2: number,
+  f12: number,
+): number {
   return call(() => engine().f64.twoSurfaceExchange(e1, e2, a1, a2, f12));
 }
 /** Exchange factor with an adiabatic third surface.
@@ -340,7 +346,13 @@ export function two_surface_exchange(e1: number, e2: number, a1: number, a2: num
  * @param f12 Dimensionless factor; finite in (0,1], f12*a1/a2<=1.
  * @returns Dimensionless exchange factor.
  */
-export function reradiating_exchange(e1: number, e2: number, a1: number, a2: number, f12: number): number {
+export function reradiating_exchange(
+  e1: number,
+  e2: number,
+  a1: number,
+  a2: number,
+  f12: number,
+): number {
   return call(() => engine().f64.reradiatingExchange(e1, e2, a1, a2, f12));
 }
 /** Exchange factor for parallel gray plates with identical shields.
@@ -351,10 +363,20 @@ export function reradiating_exchange(e1: number, e2: number, a1: number, a2: num
  * @param shields Dimensionless count; finite whole number in [0,65535] (wrapper limit).
  * @returns Dimensionless exchange factor.
  */
-export function shielded_plates_exchange(e1: number, e2: number, e_shield: number, shields: number): number {
+export function shielded_plates_exchange(
+  e1: number,
+  e2: number,
+  e_shield: number,
+  shields: number,
+): number {
   return call(() => {
     if (!Number.isInteger(shields) || shields < 0 || shields > 65535)
-      throw new ViewfactorError(STATUS.BAD_CALL, "bad_call", "shields", "must be a whole number in [0,65535]");
+      throw new ViewfactorError(
+        STATUS.BAD_CALL,
+        "bad_call",
+        "shields",
+        "must be a whole number in [0,65535]",
+      );
     const result = engine().f64.shieldedPlatesExchange(e1, e2, e_shield, shields);
     return result;
   });
@@ -368,11 +390,28 @@ export function shielded_plates_exchange(e1: number, e2: number, e_shield: numbe
  * @param eb n emissive powers per area read row by row; finite and nonnegative.
  * @returns Column of n heat flows in area times emissive-power-per-area units.
  */
-export function gray_enclosure_heat_flows(n: number, f: number[][], area: number[][], emissivity: number[][], eb: number[][]): number[][] {
+export function gray_enclosure_heat_flows(
+  n: number,
+  f: number[][],
+  area: number[][],
+  emissivity: number[][],
+  eb: number[][],
+): number[][] {
   return call(() => {
     if (!Number.isInteger(n) || n < 1 || n > 4096)
-      throw new ViewfactorError(STATUS.BAD_CALL, "bad_call", "n", "must be a whole number in [1,4096]");
-    const result = engine().f64.grayEnclosureHeatFlows(n, f.flat(), area.flat(), emissivity.flat(), eb.flat());
+      throw new ViewfactorError(
+        STATUS.BAD_CALL,
+        "bad_call",
+        "n",
+        "must be a whole number in [1,4096]",
+      );
+    const result = engine().f64.grayEnclosureHeatFlows(
+      n,
+      f.flat(),
+      area.flat(),
+      emissivity.flat(),
+      eb.flat(),
+    );
     return (typeof result === "number" ? [result] : result).map((value): number[] => [value]);
   });
 }
@@ -413,7 +452,13 @@ export function concentric_spheres(r_inner: number, r_outer: number): number {
  * @param h Center-to-plane distance in the shared length unit; finite and positive.
  * @returns Dimensionless view factor.
  */
-export function sphere_to_parallel_rectangle_offset(x0: number, x1: number, y0: number, y1: number, h: number): number {
+export function sphere_to_parallel_rectangle_offset(
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  h: number,
+): number {
   return call(() => engine().f64.sphereToParallelRectangleOffset(x0, x1, y0, y1, h));
 }
 /** View factor from a sphere to a coaxial annulus; sphere clear of plane.
