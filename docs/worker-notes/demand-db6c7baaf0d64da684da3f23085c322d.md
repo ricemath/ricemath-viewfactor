@@ -15,3 +15,4 @@ Reviewed all 45 function ids and required installation/declaration sections. Ful
 The full gate passed Rust default/no_std tests, doctests, documentation, microcontroller builds, and 450 C smoke checks. Binding suites are running. The Wine runtime workaround is confined to temporary target artifacts and a private mount namespace.
 The gate reached Go lint but staticcheck tried to write its default cache outside the checkout. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE redirected into target/xll; no source or gate change is needed.
 Redirected caches resolved Go lint: staticcheck and golangci-lint report zero issues. The gate now runs Go race tests and remaining language bindings; the XLL source and guide remain unchanged after their focused checks.
+Go race tests and benchmark smoke runs passed. The gate is cross-building Go targets before Perl, MATLAB, Excel, and the final XLL steps.
