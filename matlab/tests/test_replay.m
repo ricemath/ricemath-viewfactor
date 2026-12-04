@@ -72,7 +72,6 @@ function compare_row(name, fields)
             field = err.field;
         end
     end
-    assert(status, str2double(fields{7}));
     assert(field, fields{8});
     if status == 0
         assert(class(actual), class(expected));
@@ -80,6 +79,7 @@ function compare_row(name, fields)
     else
         assert(isempty(actual) && isempty(expected));
     end
+    assert(status, str2double(fields{7}));
 end
 
 function args = arguments_for(name, values)
