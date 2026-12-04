@@ -10,3 +10,5 @@ All focused checks are green; the gate remains in cargo test compilation without
 The standard Rust suite and doctests passed; gate has moved to no_std tests. Windows replay is the only known unavailable check.
 No_std test compilation continues without a reported test failure; focused XLL checks remain green.
 No_std tests, documentation, microcontroller build, and 450 C smoke checks passed; gate is checking language bindings.
+WebAssembly build and documentation example passed; gate reached Go checks, with no failures reported.
+Gate stopped on staticcheck cache writes outside the sandbox; rerunning with XDG and Go lint caches under target, without changing gate code.
