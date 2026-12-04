@@ -47,8 +47,8 @@ int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **ar
     check(text_is(args[0], "test"), "module name");
     check(text_is(args[4], "r,h"), "argument names");
     check(text_is(args[6], "ricemath viewfactor"), "category");
-    check(text_is(args[10], "Radius (length unit)."), "radius help");
-    check(text_is(args[11], "Height (same length unit)."), "height help");
+    check(text_is(args[10], "Radius in the shared length unit; finite and greater than zero."), "radius help");
+    check(text_is(args[11], "Axial height in the shared length unit; finite and greater than zero."), "height help");
     result->xltype = reject_registration != 0 ? xltypeErr : xltypeNum;
     result->val.num = 1.0;
     return xlretSuccess;
