@@ -6,11 +6,11 @@
 #include "ricemath_viewfactor.h"
 typedef struct {
     const char *name;
-    int count;
     int32_t (*call)(const double *, void *, rm_viewfactor_error_detail *, int);
-    int vector;
     int32_t (*vector_call)(size_t, const void *const *, const size_t *, void *, void *,
         rm_viewfactor_error_detail *, int);
+    int count;
+    int vector;
 } Binding;
 static void check_count(double value) {
     if (!isfinite(value) || value < 0 || value > UINT32_MAX || floor(value) != value) {
@@ -55,10 +55,7 @@ static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[]
     }
     return out;
 }
-static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray *prhs[]) {
-    const int first = binding->vector == 2 ? 2 : 1;
-    size_t lengths[4] = {0};
-    const void *inputs[4] = {NULL};
+static int check_vectors(int first, int nrhs, const mxArray *prhs[], size_t *lengths) {
     int single = 0;
     for (int k = first; k < nrhs; ++k) {
         const mxArray *v = prhs[k];
@@ -76,6 +73,13 @@ static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray
             mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Vector precisions must match");
         }
     }
+    return single;
+}
+static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray *prhs[]) {
+    const int first = binding->vector == 2 ? 2 : 1;
+    size_t lengths[4] = {0};
+    const void *inputs[4] = {NULL};
+    const int single = check_vectors(first, nrhs, prhs, lengths);
     size_t n = 1;
     if (binding->vector == 2) {
         n = lengths[1];
@@ -92,9 +96,9 @@ static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray
     }
     const double empty_double = 0;
     const float empty_single = 0;
+    const void *empty = single ? (const void *)&empty_single : (const void *)&empty_double;
     for (int k = first; k < nrhs; ++k) {
-        inputs[k - first] = lengths[k - first] != 0 ? mxGetData(prhs[k]) :
-            single ? (const void *)&empty_single : (const void *)&empty_double;
+        inputs[k - first] = lengths[k - first] != 0 ? mxGetData(prhs[k]) : empty;
     }
     const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     mxArray *out = mxCreateNumericMatrix((mwSize)n, 1, precision, mxREAL);
