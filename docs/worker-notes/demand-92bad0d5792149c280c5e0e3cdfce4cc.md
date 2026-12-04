@@ -15,3 +15,4 @@ Gate stopped on staticcheck cache writes outside the sandbox; rerunning with XDG
 Gate rerun uses writable cache locations; no code or test changes were needed for the cache failure.
 The cache-adjusted gate has passed Rust, no_std, C smoke, and documentation checks again; checking the remaining bindings.
 Writable cache environment fixed staticcheck; Go lint reports zero issues and race-detector tests are running.
+Go race-detector tests passed for the core and cgo packages; waiting for the remaining gate steps.
