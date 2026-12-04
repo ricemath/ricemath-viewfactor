@@ -190,3 +190,62 @@ to the worksheet locale. Numeric cells are printed with 12 significant digits. E
 the cell code represents its hover message, rather than additional text stored in the cell.
 
 <!-- expected output of excel/examples/example.ts -->
+
+```text
+Formula | Value / hover message
+=VIEWFACTOR.PARALLEL_RECTANGLES(1,2,3) | 0.0603313853700
+=VIEWFACTOR.COAXIAL_DISKS(1,1,1) | 0.381966011250
+=VIEWFACTOR.CYLINDER_END_TO_SIDE(1,2) | 0.828427124746
+=VIEWFACTOR.CONCENTRIC_SPHERES(1,2) | 0.250000000000
+=VIEWFACTOR.PARALLEL_STRIPS(1,1) | 0.414213562373
+=VIEWFACTOR.CYLINDER_END_TO_END(0,1) | #NUM!: invalid_input (r): must be greater than 0
+=VIEWFACTOR.SHIELDED_PLATES_EXCHANGE(1,1,1,0.5) | #VALUE!: bad_call (shields): invalid integer
+```
+
+```ts
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { load } from "../../wasm/js/viewfactor.js";
+import { setEngine, setErrorFactory } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
+
+/** Run worksheet formulas through the same double-precision bindings as Excel. */
+export async function example(modulePath: string): Promise<string> {
+  setEngine(await load(await readFile(modulePath)));
+  setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
+  const rows: [string, () => number][] = [
+    [
+      "=VIEWFACTOR.PARALLEL_RECTANGLES(1,2,3)",
+      (): number => functions.parallel_rectangles(1, 2, 3),
+    ],
+    ["=VIEWFACTOR.COAXIAL_DISKS(1,1,1)", (): number => functions.coaxial_disks(1, 1, 1)],
+    ["=VIEWFACTOR.CYLINDER_END_TO_SIDE(1,2)", (): number => functions.cylinder_end_to_side(1, 2)],
+    ["=VIEWFACTOR.CONCENTRIC_SPHERES(1,2)", (): number => functions.concentric_spheres(1, 2)],
+    ["=VIEWFACTOR.PARALLEL_STRIPS(1,1)", (): number => functions.parallel_strips(1, 1)],
+    ["=VIEWFACTOR.CYLINDER_END_TO_END(0,1)", (): number => functions.cylinder_end_to_end(0, 1)],
+    [
+      "=VIEWFACTOR.SHIELDED_PLATES_EXCHANGE(1,1,1,0.5)",
+      (): number => functions.shielded_plates_exchange(1, 1, 1, 0.5),
+    ],
+  ];
+  return (
+    [
+      "Formula | Value / hover message",
+      ...rows.map(([formula, calculate]): string => {
+        try {
+          return `${formula} | ${calculate().toPrecision(12)}`;
+        } catch (error) {
+          if (!(error instanceof Error) || !/^#(?:NUM|VALUE)!:/.test(error.message)) throw error;
+          return `${formula} | ${error.message}`;
+        }
+      }),
+    ].join("\n") + "\n"
+  );
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const modulePath = process.argv[2];
+  if (!modulePath) throw new Error("Usage: node excel/examples/example.ts <module.wasm>");
+  process.stdout.write(await example(modulePath));
+}
+```
