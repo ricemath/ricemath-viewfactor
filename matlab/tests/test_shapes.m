@@ -15,7 +15,7 @@ end
 %!             continue;
 %!         end
 %!         number = str2double(fields{3});
-%!         if ~any(number == [2, 42, 43])
+%!         if ~any(number == [25, 43, 40])
 %!             continue;
 %!         end
 %!         values = cellfun(@hex2num, strsplit(fields{5}, ','));
@@ -25,10 +25,10 @@ end
 %!             expected = single(expected);
 %!         end
 %!         switch number
-%!             case 2
+%!             case 25
 %!                 actual = ricemath.viewfactor.summation_remainder(values);
 %!                 found(1) = true;
-%!             case 42
+%!             case 43
 %!                 actual = ricemath.viewfactor.sphere_to_triangle( ...
 %!                     values(1:3), values(4:6), values(7:9));
 %!                 found(2) = true;
