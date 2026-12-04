@@ -2,7 +2,6 @@ function test_part1()
     % TEST_PART1 Gateway contract tests; execute with run_tests.
     % Copyright (c) 2026 Kevin J. Rice
 end
-
 %!test
 %! % Expected bits come from one Rust fixture_results run, in the gate.
 %! rows = strsplit(fileread(getenv('RICEMATH_VIEWFACTOR_RESULTS')), '\n');
@@ -31,7 +30,6 @@ end
 %!         assert(j < numel(rows));
 %!     end
 %! end
-
 %!test
 %! actual = ricemath.viewfactor.coaxial_disks(single([1; 2]), [2, 3, 4], 3);
 %! assert(size(actual), [2, 3]);
@@ -42,7 +40,6 @@ end
 %!     end
 %! end
 %! assert(size(ricemath.viewfactor.coaxial_disks(zeros(0, 3), 1, 1)), [0, 3]);
-
 %!test
 %! try
 %!     ricemath.viewfactor.coaxial_disks(-1, 1, 1);
@@ -51,7 +48,6 @@ end
 %!     assert(err.identifier, 'ricemath:viewfactor:invalid_input');
 %!     assert(~isempty(strfind(err.message, 'r1')));
 %! end
-
 %!test
 %! manifest = fileread('Cargo.toml');
 %! version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
@@ -64,7 +60,6 @@ end
 %!     path = fullfile('matlab/generated/+ricemath/+viewfactor', [names{k} '.m']);
 %!     assert(exist(path, 'file'), 2);
 %! end
-
 %!test
 %! % Incompatible broadcast shapes must use the gateway error namespace.
 %! try
@@ -73,7 +68,6 @@ end
 %! catch err
 %!     assert(err.identifier, 'ricemath:viewfactor:invalid_input');
 %! end
-
 %!test
 %! % A double count must retain its value when floating inputs are single.
 %! for count = [1.00000001, 4294967295]
