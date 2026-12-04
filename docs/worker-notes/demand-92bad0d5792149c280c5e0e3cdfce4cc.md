@@ -8,3 +8,4 @@ GCC and cppcheck pass for XLL; the full gate has passed lint checks and is compi
 Standalone XLL clang-tidy is now clean (only suppressed system-header diagnostics); cppcheck and GCC also passed. Waiting for the full gate.
 All focused checks are green; the gate remains in cargo test compilation without reported failures.
 The standard Rust suite and doctests passed; gate has moved to no_std tests. Windows replay is the only known unavailable check.
+No_std test compilation continues without a reported test failure; focused XLL checks remain green.
