@@ -97,8 +97,8 @@ static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray
             single ? (const void *)&empty_single : (const void *)&empty_double;
     }
     const mxClassID precision = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
-    mxArray *out = mxCreateNumericMatrix(n, 1, precision, mxREAL);
-    mxArray *work = mxCreateNumericMatrix(binding->vector == 2 ? n * (n + 1) : 1,
+    mxArray *out = mxCreateNumericMatrix((mwSize)n, 1, precision, mxREAL);
+    mxArray *work = mxCreateNumericMatrix((mwSize)(binding->vector == 2 ? n * (n + 1) : 1),
         1, precision, mxREAL);
     rm_viewfactor_error_detail detail = {0};
     const int32_t status = binding->vector_call(n, inputs, lengths,

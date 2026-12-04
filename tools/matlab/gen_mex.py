@@ -43,7 +43,10 @@ def wrapper(name: str, args: list[str], inputs: list[str]) -> str:
             )
     body = f"ricemath_viewfactor_call('{name}', " + ", ".join(inputs)
     help_text = "\n".join(help_lines)
-    return f"function out = {name}({usage})\n{help_text}\n{COPYRIGHT}{checks}    out = {body});\nend\n"
+    return (
+        f"function out = {name}({usage})\n{help_text}\n"
+        f"{COPYRIGHT}{checks}    out = {body});\nend\n"
+    )
 
 
 def vector_binding(name: str, signature: str) -> tuple[str, str, str]:
@@ -111,9 +114,10 @@ def vector_binding(name: str, signature: str) -> tuple[str, str, str]:
     return adapter, entry, wrapper_text
 
 
-def scalar_params(params: list[str]) -> bool:
+def scalar_params(signature: str, params: list[str]) -> bool:
     """Identify the elementwise scalar/rectangle declarations."""
-    return all(
+    scalar_output = signature.endswith("double *out, rm_viewfactor_error_detail *detail")
+    return scalar_output and all(
         re.fullmatch(r"(?:double |uint32_t |const rm_viewfactor_rect \*)\w+", p)
         for p in params
     )
@@ -142,7 +146,7 @@ def generate() -> tuple[dict[Path, str], list[str]]:
             entries.append(entry)
             files[DEST / "+ricemath/+viewfactor" / f"{name}.m"] = text
             continue
-        if not scalar_output or not scalar_params(params):
+        if not scalar_params(signature, params):
             skipped.append(name)
             continue
         args = [param.split()[-1].lstrip("*") for param in params]
