@@ -5,3 +5,5 @@ Initial inspection found a documentation output placeholder in addition to the r
 The package test passes alone but damages relative load paths; moving package operations to a child Octave process avoids restoring nonexistent default package lists and preserves the caller.
 Replaced the output placeholder with captured example output. Documentation execution now evaluates the script without changing directory; focused document/package tests are running before the full gate.
 Focused document/package/document sequence passed; MISS_HIT checks pass on both changed test files. Full gate is progressing through lint and build checks.
+A temporary-copy mutation check changed the first documented output value; test_docs rejected it and named output line 1. The checked-out document remained unchanged.
+README comparison confirms only the requested MATLAB/Octave bullet was added. The MATLAB/package files total 169 lines; gate Rust tests are passing so far.
