@@ -18,7 +18,7 @@ static void check_count(double value) {
 static void check_arrays(int nrhs, const mxArray *prhs[]) {
     for (int k = 1; k < nrhs; ++k) {
         if ((!mxIsDouble(prhs[k]) && !mxIsSingle(prhs[k])) || mxIsComplex(prhs[k]) ||
-            mxIsSparse(prhs[k]) || mxGetClassID(prhs[k]) != mxGetClassID(prhs[1]) ||
+            mxIsSparse(prhs[k]) ||
             mxGetNumberOfDimensions(prhs[k]) != mxGetNumberOfDimensions(prhs[1]) ||
             memcmp(mxGetDimensions(prhs[k]), mxGetDimensions(prhs[1]),
                 (size_t)mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
@@ -28,13 +28,14 @@ static void check_arrays(int nrhs, const mxArray *prhs[]) {
 }
 static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[]) {
     check_arrays(nrhs, prhs);
-    const int single = mxIsSingle(prhs[1]);
+    int single = 0;
+    for (int k = 1; k < nrhs; ++k) { single = single || mxIsSingle(prhs[k]); }
     mxArray *out = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]),
         mxGetDimensions(prhs[1]), single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     for (size_t i = 0; i < mxGetNumberOfElements(prhs[1]); ++i) {
         double x[9] = {0};
         for (int k = 1; k < nrhs; ++k) {
-            x[k - 1] = single ? (double)((const float *)mxGetData(prhs[k]))[i] :
+            x[k - 1] = mxIsSingle(prhs[k]) ? (double)((const float *)mxGetData(prhs[k]))[i] :
                 ((const double *)mxGetData(prhs[k]))[i];
         }
         rm_viewfactor_error_detail detail = {0};
