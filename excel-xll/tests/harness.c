@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stddef.h>
 /* Host callback and ABI checks for the native Excel add-in. */
 #include "xll_abi.h"
 #include <minwindef.h>
@@ -15,8 +16,14 @@ typedef XLOPER12 * (__stdcall *Udf)(double, double);
 typedef int (__stdcall *Lifecycle)(void);
 typedef XLOPER12 * (__stdcall *Info)(const XLOPER12 *);
 static unsigned int failures;
-static unsigned int registrations[4];
+static const char *const registered_names[] = {
+#define UDF(name, id, shape, help) #name,
+#include "udf_list.h"
+#undef UDF
+};
+static unsigned int registrations[sizeof(registered_names)/sizeof(registered_names[0])];
 static int reject_registration;
+static int reject_coercion;
 static void check(int condition, const char *message) {
     if (condition == 0) { (void)fprintf(stderr, "%s\n", message); ++failures; }
 }
@@ -37,11 +44,12 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
     }
     if (function == xlFree) { return xlretSuccess; }
     if (function == xlCoerce && count >= 1 && args != NULL && args[0] != NULL && result != NULL) {
+        if (reject_coercion) { return 1; }
         *result = *args[0]; return xlretSuccess;
     }
     if (function != xlfRegister || count != 12 || args == NULL || result == NULL) { return 1; }
-    static const struct { const char *name; const char *procedure; const char *help; } rows[] = {
-#define UDF(name, id, shape, help) {"VIEWFACTOR." #id, "xll_" #name, help},
+    static const struct { const char *name; const char *procedure; const char *shape; const char *help; } rows[] = {
+#define UDF(name, id, shape, help) {"VIEWFACTOR." #id, "xll_" #name, #shape, help},
 #include "udf_list.h"
 #undef UDF
     };
@@ -50,16 +58,19 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
         if (text_is(args[3], rows[i].name)) {
             ++registrations[i]; ++matched;
             check(text_is(args[1], rows[i].procedure), "procedure name");
-            check(text_is(args[2], "QBB$"), "thread safe type text");
+            char signature[16]; (void)snprintf(signature,sizeof(signature),"Q%s$",rows[i].shape);
+            for (size_t j = 0; signature[j] != 0; ++j) { if (signature[j] == 'I') { signature[j] = 'B'; } }
+            check(text_is(args[2], signature), "thread safe type text");
+            const char *const argument_names[] = {"", "a", "a,b", "a,b,c", "a,b,c,d", "a,b,c,d,e", "a,b,c,d,e,f", "a,b,c,d,e,f,g"};
+            check(text_is(args[4], argument_names[strlen(rows[i].shape)]), "argument order");
             check(text_is(args[9], rows[i].help), "function help");
         }
     }
     check(matched == 1, "known registration row");
     check(text_is(args[0], "test"), "module name");
-    check(text_is(args[4], "r,h"), "argument names");
     check(text_is(args[6], "ricemath viewfactor"), "category");
-    check(text_is(args[10], "Radius in the shared length unit; finite and greater than zero."), "radius help");
-    check(text_is(args[11], "Axial height in the shared length unit; finite and greater than zero."), "height help");
+    check(text_is(args[10], "Numbers or ranges in C argument order."), "radius help");
+    check(text_is(args[11], "Lengths use a shared unit; angles radians; areas squared units."), "height help");
     result->xltype = reject_registration != 0 ? xltypeErr : xltypeNum;
     result->val.num = 1.0;
     return xlretSuccess;
@@ -84,8 +95,10 @@ static void test_udf(HMODULE library, const char *name,
     value = function(2.0, 0.0);
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid height");
 }
+/* The fixed gate builds this harness as one translation unit. */
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds replay with the harness in one translation unit.
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE library = LoadLibraryW(path);
@@ -102,9 +115,10 @@ int main(int argc, char **argv) {
     for (uint64_t i = 0; i < sizeof(registrations) / sizeof(registrations[0]); ++i) {
         check(registrations[i] == 1, "each row registered once");
     }
-#define UDF(name, id, shape, help) test_udf(library, "xll_" #name, rm_viewfactor_##name);
-#include "udf_list.h"
-#undef UDF
+    test_udf(library, "xll_cylinder_end_to_end", rm_viewfactor_cylinder_end_to_end);
+    edge_cases(library);
+    coverage();
+    replay(library, argv[2]);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
         check(text_is(info(&action), "ricemath viewfactor"), "manager name");
