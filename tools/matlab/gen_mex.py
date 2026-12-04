@@ -90,7 +90,7 @@ def vector_binding(name: str, signature: str) -> tuple[str, str, str]:
     )
     count = len(args)
     kind = 2 if "n" in args else 3 if "known" not in args else 1
-    entry = f'    {{"{name}", {count}, NULL, {kind}, vector_{name}}},'
+    entry = f'    {{"{name}", NULL, vector_{name}, {count}, {kind}}},'
     usage = ", ".join(args)
     doc = "% Inputs: real dense vectors; single if any vector input is single.\n"
     if kind == 2:
@@ -159,7 +159,7 @@ def scalar_binding(name: str, params: list[str]) -> tuple[str, str, str]:
         "    rm_viewfactor_error_detail *detail, int single) {\n"
         f"    if (single) {{\n{variants[1]}\n    }}\n{variants[0]}\n}}\n"
     )
-    entry = f'    {{"{name}", {index}, call_{name}, 0, NULL}},'
+    entry = f'    {{"{name}", call_{name}, NULL, {index}, 0}},'
     return adapter, entry, wrapper(name, args, inputs)
 
 
