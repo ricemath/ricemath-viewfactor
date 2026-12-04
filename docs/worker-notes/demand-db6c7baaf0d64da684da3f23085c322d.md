@@ -18,3 +18,4 @@ Redirected caches resolved Go lint: staticcheck and golangci-lint report zero is
 Go race tests and benchmark smoke runs passed. The gate is cross-building Go targets before Perl, MATLAB, Excel, and the final XLL steps.
 - 2026-12-04T16:01:22Z launcher: no commit for 60 s; 672 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-db6c7baaf0d64da684da3f23085c322d.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
 Python, Perl, MATLAB/Octave, and all 39 Office.js tests passed. The gate is entering its final XLL build, lint, and Wine harness checks.
+The complete gate passed every earlier suite, then failed clang-tidy in unchanged protected excel-xll/src/xll.c: size_t needs a direct stddef.h include. This task forbids that source path. Finishing focused harness lint, cppcheck, and Wine checks before recording the scope question.
