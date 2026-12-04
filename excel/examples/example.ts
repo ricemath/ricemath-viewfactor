@@ -9,7 +9,10 @@ export async function example(modulePath: string): Promise<string> {
   setEngine(await load(await readFile(modulePath)));
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
   const rows: [string, () => number][] = [
-    ["=VIEWFACTOR.PARALLEL_RECTANGLES(1,2,3)", (): number => functions.parallel_rectangles(1, 2, 3)],
+    [
+      "=VIEWFACTOR.PARALLEL_RECTANGLES(1,2,3)",
+      (): number => functions.parallel_rectangles(1, 2, 3),
+    ],
     ["=VIEWFACTOR.COAXIAL_DISKS(1,1,1)", (): number => functions.coaxial_disks(1, 1, 1)],
     ["=VIEWFACTOR.CYLINDER_END_TO_SIDE(1,2)", (): number => functions.cylinder_end_to_side(1, 2)],
     ["=VIEWFACTOR.CONCENTRIC_SPHERES(1,2)", (): number => functions.concentric_spheres(1, 2)],
