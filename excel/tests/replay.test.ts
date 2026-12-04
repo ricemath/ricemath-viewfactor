@@ -35,14 +35,15 @@ await test("Given f64 members, when inspected, then every member has one custom 
 await test("Given a missing binding or annotation, when coverage runs, then it names the member", (): void => {
   for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call")) {
     const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
-    const missing = { ...bound };
-    delete missing[name];
-    assert.throws((): void => coverage(wrapper.f64, missing, docs), new RegExp(member));
-    assert.throws(
-      (): void =>
-        coverage(wrapper.f64, bound, docs.replace(`@customfunction ${name.toUpperCase()}\n`, "")),
-      new RegExp(member),
+    const missing = Object.fromEntries(
+      Object.entries(bound).filter(([key]): boolean => key !== name),
     );
+    assert.throws((): void => {
+      coverage(wrapper.f64, missing, docs);
+    }, new RegExp(member));
+    assert.throws((): void => {
+      coverage(wrapper.f64, bound, docs.replace(`@customfunction ${name.toUpperCase()}\n`, ""));
+    }, new RegExp(member));
   }
 });
 function argumentsFor(name: string, values: number[]): unknown[] {
