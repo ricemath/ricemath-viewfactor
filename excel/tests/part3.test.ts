@@ -55,7 +55,7 @@ function input(name: string, values: number[]): unknown[] {
 for (const [name, pairs] of cases) {
   await test(`Given two valid inputs, when ${name} runs, then wrapper bits match`, (): void => {
     for (const values of pairs) {
-      const actual = Reflect.apply(bound[name]!, undefined, input(name, values)) as number | number[][];
+      const actual = Reflect.apply(bound[name] as (...args: never[]) => unknown, undefined, input(name, values)) as number | number[][];
       const expected = wrapper.f64.call(name, values);
       const flat = typeof actual === "number" ? [actual] : actual.flat();
       assert.deepEqual(flat.map(bits), (typeof expected === "number" ? [expected] : expected).map(bits));
@@ -73,7 +73,7 @@ await test("Given invalid inputs in each module, when called, then Excel errors 
     ["shielded_plates_exchange", [1, 1, 1, NaN], "shields"],
     ["gray_enclosure_heat_flows", [0.5], "n"],
   ] as const) {
-    assert.throws((): unknown => Reflect.apply(bound[name]!, undefined, input(name, [...values])),
+    assert.throws((): unknown => Reflect.apply(bound[name] as (...args: never[]) => unknown, undefined, input(name, [...values])),
       new RegExp(`#(?:NUM|VALUE)!:.*${field}`));
   }
 });

@@ -1,3 +1,4 @@
+import { ViewfactorError, STATUS } from "../../wasm/js/viewfactor.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -309,4 +310,217 @@ export function perpendicular_rectangles(w: number, h: number, l: number): numbe
  */
 export function reciprocity(f12: number, a1: number, a2: number): number {
   return call(() => engine().f64.reciprocity(f12, a1, a2));
+}
+/** Last view factor from the enclosure summation rule.
+ * @customfunction SUMMATION_REMAINDER
+ * @param known Dimensionless factors read row by row; finite in [0,1], sum at most 1.
+ * @returns Dimensionless view factor.
+ */
+export function summation_remainder(known: number[][]): number {
+  return call(() => engine().f64.summationRemainder(known.flat()));
+}
+/** Gray diffuse two-surface exchange factor normalized to area a1.
+ * @customfunction TWO_SURFACE_EXCHANGE
+ * @param e1 Dimensionless emissivity; finite in (0,1].
+ * @param e2 Dimensionless emissivity; finite in (0,1].
+ * @param a1 Area in the shared squared length unit; finite and positive.
+ * @param a2 Area in the same unit as a1; finite and positive.
+ * @param f12 Dimensionless factor; finite in (0,1], f12*a1/a2<=1.
+ * @returns Dimensionless exchange factor.
+ */
+export function two_surface_exchange(e1: number, e2: number, a1: number, a2: number, f12: number): number {
+  return call(() => engine().f64.twoSurfaceExchange(e1, e2, a1, a2, f12));
+}
+/** Exchange factor with an adiabatic third surface.
+ * @customfunction RERADIATING_EXCHANGE
+ * @param e1 Dimensionless emissivity; finite in (0,1].
+ * @param e2 Dimensionless emissivity; finite in (0,1].
+ * @param a1 Area in the shared squared length unit; finite and positive.
+ * @param a2 Area in the same unit as a1; finite and positive.
+ * @param f12 Dimensionless factor; finite in (0,1], f12*a1/a2<=1.
+ * @returns Dimensionless exchange factor.
+ */
+export function reradiating_exchange(e1: number, e2: number, a1: number, a2: number, f12: number): number {
+  return call(() => engine().f64.reradiatingExchange(e1, e2, a1, a2, f12));
+}
+/** Exchange factor for parallel gray plates with identical shields.
+ * @customfunction SHIELDED_PLATES_EXCHANGE
+ * @param e1 Dimensionless emissivity; finite in (0,1].
+ * @param e2 Dimensionless emissivity; finite in (0,1].
+ * @param e_shield Dimensionless shield emissivity; finite in (0,1], even for zero shields.
+ * @param shields Dimensionless count; finite whole number in [0,65535] (wrapper limit).
+ * @returns Dimensionless exchange factor.
+ */
+export function shielded_plates_exchange(e1: number, e2: number, e_shield: number, shields: number): number {
+  return call(() => {
+    if (!Number.isInteger(shields) || shields < 0 || shields > 65535)
+      throw new ViewfactorError(STATUS.BAD_CALL, "bad_call", "shields", "must be a whole number in [0,65535]");
+    const result = engine().f64.shieldedPlatesExchange(e1, e2, e_shield, shields);
+    return result;
+  });
+}
+/** Net outward heat flows; the wrapper owns work and q buffers.
+ * @customfunction GRAY_ENCLOSURE_HEAT_FLOWS
+ * @param n Dimensionless surface count; finite whole number in [1,4096] (wrapper limit).
+ * @param f Dimensionless n-by-n factors read row by row; finite in [0,1], row sums within 2^-10 of 1.
+ * @param area n areas read row by row; finite and positive in one squared length unit.
+ * @param emissivity n dimensionless emissivities read row by row; finite in (0,1].
+ * @param eb n emissive powers per area read row by row; finite and nonnegative.
+ * @returns Column of n heat flows in area times emissive-power-per-area units.
+ */
+export function gray_enclosure_heat_flows(n: number, f: number[][], area: number[][], emissivity: number[][], eb: number[][]): number[][] {
+  return call(() => {
+    if (!Number.isInteger(n) || n < 1 || n > 4096)
+      throw new ViewfactorError(STATUS.BAD_CALL, "bad_call", "n", "must be a whole number in [1,4096]");
+    const result = engine().f64.grayEnclosureHeatFlows(n, f.flat(), area.flat(), emissivity.flat(), eb.flat());
+    return (typeof result === "number" ? [result] : result).map((value): number[] => [value]);
+  });
+}
+/** View factor from a sphere to a coaxial disk; sphere clear of disk plane.
+ * @customfunction SPHERE_TO_COAXIAL_DISK
+ * @param r Disk radius in the shared length unit; finite and positive.
+ * @param h Center-to-plane distance in the shared length unit; finite and positive.
+ * @returns Dimensionless view factor.
+ */
+export function sphere_to_coaxial_disk(r: number, h: number): number {
+  return call(() => engine().f64.sphereToCoaxialDisk(r, h));
+}
+/** View factor from a sphere centered above a rectangle corner; sphere clear of plane.
+ * @customfunction SPHERE_TO_RECTANGLE_CORNER
+ * @param a Rectangle width in the shared length unit; finite and positive.
+ * @param b Rectangle height in the shared length unit; finite and positive.
+ * @param h Center-to-plane distance in the shared length unit; finite and positive.
+ * @returns Dimensionless view factor.
+ */
+export function sphere_to_rectangle_corner(a: number, b: number, h: number): number {
+  return call(() => engine().f64.sphereToRectangleCorner(a, b, h));
+}
+/** View factor from the outer sphere to the concentric inner sphere.
+ * @customfunction CONCENTRIC_SPHERES
+ * @param r_inner Inner radius in the shared length unit; finite and positive.
+ * @param r_outer Outer radius in the shared length unit; finite and greater than r_inner.
+ * @returns Dimensionless view factor.
+ */
+export function concentric_spheres(r_inner: number, r_outer: number): number {
+  return call(() => engine().f64.concentricSpheres(r_inner, r_outer));
+}
+/** View factor from a sphere at the origin to a rectangle; sphere clear of plane.
+ * @customfunction SPHERE_TO_PARALLEL_RECTANGLE_OFFSET
+ * @param x0 Lower x bound in the shared length unit; finite.
+ * @param x1 Upper x bound in the shared length unit; finite and greater than x0.
+ * @param y0 Lower y bound in the shared length unit; finite.
+ * @param y1 Upper y bound in the shared length unit; finite and greater than y0.
+ * @param h Center-to-plane distance in the shared length unit; finite and positive.
+ * @returns Dimensionless view factor.
+ */
+export function sphere_to_parallel_rectangle_offset(x0: number, x1: number, y0: number, y1: number, h: number): number {
+  return call(() => engine().f64.sphereToParallelRectangleOffset(x0, x1, y0, y1, h));
+}
+/** View factor from a sphere to a coaxial annulus; sphere clear of plane.
+ * @customfunction SPHERE_TO_COAXIAL_ANNULUS
+ * @param r_inner Inner radius in the shared length unit; finite and nonnegative.
+ * @param r_outer Outer radius in the shared length unit; finite and greater than r_inner.
+ * @param h Center-to-plane distance in the shared length unit; finite and positive.
+ * @returns Dimensionless view factor.
+ */
+export function sphere_to_coaxial_annulus(r_inner: number, r_outer: number, h: number): number {
+  return call(() => engine().f64.sphereToCoaxialAnnulus(r_inner, r_outer, h));
+}
+/** View factor from a sphere at the origin to a triangle; sphere clear of plane.
+ * @customfunction SPHERE_TO_TRIANGLE
+ * @param p0 Three finite coordinates in one length unit read row by row; nondegenerate plane clear of origin.
+ * @param p1 Three finite coordinates in one length unit read row by row; nondegenerate plane clear of origin.
+ * @param p2 Three finite coordinates in one length unit read row by row; nondegenerate plane clear of origin.
+ * @returns Dimensionless view factor.
+ */
+export function sphere_to_triangle(p0: number[][], p1: number[][], p2: number[][]): number {
+  return call(() => engine().f64.sphereToTriangle(p0.flat(), p1.flat(), p2.flat()));
+}
+/** View factor from the crossed-strings rule; resulting factor must be in [0,1].
+ * @customfunction CROSSED_STRINGS
+ * @param crossed Crossed string length sum in the shared length unit; finite and positive.
+ * @param uncrossed Uncrossed string length sum in the shared length unit; finite and positive.
+ * @param w1 Source width in the shared length unit; finite and positive.
+ * @returns Dimensionless view factor.
+ */
+export function crossed_strings(crossed: number, uncrossed: number, w1: number): number {
+  return call(() => engine().f64.crossedStrings(crossed, uncrossed, w1));
+}
+/** View factor between equal opposed infinitely long strips.
+ * @customfunction PARALLEL_STRIPS
+ * @param w Width in the shared length unit; finite and positive.
+ * @param h Perpendicular gap in the shared length unit; finite and positive.
+ * @returns Dimensionless view factor.
+ */
+export function parallel_strips(w: number, h: number): number {
+  return call(() => engine().f64.parallelStrips(w, h));
+}
+/** View factor between infinitely long strips sharing an edge.
+ * @customfunction STRIPS_COMMON_EDGE
+ * @param w1 Source width in the shared length unit; finite and positive.
+ * @param w2 Target width in the shared length unit; finite and positive.
+ * @param angle Included angle in radians; finite and strictly between 0 and pi.
+ * @returns Dimensionless view factor.
+ */
+export function strips_common_edge(w1: number, w2: number, angle: number): number {
+  return call(() => engine().f64.stripsCommonEdge(w1, w2, angle));
+}
+/** View factor between offset infinitely long parallel strips.
+ * @customfunction PARALLEL_STRIPS_OFFSET
+ * @param w1 Source width in the shared length unit; finite and positive.
+ * @param w2 Target width in the shared length unit; finite and positive.
+ * @param s Offset between strip starts in the shared length unit; finite.
+ * @param h Perpendicular gap in the shared length unit; finite and positive.
+ * @returns Dimensionless view factor.
+ */
+export function parallel_strips_offset(w1: number, w2: number, s: number, h: number): number {
+  return call(() => engine().f64.parallelStripsOffset(w1, w2, s, h));
+}
+/** View factor between equal infinitely long parallel cylinders.
+ * @customfunction PARALLEL_CYLINDERS
+ * @param r Radius in the shared length unit; finite and positive.
+ * @param d Axis separation in the shared length unit; finite and at least 2*r.
+ * @returns Dimensionless view factor.
+ */
+export function parallel_cylinders(r: number, d: number): number {
+  return call(() => engine().f64.parallelCylinders(r, d));
+}
+/** View factor from the outer cylinder to the concentric inner cylinder.
+ * @customfunction CONCENTRIC_CYLINDERS
+ * @param r_inner Inner radius in the shared length unit; finite and positive.
+ * @param r_outer Outer radius in the shared length unit; finite and greater than r_inner.
+ * @returns Dimensionless view factor.
+ */
+export function concentric_cylinders(r_inner: number, r_outer: number): number {
+  return call(() => engine().f64.concentricCylinders(r_inner, r_outer));
+}
+/** View factor from an infinite plane to a parallel row of tubes.
+ * @customfunction PLANE_TO_TUBE_ROW
+ * @param d Tube diameter in the shared length unit; finite and positive.
+ * @param s Center pitch in the shared length unit; finite and at least d.
+ * @returns Dimensionless view factor.
+ */
+export function plane_to_tube_row(d: number, s: number): number {
+  return call(() => engine().f64.planeToTubeRow(d, s));
+}
+/** View factor from a strip to an infinitely long parallel cylinder.
+ * @customfunction STRIP_TO_CYLINDER
+ * @param r Radius in the shared length unit; finite and positive.
+ * @param b1 Start coordinate from axis projection in the shared length unit; finite.
+ * @param b2 End coordinate in the shared length unit; finite and greater than b1.
+ * @param c Axis-to-plane distance in the shared length unit; finite and greater than r.
+ * @returns Dimensionless view factor.
+ */
+export function strip_to_cylinder(r: number, b1: number, b2: number, c: number): number {
+  return call(() => engine().f64.stripToCylinder(r, b1, b2, c));
+}
+/** View factor between unequal infinitely long parallel cylinders.
+ * @customfunction PARALLEL_CYLINDERS_UNEQUAL
+ * @param r1 Source radius in the shared length unit; finite and positive.
+ * @param r2 Target radius in the shared length unit; finite and positive.
+ * @param d Axis separation in the shared length unit; finite and at least r1+r2.
+ * @returns Dimensionless view factor.
+ */
+export function parallel_cylinders_unequal(r1: number, r2: number, d: number): number {
+  return call(() => engine().f64.parallelCylindersUnequal(r1, r2, d));
 }
