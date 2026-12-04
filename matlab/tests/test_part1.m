@@ -79,9 +79,9 @@ end
 %! for count = [1.00000001, 4294967295]
 %!     try
 %!         out = ricemath.viewfactor.shielded_plates_exchange(single(0.5), 0.5, 0.5, count);
-%!         assert(count == 4294967295 && isa(out, "single"));
+%!         assert(count == 4294967295 && isa(out, 'single'));
 %!     catch err
 %!         assert(count ~= 4294967295);
-%!         assert(err.identifier, "ricemath:viewfactor:invalid_input");
+%!         assert(err.identifier, 'ricemath:viewfactor:invalid_input');
 %!     end
 %! end
