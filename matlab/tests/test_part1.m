@@ -80,3 +80,13 @@ end
 %!         assert(err.identifier, 'ricemath:viewfactor:invalid_input');
 %!     end
 %! end
+%!test
+%! % Malformed rectangle inputs must use the public error namespace.
+%! for rect = {1, struct('x0', 0), repmat(struct('x0', 0, 'x1', 1, 'y0', 0, 'y1', 1), 1, 2)}
+%!     try
+%!         ricemath.viewfactor.parallel_rectangles_offset(rect{1}, rect{1}, 1);
+%!         error('test:missing_error', 'Expected rectangle error');
+%!     catch err
+%!         assert(err.identifier, 'ricemath:viewfactor:invalid_input');
+%!     end
+%! end
