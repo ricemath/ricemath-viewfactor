@@ -35,7 +35,7 @@ static void text(XLOPER12 *operand, size_t slot, const char *source) {
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *name, const char *help) {
     const char *texts[] = {"", procedure, "QBB$", name, "r,h", "", "ricemath viewfactor", "", "", help,
-                           "Radius (length unit).", "Height (same length unit)."};
+                           "Radius in the shared length unit; finite and greater than zero.", "Axial height in the shared length unit; finite and greater than zero."};
     XLOPER12 operands[12] = {0}; XLOPER12 *args[12]; XLOPER12 registration = {0};
     for (size_t i = 0; i < 12; ++i) { text(&operands[i], i, texts[i]); args[i] = &operands[i]; }
     operands[0] = *module; operands[5].xltype = xltypeNum; operands[5].val.num = 1.0;
