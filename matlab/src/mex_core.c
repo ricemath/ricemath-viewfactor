@@ -169,7 +169,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     mxArray *err = NULL;
     mxArray *out = dispatch(nrhs, prhs, &err);
     if (nlhs < 2 && err != NULL) {
-        char identifier[128], kind[32], field[32], reason[128];
+        char identifier[128];
+        char kind[32];
+        char field[32];
+        char reason[128];
         (void)mxGetString(mxGetField(err, 0, "kind_name"), kind, sizeof(kind));
         (void)mxGetString(mxGetField(err, 0, "field"), field, sizeof(field));
         (void)mxGetString(mxGetField(err, 0, "reason"), reason, sizeof(reason));

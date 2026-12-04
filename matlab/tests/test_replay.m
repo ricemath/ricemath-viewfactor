@@ -43,7 +43,6 @@ function test_replay()
     assert(isempty(names(~seen)), 'A bound function has no native R line');
     assert(counts(2) == 0, 'MATLAB replay differences');
 end
-
 function values = decode(text)
     % DECODE A dash is an absent list, never hexadecimal.
     values = [];
@@ -51,7 +50,6 @@ function values = decode(text)
         values = cellfun(@hex2num, strsplit(text, ','));
     end
 end
-
 function compare_row(name, fields)
     % COMPARE_ROW Status, result bits including NaNs, and the core detail field.
     values = decode(fields{5});
