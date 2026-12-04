@@ -7,3 +7,4 @@ Replaced the output placeholder with captured example output. Documentation exec
 Focused document/package/document sequence passed; MISS_HIT checks pass on both changed test files. Full gate is progressing through lint and build checks.
 A temporary-copy mutation check changed the first documented output value; test_docs rejected it and named output line 1. The checked-out document remained unchanged.
 README comparison confirms only the requested MATLAB/Octave bullet was added. The MATLAB/package files total 169 lines; gate Rust tests are passing so far.
+Full gate has passed Rust tests in std and no_std modes, rustdoc, the microcontroller core build, and the C smoke checks; waiting for the binding stages.
