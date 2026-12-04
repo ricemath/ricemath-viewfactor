@@ -396,8 +396,9 @@ export function gray_enclosure_heat_flows(
   eb: number[][],
 ): number[][] {
   return call(() => {
+    integer(n, "n", 1, 4096);
     const result = engine().f64.grayEnclosureHeatFlows(
-      integer(n, "n", 1, 4096),
+      n,
       f.flat(),
       area.flat(),
       emissivity.flat(),
