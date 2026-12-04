@@ -190,3 +190,14 @@ static void coverage(void) {
     }
     check(ferror(header) == 0,"header read"); check(fclose(header) == 0,"header close");
 }
+static void edge_cases(HMODULE library) {
+    double a[9] = {0.5,0.5,0.5,0}; XLOPER12 v[6] = {0}; XLOPER12 cells[4];
+    const double invalid[] = {-1,0.5,4294967296.0};
+    for (size_t i = 0; i < 3; ++i) { a[3] = invalid[i]; check(same_result(invoke(library,"shielded_plates_exchange",a,v),a,0,1),"checked shield integer"); }
+    v[0] = range(cells,a,4); cells[1].xltype = xltypeNil;
+    check(same_result(invoke(library,"summation_remainder",a,v),a,0,5),"nonnumeric slice");
+    cells[1].xltype = xltypeNum; reject_coercion = 1;
+    check(same_result(invoke(library,"summation_remainder",a,v),a,0,5),"failed coercion");
+    reject_coercion = 0; v[1] = v[0]; v[0].val.array.columns = 3;
+    check(same_result(invoke(library,"parallel_rectangles_offset",a,v),a,0,1),"rectangle size");
+}
