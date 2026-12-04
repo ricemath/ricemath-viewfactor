@@ -1,6 +1,9 @@
 function test_pkg(work, archive)
     % TEST_PKG Install and exercise the package in a separate Octave process.
     % Copyright (c) 2026 Kevin J. Rice
+    assert(strcmp(getenv('XDG_CONFIG_HOME'), fullfile(work, 'config')));
+    assert(strcmp(getenv('XDG_CACHE_HOME'), fullfile(work, 'cache')));
+    assert(~isempty(strfind(pkg('local_list'), fullfile(work, 'config'))));
     pkg('prefix', fullfile(work, 'prefix'), fullfile(work, 'arch'));
     pkg('local_list', fullfile(work, 'octave_packages'));
     pkg('install', '-local', archive);
@@ -42,7 +45,10 @@ end
 %! expression = sprintf('addpath(%s); test_pkg(%s, %s);', ...
 %!                      quote(fullfile(root, 'matlab', 'tests')), quote(work), quote(archive));
 %! shell_quote = @(s) ['''' strrep(s, '''', '''"''"''') ''''];
-%! command = ['octave --no-gui --no-window-system --norc --quiet --eval ' ...
+%! % Redirect defaults before startup, including pkg's configuration and cache writes.
+%! command = ['XDG_CONFIG_HOME=' shell_quote(fullfile(work, 'config')) ...
+%!            ' XDG_CACHE_HOME=' shell_quote(fullfile(work, 'cache')) ...
+%!            ' octave --no-gui --no-window-system --norc --quiet --eval ' ...
 %!            shell_quote(expression) ' 2>&1'];
 %! [status, output] = system(command);
 %! assert(status == 0, output);
