@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stddef.h>
 #include "xll_abi.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -7,7 +8,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <limits.h>
-#include <stddef.h>
 
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
