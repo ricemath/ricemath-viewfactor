@@ -10,3 +10,4 @@ Strict cross-build succeeds; resolving include-cleaner header-order diagnostics 
 Full gate running. ABI header now explicitly exports its Windows and size declarations for include-cleaner.
 Addressed cppcheck string bounds and operand alias tracking. Include-cleaner cannot map Windows API providers on this target; added specific documented exceptions.
 Full gate stopped at existing Go staticcheck: cache outside checkout is read-only. Rerunning with XDG_CACHE_HOME in target/.
+Repository lint baseline forbids new suppression comments; removed them and included Windows provider headers directly. Simplified harness registration checks.
