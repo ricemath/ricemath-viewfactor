@@ -91,5 +91,6 @@ static void test_docs(HMODULE library) {
     check(document != NULL, "cannot open docs/excel-xll.md");
     if (document == NULL) { return; }
     check_doc_contents(document, example);
-    check(fclose(document) == 0, "close XLL document");
+    const int close_status = fclose(document);
+    check(close_status == 0, "close XLL document");
 }
