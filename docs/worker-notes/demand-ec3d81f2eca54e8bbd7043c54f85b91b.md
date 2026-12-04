@@ -10,3 +10,4 @@ Strict eslint and prettier pass; complete fixture coverage proves no bound f64 r
 Full gate has passed Rust lint, C lint, JavaScript lint, Python lint and shell lint; Rust tests are compiling.
 Rust std and no_std suites passed; final Excel implementation and replay total 394 added lines, excluding required worker notes.
 Gate stopped at staticcheck because its default cache is read-only; retrying with writable XDG and Go lint cache paths.
+Retry uses XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no project gate or protected source changed.
