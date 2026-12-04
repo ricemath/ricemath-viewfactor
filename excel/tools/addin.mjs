@@ -86,7 +86,8 @@ function checkManifest() {
   const stack = [];
   let roots = 0;
   const clean = xml.replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*<\?xml[^?]*\?>/, "");
-  requireThat(!/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(clean), "Invalid XML entity");
+  const invalidEntity = /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/;
+  requireThat(!invalidEntity.test(clean), "Invalid XML entity");
   const tokens = clean.match(/<[^>]*>|[^<]+/g) ?? [];
   requireThat(tokens.join("") === clean, "Malformed XML");
   for (const token of tokens) {
