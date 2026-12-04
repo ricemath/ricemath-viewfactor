@@ -74,6 +74,10 @@ await test("Given invalid manifest resources or XML, when checked, then validati
       source.replace("functions.html", "missing.html"),
       source.replace("</OfficeApp>", "</Wrong>"),
       source.replace("0.1.0.0", "9.0.0.0"),
+      source.replace('resid="metadata"', 'resid="absent"'),
+      source.replace('id="metadata"', 'id="page"'),
+      source.replace("Radiation view factors", "Radiation &bogus; view factors"),
+      source.replace("</ProviderName>", " &bogus;</ProviderName>"),
     ]) {
       writeFileSync(file, changed);
       assert.notEqual(run(dir, "check-manifest").status, 0);
