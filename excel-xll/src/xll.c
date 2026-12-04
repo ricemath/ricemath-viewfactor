@@ -15,8 +15,8 @@ static XLOPER12 *finish(int32_t code, double value) {
     return &result;
 }
 #define SHAPE_BB(name) \
-    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double r, double h); \
-    XLOPER12 *WINAPI xll_##name(double r, double h) { \
+    __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double r, double h); \
+    XLOPER12 *__stdcall xll_##name(double r, double h) { \
         double value = 0.0; \
         const int32_t code = rm_viewfactor_##name(r, h, &value, NULL); \
         return finish(code, value); \
@@ -26,27 +26,30 @@ static XLOPER12 *finish(int32_t code, double value) {
 #undef UDF
 #undef SHAPE_BB
 
-static void text(XLOPER12 *operand, size_t slot, const char *source) {
-    size_t length = 0;
-    while (length < 255 && source[length] != '\0') {
+static void text(XLOPER12 *operand, uint64_t slot, const char *source) {
+    if (slot >= 12) { return; }
+    const uint64_t source_length = strlen(source);
+    uint64_t length = 0;
+    while (length < source_length && length < 255) {
         strings[slot][length + 1] = (XCHAR)(unsigned char)source[length]; ++length;
     }
     strings[slot][0] = (XCHAR)length;
     operand->xltype = xltypeStr; operand->val.str = strings[slot];
 }
-static int register_udf(XLOPER12 *module, const char *procedure, const char *name, const char *help) {
+static int register_udf(const XLOPER12 *module, const char *procedure, const char *name, const char *help) {
     const char *texts[] = {"", procedure, "QBB$", name, "r,h", "", "ricemath viewfactor", "", "", help,
                            "Radius in the shared length unit; finite and greater than zero.", "Axial height in the shared length unit; finite and greater than zero."};
     XLOPER12 operands[12] = {0}; XLOPER12 *args[12]; XLOPER12 registration = {0};
-    for (size_t i = 0; i < 12; ++i) { text(&operands[i], i, texts[i]); args[i] = &operands[i]; }
-    operands[0] = *module; operands[5].xltype = xltypeNum; operands[5].val.num = 1.0;
+    for (uint64_t i = 0; i < 12; ++i) { text(&operands[i], i, texts[i]); args[i] = &operands[i]; }
+    operands[0] = *module;
+    operands[5] = (XLOPER12){.val.num = 1.0, .xltype = xltypeNum};
     return callback(xlfRegister, &registration, 12, args) == xlretSuccess && registration.xltype == xltypeNum;
 }
-__declspec(dllexport) int WINAPI xlAutoOpen(void);
-__declspec(dllexport) int WINAPI xlAutoClose(void);
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
-int WINAPI xlAutoOpen(void) {
-    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+__declspec(dllexport) int __stdcall xlAutoOpen(void);
+__declspec(dllexport) int __stdcall xlAutoClose(void);
+__declspec(dllexport) XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action);
+int __stdcall xlAutoOpen(void) {
+    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); // NOLINT(misc-include-cleaner): Windows declarations come from xll_abi.h.
     (void)memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
@@ -60,8 +63,8 @@ int WINAPI xlAutoOpen(void) {
     if (callback(xlFree, NULL, 1, args) != xlretSuccess) { success = 0; }
     return success;
 }
-int WINAPI xlAutoClose(void) { return 1; }
-XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
+int __stdcall xlAutoClose(void) { return 1; }
+XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action) {
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1.0) {
         return finish(RM_VIEWFACTOR_UNKNOWN_ERROR, 0.0);
     }

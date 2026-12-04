@@ -1,8 +1,8 @@
 /* Own declarations of Excel C API facts; 64-bit Windows only. No SDK header. */
 #ifndef RICEMATH_XLL_ABI_H
 #define RICEMATH_XLL_ABI_H
-#include <windows.h> // IWYU pragma: export
-#include <stddef.h> // IWYU pragma: export
+#include <windows.h>
+#include <stddef.h>
 #include <stdint.h>
 #if !defined(_WIN64)
 #error This XLL requires 64-bit Windows.
