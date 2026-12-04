@@ -20,3 +20,5 @@ Gate remains active in cross-platform and binding checks; no additional source f
 Gate remains active in cross-platform and binding checks; no additional source finding has been reported.
 Go cross builds and 99 Python binding tests passed; Perl checks are next. No further source changes.
 All 1011 Perl tests passed; MATLAB lint passed and Octave tests are running.
+MATLAB replay passed 3038 rows with zero differences; gate is checking Excel TypeScript and add-in packaging.
+Finished: gate exited 0 with final line GATE GREEN. XLL GCC -Werror, clang-tidy and cppcheck passed separately. Wine harness and XLL fixture replay were skipped because x86_64-pc-windows-gnu is unavailable; the Excel wasm replay passed 1519 f64 rows across 45 functions. Only the ABI lint spelling and required worker notes changed in this attempt.
