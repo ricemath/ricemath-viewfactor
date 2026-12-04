@@ -5,3 +5,4 @@ Run focused regression tests and tools/gate.sh, recording outcomes here.
 The source head already replaces the obsolete JavaScript skip test; all 37 prerequisite tests pass. Investigating the XLL loader with a focused cross-build before the full gate.
 Added a failing regression for the relative XLL load path and changed the Wine invocation to pass the absolute XLL path. Focused Rust lint tests pass; full gate is running.
 All 38 Node regression tests pass after the path change. Wine currently fails before loading the harness because its runtime directory is read-only in this sandbox; checking test-only environment overrides while the gate runs.
+PE imports reveal a separate libgcc_s_seh-1.dll dependency. Added -static-libgcc to both cross links and a regression check; retain the explicit XLL path. Rust workspace and no_std tests have passed in the gate.

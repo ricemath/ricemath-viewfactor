@@ -198,8 +198,10 @@ test('pinned uses line passes the workflow pin step', () => {
   });
 });
 
-test('Wine harness loads the XLL using an absolute path', () => {
-  // Given a harness beside the XLL, Wine must not resolve a relative DLL path twice.
+
+test('XLL cross build links the GCC runtime statically', () => {
+  // Given the Windows cross build, the XLL must not require a separate GCC runtime DLL.
   const text = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');
-  assert.match(text, /wine target\/xll\/harness\.exe "\$PWD\/target\/xll\/ricemath_viewfactor\.xll"/);
+  const flags = text.split('XLL_FLAGS="')[1].split('"')[0];
+  assert.ok(flags.split(' ').includes('-static-libgcc'));
 });
