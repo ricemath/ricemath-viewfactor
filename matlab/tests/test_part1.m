@@ -90,3 +90,25 @@ end
 %!         assert(err.identifier, 'ricemath:viewfactor:invalid_input');
 %!     end
 %! end
+%!test
+%! % Rectangle fields broadcast through the same precision-preserving path.
+%! rect = struct('x0', 0, 'x1', single([1; 2]), 'y0', 0, 'y1', 1);
+%! result = ricemath.viewfactor.parallel_rectangles_offset(rect, rect, 1);
+%! assert(size(result), [2, 1]);
+%! assert(isa(result, 'single'));
+%! for k = 1:2
+%!     expected = ricemath.viewfactor.parallel_rectangles(single(k), 1, 1);
+%!     assert(abs(result(k) - expected) <= 16 * eps(expected));
+%! end
+%!test
+%! % Direct gateway calls validate names, arity and dense real array inputs.
+%! calls = {{'unknown'}, {'coaxial_disks', 1}, {'version', 1}, ...
+%!          {'coaxial_disks', 1 + 1i, 1, 1}, {'coaxial_disks', sparse(1), 1, 1}};
+%! for k = 1:numel(calls)
+%!     try
+%!         ricemath_viewfactor_mex(calls{k}{:});
+%!         error('test:missing_error', 'Expected gateway error');
+%!     catch err
+%!         assert(err.identifier, 'ricemath:viewfactor:invalid_input');
+%!     end
+%! end
