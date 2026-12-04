@@ -2,6 +2,7 @@ function test_part1()
     % TEST_PART1 Gateway contract tests; execute with run_tests.
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!test
 %! % Expected bits come from one Rust fixture_results run, in the gate.
 %! rows = strsplit(fileread(getenv('RICEMATH_VIEWFACTOR_RESULTS')), '\n');
