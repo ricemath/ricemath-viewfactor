@@ -78,3 +78,22 @@ end
 %!         assert(err.identifier, 'ricemath:viewfactor:invalid_input');
 %!     end
 %! end
+
+%!test
+%! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+%! assert(status, 0);
+%! assert(isempty(skipped));
+%! for n = [NaN, Inf, -1, 1e100]
+%!     try
+%!         ricemath.viewfactor.gray_enclosure_heat_flows(n, 1, 1, 1, 1);
+%!         error('test:missing_error', 'Expected invalid input');
+%!     catch err
+%!         assert(err.identifier, 'ricemath:viewfactor:invalid_input');
+%!     end
+%! end
+%! try
+%!     ricemath.viewfactor.summation_remainder([1, 1]);
+%!     error('test:missing_error', 'Expected no value');
+%! catch err
+%!     assert(err.identifier, 'ricemath:viewfactor:no_value');
+%! end
