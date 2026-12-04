@@ -9,13 +9,13 @@ end
 %! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! script_file = fullfile(root, 'matlab', 'examples', 'example.m');
 %! section = doc(strfind(doc, '## Example'):end);
-%! block = regexp(section, '```matlab\n(.*?)```', 'tokens', 'once');
+%! block = regexp(section, '```matlab\n(.*?)```', 'tokens', 'once', 'dotall');
 %! assert(~isempty(block), 'docs/matlab.md has no matlab block in Example');
 %! assert(block{1}, fileread(script_file));
 %! marker = '<!-- expected output of matlab/examples/example.m -->';
 %! assert(numel(strfind(doc, marker)) == 1, 'marker must occur once');
 %! after = doc(strfind(doc, marker) + numel(marker):end);
-%! expected = regexp(after, '```text\n(.*?)```', 'tokens', 'once');
+%! expected = regexp(after, '```text\n(.*?)```', 'tokens', 'once', 'dotall');
 %! assert(~isempty(expected), 'no text block after the marker');
 %! actual = evalc(sprintf('run(''%s'')', script_file));
 %! want_lines = strsplit(strtrim(expected{1}), '\n');
