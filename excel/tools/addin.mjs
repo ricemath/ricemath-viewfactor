@@ -133,7 +133,7 @@ function checkManifest() {
       `Missing resource: ${url}`,
     );
   }
-  for (const file of Object.keys(assets))
+  for (const file of [...Object.keys(assets), "excel/src/register.ts"])
     requireThat(existsSync(path.join(root, file)), `Missing manifest file: ${file}`);
 }
 function build(out) {
