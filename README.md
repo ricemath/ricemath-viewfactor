@@ -129,6 +129,7 @@ The Perl binding in `perl/` uses FFI::Platypus over the C library; see [docs/per
 
 - [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)
+- MATLAB and Octave functions: [docs/matlab.md](docs/matlab.md)
 
 ## JavaScript and WebAssembly
 
