@@ -213,57 +213,35 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_LIB="$PWD/target
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 
 step "Perl: perl -c and podchecker (perl/)"
-if command -v perl >/dev/null 2>&1; then
-  for f in $(perl_files); do
-    perl -Iperl/lib -c "$f"
-  done
-  if command -v podchecker >/dev/null 2>&1; then
-    for f in $(find perl -type f -name '*.pm' | sort); do
-      rc=0
-      out=$(podchecker -warnings -warnings "$f" 2>&1) || rc=$?
-      if [ "$rc" -ne 0 ] || printf '%s\n' "$out" | grep -qE '^\*\*\* (ERROR|WARNING)'; then
-        printf '%s\n' "$out"
-        exit 1
-      fi
-    done
-  else
-    echo "SKIPPED: podchecker is not installed"
+for f in $(perl_files); do
+  perl -Iperl/lib -c "$f"
+done
+for f in $(find perl -type f -name '*.pm' | sort); do
+  rc=0
+  out=$(podchecker -warnings -warnings "$f" 2>&1) || rc=$?
+  if [ "$rc" -ne 0 ] || printf '%s\n' "$out" | grep -qE '^\*\*\* (ERROR|WARNING)'; then
+    printf '%s\n' "$out"
+    exit 1
   fi
-else
-  echo "SKIPPED: perl is not installed"
-fi
+done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
 if grep -rn '## no critic' perl | grep -vE '## no critic \([A-Za-z:]+\) -- .+'; then
   echo "A '## no critic' line needs a policy name and a ' -- ' reason"
   exit 1
 fi
-if command -v perlcritic >/dev/null 2>&1; then
-  perlcritic --profile perl/.perlcriticrc $(perl_files)
-else
-  echo "SKIPPED: perlcritic is not installed"
-fi
+perlcritic --profile perl/.perlcriticrc $(perl_files)
 
 step "Perl: perltidy -st shows no change"
-if command -v perltidy >/dev/null 2>&1; then
-  for f in $(perl_files); do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done
-else
-  echo "SKIPPED: perltidy is not installed"
-fi
+for f in $(perl_files); do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
 
 step "Perl: tests under prove"
-if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
-  echo "SKIPPED: FFI::Platypus 2.00 is not installed"
-elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
-  echo "SKIPPED: Test2::V0 is not installed"
-else
-  cargo build --offline --locked $J --release -p ricemath-viewfactor-capi
-  mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/perl/fixture_results.tsv
-  RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
-fi
+cargo build --offline --locked $J --release -p ricemath-viewfactor-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
@@ -276,50 +254,37 @@ if grep -rn --include='*.m' 'pragma Justify' matlab | grep -vE 'Justify\(mh_metr
   echo "MATLAB metric exceptions need a metric and a reason"; exit 1
 fi
 for tool in mh_style mh_lint mh_metric; do
-  if have "$tool"; then
-    if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab
-    else "$tool" matlab; fi
-  fi
+  if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab
+  else "$tool" matlab; fi
 done
 step "MATLAB: MEX gateway C lint"
-if have mkoctfile; then
-  MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-  OCTAVE_INC=$(mkoctfile -p OCTINCLUDEDIR)
-  if have gcc; then
-    gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MATLAB_INC -isystem "$OCTAVE_INC" -c matlab/src/mex_core.c -o /dev/null
-  fi
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$OCTAVE_INC"; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC matlab/src/mex_core.c; fi
-fi
+MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+OCTAVE_INC=$(mkoctfile -p OCTINCLUDEDIR)
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MATLAB_INC -isystem "$OCTAVE_INC" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$OCTAVE_INC"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC matlab/src/mex_core.c
 step "MATLAB: mkoctfile --mex build and Octave tests"
-if have octave && have mkoctfile; then
-  cargo build --offline --locked $J --release -p ricemath-viewfactor-capi
-  mkdir -p target/matlab
-  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_viewfactor_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_viewfactor_mex.mex
-  cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results -- --c-abi > target/matlab/fixture_results.tsv
-  RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-fi
+cargo build --offline --locked $J --release -p ricemath-viewfactor-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_viewfactor_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_viewfactor_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results -- --c-abi > target/matlab/fixture_results.tsv
+RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 printf 'MATLAB steps: %s seconds\n' "$((SECONDS - matlab_start))"
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 excel_start=$SECONDS
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
-  if have node; then node excel/tools/addin.mjs functions-json --check; fi
+  node excel/tools/addin.mjs functions-json --check
 else
   echo "SKIPPED: excel/tools/addin.mjs is not present"
 fi
 step "Excel: tsc --strict --noEmit"
-if have tsc; then
-  tsc -p excel/tsconfig.json --noEmit
-  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
-      --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-      --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-  else
-    echo "SKIPPED: @types/node is not installed; Excel test types"
-  fi
+tsc -p excel/tsconfig.json --noEmit
+if [ ! -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  fail "required Node module @types/node is missing"
 fi
+tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 python3 -I - <<'CHECK'
 from pathlib import Path
@@ -337,76 +302,51 @@ for path in sorted(Path("excel").rglob("*")):
             bad = True
 sys.exit(int(bad))
 CHECK
-if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  if have eslint; then eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
-else
-  echo "SKIPPED: typescript-eslint is not installed; Excel eslint"
+if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  fail "required Node module typescript-eslint is missing"
 fi
-if have prettier; then prettier --config excel/package.json --check excel; fi
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
-  if have node; then node excel/tools/addin.mjs check-manifest; fi
+  node excel/tools/addin.mjs check-manifest
 else
   echo "SKIPPED: excel/manifest.xml is not present"
 fi
 step "Excel: custom functions under Node over the wasm module"
-if have node && rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm
-  mkdir -p target/wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_viewfactor_wasm.wasm target/wasm/
-  cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/wasm/fixture_results.tsv
-  RICEMATH_VIEWFACTOR_WASM="$PWD/target/wasm/ricemath_viewfactor_wasm.wasm" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
-else
-  echo "SKIPPED: node or rust target wasm32-unknown-unknown is not installed on this host; Excel tests"
-fi
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_viewfactor_wasm.wasm target/wasm/
+cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/wasm/fixture_results.tsv
+RICEMATH_VIEWFACTOR_WASM="$PWD/target/wasm/ricemath_viewfactor_wasm.wasm" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
-  if have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+  node excel/tools/addin.mjs build target/excel/dist
 else
   echo "SKIPPED: excel/tools/addin.mjs is not present"
 fi
 printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
-xll_ready() {
-  if ! command -v "$XLL_CC" >/dev/null 2>&1; then
-    echo "SKIPPED: $XLL_CC is not installed; XLL"; return 1
-  fi
-  if ! rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET"; then
-    echo "SKIPPED: rust target $XLL_TARGET is not installed; XLL"; return 1
-  fi
-}
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 xll_start=$SECONDS
 step "XLL: capi static library (windows-gnu)"
-if xll_ready; then
-  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-viewfactor-capi
-fi
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-viewfactor-capi
 step "XLL: cross build with -Werror"
-if xll_ready; then
-  mkdir -p target/xll
-  NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-viewfactor-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
-  NATIVE=$(printf '%s\n' "$NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p')
-  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-  XLL_LIB="target/$XLL_TARGET/release/libricemath_viewfactor_capi.a"
-  $XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_viewfactor.xll
-  $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-fi
+mkdir -p target/xll
+NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-viewfactor-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
+NATIVE=$(printf '%s\n' "$NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p')
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_LIB="target/$XLL_TARGET/release/libricemath_viewfactor_capi.a"
+$XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_viewfactor.xll
+$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
-if xll_ready; then
-  XLL_INCLUDE="$(dirname "$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")")/include"
-  if have clang-tidy; then
-    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- \
-      --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
-  fi
-  if have cppcheck; then
-    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
-  fi
-fi
+XLL_INCLUDE="$(dirname "$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")")/include"
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- \
+  --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
-if xll_ready && have wine; then
-  cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/xll/fixture_results.tsv
-  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_viewfactor.xll target/xll/fixture_results.tsv tests/fixtures
-fi
+cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_viewfactor.xll target/xll/fixture_results.tsv tests/fixtures
 printf 'XLL steps: %s seconds\n' "$((SECONDS - xll_start))"
 printf '\nGATE GREEN\n'
