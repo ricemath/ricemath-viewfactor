@@ -100,6 +100,14 @@ static XLOPER12 range(XLOPER12 *cells, const double *a, size_t count) {
     for (size_t i = 0; i < count; ++i) { cells[i] = (XLOPER12){.val.num = a[i], .xltype = xltypeNum}; }
     return (XLOPER12){.val.array = {cells, 1, (int32_t)count}, .xltype = xltypeMulti};
 }
+static int enclosure_operands(const double *a, size_t count, XLOPER12 *v, XLOPER12 *cells) {
+        if (count == 0 || !(a[0] >= 1 && a[0] <= 32)) { return 0; }
+        const size_t n = (size_t)a[0];
+        if (count != 1 + n * n + 3 * n) { return 0; }
+        v[0] = range(cells, a + 1, n * n);
+        for (size_t i = 1; i < 4; ++i) { v[i] = range(cells + n * n + (i - 1) * n, a + 1 + n * n + (i - 1) * n, n); }
+    return 1;
+}
 static int operands(unsigned int number, const double *a, size_t count, XLOPER12 *v, XLOPER12 *cells) {
     if (number == 25) { v[0] = range(cells, a, count); }
     if (number == 24 || number == 36 || number == 43) {
@@ -107,15 +115,9 @@ static int operands(unsigned int number, const double *a, size_t count, XLOPER12
         if (count < width * (number == 43 ? 3U : 2U)) { return 0; }
         for (size_t i = 0; i < (number == 43 ? 3U : 2U); ++i) { v[i] = range(cells + i * width, a + i * width, width); }
     }
-    if (number == 40) {
-        if (count == 0 || !(a[0] >= 1 && a[0] <= 32)) { return 0; }
-        const size_t n = (size_t)a[0];
-        if (count != 1 + n * n + 3 * n) { return 0; }
-        v[0] = range(cells, a + 1, n * n);
-        for (size_t i = 1; i < 4; ++i) { v[i] = range(cells + n * n + (i - 1) * n, a + 1 + n * n + (i - 1) * n, n); }
-    }
-    return 1;
+    return number != 40 || enclosure_operands(a,count,v,cells);
 }
+
 static int same_result(const XLOPER12 *got, const double *want, size_t count, int32_t status) {
     if (got == NULL) { return 0; }
     if (status != 0) {
@@ -148,7 +150,7 @@ static void replay(HMODULE library, const char *path) {
     char line[131072]; unsigned int rows = 0; unsigned int total = 0; unsigned int skipped = 0;
     unsigned int differences = 0; unsigned int valid[45] = {0}; unsigned int end = UINT_MAX;
     while (fgets(line, sizeof(line), input) != NULL) {
-        if (sscanf(line, "END\t%u", &end) == 1) { continue; }
+        if (strncmp(line,"END\t",4) == 0 || strncmp(line,"END ",4) == 0) { end = (unsigned int)strtoul(line+4,NULL,10); continue; }
         char *fields[8] = {0}; char *context = NULL; size_t count = 0;
         for (char *field = strtok_s(line, "\t\r\n", &context); field != NULL && count < 8; field = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = field; }
         if (count != 8 || strcmp(fields[0], "R") != 0) { ++differences; continue; }
@@ -166,4 +168,20 @@ static void replay(HMODULE library, const char *path) {
         if (valid[i] == 0) { (void)fprintf(stderr, "no valid replay: rm_viewfactor_%s\n", function_names[i]); ++failures; }
     }
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences\n", rows, skipped, differences);
+}
+static void coverage(void) {
+    FILE *header = fopen("capi/include/ricemath_viewfactor.h","r");
+    check(header != NULL,"C header coverage"); if (header == NULL) { return; }
+    char line[2048];
+    while (fgets(line,sizeof(line),header) != NULL) {
+        const char *prefix = "int32_t rm_viewfactor_";
+        if (strncmp(line,prefix,strlen(prefix)) != 0) { continue; }
+        char *name = line + strlen(prefix); char *end = strchr(name,'(');
+        if (end == NULL) { continue; } *end = 0;
+        if (strstr(name,"_f32") != NULL || strcmp(name,"error_kind") == 0) { continue; }
+        size_t i = 0;
+        while (i < sizeof(registered_names)/sizeof(registered_names[0]) && strcmp(name,registered_names[i]) != 0) { ++i; }
+        if (i == sizeof(registered_names)/sizeof(registered_names[0])) { (void)fprintf(stderr,"missing row: rm_viewfactor_%s\n",name); ++failures; }
+    }
+    check(ferror(header) == 0,"header read"); check(fclose(header) == 0,"header close");
 }

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stddef.h>
 /* Host callback and ABI checks for the native Excel add-in. */
 #include "xll_abi.h"
 #include <minwindef.h>
@@ -15,12 +16,12 @@ typedef XLOPER12 * (__stdcall *Udf)(double, double);
 typedef int (__stdcall *Lifecycle)(void);
 typedef XLOPER12 * (__stdcall *Info)(const XLOPER12 *);
 static unsigned int failures;
-enum { UDF_COUNT = 0
-#define UDF(name, id, shape, help) + 1
+static const char *const registered_names[] = {
+#define UDF(name, id, shape, help) #name,
 #include "udf_list.h"
 #undef UDF
 };
-static unsigned int registrations[UDF_COUNT];
+static unsigned int registrations[sizeof(registered_names)/sizeof(registered_names[0])];
 static int reject_registration;
 static void check(int condition, const char *message) {
     if (condition == 0) { (void)fprintf(stderr, "%s\n", message); ++failures; }
@@ -91,7 +92,7 @@ static void test_udf(HMODULE library, const char *name,
     value = function(2.0, 0.0);
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid height");
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only the harness.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
@@ -111,6 +112,7 @@ int main(int argc, char **argv) {
         check(registrations[i] == 1, "each row registered once");
     }
     test_udf(library, "xll_cylinder_end_to_end", rm_viewfactor_cylinder_end_to_end);
+    coverage();
     replay(library, argv[2]);
     if (info != NULL) {
         XLOPER12 action = {.val.num = 1.0, .xltype = xltypeNum};
