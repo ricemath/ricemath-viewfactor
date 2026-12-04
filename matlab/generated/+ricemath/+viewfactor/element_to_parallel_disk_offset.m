@@ -1,6 +1,6 @@
-function out = element_to_parallel_disk_offset(r, h, e)
+function varargout = element_to_parallel_disk_offset(r, h, e)
 % ELEMENT_TO_PARALLEL_DISK_OFFSET C library view factor binding.
-% Usage: out = element_to_parallel_disk_offset(r, h, e)
+% Usage: [out, err] = element_to_parallel_disk_offset(r, h, e)
 % Input r: real array; lengths in one consistent unit.
 % Input h: real array; lengths in one consistent unit.
 % Input e: real array; lengths in one consistent unit.
@@ -8,5 +8,5 @@ function out = element_to_parallel_disk_offset(r, h, e)
 % Rectangle inputs: scalar structs with x0, x1, y0, y1 coordinate arrays.
 % Errors: ricemath:viewfactor:<C kind name>, with C detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_viewfactor_call('element_to_parallel_disk_offset', r, h, e);
+    [varargout{1:nargout}] = ricemath_viewfactor_call('element_to_parallel_disk_offset', r, h, e);
 end

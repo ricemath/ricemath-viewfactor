@@ -1,9 +1,10 @@
-function out = ricemath_viewfactor_call(name, varargin)
+function [out, err] = ricemath_viewfactor_call(name, varargin)
     % RICEMATH_VIEWFACTOR_CALL Broadcast real inputs and dispatch through the MEX gateway.
     % Copyright (c) 2026 Kevin J. Rice
     if any(strcmp(name, {'summation_remainder', 'gray_enclosure_heat_flows', ...
                          'sphere_to_triangle'}))
-        out = call_vectors(name, varargin{:});
+        [out, err] = call_vectors(name, varargin{:});
+        err = finish_error(err, nargout);
         return
     end
     shape = 0;
@@ -33,10 +34,11 @@ function out = ricemath_viewfactor_call(name, varargin)
         end
         varargin{k} = repmat(value, repeats);
     end
-    out = ricemath_viewfactor_mex(name, varargin{:});
+    [out, err] = ricemath_viewfactor_mex(name, varargin{:});
+    err = finish_error(err, nargout);
 end
 
-function out = call_vectors(name, varargin)
+function [out, err] = call_vectors(name, varargin)
     % CALL_VECTORS Convert precision without broadcasting slice arguments.
     first = 1 + strcmp(name, 'gray_enclosure_heat_flows');
     use_single = any(cellfun(@(x) isa(x, 'single'), varargin(first:end)));
@@ -51,5 +53,22 @@ function out = call_vectors(name, varargin)
             varargin{k} = double(value);
         end
     end
-    out = ricemath_viewfactor_mex(name, varargin{:});
+    [out, err] = ricemath_viewfactor_mex(name, varargin{:});
+end
+
+function err = finish_error(err, outputs)
+    % FINISH_ERROR Render the core Display text and apply the requested output form.
+    if isempty(err)
+        return
+    end
+    if strcmp(err.kind_name, 'invalid_input')
+        err.message = ['invalid input ' err.field ': ' err.reason];
+    elseif strcmp(err.kind_name, 'no_value')
+        err.message = ['no value: ' err.reason];
+    else
+        err.message = [err.kind_name ': ' err.reason];
+    end
+    if outputs < 2
+        error(['ricemath:viewfactor:' err.kind_name], '%s', err.message);
+    end
 end
