@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <stdint.h>
 #include "xll_abi.h"
 #include <minwindef.h>
