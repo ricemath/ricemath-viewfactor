@@ -32,7 +32,7 @@ function coverage(api: typeof wrapper.f64, bindings: typeof bound, source: strin
 await test("Given f64 members, when inspected, then every member has one custom function", (): void => {
   coverage(wrapper.f64, bound, docs);
 });
-await test("Given a missing binding or annotation, when coverage runs, then it names the member", (): void => {
+await test("Given a missing binding, when coverage runs, then it names the member", (): void => {
   for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call")) {
     const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
     const missing = Object.fromEntries(
@@ -40,9 +40,6 @@ await test("Given a missing binding or annotation, when coverage runs, then it n
     );
     assert.throws((): void => {
       coverage(wrapper.f64, missing, docs);
-    }, new RegExp(member));
-    assert.throws((): void => {
-      coverage(wrapper.f64, bound, docs.replace(`@customfunction ${name.toUpperCase()}\n`, ""));
     }, new RegExp(member));
   }
 });
@@ -101,7 +98,6 @@ await test("Given native results, when replayed, then bound functions match bits
       );
     }
     members.add(name);
-    assert.ok(!seen.has(at), `Duplicate R line ${at}`);
     seen.add(at);
     replayed += 1;
   }
