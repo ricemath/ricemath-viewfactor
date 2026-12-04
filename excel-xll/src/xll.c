@@ -1,5 +1,4 @@
 #include <stdint.h>
-#include <stddef.h>
 #include "xll_abi.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
