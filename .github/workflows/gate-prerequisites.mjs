@@ -243,3 +243,211 @@ test('pinned uses line passes the workflow pin step', () => {
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   });
 });
+
+function releaseFileProgram() {
+  const text = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');
+  const marker = 'step "release files: CITATION.cff and .zenodo.json"\n'
+    + 'python3 -I - CITATION.cff .zenodo.json <<\'RELEASE_FILES\'\n';
+  const start = text.indexOf(marker);
+  assert.ok(start >= 0, 'release files step is missing');
+  const bodyStart = start + marker.length;
+  const end = text.indexOf('\nRELEASE_FILES\n', bodyStart);
+  assert.ok(end > bodyStart, 'release files program is missing');
+  return text.slice(bodyStart, end + 1);
+}
+
+function runReleaseCheck(citationPath, zenodoPath) {
+  return spawnSync('python3', ['-I', '-', citationPath, zenodoPath], {
+    input: releaseFileProgram(),
+    encoding: 'utf8',
+    timeout: 15000,
+  });
+}
+
+function withReleaseCopies(mutate, fn) {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-release-'));
+  const citationPath = join(dir, 'CITATION.cff');
+  const zenodoPath = join(dir, '.zenodo.json');
+  try {
+    writeFileSync(citationPath, readFileSync(join(repo, 'CITATION.cff')));
+    writeFileSync(zenodoPath, readFileSync(join(repo, '.zenodo.json')));
+    mutate({ citationPath, zenodoPath });
+    fn(runReleaseCheck(citationPath, zenodoPath));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function assertReleaseFails(result, pattern) {
+  const out = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
+  assert.equal(result.status, 1, out);
+  assert.match(out, pattern);
+  assert.equal(out.includes('GATE GREEN'), false);
+}
+
+function citationOwnerFields(text) {
+  const found = [];
+  for (const line of text.split('\n')) {
+    let stripped = line.trim();
+    if (stripped.startsWith('- ')) {
+      stripped = stripped.slice(2).trim();
+    }
+    const matched = stripped.match(/^([A-Za-z][A-Za-z0-9_-]*):[ \t]*(.*)$/);
+    if (matched && ['orcid', 'doi', 'date-released'].includes(matched[1])) {
+      found.push([matched[1], matched[2].trim()]);
+    }
+  }
+  return found;
+}
+
+test('release files step passes and owner fields are empty', () => {
+  const citation = readFileSync(join(repo, 'CITATION.cff'), 'utf8');
+  const zenodo = JSON.parse(readFileSync(join(repo, '.zenodo.json'), 'utf8'));
+  const title = citation.match(/^title:\s*"([^"]*)"/m)?.[1];
+  assert.equal(citationOwnerFields(citation).length, 0);
+  assert.equal(zenodo.title, title);
+  assert.equal(zenodo.license, 'MIT OR Apache-2.0');
+  assert.equal(zenodo.upload_type, 'software');
+  assert.equal(zenodo.doi, '');
+  assert.equal(zenodo.publication_date, '');
+  assert.equal(zenodo.creators[0].name, 'Rice, Kevin J.');
+  assert.equal(zenodo.creators[0].orcid, '');
+  const result = runReleaseCheck(join(repo, 'CITATION.cff'), join(repo, '.zenodo.json'));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+});
+
+test('empty owner fields in CITATION.cff pass the release files step', () => {
+  withReleaseCopies(({ citationPath }) => {
+    const text = readFileSync(citationPath, 'utf8');
+    writeFileSync(citationPath, `${text}orcid: ""\ndoi: ""\ndate-released: ""\n`);
+  }, (result) => {
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  });
+});
+
+test('filled doi in .zenodo.json fails the release files step', () => {
+  withReleaseCopies(({ zenodoPath }) => {
+    const zenodo = JSON.parse(readFileSync(zenodoPath, 'utf8'));
+    zenodo.doi = '10.5281/zenodo.1';
+    writeFileSync(zenodoPath, `${JSON.stringify(zenodo, null, 2)}\n`);
+  }, (result) => {
+    assertReleaseFails(result, /\.zenodo\.json doi is not empty/);
+  });
+});
+
+test('filled doi in CITATION.cff fails the release files step', () => {
+  withReleaseCopies(({ citationPath }) => {
+    const text = readFileSync(citationPath, 'utf8');
+    writeFileSync(citationPath, `${text}doi: "10.5281/zenodo.1"\n`);
+  }, (result) => {
+    assertReleaseFails(result, /CITATION\.cff doi is not empty/);
+  });
+});
+
+test('filled citation owner fields and a broken zenodo record fail the release files step', () => {
+  const cases = [
+    [(paths) => {
+      const text = readFileSync(paths.citationPath, 'utf8');
+      writeFileSync(paths.citationPath, `${text}orcid: "0000-0000-0000-0000"\n`);
+    }, /CITATION\.cff orcid is not empty/],
+    [(paths) => {
+      const text = readFileSync(paths.citationPath, 'utf8');
+      writeFileSync(paths.citationPath, `${text}date-released: "2026-12-04"\n`);
+    }, /CITATION\.cff date-released is not empty/],
+    [(paths) => {
+      const zenodo = JSON.parse(readFileSync(paths.zenodoPath, 'utf8'));
+      zenodo.publication_date = '2026-12-04';
+      writeFileSync(paths.zenodoPath, `${JSON.stringify(zenodo)}\n`);
+    }, /\.zenodo\.json publication_date is not empty/],
+    [(paths) => {
+      const zenodo = JSON.parse(readFileSync(paths.zenodoPath, 'utf8'));
+      zenodo.creators[0].orcid = '0000-0000-0000-0000';
+      writeFileSync(paths.zenodoPath, `${JSON.stringify(zenodo)}\n`);
+    }, /\.zenodo\.json creator 0 orcid is not empty/],
+    [(paths) => {
+      const zenodo = JSON.parse(readFileSync(paths.zenodoPath, 'utf8'));
+      zenodo.title = 'other-title';
+      writeFileSync(paths.zenodoPath, `${JSON.stringify(zenodo)}\n`);
+    }, /\.zenodo\.json title does not equal/],
+    [(paths) => {
+      const zenodo = JSON.parse(readFileSync(paths.zenodoPath, 'utf8'));
+      zenodo.license = 'MIT';
+      writeFileSync(paths.zenodoPath, `${JSON.stringify(zenodo)}\n`);
+    }, /\.zenodo\.json license is not/],
+    [(paths) => {
+      writeFileSync(paths.zenodoPath, '{');
+    }, /\.zenodo\.json is not JSON/],
+  ];
+  for (const [mutate, pattern] of cases) {
+    withReleaseCopies(mutate, (result) => {
+      assertReleaseFails(result, pattern);
+    });
+  }
+});
+
+test('ci workflow runs the gate on push and pull request with pinned actions', () => {
+  const text = readFileSync(join(repo, '.github', 'workflows', 'ci.yml'), 'utf8');
+  assert.match(text, /^name:\s*gate\s*$/m);
+  assert.match(text, /^on:\s*\[push,\s*pull_request\]\s*$/m);
+  assert.match(text, /^ {2}contents:\s*read\s*$/m);
+  assert.match(text, /runs-on:\s*ubuntu-24\.04/);
+  assert.match(text, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+  assert.match(text, /rustup default 1\.100\.1/);
+  assert.equal(text.includes('dtolnay/rust-toolchain'), false);
+  assert.match(text, /node-version:\s*22\b/);
+  assert.match(text, /go-version:\s*'1\.26\.11'/);
+  assert.match(text, /cache:\s*false/);
+  assert.match(text, /bash \.github\/workflows\/gate-setup\.sh/);
+  assert.match(text, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+  assert.match(text, /nice -n 10 tools\/gate\.sh/);
+  const uses = text.split('\n').filter((line) => /^\s*(- )?uses:/.test(line));
+  assert.equal(uses.length, 3);
+  for (const line of uses) {
+    assert.match(line, /uses:\s*[\w.-]+(?:\/[\w.-]+)+@[0-9a-f]{40} # \S+\s*$/);
+  }
+  assert.match(text, /actions\/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4\.2\.2/);
+  assert.match(text, /actions\/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4\.4\.0/);
+  assert.match(text, /actions\/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5\.0\.2/);
+});
+
+test('gate setup installs prerequisite tools outside tools/gate.sh', () => {
+  const setup = readFileSync(join(repo, '.github', 'workflows', 'gate-setup.sh'), 'utf8');
+  const gate = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');
+  const needles = [
+    'sudo apt-get install -y',
+    'build-essential',
+    'clang-tidy',
+    'cppcheck',
+    'gcc-mingw-w64-x86-64',
+    'libffi-platypus-perl',
+    'liboctave-dev',
+    'libperl-critic-perl',
+    'libtest2-suite-perl',
+    'octave',
+    'perltidy',
+    'wine64',
+    'rustup target add',
+    'thumbv7em-none-eabihf',
+    'wasm32-unknown-unknown',
+    'x86_64-pc-windows-gnu',
+    'sudo npm install --global typescript@5.9.3',
+    'ruff==0.17.6',
+    'pytest==9.2.0',
+    'miss_hit==0.9.44',
+    '--break-system-packages',
+    'mvdan.cc/gofumpt@v0.8.0',
+    'golang.org/x/tools/cmd/goimports@v0.31.0',
+    'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
+    'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
+    'cargo fetch --locked',
+    'cargo fetch --locked --manifest-path capi/Cargo.toml',
+  ];
+  for (const needle of needles) {
+    assert.ok(setup.includes(needle), needle);
+  }
+  assert.match(setup, /\bwine\b/);
+  assert.match(setup, /\bwine64\b/);
+  for (const banned of ['apt-get', 'npm install', 'pip install', 'go install', 'cargo fetch']) {
+    assert.equal(gate.includes(banned), false, banned);
+  }
+});
