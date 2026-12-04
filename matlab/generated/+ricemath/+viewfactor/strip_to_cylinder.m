@@ -1,6 +1,6 @@
-function out = strip_to_cylinder(r, b1, b2, c)
+function varargout = strip_to_cylinder(r, b1, b2, c)
 % STRIP_TO_CYLINDER C library view factor binding.
-% Usage: out = strip_to_cylinder(r, b1, b2, c)
+% Usage: [out, err] = strip_to_cylinder(r, b1, b2, c)
 % Input r: real array; lengths in one consistent unit.
 % Input b1: real array; lengths in one consistent unit.
 % Input b2: real array; lengths in one consistent unit.
@@ -9,5 +9,5 @@ function out = strip_to_cylinder(r, b1, b2, c)
 % Rectangle inputs: scalar structs with x0, x1, y0, y1 coordinate arrays.
 % Errors: ricemath:viewfactor:<C kind name>, with C detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_viewfactor_call('strip_to_cylinder', r, b1, b2, c);
+    [varargout{1:nargout}] = ricemath_viewfactor_call('strip_to_cylinder', r, b1, b2, c);
 end

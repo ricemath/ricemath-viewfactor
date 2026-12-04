@@ -1,6 +1,6 @@
-function out = parallel_strips_offset(w1, w2, s, h)
+function varargout = parallel_strips_offset(w1, w2, s, h)
 % PARALLEL_STRIPS_OFFSET C library view factor binding.
-% Usage: out = parallel_strips_offset(w1, w2, s, h)
+% Usage: [out, err] = parallel_strips_offset(w1, w2, s, h)
 % Input w1: real array; lengths in one consistent unit.
 % Input w2: real array; lengths in one consistent unit.
 % Input s: real array; lengths in one consistent unit.
@@ -9,5 +9,5 @@ function out = parallel_strips_offset(w1, w2, s, h)
 % Rectangle inputs: scalar structs with x0, x1, y0, y1 coordinate arrays.
 % Errors: ricemath:viewfactor:<C kind name>, with C detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_viewfactor_call('parallel_strips_offset', w1, w2, s, h);
+    [varargout{1:nargout}] = ricemath_viewfactor_call('parallel_strips_offset', w1, w2, s, h);
 end
