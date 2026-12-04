@@ -8,7 +8,11 @@ function out = ricemath_viewfactor_call(name, varargin)
         if ~isnumeric(value) || ~isreal(value) || issparse(value)
             error('ricemath:viewfactor:invalid_input', 'Inputs must be real dense numeric arrays');
         end
-        shape = bsxfun(@plus, shape, zeros(size(value)));
+        try
+            shape = bsxfun(@plus, shape, zeros(size(value)));
+        catch
+            error('ricemath:viewfactor:invalid_input', 'Input shapes cannot broadcast');
+        end
         use_single = use_single || isa(value, 'single');
     end
     for k = 1:numel(varargin)
