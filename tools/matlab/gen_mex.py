@@ -123,6 +123,46 @@ def scalar_params(signature: str, params: list[str]) -> bool:
     )
 
 
+def scalar_binding(name: str, params: list[str]) -> tuple[str, str, str]:
+    """Render both precisions of an elementwise scalar adapter."""
+    args = [param.split()[-1].lstrip("*") for param in params]
+    inputs, variants = [], []
+    for ctype, suffix in (("double", ""), ("float", "_f32")):
+        setup, call_args, index = [], [], 0
+        for param in params:
+            arg = param.split()[-1].lstrip("*")
+            if "rect *" in param:
+                fields = ["x0", "x1", "y0", "y1"]
+                values = ", ".join(f"({ctype})x[{index + j}]" for j in range(4))
+                setup.append(
+                    f"        const rm_viewfactor_rect{suffix} {arg} = {{{values}}};"
+                )
+                call_args.append(f"&{arg}")
+                index += 4
+                if not suffix:
+                    inputs.extend(f"{arg}.{field}" for field in fields)
+            else:
+                cast = "uint32_t" if param.startswith("uint32_t") else ctype
+                if cast == "uint32_t":
+                    setup.append(f"        check_count(x[{index}]);")
+                call_args.append(f"({cast})x[{index}]")
+                index += 1
+                if not suffix:
+                    inputs.append(arg)
+        call_args += [f"({ctype} *)out", "detail"]
+        call = (
+            f"        return rm_viewfactor_{name}{suffix}({', '.join(call_args)});"
+        )
+        variants.append("\n".join([*setup, call]))
+    adapter = (
+        f"static int32_t call_{name}(const double *x, void *out,\n"
+        "    rm_viewfactor_error_detail *detail, int single) {\n"
+        f"    if (single) {{\n{variants[1]}\n    }}\n{variants[0]}\n}}\n"
+    )
+    entry = f'    {{"{name}", {index}, call_{name}, 0, NULL}},'
+    return adapter, entry, wrapper(name, args, inputs)
+
+
 def generate() -> tuple[dict[Path, str], list[str]]:
     """Parse declarations and emit typed adapters and wrappers, without upstream code."""
     header = (ROOT / "capi/include/ricemath_viewfactor.h").read_text()
@@ -133,9 +173,6 @@ def generate() -> tuple[dict[Path, str], list[str]]:
         if name.endswith("_f32") or name == "error_kind":
             continue
         params = signature.split(", ")[:-2]
-        scalar_output = signature.endswith(
-            "double *out, rm_viewfactor_error_detail *detail"
-        )
         if name in {
             "summation_remainder",
             "gray_enclosure_heat_flows",
@@ -149,44 +186,10 @@ def generate() -> tuple[dict[Path, str], list[str]]:
         if not scalar_params(signature, params):
             skipped.append(name)
             continue
-        args = [param.split()[-1].lstrip("*") for param in params]
-        inputs, variants = [], []
-        for ctype, suffix in (("double", ""), ("float", "_f32")):
-            setup, call_args, index = [], [], 0
-            for param in params:
-                arg = param.split()[-1].lstrip("*")
-                if "rect *" in param:
-                    fields = ["x0", "x1", "y0", "y1"]
-                    values = ", ".join(f"({ctype})x[{index + j}]" for j in range(4))
-                    setup.append(
-                        f"        const rm_viewfactor_rect{suffix} {arg} = {{{values}}};"
-                    )
-                    call_args.append(f"&{arg}")
-                    index += 4
-                    if not suffix:
-                        inputs.extend(f"{arg}.{field}" for field in fields)
-                else:
-                    cast = "uint32_t" if param.startswith("uint32_t") else ctype
-                    if cast == "uint32_t":
-                        setup.append(f"        check_count(x[{index}]);")
-                    call_args.append(f"({cast})x[{index}]")
-                    index += 1
-                    if not suffix:
-                        inputs.append(arg)
-            call_args += [f"({ctype} *)out", "detail"]
-            call = (
-                f"        return rm_viewfactor_{name}{suffix}({', '.join(call_args)});"
-            )
-            variants.append("\n".join([*setup, call]))
-        adapters.append(
-            f"static int32_t call_{name}(const double *x, void *out,\n"
-            "    rm_viewfactor_error_detail *detail, int single) {\n"
-            f"    if (single) {{\n{variants[1]}\n    }}\n{variants[0]}\n}}\n"
-        )
-        entries.append(f'    {{"{name}", {index}, call_{name}, 0, NULL}},')
-        files[DEST / "+ricemath/+viewfactor" / f"{name}.m"] = wrapper(
-            name, args, inputs
-        )
+        adapter, entry, text = scalar_binding(name, params)
+        adapters.append(adapter)
+        entries.append(entry)
+        files[DEST / "+ricemath/+viewfactor" / f"{name}.m"] = text
     files[DEST / "+ricemath/+viewfactor/version.m"] = (
         "function out = version()\n% VERSION Return the C library version string.\n"
         f"% Usage: out = ricemath.viewfactor.version()\n{COPYRIGHT}"
