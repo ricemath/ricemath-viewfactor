@@ -79,7 +79,7 @@ summation and reciprocity. Rectangle ranges each hold four entries `(x0,x1,y0,y1
 for perpendicular rectangles, the second rectangle's x bounds describe z.
 Triangle vertex ranges each hold three coordinates; the plane must be nondegenerate
 and clear of the origin. Enclosure inputs require n² factors and n entries in each
-other range, with reciprocity between areas and factors; a singular system gives no value.
+other range, with reciprocity between areas and factors supplied by the caller; a singular system gives no value.
 
 ## Errors
 

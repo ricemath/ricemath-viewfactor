@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { example } from "../examples/example.ts";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
@@ -11,7 +12,7 @@ const marker = "<!-- expected output of excel/examples/example.ts -->";
 function block(document: string, language: string): { text: string; line: number } {
   const start = document.indexOf(marker);
   assert.ok(start >= 0, "Example output marker is missing");
-  const fence = document.indexOf(`\n\x60\x60\x60${language}\n`, start);
+  const fence = document.indexOf(`\n\`\`\`${language}\n`, start);
   assert.ok(fence >= 0, `Missing ${language} block after example marker`);
   const content = fence + language.length + 5;
   const end = document.indexOf("\n```", content);
@@ -49,10 +50,7 @@ await test("Given the document, when read, then required sections and all functi
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
   for (const { id } of metadata.functions)
-    assert.ok(
-      document.includes(`| \x60VIEWFACTOR.${id}\x60 |`),
-      `Missing function table row: ${id}`,
-    );
+    assert.ok(document.includes(`| \`VIEWFACTOR.${id}\` |`), `Missing function table row: ${id}`);
 });
 
 await test("Given the example source, when documented, then the ts block matches exactly", (): void => {
@@ -67,7 +65,7 @@ await test("Given wasm, when the example runs, then its output matches the docum
   assert.ok(wasmPath, "RICEMATH_VIEWFACTOR_WASM must name the wasm module");
   const result = spawnSync(
     process.execPath,
-    ["--experimental-strip-types", sourceUrl.pathname, wasmPath],
+    ["--experimental-strip-types", fileURLToPath(sourceUrl), wasmPath],
     { encoding: "utf8", timeout: 10000 },
   );
   assert.equal(result.status, 0, result.stderr);
