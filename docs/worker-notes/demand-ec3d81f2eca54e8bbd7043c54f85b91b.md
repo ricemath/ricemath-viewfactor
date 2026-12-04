@@ -11,3 +11,4 @@ Full gate has passed Rust lint, C lint, JavaScript lint, Python lint and shell l
 Rust std and no_std suites passed; final Excel implementation and replay total 394 added lines, excluding required worker notes.
 Gate stopped at staticcheck because its default cache is read-only; retrying with writable XDG and Go lint cache paths.
 Retry uses XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no project gate or protected source changed.
+Writable cache retry passed Go staticcheck and golangci-lint with zero issues; gate continues through race tests and language bindings.
