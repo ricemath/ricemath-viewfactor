@@ -5,6 +5,8 @@
 //! (`-` for an empty list). The last line is `END <count>`. A `BadCall`, a row without an error
 //! that gives an error, or a row with an error that does not give it: text on stderr, exit 1.
 use core::fmt::Write as _;
+use ricemath_viewfactor::Error;
+use ricemath_viewfactor_capi::{RmViewfactorErrorDetail, error_code};
 use ricemath_viewfactor_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::Write as _;
 use std::process::ExitCode;
@@ -67,8 +69,55 @@ fn field_of(f: &ricemath_viewfactor_capi::Fault) -> String {
         .collect()
 }
 
+// Encode the same core outcome using the C argument list instead of flattened wasm inputs.
+// Result bits and detail text remain the native core reference in either mode.
+fn c_status(number: u32, detail: &RmViewfactorErrorDetail) -> i32 {
+    let inputs: &[&str] = match number {
+        24 => &["r1", "r2", "z"],
+        36 => &["r1", "r2"],
+        40 => &[
+            "n",
+            "f",
+            "f_len",
+            "area",
+            "area_len",
+            "emissivity",
+            "emissivity_len",
+            "eb",
+            "eb_len",
+            "work",
+            "work_len",
+            "q",
+            "q_len",
+        ],
+        43 => &["p0", "p1", "p2"],
+        _ => return detail.code,
+    };
+    if detail.code & 255 != 1 {
+        return detail.code;
+    }
+    let field: Vec<u8> = detail
+        .field
+        .iter()
+        .take_while(|&&c| c != 0)
+        .map(|c| c.to_ne_bytes()[0])
+        .collect();
+    let name = inputs
+        .iter()
+        .copied()
+        .find(|name| name.as_bytes() == field)
+        .unwrap_or("");
+    error_code(&Error::InvalidInput { name, reason: "" }, inputs)
+}
+
 // One row: the line, or the text of the failure.
-fn row(file: &str, line_no: usize, columns: &[&str], line: &str) -> Result<Option<String>, String> {
+fn row(
+    file: &str,
+    line_no: usize,
+    columns: &[&str],
+    line: &str,
+    c_abi: bool,
+) -> Result<Option<String>, String> {
     let at = format!("{file}:{line_no}");
     let fields: Vec<&str> = line.split('\t').collect();
     if fields.len() != columns.len() {
@@ -125,7 +174,11 @@ fn row(file: &str, line_no: usize, columns: &[&str], line: &str) -> Result<Optio
                 return Err(format!("{at}: expected {e}, got code {}", f.detail().code));
             }
             (
-                f.detail().code,
+                if c_abi {
+                    c_status(number, &f.detail())
+                } else {
+                    f.detail().code
+                },
                 if field.is_empty() { "-".into() } else { field },
             )
         }
@@ -147,7 +200,7 @@ fn row(file: &str, line_no: usize, columns: &[&str], line: &str) -> Result<Optio
     )))
 }
 
-fn run() -> Result<Vec<String>, String> {
+fn run(c_abi: bool) -> Result<Vec<String>, String> {
     let mut lines = Vec::new();
     for (file, text) in VALUES.into_iter().chain(DATA) {
         let mut rows = text
@@ -159,14 +212,19 @@ fn run() -> Result<Vec<String>, String> {
             .ok_or_else(|| format!("{file}: no column line"))?;
         let columns: Vec<&str> = header.split('\t').collect();
         for (i, line) in rows {
-            lines.extend(row(file, i + 1, &columns, line)?);
+            lines.extend(row(file, i + 1, &columns, line, c_abi)?);
         }
     }
     Ok(lines)
 }
 
 fn main() -> ExitCode {
-    match run() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if !args.is_empty() && args != ["--c-abi"] {
+        let _ = writeln!(std::io::stderr(), "usage: fixture_results [--c-abi]");
+        return ExitCode::FAILURE;
+    }
+    match run(!args.is_empty()) {
         Ok(lines) => {
             let mut out = std::io::stdout().lock();
             let done = lines
