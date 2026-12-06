@@ -25,7 +25,6 @@ import "C"
 import (
 	"fmt"
 	"strings"
-	"unsafe"
 
 	viewfactor "github.com/ricemath/ricemath-viewfactor-rust/go"
 )
@@ -34,18 +33,25 @@ type scalar interface{ float32 | float64 }
 
 // call runs one scalar C function. Each call has its own error record, so no state is shared.
 func call[T scalar](f C.rm_fn, names string, a ...T) (T, error) {
-	var out T
 	var d C.rm_detail
-	var st C.int32_t
 	n := C.int(len(a))
-	// unsafe use: G103: the C boundary takes the address of Go floats that hold no Go pointers.
-	pa, po := unsafe.Pointer(&a[0]), unsafe.Pointer(&out)
-	if _, wide := any(out).(float64); wide {
-		st = C.rm_call_f64(f, (*C.double)(pa), n, (*C.double)(po), &d)
-	} else {
-		st = C.rm_call_f32(f, (*C.float)(pa), n, (*C.float)(po), &d)
+	var zero T
+	if _, wide := any(zero).(float64); wide {
+		var args [4]C.double
+		for i, value := range a {
+			args[i] = C.double(value)
+		}
+		var out C.double
+		st := C.rm_call_f64(f, &args[0], n, &out, &d)
+		return finish(T(out), st, &d, names)
 	}
-	return finish(out, st, &d, names)
+	var args [4]C.float
+	for i, value := range a {
+		args[i] = C.float(value)
+	}
+	var out C.float
+	st := C.rm_call_f32(f, &args[0], n, &out, &d)
+	return finish(T(out), st, &d, names)
 }
 
 // finish maps a status and an error record to a value or to an error of package viewfactor.
@@ -83,8 +89,9 @@ func fn4[T scalar](f C.rm_fn, n string) func(a, b, c, d T) (T, error) {
 func ParallelRectanglesOffset(r1, r2 viewfactor.Rect[float64], z float64) (float64, error) {
 	var out float64
 	var d C.rm_detail
-	// unsafe use: G103: Rect has the layout of rm_viewfactor_rect (four float64 fields).
-	st := C.rm_viewfactor_parallel_rectangles_offset((*C.rm_viewfactor_rect)(unsafe.Pointer(&r1)), (*C.rm_viewfactor_rect)(unsafe.Pointer(&r2)), C.double(z), (*C.double)(&out), &d)
+	c1 := C.rm_viewfactor_rect{x0: C.double(r1.X0), x1: C.double(r1.X1), y0: C.double(r1.Y0), y1: C.double(r1.Y1)}
+	c2 := C.rm_viewfactor_rect{x0: C.double(r2.X0), x1: C.double(r2.X1), y0: C.double(r2.Y0), y1: C.double(r2.Y1)}
+	st := C.rm_viewfactor_parallel_rectangles_offset(&c1, &c2, C.double(z), (*C.double)(&out), &d)
 	return finish(out, st, &d, "r1 r2 z")
 }
 
@@ -92,8 +99,9 @@ func ParallelRectanglesOffset(r1, r2 viewfactor.Rect[float64], z float64) (float
 func ParallelRectanglesOffsetF32(r1, r2 viewfactor.Rect[float32], z float32) (float32, error) {
 	var out float32
 	var d C.rm_detail
-	// unsafe use: G103: Rect has the layout of rm_viewfactor_rect_f32 (four float32 fields).
-	st := C.rm_viewfactor_parallel_rectangles_offset_f32((*C.rm_viewfactor_rect_f32)(unsafe.Pointer(&r1)), (*C.rm_viewfactor_rect_f32)(unsafe.Pointer(&r2)), C.float(z), (*C.float)(&out), &d)
+	c1 := C.rm_viewfactor_rect_f32{x0: C.float(r1.X0), x1: C.float(r1.X1), y0: C.float(r1.Y0), y1: C.float(r1.Y1)}
+	c2 := C.rm_viewfactor_rect_f32{x0: C.float(r2.X0), x1: C.float(r2.X1), y0: C.float(r2.Y0), y1: C.float(r2.Y1)}
+	st := C.rm_viewfactor_parallel_rectangles_offset_f32(&c1, &c2, C.float(z), (*C.float)(&out), &d)
 	return finish(out, st, &d, "r1 r2 z")
 }
 
@@ -102,8 +110,7 @@ func SummationRemainder(k []float64) (float64, error) {
 	var out float64
 	var d C.rm_detail
 	k = append(k[:len(k):len(k)], 0) // one spare element, so the pointer is never null
-	// unsafe use: G103: the C boundary takes the address of Go floats that hold no Go pointers.
-	st := C.rm_viewfactor_summation_remainder((*C.double)(unsafe.Pointer(&k[0])), C.size_t(len(k)-1), (*C.double)(&out), &d)
+	st := C.rm_viewfactor_summation_remainder((*C.double)(&k[0]), C.size_t(len(k)-1), (*C.double)(&out), &d)
 	return finish(out, st, &d, "known")
 }
 
@@ -112,8 +119,7 @@ func SummationRemainderF32(k []float32) (float32, error) {
 	var out float32
 	var d C.rm_detail
 	k = append(k[:len(k):len(k)], 0) // one spare element, so the pointer is never null
-	// unsafe use: G103: the C boundary takes the address of Go floats that hold no Go pointers.
-	st := C.rm_viewfactor_summation_remainder_f32((*C.float)(unsafe.Pointer(&k[0])), C.size_t(len(k)-1), (*C.float)(&out), &d)
+	st := C.rm_viewfactor_summation_remainder_f32((*C.float)(&k[0]), C.size_t(len(k)-1), (*C.float)(&out), &d)
 	return finish(out, st, &d, "known")
 }
 
