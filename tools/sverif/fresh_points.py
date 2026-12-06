@@ -12,6 +12,7 @@ repository; PROVENANCE.md names scipy only for the quadrature of the fixtures).
 from __future__ import annotations
 
 import argparse
+import math
 import struct
 import sys
 from datetime import date
@@ -20,10 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-import mpmath as mp  # noqa: E402
-import formulas as fm  # noqa: E402
-
-mp.mp.dps = 50
+import formulas as fm  # pyright: ignore[reportMissingImports]
+import mpmath as mp  # pyright: ignore[reportMissingImports]
 
 
 def f32(x: float) -> float:
@@ -47,7 +46,7 @@ POINTS: dict[str, list[tuple[float, ...]]] = {
     "concentric_spheres": [(0.3, 1.7), (1.0, 1.0000001), (1e-3, 1.0)],
     "crossed_strings": [(3.0, 1.0, 1.7), (2.0, 1.0, 100.0), (1.0, 1.0, 1.0), (2.0, 1.0, 0.5000001)],
     "parallel_strips": [(1.3, 1.1), (1.0, 1e-3), (1.0, 1e3), (2.0, 0.5)],
-    "strips_common_edge": [(1.3, 0.7, 1.1), (1.0, 1.0, 0.001), (1.0, 2.0, 3.14), (1.0, 1.0, 1.5707963)],
+    "strips_common_edge": [(1.3, 0.7, 1.1), (1.0, 1.0, 0.001), (1.0, 2.0, math.pi), (1.0, 1.0, 1.5707963)],
     "parallel_strips_offset": [(1.3, 0.7, 0.9, 1.1), (1.0, 1.0, 1e-3, 1e-3), (1.0, 1.0, 50.0, 1.0)],
     "parallel_cylinders": [(1.3, 3.1), (1.0, 2.0000001), (1.0, 1e3)],
     "concentric_cylinders": [(0.3, 1.7), (1.0, 1.0000001), (1e-3, 1.0)],
@@ -76,27 +75,32 @@ def fixture_inputs(f32_file: bool) -> set[tuple[str, tuple[float, ...]]]:
     path = ROOT / "tests" / "fixtures" / ("values_f32.tsv" if f32_file else "values.tsv")
     rows = [ln.rstrip("\n").split("\t") for ln in path.read_text().splitlines() if not ln.startswith("#")]
     out = set()
-    for r in rows[1:]:
-        out.add((r[0], tuple(float(x) for x in r[1:10] if x != "-")))
+    out.update((r[0], tuple(float(x) for x in r[1:10] if x != "-")) for r in rows[1:])
     return out
 
 
 def main() -> None:
+    with mp.workdps(50):
+        run()
+
+
+def run() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
-    opts = ap.parse_args()
+    args = ap.parse_args()
+    upstream = "none" if args.upstream_src is None else "unavailable"
     fx64, fx32 = fixture_inputs(False), fixture_inputs(True)
-    out = ["# generator: tools/sverif/fresh_points.py %s mpmath %s upstream none" % (date.today(), mp.__version__),
+    out = [f"# generator: tools/sverif/fresh_points.py {date.today()} mpmath {mp.__version__} upstream {upstream}",
            "# inputs are not rows of tests/fixtures/ after rounding to f64 or f32; o: oracle, 17 significant digits; x: upstream value or -",
            "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\ta9\to\tx"]
     for name, pts in POINTS.items():
         for a in pts:
-            if (name, tuple(float(x) for x in a)) in fx64 or (name, tuple(f32(x) for x in a)) in fx32:
+            if (name, a) in fx64 or (name, tuple(f32(x) for x in a)) in fx32:
                 continue
             o = oracle(name, a)
             if o is None:
                 continue
-            cols = [repr(float(x)) for x in a] + ["-"] * (9 - len(a))
+            cols = [repr(x) for x in a] + ["-"] * (9 - len(a))
             out.append("\t".join([name, *cols, mp.nstr(o, 17, min_fixed=-30, max_fixed=30), "-"]))
     dest = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     dest.parent.mkdir(parents=True, exist_ok=True)
