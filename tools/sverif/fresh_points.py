@@ -1,7 +1,5 @@
 """Write tests/sverif/generated/fresh_points.tsv: oracle values at inputs not in tests/fixtures/.
-
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
-
 The oracle is tools/oracle/formulas.py (route O, mpmath at 50 digits). The inputs are chosen
 here (inputs are not reference values); every value comes from the oracle. A point is dropped
 when its inputs, rounded to f64 or to f32, equal an input row of a fixture file.
@@ -9,28 +7,20 @@ The X column stays `-`: no authorized upstream implementation is present.
 --upstream-src is rejected explicitly rather than silently ignoring its argument.
 Requires mpmath and scipy, like the imported oracle module; installs nothing.
 """
-
 from __future__ import annotations
-
 import argparse
 import importlib
 import struct
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-
 mp = importlib.import_module("mpmath")
 fm = importlib.import_module("formulas")
-
-
 def f32(x: float) -> float:
     """Round an input to binary32."""
     return struct.unpack("f", struct.pack("f", x))[0]
-
-
 # function -> list of input tuples: inside the range, near each end, each side of a regime change.
 POINTS: dict[str, list[tuple[float, ...]]] = {
     "reciprocity": [(0.3, 2.5, 4.0), (0.999, 1.0, 1.0001), (0.5, 3.0, 1.5001), (1e-9, 7.0, 0.5)],
@@ -73,16 +63,10 @@ POINTS: dict[str, list[tuple[float, ...]]] = {
         (0, 1, 0, 1, 30, 31, 30, 31, 1.0),
     ],
 }
-
-
 def oracle(name: str, a: tuple[float, ...]) -> mp.mpf | None:
     """Evaluate the independent closed form, without calling Rust."""
     v = [mp.mpf(x) for x in a]
-    if name == "summation_remainder":
-        return fm.o_summation_remainder(*v)
-    return getattr(fm, "o_" + name)(*v)
-
-
+    return fm.O_TABLE[name](*v)
 def fixture_inputs(*, f32_file: bool) -> set[tuple[str, tuple[float, ...]]]:
     """Read the exact inputs of the selected fixture type."""
     path = ROOT / "tests" / "fixtures" / ("values_f32.tsv" if f32_file else "values.tsv")
@@ -92,16 +76,13 @@ def fixture_inputs(*, f32_file: bool) -> set[tuple[str, tuple[float, ...]]]:
         if not ln.startswith("#")
     ]
     out = set()
-    out.update((r[0], tuple(float(x) for x in r[1:10] if x != "-")) for r in rows[1:])
+    convert = f32 if f32_file else float
+    out.update((r[0], tuple(convert(float(x)) for x in r[1:10] if x != "-")) for r in rows[1:])
     return out
-
-
 def main() -> None:
     """Generate reference values at 50 decimal digits."""
     with mp.workdps(50):
         run()
-
-
 def run() -> None:
     """Write fresh oracle points and report unavailable upstream validation."""
     ap = argparse.ArgumentParser()
@@ -131,7 +112,5 @@ def run() -> None:
     dest = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text("\n".join(out) + "\n")
-
-
 if __name__ == "__main__":
     main()
