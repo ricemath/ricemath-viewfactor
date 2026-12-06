@@ -4,6 +4,11 @@
 const PREFIX = 'rm_viewfactor_wasm_';
 const DETAIL_SIZE = 208;
 
+/**
+ * The module's numeric C ABI exports and its linear memory.
+ * @typedef {WebAssembly.Exports & {memory: WebAssembly.Memory} & Record<`rm_viewfactor_wasm_${string}`, (...args: number[]) => number>} WasmExports
+ */
+
 /** Status codes: the kinds of the C library and the status of a refused call. */
 export const STATUS = Object.freeze({
   OK: 0,
@@ -36,6 +41,7 @@ export class ViewfactorError extends Error {
 }
 
 // One row per function: member name, function name, argument names.
+/** @type {Array<[string, string, string[]]>} */
 const MEMBERS = [
   ['reciprocity', 'reciprocity', ['f12', 'a1', 'a2']],
   ['parallelRectangles', 'parallel_rectangles', ['a', 'b', 'c']],
@@ -84,27 +90,40 @@ const MEMBERS = [
   ['parallelCylindersUnequal', 'parallel_cylinders_unequal', ['r1', 'r2', 'd']],
 ];
 
+/**
+ * @param {unknown} value
+ * @param {number[]} out
+ * @returns {number[]}
+ */
 function flatten(value, out) {
   if (typeof value === 'number') {
     out.push(value);
   } else if (typeof value === 'bigint' || typeof value === 'boolean') {
     out.push(Number(value));
-  } else if (value !== null && typeof value === 'object' && typeof value[Symbol.iterator] === 'function') {
-    for (const item of value) flatten(item, out);
+  } else if (value !== null && typeof value === 'object' && typeof /** @type {Record<PropertyKey, unknown>} */ (value)[Symbol.iterator] === 'function') {
+    for (const item of /** @type {Iterable<unknown>} */ (value)) flatten(item, out);
   } else if (value !== null && typeof value === 'object') {
     // A rectangle object: x0, x1, y0, y1 in this order.
-    for (const key of ['x0', 'x1', 'y0', 'y1']) flatten(value[key], out);
+    for (const key of ['x0', 'x1', 'y0', 'y1']) flatten(/** @type {Record<string, unknown>} */ (value)[key], out);
   } else {
     out.push(Number.NaN);
   }
   return out;
 }
 
+/** @param {bigint} big */
 function narrow(big) {
   return big <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(big) : big;
 }
 
+/**
+ * @param {WasmExports} ex
+ * @param {'f64' | 'f32'} name
+ * @param {'call' | 'call_f32'} callName
+ * @param {readonly string[]} names
+ */
 function precision(ex, name, callName, names) {
+  /** @param {number} address */
   const text = (address) => {
     const bytes = new Uint8Array(ex.memory.buffer);
     let end = address;
@@ -112,9 +131,11 @@ function precision(ex, name, callName, names) {
     return new TextDecoder().decode(bytes.subarray(address, end));
   };
 
+  /** @param {number} status */
   const readDetail = (status) => {
     const view = new DataView(ex.memory.buffer, ex[`${PREFIX}error_ptr`](), DETAIL_SIZE);
     const bytes = new Uint8Array(ex.memory.buffer, view.byteOffset, DETAIL_SIZE);
+    /** @param {number} from @param {number} len */
     const str = (from, len) => {
       let end = from;
       while (end < from + len && bytes[end] !== 0) end += 1;
@@ -134,6 +155,7 @@ function precision(ex, name, callName, names) {
     });
   };
 
+  /** @param {string} fname @param {unknown} [args] */
   const call = (fname, args = []) => {
     const number = names.indexOf(fname);
     if (number < 0) {
@@ -157,9 +179,10 @@ function precision(ex, name, callName, names) {
     return length === 1 ? list[0] : Object.freeze(list);
   };
 
+  /** @type {Record<string, (...args: never[]) => number | readonly number[]>} */
   const object = { call };
   for (const [member, fname] of MEMBERS) {
-    object[member] = (...args) => call(fname, args);
+    object[member] = (/** @type {unknown[]} */ ...args) => call(fname, args);
   }
   Object.defineProperty(object, 'precision', { value: name, enumerable: false });
   return Object.freeze(object);
@@ -171,9 +194,10 @@ function precision(ex, name, callName, names) {
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: object, f32: object}>}
  */
 export async function load(source) {
-  const made = await WebAssembly.instantiate(source, {});
+  const made = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (await WebAssembly.instantiate(source, {}));
   const instance = made instanceof WebAssembly.Instance ? made : made.instance;
-  const ex = instance.exports;
+  const ex = /** @type {WasmExports} */ (instance.exports);
+  /** @param {number} address */
   const text = (address) => {
     const bytes = new Uint8Array(ex.memory.buffer);
     let end = address;
