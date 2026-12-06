@@ -70,7 +70,14 @@ func adapt[T viewfactor.Float](f any) func([]T) (T, error) {
 			in[i] = reflect.ValueOf(x)
 		}
 		res := fv.Call(in)
-		err, _ := res[1].Interface().(error)
+		var err error
+		if !res[1].IsNil() {
+			var ok bool
+			err, ok = res[1].Interface().(error)
+			if !ok {
+				panic("fixture function returned a non-error value")
+			}
+		}
 		return T(res[0].Float()), err
 	}
 }
@@ -108,7 +115,7 @@ func number(tb testing.TB, s string) float64 {
 	return v
 }
 
-func agree[T viewfactor.Float](t *testing.T, path string, eps float64, e entry, goF, cgoF func([]T) (T, error)) (rows, same int) {
+func agree[T viewfactor.Float](t *testing.T, path string, eps float64, e *entry, goF, cgoF func([]T) (T, error)) (rows, same int) {
 	table, err := fixture.Read(path)
 	if err != nil {
 		t.Fatal(err)
@@ -143,8 +150,8 @@ func agree[T viewfactor.Float](t *testing.T, path string, eps float64, e entry, 
 func TestCgoAgreesWithPureGoOnEveryFixtureRow(t *testing.T) {
 	total, equal := 0, 0
 	for _, e := range entries() {
-		r, s := agree(t, "../../tests/fixtures/values.tsv", 0x1p-52, e, adapt[float64](e.go64), adapt[float64](e.cgo64))
-		r32, s32 := agree(t, "../../tests/fixtures/values_f32.tsv", 0x1p-23, e, adapt[float32](e.go32), adapt[float32](e.cgo32))
+		r, s := agree(t, "../../tests/fixtures/values.tsv", 0x1p-52, &e, adapt[float64](e.go64), adapt[float64](e.cgo64))
+		r32, s32 := agree(t, "../../tests/fixtures/values_f32.tsv", 0x1p-23, &e, adapt[float32](e.go32), adapt[float32](e.cgo32))
 		if r == 0 || r32 == 0 {
 			t.Errorf("%s: no fixture rows (%d f64, %d f32)", e.name, r, r32)
 		}
@@ -174,7 +181,11 @@ func TestCgoConcurrentCallsKeepTheirOwnResult(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			r, h := float64(w+1), float64(2*w+1)
-			want, _ := viewfactor.CylinderEndToEnd(r, h)
+			want, err := viewfactor.CylinderEndToEnd(r, h)
+			if err != nil {
+				fail <- fmt.Sprintf("worker %d: reference failed: %v", w, err)
+				return
+			}
 			for i := 0; i < 300; i++ {
 				got, err := CylinderEndToEnd([]float64{r, -r, r, r}[w%4], []float64{h, h, -h, h}[w%4])
 				if class(err) != []string{"value", "InvalidInput:r", "InvalidInput:h", "value"}[w%4] || (err == nil && math.Abs(got-want) > 1e-12) {
