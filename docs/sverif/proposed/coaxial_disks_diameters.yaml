@@ -1,0 +1,29 @@
+name: coaxial_disks_diameters
+module: disk_pairs
+status: proposed
+row: EXPANSION-C1
+functions: [coaxial_disks_diameters]
+signatures: |
+  pub fn coaxial_disks_diameters<T: Float>(d1: T, d2: T, h: T) -> Result<T, Error>
+summary: "Coaxial parallel disks specified by diameters in one length unit; dimensionless F12"
+fixture: "proposed generator-owned rows for coaxial_disks_diameters; no values created"
+formula: |
+  Validate d1, d2, h; compute r1=d1/2 then r2=d2/2 in T.
+  If either positive diameter becomes zero, return NoValue; otherwise call coaxial_disks(r1,r2,h).
+  O evaluates the disk closed form with exact input diameters divided by two in high precision.
+range_note: "Finite positive d1, d2, h, checked in argument order with those names. Half-diameter underflow and nonfinite arithmetic give NoValue. Preserve underlying disk NoValue; never report derived radius names as invalid user inputs. No clamp or empirical validity interval. Both types use caller-type conversion."
+citations:
+  - source: "Repository spec/disk_pairs.yaml; local API composition, MIT OR Apache-2.0"
+    locator: "signatures, formula, range_note"
+    read: direct
+validation:
+  - route: O
+    what: "Future generated 70-digit mpmath references on exact f32/f64 inputs; independent S disk-surface integral; mirror sets bounds before Rust. Include extreme diameter/height ratios and subnormal conversion."
+    test: tests/coaxial_disks_diameters.rs
+  - route: X
+    what: "Future scipy 1.18.1 disk-surface quadrature on representative f64 rows; separate quadrature bound, not a crate call."
+    test: tests/coaxial_disks_diameters.rs
+  - route: P
+    what: "Given valid diameters, when compared to radius calls, then outputs agree bitwise after caller-type conversion; diameter-squared reciprocity and common scaling hold within propagated bounds. Test argument precedence, NaN/infinities, zeros and underflow errors. Each test under one minute."
+    test: tests/coaxial_disks_diameters.rs
+types: [f32, f64]
