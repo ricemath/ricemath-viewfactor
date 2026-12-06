@@ -1,6 +1,6 @@
 SVERIF verification report, 2026-12-06, base 6cc670c5544cdb01b77e38c3047bdc8016c4b889.
 
-Grade B is a limited verification result: all 45 implemented functions pass existing main-range references, with the gaps below. Grouped cells enumerate every checklist id; yes applies to the stated evidence, and SKIPPED never means yes.
+Grade B is a limited verification result: all 45 implemented functions pass existing main-range references, with the gaps below; the complete gate remains blocked by Wine runtime storage. Grouped cells enumerate every checklist id; yes applies to the stated evidence, and SKIPPED never means yes.
 
 | Statement ids in docs/sverif/dod.md | Result | Evidence |
 |---|---|---|
@@ -25,7 +25,7 @@ Grade B is a limited verification result: all 45 implemented functions pass exis
 | D7.1, D7.2, D7.3 | yes | tools/check_fixtures.py reports 5 manifest-matching files. Oracle sources do not import the crate. Original fixtures contain independent rounded-input metadata; retained fresh table explicitly names mpmath 1.3.0 and no upstream, unlike original 1.4.1 fixtures. No generated value was edited. |
 | D7.4, D7.5 | SKIPPED | F1: full cross-spec bound/method/X-disposition audit is not complete. SVERIF now uses the fixture-header k=16 and cancellation scales, never its previous blanket 1000 eps or 2% allowance; unrounded f32 inputs are excluded from oracle comparisons. |
 | D7.6, D7.7 | yes | Seven SVERIF tests assert numerical bounds, variants or input inequality; common::replay checks exact names. No ignored tests remain. Focused suite finishes under one second; no database/Petri/logfile behavior was added. |
-| D7.8 | SKIPPED | F1: full gate result pending at report generation; replace with final observed result. |
+| D7.8 | SKIPPED | F1: full gate runs passed all stages through Excel and XLL build/lint, then exited 1 at Wine: wineserver cannot mkdir its server directory under read-only /run/user/1000/wine. Retrying with run-local XDG_RUNTIME_DIR did not redirect it. GATE GREEN was not observed; this is an environment limitation, not a waived check. |
 
 F1 (B): all SKIPPED statements above form one finding. Missing local packages: mpmath and scipy (`python3 -I tools/sverif/fresh_points.py` -> `ModuleNotFoundError: No module named 'mpmath'`). Local wheel inventory contains pip/setuptools only; no network was attempted because this session prohibits it. Preserve existing generated data. Upstream implementation validation is also unavailable under provenance permissions; --upstream-src now rejects unsupported use. cargo public-api is absent, so src/lib.rs pub use declarations and spec checks provide the API inventory. Coverage SKIPPED: cargo-llvm-cov 0.9.1 is installed, but llvm-tools-preview is absent; its automatic component installation failed with a read-only filesystem error. No coverage result is claimed; coverage cannot establish correctness.
 
