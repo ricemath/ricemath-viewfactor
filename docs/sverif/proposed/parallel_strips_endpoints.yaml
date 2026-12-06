@@ -11,11 +11,11 @@ formula: |
   With D(u,v)=hypot(v-u,h), F=(D(a0,b1)+D(a1,b0)-D(a0,b0)-D(a1,b1))/(2*(a1-a0)).
   Proposed operation order: validate a0,a1,b0,b1,h; form widths a1-a0,b1-b0 and offset b0-a0
   in T, reject nonfinite widths/offset with NoValue, then use parallel_strips_offset(width1,width2,offset,h).
-  Confirm offset convention against the public scalar contract before implementation.
+  The public scalar Usage contract defines s as the shift between starts, so offset=b0-a0.
 range_note: "All endpoints finite and signed; a1>a0 (InvalidInput:a1), b1>b0 (InvalidInput:b1); h finite positive. Check a0, then a1 including ordering, then b0, then b1 including ordering, then h. Derived overflow gives NoValue. No clamp, no empirical validity interval; caller-type intermediates."
 citations:
-  - source: "Repository spec/strips_2d.yaml; local endpoint algebra, MIT OR Apache-2.0"
-    locator: "signatures, formula, range_note"
+  - source: "Repository spec/strips_2d.yaml and src/strips_2d.rs public docs; local endpoint algebra, MIT OR Apache-2.0"
+    locator: "spec signatures/formula/range_note; parallel_strips_offset Usage offset convention"
     read: direct
   - source: "Hottel, H. C. and Sarofim, A. F., Radiative Transfer; unread background only"
     locator: missing
