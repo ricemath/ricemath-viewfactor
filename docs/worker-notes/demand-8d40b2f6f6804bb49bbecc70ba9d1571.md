@@ -1,0 +1,5 @@
+Read the fixed plan and repository rules before changing the listed Go files.
+Clear the remaining listed lint suppressions while preserving public signatures and arithmetic order.
+Reduce only matching lint baseline entries, then run focused Go tests and the project gate.
+Record findings and validation here throughout the task.
+Initial inspection: all six target files already have zero counted suppressions and no baseline entries; checking full Go lint standard for remaining unsuppressed sites.
