@@ -15,3 +15,4 @@ Writable-cache gate Go staticcheck and golangci-lint passed with 0 issues; race 
 Go cross builds and all 99 Python wrapper tests passed. Perl syntax and critic checks passed; remaining formatting and wrapper checks continue without source changes.
 Perl passed all 1011 tests. MATLAB replay passed 3038 rows with zero differences and lint checks passed. Gate reached Excel checks.
 Excel passed 39 Node tests, replay across all 45 functions, lint, metadata, and build checks. XLL cross build passed; its lint and Windows harness checks remain in progress.
+Gate reached XLL Wine harness after all preceding checks passed, then Wine could not create its server directory in read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR in /tmp as well as writable lint caches; no source changes.
