@@ -66,7 +66,7 @@ POINTS: dict[str, list[tuple[float, ...]]] = {
         (0, 1, 0, 1, 30, 31, 30, 31, 1.0),
     ],
 }
-def oracle(name: str, a: tuple[float, ...]) -> mp.mpf | None:
+def oracle(name: str, a: tuple[float, ...]) -> object | None:
     """Evaluate the independent closed form, without calling Rust."""
     v = [mp.mpf(x) for x in a]
     return fm.O_TABLE[name](*v)
