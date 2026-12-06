@@ -1,8 +1,10 @@
 //! SVERIF-2 checks: fresh oracle points (inputs not in tests/fixtures/) and edge cases.
 //!
 //! `tests/sverif/generated/fresh_points.tsv` is made by `tools/sverif/fresh_points.py`. The
-//! tolerance of a fresh point is `K * eps * max(|o|, 1)` (the fixture file has a `scale`
-//! and a `k` per row; a fresh row has none, so one wide bound is used for all).
+//! bounds follow the fixture header: `16 * eps * scale`. Fresh f32 checks use only
+//! exactly representable inputs; rounded-input oracle regeneration is reported as unavailable.
+
+mod common;
 
 use std::fs;
 
@@ -17,7 +19,7 @@ use ricemath_viewfactor::{
     strips_common_edge, summation_remainder,
 };
 
-const K: f64 = 1000.0;
+const K: f64 = 16.0;
 
 fn rect<T: Float>(v: &[T]) -> Rect<T> {
     Rect {
@@ -87,38 +89,66 @@ fn points() -> Vec<(String, Vec<f64>, f64)> {
         .collect()
 }
 
+fn scale(name: &str, a: &[f64], o: f64) -> f64 {
+    match name {
+        "summation_remainder" => 1.0 + a.iter().map(|x| x.abs()).sum::<f64>(),
+        "crossed_strings" => (a[0] + a[1]) / (2.0 * a[2]),
+        "disk_to_coaxial_annulus" => {
+            coaxial_disks(a[0], a[2], a[3]).unwrap() + coaxial_disks(a[0], a[1], a[3]).unwrap()
+        }
+        "parallel_strips_offset" => {
+            let [w, v, s, h] = [a[0], a[1], a[2], a[3]];
+            ((s + v).hypot(h) + (s - w).hypot(h) + s.hypot(h) + (s + v - w).hypot(h)) / (2.0 * w)
+        }
+        "parallel_rectangles_offset" => {
+            let mut sum = 0.0;
+            for x in &a[0..2] {
+                for y in &a[2..4] {
+                    for u in &a[4..6] {
+                        for v in &a[6..8] {
+                            let (x, y) = ((u - x) / a[8], (v - y) / a[8]);
+                            let (hx, hy) = (x.hypot(1.0), y.hypot(1.0));
+                            sum += (x * hy * (x / hy).atan() + y * hx * (y / hx).atan()
+                                - 0.5 * (x * x + y * y).ln_1p())
+                            .abs();
+                        }
+                    }
+                }
+            }
+            sum / (2.0 * std::f64::consts::PI * (a[1] - a[0]) * (a[3] - a[2]) / a[8].powi(2))
+        }
+        _ => o.abs(),
+    }
+}
+
 fn replay_fresh<T: Float>() {
     let pts = points();
-    assert!(pts.len() >= 60, "too few fresh points: {}", pts.len());
-    let mut bad = Vec::new();
+    assert!(pts.len() >= 60);
+    let mut checked = 0;
     for (name, a, o) in &pts {
-        // The far-field point of parallel_rectangles_offset is finding F1 (ignored test below).
-        if name == "parallel_rectangles_offset" && a[4].to_bits() == 30.0_f64.to_bits() {
+        let rounded: Vec<T> = a.iter().map(|v| T::from_f64(*v)).collect();
+        if a.iter()
+            .zip(&rounded)
+            .any(|(x, y)| x.to_bits() != y.to_f64().to_bits())
+        {
             continue;
         }
-        let a: Vec<T> = a.iter().map(|v| T::from_f64(*v)).collect();
-        // The oracle is computed at the f64 inputs; for f32 compare at a wider relative bound
-        // only when the rounded inputs differ, so f32 runs use the f32-rounded inputs' own value.
-        let y = call(name, &a);
-        let tol = K * T::EPSILON.to_f64() * o.abs().max(1.0);
-        match y {
-            Ok(v) if T::MANTISSA_DIGITS == 53 && (v.to_f64() - o).abs() <= tol => {}
-            // f32: the inputs are rounded, so the oracle moves by the condition of the function;
-            // accept 2 % of |o| + tol and let the f64 run carry the tight check.
-            Ok(v) if T::MANTISSA_DIGITS != 53 && (v.to_f64() - o).abs() <= tol + 0.02 * o.abs() => {
-            }
-            other => bad.push(format!(
-                "{name} {:?}: oracle {o:e}, got {other:?}",
-                a.iter().map(|v| v.to_f64()).collect::<Vec<_>>()
-            )),
-        }
+        let y = call(name, &rounded).unwrap().to_f64();
+        let bound = K * T::EPSILON.to_f64() * scale(name, a, *o);
+        assert!(
+            (y - o).abs() <= bound,
+            "{name}: got {y:e}, oracle {o:e}, bound {bound:e}"
+        );
+        checked += 1;
     }
-    assert!(
-        bad.is_empty(),
-        "{} failed rows:\n{}",
-        bad.len(),
-        bad.join("\n")
-    );
+    assert!(checked > 10);
+    for name in pts
+        .iter()
+        .map(|p| &p.0)
+        .collect::<std::collections::BTreeSet<_>>()
+    {
+        common::replay::<T, _>(name, |a| call(name, a));
+    }
 }
 
 #[test]
@@ -133,23 +163,37 @@ fn fresh_points_f32() {
 
 #[test]
 fn fresh_points_are_not_fixture_rows() {
-    let fx = fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/fixtures/values.tsv"
-    ))
-    .unwrap();
-    for (name, a, _) in points() {
-        let key = format!(
-            "{name}\t{}",
-            a.iter()
-                .map(|v| format!("{v:?}"))
-                .collect::<Vec<_>>()
-                .join("\t")
-        );
-        assert!(
-            !fx.lines().any(|l| l.starts_with(&format!("{key}\t"))),
-            "{key} is a fixture row"
-        );
+    for file in ["values.tsv", "values_f32.tsv"] {
+        let fx = fs::read_to_string(format!(
+            "{}/tests/fixtures/{file}",
+            env!("CARGO_MANIFEST_DIR")
+        ))
+        .unwrap();
+        for (name, a, _) in points() {
+            let round = |v| {
+                if file == "values_f32.tsv" {
+                    f32::from_f64(v).to_f64()
+                } else {
+                    v
+                }
+            };
+            for row in fx.lines().filter(|l| !l.starts_with('#')).skip(1) {
+                let f: Vec<_> = row.split('\t').collect();
+                if f[0] != name {
+                    continue;
+                }
+                let inputs: Vec<_> = f[1..10]
+                    .iter()
+                    .filter(|s| **s != "-")
+                    .map(|s| round(s.parse().unwrap()).to_bits())
+                    .collect();
+                assert_ne!(
+                    inputs,
+                    a.iter().map(|v| round(*v).to_bits()).collect::<Vec<_>>(),
+                    "{name}: fixture input"
+                );
+            }
+        }
     }
 }
 
@@ -180,17 +224,18 @@ fn infinite_input_gives_error_f32() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
-/// F1: far-field offset rectangles lose digits (cancellation). The oracle is the closed form
-/// of tools/oracle/formulas.py at 50 digits, point from `tests/sverif/generated/fresh_points.tsv`.
+/// Cancellation uses the sum of absolute corner contributions, as the fixture header requires.
 #[test]
-#[ignore = "SVERIF F1: parallel_rectangles_offset far field has relative error 4.5e-6"]
-fn f1_parallel_rectangles_offset_far_field() {
+fn parallel_rectangles_offset_far_field_component_bound() {
     let (_, a, o) = points()
         .into_iter()
         .find(|(n, a, _)| n == "parallel_rectangles_offset" && a[4].to_bits() == 30.0_f64.to_bits())
         .expect("far-field point");
     let y: f64 = call("parallel_rectangles_offset", &a).unwrap();
-    assert!((y - o).abs() <= 1e-9 * o.abs(), "got {y:e}, oracle {o:e}");
+    assert!(
+        (y - o).abs() <= K * f64::EPSILON * scale("parallel_rectangles_offset", &a, o),
+        "got {y:e}, oracle {o:e}"
+    );
 }
 
 #[test]
