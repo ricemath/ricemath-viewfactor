@@ -8,19 +8,24 @@ use std::fs;
 
 use ricemath_viewfactor::offset_rectangles::{Rect, parallel_rectangles_offset};
 use ricemath_viewfactor::{
-    Error, Float, concentric_cylinders, concentric_spheres, coaxial_disks, crossed_strings,
+    Error, Float, coaxial_disks, concentric_cylinders, concentric_spheres, crossed_strings,
     cylinder_end_to_end, cylinder_end_to_side, cylinder_side_to_end, cylinder_side_to_self,
     disk_to_coaxial_annulus, element_to_coaxial_disk, element_to_parallel_rectangle,
-    element_to_perpendicular_rectangle, element_to_sphere, parallel_cylinders,
-    parallel_rectangles, parallel_strips, parallel_strips_offset, perpendicular_rectangles,
-    plane_to_tube_row, reciprocity, sphere_to_coaxial_disk, sphere_to_rectangle_corner,
-    strip_to_cylinder, strips_common_edge, summation_remainder,
+    element_to_perpendicular_rectangle, element_to_sphere, parallel_cylinders, parallel_rectangles,
+    parallel_strips, parallel_strips_offset, perpendicular_rectangles, plane_to_tube_row,
+    reciprocity, sphere_to_coaxial_disk, sphere_to_rectangle_corner, strip_to_cylinder,
+    strips_common_edge, summation_remainder,
 };
 
 const K: f64 = 1000.0;
 
 fn rect<T: Float>(v: &[T]) -> Rect<T> {
-    Rect { x0: v[0], x1: v[1], y0: v[2], y1: v[3] }
+    Rect {
+        x0: v[0],
+        x1: v[1],
+        y0: v[2],
+        y1: v[3],
+    }
 }
 
 fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
@@ -61,7 +66,10 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 
 /// The fresh points: (function, inputs, oracle).
 fn points() -> Vec<(String, Vec<f64>, f64)> {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = fs::read_to_string(path).expect("fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     text.lines()
@@ -69,7 +77,11 @@ fn points() -> Vec<(String, Vec<f64>, f64)> {
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
             assert_eq!(f.len(), 12, "bad row {l:?}");
-            let args = f[1..10].iter().filter(|s| **s != "-").map(|s| s.parse().unwrap()).collect();
+            let args = f[1..10]
+                .iter()
+                .filter(|s| **s != "-")
+                .map(|s| s.parse().unwrap())
+                .collect();
             (f[0].to_string(), args, f[10].parse().unwrap())
         })
         .collect()
@@ -93,11 +105,20 @@ fn replay_fresh<T: Float>() {
             Ok(v) if T::MANTISSA_DIGITS == 53 && (v.to_f64() - o).abs() <= tol => {}
             // f32: the inputs are rounded, so the oracle moves by the condition of the function;
             // accept 2 % of |o| + tol and let the f64 run carry the tight check.
-            Ok(v) if T::MANTISSA_DIGITS != 53 && (v.to_f64() - o).abs() <= tol + 0.02 * o.abs() => {}
-            other => bad.push(format!("{name} {:?}: oracle {o:e}, got {other:?}", a.iter().map(|v| v.to_f64()).collect::<Vec<_>>())),
+            Ok(v) if T::MANTISSA_DIGITS != 53 && (v.to_f64() - o).abs() <= tol + 0.02 * o.abs() => {
+            }
+            other => bad.push(format!(
+                "{name} {:?}: oracle {o:e}, got {other:?}",
+                a.iter().map(|v| v.to_f64()).collect::<Vec<_>>()
+            )),
         }
     }
-    assert!(bad.is_empty(), "{} failed rows:\n{}", bad.len(), bad.join("\n"));
+    assert!(
+        bad.is_empty(),
+        "{} failed rows:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
 }
 
 #[test]
@@ -112,10 +133,23 @@ fn fresh_points_f32() {
 
 #[test]
 fn fresh_points_are_not_fixture_rows() {
-    let fx = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv")).unwrap();
+    let fx = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/values.tsv"
+    ))
+    .unwrap();
     for (name, a, _) in points() {
-        let key = format!("{name}\t{}", a.iter().map(|v| format!("{v:?}")).collect::<Vec<_>>().join("\t"));
-        assert!(!fx.lines().any(|l| l.starts_with(&format!("{key}\t"))),"{key} is a fixture row");
+        let key = format!(
+            "{name}\t{}",
+            a.iter()
+                .map(|v| format!("{v:?}"))
+                .collect::<Vec<_>>()
+                .join("\t")
+        );
+        assert!(
+            !fx.lines().any(|l| l.starts_with(&format!("{key}\t"))),
+            "{key} is a fixture row"
+        );
     }
 }
 
