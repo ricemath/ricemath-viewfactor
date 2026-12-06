@@ -3,11 +3,7 @@
 //! `tests/sverif/generated/fresh_points.tsv` is made by `tools/sverif/fresh_points.py`. The
 //! bounds follow the fixture header: `16 * eps * scale`. Fresh f32 checks use only
 //! exactly representable inputs; rounded-input oracle regeneration is reported as unavailable.
-
 mod common;
-
-use std::fs;
-
 use ricemath_viewfactor::offset_rectangles::{Rect, parallel_rectangles_offset};
 use ricemath_viewfactor::{
     Error, Float, coaxial_disks, concentric_cylinders, concentric_spheres, crossed_strings,
@@ -18,9 +14,8 @@ use ricemath_viewfactor::{
     reciprocity, sphere_to_coaxial_disk, sphere_to_rectangle_corner, strip_to_cylinder,
     strips_common_edge, summation_remainder,
 };
-
+use std::fs;
 const K: f64 = 16.0;
-
 fn rect<T: Float>(v: &[T]) -> Rect<T> {
     Rect {
         x0: v[0],
@@ -29,7 +24,6 @@ fn rect<T: Float>(v: &[T]) -> Rect<T> {
         y1: v[3],
     }
 }
-
 fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     match name {
         "reciprocity" => reciprocity(a[0], a[1], a[2]),
@@ -65,7 +59,6 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         other => panic!("unknown function {other}"),
     }
 }
-
 /// The fresh points: (function, inputs, oracle).
 fn points() -> Vec<(String, Vec<f64>, f64)> {
     let path = concat!(
@@ -88,7 +81,6 @@ fn points() -> Vec<(String, Vec<f64>, f64)> {
         })
         .collect()
 }
-
 fn scale(name: &str, a: &[f64], o: f64) -> f64 {
     match name {
         "summation_remainder" => 1.0 + a.iter().map(|x| x.abs()).sum::<f64>(),
@@ -120,7 +112,6 @@ fn scale(name: &str, a: &[f64], o: f64) -> f64 {
         _ => o.abs(),
     }
 }
-
 fn replay_fresh<T: Float>() {
     let pts = points();
     assert!(pts.len() >= 60);
@@ -150,80 +141,57 @@ fn replay_fresh<T: Float>() {
         common::replay::<T, _>(name, |a| call(name, a));
     }
 }
-
 #[test]
 fn fresh_points_f64() {
     replay_fresh::<f64>();
 }
-
 #[test]
 fn fresh_points_f32() {
     replay_fresh::<f32>();
 }
-
-#[test]
-fn fresh_points_are_not_fixture_rows() {
-    for file in ["values.tsv", "values_f32.tsv"] {
-        let fx = fs::read_to_string(format!(
-            "{}/tests/fixtures/{file}",
-            env!("CARGO_MANIFEST_DIR")
-        ))
-        .unwrap();
-        for (name, a, _) in points() {
-            let round = |v| {
-                if file == "values_f32.tsv" {
-                    f32::from_f64(v).to_f64()
-                } else {
-                    v
-                }
-            };
-            for row in fx.lines().filter(|l| !l.starts_with('#')).skip(1) {
-                let f: Vec<_> = row.split('\t').collect();
-                if f[0] != name {
-                    continue;
-                }
-                let inputs: Vec<_> = f[1..10]
+fn fresh_inputs<T: Float>() {
+    let table = common::Table::read::<T>();
+    for (name, a, _) in points() {
+        let bits = |v: f64| T::from_f64(v).to_f64().to_bits();
+        let key: Vec<_> = a.iter().map(|v| bits(*v)).collect();
+        for row in &table.rows {
+            if row[table.col("function")] == name {
+                let existing: Vec<_> = common::args::<T>(&table, row)
                     .iter()
-                    .filter(|s| **s != "-")
-                    .map(|s| round(s.parse().unwrap()).to_bits())
+                    .map(|v| v.to_f64().to_bits())
                     .collect();
-                assert_ne!(
-                    inputs,
-                    a.iter().map(|v| round(*v).to_bits()).collect::<Vec<_>>(),
-                    "{name}: fixture input"
-                );
+                assert_ne!(existing, key, "{name}: fixture input");
             }
         }
     }
 }
-
+#[test]
+fn fresh_points_are_not_fixture_rows() {
+    fresh_inputs::<f64>();
+    fresh_inputs::<f32>();
+}
 /// Every function answers a non-finite or negative input with an error, never a number.
 #[test]
 fn nan_input_gives_error_f64() {
-    let mut bad = Vec::new();
-    for (name, a, _) in points() {
-        let mut a = a;
+    for (name, mut a, _) in points() {
         a[0] = f64::NAN;
-        if let Ok(v) = call::<f64>(&name, &a) {
-            bad.push(format!("{name}: NaN first input gave {v:?}"));
-        }
+        assert!(
+            matches!(call::<f64>(&name, &a), Err(Error::InvalidInput { .. })),
+            "{name}"
+        );
     }
-    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
-
 #[test]
 fn infinite_input_gives_error_f32() {
-    let mut bad = Vec::new();
     for (name, a, _) in points() {
-        let mut a: Vec<f32> = a.iter().map(|v| f32::from_f64(*v)).collect();
+        let mut a: Vec<_> = a.iter().map(|v| f32::from_f64(*v)).collect();
         a[0] = f32::INFINITY;
-        if let Ok(v) = call::<f32>(&name, &a) {
-            bad.push(format!("{name}: inf first input gave {v:?}"));
-        }
+        assert!(
+            matches!(call::<f32>(&name, &a), Err(Error::InvalidInput { .. })),
+            "{name}"
+        );
     }
-    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
-
 /// Cancellation uses the sum of absolute corner contributions, as the fixture header requires.
 #[test]
 fn parallel_rectangles_offset_far_field_component_bound() {
@@ -237,7 +205,6 @@ fn parallel_rectangles_offset_far_field_component_bound() {
         "got {y:e}, oracle {o:e}"
     );
 }
-
 #[test]
 fn parallel_rectangles_is_symmetric_and_bounded() {
     for (x, y, z) in [(1.3, 0.7, 1.1), (0.01, 5.0, 2.0), (30.0, 30.0, 0.1)] {
