@@ -1,0 +1,31 @@
+name: parallel_rectangles_centered
+module: offset_rectangles
+status: proposed
+row: EXPANSION-C2
+functions: [parallel_rectangles_centered]
+signatures: |
+  pub fn parallel_rectangles_centered<T: Float>(w1: T, h1: T, w2: T, h2: T, dx: T, dy: T, z: T) -> Result<T, Error>
+summary: "Parallel axis-aligned panels from widths, heights and target-minus-source center displacement"
+fixture: "proposed generator-owned rows for parallel_rectangles_centered; no values created"
+formula: |
+  Validate user arguments in signature order. In T form source bounds (-w1/2,w1/2,-h1/2,h1/2)
+  and target bounds (dx-w2/2,dx+w2/2,dy-h2/2,dy+h2/2).
+  Return NoValue if derived coordinates are nonfinite or either interval collapses after rounding.
+  Otherwise call parallel_rectangles_offset with these Rects and z; do not clamp.
+  O constructs the same mathematical panels in high precision from the exact user inputs.
+range_note: "w1,h1,w2,h2,z finite positive; dx,dy finite signed. InvalidInput uses the original argument name in order. Valid inputs with unrepresentable derived panels give NoValue, not InvalidInput:r1/r2. Inherit underlying arithmetic NoValue. Both precisions use T intermediates; no empirical validity interval."
+citations:
+  - source: "Repository spec/offset_rectangles.yaml; local API composition, MIT OR Apache-2.0"
+    locator: "signatures, formula, range_note"
+    read: direct
+validation:
+  - route: O
+    what: "Future independent 70-digit corner sum plus S surface integral of exact dimension/offset geometry. Mirror bounds include coordinate-construction rounding as well as absolute corner terms; never reuse an unadjusted scalar bound."
+    test: tests/parallel_rectangles_centered.rs
+  - route: X
+    what: "Future scipy 1.18.1 surface quadrature, f64 subset with separate quadrature bound; no calls to Rust."
+    test: tests/parallel_rectangles_centered.rs
+  - route: P
+    what: "Given representable panels, when centers swap and dx/dy negate, then area reciprocity holds; equal aligned panels reduce to parallel_rectangles. Check reflections, exact constructed-Rect bit parity, f32 rounding, collapse/overflow, all nonfinite arguments and precedence; tests under one minute."
+    test: tests/parallel_rectangles_centered.rs
+types: [f32, f64]
