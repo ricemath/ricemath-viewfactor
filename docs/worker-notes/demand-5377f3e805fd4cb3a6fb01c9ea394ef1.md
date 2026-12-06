@@ -13,3 +13,4 @@ Gate stopped at staticcheck because the default cache directory is read-only, af
 Gate rerun passed Rust std/no_std tests, docs, C smoke, and wasm example again; proceeding with writable-cache Go lint and later wrapper checks. Source edits are complete.
 Writable-cache gate Go staticcheck and golangci-lint passed with 0 issues; race tests and benchmarks passed. Go cross builds are running before later language checks.
 Go cross builds and all 99 Python wrapper tests passed. Perl syntax and critic checks passed; remaining formatting and wrapper checks continue without source changes.
+Perl passed all 1011 tests. MATLAB replay passed 3038 rows with zero differences and lint checks passed. Gate reached Excel checks.
