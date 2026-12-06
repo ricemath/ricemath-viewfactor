@@ -61,7 +61,7 @@ func TestErrors(t *testing.T) {
 func TestFixtureTables(t *testing.T) {
 	columns := strings.Split("function a1 a2 a3 a4 a5 a6 a7 a8 a9 error o o_dec scale k x", " ")
 	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read(filepath.Join("../tests/fixtures", name))
+		table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
 		if err != nil {
 			t.Fatal(err)
 		}

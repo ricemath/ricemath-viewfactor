@@ -4,7 +4,7 @@ package viewfactor
 // Areas use the same squared length unit (cross-section lengths in 2D).
 // InvalidInputError checks f12 in [0,1], then positive finite a1, a2;
 // NoValueError means F21 exceeds 1+2 eps, including overflow.
-func Reciprocity[T Float](f12 T, a1 T, a2 T) (T, error) {
+func Reciprocity[T Float](f12, a1, a2 T) (T, error) {
 	if err := relationInputs([]T{f12, a1, a2}, []string{"f12", "a1", "a2"}, []func(string, T) error{checkFraction[T], checkPositive[T], checkPositive[T]}); err != nil {
 		return 0, err
 	}
@@ -48,7 +48,7 @@ func SummationRemainder[T Float](known []T) (T, error) {
 // Heat transfer is sigma*a1*F*(T1^4-T2^4), using one squared length unit.
 // InvalidInputError checks e1,e2,a1,a2,f12 in order: fractions in (0,1], areas
 // positive, all finite. NoValueError means F21>1 or nonfinite arithmetic.
-func TwoSurfaceExchange[T Float](e1 T, e2 T, a1 T, a2 T, f12 T) (T, error) {
+func TwoSurfaceExchange[T Float](e1, e2, a1, a2, f12 T) (T, error) {
 	ratio, err := exchangeInputs(e1, e2, a1, a2, f12)
 	if err != nil {
 		return 0, err
@@ -59,7 +59,7 @@ func TwoSurfaceExchange[T Float](e1 T, e2 T, a1 T, a2 T, f12 T) (T, error) {
 // ReradiatingExchange returns dimensionless 1/((1-e1)/e1+1/space+(1-e2)/e2*(a1/a2)),
 // space=f12+(1-f12)*(1-F21)/((1-f12)*a1/a2+1-F21); absent paths contribute zero.
 // Units and errors follow TwoSurfaceExchange, with an adiabatic third surface.
-func ReradiatingExchange[T Float](e1 T, e2 T, a1 T, a2 T, f12 T) (T, error) {
+func ReradiatingExchange[T Float](e1, e2, a1, a2, f12 T) (T, error) {
 	ratio, err := exchangeInputs(e1, e2, a1, a2, f12)
 	if err != nil {
 		return 0, err
@@ -76,7 +76,7 @@ func ReradiatingExchange[T Float](e1 T, e2 T, a1 T, a2 T, f12 T) (T, error) {
 // Heat transfer is sigma*area*F*(T1^4-T2^4) in consistent units.
 // InvalidInputError checks finite e1,e2,e_shield in (0,1], even without shields;
 // NoValueError means nonfinite arithmetic for infinite plates and adiabatic shields.
-func ShieldedPlatesExchange[T Float](e1 T, e2 T, eShield T, shields uint32) (T, error) {
+func ShieldedPlatesExchange[T Float](e1, e2, eShield T, shields uint32) (T, error) {
 	if err := relationInputs([]T{e1, e2, eShield}, []string{"e1", "e2", "e_shield"}, nil); err != nil {
 		return 0, err
 	}
@@ -128,7 +128,7 @@ func exchangeInputs[T Float](e1, e2, a1, a2, f12 T) (T, error) {
 // work needs n*(n+1) entries, q exactly n; neither may overlap inputs or each other.
 // InvalidInputError checks n,f,area,emissivity,eb,work,q in order.
 // NoValueError means a zero pivot or nonfinite radiosity or heat flow.
-func GrayEnclosureHeatFlows[T Float](n int, f []T, area []T, emissivity []T, eb []T, work []T, q []T) error {
+func GrayEnclosureHeatFlows[T Float](n int, f, area, emissivity, eb, work, q []T) error {
 	if err := enclosureInputs(n, f, area, emissivity, eb, len(work), len(q)); err != nil {
 		return err
 	}

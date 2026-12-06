@@ -5,10 +5,10 @@ import "math"
 // rectangleD evaluates sqrt(1+q)*atan(x/sqrt(1+q))-atan(x) without cancellation.
 func rectangleD[T Float](x, p, q T) T {
 	if x < T(0.25) {
-		lq := ln_1p(q)
+		lq := ln1p(q)
 		pw, sign, total := T(x*p), T(1), T(0)
 		for k := 1; k <= 24; k++ {
-			e := -exp_m1(-T(k) * lq)
+			e := -expM1(-T(k) * lq)
 			total += T(sign*T(pw/T(2*k+1))) * e
 			pw *= p
 			sign = -sign
@@ -37,7 +37,7 @@ func ParallelRectangles[T Float](a, b, c T) (T, error) {
 	}
 	x, y := a/c, b/c
 	p, q := x*x, y*y
-	t1 := T(0.5) * ln_1p(T(p/(T(1+p)+q))*q)
+	t1 := T(0.5) * ln1p(T(p/(T(1+p)+q))*q)
 	t2, t3 := x*rectangleD(x, p, q), y*rectangleD(y, q, p)
 	return finiteValue(((t1 + t2) + t3) / (x * y) * (T(2) / T(math.Pi)))
 }
@@ -45,9 +45,9 @@ func ParallelRectangles[T Float](a, b, c T) (T, error) {
 func rectangleLogPart[T Float](u, v, r, r2 T) T {
 	x := -T(v*v) / T(T(1+T(u*u))*r2)
 	if x >= T(-0.5) {
-		return ln_1p(x)
+		return ln1p(x)
 	}
-	return T(2*ln(u/r)) + ln_1p(T(v*v)/T(1+T(u*u)))
+	return T(2*ln(u/r)) + ln1p(T(v*v)/T(1+T(u*u)))
 }
 
 // PerpendicularRectangles gives (J+L/4)/(pi*X), X=w/l, Y=h/l,
@@ -75,6 +75,6 @@ func PerpendicularRectangles[T Float](w, h, l T) (T, error) {
 		dr := T(small*small) / (big + r)
 		j = T(T(T(T(math.Pi)*big*small)/((big+small)+r)-T(small*atan(small)))+T(dr*atan(r))) + T(big*atan(dr/T(1+T(r*big))))
 	}
-	lsum := T(ln_1p(T(xx/(T(1+xx)+yy))*yy)+T(xx*rectangleLogPart(x, y, r, r2))) + T(yy*rectangleLogPart(y, x, r, r2))
+	lsum := T(ln1p(T(xx/(T(1+xx)+yy))*yy)+T(xx*rectangleLogPart(x, y, r, r2))) + T(yy*rectangleLogPart(y, x, r, r2))
 	return finiteValue((j + T(T(0.25)*lsum)) / T(T(math.Pi)*x))
 }

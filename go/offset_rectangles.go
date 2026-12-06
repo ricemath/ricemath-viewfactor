@@ -18,7 +18,7 @@ func checkRect[T Float](name string, r Rect[T]) error {
 
 func rectangleCorner[T Float](x, y T) T {
 	hy, hx := hypot(y, T(1)), hypot(x, T(1))
-	return T(T(x*hy*atan(x/hy))+T(y*hx*atan(y/hx))) - T(T(0.5)*ln_1p(T(x*x)+T(y*y)))
+	return T(T(x*hy*atan(x/hy))+T(y*hx*atan(y/hx))) - T(T(0.5)*ln1p(T(x*x)+T(y*y)))
 }
 
 // rectangleCornerSum preserves the lexicographic order of the 16 signed corners.
