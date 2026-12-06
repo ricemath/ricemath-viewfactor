@@ -22,3 +22,4 @@ Go cross builds passed, followed by 99 Python binding tests and 1011 Perl checks
 MATLAB replay passed all 3038 rows with zero differences. Excel passed 39 tests and its add-in build; the gate is checking the native XLL build and lint next.
 Gate stopped at the XLL Wine harness because the inherited runtime directory is read-only. This is an environment failure after successful XLL build/lint, not a document failure. Retrying the same gate with XDG_RUNTIME_DIR inside the permitted task-local temporary folder; no repository configuration changes.
 The gate retry is using task-local temporary, cache and runtime directories. Waiting for its full result; the expansion content and focused checks remain complete.
+Cached gate retry passed Rust/std/no_std, docs, microcontroller and C/wasm examples again. Go and remaining binding checks continue under the local runtime-directory setting.
