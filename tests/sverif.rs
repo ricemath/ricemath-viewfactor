@@ -115,7 +115,7 @@ fn fresh_points_are_not_fixture_rows() {
     let fx = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv")).unwrap();
     for (name, a, _) in points() {
         let key = format!("{name}\t{}", a.iter().map(|v| format!("{v:?}")).collect::<Vec<_>>().join("\t"));
-        assert!(!fx.lines().any(|l| l.starts_with(&key)), "{key} is a fixture row");
+        assert!(!fx.lines().any(|l| l.starts_with(&format!("{key}\t"))),"{key} is a fixture row");
     }
 }
 
@@ -144,6 +144,19 @@ fn infinite_input_gives_error_f32() {
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// F1: far-field offset rectangles lose digits (cancellation). The oracle is the closed form
+/// of tools/oracle/formulas.py at 50 digits, point from tests/sverif/generated/fresh_points.tsv.
+#[test]
+#[ignore = "SVERIF F1: parallel_rectangles_offset far field has relative error 4.5e-6"]
+fn f1_parallel_rectangles_offset_far_field() {
+    let (_, a, o) = points()
+        .into_iter()
+        .find(|(n, a, _)| n == "parallel_rectangles_offset" && a[4] == 30.0)
+        .expect("far-field point");
+    let y: f64 = call("parallel_rectangles_offset", &a).unwrap();
+    assert!((y - o).abs() <= 1e-9 * o.abs(), "got {y:e}, oracle {o:e}");
 }
 
 #[test]
