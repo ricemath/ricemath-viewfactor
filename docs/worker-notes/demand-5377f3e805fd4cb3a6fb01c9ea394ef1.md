@@ -1,0 +1,3 @@
+Will inspect the repository plan and remaining Go lint sites for Refactory 4.
+Will keep arithmetic order and public signatures unchanged and limit caller edits to approved renames.
+Will reduce cleared baseline entries and run focused Go tests followed by tools/gate.sh.
