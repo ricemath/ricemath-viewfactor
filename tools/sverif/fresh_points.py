@@ -21,8 +21,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-import formulas as fm  # pyright: ignore[reportMissingImports]
 import mpmath as mp  # pyright: ignore[reportMissingImports]
+
+try:
+    import scipy  # noqa: F401  # pyright: ignore[reportMissingImports]
+except ImportError:  # scipy serves only route S (quadrature); the closed forms (route O) need none.
+    import types
+
+    _stub = types.ModuleType("scipy")
+    _stub.integrate = types.ModuleType("scipy.integrate")  # type: ignore[attr-defined]
+    sys.modules["scipy"] = _stub
+    sys.modules["scipy.integrate"] = _stub.integrate  # type: ignore[attr-defined]
+import formulas as fm  # pyright: ignore[reportMissingImports]
 
 
 def f32(x: float) -> float:
