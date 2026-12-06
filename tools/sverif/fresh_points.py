@@ -112,8 +112,10 @@ def run() -> None:
         ap.error("upstream source validation unavailable: PROVENANCE permits documentation only")
     fx64, fx32 = fixture_inputs(f32_file=False), fixture_inputs(f32_file=True)
     out = [
-        f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
-        f"mpmath {mp.__version__} upstream {upstream}",
+        (
+            f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
+            f"mpmath {mp.__version__} upstream {upstream}"
+        ),
         "# fresh inputs checked in both types; o: 17 significant digits; x: upstream or -",
         "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\ta9\to\tx",
     ]
