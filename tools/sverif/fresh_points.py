@@ -1,4 +1,5 @@
 """Write tests/sverif/generated/fresh_points.tsv: oracle values at inputs not in tests/fixtures/.
+
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
 The oracle is tools/oracle/formulas.py (route O, mpmath at 50 digits). The inputs are chosen
 here (inputs are not reference values); every value comes from the oracle. A point is dropped
@@ -8,12 +9,14 @@ The X column stays `-`: no authorized upstream implementation is present.
 Requires mpmath and scipy, like the imported oracle module; installs nothing.
 """
 from __future__ import annotations
+
 import argparse
 import importlib
 import struct
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 mp = importlib.import_module("mpmath")
