@@ -6,3 +6,5 @@ Initial inspection: all six target files already have zero counted suppressions 
 Go validation hit the sandbox temporary-storage quota and read-only default lint cache; retrying with build/cache directories under ignored target/.
 The first full gate passed Rust/C checks and stopped at Go temporary-storage quota; isolated target/ caches are now being used for focused lint and tests.
 Full-standard lint reproduced exactly 14 findings. Fixed grouped parameter types, regexp/path forms, checked test errors, pointer-sized fixture entry passing, and typed C boundary arguments without unsafe imports. Float helper renames require two additional source paths outside the authorized file set.
+Full-standard recheck: 12 findings cleared; only the two ST1003 helper names remain. Target files had no baseline entries to remove. Running race tests and the final gate with isolated writable caches.
+Focused Go race tests passed for both packages. Wrote NEEDS_OWNER.json requesting name-only production caller edits in rectangle_pairs.go and offset_rectangles.go; these are needed to finish the remaining two staticcheck findings.
