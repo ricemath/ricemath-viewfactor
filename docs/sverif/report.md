@@ -37,4 +37,6 @@ Retained far-field observation: rectangles (0,1,0,1), (30,31,30,31), z=1 give 9.
 
 `cargo test --offline --locked -j 2 --test sverif`: 7 passed, 0 failed, 0 ignored. `cargo test --offline --locked -j 2 --test sverif -- --ignored`: exit 0, 0 tests, 7 filtered out (no ignored tests). Protected implementation, binding, spec, fixture and oracle paths are unchanged.
 
+
+Post-check verification: the dynamically imported oracle returns `object | None`; Pyright reports 0 errors and Ruff reports all checks passed. All seven focused SVERIF tests pass. The prescribed gate rerun passes through XLL compilation and lint, then exits 1 at the Wine UDF harness because its runtime server directory is on a read-only filesystem. D7.8 remains SKIPPED; this run did not produce GATE GREEN.
 SVERIF: B 2026-12-06 6cc670c5544cdb01b77e38c3047bdc8016c4b889
