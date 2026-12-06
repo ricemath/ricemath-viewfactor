@@ -115,7 +115,7 @@ fn scale(name: &str, a: &[f64], o: f64) -> f64 {
                     }
                 }
             }
-            sum / (2.0 * std::f64::consts::PI * (a[1] - a[0]) * (a[3] - a[2]) / a[8].powi(2))
+            sum / (2.0 * core::f64::consts::PI * (a[1] - a[0]) * (a[3] - a[2]) / a[8].powi(2))
         }
         _ => o.abs(),
     }
