@@ -24,3 +24,4 @@ Gate stopped at the XLL Wine harness because the inherited runtime directory is 
 The gate retry is using task-local temporary, cache and runtime directories. Waiting for its full result; the expansion content and focused checks remain complete.
 Cached gate retry passed Rust/std/no_std, docs, microcontroller and C/wasm examples again. Go and remaining binding checks continue under the local runtime-directory setting.
 Retry again passed Go, Python, Perl and MATLAB checks. Excel and XLL are the remaining gate stages; waiting for Wine to confirm the runtime-directory workaround.
+Final gate result: both attempts exit 1 at the XLL UDF harness under Wine because its server directory is on a read-only runtime filesystem. XDG_RUNTIME_DIR override did not redirect Wine. GATE GREEN was not reached; XLL harness and subsequent gate stages remain environment-blocked. All expansion documents and focused checks are complete, and no protected paths or controls were changed.
