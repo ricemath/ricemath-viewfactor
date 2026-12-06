@@ -93,7 +93,7 @@ fn replay_fresh<T: Float>() {
     let mut bad = Vec::new();
     for (name, a, o) in &pts {
         // The far-field point of parallel_rectangles_offset is finding F1 (ignored test below).
-        if name == "parallel_rectangles_offset" && a[4] == 30.0 {
+        if name == "parallel_rectangles_offset" && a[4].to_bits() == 30.0_f64.to_bits() {
             continue;
         }
         let a: Vec<T> = a.iter().map(|v| T::from_f64(*v)).collect();
@@ -171,7 +171,7 @@ fn nan_input_gives_error_f64() {
 fn infinite_input_gives_error_f32() {
     let mut bad = Vec::new();
     for (name, a, _) in points() {
-        let mut a: Vec<f32> = a.iter().map(|v| *v as f32).collect();
+        let mut a: Vec<f32> = a.iter().map(|v| f32::from_f64(*v)).collect();
         a[0] = f32::INFINITY;
         if let Ok(v) = call::<f32>(&name, &a) {
             bad.push(format!("{name}: inf first input gave {v:?}"));
@@ -181,13 +181,13 @@ fn infinite_input_gives_error_f32() {
 }
 
 /// F1: far-field offset rectangles lose digits (cancellation). The oracle is the closed form
-/// of tools/oracle/formulas.py at 50 digits, point from tests/sverif/generated/fresh_points.tsv.
+/// of tools/oracle/formulas.py at 50 digits, point from `tests/sverif/generated/fresh_points.tsv`.
 #[test]
 #[ignore = "SVERIF F1: parallel_rectangles_offset far field has relative error 4.5e-6"]
 fn f1_parallel_rectangles_offset_far_field() {
     let (_, a, o) = points()
         .into_iter()
-        .find(|(n, a, _)| n == "parallel_rectangles_offset" && a[4] == 30.0)
+        .find(|(n, a, _)| n == "parallel_rectangles_offset" && a[4].to_bits() == 30.0_f64.to_bits())
         .expect("far-field point");
     let y: f64 = call("parallel_rectangles_offset", &a).unwrap();
     assert!((y - o).abs() <= 1e-9 * o.abs(), "got {y:e}, oracle {o:e}");
