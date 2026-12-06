@@ -1,0 +1,30 @@
+name: element_disk_height
+module: element_views
+status: proposed
+row: EXPANSION-C4
+functions: [element_disk_height]
+signatures: |
+  pub fn element_disk_height<T: Float>(r: T, f: T) -> Result<T, Error>
+summary: "Spacing for an on-axis differential plane element facing a parallel disk at a requested view factor"
+fixture: "proposed generator-owned inverse rows; no values created"
+formula: |
+  From F=r^2/(r^2+h^2), h=r*sqrt(1-f)/sqrt(f).
+  Validate r then f. In T compute sqrt(1-f)/sqrt(f), then multiply by r.
+  Use libm through Float; return NoValue for a nonfinite or zero computed height.
+  No numerical root finder or new dependency; output length has the same unit as r.
+range_note: "r finite positive, f finite strictly between zero and one; invalid names r then f. Endpoints mean infinite or zero height and are excluded. Arithmetic underflow to zero or overflow gives NoValue. Caller-type arithmetic for both precisions. No clamp or empirical validity interval."
+citations:
+  - source: "Repository spec/element_views.yaml; algebraic inverse of element_to_coaxial_disk, MIT OR Apache-2.0"
+    locator: "formula, signatures, range_note"
+    read: direct
+validation:
+  - route: O
+    what: "Future 70-digit inverse evaluated independently for exact rounded inputs; generator mirror sets relative height bounds. Independent S forward disk integral evaluated at high-precision height, not via the crate. Include f near both endpoints and extreme r."
+    test: tests/element_disk_height.rs
+  - route: X
+    what: "Future scipy 1.18.1 forward disk quadrature at the oracle height for f64 rows, compared with requested f under its separate bound. This checks forward consistency, not direct height accuracy."
+    test: tests/element_disk_height.rs
+  - route: P
+    what: "Given valid r,f, when height is evaluated, then it decreases with f and scales with r; element_to_coaxial_disk round trips within propagated conditioning bounds. Test endpoint neighbors, NaN/infinities, subnormals, overflow/underflow and r-before-f precedence; tests under one minute."
+    test: tests/element_disk_height.rs
+types: [f32, f64]
