@@ -5,3 +5,5 @@ Initial inspection: Go baseline entries are already absent; checking remaining u
 Renamed private exp_m1/ln_1p wrappers and only their approved callers; removed obsolete naming suppressions. Full-standard lint initially collided with an active linter and will be rerun sequentially.
 Focused pure-Go tests started; gate has passed Rust clippy, fixture integrity, and lint baseline checks so far. Linter cache moved to /tmp because the default cache is read-only.
 Full lint standard configuration reports 0 issues; focused pure-Go suite passed in 0.182s. Other requested fixes were already present. Baseline has no Go entries to lower. Cgo race tests and full gate are running.
+Reviewed inherited fixes against task base: checked cgo errors, explicit C values, grouped parameters, and fixture/doc checks preserve the API and arithmetic. Full-standard lint and baseline check pass; Go race suite main package passes, cgo still running.
+Cgo and pure-Go race tests both passed. Gate workspace Rust tests, C replay, wasm host tests, and doctests passed; gate is compiling the no_std test run.
