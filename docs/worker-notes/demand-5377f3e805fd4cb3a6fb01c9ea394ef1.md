@@ -16,3 +16,4 @@ Go cross builds and all 99 Python wrapper tests passed. Perl syntax and critic c
 Perl passed all 1011 tests. MATLAB replay passed 3038 rows with zero differences and lint checks passed. Gate reached Excel checks.
 Excel passed 39 Node tests, replay across all 45 functions, lint, metadata, and build checks. XLL cross build passed; its lint and Windows harness checks remain in progress.
 Gate reached XLL Wine harness after all preceding checks passed, then Wine could not create its server directory in read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR in /tmp as well as writable lint caches; no source changes.
+Direct Wine retry with both XDG_RUNTIME_DIR and TMPDIR under /tmp still attempts read-only /run/user/1000; XLL Windows harness cannot run in this sandbox. Source work, full-standard Go lint, focused Go/cgo race tests, and all gate checks before that harness pass.
