@@ -9,3 +9,4 @@ Reviewed inherited fixes against task base: checked cgo errors, explicit C value
 Cgo and pure-Go race tests both passed. Gate workspace Rust tests, C replay, wasm host tests, and doctests passed; gate is compiling the no_std test run.
 - 2026-12-06T18:01:21Z launcher: no commit for 60 s; 278 s elapsed. Files changed so far: docs/worker-notes/demand-5377f3e805fd4cb3a6fb01c9ea394ef1.md, go/cylinder_enclosure_test.go, go/float.go, go/offset_rectangles.go, go/rectangle_pairs.go.
 No_std tests, warning-free rustdoc, and microcontroller build passed. All six scoped files have no lint suppression markers. Awaiting remaining full-gate wrapper and cross-build checks.
+Gate stopped at staticcheck because the default cache directory is read-only, after passing C smoke and wasm example checks. Rerunning unchanged gate with writable /tmp lint caches and the existing Go build cache.
