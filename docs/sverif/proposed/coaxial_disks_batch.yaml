@@ -1,0 +1,30 @@
+name: coaxial_disks_batch
+module: disk_pairs
+status: proposed
+row: EXPANSION-C5
+functions: [coaxial_disks_batch]
+signatures: |
+  pub fn coaxial_disks_batch<T: Float>(inputs: &[[T; 3]], out: &mut [Result<T, Error>]) -> Result<(), Error>
+summary: "Caller-owned batch of radius/radius/separation triples, preserving a result per element"
+fixture: "proposed generator-owned scalar rows grouped by batch tests; no values created"
+formula: |
+  Require out.len()==inputs.len() before any output write; otherwise InvalidInput:out.
+  Visit inputs in ascending order; out[i]=coaxial_disks(inputs[i][0],inputs[i][1],inputs[i][2]).
+  Each geometry failure is stored in its slot; later slots still run. Return Ok(()) after all slots.
+  Empty matched slices succeed; no allocation, panics or stored error state.
+range_note: "Only a length mismatch fails the outer call and leaves all outputs unchanged. Each item keeps scalar r1,r2,h validation order and NoValue behavior; no clamp. Rust borrowing prevents aliasing. A binding must reject overlapping buffers before conversion and specify per-slot C status/details; no unsafe added to core."
+citations:
+  - source: "Repository spec/disk_pairs.yaml and docs/sverif/dod.md; local batch contract, MIT OR Apache-2.0"
+    locator: "disk_pairs signatures/range_note/validation; dod D5 and D7"
+    read: direct
+validation:
+  - route: O
+    what: "Future generated 70-digit disk references per item, independent S disk integrals and existing header rules; f32 uses separately rounded inputs. No Rust call in generation."
+    test: tests/coaxial_disks_batch.rs
+  - route: X
+    what: "Future independent scipy 1.18.1 disk quadrature for representative f64 items; explicit unavailable X entries retained elsewhere."
+    test: tests/coaxial_disks_batch.rs
+  - route: P
+    what: "Given mixed valid/invalid triples, when the batch runs, then every slot equals its scalar Result bitwise including error identity. Check empty/single/multiple items, mismatched lengths leaving sentinels unchanged, failure followed by success, repeat calls and both precisions. Every test under one minute."
+    test: tests/coaxial_disks_batch.rs
+types: [f32, f64]
