@@ -6,3 +6,4 @@ Read scope, provenance, public exports and all spec inventories; deferred finite
 - 2026-12-06T21:27:21Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-b6055cef03fe4e7f9646e3d70ea63acf.md.
 Drafted 13 candidates with source/licence dispositions, binding-inclusive row estimates and a ranked list; network/source inventories remain explicitly skipped. Writing five convenience specs with independent validation routes next.
 - 2026-12-06T21:28:52Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/sverif/expansion.md, docs/worker-notes/demand-b6055cef03fe4e7f9646e3d70ea63acf.md.
+Wrote five proposed specs and started the unchanged project gate with run-local temporary/cache folders. Checking document shape, ranked links, line budget and endpoint coordinate conventions while it runs.

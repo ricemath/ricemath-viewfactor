@@ -1,0 +1,33 @@
+name: parallel_strips_endpoints
+module: strips_2d
+status: proposed
+row: EXPANSION-C3
+functions: [parallel_strips_endpoints]
+signatures: |
+  pub fn parallel_strips_endpoints<T: Float>(a0: T, a1: T, b0: T, b1: T, h: T) -> Result<T, Error>
+summary: "Facing infinitely long parallel strips represented by transverse intervals at separation h"
+fixture: "proposed generator-owned endpoint rows; no values created"
+formula: |
+  With D(u,v)=hypot(v-u,h), F=(D(a0,b1)+D(a1,b0)-D(a0,b0)-D(a1,b1))/(2*(a1-a0)).
+  Proposed operation order: validate a0,a1,b0,b1,h; form widths a1-a0,b1-b0 and offset b0-a0
+  in T, reject nonfinite widths/offset with NoValue, then use parallel_strips_offset(width1,width2,offset,h).
+  Confirm offset convention against the public scalar contract before implementation.
+range_note: "All endpoints finite and signed; a1>a0 (InvalidInput:a1), b1>b0 (InvalidInput:b1); h finite positive. Check a0, then a1 including ordering, then b0, then b1 including ordering, then h. Derived overflow gives NoValue. No clamp, no empirical validity interval; caller-type intermediates."
+citations:
+  - source: "Repository spec/strips_2d.yaml; local endpoint algebra, MIT OR Apache-2.0"
+    locator: "signatures, formula, range_note"
+    read: direct
+  - source: "Hottel, H. C. and Sarofim, A. F., Radiative Transfer; unread background only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Future 70-digit endpoint-distance formula with independent S line integral; generated rounded-input fixtures and mirror bounds include endpoint subtraction and absolute string terms. Include nearly cancelling thin/far strips."
+    test: tests/parallel_strips_endpoints.rs
+  - route: X
+    what: "Future scipy 1.18.1 quadrature of the independent 2D kernel over both strips; f64 subset, separate bound."
+    test: tests/parallel_strips_endpoints.rs
+  - route: P
+    what: "Given valid intervals, when translated together or reflected, then F is invariant within bounds; width reciprocity and target splitting hold. Check equal/opposed reduction, negative offsets, subnormal widths, overflow, reversed/equal bounds and input precedence; tests under one minute."
+    test: tests/parallel_strips_endpoints.rs
+types: [f32, f64]
