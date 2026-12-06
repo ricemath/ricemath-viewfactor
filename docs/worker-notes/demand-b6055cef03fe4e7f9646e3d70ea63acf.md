@@ -4,3 +4,4 @@ Will use repository evidence without network access and record research that rem
 Will validate candidate coverage and run the project gate with local temporary and cache folders.
 Read scope, provenance, public exports and all spec inventories; deferred finite cylinders, perpendicular offsets and networks already have implemented specs, so expansion must distinguish reconciliation from new work.
 - 2026-12-06T21:27:21Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-b6055cef03fe4e7f9646e3d70ea63acf.md.
+Drafted 13 candidates with source/licence dispositions, binding-inclusive row estimates and a ranked list; network/source inventories remain explicitly skipped. Writing five convenience specs with independent validation routes next.
