@@ -28,7 +28,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	marked := regexp.MustCompile(`(?ms)^\t// docs:start\n(.*?)^\t// docs:end$`).FindAllStringSubmatch(source, -1)
+	marked := regexp.MustCompile(`(?m)^\t// docs:start\n((?s:.*?))\t// docs:end$`).FindAllStringSubmatch(source, -1)
 	if len(marked) != 2 {
 		t.Fatalf("got %d marked examples, want 2", len(marked))
 	}
