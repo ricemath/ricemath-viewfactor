@@ -374,7 +374,7 @@ step "Python: wheel build, install and replay"
   grep -q '^pyrmviewfactor/_lib/[^ ]*ricemath_viewfactor_capi' <<<"$wheel_files" ||
     fail "wheel does not hold pyrmviewfactor/_lib/ with the C library"
   python3 -m venv --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
+  target/wheel-venv/bin/python -m pip --disable-pip-version-check --quiet install --no-deps --no-index "${wheels[0]}"
   mkdir -p target/wheel-run
   (
     cd target/wheel-run
