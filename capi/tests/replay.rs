@@ -822,7 +822,9 @@ macro_rules! later_table {
             let cols: Vec<&str> = lines.next().expect("columns").split('\t').collect();
             let col = |n: &str| cols.iter().position(|c| *c == n).expect(n);
             let skip = ["function", "error", "o", "o_dec", "scale", "k", "x"];
-            let acols: Vec<usize> = (0..cols.len()).filter(|&i| !skip.contains(&cols[i])).collect();
+            let acols: Vec<usize> = (0..cols.len())
+                .filter(|&i| !skip.contains(&cols[i]))
+                .collect();
             for line in lines {
                 let f: Vec<&str> = line.split('\t').collect();
                 if f[col("error")] != "-" {
@@ -851,7 +853,11 @@ macro_rules! later_table {
                     let mut changed = args.clone();
                     changed[k] = T::from_f64(bad);
                     let o = call(name, &changed).expect(name);
-                    assert!(o.problems.is_empty(), "{name} argument {k}={bad}: {:?}", o.problems);
+                    assert!(
+                        o.problems.is_empty(),
+                        "{name} argument {k}={bad}: {:?}",
+                        o.problems
+                    );
                     calls += 1;
                     invalid += usize::from(o.c_code != 0);
                 }
@@ -862,19 +868,55 @@ macro_rules! later_table {
 
     fn gray_nulls<T: Bits>(
         f: unsafe extern "C" fn(
-            usize, *const T, usize, *const T, usize, *const T, usize, *const T, usize,
-            *mut T, usize, *mut T, usize, *mut RmViewfactorErrorDetail,
+            usize,
+            *const T,
+            usize,
+            *const T,
+            usize,
+            *const T,
+            usize,
+            *const T,
+            usize,
+            *mut T,
+            usize,
+            *mut T,
+            usize,
+            *mut RmViewfactorErrorDetail,
         ) -> i32,
     ) {
         let (v, mut w, mut q) = ([T::ZERO; 4], [T::ZERO; 4], [T::ZERO; 4]);
         let (wp, qp) = (w.as_mut_ptr(), q.as_mut_ptr());
-        for (i, field) in ["f", "area", "emissivity", "eb", "work", "q"].into_iter().enumerate() {
+        for (i, field) in ["f", "area", "emissivity", "eb", "work", "q"]
+            .into_iter()
+            .enumerate()
+        {
             check_null::<T>(1 + 2 * i, field, |_, d| {
-                let c = |j: usize| if j == i { core::ptr::null() } else { v.as_ptr() };
+                let c = |j: usize| {
+                    if j == i {
+                        core::ptr::null()
+                    } else {
+                        v.as_ptr()
+                    }
+                };
                 let m = |j: usize, p: *mut T| if j == i { null_mut() } else { p };
                 // SAFETY: the null pointer is rejected before any read; the others are valid for 4 items.
                 unsafe {
-                    f(2, c(0), 4, c(1), 4, c(2), 4, c(3), 4, m(4, wp), 4, m(5, qp), 4, d)
+                    f(
+                        2,
+                        c(0),
+                        4,
+                        c(1),
+                        4,
+                        c(2),
+                        4,
+                        c(3),
+                        4,
+                        m(4, wp),
+                        4,
+                        m(5, qp),
+                        4,
+                        d,
+                    )
                 }
             });
         }
@@ -891,6 +933,9 @@ macro_rules! later_table {
         let (c32, i32_) = later_mutations::<f32>(f32s, later32);
         assert!(i64_ > 0 && i32_ > 0, "mutations must reach invalid codes");
         println!("later mutations: f64 {c64} calls {i64_} invalid; f32 {c32} calls {i32_} invalid");
-        println!("later null/mutation seconds {:.2}", t.elapsed().as_secs_f64());
+        println!(
+            "later null/mutation seconds {:.2}",
+            t.elapsed().as_secs_f64()
+        );
     }
 }
