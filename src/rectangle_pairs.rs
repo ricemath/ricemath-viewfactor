@@ -61,6 +61,9 @@ fn d_term<T: Float>(x: T, p: T, q: T) -> T {
 ///
 /// The three lengths are in one unit; only their ratios count.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `a`, `b`, `c` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for equal, directly opposed, facing rectangles in parallel planes.
@@ -131,6 +134,9 @@ fn log_part<T: Float>(u: T, v: T, r: T, r2: T) -> T {
 ///
 /// The three lengths are in one unit; only their ratios count. `F21` follows by
 /// [`reciprocity`](crate::reciprocity) with the areas `w l` and `h l`.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `w`, `h`, `l` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
 /// # Usage
 ///

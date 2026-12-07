@@ -19,6 +19,9 @@ use crate::float::Float;
 /// Method: `f12 = 0` gives 0; else `r = f12 * (a1 / a2)`. A result greater than 1 by at
 /// most `2 eps` (rounding) gives exactly 1.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `f12` finite in `[0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use a known dimensionless `f12` to obtain the reverse view factor `f21`.
@@ -76,6 +79,9 @@ pub fn reciprocity<T: Float>(f12: T, a1: T, a2: T) -> Result<T, Error> {
 /// Method: the sum `s` of the items in the order of the slice, `r = 1 - s`. A negative `r`
 /// of at most `n eps` (`n` the number of items; rounding of the sum) gives exactly 0.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: each item finite in `[0, 1]` (dimensionless view factors). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use to find the last unknown view factor from one surface of a closed enclosure.
@@ -123,6 +129,10 @@ pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
 }
 
 /// Gray diffuse two-surface enclosure exchange factor, normalized to area `a1`.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless exchange factor.
+///
 /// # Usage
 /// Call it with the emissivities, the areas and the view factor `f12` of the two surfaces.
 /// Multiply the result by `sigma*a1*(T1^4-T2^4)` to get the heat transfer.
@@ -143,6 +153,10 @@ pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 }
 
 /// Exchange between two gray diffuse surfaces with a third, adiabatic surface.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless exchange factor.
+///
 /// # Usage
 /// Same arguments as [`two_surface_exchange`]; `f12` is the direct view factor between the two
 /// surfaces, and the third surface re-radiates all it receives.
@@ -171,6 +185,10 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 }
 
 /// Exchange factor for infinite parallel gray plates with `shields` identical shields.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `e1`, `e2`, `e_shield` in `(0, 1]` (dimensionless); `shields` is a count. The result is a dimensionless exchange factor.
+///
 /// # Usage
 /// Pass the emissivities of the two plates, the emissivity of the shields and the shield count.
 /// Zero shields gives the plain two-plate result.
@@ -223,6 +241,10 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
 }
 
 /// Net outward heat flows of an n-surface gray diffuse enclosure.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `n >= 1`; `f` finite in `[0, 1]` (dimensionless), `area` finite and > 0 (area unit A), `emissivity` in `(0, 1]`, `eb` finite and >= 0 (power per area, unit E). Each `q` is a heat flow in units of E times A.
+///
 /// # Usage
 /// Supply row-major `f` (n by n, finite in `[0,1]`), positive areas, emissivities in (0,1], and finite
 /// nonnegative black-body emissive powers `eb`. Reciprocity is the caller's responsibility.
