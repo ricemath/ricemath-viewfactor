@@ -10,6 +10,12 @@ use ricemath_viewfactor::{Float, Rect};
 
 use crate::raise;
 
+/// Run pure math (no Python callback) with the GIL released. pyo3 0.30 names the
+/// `allow_threads` of earlier versions `Python::detach`.
+fn allow_threads<R: Send>(py: Python<'_>, f: impl FnOnce() -> R + Send) -> R {
+    py.detach(f)
+}
+
 /// A float type of the public functions: `f64` (no suffix) or `f32` (suffix `_f32`).
 trait Real: Element + Float + Copy + Send + Sync + 'static {
     /// The value of a Python float, rounded as `ctypes` rounds it for this C type.
@@ -19,7 +25,7 @@ trait Real: Element + Float + Copy + Send + Sync + 'static {
     /// The value of one native-endian item of raw bytes.
     fn of_bytes(b: &[u8]) -> Option<Self>;
     /// The Python float of the value.
-    fn to_f64(self) -> f64;
+    fn as_python(self) -> f64;
 }
 
 impl Real for f64 {
@@ -32,7 +38,7 @@ impl Real for f64 {
     fn of_bytes(b: &[u8]) -> Option<Self> {
         b.try_into().ok().map(f64::from_ne_bytes)
     }
-    fn to_f64(self) -> f64 {
+    fn as_python(self) -> f64 {
         self
     }
 }
@@ -51,7 +57,7 @@ impl Real for f32 {
     fn of_bytes(b: &[u8]) -> Option<Self> {
         b.try_into().ok().map(f32::from_ne_bytes)
     }
-    fn to_f64(self) -> f64 {
+    fn as_python(self) -> f64 {
         f64::from(self)
     }
 }
@@ -72,7 +78,7 @@ fn values<T: Real>(obj: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
     }
     if let Ok(buffer) = PyBuffer::<u8>::get(obj) {
         let bytes = buffer.to_vec(py)?;
-        let size = core::mem::size_of::<T>();
+        let size = size_of::<T>();
         if bytes.len() % size != 0 {
             return Err(PyTypeError::new_err(format!(
                 "raw bytes length must be a multiple of {size}"
@@ -110,7 +116,7 @@ fn point<T: Real>(obj: &Bound<'_, PyAny>) -> PyResult<[T; 3]> {
 /// Copy a solved buffer into a caller sequence (`target[:] = values`), as the ctypes layer does.
 fn copy_back<T: Real>(target: &Bound<'_, PyAny>, solved: &[T]) -> PyResult<()> {
     let py = target.py();
-    let list = PyList::new(py, solved.iter().map(|v| v.to_f64()))?;
+    let list = PyList::new(py, solved.iter().map(|v| v.as_python()))?;
     target.set_item(PySlice::full(py), list)
 }
 
@@ -122,7 +128,7 @@ fn rectangle_pair<T: Real>(
 ) -> PyResult<T> {
     let py = r1.py();
     let (a, b) = (rect::<T>(r1)?, rect::<T>(r2)?);
-    py.allow_threads(|| match z {
+    allow_threads(py, || match z {
         Some(z) => ricemath_viewfactor::parallel_rectangles_offset(a, b, z),
         None => ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset(a, b),
     })
@@ -133,14 +139,14 @@ fn rectangle_pair<T: Real>(
 fn summation<T: Real>(known: &Bound<'_, PyAny>) -> PyResult<T> {
     let py = known.py();
     let known = values::<T>(known)?;
-    py.allow_threads(|| ricemath_viewfactor::summation_remainder(&known))
+    allow_threads(py, || ricemath_viewfactor::summation_remainder(&known))
         .map_err(|e| raise(py, &e, &["known", "known_len", "out"]))
 }
 
 /// Exchange between gray plates with radiation shields.
 fn shielded<T: Real>(py: Python<'_>, e: [T; 3], shields: u32) -> PyResult<T> {
     let [e1, e2, e_shield] = e;
-    py.allow_threads(|| {
+    allow_threads(py, || {
         ricemath_viewfactor::relations::shielded_plates_exchange(e1, e2, e_shield, shields)
     })
     .map_err(|e| raise(py, &e, &["e1", "e2", "e_shield", "shields"]))
@@ -154,8 +160,10 @@ fn triangle<T: Real>(
 ) -> PyResult<T> {
     let py = p0.py();
     let (p0, p1, p2) = (point::<T>(p0)?, point::<T>(p1)?, point::<T>(p2)?);
-    py.allow_threads(|| ricemath_viewfactor::sphere_views::sphere_to_triangle(p0, p1, p2))
-        .map_err(|e| raise(py, &e, &["p0", "p1", "p2"]))
+    allow_threads(py, || {
+        ricemath_viewfactor::sphere_views::sphere_to_triangle(p0, p1, p2)
+    })
+    .map_err(|e| raise(py, &e, &["p0", "p1", "p2"]))
 }
 
 /// The C input names of `gray_enclosure_heat_flows` (positions as in the C interface).
@@ -183,7 +191,7 @@ fn enclosure<T: Real>(n: usize, inputs: [&Bound<'_, PyAny>; 6]) -> PyResult<()> 
     let (f, area) = (values::<T>(f)?, values::<T>(area)?);
     let (emissivity, eb) = (values::<T>(emissivity)?, values::<T>(eb)?);
     let (mut w, mut flows) = (values::<T>(work)?, values::<T>(q)?);
-    py.allow_threads(|| {
+    allow_threads(py, || {
         ricemath_viewfactor::relations::gray_enclosure_heat_flows(
             n,
             &f,
@@ -219,7 +227,7 @@ macro_rules! scalars {
         #[doc = concat!("`", stringify!($core), "` in `", stringify!($t), "`.")]
         #[pyfunction]
         fn $name(py: Python<'_>, $($arg: $t),+) -> PyResult<$t> {
-            py.allow_threads(|| $core($($arg),+))
+            allow_threads(py, || $core($($arg),+))
                 .map_err(|e| raise(py, &e, &[$(stringify!($arg)),+]))
         }
     };
@@ -293,7 +301,11 @@ macro_rules! special {
         }
         /// View factor of a sphere to a triangle (three points of three coordinates).
         #[pyfunction]
-        fn $st(p0: &Bound<'_, PyAny>, p1: &Bound<'_, PyAny>, p2: &Bound<'_, PyAny>) -> PyResult<$t> {
+        fn $st(
+            p0: &Bound<'_, PyAny>,
+            p1: &Bound<'_, PyAny>,
+            p2: &Bound<'_, PyAny>,
+        ) -> PyResult<$t> {
             triangle::<$t>(p0, p1, p2)
         }
         /// Gray enclosure heat flows; `work` and `q` get the solved values.
