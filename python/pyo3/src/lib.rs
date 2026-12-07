@@ -94,7 +94,8 @@ fn reciprocity(py: Python<'_>, f12: f64, a1: f64, a2: f64) -> PyResult<f64> {
 
 /// The module `pyrmviewfactor._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let base = py.get_type::<ViewfactorError>();
     m.add("ViewfactorError", &base)?;
