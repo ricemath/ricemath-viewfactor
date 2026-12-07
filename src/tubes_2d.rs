@@ -28,6 +28,9 @@ use crate::float::Float;
 /// `r` and `d` are checked first, in that order: each must be finite and greater than 0,
 /// then `d >= 2 r`.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r`, `d` finite and > 0, `d >= 2 r`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for two equal, separate, infinitely long parallel cylinders; use
@@ -78,6 +81,9 @@ pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error> {
 /// The outer cylinder sees the inner one with this factor; the rest of its view is of
 /// itself. `r_inner` and `r_outer` are checked first, in that order: each must be finite
 /// and greater than 0, then `r_outer > r_inner`.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r_inner`, `r_outer` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
 /// # Usage
 ///
@@ -131,6 +137,9 @@ pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error
 ///
 /// `d` and `s` are checked first, in that order: each must be finite and greater than 0,
 /// then `s >= d`.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `d`, `s` finite and > 0, `s >= d`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
 /// # Usage
 ///
@@ -189,6 +198,9 @@ pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error> {
 ///
 /// Inputs are checked first, in order: `r` finite and greater than 0; `b1` and `b2` finite;
 /// `b2 > b1`; `c` finite and greater than 0; `c > r` (the cylinder must not meet the plane).
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r`, `c` finite and > 0, `c > r`, finite `b1 < b2`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
 /// # Usage
 ///
@@ -255,6 +267,9 @@ pub fn strip_to_cylinder<T: Float>(r: T, b1: T, b2: T, c: T) -> Result<T, Error>
 ///
 /// `r1`, `r2` and `d` are checked first, in that order: each must be finite and greater than
 /// 0, then `d >= r1 + r2`.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r1`, `r2`, `d` finite and > 0, `d >= r1 + r2`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
 /// # Usage
 ///

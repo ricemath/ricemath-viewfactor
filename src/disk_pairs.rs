@@ -41,6 +41,9 @@ fn disk<T: Float>(r1: T, r2: T, h: T) -> T {
 ///
 /// `r1`, `r2` and `h` are each finite and greater than 0.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r1`, `r2`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for two facing parallel disks sharing an axis; use
@@ -90,6 +93,9 @@ pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
 /// `r1` and `h` are finite and greater than 0, `r_inner` is finite and at least 0, and
 /// `r_outer` is finite, greater than 0, and greater than `r_inner`.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r1`, `h` finite and > 0, finite `0 <= r_inner < r_outer`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for a disk facing a coaxial parallel ring; use [`coaxial_disks`] for a full target.
@@ -137,6 +143,10 @@ pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) ->
 }
 
 /// View factor from a coaxial parallel annulus to a disk.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: finite `0 <= r_inner < r_outer`, `r2`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 /// Finite lengths in one unit: `0 <= r_inner < r_outer`, `r2 > 0`, `h > 0`.
 /// With `G(r) = coaxial_disks(r, r2, h)`, evaluate
@@ -174,6 +184,10 @@ pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) ->
 }
 
 /// View factor between coaxial parallel annuli, using disk superposition and reciprocity.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: finite `0 <= r1_inner < r1_outer`, `0 <= r2_inner < r2_outer`, `h > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 /// Finite lengths in one unit: `0 <= r1_inner < r1_outer`,
 /// `0 <= r2_inner < r2_outer`, `h > 0`. Uses the source-area formula of

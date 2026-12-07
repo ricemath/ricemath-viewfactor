@@ -64,6 +64,9 @@ fn corner<T: Float>(x: T, y: T) -> T {
 ///
 /// Coordinates and `z` are in one unit; only their ratios count.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: finite [`Rect`] bounds with `x0 < x1`, `y0 < y1`, and `z` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for facing parallel rectangles with parallel edges, including unequal or shifted ones.
@@ -148,6 +151,9 @@ fn perpendicular_corner<T: Float>(x: T, z: T, d: T) -> T {
 /// `H = (d^2-r^2)/4 ln(r^2+d^2) + r d atan(d/r), r = hypot(x,z)`
 /// `H(0,0,d) = d^2/2 ln(abs(d)); H(0,0,0) = 0; H(x,z,0) = -r^2/2 ln(r).`
 /// Nonnegative x lower bounds; arbitrary y intervals. One unit; no clamping.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: finite [`Rect`] bounds with `x0 < x1`, `y0 < y1`, and `x0 >= 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
 /// # Usage
 /// Pass the two [`Rect`] values: `r1` in the plane z = 0 and `r2` in the plane x = 0.
