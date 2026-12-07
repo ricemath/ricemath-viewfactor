@@ -220,8 +220,7 @@ def evaluate(name: str, a: list, dtype: type | None) -> tuple[list, object]:
     """O and component scales from the existing oracle; mirrors never call the crate."""
     m = mp if dtype is None else np
     if name in fm.O_TABLE:
-        o = fm.O_TABLE[name](*a) if dtype is None else getattr(mirror, name)(dtype, *a)
-        return [o], gf.scale_of(name, [mp.mpf(float(v)) for v in a], mp.mpf(float(o)))
+        return original_values(name, a, dtype)
     if name.startswith("annulus_to_"):
         args = a if name.endswith("annulus") else [a[0], a[1], 0 * a[0], a[2], a[3]]
         disk = (
@@ -267,6 +266,13 @@ def evaluate(name: str, a: list, dtype: type | None) -> tuple[list, object]:
         )
     else:
         return network_values(a, dtype)
+    return [o], scale
+
+
+def original_values(name: str, a: list, dtype: type | None) -> tuple[list, object]:
+    """Evaluate the original formula/mirror and its prescribed cancellation scale."""
+    o = fm.O_TABLE[name](*a) if dtype is None else getattr(mirror, name)(dtype, *a)
+    scale = gf.scale_of(name, [mp.mpf(float(v)) for v in a], mp.mpf(float(o)))
     return [o], scale
 
 
