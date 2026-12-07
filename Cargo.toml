@@ -9,6 +9,17 @@ readme = "README.md"
 keywords = ["view-factor", "radiation", "heat-transfer", "configuration-factor", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-viewfactor-rust"
+# Files of the crates.io package. The paths after "/Cargo.toml" are read by tests (see
+# docs/release-checklist-0.1.md); tools/gate.sh checks this list.
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/PLAN.md", "/docs/guide/**", "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md",
+    "/docs/go.md", "/docs/matlab.md", "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
+    "/docs/metadata.toml", "/docs/validation-report.json", "/tools/gate.sh",
+    "/tools/oracle/README.md",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
