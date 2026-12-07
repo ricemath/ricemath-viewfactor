@@ -3,7 +3,7 @@
 //! through the buffer protocol; a core error raises the class that the ctypes layer raises.
 
 use pyo3::buffer::{Element, PyBuffer};
-use pyo3::exceptions::{PyTypeError, PyValueError};
+use pyo3::exceptions::{PyOverflowError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyFloat, PyList, PySlice};
 use ricemath_viewfactor::{Float, Rect};
@@ -136,6 +136,17 @@ fn summation<T: Real>(known: &Bound<'_, PyAny>) -> PyResult<T> {
     let known = values::<T>(known)?;
     allow_threads(py, || ricemath_viewfactor::summation_remainder(&known))
         .map_err(|e| raise(py, &e, &["known", "known_len", "out"]))
+}
+
+/// The shield count as `u32`; out of range raises the `OverflowError` of the ctypes layer.
+fn shield_count(py: Python<'_>, shields: &Bound<'_, PyAny>) -> PyResult<u32> {
+    shields.extract::<u32>().map_err(|e| {
+        if e.is_instance_of::<PyOverflowError>(py) {
+            PyOverflowError::new_err("shields must fit uint32")
+        } else {
+            e
+        }
+    })
 }
 
 /// Exchange between gray plates with radiation shields.
@@ -291,8 +302,14 @@ macro_rules! special {
         }
         /// Exchange between gray plates with radiation shields.
         #[pyfunction]
-        fn $sp(py: Python<'_>, e1: $t, e2: $t, e_shield: $t, shields: u32) -> PyResult<$t> {
-            shielded::<$t>(py, [e1, e2, e_shield], shields)
+        fn $sp(
+            py: Python<'_>,
+            e1: $t,
+            e2: $t,
+            e_shield: $t,
+            shields: &Bound<'_, PyAny>,
+        ) -> PyResult<$t> {
+            shielded::<$t>(py, [e1, e2, e_shield], shield_count(py, shields)?)
         }
         /// View factor of a sphere to a triangle (three points of three coordinates).
         #[pyfunction]
