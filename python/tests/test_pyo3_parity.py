@@ -8,7 +8,7 @@ import math
 import os
 import re
 import struct
-from array import array
+from array import array, typecodes
 from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
@@ -155,7 +155,7 @@ def test_buffer_protocol_inputs(native: ModuleType) -> None:
         packed = array(code, values)
         for given in (packed.tobytes(), packed, memoryview(packed), array("d", values)):
             assert struct.pack("<d", getattr(native, name)(given)) == struct.pack("<d", expected)
-        wrong = array("q", [1, 2, 3])
+        wrong = array("w" if "w" in typecodes else "u", "abc")
         with pytest.raises(TypeError):
             getattr(vf, name)(wrong)
         with pytest.raises(TypeError):
