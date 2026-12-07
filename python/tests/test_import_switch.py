@@ -40,9 +40,10 @@ def probe(where: Path) -> dict:
     """Import a copy of the package from `where` in a new interpreter and return its report."""
     names = sorted(n for n in EXPECTED if n.removesuffix("_f32") in _common.FUNCTIONS)
     env = {k: v for k, v in os.environ.items() if k != "RICEMATH_VIEWFACTOR_PYO3"}
-    env.update(PYTHONPATH=str(where), PYTHONDONTWRITEBYTECODE="1", PROBE_FUNCTIONS=json.dumps(names))
+    env.update(PYTHONPATH=str(where), PYTHONDONTWRITEBYTECODE="1", PROBE_CODE=PROBE)
+    env.update(PROBE_FUNCTIONS=json.dumps(names))
     result = subprocess.run(
-        [sys.executable, "-c", PROBE],
+        [sys.executable, "-c", "import os; exec(os.environ['PROBE_CODE'])"],
         env=env,
         capture_output=True,
         text=True,
