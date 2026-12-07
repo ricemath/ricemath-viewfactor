@@ -1,0 +1,28 @@
+{
+  "point": "The packet requires an explicit f32 policy in every public function doc, but its allowed paths list only src/lib.rs, src/float.rs, docs/sverif/report.md and tools/gate.sh. May the function-module doc comments also be edited?",
+  "options": [
+    {
+      "text": "Authorize documentation-only edits in src/*.rs to finish the per-function policy criterion.",
+      "pros": [
+        "Completes the stated documentation goal.",
+        "Keeps implementation and dependencies unchanged."
+      ],
+      "cons": [
+        "Requires owner authorization beyond the listed allowed paths.",
+        "Requires another doc review and gate run."
+      ]
+    },
+    {
+      "text": "Keep the listed allowed paths and retain the remaining per-function documentation gap.",
+      "pros": [
+        "Preserves the current path boundary.",
+        "Retains the tested VERSION and Float examples."
+      ],
+      "cons": [
+        "Leaves the second criterion incomplete.",
+        "D6.5 cannot truthfully be marked yes."
+      ]
+    }
+  ],
+  "recommended": 1
+}
