@@ -16,6 +16,25 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+/// Its operations use the caller's type: `f32` operations use the single-precision
+/// `libm` functions, and `f64` operations use their double-precision counterparts.
+/// There is no implicit promotion to `f64`; [`Float::to_f64`] and
+/// [`Float::from_f64`] are explicit conversions. Function-specific intermediate
+/// rounding is described by the crate's [arithmetic policy](crate#floating-point-arithmetic-policy).
+///
+/// ```
+/// use ricemath_viewfactor::Float;
+///
+/// // A generic operation uses the selected type and libm in either build mode.
+/// fn diagonal<T: Float>(width: T, height: T) -> T {
+///     Float::hypot(width, height)
+/// }
+///
+/// assert_eq!(diagonal(3.0_f32, 4.0_f32), 5.0_f32);
+/// assert_eq!(diagonal(3.0_f64, 4.0_f64), 5.0_f64);
+/// assert_eq!(<f32 as Float>::from_f64(0.5), 0.5_f32);
+/// assert_eq!(Float::to_f64(0.5_f32), 0.5_f64);
+/// ```
 pub trait Float:
     Copy
     + Debug

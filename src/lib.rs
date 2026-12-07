@@ -12,6 +12,17 @@
 //! The crate is unit-neutral: give all lengths of one call in one unit; a view factor
 //! depends only on their ratios. Angles are in radians.
 //!
+//! # Floating-point arithmetic policy
+//!
+//! General algorithms and types use the caller's type: `f32` arithmetic for `f32`
+//! inputs and `f64` arithmetic for `f64` inputs. A formula with published `f64`
+//! coefficients uses `f64` intermediates and rounds once to the result type.
+//! This does not promote all closed-form geometry calculations to `f64`.
+//! The finite coaxial-cylinder functions have a spec-specific exception: `f32`
+//! inputs use `f64` geometry intermediates, rounded to `f32` before reciprocity
+//! and the enclosure sum (`spec/coaxial_cylinders.yaml`). [`Float`] describes
+//! the primitive operations; each function's input domain and units still apply.
+//!
 //! All modules are written. Every function and [`Rect`] are available at the crate root
 //! and through their module paths, for example
 //! `ricemath_viewfactor::rectangle_pairs::parallel_rectangles`.
@@ -67,6 +78,15 @@ pub use tubes_2d::{
 };
 
 /// The crate version, from `Cargo.toml`.
+///
+/// ```
+/// use ricemath_viewfactor::VERSION;
+///
+/// // The version has three numeric components, such as major.minor.patch.
+/// let components: Vec<_> = VERSION.split('.').collect();
+/// assert_eq!(components.len(), 3);
+/// assert!(components.iter().all(|part| part.parse::<u64>().is_ok()));
+/// ```
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]
