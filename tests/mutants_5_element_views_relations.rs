@@ -30,8 +30,16 @@ fn disk_offset_closed_form(r: f64, h: f64, e: f64) -> f64 {
 fn zero_hole_and_zero_source_hole_match_disk_to_disk() {
     // Equal coaxial disks r = h = 1: F = (3 - sqrt 5)/2; reciprocity gives the same both ways.
     let full = (3.0 - 5.0_f64.sqrt()) / 2.0;
-    close(disk_to_coaxial_annulus(1.0_f64, 0.0, 1.0, 1.0).unwrap(), full, 1e-15);
-    close(annulus_to_coaxial_disk(0.0_f64, 1.0, 1.0, 1.0).unwrap(), full, 1e-15);
+    close(
+        disk_to_coaxial_annulus(1.0_f64, 0.0, 1.0, 1.0).unwrap(),
+        full,
+        1e-15,
+    );
+    close(
+        annulus_to_coaxial_disk(0.0_f64, 1.0, 1.0, 1.0).unwrap(),
+        full,
+        1e-15,
+    );
     // A zero inner radius gives a value with a positive sign bit and no NaN.
     let f32_full = disk_to_coaxial_annulus(2.0_f32, 0.0, 3.0, 0.5).unwrap();
     assert!(f32_full.is_finite() && f32_full > 0.0);
@@ -73,16 +81,29 @@ fn disk_offset_with_equal_lengths() {
 
 #[test]
 fn annulus_offset_with_equal_lengths() {
-    for (ri, ro, h, e) in [(0.5, 1.0, 1.0, 1.0), (0.5, 2.0, 2.0, 0.0), (1.0, 2.0, 1.0, 2.0)] {
+    for (ri, ro, h, e) in [
+        (0.5, 1.0, 1.0, 1.0),
+        (0.5, 2.0, 2.0, 0.0),
+        (1.0, 2.0, 1.0, 2.0),
+    ] {
         let want = disk_offset_closed_form(ro, h, e) - disk_offset_closed_form(ri, h, e);
-        close(element_to_parallel_annulus_offset(ri, ro, h, e).unwrap(), want, 1e-14);
+        close(
+            element_to_parallel_annulus_offset(ri, ro, h, e).unwrap(),
+            want,
+            1e-14,
+        );
     }
 }
 
 #[test]
 fn perpendicular_offset_with_equal_extents() {
     // Equal x1 for both rectangles and the y extent equal to that scale.
-    let r = Rect { x0: 0.0_f64, x1: 2.0, y0: 0.0, y1: 2.0 };
+    let r = Rect {
+        x0: 0.0_f64,
+        x1: 2.0,
+        y0: 0.0,
+        y1: 2.0,
+    };
     close(
         perpendicular_rectangles_offset(r, r).unwrap(),
         perpendicular_rectangles(2.0, 2.0, 2.0).unwrap(),
