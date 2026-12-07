@@ -4,7 +4,7 @@ Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
 The oracle is tools/oracle/formulas.py (route O, mpmath at 50 digits). The inputs are chosen
 here (inputs are not reference values); every value comes from the oracle. A point is dropped
 when its inputs, rounded to f64 or to f32, equal an input row of a fixture file.
-The X column stays `-`: no authorized upstream implementation is present.
+X uses existing scipy quadrature and numpy solve routes; no upstream source is read.
 --upstream-src is rejected explicitly rather than silently ignoring its argument.
 Requires mpmath and scipy, like the imported oracle module; installs nothing.
 """
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import math
 import struct
 import sys
 from datetime import UTC, datetime
@@ -66,54 +67,201 @@ POINTS: dict[str, list[tuple[float, ...]]] = {
         (0, 1, 0, 1, 30, 31, 30, 31, 1.0),
     ],
 }
-def oracle(name: str, a: tuple[float, ...]) -> object | None:
-    """Evaluate the independent closed form, without calling Rust."""
-    v = [mp.mpf(x) for x in a]
-    return fm.O_TABLE[name](*v)
+# Each added geometry has three different shapes, independently rounded in each type.
+for j in range(3):
+    t = 0.13 + 0.07*j
+    additions = {
+        "annulus_to_coaxial_disk": (t, 1.37, 0.83+j*.11, 1.19),
+        "annulus_to_coaxial_annulus": (t, 1.37, .21, .83+j*.11, 1.19),
+        "element_to_parallel_rectangle_offset": (-.73, 1.21, -.19, .91+t, 1.17),
+        "element_to_perpendicular_rectangle_offset": (1.17, -.73, 1.21, .19, .91+t),
+        "element_to_parallel_disk_offset": (1.21+t, 1.17, .73),
+        "element_to_parallel_annulus_offset": (.21, 1.21+t, 1.17, .73),
+        "sphere_to_parallel_rectangle_offset": (-.73, 1.21, -.19, .91+t, 1.17),
+        "sphere_to_coaxial_annulus": (.21, 1.21+t, 1.17),
+        "sphere_to_triangle": (.13, .21, 1.17, 1.21, .19, 1.17, .27, 1.31+t, 1.17),
+        "perpendicular_rectangles_offset": (.13, 1.21, -.19, .91+t, .21, 1.37, -.31, 1.19),
+        "parallel_cylinders_unequal": (.73, 1.21+t, 3.19),
+        "two_surface_exchange": (.73, .61, 1.21, 2.37, .41+t),
+        "reradiating_exchange": (.73, .61, 1.21, 2.37, .41+t),
+        "shielded_plates_exchange": (.73, .61, .41+t, float(j+1), 0.),
+        # n=2, flattened f, areas, emissivities, blackbody powers.
+        "gray_enclosure_heat_flows": (.5, .5, .25, .75, 1.21, 2.42, .73, .61, 713.+j*31, 219.),
+    }
+    for name in ("outer_to_inner", "inner_to_outer", "outer_to_self", "outer_to_end"):
+        additions["coaxial_cylinders_"+name] = (.73, 1.21+t, 1.37)
+    for name, point in additions.items():
+        POINTS.setdefault(name, []).append(point)
+# Supplement existing points that may collide with fixture grids, preserving geometry.
+for name, candidates in list(POINTS.items()):
+    if name not in fm.O_TABLE:
+        continue
+    base = candidates[0]
+    for factor in (1.03125, 1.09375, 1.15625):
+        if name == "reciprocity":
+            point = (base[0], base[1]*factor, base[2]*factor)
+        elif name == "summation_remainder":
+            point = tuple(v/factor for v in base)
+        else:
+            point = tuple(v if name == "strips_common_edge" and i == 2 else v*factor
+                          for i, v in enumerate(base))
+        candidates.append(point)
+
+np = importlib.import_module("numpy")
+scipy = importlib.import_module("scipy")
+mirror = importlib.import_module("mirror")
+modules = {name: importlib.import_module("gen_"+name) for name in (
+    "annulus_pairs", "element_offset", "element_disk_offset", "sphere_offset",
+    "perp_offset", "coaxial_cylinders", "unequal_tubes", "gray_exchange", "gray_network")}
+gf = importlib.import_module("gen_fixtures")
+
+
+def evaluate(name: str, a: list, dtype: type | None) -> tuple[list, object]:
+    """O and component scales from the existing oracle; mirrors never call the crate."""
+    m = mp if dtype is None else np
+    if name in fm.O_TABLE:
+        o = fm.O_TABLE[name](*a) if dtype is None else getattr(mirror, name)(dtype, *a)
+        return [o], gf.scale_of(name, [mp.mpf(float(v)) for v in a], mp.mpf(float(o)))
+    if name.startswith("annulus_to_"):
+        args = a if name.endswith("annulus") else [a[0], a[1], 0*a[0], a[2], a[3]]
+        disk = fm.o_coaxial_disks if dtype is None else lambda *v: mirror.coaxial_disks(dtype, *v)
+        o, scale = modules["annulus_pairs"].terms(args, disk)
+    elif name.startswith("coaxial_cylinders_"):
+        index = modules["coaxial_cylinders"].NAMES.index(name)
+        r, length = a[1]/a[0], a[2]/a[0]
+        o = modules["coaxial_cylinders"].forms(r, length, m)[index]
+        scale = max(abs(o), 1, length/r, r/length)*(r if index == 1 else 1)
+    elif name.endswith("rectangle_offset") and name.startswith("element_"):
+        o, scale = modules["element_offset"].corners(a, dtype, perpendicular="perpendicular" in name)
+    elif name.startswith("element_to_parallel_"):
+        annulus = "annulus" in name
+        ri, ro, h, e = a if annulus else (0, *a)
+        q = h*h+e*e
+        disks = [(1-(q-r*r)/mp.sqrt((h*h+(r-e)**2)*(h*h+(r+e)**2)))/2 for r in (ro, ri)]
+        o = disks[0]-disks[1] if dtype is None else modules["element_disk_offset"].mirror(a, dtype, annulus=annulus)
+        scale = abs(o)
+    elif name.startswith("sphere_to_"):
+        kind = "rectangle" if "rectangle" in name else ("triangle" if "triangle" in name else "annulus")
+        o, scale = modules["sphere_offset"].evaluate(kind, a, m)
+    elif name == "perpendicular_rectangles_offset":
+        ops = (mp.hypot, mp.log, mp.atan) if dtype is None else (np.hypot, np.log, np.arctan)
+        o, scale = modules["perp_offset"].corner_sum(a, ops, m.pi)
+    elif name == "parallel_cylinders_unequal":
+        o, scale = modules["unequal_tubes"].closed_mp(*a)
+        if dtype is not None:
+            o = modules["unequal_tubes"].mirror(*a)
+    elif name in modules["gray_exchange"].NAMES:
+        o, scale = modules["gray_exchange"].closed(modules["gray_exchange"].NAMES.index(name), a,
+                                                 mp.mpf if dtype is None else dtype)
+    else:
+        f, area, e, b = a[:4], a[4:6], a[6:8], a[8:10]
+        if dtype is None:
+            matrix = mp.matrix([[int(i == j)-(1-e[i])*f[i*2+j] for j in range(2)] for i in range(2)])
+            radiosity = mp.lu_solve(matrix, [e[i]*b[i] for i in range(2)])
+            o = [area[i]*(radiosity[i]-sum(f[i*2+j]*radiosity[j] for j in range(2))) for i in range(2)]
+        else:
+            o = modules["gray_network"].mirror(np.array(f).reshape(2, 2), np.array(area), np.array(e), np.array(b))
+        return list(o), max(1, *map(abs, o), *(v*w for v, w in zip(area, b, strict=True)))
+    return [o], scale
+
+
+def crosscheck(name: str, a: tuple[float, ...]) -> list[float] | None:
+    """Independent X where existing scipy/numpy integral or solve routes are available."""
+    if name in fm.X_TABLE:
+        return [fm.X_TABLE[name](*a)]
+    if name.startswith("annulus_to_"):
+        args = a if name.endswith("annulus") else (a[0], a[1], 0, a[2], a[3])
+        return [modules["annulus_pairs"].integral(args)]
+    if name.startswith("sphere_to_") and name not in fm.O_TABLE:
+        kind = "rectangle" if "rectangle" in name else ("triangle" if "triangle" in name else "annulus")
+        return [modules["sphere_offset"].integral(kind, list(a))]
+    if name in modules["gray_exchange"].NAMES:
+        kind = modules["gray_exchange"].NAMES.index(name)
+        return [modules["gray_exchange"].radiosity(kind, list(a), high=False)]
+    if name == "gray_enclosure_heat_flows":
+        f = np.array(a[:4]).reshape(2, 2)
+        area, e, b = (np.array(a[i:i+2]) for i in (4, 6, 8))
+        j = np.linalg.solve(np.eye(2)-(1-e)[:, None]*f, e*b)
+        return list(area*(j-f@j))
+    return None
+
+
 def fixture_inputs(*, f32_file: bool) -> set[tuple[str, tuple[float, ...]]]:
-    """Read the exact inputs of the selected fixture type."""
-    path = ROOT / "tests" / "fixtures" / ("values_f32.tsv" if f32_file else "values.tsv")
-    rows = [
-        ln.rstrip("\n").split("\t")
-        for ln in path.read_text().splitlines()
-        if not ln.startswith("#")
-    ]
+    """Read every applicable reference table, including the nineteen added functions."""
+    suffix = "_f32" if f32_file else ""
+    paths = [ROOT/"tests"/"fixtures"/("values"+suffix+".tsv")]
+    paths += sorted((ROOT/"tests"/"data").glob("*"+suffix+".tsv"))
     out = set()
     convert = f32 if f32_file else float
-    out.update((r[0], tuple(convert(float(x)) for x in r[1:10] if x != "-")) for r in rows[1:])
+    for path in paths:
+        if not f32_file and path.stem.endswith("_f32"):
+            continue
+        lines = [line.split("\t") for line in path.read_text().splitlines() if line and not line.startswith("#")]
+        header = lines[0]
+        for row in lines[1:]:
+            record = dict(zip(header, row, strict=True))
+            name = record["function"]
+            if name == "gray_enclosure_heat_flows":
+                args = [v for key in ("f", "a", "e", "eb") for v in record.get(key, "").split(",") if v]
+            elif "r_inner" in record:
+                args = [record[key] for key in ("r_inner", "r_outer", "l")]
+            else:
+                args = [record[key] for key in header if key.startswith("a") and key[1:].isdigit() and record[key] != "-"]
+                # Older annulus-disk rows carry an unused fifth argument.
+                if name == "annulus_to_coaxial_disk":
+                    args = args[:4]
+            try:
+                out.add((name, tuple(convert(float(v)) for v in args)))
+            except (ValueError, OverflowError):
+                continue
     return out
+
+
 def main() -> None:
-    """Generate reference values at 50 decimal digits."""
-    with mp.workdps(50):
-        run()
-def run() -> None:
-    """Write fresh oracle points and report unavailable upstream validation."""
+    """Generate rounded-input references at 70 decimal digits with independent bounds."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     args = ap.parse_args()
-    upstream = "none"
     if args.upstream_src is not None:
         ap.error("upstream source validation unavailable: PROVENANCE permits documentation only")
-    fx64, fx32 = fixture_inputs(f32_file=False), fixture_inputs(f32_file=True)
     out = [
-        (
-            f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
-            f"mpmath {mp.__version__} upstream {upstream}"
-        ),
-        "# fresh inputs checked in both types; o: 17 significant digits; x: upstream or -",
-        "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\ta9\to\tx",
+        f"# generator: tools/sverif/fresh_points.py v2 {datetime.now(UTC).date()} Python {sys.version.split()[0]} mpmath {mp.__version__} numpy {np.__version__} scipy {scipy.__version__} dps=70",
+        "# Exact type-rounded inputs; O and scales from repository oracles; k from numpy mirror, never Rust.",
+        "# Bound: k*eps*scale; k=power of two >= max(16,4*mirror error/(eps*scale)); coaxial minimum 32; unequal tubes minimum 64.",
+        "# X: scipy integrals/numpy radiosity where available, retained only within 1e-6*scale; '-' unavailable or dropped. X bound adds abs(X-O).",
+        "function\ttype\targs\to\tscale\tk\tx",
     ]
-    for name, pts in POINTS.items():
-        for a in pts:
-            if (name, a) in fx64 or (name, tuple(f32(x) for x in a)) in fx32:
-                continue
-            o = oracle(name, a)
-            if o is None:
-                continue
-            cols = [repr(x) for x in a] + ["-"] * (9 - len(a))
-            out.append("\t".join([name, *cols, mp.nstr(o, 17, min_fixed=-30, max_fixed=30), "-"]))
-    dest = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text("\n".join(out) + "\n")
+    with mp.workdps(70), np.errstate(all="ignore"):
+        for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
+            fixtures = fixture_inputs(f32_file=tag == "f32")
+            for name, candidates in POINTS.items():
+                seen = set()
+                count = 0
+                for raw in candidates:
+                    a = tuple(float(dtype(v)) for v in raw)
+                    if (name, a) in fixtures or a in seen:
+                        continue
+                    seen.add(a)
+                    o, scale = evaluate(name, list(map(mp.mpf, a)), None)
+                    if any(v is None for v in o):
+                        continue
+                    y, _ = evaluate(name, list(map(dtype, a)), dtype)
+                    assert all(np.isfinite(v) for v in y), (name, tag, a, y)
+                    eps = mp.mpf(float(np.finfo(dtype).eps))
+                    worst = max(abs(mp.mpf(float(v))-w)/(eps*scale) for v, w in zip(y, o, strict=True))
+                    minimum = 64 if name == "parallel_cylinders_unequal" else (32 if name.startswith("coaxial_cylinders_") else 16)
+                    k = 2**math.ceil(math.log2(max(minimum, 4*float(worst))))
+                    # Limit quadrature to moderate points; extreme routes can be ill-conditioned.
+                    x = crosscheck(name, a) if count < 3 and max(map(abs, a)) < 20 else None
+                    if x is not None and any(abs(mp.mpf(float(v))-w) > mp.mpf("1e-6")*scale for v, w in zip(x, o, strict=True)):
+                        x = None
+                    encode = lambda values: ",".join(repr(float(v)) for v in values)
+                    out.append("\t".join((name, tag, encode(a), encode(o), repr(float(scale)), str(k), "-" if x is None else encode(x))))
+                    count += 1
+                assert count >= 3, (name, tag, count)
+    dest = ROOT/"tests"/"sverif"/"generated"/"fresh_points.tsv"
+    dest.write_text("\n".join(out)+"\n")
+
+
 if __name__ == "__main__":
     main()
