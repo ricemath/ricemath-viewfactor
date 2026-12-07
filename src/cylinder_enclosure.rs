@@ -43,6 +43,9 @@ fn common_parts<T: Float>(r: T, h: T) -> Result<(T, T, T), Error> {
 /// `x = r / h`, `s = sqrt(1 + (2 x)^2)` and `den = (1 + 2 x^2) + s`. The two lengths
 /// share one unit; only their ratio counts. Both must be finite and greater than 0.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for radiation between the two end disks of a closed cylinder; use
@@ -82,6 +85,9 @@ pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// positive result. The two lengths share one unit. Both must be finite and greater
 /// than 0.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for radiation from one end disk to the entire curved side of a closed cylinder.
@@ -119,6 +125,9 @@ pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// the side area `2 pi r h` gives `F = (R / 2)` times [`cylinder_end_to_side`], evaluated
 /// as `(x * 0.5) * ((1 + s) / den)`. The two lengths share one unit. Both must be finite
 /// and greater than 0.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
 /// # Usage
 ///
@@ -158,6 +167,9 @@ pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// flat, so the function uses `delta = 1 / (s + 2 x)` (equal to `s - 2 x`) and
 /// `F = ((1 + x) + delta * (1 - x)) / den`. The two lengths share one unit. Both must
 /// be finite and greater than 0.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
 /// # Usage
 ///
@@ -227,6 +239,9 @@ fn coaxial_parts<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<(T, T, T), Er
 
 /// The view factor from the concave outer side to the convex inner side of equal-length coaxial cylinders.
 ///
+/// Arithmetic: `f32` inputs use `f64` intermediates, rounded to `f32` before reciprocity and the enclosure sum; `f64` inputs use `f64` arithmetic ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 /// Supply finite positive radii and common length in one unit, with `r_outer > r_inner`.
 /// The enclosure has two annular ends; the inner cylinder blocks outer self-view.
@@ -251,6 +266,9 @@ pub fn coaxial_cylinders_outer_to_inner<T: Float>(
 }
 
 /// The view factor from the convex inner side to the concave outer side of equal-length coaxial cylinders.
+///
+/// Arithmetic: `f32` inputs use `f64` intermediates, rounded to `f32` before reciprocity and the enclosure sum; `f64` inputs use `f64` arithmetic ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
 /// # Usage
 /// Supply finite positive radii and common length in one unit, with `r_outer > r_inner`.
@@ -277,6 +295,9 @@ pub fn coaxial_cylinders_inner_to_outer<T: Float>(
 
 /// The view factor from the concave outer side to itself of equal-length coaxial cylinders.
 ///
+/// Arithmetic: `f32` inputs use `f64` intermediates, rounded to `f32` before reciprocity and the enclosure sum; `f64` inputs use `f64` arithmetic ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 /// Supply finite positive radii and common length in one unit, with `r_outer > r_inner`.
 /// The enclosure has two annular ends; the inner cylinder blocks outer self-view.
@@ -297,6 +318,9 @@ pub fn coaxial_cylinders_outer_to_self<T: Float>(r_inner: T, r_outer: T, l: T) -
 }
 
 /// The view factor from the concave outer side to one end annulus of equal-length coaxial cylinders.
+///
+/// Arithmetic: `f32` inputs use `f64` intermediates, rounded to `f32` before reciprocity and the enclosure sum; `f64` inputs use `f64` arithmetic ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
 /// # Usage
 /// Supply finite positive radii and common length in one unit, with `r_outer > r_inner`.

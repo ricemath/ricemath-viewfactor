@@ -29,6 +29,9 @@ use crate::float::Float;
 /// For a small disk the result is close to `R^2 / 4`. The two lengths are in one unit;
 /// only their ratio counts.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for a sphere facing a disk whose axis passes through the sphere center.
@@ -81,6 +84,9 @@ pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// The three lengths are in one unit; only their ratios count.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `a`, `b`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for a sphere whose center projects onto a corner of a rectangular target.
@@ -132,6 +138,9 @@ pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error
 ///
 /// The two radii are in one unit; only their ratio counts.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r_inner`, `r_outer` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for radiation from the inner face of an outer sphere to a concentric inner sphere.
@@ -169,6 +178,10 @@ pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> 
 }
 
 /// Sphere at the origin to a rectangle in the plane `z = h`.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: finite `x0 < x1`, `y0 < y1`, `h > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 /// Finite bounds: `x0 < x1`, `y0 < y1`, `h > 0`; sphere clear of plane. Use `C11-C01-C10+C00`,
 /// `C(x,y)=atan((x/h)*(y/h)/sqrt(1+(x/h)^2+(y/h)^2))/(4*pi)`.
@@ -204,6 +217,10 @@ pub fn sphere_to_parallel_rectangle_offset<T: Float>(
     finite_value(corner(x1, y1)? - corner(x0, y1)? - corner(x1, y0)? + corner(x0, y0)?)
 }
 /// Sphere to a coaxial annulus, without subtracting nearly equal disk factors.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: finite `0 <= r_inner < r_outer`, `h > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 /// Finite radii: `0 <= r_inner < r_outer`; `h > 0` from sphere center to the clear plane.
 /// Divide lengths by `max(h,r_outer)`, set `si=hypot(h,ri)`, `so=hypot(h,ro)`,
@@ -231,6 +248,10 @@ fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
     (a[0] * b[0] + a[1] * b[1]) + a[2] * b[2]
 }
 /// Sphere at the origin to a triangle, using its unsigned solid angle and nested hypot norms.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: finite vertex coordinates of a nondegenerate triangle whose plane is clear of the center; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 /// Finite coordinates, one unit, sphere clear of plane. Scale each vertex by its max abs, then use
 /// `atan2(abs(p0 dot (p1 cross p2)), n0*n1*n2 + dot01*n2 + dot02*n1 + dot12*n0)/(2*pi)`.

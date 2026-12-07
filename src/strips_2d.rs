@@ -22,6 +22,9 @@ use crate::float::Float;
 /// A result outside `[0, 1]` is not a view factor: the string lengths do not belong to
 /// one pair of surfaces.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `crossed`, `uncrossed`, `w1` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for a 2D enclosure when the two crossed and two uncrossed string lengths
@@ -77,6 +80,9 @@ pub fn crossed_strings<T: Float>(crossed: T, uncrossed: T, w1: T) -> Result<T, E
 /// f = 1 / (hypot(1, x) + x)
 /// ```
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `w`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for equal, directly opposed, infinitely long strips. Use
@@ -129,6 +135,9 @@ pub fn parallel_strips<T: Float>(w: T, h: T) -> Result<T, Error> {
 /// cc = sqrt(dv * dv + (4 * v) * (sn * sn))
 /// f = (2 * v * (cs * cs)) / ((1 + v) + cc)
 /// ```
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `w1`, `w2` finite and > 0 in one length unit; `angle` in radians, strictly between 0 and pi. The result is a dimensionless view factor.
 ///
 /// # Usage
 ///
@@ -196,6 +205,9 @@ pub fn strips_common_edge<T: Float>(w1: T, w2: T, angle: T) -> Result<T, Error> 
 /// uncross = hypot(s, h) + hypot((s + w2) - w1, h)
 /// f = (cross - uncross) / (2 * w1)
 /// ```
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `w1`, `w2`, `h` finite and > 0, `s` finite (any sign); lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
 /// # Usage
 ///
