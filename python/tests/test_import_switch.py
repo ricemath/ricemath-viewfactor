@@ -19,7 +19,8 @@ EXPECTED = {*ERRORS, "ErrorKind", "Rect", "LibraryNotFoundError"}
 EXPECTED |= {n + s for n in _common.FUNCTIONS for s in ("", "_f32")}
 # Run in a fresh interpreter: report the layer in use, the public names, signatures and classes.
 PROBE = """
-import inspect, json, sys
+import inspect, json, os, sys
+FUNCTIONS = json.loads(os.environ["PROBE_FUNCTIONS"])
 import pyrmviewfactor as m
 def params(f):
     return [[p.name, repr(p.default)] for p in inspect.signature(f).parameters.values()]
@@ -38,11 +39,10 @@ print(json.dumps({
 def probe(where: Path) -> dict:
     """Import a copy of the package from `where` in a new interpreter and return its report."""
     names = sorted(n for n in EXPECTED if n.removesuffix("_f32") in _common.FUNCTIONS)
-    code = f"FUNCTIONS = {names!r}\n" + PROBE
     env = {k: v for k, v in os.environ.items() if k != "RICEMATH_VIEWFACTOR_PYO3"}
-    env.update(PYTHONPATH=str(where), PYTHONDONTWRITEBYTECODE="1")
+    env.update(PYTHONPATH=str(where), PYTHONDONTWRITEBYTECODE="1", PROBE_FUNCTIONS=json.dumps(names))
     result = subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-c", PROBE],
         env=env,
         capture_output=True,
         text=True,
