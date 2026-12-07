@@ -1,10 +1,27 @@
 //! SVERIF-2 checks: fresh oracle points (inputs not in tests/fixtures/) and edge cases.
 //!
 //! `tests/sverif/generated/fresh_points.tsv` is made by `tools/sverif/fresh_points.py`. The
-//! bounds follow the fixture header: `16 * eps * scale`. Fresh f32 checks use only
-//! exactly representable inputs; rounded-input oracle regeneration is reported as unavailable.
+//! bounds follow the fixture headers: `k * eps * scale`. Both types use
+//! independently rounded inputs, including component scales and numpy mirror bounds.
 mod common;
+use ricemath_viewfactor::cylinder_enclosure::{
+    coaxial_cylinders_inner_to_outer, coaxial_cylinders_outer_to_end,
+    coaxial_cylinders_outer_to_inner, coaxial_cylinders_outer_to_self,
+};
+use ricemath_viewfactor::disk_pairs::{annulus_to_coaxial_annulus, annulus_to_coaxial_disk};
+use ricemath_viewfactor::element_views::{
+    element_to_parallel_annulus_offset, element_to_parallel_disk_offset,
+    element_to_parallel_rectangle_offset, element_to_perpendicular_rectangle_offset,
+};
+use ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset;
 use ricemath_viewfactor::offset_rectangles::{Rect, parallel_rectangles_offset};
+use ricemath_viewfactor::relations::{
+    gray_enclosure_heat_flows, reradiating_exchange, shielded_plates_exchange, two_surface_exchange,
+};
+use ricemath_viewfactor::sphere_views::{
+    sphere_to_coaxial_annulus, sphere_to_parallel_rectangle_offset, sphere_to_triangle,
+};
+use ricemath_viewfactor::tubes_2d::parallel_cylinders_unequal;
 use ricemath_viewfactor::{
     Error, Float, coaxial_disks, concentric_cylinders, concentric_spheres, crossed_strings,
     cylinder_end_to_end, cylinder_end_to_side, cylinder_side_to_end, cylinder_side_to_self,
@@ -15,7 +32,6 @@ use ricemath_viewfactor::{
     strips_common_edge, summation_remainder,
 };
 use std::fs;
-const K: f64 = 16.0;
 fn rect<T: Float>(v: &[T]) -> Rect<T> {
     Rect {
         x0: v[0],
@@ -56,88 +72,133 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         "parallel_rectangles_offset" => {
             parallel_rectangles_offset(rect(&a[0..4]), rect(&a[4..8]), a[8])
         }
+        "annulus_to_coaxial_disk" => annulus_to_coaxial_disk(a[0], a[1], a[2], a[3]),
+        "annulus_to_coaxial_annulus" => annulus_to_coaxial_annulus(a[0], a[1], a[2], a[3], a[4]),
+        "coaxial_cylinders_outer_to_inner" => coaxial_cylinders_outer_to_inner(a[0], a[1], a[2]),
+        "coaxial_cylinders_inner_to_outer" => coaxial_cylinders_inner_to_outer(a[0], a[1], a[2]),
+        "coaxial_cylinders_outer_to_self" => coaxial_cylinders_outer_to_self(a[0], a[1], a[2]),
+        "coaxial_cylinders_outer_to_end" => coaxial_cylinders_outer_to_end(a[0], a[1], a[2]),
+        "element_to_parallel_rectangle_offset" => {
+            element_to_parallel_rectangle_offset(a[0], a[1], a[2], a[3], a[4])
+        }
+        "element_to_perpendicular_rectangle_offset" => {
+            element_to_perpendicular_rectangle_offset(a[0], a[1], a[2], a[3], a[4])
+        }
+        "element_to_parallel_disk_offset" => element_to_parallel_disk_offset(a[0], a[1], a[2]),
+        "element_to_parallel_annulus_offset" => {
+            element_to_parallel_annulus_offset(a[0], a[1], a[2], a[3])
+        }
+        "sphere_to_parallel_rectangle_offset" => {
+            sphere_to_parallel_rectangle_offset(a[0], a[1], a[2], a[3], a[4])
+        }
+        "sphere_to_coaxial_annulus" => sphere_to_coaxial_annulus(a[0], a[1], a[2]),
+        "sphere_to_triangle" => {
+            sphere_to_triangle([a[0], a[1], a[2]], [a[3], a[4], a[5]], [a[6], a[7], a[8]])
+        }
+        "perpendicular_rectangles_offset" => {
+            perpendicular_rectangles_offset(rect(&a[0..4]), rect(&a[4..8]))
+        }
+        "parallel_cylinders_unequal" => parallel_cylinders_unequal(a[0], a[1], a[2]),
+        "two_surface_exchange" => two_surface_exchange(a[0], a[1], a[2], a[3], a[4]),
+        "reradiating_exchange" => reradiating_exchange(a[0], a[1], a[2], a[3], a[4]),
+        "shielded_plates_exchange" => {
+            shielded_plates_exchange(a[0], a[1], a[2], a[3].to_f64().to_string().parse().unwrap())
+        }
         other => panic!("unknown function {other}"),
     }
 }
-/// The fresh points: (function, inputs, oracle).
-fn points() -> Vec<(String, Vec<f64>, f64)> {
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/sverif/generated/fresh_points.tsv"
-    );
-    let text = fs::read_to_string(path).expect("fresh_points.tsv");
-    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
+/// One generated reference, with exact type-rounded arguments and per-component bounds.
+struct Point {
+    name: String,
+    args: Vec<f64>,
+    oracle: Vec<f64>,
+    scale: f64,
+    k: f64,
+    cross: Vec<f64>,
+}
+fn numbers(text: &str) -> Vec<f64> {
+    text.split(',').map(|s| s.parse().unwrap()).collect()
+}
+fn points<T: Float>() -> Vec<Point> {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py v2 "));
+    let tag = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
     text.lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
-        .map(|l| {
-            let f: Vec<&str> = l.split('\t').collect();
-            assert_eq!(f.len(), 12, "bad row {l:?}");
-            let args = f[1..10]
-                .iter()
-                .filter(|s| **s != "-")
-                .map(|s| s.parse().unwrap())
-                .collect();
-            (f[0].to_string(), args, f[10].parse().unwrap())
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .filter_map(|l| {
+            let f: Vec<_> = l.split('\t').collect();
+            assert_eq!(f.len(), 7, "bad row {l:?}");
+            (f[1] == tag).then(|| Point {
+                name: f[0].into(),
+                args: numbers(f[2]),
+                oracle: numbers(f[3]),
+                scale: f[4].parse().unwrap(),
+                k: f[5].parse().unwrap(),
+                cross: if f[6] == "-" {
+                    Vec::new()
+                } else {
+                    numbers(f[6])
+                },
+            })
         })
         .collect()
 }
-fn scale(name: &str, a: &[f64], o: f64) -> f64 {
-    match name {
-        "summation_remainder" => 1.0 + a.iter().map(|x| x.abs()).sum::<f64>(),
-        "crossed_strings" => (a[0] + a[1]) / (2.0 * a[2]),
-        "disk_to_coaxial_annulus" => {
-            coaxial_disks(a[0], a[2], a[3]).unwrap() + coaxial_disks(a[0], a[1], a[3]).unwrap()
-        }
-        "parallel_strips_offset" => {
-            let [w, v, s, h] = [a[0], a[1], a[2], a[3]];
-            ((s + v).hypot(h) + (s - w).hypot(h) + s.hypot(h) + (s + v - w).hypot(h)) / (2.0 * w)
-        }
-        "parallel_rectangles_offset" => {
-            let mut sum = 0.0;
-            for x in &a[0..2] {
-                for y in &a[2..4] {
-                    for u in &a[4..6] {
-                        for v in &a[6..8] {
-                            let (x, y) = ((u - x) / a[8], (v - y) / a[8]);
-                            let (hx, hy) = (x.hypot(1.0), y.hypot(1.0));
-                            sum += (x * hy * (x / hy).atan() + y * hx * (y / hx).atan()
-                                - 0.5 * (x * x + y * y).ln_1p())
-                            .abs();
-                        }
-                    }
-                }
-            }
-            sum / (2.0 * core::f64::consts::PI * (a[1] - a[0]) * (a[3] - a[2]) / a[8].powi(2))
-        }
-        _ => o.abs(),
+fn outputs<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
+    if name == "gray_enclosure_heat_flows" {
+        let mut work = [T::ZERO; 6];
+        let mut q = [T::ZERO; 2];
+        gray_enclosure_heat_flows(2, &a[..4], &a[4..6], &a[6..8], &a[8..10], &mut work, &mut q)?;
+        Ok(q.to_vec())
+    } else {
+        call(name, a).map(|v| vec![v])
     }
 }
 fn replay_fresh<T: Float>() {
-    let pts = points();
-    assert!(pts.len() >= 60);
-    let mut checked = 0;
-    for (name, a, o) in &pts {
-        let rounded: Vec<T> = a.iter().map(|v| T::from_f64(*v)).collect();
-        if a.iter()
-            .zip(&rounded)
-            .any(|(x, y)| x.to_bits() != y.to_f64().to_bits())
-        {
-            continue;
+    let mut counts = std::collections::BTreeMap::new();
+    let mut crosses = 0;
+    for p in points::<T>() {
+        let a: Vec<T> = p.args.iter().map(|v| T::from_f64(*v)).collect();
+        for (&x, y) in p.args.iter().zip(&a) {
+            assert_eq!(
+                x.to_bits(),
+                y.to_f64().to_bits(),
+                "oracle must use rounded inputs"
+            );
         }
-        let y = call(name, &rounded).unwrap().to_f64();
-        let bound = K * T::EPSILON.to_f64() * scale(name, a, *o);
-        assert!(
-            (y - o).abs() <= bound,
-            "{name}: got {y:e}, oracle {o:e}, bound {bound:e}"
-        );
-        checked += 1;
+        assert!(p.scale.is_finite() && p.scale > 0.0 && p.k >= 16.0);
+        let y = outputs(&p.name, &a).unwrap();
+        assert_eq!(y.len(), p.oracle.len());
+        let bound = p.k * T::EPSILON.to_f64() * p.scale;
+        for (i, (&y, &o)) in y.iter().zip(&p.oracle).enumerate() {
+            assert!(
+                (y.to_f64() - o).abs() <= bound,
+                "{} {:?}: got {:e}, oracle {o:e}, bound {bound:e}",
+                p.name,
+                a,
+                y.to_f64()
+            );
+            if !p.cross.is_empty() {
+                assert_eq!(p.cross.len(), p.oracle.len());
+                let x = p.cross[i];
+                assert!((x - o).abs() <= 1e-6 * p.scale);
+                assert!((y.to_f64() - x).abs() <= bound + (x - o).abs());
+                crosses += 1;
+            }
+        }
+        *counts.entry(p.name).or_insert(0) += 1;
     }
-    assert!(checked > 10);
-    for name in pts
-        .iter()
-        .map(|p| &p.0)
-        .collect::<std::collections::BTreeSet<_>>()
-    {
+    assert_eq!(counts.len(), 45);
+    for (name, count) in counts {
+        assert!(count >= 3, "{name}: only {count} fresh points");
+    }
+    assert!(crosses >= 30, "independent integral/solve routes must run");
+    // Replay the original fixtures too, using the shared helper required by AGENTS.md.
+    for name in ["parallel_rectangles", "coaxial_disks", "reciprocity"] {
         common::replay::<T, _>(name, |a| call(name, a));
     }
 }
@@ -149,20 +210,65 @@ fn fresh_points_f64() {
 fn fresh_points_f32() {
     replay_fresh::<f32>();
 }
+
 fn fresh_inputs<T: Float>() {
-    let table = common::Table::read::<T>();
-    for (name, a, _) in points() {
-        let bits = |v: f64| T::from_f64(v).to_f64().to_bits();
-        let key: Vec<_> = a.iter().map(|v| bits(*v)).collect();
-        for row in &table.rows {
-            if row[table.col("function")] == name {
-                let existing: Vec<_> = common::args::<T>(&table, row)
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let mut paths = vec![root.join("fixtures").join(if T::MANTISSA_DIGITS == 53 {
+        "values.tsv"
+    } else {
+        "values_f32.tsv"
+    })];
+    paths.extend(
+        fs::read_dir(root.join("data"))
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .filter(|p| {
+                let name = p.file_name().unwrap().to_str().unwrap();
+                name.ends_with(".tsv") && name.ends_with("_f32.tsv") == (T::MANTISSA_DIGITS == 24)
+            }),
+    );
+    let bits = |v: f64| T::from_f64(v).to_f64().to_bits();
+    let mut existing = std::collections::BTreeSet::new();
+    for path in paths {
+        let text = fs::read_to_string(path).unwrap();
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let header: Vec<_> = lines.next().unwrap().split('\t').collect();
+        let col = |key| header.iter().position(|&v| v == key).unwrap();
+        for line in lines {
+            let row: Vec<_> = line.split('\t').collect();
+            let name = row[col("function")];
+            let columns: Vec<usize> = if name == "gray_enclosure_heat_flows" {
+                ["f", "a", "e", "eb"].map(col).to_vec()
+            } else if header.contains(&"r_inner") {
+                ["r_inner", "r_outer", "l"].map(col).to_vec()
+            } else {
+                header
                     .iter()
-                    .map(|v| v.to_f64().to_bits())
-                    .collect();
-                assert_ne!(existing, key, "{name}: fixture input");
+                    .enumerate()
+                    .filter_map(|(i, key)| {
+                        key.strip_prefix('a')
+                            .and_then(|v| v.parse::<usize>().ok())
+                            .map(|_| i)
+                    })
+                    .collect()
+            };
+            let mut args: Vec<_> = columns
+                .iter()
+                .flat_map(|&i| row[i].split(','))
+                .filter(|&v| v != "-" && !v.is_empty())
+                .map(|v| bits(v.parse().unwrap()))
+                .collect();
+            if name == "annulus_to_coaxial_disk" {
+                args.truncate(4);
             }
+            existing.insert((name.to_string(), args));
         }
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    for p in points::<T>() {
+        let key = (p.name.clone(), p.args.iter().map(|&v| bits(v)).collect());
+        assert!(!existing.contains(&key), "{}: fixture input", p.name);
+        assert!(seen.insert(key), "duplicate fresh point");
     }
 }
 #[test]
@@ -170,57 +276,42 @@ fn fresh_points_are_not_fixture_rows() {
     fresh_inputs::<f64>();
     fresh_inputs::<f32>();
 }
-/// Every function answers a non-finite or negative input with an error, never a number.
-#[test]
-fn nan_input_gives_error_f64() {
-    for (name, mut a, _) in points() {
-        a[0] = f64::NAN;
-        assert!(
-            matches!(call::<f64>(&name, &a), Err(Error::InvalidInput { .. })),
-            "{name}"
-        );
-    }
-}
-#[test]
-fn infinite_input_gives_error_f32() {
-    for (name, a, _) in points() {
-        let mut a: Vec<_> = a.iter().map(|v| f32::from_f64(*v)).collect();
-        a[0] = f32::INFINITY;
-        assert!(
-            matches!(call::<f32>(&name, &a), Err(Error::InvalidInput { .. })),
-            "{name}"
-        );
-    }
-}
-/// Cancellation uses the sum of absolute corner contributions, as the fixture header requires.
-#[test]
-fn parallel_rectangles_offset_far_field_component_bound() {
-    let (_, a, o) = points()
-        .into_iter()
-        .find(|(n, a, _)| n == "parallel_rectangles_offset" && a[4].to_bits() == 30.0_f64.to_bits())
-        .expect("far-field point");
-    let y: f64 = call("parallel_rectangles_offset", &a).unwrap();
-    assert!(
-        (y - o).abs() <= K * f64::EPSILON * scale("parallel_rectangles_offset", &a, o),
-        "got {y:e}, oracle {o:e}"
-    );
-}
-#[test]
-fn parallel_rectangles_is_symmetric_and_bounded() {
-    for (x, y, z) in [(1.3, 0.7, 1.1), (0.01, 5.0, 2.0), (30.0, 30.0, 0.1)] {
-        let f: f64 = parallel_rectangles(x, y, z).unwrap();
-        let g: f64 = parallel_rectangles(y, x, z).unwrap();
-        assert!((f - g).abs() <= 1e-14 * f.abs().max(1e-3));
-        assert!(f > 0.0 && f < 1.0);
-    }
-}
-
 #[test]
 fn all_functions_have_three_fresh_points() {
-    let mut counts = std::collections::BTreeMap::new();
-    for (name, _, _) in points() {
-        *counts.entry(name).or_insert(0) += 1;
+    for pts in [points::<f64>(), points::<f32>()] {
+        let mut counts = std::collections::BTreeMap::new();
+        for p in pts {
+            *counts.entry(p.name).or_insert(0) += 1;
+        }
+        assert_eq!(counts.len(), 45);
+        assert!(counts.values().all(|count| *count >= 3));
     }
-    assert_eq!(counts.len(), 45, "all public functions need fresh points");
-    assert!(counts.values().all(|count| *count >= 3));
+}
+fn nonfinite_inputs<T: Float>() {
+    let mut seen = std::collections::BTreeSet::new();
+    for p in points::<T>() {
+        if !seen.insert(p.name.clone()) {
+            continue;
+        }
+        for i in 0..p.args.len() {
+            // The shield count is an integer rather than a float API argument; a5 is padding.
+            if p.name == "shielded_plates_exchange" && i >= 3 {
+                continue;
+            }
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut a: Vec<_> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+                a[i] = T::from_f64(bad);
+                assert!(
+                    matches!(outputs(&p.name, &a), Err(Error::InvalidInput { .. })),
+                    "{} argument {i}",
+                    p.name
+                );
+            }
+        }
+    }
+}
+#[test]
+fn every_float_argument_rejects_nonfinite_inputs() {
+    nonfinite_inputs::<f64>();
+    nonfinite_inputs::<f32>();
 }

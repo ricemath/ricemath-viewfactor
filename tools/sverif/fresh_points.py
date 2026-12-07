@@ -147,7 +147,7 @@ def evaluate(name: str, a: list, dtype: type | None) -> tuple[list, object]:
         ops = (mp.hypot, mp.log, mp.atan) if dtype is None else (np.hypot, np.log, np.arctan)
         o, scale = modules["perp_offset"].corner_sum(a, ops, m.pi)
     elif name == "parallel_cylinders_unequal":
-        o, scale = modules["unequal_tubes"].closed_mp(*a)
+        o, scale = modules["unequal_tubes"].closed_mp(*map(float, a))
         if dtype is not None:
             o = modules["unequal_tubes"].mirror(*a)
     elif name in modules["gray_exchange"].NAMES:
