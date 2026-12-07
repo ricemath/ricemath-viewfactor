@@ -1,0 +1,4 @@
+# Worker notes demand-b3a8e361
+Plan: kill 17 missed mutants in element_views, relations, disk_pairs, offset_rectangles, sphere_views.
+Tests go in tests/mutants_5_element_views_relations.rs; equivalents in docs/mutants/5-element-views-relations.md.
+No src change. Gate must stay green.
