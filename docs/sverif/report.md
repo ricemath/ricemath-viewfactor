@@ -91,3 +91,6 @@ New tests in tests/sverif.rs: min_positive_and_max_give_finite_value_or_error (M
 | D7.8 | see below | Gate result of this row. |
 
 F1 (B) narrowed: D2.x, D3.x, D4.7, D4.18 to D4.20 and D7.4 are closed by the evidence above. Still open: D1.23, D6.1 to D6.3, D6.6, D7.5. No check found wrong code. D5.1 to D5.3 yes (R3-3), D6.5 yes (R3-2).
+D7.8 yes: `TMPDIR` and `XDG_CACHE_HOME` set to run-local folders under target/, `bash tools/gate.sh` on the head of this row: exit 0, last line `GATE GREEN` (Wine stage passed). D7.8 is closed.
+Lowest open grade: B (F1: D1.23, D6.1 to D6.3, D6.6, D7.5 still SKIPPED). Follow-up rows are in docs/sverif/followups.md.
+SVERIF: B 2026-12-07 a38f399
