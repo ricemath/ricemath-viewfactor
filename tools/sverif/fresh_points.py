@@ -339,11 +339,20 @@ def crosscheck(name: str, a: tuple[float, ...]) -> list[float] | None:
             else ("triangle" if "triangle" in name else "annulus")
         )
         return [modules["sphere_offset"].integral(kind, list(a))]
+    return extended_crosscheck(name, a)
+
+
+def extended_crosscheck(name: str, a: tuple[float, ...]) -> list[float] | None:
+    """Remaining independent quadratures and network linear solves."""
     if name.startswith("element_to_") and name not in fm.O_TABLE:
         return [element_integral(name, a)]
     if name == "perpendicular_rectangles_offset":
         quad = importlib.import_module("scipy.integrate").quad
-        integrate = lambda f, lo, hi: quad(f, float(lo), float(hi), epsabs=1e-12)[0]
+
+        def integrate(f, lo, hi):
+            """Integrate the visibility kernel in binary64."""
+            return quad(f, float(lo), float(hi), epsabs=1e-12)[0]
+
         return [modules["perp_offset"].integral(list(a), integrate, math.log, math.pi)]
     if name.startswith("coaxial_cylinders_"):
         return [cylinder_integrals(a)[modules["coaxial_cylinders"].NAMES.index(name)]]

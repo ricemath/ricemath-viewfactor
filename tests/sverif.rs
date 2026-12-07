@@ -360,239 +360,241 @@ fn accepted<T: Float>(name: &str, a: &[f64]) {
     let y = outputs(name, &a).unwrap_or_else(|e| panic!("{name} {a:?}: {e}"));
     assert!(y.iter().all(|v| v.is_finite()));
 }
+type Endpoint = (&'static str, &'static [f64], usize, f64, bool, &'static str);
+const ENDPOINTS: &[Endpoint] = &[
+    (
+        "disk_to_coaxial_annulus",
+        &[1., 0.5, 0.5, 1.],
+        2,
+        0.5,
+        false,
+        "r_outer",
+    ),
+    (
+        "annulus_to_coaxial_disk",
+        &[0.5, 0.5, 1., 1.],
+        1,
+        0.5,
+        false,
+        "r_outer",
+    ),
+    (
+        "annulus_to_coaxial_annulus",
+        &[0.5, 0.5, 0.25, 1., 1.],
+        1,
+        0.5,
+        false,
+        "r1_outer",
+    ),
+    (
+        "annulus_to_coaxial_annulus",
+        &[0.25, 1., 0.5, 0.5, 1.],
+        3,
+        0.5,
+        false,
+        "r2_outer",
+    ),
+    ("concentric_spheres", &[0.5, 0.5], 1, 0.5, false, "r_outer"),
+    (
+        "concentric_cylinders",
+        &[0.5, 0.5],
+        1,
+        0.5,
+        false,
+        "r_outer",
+    ),
+    ("element_to_sphere", &[0.5, 0.5], 1, 0.5, false, "d"),
+    ("parallel_cylinders", &[0.5, 1.], 1, 1., true, "d"),
+    (
+        "parallel_cylinders_unequal",
+        &[0.25, 0.75, 1.],
+        2,
+        1.,
+        true,
+        "d",
+    ),
+    ("plane_to_tube_row", &[1., 1.], 1, 1., true, "s"),
+    (
+        "strip_to_cylinder",
+        &[0.5, -0.5, -0.5, 1.],
+        2,
+        -0.5,
+        false,
+        "b2",
+    ),
+    (
+        "strip_to_cylinder",
+        &[0.5, -0.5, 0.5, 0.5],
+        3,
+        0.5,
+        false,
+        "c",
+    ),
+    (
+        "element_to_parallel_annulus_offset",
+        &[0.5, 0.5, 1., 0.25],
+        1,
+        0.5,
+        false,
+        "r_outer",
+    ),
+    (
+        "sphere_to_coaxial_annulus",
+        &[0.5, 0.5, 1.],
+        1,
+        0.5,
+        false,
+        "r_outer",
+    ),
+    (
+        "coaxial_cylinders_outer_to_inner",
+        &[0.5, 0.5, 1.],
+        1,
+        0.5,
+        false,
+        "r_outer",
+    ),
+    (
+        "coaxial_cylinders_inner_to_outer",
+        &[0.5, 0.5, 1.],
+        1,
+        0.5,
+        false,
+        "r_outer",
+    ),
+    (
+        "coaxial_cylinders_outer_to_self",
+        &[0.5, 0.5, 1.],
+        1,
+        0.5,
+        false,
+        "r_outer",
+    ),
+    (
+        "coaxial_cylinders_outer_to_end",
+        &[0.5, 0.5, 1.],
+        1,
+        0.5,
+        false,
+        "r_outer",
+    ),
+    (
+        "parallel_rectangles_offset",
+        &[0.5, 0.5, 0., 1., 0., 1., 0., 1., 1.],
+        1,
+        0.5,
+        false,
+        "r1",
+    ),
+    (
+        "parallel_rectangles_offset",
+        &[0., 1., 0.5, 0.5, 0., 1., 0., 1., 1.],
+        3,
+        0.5,
+        false,
+        "r1",
+    ),
+    (
+        "parallel_rectangles_offset",
+        &[0., 1., 0., 1., 0.5, 0.5, 0., 1., 1.],
+        5,
+        0.5,
+        false,
+        "r2",
+    ),
+    (
+        "parallel_rectangles_offset",
+        &[0., 1., 0., 1., 0., 1., 0.5, 0.5, 1.],
+        7,
+        0.5,
+        false,
+        "r2",
+    ),
+    (
+        "perpendicular_rectangles_offset",
+        &[0.5, 0.5, 0., 1., 0., 1., 0., 1.],
+        1,
+        0.5,
+        false,
+        "r1",
+    ),
+    (
+        "perpendicular_rectangles_offset",
+        &[0., 1., 0.5, 0.5, 0., 1., 0., 1.],
+        3,
+        0.5,
+        false,
+        "r1",
+    ),
+    (
+        "perpendicular_rectangles_offset",
+        &[0., 1., 0., 1., 0.5, 0.5, 0., 1.],
+        5,
+        0.5,
+        false,
+        "r2",
+    ),
+    (
+        "perpendicular_rectangles_offset",
+        &[0., 1., 0., 1., 0., 1., 0.5, 0.5],
+        7,
+        0.5,
+        false,
+        "r2",
+    ),
+    (
+        "element_to_parallel_rectangle_offset",
+        &[0.5, 0.5, 0., 1., 1.],
+        1,
+        0.5,
+        false,
+        "x1",
+    ),
+    (
+        "element_to_parallel_rectangle_offset",
+        &[0., 1., 0.5, 0.5, 1.],
+        3,
+        0.5,
+        false,
+        "y1",
+    ),
+    (
+        "element_to_perpendicular_rectangle_offset",
+        &[1., 0.5, 0.5, 0., 1.],
+        2,
+        0.5,
+        false,
+        "y1",
+    ),
+    (
+        "element_to_perpendicular_rectangle_offset",
+        &[1., 0., 1., 0.5, 0.5],
+        4,
+        0.5,
+        false,
+        "z1",
+    ),
+    (
+        "sphere_to_parallel_rectangle_offset",
+        &[0.5, 0.5, 0., 1., 1.],
+        1,
+        0.5,
+        false,
+        "x1",
+    ),
+    (
+        "sphere_to_parallel_rectangle_offset",
+        &[0., 1., 0.5, 0.5, 1.],
+        3,
+        0.5,
+        false,
+        "y1",
+    ),
+];
+
 /// Probe every radius-order, contact and coordinate-order predicate at three adjacent values.
 fn ordered_endpoints<T: Float>() {
-    let cases: &[(&str, &[f64], usize, f64, bool, &str)] = &[
-        (
-            "disk_to_coaxial_annulus",
-            &[1., 0.5, 0.5, 1.],
-            2,
-            0.5,
-            false,
-            "r_outer",
-        ),
-        (
-            "annulus_to_coaxial_disk",
-            &[0.5, 0.5, 1., 1.],
-            1,
-            0.5,
-            false,
-            "r_outer",
-        ),
-        (
-            "annulus_to_coaxial_annulus",
-            &[0.5, 0.5, 0.25, 1., 1.],
-            1,
-            0.5,
-            false,
-            "r1_outer",
-        ),
-        (
-            "annulus_to_coaxial_annulus",
-            &[0.25, 1., 0.5, 0.5, 1.],
-            3,
-            0.5,
-            false,
-            "r2_outer",
-        ),
-        ("concentric_spheres", &[0.5, 0.5], 1, 0.5, false, "r_outer"),
-        (
-            "concentric_cylinders",
-            &[0.5, 0.5],
-            1,
-            0.5,
-            false,
-            "r_outer",
-        ),
-        ("element_to_sphere", &[0.5, 0.5], 1, 0.5, false, "d"),
-        ("parallel_cylinders", &[0.5, 1.], 1, 1., true, "d"),
-        (
-            "parallel_cylinders_unequal",
-            &[0.25, 0.75, 1.],
-            2,
-            1.,
-            true,
-            "d",
-        ),
-        ("plane_to_tube_row", &[1., 1.], 1, 1., true, "s"),
-        (
-            "strip_to_cylinder",
-            &[0.5, -0.5, -0.5, 1.],
-            2,
-            -0.5,
-            false,
-            "b2",
-        ),
-        (
-            "strip_to_cylinder",
-            &[0.5, -0.5, 0.5, 0.5],
-            3,
-            0.5,
-            false,
-            "c",
-        ),
-        (
-            "element_to_parallel_annulus_offset",
-            &[0.5, 0.5, 1., 0.25],
-            1,
-            0.5,
-            false,
-            "r_outer",
-        ),
-        (
-            "sphere_to_coaxial_annulus",
-            &[0.5, 0.5, 1.],
-            1,
-            0.5,
-            false,
-            "r_outer",
-        ),
-        (
-            "coaxial_cylinders_outer_to_inner",
-            &[0.5, 0.5, 1.],
-            1,
-            0.5,
-            false,
-            "r_outer",
-        ),
-        (
-            "coaxial_cylinders_inner_to_outer",
-            &[0.5, 0.5, 1.],
-            1,
-            0.5,
-            false,
-            "r_outer",
-        ),
-        (
-            "coaxial_cylinders_outer_to_self",
-            &[0.5, 0.5, 1.],
-            1,
-            0.5,
-            false,
-            "r_outer",
-        ),
-        (
-            "coaxial_cylinders_outer_to_end",
-            &[0.5, 0.5, 1.],
-            1,
-            0.5,
-            false,
-            "r_outer",
-        ),
-        (
-            "parallel_rectangles_offset",
-            &[0.5, 0.5, 0., 1., 0., 1., 0., 1., 1.],
-            1,
-            0.5,
-            false,
-            "r1",
-        ),
-        (
-            "parallel_rectangles_offset",
-            &[0., 1., 0.5, 0.5, 0., 1., 0., 1., 1.],
-            3,
-            0.5,
-            false,
-            "r1",
-        ),
-        (
-            "parallel_rectangles_offset",
-            &[0., 1., 0., 1., 0.5, 0.5, 0., 1., 1.],
-            5,
-            0.5,
-            false,
-            "r2",
-        ),
-        (
-            "parallel_rectangles_offset",
-            &[0., 1., 0., 1., 0., 1., 0.5, 0.5, 1.],
-            7,
-            0.5,
-            false,
-            "r2",
-        ),
-        (
-            "perpendicular_rectangles_offset",
-            &[0.5, 0.5, 0., 1., 0., 1., 0., 1.],
-            1,
-            0.5,
-            false,
-            "r1",
-        ),
-        (
-            "perpendicular_rectangles_offset",
-            &[0., 1., 0.5, 0.5, 0., 1., 0., 1.],
-            3,
-            0.5,
-            false,
-            "r1",
-        ),
-        (
-            "perpendicular_rectangles_offset",
-            &[0., 1., 0., 1., 0.5, 0.5, 0., 1.],
-            5,
-            0.5,
-            false,
-            "r2",
-        ),
-        (
-            "perpendicular_rectangles_offset",
-            &[0., 1., 0., 1., 0., 1., 0.5, 0.5],
-            7,
-            0.5,
-            false,
-            "r2",
-        ),
-        (
-            "element_to_parallel_rectangle_offset",
-            &[0.5, 0.5, 0., 1., 1.],
-            1,
-            0.5,
-            false,
-            "x1",
-        ),
-        (
-            "element_to_parallel_rectangle_offset",
-            &[0., 1., 0.5, 0.5, 1.],
-            3,
-            0.5,
-            false,
-            "y1",
-        ),
-        (
-            "element_to_perpendicular_rectangle_offset",
-            &[1., 0.5, 0.5, 0., 1.],
-            2,
-            0.5,
-            false,
-            "y1",
-        ),
-        (
-            "element_to_perpendicular_rectangle_offset",
-            &[1., 0., 1., 0.5, 0.5],
-            4,
-            0.5,
-            false,
-            "z1",
-        ),
-        (
-            "sphere_to_parallel_rectangle_offset",
-            &[0.5, 0.5, 0., 1., 1.],
-            1,
-            0.5,
-            false,
-            "x1",
-        ),
-        (
-            "sphere_to_parallel_rectangle_offset",
-            &[0., 1., 0.5, 0.5, 1.],
-            3,
-            0.5,
-            false,
-            "y1",
-        ),
-    ];
-    for &(name, args, index, endpoint, inclusive, field) in cases {
+    for &(name, args, index, endpoint, inclusive, field) in ENDPOINTS {
         let mut a = args.to_vec();
         a[index] = neighbor::<T>(endpoint, false);
         invalid::<T>(name, &a, field);
@@ -612,81 +614,90 @@ fn range_predicates_and_adjacent_endpoints() {
     ordered_endpoints::<f32>();
 }
 
+fn scalar_rules(name: &str) -> &str {
+    match name {
+        "reciprocity" => "UPP",
+        "crossed_strings" => "PPP",
+        "summation_remainder" => "UUUU",
+        "disk_to_coaxial_annulus" => "PNRP",
+        "annulus_to_coaxial_disk" => "NRPP",
+        "annulus_to_coaxial_annulus" => "NRNRP",
+        "concentric_spheres"
+        | "concentric_cylinders"
+        | "element_to_sphere"
+        | "parallel_cylinders"
+        | "plane_to_tube_row" => "PR",
+        "parallel_cylinders_unequal" => "PPR",
+        "coaxial_cylinders_outer_to_inner"
+        | "coaxial_cylinders_inner_to_outer"
+        | "coaxial_cylinders_outer_to_self"
+        | "coaxial_cylinders_outer_to_end" => "PRP",
+        "strips_common_edge" => "PPA",
+        "parallel_strips_offset" => "PPFP",
+        "strip_to_cylinder" => "PFFR",
+        "element_to_parallel_rectangle_offset" | "sphere_to_parallel_rectangle_offset" => "FFFFP",
+        "element_to_perpendicular_rectangle_offset" => "PFFNR",
+        "element_to_parallel_disk_offset" => "PPN",
+        "element_to_parallel_annulus_offset" => "PRPN",
+        "sphere_to_coaxial_annulus" => "NRP",
+        "sphere_to_triangle" => "FFFFFFFFF",
+        "parallel_rectangles_offset" => "FFFFFFFFP",
+        "perpendicular_rectangles_offset" => "NFFFNFFF",
+        "two_surface_exchange" | "reradiating_exchange" => "EEPPE",
+        "shielded_plates_exchange" => "EEERR",
+        "gray_enclosure_heat_flows" => "RRRRPPEENN",
+        _ => "PPP",
+    }
+}
+
+fn check_scalar_rules<T: Float>(p: &Point, rules: &str) {
+    for (i, rule) in rules.chars().take(p.args.len()).enumerate() {
+        if matches!(rule, 'R' | 'F') {
+            continue;
+        }
+        let mut a = p.args.clone();
+        a[i] = -1.;
+        let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
+        assert!(
+            matches!(outputs(&p.name, &values), Err(Error::InvalidInput { .. })),
+            "{} negative {i}",
+            p.name
+        );
+        for zero in [0.0, -0.0] {
+            a[i] = zero;
+            let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
+            let result = outputs(&p.name, &values);
+            if matches!(rule, 'P' | 'E' | 'A') {
+                assert!(
+                    matches!(result, Err(Error::InvalidInput { .. })),
+                    "{} zero {i}",
+                    p.name
+                );
+            } else {
+                assert!(
+                    !matches!(result, Err(Error::InvalidInput { .. })),
+                    "{} zero {i}: {result:?}",
+                    p.name
+                );
+            }
+        }
+        if matches!(rule, 'E' | 'U') {
+            a[i] = neighbor::<T>(1., true);
+            let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
+            assert!(matches!(
+                outputs(&p.name, &values),
+                Err(Error::InvalidInput { .. })
+            ));
+        }
+    }
+}
+
 fn scalar_endpoints<T: Float>() {
     // P: positive; N: nonnegative; E: (0,1]; U: [0,1]; F: signed coordinate.
     // Ordered coordinates/radii are tested separately above.
     for p in points::<T>() {
-        let rules = match p.name.as_str() {
-            "reciprocity" => "UPP",
-            "crossed_strings" => "PPP",
-            "summation_remainder" => "UUUU",
-            "disk_to_coaxial_annulus" => "PNRP",
-            "annulus_to_coaxial_disk" => "NRPP",
-            "annulus_to_coaxial_annulus" => "NRNRP",
-            "concentric_spheres" | "concentric_cylinders" | "element_to_sphere" => "PR",
-            "parallel_cylinders" | "plane_to_tube_row" => "PR",
-            "parallel_cylinders_unequal" => "PPR",
-            "coaxial_cylinders_outer_to_inner"
-            | "coaxial_cylinders_inner_to_outer"
-            | "coaxial_cylinders_outer_to_self"
-            | "coaxial_cylinders_outer_to_end" => "PRP",
-            "strips_common_edge" => "PPA",
-            "parallel_strips_offset" => "PPFP",
-            "strip_to_cylinder" => "PFFR",
-            "element_to_parallel_rectangle_offset" | "sphere_to_parallel_rectangle_offset" => {
-                "FFFFP"
-            }
-            "element_to_perpendicular_rectangle_offset" => "PFFNR",
-            "element_to_parallel_disk_offset" => "PPN",
-            "element_to_parallel_annulus_offset" => "PRPN",
-            "sphere_to_coaxial_annulus" => "NRP",
-            "sphere_to_triangle" => "FFFFFFFFF",
-            "parallel_rectangles_offset" => "FFFFFFFFP",
-            "perpendicular_rectangles_offset" => "NFFFNFFF",
-            "two_surface_exchange" | "reradiating_exchange" => "EEPPE",
-            "shielded_plates_exchange" => "EEERR",
-            "gray_enclosure_heat_flows" => "RRRRPPEENN",
-            _ => "PPP",
-        };
-        for (i, rule) in rules.chars().take(p.args.len()).enumerate() {
-            if matches!(rule, 'R' | 'F') {
-                continue;
-            }
-            let mut a = p.args.clone();
-            a[i] = -1.;
-            let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
-            assert!(
-                matches!(outputs(&p.name, &values), Err(Error::InvalidInput { .. })),
-                "{} negative {i}",
-                p.name
-            );
-            for zero in [0.0, -0.0] {
-                a[i] = zero;
-                let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
-                let result = outputs(&p.name, &values);
-                if matches!(rule, 'P' | 'E' | 'A') {
-                    assert!(
-                        matches!(result, Err(Error::InvalidInput { .. })),
-                        "{} zero {i}",
-                        p.name
-                    );
-                } else {
-                    assert!(
-                        !matches!(result, Err(Error::InvalidInput { .. })),
-                        "{} zero {i}: {result:?}",
-                        p.name
-                    );
-                }
-            }
-            if matches!(rule, 'E' | 'U') {
-                a[i] = neighbor::<T>(1., true);
-                let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
-                assert!(matches!(
-                    outputs(&p.name, &values),
-                    Err(Error::InvalidInput { .. })
-                ));
-            }
-        }
+        let rules = scalar_rules(&p.name);
+        check_scalar_rules::<T>(&p, rules);
     }
     let pi = T::PI.to_f64();
     invalid::<T>("strips_common_edge", &[1., 1., pi], "angle");
