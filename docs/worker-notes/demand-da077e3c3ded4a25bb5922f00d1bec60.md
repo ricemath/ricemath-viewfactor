@@ -8,3 +8,4 @@ Scope note: the task text also needs viewfactor.d.ts and .gitignore, which are o
 - Edited all files; node --test wasm/tests/package.mjs passes in 12 s (build included). Copied files show as ignored.
 - chmod is not allowed in this session: build-npm.sh is called with `bash`. Next: run tools/gate.sh.
 - wasm/tests/check-types.mjs (outside scope, not in the gate) still asserts "private": true; reported, not changed.
+- tsc lint of wasm/js clean, node --check clean, example.mjs (load(bytes)) unchanged output. tools/gate.sh needs approval in this session and was not run. Stop.
