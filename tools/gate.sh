@@ -63,6 +63,7 @@ require_target x86_64-pc-windows-gnu
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required rustfmt component is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required clippy component is not installed"
 
@@ -362,7 +363,7 @@ cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fi
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+{
   rm -rf target/wheels target/wheel-venv target/wheel-run
   python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
   wheels=(target/wheels/pyrmviewfactor-0.1.0-py3-none-*.whl)
@@ -383,9 +384,7 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
   )
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+}
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 
