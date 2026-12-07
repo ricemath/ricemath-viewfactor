@@ -138,8 +138,9 @@ ES module wrapper for Node and browsers. It is not published; see [docs/wasm.md]
 
 ## Python
 
-The package `ricemath_viewfactor` in `python/` calls the C library through `ctypes`, with the same
-bits as the Rust result. It is not published; see [docs/python.md](docs/python.md).
+The package `pyrmviewfactor` in `python/` calls the C library through `ctypes`, with the same
+bits as the Rust result; see [docs/python.md](docs/python.md).
+The PyPI package is `pyrmviewfactor` (`pip install pyrmviewfactor`), a platform wheel with the C library inside.
 
 ## Citations and licence
 

@@ -6,9 +6,9 @@ import struct
 from pathlib import Path
 from unittest.mock import patch
 
+import pyrmviewfactor as vf
 import pytest
-import ricemath_viewfactor as vf
-from ricemath_viewfactor import _errors, _functions
+from pyrmviewfactor import _errors, _functions
 
 NAMES = [
     "reciprocity",

@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_viewfactor as vf
+import pyrmviewfactor as vf
 
 ROOT = Path(__file__).resolve().parents[2]
 PYTHON_MARK = "<!-- expected output of python/examples/example.py -->"

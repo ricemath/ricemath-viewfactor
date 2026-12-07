@@ -1,15 +1,35 @@
 # Python package
 
-The package `ricemath_viewfactor` in `python/` calls the C library `capi/` through `ctypes`. It uses
+The package `pyrmviewfactor` in `python/` calls the C library `capi/` through `ctypes`. It uses
 the standard library only.
 
-## Status
+## Install
 
-Not published: there is no wheel, no PyPI upload and no release. Use it from this checkout.
+The PyPI package `pyrmviewfactor` is a platform wheel (`py3-none-<platform>`) that holds the C
+library of `capi/` in `pyrmviewfactor/_lib/`:
+
+```sh
+pip install pyrmviewfactor
+```
+
+```python
+import pyrmviewfactor
+```
+
+The package looks for the C library in this order: the file named by `RICEMATH_VIEWFACTOR_LIB`, then
+`_lib/` next to the installed package, then `target/release/` of this checkout. To build the wheel
+from this checkout (cargo builds the C library):
+
+```sh
+python3 -m pip wheel --no-deps -w target/wheels ./python
+```
+
+`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows and keeps them as a
+workflow artifact; it does not publish them.
 
 ## Why ctypes
 
-`ctypes` is in the standard library, so the package has no build step and no dependency. The C
+`ctypes` is in the standard library, so the package has no runtime dependency. The C
 library already returns the bits of the Rust result, and the package adds no arithmetic.
 
 ## Setup
