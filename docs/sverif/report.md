@@ -40,3 +40,5 @@ Retained far-field observation: rectangles (0,1,0,1), (30,31,30,31), z=1 give 9.
 
 Post-check verification: the dynamically imported oracle returns `object | None`; Pyright reports 0 errors and Ruff reports all checks passed. All seven focused SVERIF tests pass. The prescribed gate rerun passes through XLL compilation and lint, then exits 1 at the Wine UDF harness because its runtime server directory is on a read-only filesystem. D7.8 remains SKIPPED; this run did not produce GATE GREEN.
 SVERIF: B 2026-12-06 6cc670c5544cdb01b77e38c3047bdc8016c4b889
+
+F1 re-check (2026-12-07): `python3 -c "import mpmath"` still fails with `ModuleNotFoundError`; scipy is also absent (numpy only). No network is allowed in this session, so the fresh-point generator was not run, `tests/sverif/generated/fresh_points.tsv` is unchanged, and the SKIPPED statements D2.x, D3.x, D4.7 and D4.18 to D4.20 stay SKIPPED. Hand-typed oracle values are forbidden by AGENTS.md section 2.
