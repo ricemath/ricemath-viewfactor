@@ -28,12 +28,6 @@ FAILING = [
     (0.25, 1.0, math.inf),
     (0.1, 1_000_000.0, 1.0),
 ]
-# Runs `cargo metadata` at the root and prints its JSON.
-METADATA = (
-    "import shutil, subprocess; "
-    "subprocess.run([shutil.which('cargo'), 'metadata', '--offline', '--no-deps', "
-    "'--format-version', '1'], check=True)"
-)
 
 
 def native() -> ModuleType:
@@ -60,7 +54,14 @@ def test_root_workspace_excludes_pyo3() -> None:
     assert shutil.which("cargo")
     opts = {"cwd": ROOT, "capture_output": True, "text": True, "timeout": 50}
     out = subprocess.run(
-        [sys.executable, "-I", "-c", METADATA],
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            "import shutil, subprocess; "
+            "subprocess.run([shutil.which('cargo'), 'metadata', '--offline', '--no-deps', "
+            "'--format-version', '1'], check=True)",
+        ],
         check=True,
         **opts,
     ).stdout
