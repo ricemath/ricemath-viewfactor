@@ -11,3 +11,4 @@ No src change. Gate must stay green.
 - 2026-12-07T22:03:25Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/mutants/5-element-views-relations.md, docs/worker-notes/demand-b3a8e361eead4dd7834768eaac6cebc7.md, tests/mutants_5_element_views_relations.rs.
 - 2026-12-07T22:04:26Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: docs/mutants/5-element-views-relations.md, docs/worker-notes/demand-b3a8e361eead4dd7834768eaac6cebc7.md, tests/mutants_5_element_views_relations.rs.
 - 2026-12-07T22:05:26Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: docs/mutants/5-element-views-relations.md, docs/worker-notes/demand-b3a8e361eead4dd7834768eaac6cebc7.md, tests/mutants_5_element_views_relations.rs.
+- rustfmt applied; tools/gate.sh: GATE GREEN. cargo mutants run itself was not approved in this session (fallback: hand mutation). Done.
