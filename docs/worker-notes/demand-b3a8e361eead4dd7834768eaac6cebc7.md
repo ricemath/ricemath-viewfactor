@@ -3,3 +3,4 @@ Plan: kill 17 missed mutants in element_views, relations, disk_pairs, offset_rec
 Tests go in tests/mutants_5_element_views_relations.rs; equivalents in docs/mutants/5-element-views-relations.md.
 No src change. Gate must stay green.
 - turn 6: cargo mutants denied approval; lines verified to match list; all 17 match equivalence facts; writing boundary tests + doc
+- tests (8) pass; doc written; now hand-mutating relations:179 && -> || and 326 + -> * to confirm
