@@ -53,13 +53,17 @@ def test_root_workspace_excludes_pyo3() -> None:
     """Given the root Cargo.toml, when cargo metadata runs, then python/pyo3 is no member."""
     assert shutil.which("cargo")
     opts = {"cwd": ROOT, "capture_output": True, "text": True, "timeout": 50}
-    script = (
-        "import shutil, subprocess; "
-        "subprocess.run([shutil.which('cargo'), 'metadata', '--offline', '--no-deps', "
-        "'--format-version', '1'], check=True)"
-    )
     out = subprocess.run(
-        [sys.executable, "-I", "-c", script],
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            (
+                "import shutil, subprocess; "
+                "subprocess.run([shutil.which('cargo'), 'metadata', '--offline', '--no-deps', "
+                "'--format-version', '1'], check=True)"
+            ),
+        ],
         check=True,
         **opts,
     ).stdout
