@@ -920,3 +920,33 @@ fn relation_clamps_and_degenerate_triangle_endpoints() {
     relation_and_triangle_endpoints::<f64>();
     relation_and_triangle_endpoints::<f32>();
 }
+
+/// D3.1 extremes: MIN_POSITIVE and MAX in every sign-ruled argument; a value is finite or an error.
+fn extreme_inputs<T: Float>() {
+    for p in points::<T>() {
+        let rules = scalar_rules(&p.name);
+        for (i, rule) in rules.chars().take(p.args.len()).enumerate() {
+            if matches!(rule, 'R' | 'F') {
+                continue;
+            }
+            for extreme in [T::MIN_POSITIVE, T::MAX] {
+                let mut a: Vec<_> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+                a[i] = extreme;
+                if let Ok(y) = outputs(&p.name, &a) {
+                    assert!(
+                        y.iter().all(|v| v.to_f64().is_finite()),
+                        "{} argument {i} = {:e}: {:?}",
+                        p.name,
+                        extreme.to_f64(),
+                        y.iter().map(|v| v.to_f64()).collect::<Vec<_>>()
+                    );
+                }
+            }
+        }
+    }
+}
+#[test]
+fn min_positive_and_max_give_finite_value_or_error() {
+    extreme_inputs::<f64>();
+    extreme_inputs::<f32>();
+}
