@@ -617,7 +617,6 @@ fn range_predicates_and_adjacent_endpoints() {
 fn scalar_rules(name: &str) -> &str {
     match name {
         "reciprocity" => "UPP",
-        "crossed_strings" => "PPP",
         "summation_remainder" => "UUUU",
         "disk_to_coaxial_annulus" => "PNRP",
         "annulus_to_coaxial_disk" => "NRPP",

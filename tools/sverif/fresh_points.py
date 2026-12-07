@@ -16,6 +16,7 @@ import importlib
 import math
 import struct
 import sys
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -349,7 +350,7 @@ def extended_crosscheck(name: str, a: tuple[float, ...]) -> list[float] | None:
     if name == "perpendicular_rectangles_offset":
         quad = importlib.import_module("scipy.integrate").quad
 
-        def integrate(f, lo, hi):
+        def integrate(f: Callable[[float], float], lo: float, hi: float) -> float:
             """Integrate the visibility kernel in binary64."""
             return quad(f, float(lo), float(hi), epsabs=1e-12)[0]
 
@@ -361,6 +362,11 @@ def extended_crosscheck(name: str, a: tuple[float, ...]) -> list[float] | None:
     if name in modules["gray_exchange"].NAMES:
         kind = modules["gray_exchange"].NAMES.index(name)
         return [modules["gray_exchange"].radiosity(kind, list(a), high=False)]
+    return network_crosscheck(name, a)
+
+
+def network_crosscheck(name: str, a: tuple[float, ...]) -> list[float] | None:
+    """Independent binary64 network solve, or an explicit unavailable result."""
     if name == "gray_enclosure_heat_flows":
         f = np.array(a[:4]).reshape(2, 2)
         area, e, b = (np.array(a[i : i + 2]) for i in (4, 6, 8))
