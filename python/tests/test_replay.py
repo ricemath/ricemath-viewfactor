@@ -187,7 +187,7 @@ def test_layer_in_use() -> None:
     want = os.environ.get("RICEMATH_VIEWFACTOR_BACKEND")
     if want is None:
         pytest.skip("RICEMATH_VIEWFACTOR_BACKEND is not set: any layer may replay")
-    assert vf.BACKEND == want
+    assert want == vf.BACKEND
     if want == "pyo3":
         assert vf.reciprocity.__module__ == "pyrmviewfactor._native_pyo3"
         assert vf.reciprocity_f32.__module__ == "pyrmviewfactor._native_pyo3"

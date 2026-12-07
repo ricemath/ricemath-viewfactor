@@ -1,9 +1,11 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Translate C status and caller-owned details into Python exceptions."""
 
-from ._common import KINDS as KINDS
-from ._common import ErrorKind as ErrorKind
+from . import _common
 from ._native import LIB, Detail
+
+KINDS = _common.KINDS
+ErrorKind = _common.ErrorKind
 
 
 class ViewfactorError(Exception):

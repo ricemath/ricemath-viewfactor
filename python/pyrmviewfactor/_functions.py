@@ -1,18 +1,17 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Build the public geometry functions from one signature table."""
 
-import ast
 import ctypes as ct
 import operator
 from collections.abc import Callable
-from dataclasses import dataclass
 from inspect import Parameter, Signature
-from pathlib import Path
 
-from ._common import FUNCTIONS as FUNCTIONS
-from ._common import Rect
+from . import _common
 from ._errors import check
 from ._native import KINDS, LIB, RECTS, Detail
+
+Rect = _common.Rect
+FUNCTIONS = _common.FUNCTIONS
 
 
 def prepare(name: str, values: list, typ: type[ct.c_float] | type[ct.c_double]) -> list:

@@ -64,7 +64,7 @@ def copy_package(target: Path, module: Path | None) -> Path:
 
 
 def pyo3_module() -> Path:
-    """The compiled module from the directory that the gate names, or skip."""
+    """Return the compiled module from the directory that the gate names, or skip."""
     where = os.environ.get("RICEMATH_VIEWFACTOR_PYO3")
     if not where:
         pytest.skip("RICEMATH_VIEWFACTOR_PYO3 is not set (the pyo3 step of the gate sets it)")
@@ -74,7 +74,7 @@ def pyo3_module() -> Path:
 
 
 def test_ctypes_without_pyo3(tmp_path: Path) -> None:
-    """Given no pyo3 module, when the package is imported, then ctypes is in use, all names exist."""
+    """Given no pyo3 module, when imported, then the ctypes layer is in use with all names."""
     report = probe(copy_package(tmp_path, None))
     assert report["backend"] == "ctypes"
     assert report["module"] == "pyrmviewfactor._functions"
