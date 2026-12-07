@@ -921,7 +921,7 @@ fn relation_clamps_and_degenerate_triangle_endpoints() {
     relation_and_triangle_endpoints::<f32>();
 }
 
-/// D3.1 extremes: MIN_POSITIVE and MAX in every sign-ruled argument; a value is finite or an error.
+/// D3.1 extremes: `MIN_POSITIVE` and `MAX` in every sign-ruled argument; a value is finite or an error.
 fn extreme_inputs<T: Float>() {
     for p in points::<T>() {
         let rules = scalar_rules(&p.name);
