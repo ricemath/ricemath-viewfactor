@@ -42,7 +42,12 @@ def probe(where: Path) -> dict:
     env = {k: v for k, v in os.environ.items() if k != "RICEMATH_VIEWFACTOR_PYO3"}
     env.update(PYTHONPATH=str(where), PYTHONDONTWRITEBYTECODE="1")
     result = subprocess.run(
-        [sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=50, check=False
+        [sys.executable, "-c", code],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=50,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
     return json.loads(result.stdout)
@@ -50,7 +55,9 @@ def probe(where: Path) -> dict:
 
 def copy_package(target: Path, module: Path | None) -> Path:
     """Copy the package sources (without compiled modules) and optionally one pyo3 module."""
-    shutil.copytree(PACKAGE, target / "pyrmviewfactor", ignore=shutil.ignore_patterns("*.so", "*.pyd"))
+    shutil.copytree(
+        PACKAGE, target / "pyrmviewfactor", ignore=shutil.ignore_patterns("*.so", "*.pyd")
+    )
     if module is not None:
         shutil.copy2(module, target / "pyrmviewfactor" / module.name)
     return target
