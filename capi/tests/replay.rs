@@ -612,7 +612,9 @@ macro_rules! later_table {
         let cols: Vec<&str> = lines.next().expect("columns").split('\t').collect();
         let col = |n: &str| cols.iter().position(|c| *c == n).expect(n);
         let skip = ["function", "error", "o", "o_dec", "scale", "k", "x"];
-        let acols: Vec<usize> = (0..cols.len()).filter(|&i| !skip.contains(&cols[i])).collect();
+        let acols: Vec<usize> = (0..cols.len())
+            .filter(|&i| !skip.contains(&cols[i]))
+            .collect();
         let (fcol, ecol) = (col("function"), col("error"));
         let mut diffs = Vec::new();
         for (i, line) in lines.enumerate() {
@@ -631,13 +633,25 @@ macro_rules! later_table {
             let mut problems = o.problems.clone();
             let expected = expected_code(err, &o.names);
             if expected != o.c_code {
-                problems.push(format!("error column {err:?} gives {expected}, C c_code {}", o.c_code));
+                problems.push(format!(
+                    "error column {err:?} gives {expected}, C c_code {}",
+                    o.c_code
+                ));
             }
             if !problems.is_empty() {
-                diffs.push(format!("{file} {name} row {} args {vals:?}: {}", i + 1, problems.join("; ")));
+                diffs.push(format!(
+                    "{file} {name} row {} args {vals:?}: {}",
+                    i + 1,
+                    problems.join("; ")
+                ));
             }
         }
-        assert!(diffs.is_empty(), "{} differences:\n{}", diffs.len(), diffs.join("\n"));
+        assert!(
+            diffs.is_empty(),
+            "{} differences:\n{}",
+            diffs.len(),
+            diffs.join("\n")
+        );
     }
 
     /// One gray enclosure row: C against the core, bit for bit, with the detail.
@@ -661,37 +675,82 @@ macro_rules! later_table {
         ) -> i32,
     ) -> [usize; 3] {
         let names = [
-            "n", "f", "f_len", "area", "area_len", "emissivity", "emissivity_len", "eb", "eb_len",
-            "work", "work_len", "q", "q_len",
+            "n",
+            "f",
+            "f_len",
+            "area",
+            "area_len",
+            "emissivity",
+            "emissivity_len",
+            "eb",
+            "eb_len",
+            "work",
+            "work_len",
+            "q",
+            "q_len",
         ];
         let owned: Vec<String> = names.iter().map(|n| (*n).to_string()).collect();
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let cols: Vec<&str> = lines.next().expect("columns").split('\t').collect();
         let col = |n: &str| cols.iter().position(|c| *c == n).expect(n);
         let list = |s: &str| -> Vec<T> {
-            s.split(',').filter(|v| !v.is_empty()).map(|v| T::from_f64(v.parse().expect(v))).collect()
+            s.split(',')
+                .filter(|v| !v.is_empty())
+                .map(|v| T::from_f64(v.parse().expect(v)))
+                .collect()
         };
         let mut counts = [0; 3];
         for line in lines {
             let r: Vec<&str> = line.split('\t').collect();
             let n: usize = r[col("n")].parse().expect("n");
-            let (fm, area, em, eb) = (list(r[col("f")]), list(r[col("area")]), list(r[col("emissivity")]), list(r[col("eb")]));
-            let (wl, ql): (usize, usize) = (r[col("work")].parse().expect("work"), r[col("q")].parse().expect("q"));
+            let (fm, area, em, eb) = (
+                list(r[col("f")]),
+                list(r[col("area")]),
+                list(r[col("emissivity")]),
+                list(r[col("eb")]),
+            );
+            let (wl, ql): (usize, usize) = (
+                r[col("work")].parse().expect("work"),
+                r[col("q")].parse().expect("q"),
+            );
             let err = r[col("error")];
             counts[usize::from(err != "-") + usize::from(err.starts_with("InvalidInput"))] += 1;
             let (mut w1, mut q1) = (vec![T::ZERO; wl], vec![T::ZERO; ql]);
-            let core = ricemath_viewfactor::relations::gray_enclosure_heat_flows(n, &fm, &area, &em, &eb, &mut w1, &mut q1);
+            let core = ricemath_viewfactor::relations::gray_enclosure_heat_flows(
+                n, &fm, &area, &em, &eb, &mut w1, &mut q1,
+            );
             let (mut w2, mut q2) = (vec![T::ZERO; wl], vec![T::ZERO; ql]);
             let mut detail = junk();
             // SAFETY: every pointer is valid for its stated length; detail is a live separate value.
             let code = unsafe {
-                f(n, fm.as_ptr(), fm.len(), area.as_ptr(), area.len(), em.as_ptr(), em.len(), eb.as_ptr(), eb.len(), w2.as_mut_ptr(), w2.len(), q2.as_mut_ptr(), q2.len(), &raw mut detail)
+                f(
+                    n,
+                    fm.as_ptr(),
+                    fm.len(),
+                    area.as_ptr(),
+                    area.len(),
+                    em.as_ptr(),
+                    em.len(),
+                    eb.as_ptr(),
+                    eb.len(),
+                    w2.as_mut_ptr(),
+                    w2.len(),
+                    q2.as_mut_ptr(),
+                    q2.len(),
+                    &raw mut detail,
+                )
             };
             match &core {
                 Ok(()) => {
                     assert_eq!(code, 0, "{line}");
-                    assert!(detail == RmViewfactorErrorDetail::from_zero(), "{line}: detail");
-                    let (a, b): (Vec<u64>, Vec<u64>) = (q1.iter().map(|v| v.bits()).collect(), q2.iter().map(|v| v.bits()).collect());
+                    assert!(
+                        detail == RmViewfactorErrorDetail::from_zero(),
+                        "{line}: detail"
+                    );
+                    let (a, b): (Vec<u64>, Vec<u64>) = (
+                        q1.iter().map(|v| v.bits()).collect(),
+                        q2.iter().map(|v| v.bits()).collect(),
+                    );
                     assert_eq!(a, b, "{line}: q bits");
                 }
                 Err(e) => {
@@ -712,13 +771,22 @@ macro_rules! later_table {
             replay_later(file, t64, later64, &mut s64);
             replay_later(file, t32, later32, &mut s32);
         }
-        s64.insert("gray_enclosure_heat_flows".into(), gray_rows::<f64>(GRAY_NETWORK[0], rm_viewfactor_gray_enclosure_heat_flows));
-        s32.insert("gray_enclosure_heat_flows".into(), gray_rows::<f32>(GRAY_NETWORK[1], rm_viewfactor_gray_enclosure_heat_flows_f32));
+        s64.insert(
+            "gray_enclosure_heat_flows".into(),
+            gray_rows::<f64>(GRAY_NETWORK[0], rm_viewfactor_gray_enclosure_heat_flows),
+        );
+        s32.insert(
+            "gray_enclosure_heat_flows".into(),
+            gray_rows::<f32>(GRAY_NETWORK[1], rm_viewfactor_gray_enclosure_heat_flows_f32),
+        );
         for seen in [&s64, &s32] {
             assert_eq!(seen.len(), 19, "functions replayed");
             for (name, [values, errors, invalid]) in seen {
-                println!("{name}: values {values}, errors {errors}, invalid {invalid}");
-                assert!(*values > 0 || *errors > 0, "{name}: no rows");
+                println!("{name}: values {values}, no_value {errors}, invalid {invalid}");
+                assert!(
+                    *values > 0 && *invalid > 0,
+                    "{name}: needs value and invalid rows"
+                );
             }
         }
         println!("later seconds {:.2}", t.elapsed().as_secs_f64());
