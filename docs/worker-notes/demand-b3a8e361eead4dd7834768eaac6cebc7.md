@@ -7,3 +7,4 @@ No src change. Gate must stay green.
 - hand mutation of relations:179 (&&->||) and :326 (+->*): all tests pass, confirms equivalent; launcher snapshot caught the temp mutation, restored and committed
 - 2026-12-07T22:00:23Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/mutants/5-element-views-relations.md, docs/worker-notes/demand-b3a8e361eead4dd7834768eaac6cebc7.md, tests/mutants_5_element_views_relations.rs.
 - 2026-12-07T22:01:23Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/mutants/5-element-views-relations.md, docs/worker-notes/demand-b3a8e361eead4dd7834768eaac6cebc7.md, tests/mutants_5_element_views_relations.rs.
+- 2026-12-07T22:02:25Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/mutants/5-element-views-relations.md, docs/worker-notes/demand-b3a8e361eead4dd7834768eaac6cebc7.md, tests/mutants_5_element_views_relations.rs.
