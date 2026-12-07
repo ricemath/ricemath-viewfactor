@@ -234,7 +234,15 @@ def evaluate(name: str, a: list, dtype: type | None) -> tuple[list, object]:
         r, length = a[1] / a[0], a[2] / a[0]
         o = modules["coaxial_cylinders"].forms(r, length, m)[index]
         scale = max(abs(o), 1, length / r, r / length) * (r if index == 1 else 1)
-    elif name.endswith("rectangle_offset") and name.startswith("element_"):
+    else:
+        return extended_values(name, a, dtype)
+    return [o], scale
+
+
+def extended_values(name: str, a: list, dtype: type | None) -> tuple[list, object]:
+    """Evaluate offset surfaces, tubes and exchange using the existing oracle modules."""
+    m = mp if dtype is None else np
+    if name.endswith("rectangle_offset") and name.startswith("element_"):
         o, scale = modules["element_offset"].corners(
             a, dtype, perpendicular="perpendicular" in name
         )
@@ -331,6 +339,16 @@ def crosscheck(name: str, a: tuple[float, ...]) -> list[float] | None:
             else ("triangle" if "triangle" in name else "annulus")
         )
         return [modules["sphere_offset"].integral(kind, list(a))]
+    if name.startswith("element_to_") and name not in fm.O_TABLE:
+        return [element_integral(name, a)]
+    if name == "perpendicular_rectangles_offset":
+        quad = importlib.import_module("scipy.integrate").quad
+        integrate = lambda f, lo, hi: quad(f, float(lo), float(hi), epsabs=1e-12)[0]
+        return [modules["perp_offset"].integral(list(a), integrate, math.log, math.pi)]
+    if name.startswith("coaxial_cylinders_"):
+        return [cylinder_integrals(a)[modules["coaxial_cylinders"].NAMES.index(name)]]
+    if name == "parallel_cylinders_unequal":
+        return [modules["unequal_tubes"].route_x(*a)]
     if name in modules["gray_exchange"].NAMES:
         kind = modules["gray_exchange"].NAMES.index(name)
         return [modules["gray_exchange"].radiosity(kind, list(a), high=False)]
@@ -340,6 +358,82 @@ def crosscheck(name: str, a: tuple[float, ...]) -> list[float] | None:
         j = np.linalg.solve(np.eye(2) - (1 - e)[:, None] * f, e * b)
         return list(area * (j - f @ j))
     return None
+
+
+def element_integral(name: str, a: tuple[float, ...]) -> float:
+    """Independent scipy surface integral; no closed form or Rust call."""
+    dblquad = importlib.import_module("scipy.integrate").dblquad
+    if "rectangle" in name:
+        perp = "perpendicular" in name
+        x0, x1, y0, y1, c = (*a[1:], a[0]) if perp else a
+        return dblquad(
+            lambda y, x: (
+                c * (y if perp else c) / (math.pi * (x * x + y * y + c * c) ** 2)
+            ),
+            x0,
+            x1,
+            y0,
+            y1,
+            epsabs=1e-12,
+            epsrel=1e-12,
+        )[0]
+    ri, ro, h, e = a if "annulus" in name else (0, *a)
+    return dblquad(
+        lambda rho, phi: (
+            h
+            * h
+            * rho
+            / (math.pi * (h * h + e * e + rho * rho - 2 * e * rho * math.cos(phi)) ** 2)
+        ),
+        0,
+        2 * math.pi,
+        ri,
+        ro,
+        epsabs=1e-12,
+        epsrel=1e-12,
+    )[0]
+
+
+def cylinder_integrals(a: tuple[float, ...]) -> list[float]:
+    """Visible end-overlap integration, independent of lateral closed forms."""
+    quad = importlib.import_module("scipy.integrate").quad
+    r, h = a[1] / a[0], a[2] / a[0]
+    f1e = (
+        quad(
+            lambda u: math.atan((math.sqrt(r * r - u * u) - math.sqrt(1 - u * u)) / h),
+            0,
+            1,
+            epsabs=2e-12,
+        )[0]
+        / math.pi
+    )
+    ee = (
+        2
+        / (math.pi * (r * r - 1))
+        * (
+            2
+            * quad(
+                lambda y: (
+                    (d := math.sqrt(r * r - y * y) - math.sqrt(1 - y * y))
+                    - h * math.atan(d / h)
+                ),
+                0,
+                1,
+                epsabs=2e-12,
+            )[0]
+            + quad(
+                lambda y: (d := 2 * math.sqrt(r * r - y * y)) - h * math.atan(d / h),
+                1,
+                r,
+                epsabs=2e-12,
+            )[0]
+        )
+    )
+    f21 = (1 - 2 * f1e) / r
+    # End area / outer lateral area, followed by enclosure closure.
+    f2e = (1 - ee - f1e * 2 / (r * r - 1)) * (r * r - 1) / (2 * r * h)
+    f22 = 1 - f21 - 2 * f2e
+    return [f21, r * f21, f22, f2e]
 
 
 def fixture_inputs(*, f32_file: bool) -> set[tuple[str, tuple[float, ...]]]:

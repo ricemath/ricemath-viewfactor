@@ -618,7 +618,7 @@ fn scalar_endpoints<T: Float>() {
     for p in points::<T>() {
         let rules = match p.name.as_str() {
             "reciprocity" => "UPP",
-            "crossed_strings" => "NNP",
+            "crossed_strings" => "PPP",
             "summation_remainder" => "UUUU",
             "disk_to_coaxial_annulus" => "PNRP",
             "annulus_to_coaxial_disk" => "NRPP",
@@ -645,7 +645,7 @@ fn scalar_endpoints<T: Float>() {
             "perpendicular_rectangles_offset" => "NFFFNFFF",
             "two_surface_exchange" | "reradiating_exchange" => "EEPPE",
             "shielded_plates_exchange" => "EEERR",
-            "gray_enclosure_heat_flows" => "UUUUPPEENN",
+            "gray_enclosure_heat_flows" => "RRRRPPEENN",
             _ => "PPP",
         };
         for (i, rule) in rules.chars().take(p.args.len()).enumerate() {
@@ -703,7 +703,7 @@ fn scalar_endpoints<T: Float>() {
         Err(Error::NoValue { .. })
     ));
     assert!(matches!(
-        crossed_strings(T::ZERO, T::ONE, T::ONE),
+        crossed_strings(T::ONE, T::TWO, T::ONE),
         Err(Error::NoValue { .. })
     ));
     assert!(matches!(
