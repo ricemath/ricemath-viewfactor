@@ -63,14 +63,22 @@ KINDS.update(
 
 
 def load() -> ct.CDLL:
-    """Find and configure the override library or the repository release build."""
+    """Find and configure the override, the installed wheel copy or the repository build."""
     suffix = {"darwin": "dylib", "win32": "dll"}.get(sys.platform, "so")
     basename = ("" if sys.platform == "win32" else "lib") + "ricemath_viewfactor_capi." + suffix
-    default = Path(__file__).resolve().parents[2] / "target/release" / basename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / basename
+    default = here.parents[1] / "target/release" / basename
     override = os.environ.get("RICEMATH_VIEWFACTOR_LIB")
-    path = Path(override) if override else default
+    if override:
+        path = Path(override)
+    else:
+        path = bundled if bundled.is_file() else default
     if not path.is_file():
-        message = f"C library missing: RICEMATH_VIEWFACTOR_LIB={override!r}; default={default}"
+        message = (
+            f"C library missing: RICEMATH_VIEWFACTOR_LIB={override!r}; "
+            f"wheel={bundled}; default={default}"
+        )
         raise LibraryNotFoundError(message)
     library = ct.CDLL(str(path.resolve()))
     for name, result, args in PROTOTYPES:
