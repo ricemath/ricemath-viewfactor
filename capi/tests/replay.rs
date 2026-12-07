@@ -573,6 +573,14 @@ macro_rules! later_table {
                 let f = pick!($s, rm_viewfactor_perpendicular_rectangles_offset, rm_viewfactor_perpendicular_rectangles_offset_f32);
                 let r = |s: &[$t]| RmViewfactorRect { x0: s[0], x1: s[1], y0: s[2], y1: s[3] };
                 let (r1, r2) = (r(&a[0..4]), r(&a[4..8]));
+                for (k, field) in [(0, "r1"), (1, "r2")] {
+                    check_null::<$t>(k, field, |out, d| {
+                        let p1 = if k == 0 { core::ptr::null() } else { &raw const r1 };
+                        let p2 = if k == 1 { core::ptr::null() } else { &raw const r2 };
+                        // SAFETY: the null rectangle is rejected; other pointers are live or null.
+                        unsafe { f(p1, p2, out, d) }
+                    });
+                }
                 return Some(check(
                     &["r1", "r2"],
                     c::offset_rectangles::perpendicular_rectangles_offset(rect_of(&r1), rect_of(&r2)),
@@ -585,6 +593,13 @@ macro_rules! later_table {
             if name == "sphere_to_triangle" {
                 let f = pick!($s, rm_viewfactor_sphere_to_triangle, rm_viewfactor_sphere_to_triangle_f32);
                 let (p0, p1, p2) = ([a[0], a[1], a[2]], [a[3], a[4], a[5]], [a[6], a[7], a[8]]);
+                for (k, field) in [(0, "p0"), (1, "p1"), (2, "p2")] {
+                    check_null::<$t>(k, field, |out, d| {
+                        let q = |i: usize, p: &[$t; 3]| if i == k { core::ptr::null() } else { p.as_ptr() };
+                        // SAFETY: the null point is rejected; other points have three readable elements.
+                        unsafe { f(q(0, &p0), q(1, &p1), q(2, &p2), out, d) }
+                    });
+                }
                 return Some(check(
                     &["p0", "p1", "p2"],
                     c::sphere_views::sphere_to_triangle(p0, p1, p2),
@@ -793,5 +808,134 @@ macro_rules! later_table {
             }
         }
         println!("later seconds {:.2}", t.elapsed().as_secs_f64());
+    }
+
+    /// Null input pointers of the gray function, and input mutations of the first valid row of
+    /// each of the other 18 later functions: C status and detail equal the core.
+    fn later_mutations<T: Bits>(
+        files: [&str; 8],
+        call: fn(&str, &[T]) -> Option<Outcome>,
+    ) -> (usize, usize) {
+        let mut first = BTreeMap::new();
+        for text in files {
+            let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+            let cols: Vec<&str> = lines.next().expect("columns").split('\t').collect();
+            let col = |n: &str| cols.iter().position(|c| *c == n).expect(n);
+            let skip = ["function", "error", "o", "o_dec", "scale", "k", "x"];
+            let acols: Vec<usize> = (0..cols.len())
+                .filter(|&i| !skip.contains(&cols[i]))
+                .collect();
+            for line in lines {
+                let f: Vec<&str> = line.split('\t').collect();
+                if f[col("error")] != "-" {
+                    continue;
+                }
+                let vals: Vec<T> = acols
+                    .iter()
+                    .map(|&c| f[c])
+                    .filter(|s| *s != "-")
+                    .map(|s| T::from_f64(s.parse::<f64>().expect(s)))
+                    .collect();
+                first.entry(f[col("function")].to_string()).or_insert(vals);
+            }
+        }
+        assert_eq!(first.len(), 18, "later functions with a valid row");
+        let (mut calls, mut invalid) = (0, 0);
+        for (name, args) in &first {
+            for k in 0..args.len() {
+                // The shield count is an integer: use counts that parse.
+                let bads: &[f64] = if name == "shielded_plates_exchange" && k == 3 {
+                    &[0.0, 7.0]
+                } else {
+                    &[f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0]
+                };
+                for &bad in bads {
+                    let mut changed = args.clone();
+                    changed[k] = T::from_f64(bad);
+                    let o = call(name, &changed).expect(name);
+                    assert!(
+                        o.problems.is_empty(),
+                        "{name} argument {k}={bad}: {:?}",
+                        o.problems
+                    );
+                    calls += 1;
+                    invalid += usize::from(o.c_code != 0);
+                }
+            }
+        }
+        (calls, invalid)
+    }
+
+    fn gray_nulls<T: Bits>(
+        f: unsafe extern "C" fn(
+            usize,
+            *const T,
+            usize,
+            *const T,
+            usize,
+            *const T,
+            usize,
+            *const T,
+            usize,
+            *mut T,
+            usize,
+            *mut T,
+            usize,
+            *mut RmViewfactorErrorDetail,
+        ) -> i32,
+    ) {
+        let (v, mut w, mut q) = ([T::ZERO; 4], [T::ZERO; 4], [T::ZERO; 4]);
+        let (wp, qp) = (w.as_mut_ptr(), q.as_mut_ptr());
+        for (i, field) in ["f", "area", "emissivity", "eb", "work", "q"]
+            .into_iter()
+            .enumerate()
+        {
+            check_null::<T>(1 + 2 * i, field, |_, d| {
+                let c = |j: usize| {
+                    if j == i {
+                        core::ptr::null()
+                    } else {
+                        v.as_ptr()
+                    }
+                };
+                let m = |j: usize, p: *mut T| if j == i { null_mut() } else { p };
+                // SAFETY: the null pointer is rejected before any read; the others are valid for 4 items.
+                unsafe {
+                    f(
+                        2,
+                        c(0),
+                        4,
+                        c(1),
+                        4,
+                        c(2),
+                        4,
+                        c(3),
+                        4,
+                        m(4, wp),
+                        4,
+                        m(5, qp),
+                        4,
+                        d,
+                    )
+                }
+            });
+        }
+    }
+
+    #[test]
+    fn later_null_and_mutation_both_types() {
+        let t = Instant::now();
+        gray_nulls::<f64>(rm_viewfactor_gray_enclosure_heat_flows);
+        gray_nulls::<f32>(rm_viewfactor_gray_enclosure_heat_flows_f32);
+        let f64s = LATER.map(|r| r.1);
+        let f32s = LATER.map(|r| r.2);
+        let (c64, i64_) = later_mutations::<f64>(f64s, later64);
+        let (c32, i32_) = later_mutations::<f32>(f32s, later32);
+        assert!(i64_ > 0 && i32_ > 0, "mutations must reach invalid codes");
+        println!("later mutations: f64 {c64} calls {i64_} invalid; f32 {c32} calls {i32_} invalid");
+        println!(
+            "later null/mutation seconds {:.2}",
+            t.elapsed().as_secs_f64()
+        );
     }
 }
