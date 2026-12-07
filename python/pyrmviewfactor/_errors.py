@@ -1,12 +1,11 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Translate C status and caller-owned details into Python exceptions."""
 
-from enum import IntEnum
-
+from . import _common
 from ._native import LIB, Detail
 
-KINDS = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
-ErrorKind = IntEnum("ErrorKind", KINDS, start=0)
+KINDS = _common.KINDS
+ErrorKind = _common.ErrorKind
 
 
 class ViewfactorError(Exception):

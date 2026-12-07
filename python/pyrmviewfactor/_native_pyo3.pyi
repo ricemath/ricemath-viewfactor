@@ -5,6 +5,7 @@ from collections.abc import MutableSequence, Sequence
 from ._functions import Rect
 
 KINDS: str
+__version__: str
 ERRORS: dict[int, type[ViewfactorError]]
 
 class ViewfactorError(Exception):

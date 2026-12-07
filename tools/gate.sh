@@ -52,7 +52,7 @@ check_workflow_actions_pinned() {
 for _tool in \
   c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \
-  podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
+  maturin podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
 do
   require_tool "$_tool"
 done
@@ -63,7 +63,6 @@ require_target x86_64-pc-windows-gnu
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required rustfmt component is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required clippy component is not installed"
 
@@ -372,30 +371,38 @@ step "Python: pyo3 module (python/pyo3): fmt, build, clippy, error-map and parit
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_PYO3="$PWD/target/pyo3-dev" \
     RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" \
     timeout 60 python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py \
-    python/tests/test_pyo3_parity.py
+    python/tests/test_pyo3_parity.py python/tests/test_import_switch.py
 }
 
-step "Python: wheel build, install and replay"
+step "Python: wheel build (maturin, pyo3 abi3), install and replay through the pyo3 module"
 {
   rm -rf target/wheels target/wheel-venv target/wheel-run
-  python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  wheels=(target/wheels/pyrmviewfactor-0.1.0-py3-none-*.whl)
-  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmviewfactor-0.1.0-py3-none-*.whl in target/wheels"
+  (cd python && maturin build --quiet --release --offline --locked $J -o ../target/wheels)
+  wheels=(target/wheels/pyrmviewfactor-0.1.0-cp311-abi3-*.whl)
+  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmviewfactor-0.1.0-cp311-abi3-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
-  case "${wheels[0]}" in *-any.whl) fail "wheel is pure (-any): ${wheels[0]}" ;; esac
   wheel_files=$(python3 -m zipfile -l "${wheels[0]}")
-  grep -q '^pyrmviewfactor/_lib/[^ ]*ricemath_viewfactor_capi' <<<"$wheel_files" ||
-    fail "wheel does not hold pyrmviewfactor/_lib/ with the C library"
+  grep -q '^pyrmviewfactor/_native_pyo3\.abi3\.so ' <<<"$wheel_files" ||
+    fail "wheel does not hold the abi3 pyo3 module pyrmviewfactor/_native_pyo3.abi3.so"
+  for f in __init__.py _common.py _errors.py _functions.py _native.py __init__.pyi py.typed; do
+    grep -q "^pyrmviewfactor/$f " <<<"$wheel_files" || fail "wheel does not hold the ctypes layer file pyrmviewfactor/$f"
+  done
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip --disable-pip-version-check --quiet install --no-deps --no-index "${wheels[0]}"
   mkdir -p target/wheel-run
   (
     cd target/wheel-run
-    unset RICEMATH_VIEWFACTOR_LIB PYTHONPATH
-    "$OLDPWD/target/wheel-venv/bin/python" -c 'import pyrmviewfactor as m, sys; sys.exit("site-packages" not in m.__file__)' ||
-      fail "pyrmviewfactor is not imported from the installed wheel"
+    unset RICEMATH_VIEWFACTOR_LIB RICEMATH_VIEWFACTOR_PYO3 PYTHONPATH
+    "$OLDPWD/target/wheel-venv/bin/python" -I -c '
+import sys
+import pyrmviewfactor as m
+native = sys.modules.get("pyrmviewfactor._native_pyo3")
+ok = "site-packages" in m.__file__ and m.BACKEND == "pyo3" and native is not None
+ok = ok and m.reciprocity.__module__ == "pyrmviewfactor._native_pyo3" and "pyrmviewfactor._native" not in sys.modules
+sys.exit(not ok)' || fail "the installed wheel does not use the compiled module pyrmviewfactor._native_pyo3"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-      "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+      RICEMATH_VIEWFACTOR_BACKEND=pyo3 timeout 60 "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider \
+      "$OLDPWD/python/tests/test_replay.py"
   )
 }
 

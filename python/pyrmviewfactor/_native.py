@@ -6,9 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-
-class LibraryNotFoundError(OSError):
-    """The requested C library could not be found."""
+from ._common import LibraryNotFoundError
 
 
 def structure(name: str, fields: list[tuple[str, type]]) -> type[ct.Structure]:
