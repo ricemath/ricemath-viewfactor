@@ -379,10 +379,10 @@ step "Python: wheel build, install and replay"
   (
     cd target/wheel-run
     unset RICEMATH_VIEWFACTOR_LIB PYTHONPATH
-    ../wheel-venv/bin/python -c 'import pyrmviewfactor as m, sys; sys.exit("site-packages" not in m.__file__)' ||
+    "$OLDPWD/target/wheel-venv/bin/python" -c 'import pyrmviewfactor as m, sys; sys.exit("site-packages" not in m.__file__)' ||
       fail "pyrmviewfactor is not imported from the installed wheel"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-      ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+      "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
   )
 }
 
