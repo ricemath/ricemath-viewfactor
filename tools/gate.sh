@@ -361,6 +361,32 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run
+  python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  wheels=(target/wheels/pyrmviewfactor-0.1.0-py3-none-*.whl)
+  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmviewfactor-0.1.0-py3-none-*.whl in target/wheels"
+  [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
+  case "${wheels[0]}" in *-any.whl) fail "wheel is pure (-any): ${wheels[0]}" ;; esac
+  wheel_files=$(python3 -m zipfile -l "${wheels[0]}")
+  grep -q '^pyrmviewfactor/_lib/[^ ]*ricemath_viewfactor_capi' <<<"$wheel_files" ||
+    fail "wheel does not hold pyrmviewfactor/_lib/ with the C library"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_VIEWFACTOR_LIB PYTHONPATH
+    ../wheel-venv/bin/python -c 'import pyrmviewfactor as m, sys; sys.exit("site-packages" not in m.__file__)' ||
+      fail "pyrmviewfactor is not imported from the installed wheel"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 
 step "Perl: perl -c and podchecker (perl/)"
