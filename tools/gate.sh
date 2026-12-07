@@ -362,6 +362,18 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: pyo3 module (python/pyo3): fmt, build, clippy, error-map test"
+{
+  (cd python/pyo3 && cargo fmt --check && cargo build --offline --locked $J --release &&
+    cargo clippy --offline --locked $J --all-targets -- -D warnings)
+  rm -rf target/pyo3-dev
+  mkdir -p target/pyo3-dev
+  cp python/pyo3/target/release/lib_native_pyo3.so target/pyo3-dev/_native_pyo3.abi3.so
+  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_PYO3="$PWD/target/pyo3-dev" \
+    RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" \
+    python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py
+}
+
 step "Python: wheel build, install and replay"
 {
   rm -rf target/wheels target/wheel-venv target/wheel-run
