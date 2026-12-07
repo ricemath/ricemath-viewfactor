@@ -1,23 +1,40 @@
-KEY_TAIL: SVERIF-FIX-1-ORACLE-COVERAGE
-TITLE: Complete fresh oracle and boundary verification
+KEY_TAIL: SVERIF-FIX-R2-1-ORACLE-FRESH-POINTS
+TITLE: Run fresh oracle points with mpmath and scipy
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F1: use an authorized local mpmath/scipy environment to complete the SKIPPED numeric checks. Allowed files: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md. No ignored tests to turn on. Limits: tests only. Keep existing tests active and do not change core code, fixtures, tolerances or provenance permissions. Record unavailable upstream verification honestly.
+F1: the oracle packages were not importable, so D2.x, D3.x, D4.7, D4.18 to D4.20, D7.4, D7.5 stay SKIPPED. No ignored test exists to turn on. Run tools/sverif/fresh_points.py where mpmath and scipy import, extend the point set to all 45 functions and both types, and add the checks to tests/sverif.rs.
+Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
+Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given all 45 spec functions, when the fresh-point generator runs, then tests/sverif.rs validates at least three independent points per function and type at the exact rounded inputs, absent from all applicable fixture tables.
-2. Given each range predicate and algorithm switch, when tests/sverif.rs runs, then adjacent endpoints, both error variants and property cases satisfy the spec bounds within one minute.
-3. Given completed checks, when docs/sverif/report.md is read, then each F1 numeric statement has evidence or a specific source/tool limitation.
+1. Given all 45 functions, when the generator runs, then tests/sverif.rs checks at least three fresh points per function and type, each absent from the fixture tables.
+2. Given each range predicate, when tests/sverif.rs runs, then both error variants and adjacent endpoints meet the spec bounds in under one minute.
+3. Given the checks, when docs/sverif/report.md is read, then each D2.x and D3.x statement is yes with evidence or SKIPPED with a named reason.
 
-KEY_TAIL: SVERIF-FIX-2-API-DOCUMENTATION
-TITLE: Complete public API examples and arithmetic policy audit
+KEY_TAIL: SVERIF-FIX-R2-2-PUBLIC-DOC-EXAMPLES
+TITLE: Add public doc examples and the f32 arithmetic policy
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F1 documentation and binding audit gaps; F2 D6.4/D6.5. Allowed files: src/ public doc comments, docs/ language guides, tests/sverif.rs and docs/sverif/report.md. Add no implementation change or dependency. No ignored tests to turn on. Audit additions not numerically replayed by C and bindings, and document missing status/error-path tests without treating open binding work as a defect.
+F2, F3 (D6.4, D6.5): VERSION and Float lack examples, and function docs do not state the f32 policy. No ignored test to turn on. Add no implementation change and no dependency.
+Files it may change: src/lib.rs, src/float.rs, the doc comments of src/*.rs, docs/sverif/report.md.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given every public item, when rustdoc and language example checks run, then each item has a compilable example and an explicit domain, applicable units and honest citation or API-contract basis.
-2. Given D45 and spec-specific rounding, when function docs are read, then each states its actual f32 arithmetic policy and reconciles any intermediate rounding.
-3. Given base binding replay tests, when docs/sverif/report.md is read, then every untested function or error variant is named with follow-through evidence or an explicit remaining gap.
+1. Given VERSION and Float, when `cargo test --doc --offline` runs, then each has a compiling example.
+2. Given each public function, when its doc is read, then it states the f32 arithmetic policy, its domain and its units.
+3. Given docs/sverif/report.md, when it is read, then D6.4 and D6.5 are yes with this evidence.
+
+KEY_TAIL: SVERIF-FIX-R2-3-CAPI-REPLAY-GAPS
+TITLE: Replay 19 later functions in the C binding tests
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+F1 binding detail, F3: capi/tests/replay.rs has no value, InvalidInput or NoValue replay for 19 functions (listed in docs/sverif/report.md). No ignored test to turn on.
+Files it may change: capi/tests/replay.rs, docs/sverif/report.md.
+Limits: tests only.
+Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+CRITERIA:
+1. Given each of the 19 functions, when the C replay runs, then generated rows match bit for bit in both types.
+2. Given an invalid input row for each, when replayed, then the named error status is returned.
+3. Given docs/sverif/report.md, when it is read, then D5.1 to D5.3 are yes or SKIPPED with a reason.
