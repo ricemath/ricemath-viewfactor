@@ -21,6 +21,9 @@ use crate::float::Float;
 /// The square roots are `hypot(1, X)` and `hypot(1, Y)`. The three lengths are in one unit;
 /// only their ratios count. `a`, `b` and `c` must each be finite and greater than 0.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `a`, `b`, `c` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for a differential source with its normal through a corner of a parallel target.
@@ -79,6 +82,9 @@ pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Er
 /// The three lengths are in one unit; only their ratios count. `a`, `b` and `c` must each
 /// be finite and greater than 0.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `a`, `b`, `c` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for a differential source facing a rectangle in a perpendicular plane.
@@ -125,6 +131,9 @@ pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<
 /// With `R = r / h`, `F = R^2 / (1 + R^2)`. The two lengths are in one unit; only their
 /// ratio counts. `r` and `h` must each be finite and greater than 0.
 ///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 ///
 /// Use for a differential source on a disk's axis, with its normal toward the disk.
@@ -164,6 +173,9 @@ pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// `F = (r / d)^2`. The element must lie outside the sphere (`d > r`). The two lengths are
 /// in one unit; only their ratio counts. `r` and `d` must each be finite and greater than 0.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: `r`, `d` finite and > 0, `d > r`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
 /// # Usage
 ///
@@ -212,6 +224,10 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
 }
 
 /// View factor from the origin, normal +z, to a rectangle in the plane `z = c`.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: finite `x0 < x1`, `y0 < y1` (any sign), `c > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 /// Give the rectangle bounds `x0..x1`, `y0..y1` (any sign) and the height `c` above the element.
 /// Sum: `C(x1,y1,c)-C(x0,y1,c)-C(x1,y0,c)+C(x0,y0,c)`, with C the parallel corner form odd in x/y.
@@ -246,6 +262,10 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
 }
 
 /// View factor from the origin, normal +z, to a rectangle facing it in `x = d > 0`.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: finite `d > 0`, `y0 < y1` (any sign), `0 <= z0 < z1`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 /// Give the distance `d` to the plane, then the bounds `y0..y1` (any sign) and `z0..z1` (`z0>=0`).
 /// Sum: `C(y1,z1,d)-C(y0,z1,d)-C(y1,z0,d)+C(y0,z0,d)`, with C the perpendicular corner form odd in y.
@@ -291,6 +311,10 @@ fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
 }
 
 /// View factor to a parallel disk of radius `r`, height `h`, and axis offset `e`.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: finite `r > 0`, `h > 0`, `e >= 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 /// All lengths use one unit; `r,h > 0`, `e >= 0`, and all inputs are finite.
 /// Divide lengths by their maximum before squaring. Evaluate `a=q-r²`,
@@ -327,6 +351,10 @@ pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, 
 }
 
 /// View factor to a parallel annulus with radii `r_inner < r_outer` and offset `e`.
+///
+/// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
+/// Domain and units: finite `0 < r_inner < r_outer`, `h > 0`, `e >= 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
 /// # Usage
 /// Radii and height are finite and positive, offset finite and nonnegative.
 /// Normalize by `max(r_outer,h,e)`. For `u=ri²`, `v=ro²`, `q=h²+e²`,
