@@ -730,3 +730,164 @@ fn scalar_bounds_and_both_error_variants() {
     scalar_endpoints::<f64>();
     scalar_endpoints::<f32>();
 }
+
+fn network_result<T: Float>(
+    n: usize,
+    f: &[T],
+    area: &[T],
+    e: &[T],
+    eb: &[T],
+    work_len: usize,
+    q_len: usize,
+) -> Result<Vec<T>, Error> {
+    let mut work = vec![T::ZERO; work_len];
+    let mut q = vec![T::ZERO; q_len];
+    gray_enclosure_heat_flows(n, f, area, e, eb, &mut work, &mut q)?;
+    Ok(q)
+}
+fn network_boundaries<T: Float>() {
+    let one = T::ONE;
+    for (n, f, area, e, eb, work, q, field) in [
+        (0, vec![], vec![], vec![], vec![], 0, 0, "n"),
+        (usize::MAX, vec![], vec![], vec![], vec![], 0, 0, "f"),
+        (1, vec![], vec![one], vec![one], vec![one], 2, 1, "f"),
+        (1, vec![one], vec![], vec![one], vec![one], 2, 1, "area"),
+        (
+            1,
+            vec![one],
+            vec![one],
+            vec![],
+            vec![one],
+            2,
+            1,
+            "emissivity",
+        ),
+        (1, vec![one], vec![one], vec![one], vec![], 2, 1, "eb"),
+        (1, vec![one], vec![one], vec![one], vec![one], 1, 1, "work"),
+        (1, vec![one], vec![one], vec![one], vec![one], 2, 0, "q"),
+        (1, vec![one], vec![one], vec![one], vec![one], 2, 2, "q"),
+    ] {
+        assert!(matches!(network_result(n, &f, &area, &e, &eb, work, q),
+            Err(Error::InvalidInput { name, .. }) if name == field));
+    }
+    let endpoint = 1. - 1. / 1024.;
+    for (f, valid) in [
+        (neighbor::<T>(endpoint, false), false),
+        (endpoint, true),
+        (neighbor::<T>(endpoint, true), true),
+        (1., true),
+    ] {
+        let result = network_result(1, &[T::from_f64(f)], &[one], &[one], &[one], 2, 1);
+        assert_eq!(
+            result.is_ok(),
+            valid,
+            "network row endpoint {f}: {result:?}"
+        );
+    }
+    // Row sums above one use two individually admissible entries.
+    let endpoint = 1. / 1024.;
+    for (extra, valid) in [
+        (neighbor::<T>(endpoint, false), true),
+        (endpoint, true),
+        (neighbor::<T>(endpoint, true), true),
+        (endpoint + T::EPSILON.to_f64() * 4., false),
+    ] {
+        let f = [one, T::from_f64(extra), T::ZERO, one];
+        let result = network_result(2, &f, &[one; 2], &[one; 2], &[one; 2], 6, 2);
+        assert_eq!(result.is_ok(), valid, "rounded row sum {extra}: {result:?}");
+    }
+    let tiny = T::from_f64(neighbor::<T>(0., true));
+    assert!(matches!(
+        network_result(1, &[one], &[one], &[tiny], &[one], 2, 1),
+        Err(Error::NoValue { .. })
+    ));
+    let huge = T::MAX;
+    assert!(matches!(
+        network_result(
+            2,
+            &[T::ZERO, one, one, T::ZERO],
+            &[huge; 2],
+            &[one; 2],
+            &[huge, T::ZERO],
+            6,
+            2
+        ),
+        Err(Error::NoValue { .. })
+    ));
+    for (powers, e) in [
+        ([713., 219.], [0.73, 0.61]),
+        ([713., 219.], [1., 1.]),
+        ([219., 219.], [0.73, 0.61]),
+    ] {
+        let f = [T::HALF, T::HALF, T::from_f64(0.25), T::from_f64(0.75)];
+        let a = [T::from_f64(1.21), T::from_f64(2.42)];
+        let emissivity = e.map(T::from_f64);
+        let eb = powers.map(T::from_f64);
+        let q = network_result(2, &f, &a, &emissivity, &eb, 7, 2).unwrap();
+        let bound = 64. * T::EPSILON.to_f64() * a[1].to_f64() * powers[0];
+        assert!((q[0] + q[1]).abs().to_f64() <= bound);
+        if powers[0].to_bits() == powers[1].to_bits() {
+            assert!(q.iter().all(|v| v.abs().to_f64() <= bound));
+        }
+        if e[0].to_bits() == 1_f64.to_bits() {
+            assert!((q[0] - a[0] * T::HALF * (eb[0] - eb[1])).abs().to_f64() <= bound);
+        }
+    }
+}
+#[test]
+fn network_sizes_row_bounds_singular_and_conservation() {
+    network_boundaries::<f64>();
+    network_boundaries::<f32>();
+}
+
+fn relation_and_triangle_endpoints<T: Float>() {
+    accepted::<T>("reciprocity", &[1., 1., 1.]);
+    let eps = T::EPSILON.to_f64();
+    assert_eq!(
+        reciprocity(T::ONE, T::from_f64(1. + 2. * eps), T::ONE),
+        Ok(T::ONE)
+    );
+    assert!(matches!(
+        reciprocity(T::ONE, T::from_f64(1. + 3. * eps), T::ONE),
+        Err(Error::NoValue { .. })
+    ));
+    assert_eq!(summation_remainder::<T>(&[]), Ok(T::ONE));
+    assert_eq!(summation_remainder(&[T::HALF, T::HALF]), Ok(T::ZERO));
+    assert_eq!(
+        summation_remainder(&[T::ONE, T::from_f64(2. * eps)]),
+        Ok(T::ZERO)
+    );
+    assert!(matches!(
+        summation_remainder(&[T::ONE, T::from_f64(4. * eps)]),
+        Err(Error::NoValue { .. })
+    ));
+    for args in [
+        [0., 0., 0., 1., 0., 1., 0., 1., 1.],
+        [1., 0., 1., 0., 1., 1., 1., 1., 2.],
+    ] {
+        invalid::<T>("sphere_to_triangle", &args, "p0");
+    }
+    accepted::<T>(
+        "sphere_to_triangle",
+        &[1., 0., 1., 0., 1., 1., 1., 1., neighbor::<T>(2., true)],
+    );
+    // No shield path still validates shield emissivity, including both endpoint neighbors.
+    invalid::<T>(
+        "shielded_plates_exchange",
+        &[1., 1., 0., 0., 0.],
+        "e_shield",
+    );
+    accepted::<T>(
+        "shielded_plates_exchange",
+        &[1., 1., neighbor::<T>(0., true), 0., 0.],
+    );
+    accepted::<T>(
+        "shielded_plates_exchange",
+        &[1., 1., 1., f64::from(u32::MAX), 0.],
+    );
+}
+#[test]
+fn relation_clamps_and_degenerate_triangle_endpoints() {
+    relation_and_triangle_endpoints::<f64>();
+    relation_and_triangle_endpoints::<f32>();
+}
