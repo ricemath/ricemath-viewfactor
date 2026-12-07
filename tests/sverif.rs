@@ -214,3 +214,13 @@ fn parallel_rectangles_is_symmetric_and_bounded() {
         assert!(f > 0.0 && f < 1.0);
     }
 }
+
+#[test]
+fn all_functions_have_three_fresh_points() {
+    let mut counts = std::collections::BTreeMap::new();
+    for (name, _, _) in points() {
+        *counts.entry(name).or_insert(0) += 1;
+    }
+    assert_eq!(counts.len(), 45, "all public functions need fresh points");
+    assert!(counts.values().all(|count| *count >= 3));
+}
