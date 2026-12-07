@@ -920,3 +920,109 @@ fn relation_clamps_and_degenerate_triangle_endpoints() {
     relation_and_triangle_endpoints::<f64>();
     relation_and_triangle_endpoints::<f32>();
 }
+
+/// D3.1 extremes: `MIN_POSITIVE` and `MAX` in every sign-ruled argument; a value is finite or an error.
+fn extreme_inputs<T: Float>() {
+    for p in points::<T>() {
+        let rules = scalar_rules(&p.name);
+        for (i, rule) in rules.chars().take(p.args.len()).enumerate() {
+            if matches!(rule, 'R' | 'F') {
+                continue;
+            }
+            for extreme in [T::MIN_POSITIVE, T::MAX] {
+                let mut a: Vec<_> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+                a[i] = extreme;
+                if let Ok(y) = outputs(&p.name, &a) {
+                    assert!(
+                        y.iter().all(|v| v.to_f64().is_finite()),
+                        "{} argument {i} = {:e}: {:?}",
+                        p.name,
+                        extreme.to_f64(),
+                        y.iter().map(|v| v.to_f64()).collect::<Vec<_>>()
+                    );
+                }
+            }
+        }
+    }
+}
+#[test]
+fn min_positive_and_max_give_finite_value_or_error() {
+    extreme_inputs::<f64>();
+    extreme_inputs::<f32>();
+}
+
+/// D3.2: with two invalid (NaN) arguments, the error is the one of the first argument alone.
+fn first_invalid_argument_wins<T: Float>() {
+    let mut seen = std::collections::BTreeSet::new();
+    for p in points::<T>() {
+        if !seen.insert(p.name.clone()) {
+            continue;
+        }
+        // The shield count is an integer argument; a5 is padding (as in nonfinite_inputs).
+        let n = if p.name == "shielded_plates_exchange" {
+            3
+        } else {
+            p.args.len()
+        };
+        let base: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+        for i in 0..n {
+            let mut one = base.clone();
+            one[i] = T::from_f64(f64::NAN);
+            let first = format!("{:?}", outputs(&p.name, &one));
+            for j in i + 1..n {
+                let mut two = one.clone();
+                two[j] = T::from_f64(f64::NAN);
+                assert_eq!(
+                    format!("{:?}", outputs(&p.name, &two)),
+                    first,
+                    "{} {i} {j}",
+                    p.name
+                );
+            }
+        }
+    }
+}
+#[test]
+fn two_invalid_arguments_report_the_first() {
+    first_invalid_argument_wins::<f64>();
+    first_invalid_argument_wins::<f32>();
+}
+
+/// D3.19, D4.19: a common power-of-two scale of all lengths keeps a geometric factor.
+fn common_scale<T: Float>(exponent: i32) {
+    let s = 2f64.powi(exponent);
+    for p in points::<T>() {
+        let rules = scalar_rules(&p.name);
+        if rules.contains(['E', 'U', 'A']) {
+            continue;
+        }
+        let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
+        let b: Vec<T> = p.args.iter().map(|&v| T::from_f64(v * s)).collect();
+        let y = outputs(&p.name, &a).unwrap();
+        let z =
+            outputs(&p.name, &b).unwrap_or_else(|e| panic!("{} scale 2^{exponent}: {e}", p.name));
+        let bound = p.k * T::EPSILON.to_f64() * p.scale;
+        for (y, z) in y.iter().zip(&z) {
+            let (y, z) = (y.to_f64(), z.to_f64());
+            assert!(
+                (y - z).abs() <= 2. * bound,
+                "{} 2^{exponent}: {y:e} {z:e}",
+                p.name
+            );
+            assert!(
+                (-bound..=1. + bound).contains(&z),
+                "{} 2^{exponent}: {z:e}",
+                p.name
+            );
+        }
+    }
+}
+#[test]
+fn common_length_scale_keeps_factors() {
+    for e in [-100, 100] {
+        common_scale::<f64>(e);
+    }
+    for e in [-40, 40] {
+        common_scale::<f32>(e);
+    }
+}

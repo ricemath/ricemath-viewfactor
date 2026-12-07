@@ -1,40 +1,40 @@
-KEY_TAIL: SVERIF-FIX-R3-1-REGENERATE-FRESH-POINTS
-TITLE: Regenerate fresh oracle points and close D2 D3 D7
+KEY_TAIL: SVERIF-FIX-R4-1-PUBLIC-ITEM-DOC-AUDIT
+TITLE: Audit units, domain and citation basis of each public item
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F1: mpmath was not importable by python3 -I and the alternative interpreter was not run, so D2.x, D3.x, D4.7, D4.18 to D4.20, D7.4, D7.5 stay SKIPPED. No ignored test exists to turn on. Run tools/sverif/fresh_points.py with an interpreter that has mpmath and scipy, compare with the committed table, and grade each statement.
-Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
-Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given an interpreter with mpmath and scipy, when the generator runs, then the table equals the committed table or the difference is recorded.
-2. Given the table, when `cargo test --offline --test sverif` runs, then every test passes in under one minute.
-3. Given docs/sverif/report.md, when it is read, then each D2.x, D3.x, D7.4 and D7.5 statement is yes with evidence or SKIPPED with a named reason.
-
-KEY_TAIL: SVERIF-FIX-R3-2-FUNCTION-DOC-POLICY
-TITLE: State the f32 policy in each function doc
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-F2 (D6.5), D6.1 to D6.3, D6.6: per-function docs do not state the f32 arithmetic policy, domain and units. No ignored test to turn on. No implementation change.
+F1 (D6.1, D6.2, D6.3, D6.6): the item-by-item audit of public types, constants, members and binding docs is not done. No ignored test to turn on. No implementation change.
 Files it may change: the doc comments of src/*.rs, docs/sverif/report.md.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given each public function, when its doc is read, then it states the f32 policy, domain and units.
-2. Given `cargo test --doc --offline`, when it runs, then all examples pass.
-3. Given docs/sverif/report.md, when it is read, then D6.5 is yes with this evidence.
+1. Given each public function, type and constant, when its doc is read, then it states units (dimensionless, heat flow, length or area) and its valid domain and errors.
+2. Given each public item, when its doc is read, then it has a citation that was read or an explicit derived or API-contract basis.
+3. Given `cargo test --doc --offline`, when it runs, then all examples pass.
+4. Given docs/sverif/report.md, when it is read, then D6.1, D6.2, D6.3 and D6.6 are yes with the audit list or SKIPPED with a named reason.
 
-KEY_TAIL: SVERIF-FIX-R3-3-CAPI-NULL-MUTATION
-TITLE: Add null-pointer and mutation replay for 19 C functions
+KEY_TAIL: SVERIF-FIX-R4-2-SPEC-VALIDATION-COVERAGE
+TITLE: Map O, X and P coverage of each spec to its test
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F3 (D5.1 to D5.3): null-pointer cases and input mutations are not repeated for the 19 later functions in capi/tests/replay.rs. No ignored test to turn on.
-Files it may change: capi/tests/replay.rs, docs/sverif/report.md.
+F1 (D7.5): the per-spec audit of O replay, X disposition and P property coverage in each named test file is not done. No ignored test to turn on.
+Files it may change: tests/sverif.rs, docs/sverif/report.md.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given each of the 19 functions, when a null pointer is passed, then the named status is returned.
-2. Given each input mutation of the original 26, when applied to the 19, then the status equals the core error.
-3. Given docs/sverif/report.md, when it is read, then D5.1 to D5.3 are yes or SKIPPED with a reason.
+1. Given each of the 18 specs, when its validation section is read, then the report names the test that replays O, the X disposition and the tests for each P.
+2. Given a spec with X unavailable, when the report is read, then it says so and names no upstream comparison.
+3. Given `cargo test --offline --test sverif`, when it runs, then every test passes in under one minute.
+
+KEY_TAIL: SVERIF-FIX-R4-3-UPSTREAM-DOC-INVENTORY
+TITLE: Classify upstream public functions from their documentation
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+F1 (D1.23): no inventory of upstream public view-factor functions exists. PROVENANCE.md permits documentation, not source. No ignored test to turn on.
+Files it may change: docs/sverif/report.md.
+Limits: tests only.
+Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+CRITERIA:
+1. Given the permitted upstream documentation, when it is read, then each public view-factor function is classified as scoped, deferred with the PLAN reason, or unavailable.
+2. Given docs/sverif/report.md, when it is read, then D1.23 is yes with the list or SKIPPED with a named reason.
