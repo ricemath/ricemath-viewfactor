@@ -439,4 +439,288 @@ macro_rules! table {
         input_checks(F32_FILE, call32);
         println!("input seconds {:.6}", t.elapsed().as_secs_f64());
     }
+
+    const LATER: [(&str, &str, &str); 8] = [
+        (
+            "annulus_pairs",
+            include_str!("../../tests/data/annulus_pairs.tsv"),
+            include_str!("../../tests/data/annulus_pairs_f32.tsv"),
+        ),
+        (
+            "coaxial_cylinders",
+            include_str!("../../tests/data/coaxial_cylinders.tsv"),
+            include_str!("../../tests/data/coaxial_cylinders_f32.tsv"),
+        ),
+        (
+            "element_disk_offset",
+            include_str!("../../tests/data/element_disk_offset.tsv"),
+            include_str!("../../tests/data/element_disk_offset_f32.tsv"),
+        ),
+        (
+            "element_offset",
+            include_str!("../../tests/data/element_offset.tsv"),
+            include_str!("../../tests/data/element_offset_f32.tsv"),
+        ),
+        (
+            "gray_exchange",
+            include_str!("../../tests/data/gray_exchange.tsv"),
+            include_str!("../../tests/data/gray_exchange_f32.tsv"),
+        ),
+        (
+            "perp_offset",
+            include_str!("../../tests/data/perp_offset.tsv"),
+            include_str!("../../tests/data/perp_offset_f32.tsv"),
+        ),
+        (
+            "sphere_offset",
+            include_str!("../../tests/data/sphere_offset.tsv"),
+            include_str!("../../tests/data/sphere_offset_f32.tsv"),
+        ),
+        (
+            "unequal_tubes",
+            include_str!("../../tests/data/unequal_tubes.tsv"),
+            include_str!("../../tests/data/unequal_tubes_f32.tsv"),
+        ),
+    ];
+    const GRAY_NETWORK: [&str; 2] = [
+        include_str!("../../tests/data/gray_network.tsv"),
+        include_str!("../../tests/data/gray_network_f32.tsv"),
+    ];
+
+    /// The fixture error column as a C code, given the argument names of the C function.
+    fn expected_code(err: &str, names: &[String]) -> i32 {
+        if err == "-" {
+            0
+        } else if err == "NoValue" {
+            2
+        } else if let Some(arg) = err.strip_prefix("InvalidInput:") {
+            names.iter().position(|n| n == arg).map_or(-1, |k| {
+                1 + 256 * (i32::try_from(k).expect("argument position") + 1)
+            })
+        } else {
+            -2
+        }
+    }
+
+    macro_rules! ent5 {
+        ($c:ident, $core:path, $a:ident, [$n0:ident, $n1:ident, $n2:ident, $n3:ident, $n4:ident]) => {
+            check(
+                &[
+                    stringify!($n0),
+                    stringify!($n1),
+                    stringify!($n2),
+                    stringify!($n3),
+                    stringify!($n4),
+                ],
+                $core($a[0], $a[1], $a[2], $a[3], $a[4]),
+                &|out, d| {
+                    // SAFETY: out points to a live value; d is a live detail or null.
+                    unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], out, d) }
+                },
+            )
+        };
+    }
+
+    #[rustfmt::skip]
+macro_rules! later_table {
+    ($fname:ident, $t:ty, $s:ident) => {
+        fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
+            use ricemath_viewfactor as c;
+            macro_rules! e {
+                ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
+                    if name == $f {
+                        let c = pick!($s, $c64, $c32);
+                        return Some(ent!(c, $core, a, $names));
+                    }
+                };
+            }
+            macro_rules! e5 {
+                ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
+                    if name == $f {
+                        let c = pick!($s, $c64, $c32);
+                        return Some(ent5!(c, $core, a, $names));
+                    }
+                };
+            }
+            e!("coaxial_cylinders_outer_to_inner", c::cylinder_enclosure::coaxial_cylinders_outer_to_inner, rm_viewfactor_coaxial_cylinders_outer_to_inner, rm_viewfactor_coaxial_cylinders_outer_to_inner_f32, [r_inner, r_outer, l]);
+            e!("coaxial_cylinders_inner_to_outer", c::cylinder_enclosure::coaxial_cylinders_inner_to_outer, rm_viewfactor_coaxial_cylinders_inner_to_outer, rm_viewfactor_coaxial_cylinders_inner_to_outer_f32, [r_inner, r_outer, l]);
+            e!("coaxial_cylinders_outer_to_self", c::cylinder_enclosure::coaxial_cylinders_outer_to_self, rm_viewfactor_coaxial_cylinders_outer_to_self, rm_viewfactor_coaxial_cylinders_outer_to_self_f32, [r_inner, r_outer, l]);
+            e!("coaxial_cylinders_outer_to_end", c::cylinder_enclosure::coaxial_cylinders_outer_to_end, rm_viewfactor_coaxial_cylinders_outer_to_end, rm_viewfactor_coaxial_cylinders_outer_to_end_f32, [r_inner, r_outer, l]);
+            e!("annulus_to_coaxial_disk", c::disk_pairs::annulus_to_coaxial_disk, rm_viewfactor_annulus_to_coaxial_disk, rm_viewfactor_annulus_to_coaxial_disk_f32, [r_inner, r_outer, r2, h]);
+            e5!("annulus_to_coaxial_annulus", c::disk_pairs::annulus_to_coaxial_annulus, rm_viewfactor_annulus_to_coaxial_annulus, rm_viewfactor_annulus_to_coaxial_annulus_f32, [r1_inner, r1_outer, r2_inner, r2_outer, h]);
+            e5!("element_to_parallel_rectangle_offset", c::element_views::element_to_parallel_rectangle_offset, rm_viewfactor_element_to_parallel_rectangle_offset, rm_viewfactor_element_to_parallel_rectangle_offset_f32, [x0, x1, y0, y1, c]);
+            e5!("element_to_perpendicular_rectangle_offset", c::element_views::element_to_perpendicular_rectangle_offset, rm_viewfactor_element_to_perpendicular_rectangle_offset, rm_viewfactor_element_to_perpendicular_rectangle_offset_f32, [d, y0, y1, z0, z1]);
+            e!("element_to_parallel_disk_offset", c::element_views::element_to_parallel_disk_offset, rm_viewfactor_element_to_parallel_disk_offset, rm_viewfactor_element_to_parallel_disk_offset_f32, [r, h, e]);
+            e!("element_to_parallel_annulus_offset", c::element_views::element_to_parallel_annulus_offset, rm_viewfactor_element_to_parallel_annulus_offset, rm_viewfactor_element_to_parallel_annulus_offset_f32, [r_inner, r_outer, h, e]);
+            e5!("two_surface_exchange", c::relations::two_surface_exchange, rm_viewfactor_two_surface_exchange, rm_viewfactor_two_surface_exchange_f32, [e1, e2, a1, a2, f12]);
+            e5!("reradiating_exchange", c::relations::reradiating_exchange, rm_viewfactor_reradiating_exchange, rm_viewfactor_reradiating_exchange_f32, [e1, e2, a1, a2, f12]);
+            e5!("sphere_to_parallel_rectangle_offset", c::sphere_views::sphere_to_parallel_rectangle_offset, rm_viewfactor_sphere_to_parallel_rectangle_offset, rm_viewfactor_sphere_to_parallel_rectangle_offset_f32, [x0, x1, y0, y1, h]);
+            e!("sphere_to_coaxial_annulus", c::sphere_views::sphere_to_coaxial_annulus, rm_viewfactor_sphere_to_coaxial_annulus, rm_viewfactor_sphere_to_coaxial_annulus_f32, [r_inner, r_outer, h]);
+            e!("parallel_cylinders_unequal", c::tubes_2d::parallel_cylinders_unequal, rm_viewfactor_parallel_cylinders_unequal, rm_viewfactor_parallel_cylinders_unequal_f32, [r1, r2, d]);
+            if name == "shielded_plates_exchange" {
+                let f = pick!($s, rm_viewfactor_shielded_plates_exchange, rm_viewfactor_shielded_plates_exchange_f32);
+                let shields: u32 = a[3].to_f64().to_string().parse().expect("shield count");
+                return Some(check(
+                    &["e1", "e2", "e_shield", "shields"],
+                    c::relations::shielded_plates_exchange(a[0], a[1], a[2], shields),
+                    &|out, d| {
+                        // SAFETY: out points to a live value; d is a live detail or null.
+                        unsafe { f(a[0], a[1], a[2], shields, out, d) }
+                    },
+                ));
+            }
+            if name == "perpendicular_rectangles_offset" {
+                let f = pick!($s, rm_viewfactor_perpendicular_rectangles_offset, rm_viewfactor_perpendicular_rectangles_offset_f32);
+                let r = |s: &[$t]| RmViewfactorRect { x0: s[0], x1: s[1], y0: s[2], y1: s[3] };
+                let (r1, r2) = (r(&a[0..4]), r(&a[4..8]));
+                return Some(check(
+                    &["r1", "r2"],
+                    c::offset_rectangles::perpendicular_rectangles_offset(rect_of(&r1), rect_of(&r2)),
+                    &|out, d| {
+                        // SAFETY: r1 and r2 are live; out and d are live or null.
+                        unsafe { f(&r1, &r2, out, d) }
+                    },
+                ));
+            }
+            if name == "sphere_to_triangle" {
+                let f = pick!($s, rm_viewfactor_sphere_to_triangle, rm_viewfactor_sphere_to_triangle_f32);
+                let (p0, p1, p2) = ([a[0], a[1], a[2]], [a[3], a[4], a[5]], [a[6], a[7], a[8]]);
+                return Some(check(
+                    &["p0", "p1", "p2"],
+                    c::sphere_views::sphere_to_triangle(p0, p1, p2),
+                    &|out, d| {
+                        // SAFETY: each point has three readable elements; out and d are live or null.
+                        unsafe { f(p0.as_ptr(), p1.as_ptr(), p2.as_ptr(), out, d) }
+                    },
+                ));
+            }
+            None
+        }
+    };
+}
+    later_table!(later64, f64, f64);
+    later_table!(later32, f32, f32);
+
+    /// Replays the rows of one later fixture file; returns the functions seen with their error kinds.
+    fn replay_later<T: Bits>(
+        file: &str,
+        text: &str,
+        call: fn(&str, &[T]) -> Option<Outcome>,
+        seen: &mut BTreeMap<String, [usize; 3]>,
+    ) {
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let cols: Vec<&str> = lines.next().expect("columns").split('\t').collect();
+        let col = |n: &str| cols.iter().position(|c| *c == n).expect(n);
+        let skip = ["function", "error", "o", "o_dec", "scale", "k", "x"];
+        let acols: Vec<usize> = (0..cols.len()).filter(|&i| !skip.contains(&cols[i])).collect();
+        let (fcol, ecol) = (col("function"), col("error"));
+        let mut diffs = Vec::new();
+        for (i, line) in lines.enumerate() {
+            let f: Vec<&str> = line.split('\t').collect();
+            let vals: Vec<T> = acols
+                .iter()
+                .map(|&c| f[c])
+                .filter(|s| *s != "-")
+                .map(|s| T::from_f64(s.parse::<f64>().expect(s)))
+                .collect();
+            let name = f[fcol];
+            let o = call(name, &vals).unwrap_or_else(|| panic!("{file}: unknown {name}"));
+            let counts = seen.entry(name.to_string()).or_default();
+            let err = f[ecol];
+            counts[usize::from(err != "-") + usize::from(err.starts_with("InvalidInput"))] += 1;
+            let mut problems = o.problems.clone();
+            let expected = expected_code(err, &o.names);
+            if expected != o.c_code {
+                problems.push(format!("error column {err:?} gives {expected}, C c_code {}", o.c_code));
+            }
+            if !problems.is_empty() {
+                diffs.push(format!("{file} {name} row {} args {vals:?}: {}", i + 1, problems.join("; ")));
+            }
+        }
+        assert!(diffs.is_empty(), "{} differences:\n{}", diffs.len(), diffs.join("\n"));
+    }
+
+    /// One gray enclosure row: C against the core, bit for bit, with the detail.
+    fn gray_rows<T: Bits>(
+        text: &str,
+        f: unsafe extern "C" fn(
+            usize,
+            *const T,
+            usize,
+            *const T,
+            usize,
+            *const T,
+            usize,
+            *const T,
+            usize,
+            *mut T,
+            usize,
+            *mut T,
+            usize,
+            *mut RmViewfactorErrorDetail,
+        ) -> i32,
+    ) -> [usize; 3] {
+        let names = [
+            "n", "f", "f_len", "area", "area_len", "emissivity", "emissivity_len", "eb", "eb_len",
+            "work", "work_len", "q", "q_len",
+        ];
+        let owned: Vec<String> = names.iter().map(|n| (*n).to_string()).collect();
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let cols: Vec<&str> = lines.next().expect("columns").split('\t').collect();
+        let col = |n: &str| cols.iter().position(|c| *c == n).expect(n);
+        let list = |s: &str| -> Vec<T> {
+            s.split(',').filter(|v| !v.is_empty()).map(|v| T::from_f64(v.parse().expect(v))).collect()
+        };
+        let mut counts = [0; 3];
+        for line in lines {
+            let r: Vec<&str> = line.split('\t').collect();
+            let n: usize = r[col("n")].parse().expect("n");
+            let (fm, area, em, eb) = (list(r[col("f")]), list(r[col("area")]), list(r[col("emissivity")]), list(r[col("eb")]));
+            let (wl, ql): (usize, usize) = (r[col("work")].parse().expect("work"), r[col("q")].parse().expect("q"));
+            let err = r[col("error")];
+            counts[usize::from(err != "-") + usize::from(err.starts_with("InvalidInput"))] += 1;
+            let (mut w1, mut q1) = (vec![T::ZERO; wl], vec![T::ZERO; ql]);
+            let core = ricemath_viewfactor::relations::gray_enclosure_heat_flows(n, &fm, &area, &em, &eb, &mut w1, &mut q1);
+            let (mut w2, mut q2) = (vec![T::ZERO; wl], vec![T::ZERO; ql]);
+            let mut detail = junk();
+            // SAFETY: every pointer is valid for its stated length; detail is a live separate value.
+            let code = unsafe {
+                f(n, fm.as_ptr(), fm.len(), area.as_ptr(), area.len(), em.as_ptr(), em.len(), eb.as_ptr(), eb.len(), w2.as_mut_ptr(), w2.len(), q2.as_mut_ptr(), q2.len(), &raw mut detail)
+            };
+            match &core {
+                Ok(()) => {
+                    assert_eq!(code, 0, "{line}");
+                    assert!(detail == RmViewfactorErrorDetail::from_zero(), "{line}: detail");
+                    let (a, b): (Vec<u64>, Vec<u64>) = (q1.iter().map(|v| v.bits()).collect(), q2.iter().map(|v| v.bits()).collect());
+                    assert_eq!(a, b, "{line}: q bits");
+                }
+                Err(e) => {
+                    assert_eq!(code, error_code(e, &names), "{line}");
+                    assert!(detail == fault_of(e, &names).detail(), "{line}: detail");
+                }
+            }
+            assert_eq!(code, expected_code(err, &owned), "{line}: error column");
+        }
+        counts
+    }
+
+    #[test]
+    fn replay_later_functions_both_types() {
+        let t = Instant::now();
+        let (mut s64, mut s32) = (BTreeMap::new(), BTreeMap::new());
+        for (file, t64, t32) in LATER {
+            replay_later(file, t64, later64, &mut s64);
+            replay_later(file, t32, later32, &mut s32);
+        }
+        s64.insert("gray_enclosure_heat_flows".into(), gray_rows::<f64>(GRAY_NETWORK[0], rm_viewfactor_gray_enclosure_heat_flows));
+        s32.insert("gray_enclosure_heat_flows".into(), gray_rows::<f32>(GRAY_NETWORK[1], rm_viewfactor_gray_enclosure_heat_flows_f32));
+        for seen in [&s64, &s32] {
+            assert_eq!(seen.len(), 19, "functions replayed");
+            for (name, [values, errors, invalid]) in seen {
+                println!("{name}: values {values}, errors {errors}, invalid {invalid}");
+                assert!(*values > 0 || *errors > 0, "{name}: no rows");
+            }
+        }
+        println!("later seconds {:.2}", t.elapsed().as_secs_f64());
+    }
 }
