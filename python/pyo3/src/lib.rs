@@ -25,16 +25,42 @@ create_exception!(
 const KINDS: &str = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR";
 
 /// The fields of the C detail that are set only when their bit is set (never by a core error).
-const OPTIONAL_FIELDS: [&str; 5] = ["expected", "found", "index", "expected_value", "found_value"];
+const OPTIONAL_FIELDS: [&str; 5] = [
+    "expected",
+    "found",
+    "index",
+    "expected_value",
+    "found_value",
+];
 
 /// The status number, class name and second base of each subclass of `ViewfactorError`.
 fn subclasses(py: Python<'_>) -> [(i32, &'static str, Bound<'_, PyType>); 5] {
     [
-        (RM_VIEWFACTOR_INVALID_INPUT, "InvalidInputError", py.get_type::<PyValueError>()),
-        (RM_VIEWFACTOR_NO_VALUE, "NoValueError", py.get_type::<PyArithmeticError>()),
-        (RM_VIEWFACTOR_NULL_POINTER, "NullPointerError", py.get_type::<PyValueError>()),
-        (RM_VIEWFACTOR_PANIC, "PanicError", py.get_type::<PyArithmeticError>()),
-        (RM_VIEWFACTOR_UNKNOWN_ERROR, "UnknownError", py.get_type::<PyException>()),
+        (
+            RM_VIEWFACTOR_INVALID_INPUT,
+            "InvalidInputError",
+            py.get_type::<PyValueError>(),
+        ),
+        (
+            RM_VIEWFACTOR_NO_VALUE,
+            "NoValueError",
+            py.get_type::<PyArithmeticError>(),
+        ),
+        (
+            RM_VIEWFACTOR_NULL_POINTER,
+            "NullPointerError",
+            py.get_type::<PyValueError>(),
+        ),
+        (
+            RM_VIEWFACTOR_PANIC,
+            "PanicError",
+            py.get_type::<PyArithmeticError>(),
+        ),
+        (
+            RM_VIEWFACTOR_UNKNOWN_ERROR,
+            "UnknownError",
+            py.get_type::<PyException>(),
+        ),
     ]
 }
 
@@ -64,7 +90,9 @@ fn build(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyResult<PyErr> {
         Error::NoValue { reason } => ("", *reason),
         _ => ("", ""),
     };
-    let errors = py.import("pyrmviewfactor._native_pyo3")?.getattr("ERRORS")?;
+    let errors = py
+        .import("pyrmviewfactor._native_pyo3")?
+        .getattr("ERRORS")?;
     let class = match errors.get_item(status & 255) {
         Ok(class) => class,
         Err(_) => errors.get_item(RM_VIEWFACTOR_UNKNOWN_ERROR)?,
