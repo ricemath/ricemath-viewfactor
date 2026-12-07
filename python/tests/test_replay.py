@@ -180,3 +180,14 @@ def test_every_function_covered() -> None:
     seen = {int(parts[2]) for parts in rows}
     missing = [name for number, name in enumerate(NAMES) if number not in seen]
     assert not missing, f"no R line for {missing}"
+
+
+def test_layer_in_use() -> None:
+    """Given RICEMATH_VIEWFACTOR_BACKEND (the wheel step sets pyo3), then that layer replays."""
+    want = os.environ.get("RICEMATH_VIEWFACTOR_BACKEND")
+    if want is None:
+        pytest.skip("RICEMATH_VIEWFACTOR_BACKEND is not set: any layer may replay")
+    assert vf.BACKEND == want
+    if want == "pyo3":
+        assert vf.reciprocity.__module__ == "pyrmviewfactor._native_pyo3"
+        assert vf.reciprocity_f32.__module__ == "pyrmviewfactor._native_pyo3"

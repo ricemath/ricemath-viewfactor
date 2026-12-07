@@ -371,7 +371,7 @@ step "Python: pyo3 module (python/pyo3): fmt, build, clippy, error-map and parit
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_PYO3="$PWD/target/pyo3-dev" \
     RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" \
     timeout 60 python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py \
-    python/tests/test_pyo3_parity.py
+    python/tests/test_pyo3_parity.py python/tests/test_import_switch.py
 }
 
 step "Python: wheel build (maturin, pyo3 abi3), install and replay through the pyo3 module"
