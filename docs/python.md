@@ -1,12 +1,20 @@
 # Python package
 
-The package `pyrmviewfactor` in `python/` calls the C library `capi/` through `ctypes`. It uses
-the standard library only.
+The package `pyrmviewfactor` in `python/` has two layers with the same public names, signatures and
+exception classes:
+
+- the compiled pyo3 module `pyrmviewfactor._native_pyo3` (crate `python/pyo3/`, abi3 for CPython
+  3.11 and later), which calls the Rust crate directly;
+- the `ctypes` layer, which calls the C library `capi/` and uses the standard library only.
+
+`import pyrmviewfactor` uses the compiled pyo3 module when it is present and falls back to the
+`ctypes` layer when it is not. `pyrmviewfactor.BACKEND` is `"pyo3"` or `"ctypes"`.
 
 ## Install
 
-The PyPI package `pyrmviewfactor` is a platform wheel (`py3-none-<platform>`) that holds the C
-library of `capi/` in `pyrmviewfactor/_lib/`:
+The PyPI package `pyrmviewfactor` is an abi3 platform wheel (`cp311-abi3-<platform>`). The wheel
+uses the compiled pyo3 module `pyrmviewfactor._native_pyo3`; it also holds the `ctypes` layer,
+which is the fallback:
 
 ```sh
 pip install pyrmviewfactor
@@ -16,18 +24,22 @@ pip install pyrmviewfactor
 import pyrmviewfactor
 ```
 
-The package looks for the C library in this order: the file named by `RICEMATH_VIEWFACTOR_LIB`, then
-`_lib/` next to the installed package, then `target/release/` of this checkout. To build the wheel
-from this checkout (cargo builds the C library):
+To build the wheel from this checkout with maturin:
 
 ```sh
-python3 -m pip wheel --no-deps -w target/wheels ./python
+cd python && maturin build --release --locked -o ../target/wheels
 ```
 
-`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows and keeps them as a
-workflow artifact; it does not publish them.
+The `ctypes` fallback looks for the C library in this order: the file named by
+`RICEMATH_VIEWFACTOR_LIB`, then `_lib/` next to the package, then `target/release/` of this
+checkout. The wheel does not hold the C library, so outside the wheel the fallback needs
+`RICEMATH_VIEWFACTOR_LIB` or a checkout build.
 
-## Why ctypes
+`.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux (manylinux and
+musllinux, x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x64), replays the fixtures
+through the installed wheel and keeps the wheels as a workflow artifact; it does not publish them.
+
+## Why a ctypes fallback
 
 `ctypes` is in the standard library, so the package has no runtime dependency. The C
 library already returns the bits of the Rust result, and the package adds no arithmetic.
