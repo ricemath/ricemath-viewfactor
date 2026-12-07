@@ -654,6 +654,29 @@ macro_rules! later_table {
         );
     }
 
+    const GRAY_NAMES: [&str; 13] = [
+        "n",
+        "f",
+        "f_len",
+        "area",
+        "area_len",
+        "emissivity",
+        "emissivity_len",
+        "eb",
+        "eb_len",
+        "work",
+        "work_len",
+        "q",
+        "q_len",
+    ];
+
+    fn list<T: Bits>(s: &str) -> Vec<T> {
+        s.split(',')
+            .filter(|v| !v.is_empty())
+            .map(|v| T::from_f64(v.parse().expect(v)))
+            .collect()
+    }
+
     /// One gray enclosure row: C against the core, bit for bit, with the detail.
     fn gray_rows<T: Bits>(
         text: &str,
@@ -674,40 +697,20 @@ macro_rules! later_table {
             *mut RmViewfactorErrorDetail,
         ) -> i32,
     ) -> [usize; 3] {
-        let names = [
-            "n",
-            "f",
-            "f_len",
-            "area",
-            "area_len",
-            "emissivity",
-            "emissivity_len",
-            "eb",
-            "eb_len",
-            "work",
-            "work_len",
-            "q",
-            "q_len",
-        ];
+        let names = GRAY_NAMES;
         let owned: Vec<String> = names.iter().map(|n| (*n).to_string()).collect();
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let cols: Vec<&str> = lines.next().expect("columns").split('\t').collect();
         let col = |n: &str| cols.iter().position(|c| *c == n).expect(n);
-        let list = |s: &str| -> Vec<T> {
-            s.split(',')
-                .filter(|v| !v.is_empty())
-                .map(|v| T::from_f64(v.parse().expect(v)))
-                .collect()
-        };
         let mut counts = [0; 3];
         for line in lines {
             let r: Vec<&str> = line.split('\t').collect();
             let n: usize = r[col("n")].parse().expect("n");
             let (fm, area, em, eb) = (
-                list(r[col("f")]),
-                list(r[col("area")]),
-                list(r[col("emissivity")]),
-                list(r[col("eb")]),
+                list::<T>(r[col("f")]),
+                list::<T>(r[col("area")]),
+                list::<T>(r[col("emissivity")]),
+                list::<T>(r[col("eb")]),
             );
             let (wl, ql): (usize, usize) = (
                 r[col("work")].parse().expect("work"),
@@ -716,7 +719,7 @@ macro_rules! later_table {
             let err = r[col("error")];
             counts[usize::from(err != "-") + usize::from(err.starts_with("InvalidInput"))] += 1;
             let (mut w1, mut q1) = (vec![T::ZERO; wl], vec![T::ZERO; ql]);
-            let core = ricemath_viewfactor::relations::gray_enclosure_heat_flows(
+            let want = ricemath_viewfactor::relations::gray_enclosure_heat_flows(
                 n, &fm, &area, &em, &eb, &mut w1, &mut q1,
             );
             let (mut w2, mut q2) = (vec![T::ZERO; wl], vec![T::ZERO; ql]);
@@ -740,7 +743,7 @@ macro_rules! later_table {
                     &raw mut detail,
                 )
             };
-            match &core {
+            match &want {
                 Ok(()) => {
                     assert_eq!(code, 0, "{line}");
                     assert!(
