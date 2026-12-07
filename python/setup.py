@@ -35,7 +35,7 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             message = "cargo is not on PATH: it builds the C library of the wheel"
             raise RuntimeError(message)
-        subprocess.run(  # noqa: S603 - fixed arguments, no shell.
+        subprocess.run(
             [cargo, "build", "--release", "--locked", "-p", CRATE],
             cwd=ROOT,
             check=True,

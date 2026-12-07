@@ -5,8 +5,8 @@ import os
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmviewfactor as vf
+import pytest
 
 VARIABLE = "RICEMATH_VIEWFACTOR_RESULTS"
 MAX_REPORTED = 10

@@ -70,10 +70,8 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / basename
     default = here.parents[1] / "target/release" / basename
     override = os.environ.get("RICEMATH_VIEWFACTOR_LIB")
-    if override:
-        path = Path(override)
-    else:
-        path = bundled if bundled.is_file() else default
+    installed = bundled if bundled.is_file() else default
+    path = Path(override) if override else installed
     if not path.is_file():
         message = (
             f"C library missing: RICEMATH_VIEWFACTOR_LIB={override!r}; "

@@ -6,8 +6,8 @@ import struct
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
 import pyrmviewfactor as vf
+import pytest
 from pyrmviewfactor import _errors, _functions
 
 NAMES = [
