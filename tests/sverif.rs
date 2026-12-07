@@ -315,3 +315,143 @@ fn every_float_argument_rejects_nonfinite_inputs() {
     nonfinite_inputs::<f64>();
     nonfinite_inputs::<f32>();
 }
+
+/// Adjacent values are constructed in the tested type before widening to the table format.
+fn neighbor<T: Float>(x: f64, up: bool) -> f64 {
+    if T::MANTISSA_DIGITS == 53 {
+        if x == 0.0 { return if up { f64::from_bits(1) } else { -f64::from_bits(1) }; }
+        let bits = x.to_bits();
+        f64::from_bits(if up == (x > 0.0) { bits + 1 } else { bits - 1 })
+    } else {
+        let x = f32::from_f64(x);
+        if x == 0.0 { return f64::from(if up { f32::from_bits(1) } else { -f32::from_bits(1) }); }
+        let bits = x.to_bits();
+        f64::from(f32::from_bits(if up == (x > 0.0) { bits + 1 } else { bits - 1 }))
+    }
+}
+fn invalid<T: Float>(name: &str, a: &[f64], field: &str) {
+    let a: Vec<T> = a.iter().map(|&v| T::from_f64(v)).collect();
+    assert!(matches!(outputs(name, &a), Err(Error::InvalidInput { name, .. }) if name == field),
+        "{name} {a:?}: expected InvalidInput:{field}, got {:?}", outputs(name, &a));
+}
+fn accepted<T: Float>(name: &str, a: &[f64]) {
+    let a: Vec<T> = a.iter().map(|&v| T::from_f64(v)).collect();
+    let y = outputs(name, &a).unwrap_or_else(|e| panic!("{name} {a:?}: {e}"));
+    assert!(y.iter().all(|v| v.is_finite()));
+}
+/// Probe every radius-order, contact and coordinate-order predicate at three adjacent values.
+fn ordered_endpoints<T: Float>() {
+    let cases: &[(&str, &[f64], usize, f64, bool, &str)] = &[
+        ("disk_to_coaxial_annulus", &[1., .5, .5, 1.], 2, .5, false, "r_outer"),
+        ("annulus_to_coaxial_disk", &[.5, .5, 1., 1.], 1, .5, false, "r_outer"),
+        ("annulus_to_coaxial_annulus", &[.5, .5, .25, 1., 1.], 1, .5, false, "r1_outer"),
+        ("annulus_to_coaxial_annulus", &[.25, 1., .5, .5, 1.], 3, .5, false, "r2_outer"),
+        ("concentric_spheres", &[.5, .5], 1, .5, false, "r_outer"),
+        ("concentric_cylinders", &[.5, .5], 1, .5, false, "r_outer"),
+        ("element_to_sphere", &[.5, .5], 1, .5, false, "d"),
+        ("parallel_cylinders", &[.5, 1.], 1, 1., true, "d"),
+        ("parallel_cylinders_unequal", &[.25, .75, 1.], 2, 1., true, "d"),
+        ("plane_to_tube_row", &[1., 1.], 1, 1., true, "s"),
+        ("strip_to_cylinder", &[.5, -.5, -.5, 1.], 2, -.5, false, "b2"),
+        ("strip_to_cylinder", &[.5, -.5, .5, .5], 3, .5, false, "c"),
+        ("element_to_parallel_annulus_offset", &[.5, .5, 1., .25], 1, .5, false, "r_outer"),
+        ("sphere_to_coaxial_annulus", &[.5, .5, 1.], 1, .5, false, "r_outer"),
+        ("coaxial_cylinders_outer_to_inner", &[.5, .5, 1.], 1, .5, false, "r_outer"),
+        ("coaxial_cylinders_inner_to_outer", &[.5, .5, 1.], 1, .5, false, "r_outer"),
+        ("coaxial_cylinders_outer_to_self", &[.5, .5, 1.], 1, .5, false, "r_outer"),
+        ("coaxial_cylinders_outer_to_end", &[.5, .5, 1.], 1, .5, false, "r_outer"),
+        ("parallel_rectangles_offset", &[.5, .5, 0., 1., 0., 1., 0., 1., 1.], 1, .5, false, "r1"),
+        ("parallel_rectangles_offset", &[0., 1., .5, .5, 0., 1., 0., 1., 1.], 3, .5, false, "r1"),
+        ("parallel_rectangles_offset", &[0., 1., 0., 1., .5, .5, 0., 1., 1.], 5, .5, false, "r2"),
+        ("parallel_rectangles_offset", &[0., 1., 0., 1., 0., 1., .5, .5, 1.], 7, .5, false, "r2"),
+        ("perpendicular_rectangles_offset", &[.5, .5, 0., 1., 0., 1., 0., 1.], 1, .5, false, "r1"),
+        ("perpendicular_rectangles_offset", &[0., 1., .5, .5, 0., 1., 0., 1.], 3, .5, false, "r1"),
+        ("perpendicular_rectangles_offset", &[0., 1., 0., 1., .5, .5, 0., 1.], 5, .5, false, "r2"),
+        ("perpendicular_rectangles_offset", &[0., 1., 0., 1., 0., 1., .5, .5], 7, .5, false, "r2"),
+        ("element_to_parallel_rectangle_offset", &[.5, .5, 0., 1., 1.], 1, .5, false, "x1"),
+        ("element_to_parallel_rectangle_offset", &[0., 1., .5, .5, 1.], 3, .5, false, "y1"),
+        ("element_to_perpendicular_rectangle_offset", &[1., .5, .5, 0., 1.], 2, .5, false, "y1"),
+        ("element_to_perpendicular_rectangle_offset", &[1., 0., 1., .5, .5], 4, .5, false, "z1"),
+        ("sphere_to_parallel_rectangle_offset", &[.5, .5, 0., 1., 1.], 1, .5, false, "x1"),
+        ("sphere_to_parallel_rectangle_offset", &[0., 1., .5, .5, 1.], 3, .5, false, "y1"),
+    ];
+    for &(name, args, index, endpoint, inclusive, field) in cases {
+        let mut a = args.to_vec();
+        a[index] = neighbor::<T>(endpoint, false);
+        invalid::<T>(name, &a, field);
+        a[index] = endpoint;
+        if inclusive { accepted::<T>(name, &a); } else { invalid::<T>(name, &a, field); }
+        a[index] = neighbor::<T>(endpoint, true);
+        accepted::<T>(name, &a);
+    }
+}
+#[test]
+fn range_predicates_and_adjacent_endpoints() { ordered_endpoints::<f64>(); ordered_endpoints::<f32>(); }
+
+fn scalar_endpoints<T: Float>() {
+    // P: positive; N: nonnegative; E: (0,1]; U: [0,1]; F: signed coordinate.
+    // Ordered coordinates/radii are tested separately above.
+    for p in points::<T>() {
+        let rules = match p.name.as_str() {
+            "reciprocity" => "UPP",
+            "summation_remainder" => "UUUU",
+            "disk_to_coaxial_annulus" => "PNRP",
+            "annulus_to_coaxial_disk" => "NRPP",
+            "annulus_to_coaxial_annulus" => "NRNRP",
+            "concentric_spheres" | "concentric_cylinders" | "element_to_sphere" => "PR",
+            "parallel_cylinders" | "plane_to_tube_row" => "PR",
+            "parallel_cylinders_unequal" => "PPR",
+            "coaxial_cylinders_outer_to_inner" | "coaxial_cylinders_inner_to_outer" |
+            "coaxial_cylinders_outer_to_self" | "coaxial_cylinders_outer_to_end" => "PRP",
+            "strips_common_edge" => "PPA",
+            "parallel_strips_offset" => "PPFP",
+            "strip_to_cylinder" => "PFFR",
+            "element_to_parallel_rectangle_offset" | "sphere_to_parallel_rectangle_offset" => "FFFFP",
+            "element_to_perpendicular_rectangle_offset" => "PFFNR",
+            "element_to_parallel_disk_offset" => "PPN",
+            "element_to_parallel_annulus_offset" => "PRPN",
+            "sphere_to_coaxial_annulus" => "NRP",
+            "sphere_to_triangle" => "FFFFFFFFF",
+            "parallel_rectangles_offset" => "FFFFFFFFP",
+            "perpendicular_rectangles_offset" => "NFFFNFFF",
+            "two_surface_exchange" | "reradiating_exchange" => "EEPPE",
+            "shielded_plates_exchange" => "EEERR",
+            "gray_enclosure_heat_flows" => "UUUUPPEENN",
+            _ => "PPP",
+        };
+        for (i, rule) in rules.chars().take(p.args.len()).enumerate() {
+            if matches!(rule, 'R' | 'F') { continue; }
+            let mut a = p.args.clone();
+            a[i] = -1.;
+            let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
+            assert!(matches!(outputs(&p.name, &values), Err(Error::InvalidInput { .. })), "{} negative {i}", p.name);
+            for zero in [0.0, -0.0] {
+                a[i] = zero;
+                let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
+                let result = outputs(&p.name, &values);
+                if matches!(rule, 'P' | 'E' | 'A') {
+                    assert!(matches!(result, Err(Error::InvalidInput { .. })), "{} zero {i}", p.name);
+                } else {
+                    assert!(!matches!(result, Err(Error::InvalidInput { .. })), "{} zero {i}: {result:?}", p.name);
+                }
+            }
+            if matches!(rule, 'E' | 'U') {
+                a[i] = neighbor::<T>(1., true);
+                let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
+                assert!(matches!(outputs(&p.name, &values), Err(Error::InvalidInput { .. })));
+            }
+        }
+    }
+    let pi = T::PI.to_f64();
+    invalid::<T>("strips_common_edge", &[1., 1., pi], "angle");
+    invalid::<T>("strips_common_edge", &[1., 1., neighbor::<T>(pi, true)], "angle");
+    accepted::<T>("strips_common_edge", &[1., 1., neighbor::<T>(pi, false)]);
+    accepted::<T>("strips_common_edge", &[1., 1., neighbor::<T>(0., true)]);
+    // Both variants are observable publicly; range failure and valid-input arithmetic differ.
+    assert!(matches!(reciprocity(T::ONE, T::TWO, T::ONE), Err(Error::NoValue { .. })));
+    assert!(matches!(crossed_strings(T::ZERO, T::ONE, T::ONE), Err(Error::NoValue { .. })));
+    assert!(matches!(summation_remainder(&[T::ONE, T::ONE]), Err(Error::NoValue { .. })));
+    assert!(matches!(two_surface_exchange(T::ONE, T::ONE, T::TWO, T::ONE, T::ONE), Err(Error::NoValue { .. })));
+}
+#[test]
+fn scalar_bounds_and_both_error_variants() { scalar_endpoints::<f64>(); scalar_endpoints::<f32>(); }
