@@ -238,7 +238,7 @@ fn fresh_inputs<T: Float>() {
             let row: Vec<_> = line.split('\t').collect();
             let name = row[col("function")];
             let columns: Vec<usize> = if name == "gray_enclosure_heat_flows" {
-                ["f", "a", "e", "eb"].map(col).to_vec()
+                ["f", "area", "emissivity", "eb"].map(col).to_vec()
             } else if header.contains(&"r_inner") {
                 ["r_inner", "r_outer", "l"].map(col).to_vec()
             } else {
