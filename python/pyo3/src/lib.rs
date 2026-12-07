@@ -9,6 +9,9 @@ use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_viewfactor::Error;
+
+mod api;
+use api::add_functions;
 use ricemath_viewfactor_capi::{
     RM_VIEWFACTOR_INVALID_INPUT, RM_VIEWFACTOR_NO_VALUE, RM_VIEWFACTOR_NULL_POINTER,
     RM_VIEWFACTOR_PANIC, RM_VIEWFACTOR_UNKNOWN_ERROR, error_code,
@@ -115,7 +118,7 @@ fn build(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyResult<PyErr> {
 /// Reverse view factor by reciprocity; a probe of the error map (the API comes in a later part).
 #[pyfunction]
 #[pyo3(name = "_reciprocity")]
-fn reciprocity(py: Python<'_>, f12: f64, a1: f64, a2: f64) -> PyResult<f64> {
+fn reciprocity_probe(py: Python<'_>, f12: f64, a1: f64, a2: f64) -> PyResult<f64> {
     ricemath_viewfactor::relations::reciprocity(f12, a1, a2)
         .map_err(|e| raise(py, &e, &["f12", "a1", "a2"]))
 }
@@ -138,6 +141,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         errors.set_item(status, class)?;
     }
     m.add("ERRORS", errors)?;
-    m.add_function(wrap_pyfunction!(reciprocity, m)?)?;
+    m.add_function(wrap_pyfunction!(reciprocity_probe, m)?)?;
+    add_functions(m)?;
     Ok(())
 }
