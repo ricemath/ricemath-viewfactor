@@ -13,8 +13,8 @@ from unittest import TestCase
 from unittest.mock import patch
 
 import pytest
-import ricemath_viewfactor as vf
-from ricemath_viewfactor import _errors, _functions
+import pyrmviewfactor as vf
+from pyrmviewfactor import _errors, _functions
 
 ROOT = Path(__file__).resolve().parents[2]
 require = TestCase().assertTrue
@@ -22,7 +22,7 @@ require = TestCase().assertTrue
 
 def test_public_api() -> None:
     """Given public exports, when inspecting stubs, then names and signatures agree."""
-    tree = ast.parse((ROOT / "python/ricemath_viewfactor/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmviewfactor/__init__.pyi").read_text())
     names = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.alias))}
     require(set(vars(vf)["__all__"]) <= names)
     for node in (n for n in tree.body if isinstance(n, ast.FunctionDef)):
@@ -37,7 +37,7 @@ def test_missing_library(tmp_path: Path) -> None:
     env = os.environ | {"RICEMATH_VIEWFACTOR_LIB": missing}
     opts = {"env": env, "capture_output": True, "text": True, "timeout": 10}
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_viewfactor"],
+        [sys.executable, "-c", "import pyrmviewfactor"],
         check=False,
         **opts,
     )

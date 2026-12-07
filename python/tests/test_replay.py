@@ -6,7 +6,7 @@ import struct
 from pathlib import Path
 
 import pytest
-import ricemath_viewfactor as vf
+import pyrmviewfactor as vf
 
 VARIABLE = "RICEMATH_VIEWFACTOR_RESULTS"
 MAX_REPORTED = 10

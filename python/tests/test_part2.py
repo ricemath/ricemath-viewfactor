@@ -7,8 +7,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-import ricemath_viewfactor as vf
-from ricemath_viewfactor import _errors, _functions
+import pyrmviewfactor as vf
+from pyrmviewfactor import _errors, _functions
 
 NAMES = [
     "reciprocity",
