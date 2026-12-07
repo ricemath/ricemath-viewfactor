@@ -9,26 +9,10 @@ from dataclasses import dataclass
 from inspect import Parameter, Signature
 from pathlib import Path
 
+from ._common import FUNCTIONS as FUNCTIONS
+from ._common import Rect
 from ._errors import check
 from ._native import KINDS, LIB, RECTS, Detail
-
-
-@dataclass(frozen=True)
-class Rect:
-    """Rectangle bounds in a plane."""
-
-    x0: float
-    x1: float
-    y0: float
-    y1: float
-
-
-# The stub is the single source of public parameter names.
-FUNCTIONS = {
-    node.name: " ".join(arg.arg for arg in node.args.args)
-    for node in ast.parse(Path(__file__).with_name("__init__.pyi").read_text()).body
-    if isinstance(node, ast.FunctionDef) and not node.name.endswith("_f32")
-}
 
 
 def prepare(name: str, values: list, typ: type[ct.c_float] | type[ct.c_double]) -> list:

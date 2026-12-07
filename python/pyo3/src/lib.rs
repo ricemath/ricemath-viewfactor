@@ -131,6 +131,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let base = py.get_type::<ViewfactorError>();
     m.add("ViewfactorError", &base)?;
     m.add("KINDS", KINDS)?;
+    m.add("__version__", ricemath_viewfactor::VERSION)?;
     let errors = PyDict::new(py);
     let type_ = py.import("builtins")?.getattr("type")?;
     for (status, name, second) in subclasses(py) {
