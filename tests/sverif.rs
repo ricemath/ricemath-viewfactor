@@ -649,11 +649,39 @@ fn scalar_rules(name: &str) -> &str {
     }
 }
 
+fn scalar_neighbors<T: Float>(p: &Point, i: usize, rule: char) {
+    let mut a = p.args.clone();
+    a[i] = neighbor::<T>(0., false);
+    let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
+    assert!(matches!(
+        outputs(&p.name, &values),
+        Err(Error::InvalidInput { .. })
+    ));
+    a[i] = neighbor::<T>(0., true);
+    let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
+    assert!(
+        !matches!(outputs(&p.name, &values), Err(Error::InvalidInput { .. })),
+        "{} tiny {i}",
+        p.name
+    );
+    if matches!(rule, 'E' | 'U') {
+        for endpoint in [1., neighbor::<T>(1., false)] {
+            a[i] = endpoint;
+            let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
+            assert!(!matches!(
+                outputs(&p.name, &values),
+                Err(Error::InvalidInput { .. })
+            ));
+        }
+    }
+}
+
 fn check_scalar_rules<T: Float>(p: &Point, rules: &str) {
     for (i, rule) in rules.chars().take(p.args.len()).enumerate() {
         if matches!(rule, 'R' | 'F') {
             continue;
         }
+        scalar_neighbors::<T>(p, i, rule);
         let mut a = p.args.clone();
         a[i] = -1.;
         let values: Vec<_> = a.iter().map(|&v| T::from_f64(v)).collect();
@@ -814,6 +842,10 @@ fn network_boundaries<T: Float>() {
         ),
         Err(Error::NoValue { .. })
     ));
+    network_properties::<T>();
+}
+
+fn network_properties<T: Float>() {
     for (powers, e) in [
         ([713., 219.], [0.73, 0.61]),
         ([713., 219.], [1., 1.]),
@@ -881,10 +913,7 @@ fn relation_and_triangle_endpoints<T: Float>() {
         "shielded_plates_exchange",
         &[1., 1., neighbor::<T>(0., true), 0., 0.],
     );
-    accepted::<T>(
-        "shielded_plates_exchange",
-        &[1., 1., 1., f64::from(u32::MAX), 0.],
-    );
+    assert!(shielded_plates_exchange(T::ONE, T::ONE, T::ONE, u32::MAX).is_ok());
 }
 #[test]
 fn relation_clamps_and_degenerate_triangle_endpoints() {
