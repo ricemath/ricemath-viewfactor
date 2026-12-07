@@ -5,7 +5,7 @@
 use pyo3::buffer::{Element, PyBuffer};
 use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyList, PySlice};
+use pyo3::types::{PyFloat, PyList, PySlice};
 use ricemath_viewfactor::{Float, Rect};
 
 use crate::raise;
@@ -19,7 +19,7 @@ fn allow_threads<R: Send>(py: Python<'_>, f: impl FnOnce() -> R + Send) -> R {
 /// A float type of the public functions: `f64` (no suffix) or `f32` (suffix `_f32`).
 trait Real: Element + Float + Copy + Send + Sync + 'static {
     /// The value of a Python float, rounded as `ctypes` rounds it for this C type.
-    fn of_f64(v: f64) -> Self;
+    fn of_python(obj: &Bound<'_, PyAny>) -> PyResult<Self>;
     /// The value of a C `float` item.
     fn of_f32(v: f32) -> Self;
     /// The value of one native-endian item of raw bytes.
@@ -29,8 +29,8 @@ trait Real: Element + Float + Copy + Send + Sync + 'static {
 }
 
 impl Real for f64 {
-    fn of_f64(v: f64) -> Self {
-        v
+    fn of_python(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
+        obj.extract()
     }
     fn of_f32(v: f32) -> Self {
         f64::from(v)
@@ -44,12 +44,8 @@ impl Real for f64 {
 }
 
 impl Real for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "rounding to the C float is the conversion that ctypes makes"
-    )]
-    fn of_f64(v: f64) -> Self {
-        v as f32
+    fn of_python(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
+        obj.extract()
     }
     fn of_f32(v: f32) -> Self {
         v
@@ -71,7 +67,8 @@ fn values<T: Real>(obj: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
         return buffer.to_vec(py);
     }
     if let Ok(buffer) = PyBuffer::<f64>::get(obj) {
-        return Ok(buffer.to_vec(py)?.into_iter().map(T::of_f64).collect());
+        let items = buffer.to_vec(py)?.into_iter();
+        return items.map(|v| T::of_python(&PyFloat::new(py, v))).collect();
     }
     if let Ok(buffer) = PyBuffer::<f32>::get(obj) {
         return Ok(buffer.to_vec(py)?.into_iter().map(T::of_f32).collect());
@@ -89,14 +86,12 @@ fn values<T: Real>(obj: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
             .map(|b| T::of_bytes(b).ok_or_else(|| PyTypeError::new_err("bad item size")))
             .collect();
     }
-    obj.try_iter()?
-        .map(|item| Ok(T::of_f64(item?.extract::<f64>()?)))
-        .collect()
+    obj.try_iter()?.map(|item| T::of_python(&item?)).collect()
 }
 
 /// Read a rectangle (an object with the fields `x0`, `x1`, `y0` and `y1`, as `Rect`).
 fn rect<T: Real>(obj: &Bound<'_, PyAny>) -> PyResult<Rect<T>> {
-    let field = |name: &str| -> PyResult<T> { Ok(T::of_f64(obj.getattr(name)?.extract()?)) };
+    let field = |name: &str| -> PyResult<T> { T::of_python(&obj.getattr(name)?) };
     Ok(Rect {
         x0: field("x0")?,
         x1: field("x1")?,
