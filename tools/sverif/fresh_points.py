@@ -240,20 +240,7 @@ def evaluate(name: str, a: list, dtype: type | None) -> tuple[list, object]:
             a, dtype, perpendicular="perpendicular" in name
         )
     elif name.startswith("element_to_parallel_"):
-        annulus = "annulus" in name
-        ri, ro, h, e = a if annulus else (0, *a)
-        q = h * h + e * e
-        disks = [
-            (1 - (q - r * r) / mp.sqrt((h * h + (r - e) ** 2) * (h * h + (r + e) ** 2)))
-            / 2
-            for r in (ro, ri)
-        ]
-        o = (
-            disks[0] - disks[1]
-            if dtype is None
-            else modules["element_disk_offset"].mirror(a, dtype, annulus=annulus)
-        )
-        scale = abs(o)
+        return disk_values(name, a, dtype)
     elif name.startswith("sphere_to_"):
         kind = (
             "rectangle"
@@ -280,6 +267,24 @@ def evaluate(name: str, a: list, dtype: type | None) -> tuple[list, object]:
         )
     else:
         return network_values(a, dtype)
+    return [o], scale
+
+
+def disk_values(name: str, a: list, dtype: type | None) -> tuple[list, object]:
+    """Independent off-axis disk difference and its operation-order mirror."""
+    annulus = "annulus" in name
+    ri, ro, h, e = a if annulus else (0, *a)
+    q = h * h + e * e
+    disks = [
+        (1 - (q - r * r) / mp.sqrt((h * h + (r - e) ** 2) * (h * h + (r + e) ** 2))) / 2
+        for r in (ro, ri)
+    ]
+    o = (
+        disks[0] - disks[1]
+        if dtype is None
+        else modules["element_disk_offset"].mirror(a, dtype, annulus=annulus)
+    )
+    scale = abs(o)
     return [o], scale
 
 
@@ -385,10 +390,23 @@ def main() -> None:
             "upstream source validation unavailable: PROVENANCE permits documentation only"
         )
     out = [
-        f"# generator: tools/sverif/fresh_points.py v2 {datetime.now(UTC).date()} Python {sys.version.split()[0]} mpmath {mp.__version__} numpy {np.__version__} scipy {scipy.__version__} dps=70",
-        "# Exact type-rounded inputs; O and scales from repository oracles; k from numpy mirror, never Rust.",
-        "# Bound: k*eps*scale; k=power of two >= max(16,4*mirror error/(eps*scale)); coaxial minimum 32; unequal tubes minimum 64.",
-        "# X: scipy integrals/numpy radiosity where available, retained only within 1e-6*scale; '-' unavailable or dropped. X bound adds abs(X-O).",
+        (
+            f"# generator: tools/sverif/fresh_points.py v2 {datetime.now(UTC).date()} "
+            f"Python {sys.version.split()[0]} mpmath {mp.__version__} "
+            f"numpy {np.__version__} scipy {scipy.__version__} dps=70"
+        ),
+        (
+            "# Exact type-rounded inputs; O and scales from repository oracles; "
+            "k from numpy mirror, never Rust."
+        ),
+        (
+            "# Bound: k*eps*scale; k=power of two >= max(16,4*mirror error/(eps*scale)); "
+            "coaxial minimum 32; unequal tubes minimum 64."
+        ),
+        (
+            "# X: scipy integrals/numpy radiosity where available, retained only within "
+            "1e-6*scale; '-' unavailable or dropped. X bound adds abs(X-O)."
+        ),
         "function\ttype\targs\to\tscale\tk\tx",
     ]
     with mp.workdps(70), np.errstate(all="ignore"):
