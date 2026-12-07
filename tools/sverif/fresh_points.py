@@ -449,7 +449,7 @@ def cylinder_integrals(a: tuple[float, ...]) -> list[float]:
     )
     f21 = (1 - 2 * f1e) / r
     # End area / outer lateral area, followed by enclosure closure.
-    f2e = (1 - ee - f1e * 2 / (r * r - 1)) * (r * r - 1) / (2 * r * h)
+    f2e = (1 - ee - f1e * 2 * h / (r * r - 1)) * (r * r - 1) / (2 * r * h)
     f22 = 1 - f21 - 2 * f2e
     return [f21, r * f21, f22, f2e]
 
