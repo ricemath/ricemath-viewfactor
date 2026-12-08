@@ -15,6 +15,8 @@ The package needs Python 3.11 or later (`requires-python = ">=3.11"`).
 One abi3 wheel for each platform serves all these CPython versions.
 The wheel has no runtime dependency.
 
+Read the [install guide](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/python-notes.md).
+
 | Operating system | Architectures |
 | --- | --- |
 | Linux (manylinux and musllinux) | x86_64, aarch64 |
