@@ -15,3 +15,4 @@ Why: row asks tests only; no src change outside cfg(test).
 - fixed: a snapshot had captured hand mutant ev304; restored src/element_views.rs from base; doc rewritten inside work tree. Last line: done.
 - 2026-12-08T08:59:21Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: docs/mutants/6-element-views-relations.md, docs/worker-notes/demand-22ff59ffc6d449198dfcc1994bf6ed31.md, tests/mutants_6_element_views_relations.rs.
 - 2026-12-08T09:00:22Z launcher: no commit for 60 s; 603 s elapsed. Files changed so far: docs/mutants/6-element-views-relations.md, docs/worker-notes/demand-22ff59ffc6d449198dfcc1994bf6ed31.md, tests/mutants_6_element_views_relations.rs.
+- 2026-12-08T09:01:22Z launcher: no commit for 60 s; 664 s elapsed. Files changed so far: docs/mutants/6-element-views-relations.md, docs/worker-notes/demand-22ff59ffc6d449198dfcc1994bf6ed31.md, tests/mutants_6_element_views_relations.rs.
