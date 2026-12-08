@@ -15,8 +15,8 @@ def test_example_prints_the_output_block() -> None:
     """Given the first python block, then it prints the text block that follows it."""
     code, after = README.split("```python\n", 1)[1].split("```\n", 1)
     expected = after.split("```text\n", 1)[1].split("```", 1)[0]
-    run = subprocess.run(  # noqa: S603 -- the code is the example of the readme in this tree
-        [sys.executable, "-c", code], check=True, capture_output=True, text=True, timeout=30
+    run = subprocess.run(
+        [sys.executable, "-"], input=code, check=True, capture_output=True, text=True, timeout=30
     )
     assert expected.strip()
     assert run.stdout == expected
@@ -46,7 +46,8 @@ def test_no_repository_work_text() -> None:
 
     The match keeps the case: the class name `UnknownError` holds the letters of one word.
     """
-    found = [word for word in ("factory-progress", "dev-0", "owner", "path/to/") if word in README or word.capitalize() in README]
+    words = ("factory-progress", "dev-0", "owner", "path/to/")
+    found = [word for word in words if word in README or word.capitalize() in README]
     assert not found, found
 
 
