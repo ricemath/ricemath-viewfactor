@@ -1,15 +1,47 @@
 # Python package
 
-The package `ricemath_viewfactor` in `python/` calls the C library `capi/` through `ctypes`. It uses
-the standard library only.
+The package `pyrmviewfactor` in `python/` has two layers with the same public names, signatures and
+exception classes:
 
-## Status
+- the compiled pyo3 module `pyrmviewfactor._native_pyo3` (crate `python/pyo3/`, abi3 for CPython
+  3.11 and later), which calls the Rust crate directly;
+- the `ctypes` layer, which calls the C library `capi/` and uses the standard library only.
 
-Not published: there is no wheel, no PyPI upload and no release. Use it from this checkout.
+`import pyrmviewfactor` uses the compiled pyo3 module when it is present and falls back to the
+`ctypes` layer when it is not. `pyrmviewfactor.BACKEND` is `"pyo3"` or `"ctypes"`.
 
-## Why ctypes
+## Install
 
-`ctypes` is in the standard library, so the package has no build step and no dependency. The C
+The PyPI package `pyrmviewfactor` is an abi3 platform wheel (`cp311-abi3-<platform>`). The wheel
+uses the compiled pyo3 module `pyrmviewfactor._native_pyo3`; it also holds the `ctypes` layer,
+which is the fallback:
+
+```sh
+pip install pyrmviewfactor
+```
+
+```python
+import pyrmviewfactor
+```
+
+To build the wheel from this checkout with maturin:
+
+```sh
+cd python && maturin build --release --locked -o ../target/wheels
+```
+
+The `ctypes` fallback looks for the C library in this order: the file named by
+`RICEMATH_VIEWFACTOR_LIB`, then `_lib/` next to the package, then `target/release/` of this
+checkout. The wheel does not hold the C library, so outside the wheel the fallback needs
+`RICEMATH_VIEWFACTOR_LIB` or a checkout build.
+
+`.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux (manylinux and
+musllinux, x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x64), replays the fixtures
+through the installed wheel and keeps the wheels as a workflow artifact; it does not publish them.
+
+## Why a ctypes fallback
+
+`ctypes` is in the standard library, so the package has no runtime dependency. The C
 library already returns the bits of the Rust result, and the package adds no arithmetic.
 
 ## Setup

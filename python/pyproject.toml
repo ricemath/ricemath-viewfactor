@@ -1,0 +1,38 @@
+[build-system]
+# maturin builds the pyo3 module (python/pyo3) and packs it with the ctypes layer.
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmviewfactor"
+version = "0.1.0"
+description = "Closed-form radiation view factors from the ricemath-viewfactor C library."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-viewfactor-rust"
+
+[tool.maturin]
+# The wheel: pyrmviewfactor/ (ctypes layer, stubs) and the abi3 module pyrmviewfactor._native_pyo3.
+bindings = "pyo3"
+module-name = "pyrmviewfactor._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+python-packages = ["pyrmviewfactor"]
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]

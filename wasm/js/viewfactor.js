@@ -188,13 +188,36 @@ function precision(ex, name, callName, names) {
   return Object.freeze(object);
 }
 
+/** File name of the module packaged next to this file. */
+const WASM_FILE = 'viewfactor.wasm';
+
 /**
- * Load the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the packaged module: in Node from the file system, in a browser with fetch.
+ * @returns {Promise<Uint8Array>}
+ */
+async function packaged() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Module names in variables: the wrapper keeps no type dependency on Node.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return new Uint8Array(await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot load ${url.href}: HTTP ${response.status}`);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+/**
+ * Load the module. With no argument, load viewfactor.wasm packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: object, f32: object}>}
  */
 export async function load(source) {
-  const made = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (await WebAssembly.instantiate(source, {}));
+  const bytes = source === undefined ? await packaged() : source;
+  const made = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (await WebAssembly.instantiate(bytes, {}));
   const instance = made instanceof WebAssembly.Instance ? made : made.instance;
   const ex = /** @type {WasmExports} */ (instance.exports);
   /** @param {number} address */

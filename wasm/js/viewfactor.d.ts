@@ -98,4 +98,5 @@ export interface Module {
   readonly f32: Functions;
 }
 
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
+/** Loads the module. With no argument, loads viewfactor.wasm packaged next to viewfactor.js. */
+export function load(source?:ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;

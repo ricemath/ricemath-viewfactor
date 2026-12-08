@@ -3,7 +3,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 
-import ricemath_viewfactor as vf
+import pyrmviewfactor as vf
 from test_replay import NAMES, arguments, bits, decode, read_table, results_path
 
 WORKERS = 8

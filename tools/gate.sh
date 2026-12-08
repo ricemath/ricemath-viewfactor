@@ -52,7 +52,7 @@ check_workflow_actions_pinned() {
 for _tool in \
   c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \
-  podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
+  maturin podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
 do
   require_tool "$_tool"
 done
@@ -159,6 +159,69 @@ if len(sys.argv) != 3:
     fail("release files check needs CITATION.cff and .zenodo.json")
 check(sys.argv[1], sys.argv[2])
 RELEASE_FILES
+
+step "crates.io package: file list and size"
+python3 -I - <<'CRATE_PACKAGE'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+FIXED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# The extra paths of the `include` list in Cargo.toml: each one is read by a test. A path that
+# ends in "/" is a folder.
+EXTRA = (
+    "PLAN.md", "docs/guide/", "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md",
+    "docs/matlab.md", "docs/perl.md", "docs/python.md", "docs/wasm.md", "docs/metadata.toml",
+    "docs/validation-report.json", "tools/gate.sh", "tools/oracle/README.md",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    print(f"gate: ERROR: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def allowed(path):
+    if path in FIXED or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+result = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if result.returncode != 0:
+    fail(f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"crates.io package has a path that is not allowed: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"crates.io package does not have {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"crates.io package archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+CRATE_PACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -297,6 +360,51 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: pyo3 module (python/pyo3): fmt, build, clippy, error-map and parity tests"
+{
+  (cd python/pyo3 && cargo fmt --check && cargo build --offline --locked $J --release &&
+    cargo clippy --offline --locked $J --all-targets -- -D warnings)
+  rm -rf target/pyo3-dev
+  mkdir -p target/pyo3-dev
+  cp python/pyo3/target/release/lib_native_pyo3.so target/pyo3-dev/_native_pyo3.abi3.so
+  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_PYO3="$PWD/target/pyo3-dev" \
+    RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" \
+    timeout 60 python3 -m pytest -q -p no:cacheprovider -rs python/tests/test_pyo3_errors.py \
+    python/tests/test_pyo3_parity.py python/tests/test_import_switch.py
+}
+
+step "Python: wheel build (maturin, pyo3 abi3), install and replay through the pyo3 module"
+{
+  rm -rf target/wheels target/wheel-venv target/wheel-run
+  (cd python && maturin build --quiet --release --offline --locked $J -o ../target/wheels)
+  wheels=(target/wheels/pyrmviewfactor-0.1.0-cp311-abi3-*.whl)
+  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmviewfactor-0.1.0-cp311-abi3-*.whl in target/wheels"
+  [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
+  wheel_files=$(python3 -m zipfile -l "${wheels[0]}")
+  grep -q '^pyrmviewfactor/_native_pyo3\.abi3\.so ' <<<"$wheel_files" ||
+    fail "wheel does not hold the abi3 pyo3 module pyrmviewfactor/_native_pyo3.abi3.so"
+  for f in __init__.py _common.py _errors.py _functions.py _native.py __init__.pyi py.typed; do
+    grep -q "^pyrmviewfactor/$f " <<<"$wheel_files" || fail "wheel does not hold the ctypes layer file pyrmviewfactor/$f"
+  done
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip --disable-pip-version-check --quiet install --no-deps --no-index "${wheels[0]}"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_VIEWFACTOR_LIB RICEMATH_VIEWFACTOR_PYO3 PYTHONPATH
+    "$OLDPWD/target/wheel-venv/bin/python" -I -c '
+import sys
+import pyrmviewfactor as m
+native = sys.modules.get("pyrmviewfactor._native_pyo3")
+ok = "site-packages" in m.__file__ and m.BACKEND == "pyo3" and native is not None
+ok = ok and m.reciprocity.__module__ == "pyrmviewfactor._native_pyo3" and "pyrmviewfactor._native" not in sys.modules
+sys.exit(not ok)' || fail "the installed wheel does not use the compiled module pyrmviewfactor._native_pyo3"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      RICEMATH_VIEWFACTOR_BACKEND=pyo3 timeout 60 "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider \
+      "$OLDPWD/python/tests/test_replay.py"
+  )
+}
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 
