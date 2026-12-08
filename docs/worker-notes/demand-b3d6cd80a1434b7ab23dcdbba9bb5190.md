@@ -17,3 +17,4 @@ Keep the README example in sync with tests/doc_examples.rs. Run tools/gate.sh.
 - 2026-12-08T16:09:49Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-b3d6cd80a1434b7ab23dcdbba9bb5190.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T16:10:50Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-b3d6cd80a1434b7ab23dcdbba9bb5190.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T16:11:50Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-b3d6cd80a1434b7ab23dcdbba9bb5190.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-08T16:12:51Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-b3d6cd80a1434b7ab23dcdbba9bb5190.md, tests/doc_examples.rs, tests/readme_for_users.rs.
