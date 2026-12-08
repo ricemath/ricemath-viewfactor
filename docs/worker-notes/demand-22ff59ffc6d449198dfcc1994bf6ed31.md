@@ -8,3 +8,4 @@ Why: row asks tests only; no src change outside cfg(test).
 - cargo mutants needs approval here: denied; fall back to hand mutation. Wrote tests file.
 - hand mutations relations179 &&, 326 +, ev304, dp136, ev223, sv278, or188: all survive (equivalent); writing doc
 - 2026-12-08T08:53:49Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-22ff59ffc6d449198dfcc1994bf6ed31.md, src/element_views.rs, tests/mutants_6_element_views_relations.rs.
+- 2026-12-08T08:54:50Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-22ff59ffc6d449198dfcc1994bf6ed31.md, src/element_views.rs, tests/mutants_6_element_views_relations.rs.
