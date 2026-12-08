@@ -220,7 +220,7 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
     } else {
         element_to_parallel_rectangle(a.abs(), b.abs(), c)?
     };
-    Ok(value * (a / a.abs()) * (b / b.abs()))
+    Ok(value / (a / a.abs()) / (b / b.abs()))
 }
 
 /// View factor from the origin, normal +z, to a rectangle in the plane `z = c`.
@@ -301,7 +301,7 @@ pub fn element_to_perpendicular_rectangle_offset<T: Float>(
 
 fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
     let q = h * h + e * e;
-    let a = if h > e {
+    let a = if h >= e {
         e * e + (h - r) * (h + r)
     } else {
         h * h + (e - r) * (e + r)
@@ -339,8 +339,8 @@ pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, 
     check_positive("h", h)?;
     check_finite("e", e)?;
     require(e >= T::ZERO, "e", "must be at least 0")?;
-    let scale = if r > h { r } else { h };
-    let scale = if e > scale { e } else { scale };
+    let scale = if r >= h { r } else { h };
+    let scale = if e >= scale { e } else { scale };
     let (r, h, e) = (r / scale, h / scale, e / scale);
     let (_, a, s) = offset_parts(r, h, e);
     finite_value(if a >= T::ZERO {
@@ -389,8 +389,8 @@ pub fn element_to_parallel_annulus_offset<T: Float>(
     check_positive("h", h)?;
     check_finite("e", e)?;
     require(e >= T::ZERO, "e", "must be at least 0")?;
-    let scale = if r_outer > h { r_outer } else { h };
-    let scale = if e > scale { e } else { scale };
+    let scale = if r_outer >= h { r_outer } else { h };
+    let scale = if e >= scale { e } else { scale };
     let (ri, ro, h, e) = (r_inner / scale, r_outer / scale, h / scale, e / scale);
     let (q, ai, si) = offset_parts(ri, h, e);
     let (_, ao, so) = offset_parts(ro, h, e);
