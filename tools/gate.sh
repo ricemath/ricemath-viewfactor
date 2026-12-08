@@ -378,14 +378,14 @@ step "Python: wheel build (maturin, pyo3 abi3), install and replay through the p
 {
   rm -rf target/wheels target/wheel-venv target/wheel-run
   (cd python && maturin build --quiet --release --offline --locked $J -o ../target/wheels)
-  wheels=(target/wheels/pyrmviewfactor-0.1.0-cp311-abi3-*.whl)
-  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmviewfactor-0.1.0-cp311-abi3-*.whl in target/wheels"
+  wheels=(target/wheels/pyrmathviewfactor-0.1.0-cp311-abi3-*.whl)
+  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathviewfactor-0.1.0-cp311-abi3-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
   wheel_files=$(python3 -m zipfile -l "${wheels[0]}")
-  grep -q '^pyrmviewfactor/_native_pyo3\.abi3\.so ' <<<"$wheel_files" ||
-    fail "wheel does not hold the abi3 pyo3 module pyrmviewfactor/_native_pyo3.abi3.so"
+  grep -q '^pyrmathviewfactor/_native_pyo3\.abi3\.so ' <<<"$wheel_files" ||
+    fail "wheel does not hold the abi3 pyo3 module pyrmathviewfactor/_native_pyo3.abi3.so"
   for f in __init__.py _common.py _errors.py _functions.py _native.py __init__.pyi py.typed; do
-    grep -q "^pyrmviewfactor/$f " <<<"$wheel_files" || fail "wheel does not hold the ctypes layer file pyrmviewfactor/$f"
+    grep -q "^pyrmathviewfactor/$f " <<<"$wheel_files" || fail "wheel does not hold the ctypes layer file pyrmathviewfactor/$f"
   done
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip --disable-pip-version-check --quiet install --no-deps --no-index "${wheels[0]}"
@@ -395,11 +395,11 @@ step "Python: wheel build (maturin, pyo3 abi3), install and replay through the p
     unset RICEMATH_VIEWFACTOR_LIB RICEMATH_VIEWFACTOR_PYO3 PYTHONPATH
     "$OLDPWD/target/wheel-venv/bin/python" -I -c '
 import sys
-import pyrmviewfactor as m
-native = sys.modules.get("pyrmviewfactor._native_pyo3")
+import pyrmathviewfactor as m
+native = sys.modules.get("pyrmathviewfactor._native_pyo3")
 ok = "site-packages" in m.__file__ and m.BACKEND == "pyo3" and native is not None
-ok = ok and m.reciprocity.__module__ == "pyrmviewfactor._native_pyo3" and "pyrmviewfactor._native" not in sys.modules
-sys.exit(not ok)' || fail "the installed wheel does not use the compiled module pyrmviewfactor._native_pyo3"
+ok = ok and m.reciprocity.__module__ == "pyrmathviewfactor._native_pyo3" and "pyrmathviewfactor._native" not in sys.modules
+sys.exit(not ok)' || fail "the installed wheel does not use the compiled module pyrmathviewfactor._native_pyo3"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       RICEMATH_VIEWFACTOR_BACKEND=pyo3 timeout 60 "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider \
       "$OLDPWD/python/tests/test_replay.py"
