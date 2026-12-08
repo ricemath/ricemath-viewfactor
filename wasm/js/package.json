@@ -1,7 +1,7 @@
 {
   "name": "@ricemath/viewfactor",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Radiation view factors: JavaScript wrapper of the ricemath-viewfactor WebAssembly module",
   "type": "module",
   "main": "./viewfactor.js",
   "types": "./viewfactor.d.ts",
@@ -10,6 +10,26 @@
       "types": "./viewfactor.d.ts",
       "default": "./viewfactor.js"
     }
+  },
+  "files": [
+    "viewfactor.js",
+    "viewfactor.d.ts",
+    "viewfactor.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-viewfactor-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "license": "MIT OR Apache-2.0"
 }
