@@ -72,6 +72,86 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_actions_pinned .github/workflows
 
+step "wheels.yml: PyPI publish job on py-v tags (plain text check)"
+python3 -I - .github/workflows/wheels.yml <<'PUBLISH_JOB'
+import re
+import sys
+from pathlib import Path
+
+
+def fail(message):
+    print(f"gate: ERROR: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def jobs(lines):
+    # A job is a two-space indented key under the top-level "jobs:" key.
+    blocks = {}
+    current = None
+    in_jobs = False
+    for line in lines:
+        if re.match(r"^jobs:\s*$", line):
+            in_jobs = True
+            continue
+        if re.match(r"^\S", line):
+            in_jobs = False
+            current = None
+            continue
+        if not in_jobs:
+            continue
+        matched = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line)
+        if matched:
+            current = matched.group(1)
+            blocks[current] = []
+        elif current is not None:
+            blocks[current].append(line)
+    return blocks
+
+
+def check(path):
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        fail(f"{path} cannot be read: {exc}")
+    lines = text.splitlines()
+    tags = [line for line in lines if re.match(r"^\s*tags:", line)]
+    if tags != ["    tags: ['py-v*']"] and tags != ['    tags: ["py-v*"]']:
+        fail("wheels.yml must trigger on tags py-v* only (no v* tag trigger)")
+    if not any(re.match(r"^  workflow_dispatch:\s*$", line) for line in lines):
+        fail("wheels.yml must keep workflow_dispatch")
+    blocks = jobs(lines)
+    if "publish" not in blocks:
+        fail("wheels.yml has no publish job")
+    publish = "\n".join(blocks["publish"])
+    build_jobs = [name for name in blocks if name != "publish"]
+    if not build_jobs:
+        fail("wheels.yml has no build job")
+    needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
+    if needs is None:
+        fail("publish job has no needs")
+    needed = [item.strip() for item in needs.group(1).strip("[] ").split(",")]
+    if not set(build_jobs) <= set(needed):
+        fail("publish job does not need every build job")
+    if "startsWith(github.ref, 'refs/tags/py-v')" not in publish:
+        fail("publish job does not run only on refs/tags/py-v")
+    if not re.search(r"^      url:\s*https://pypi\.org/p/pyrmathviewfactor\s*$", publish, re.M):
+        fail("publish environment url does not name pyrmathviewfactor")
+    if not re.search(r"^      name:\s*pypi\s*$", publish, re.M):
+        fail("publish environment is not pypi")
+    for name, block in blocks.items():
+        if re.search(r"id-token:\s*write", "\n".join(block)) and name != "publish":
+            fail(f"job {name} has id-token: write; only publish may have it")
+    if not re.search(r"id-token:\s*write", publish):
+        fail("publish job has no id-token: write")
+    if "python/pyproject.toml" not in publish or "does not equal tag" not in publish:
+        fail("publish job has no version check against the tag")
+    if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
+        fail("publish job does not publish with pypa/gh-action-pypi-publish")
+
+
+check(sys.argv[1])
+PUBLISH_JOB
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - CITATION.cff .zenodo.json <<'RELEASE_FILES'
 import json
