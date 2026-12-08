@@ -78,7 +78,8 @@ def load() -> ct.CDLL:
     library = ct.CDLL(str(path.resolve()))
     for name, result, args in PROTOTYPES:
         function = getattr(library, "rm_viewfactor_" + name)
-        function.restype, function.argtypes = KINDS[result], [KINDS[k] for k in args]    return library
+        function.restype, function.argtypes = KINDS[result], [KINDS[k] for k in args]
+    return library
 
 
 LIB = load()
