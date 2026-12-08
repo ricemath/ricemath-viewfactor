@@ -1,32 +1,35 @@
 # ricemath-viewfactor
 
-Compute dimensionless radiation view factors (configuration factors) in Rust for engineering and
-scientific heat-transfer calculations, using closed-form geometry, Hottel's crossed strings,
-reciprocity and the enclosure summation rule.
+This crate calculates radiation view factors (configuration factors) in Rust.
+A view factor is the dimensionless fraction of radiation that leaves one surface and reaches another surface.
+The crate is for engineering and scientific heat-transfer calculations.
+It uses closed-form geometry, Hottel's crossed strings, reciprocity and the enclosure summation rule.
 
-## What you can compute
+- `no_std`: the crate works without the standard library.
+- No allocation: the crate allocates nothing.
+- No unsafe code.
+- Generic over `f32` and `f64`.
+- All transcendental math goes through `libm`.
+- Every function returns `Result<T, Error>`.
 
-- [Compute rectangle view factors](docs/guide/rectangle-view-factors.md): opposed, perpendicular with a common edge, and parallel with offsets.
-- [Compute disk and cylinder enclosure view factors](docs/guide/disk-and-cylinder-view-factors.md): coaxial disks, annuli, and the ends and side of a closed cylinder.
-- [Compute sphere view factors](docs/guide/sphere-view-factors.md): a sphere to a disk or rectangle, and concentric spheres.
-- [Compute strip and tube view factors with crossed strings](docs/guide/strip-and-tube-view-factors.md): infinitely long strips, cylinders, and tube rows.
-- [Compute differential element view factors](docs/guide/differential-element-view-factors.md): a plane element to a rectangle, disk, or sphere.
-- [Complete enclosure view factors](docs/guide/reciprocity-and-summation-rule.md): reverse a view factor or find the last unknown one.
+## Install
 
-Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a geometry.
-
-## Install and compute rectangle view factors
-
-Release 0.1.0 is prepared; nothing is published (`publish = false`). After the owner publishes,
-add this dependency to your `Cargo.toml`:
-
-```toml
-[dependencies]
-ricemath-viewfactor = "0.1.0"
+```sh
+cargo add ricemath-viewfactor
 ```
 
-Until then, use a local checkout with `ricemath-viewfactor = { path = "../ricemath-viewfactor" }`.
-Compute the view factor between equal, directly opposed rectangles and complete a cube enclosure:
+Or add this line to the `[dependencies]` table of your `Cargo.toml`:
+
+```toml
+ricemath-viewfactor = "0.1"
+```
+
+For `no_std`, use `ricemath-viewfactor = { version = "0.1", default-features = false }`.
+
+## Example
+
+This example calculates the view factor between two equal, directly opposed rectangles.
+Then it completes a cube enclosure:
 
 ```rust
 use ricemath_viewfactor::{parallel_rectangles, reciprocity, summation_remainder};
@@ -41,12 +44,23 @@ assert!(side > 0.0);
 assert!((f12 + 4.0 * side - 1.0).abs() <= f64::EPSILON);
 ```
 
+## What you can calculate
+
+- [Rectangle view factors](docs/guide/rectangle-view-factors.md): opposed, perpendicular with a common edge, and parallel with offsets.
+- [Disk and cylinder enclosure view factors](docs/guide/disk-and-cylinder-view-factors.md): coaxial disks, annuli, and the ends and side of a closed cylinder.
+- [Sphere view factors](docs/guide/sphere-view-factors.md): a sphere to a disk or rectangle, and concentric spheres.
+- [Strip and tube view factors with crossed strings](docs/guide/strip-and-tube-view-factors.md): infinitely long strips, cylinders, and tube rows.
+- [Differential element view factors](docs/guide/differential-element-view-factors.md): a plane element to a rectangle, disk, or sphere.
+- [Complete enclosure view factors](docs/guide/reciprocity-and-summation-rule.md): reverse a view factor or find the last unknown one.
+
+To choose a geometry, use the [guide index and “Which function do I need?” map](docs/guide/index.md).
+
 ## Functions: find a view factor for your geometry
 
-Every function below is available at the crate root and returns `Result<T, Error>`.
-`F12` is the fraction of radiation leaving surface 1 that reaches surface 2.
-All view factors are dimensionless. In the input column, `L` means any one consistent length unit
-(for example metres); `L²` means its square. Angles are in radians. The crate does not convert units.
+All functions below are at the crate root. Each function returns `Result<T, Error>`.
+`F12` is the fraction of radiation that leaves surface 1 and reaches surface 2.
+All view factors are dimensionless. In the input column, `L` is one consistent length unit (for example metres).
+`L²` is its square. Angles are in radians. The crate does not convert units.
 
 | Function | Returns (units) | Main inputs (units) | Geometry or rule |
 |---|---|---|---|
@@ -77,84 +91,110 @@ All view factors are dimensionless. In the input column, `L` means any one consi
 | `element_to_sphere` | Element to sphere F (dimensionless) | Radius `r`, center distance `d` (L) | Center on element normal; d > r. |
 | `parallel_rectangles_offset` | F12 (dimensionless) | `r1`, `r2` corners and plane separation `z` (L) | Axis-parallel edges; evaluates the corner-function sum. |
 
-`Rect<T>` holds `x0`, `x1`, `y0`, `y1`, the coordinates of opposite corners in each rectangle's
-plane. The offset function checks finite coordinates, `x0 < x1`, `y0 < y1`, then positive `z`.
-Module rustdoc gives each function's geometry, formula, operation order and input checks.
+`Rect<T>` holds `x0`, `x1`, `y0`, `y1`. These are the coordinates of opposite corners in the plane of each rectangle.
+The offset function checks for finite coordinates, `x0 < x1` and `y0 < y1`. Then it checks for positive `z`.
+The module rustdoc gives the geometry, formula, operation order and input checks of each function.
 
 ## Handle errors and choose float types
 
 The non-exhaustive `Error` enum implements `Display` and `core::error::Error`:
 
-- `InvalidInput { name, reason }`: an input is nonfinite or outside its domain. Lengths and areas
-  must be positive, except the annulus inner radius may be zero. Coordinates and offsets may be
-  negative. Input view factors must be in [0, 1]. Checks run in argument order.
-- Geometry checks also return `InvalidInput`: inner radius must be less than outer radius,
-  cylinder axis distance must be at least its diameter, tube pitch at least tube diameter,
-  strip-to-cylinder axis distance greater than radius, element-to-sphere distance greater than
-  radius, and strip angle strictly between zero and pi. Rectangles need ordered corners.
-- `NoValue { reason }`: individually valid inputs imply an impossible view factor in
-  `reciprocity`, `summation_remainder` or `crossed_strings`, or intermediate arithmetic is
-  nonfinite because input ratios exceed the float type's range.
+- `InvalidInput { name, reason }`: an input is nonfinite or outside its domain.
+  Lengths and areas must be positive. The annulus inner radius may be zero.
+  Coordinates and offsets may be negative. Input view factors must be in [0, 1].
+  The checks run in argument order.
+- Geometry checks also return `InvalidInput`:
+  - The inner radius must be less than the outer radius.
+  - The cylinder axis distance must be at least the cylinder diameter.
+  - The tube pitch must be at least the tube diameter.
+  - The strip-to-cylinder axis distance must be greater than the radius.
+  - The element-to-sphere distance must be greater than the radius.
+  - The strip angle must be strictly between zero and pi.
+  - Rectangles need ordered corners.
+- `NoValue { reason }`: the inputs are valid one by one, but together they give an impossible view factor.
+  This applies to `reciprocity`, `summation_remainder` and `crossed_strings`.
+  `NoValue` also occurs when intermediate arithmetic is nonfinite, because the input ratios exceed the range of the float type.
 
-The relations accept the small rounding excursions described in their rustdoc: reciprocity can
-round to one and the summation remainder to zero. Closed-form outputs are not clamped.
-The sphere-to-surface functions take no sphere radius; callers must ensure the stated geometry.
+The relations accept the small rounding excursions that their rustdoc describes.
+Reciprocity can round to one. The summation remainder can round to zero. Closed-form outputs are not clamped.
+The sphere-to-surface functions take no sphere radius. The caller must make sure that the stated geometry is true.
 
-Functions are generic over the sealed `Float` trait, implemented only for `f32` and `f64`.
-Use a type suffix such as `1.0_f32` or `1.0_f64` on an input to select the result type.
-All inputs in one call use that type. All transcendental math goes through `libm`.
-
-For `no_std`, set `ricemath-viewfactor = { version = "0.1.0", default-features = false }`
-after publication, or use the equivalent local path dependency. The crate allocates nothing.
+The functions are generic over the sealed `Float` trait. Only `f32` and `f64` implement it.
+To select the result type, put a type suffix on an input, for example `1.0_f32` or `1.0_f64`.
+All inputs in one call use that type.
 
 ## Check accuracy and validation
 
-[The validation report](docs/validation-report.json) covers 26 root functions: 1,063 fixture rows
-per type, including 765 values and 298 error cases (22 `NoValue`, 276 `InvalidInput`).
-Route O compares against mpmath closed forms at 70 digits; route S checks independent definitions
-at 30 digits during fixture generation. Route X adds 56 scipy float64 quadrature checks for seven functions.
-Route P tests reciprocity, summation, symmetry, limits and tilings; see [PLAN.md](PLAN.md).
-Fixture bounds are `|y - o| <= k * eps * scale`; scale accounts for cancellation, so this is not a universal relative-error claim.
-The report's `worst` records error in units of `eps * scale`; fixture `k` is 16. No speed claim is made.
+[The validation report](docs/validation-report.json) covers 26 root functions.
+It has 1,063 fixture rows per type: 765 values and 298 error cases (22 `NoValue`, 276 `InvalidInput`).
 
-## C library
+- Route O compares against mpmath closed forms at 70 digits.
+- Route S checks independent definitions at 30 digits during fixture generation.
+- Route X adds 56 scipy float64 quadrature checks for seven functions.
+- Route P tests reciprocity, summation, symmetry, limits and tilings. See [PLAN.md](PLAN.md).
 
-The C library `capi/` exposes every function of its interface to C with the bits of the Rust
-result, as static and shared libraries, with a `no_std` static library option.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-It is not published; see [docs/c-api.md](docs/c-api.md) for build commands and an example.
+The fixture bounds are `|y - o| <= k * eps * scale`. The scale accounts for cancellation.
+Thus the bound is not a universal relative-error claim.
+The `worst` field of the report records the error in units of `eps * scale`. The fixture `k` is 16.
+This README makes no speed claim.
 
-A pure Go port of every function is in `go/` (package `viewfactor`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-The Perl binding in `perl/` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
+## Other languages
 
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-- MATLAB and Octave functions: [docs/matlab.md](docs/matlab.md)
+### Python
 
-## JavaScript and WebAssembly
+The repository of this crate also contains a binding over the C library for Python: the package `pyrmviewfactor` in `python/`.
+It calls the C library through `ctypes` and gives the same bits as the Rust result. Its wheel is a platform wheel with the C library inside.
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-The workspace member `wasm/` builds a WebAssembly module with a plain C ABI, and `wasm/js/` holds an
-ES module wrapper for Node and browsers. It is not published; see [docs/wasm.md](docs/wasm.md).
+### C
 
-## Python
+The repository of this crate also contains a C library for C, in `capi/`, with static and shared libraries and a `no_std` static library option.
+It gives the bits of the Rust result and uses `unsafe` only at the C boundary.
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-The package `pyrmviewfactor` in `python/` calls the C library through `ctypes`, with the same
-bits as the Rust result; see [docs/python.md](docs/python.md).
-The PyPI package is `pyrmviewfactor` (`pip install pyrmviewfactor`), a platform wheel with the C library inside.
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a WebAssembly module with a plain C ABI in `wasm/`, and an ES module wrapper for Node and browsers in `wasm/js/`.
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go, in `go/` (package `viewfactor`, standard library only, `float32` and `float64`).
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl, in `perl/`, with FFI::Platypus.
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel as an Office add-in.
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel as an XLL add-in.
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave.
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
-The specs record these citations and read states; this README adds no source reading:
+The specs record these citations and read states. This README adds no source reading.
 
 - J. R. Howell, *A Catalog of Radiation Heat Transfer Configuration Factors*: `read: none`,
-  locator `missing`; catalogue terms have not been checked and it was not opened.
+  locator `missing`. The catalogue terms are not checked, and the catalogue was not opened.
 - R. Siegel and J. R. Howell, *Thermal Radiation Heat Transfer*: `read: none`, locator `missing`.
 - H. C. Hottel and A. F. Sarofim, *Radiative Transfer*: crossed strings; `read: none`, locator `missing`.
 - mpmath 1.4.1: `read: none` in the specs, locator routes O and S in the oracle.
-- scipy 1.18.1: `read: none` in the specs, locator route X quadrature; its source was not read.
+- scipy 1.18.1: `read: none` in the specs, locator route X quadrature. Its source was not read.
 
-[PROVENANCE.md](PROVENANCE.md) records permitted documentation sources, including numpy 2.5.5
-for the float mirror. Closed forms were written from memory and checked by independent integrals;
-no view-factor library code was ported. See [NOTICE](NOTICE) for third-party material.
+[PROVENANCE.md](PROVENANCE.md) records the permitted documentation sources, including numpy 2.5.5 for the float mirror.
+The closed forms were written from memory and checked by independent integrals.
+No view-factor library code was ported. See [NOTICE](NOTICE) for third-party material.
 
 Licence: **MIT OR Apache-2.0**, as declared in `Cargo.toml`.

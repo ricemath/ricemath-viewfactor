@@ -9,8 +9,8 @@ fn guide_index_covers_readme_task_groups() {
     let index = fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     assert!(index.contains("## Which function do I need?"));
     let readme = include_str!("../README.md");
-    let groups = readme.split("## What you can compute").nth(1).unwrap();
-    let groups = groups.split("## Install").next().unwrap();
+    let groups = readme.split("## What you can calculate").nth(1).unwrap();
+    let groups = groups.split("\n## ").next().unwrap();
     for line in groups.lines().filter(|line| line.starts_with("- ")) {
         let link = line.split_once("](docs/guide/").unwrap().1;
         let target = link.split(')').next().unwrap();
@@ -105,8 +105,9 @@ fn readme_indexes_root_functions_and_orders_sections() {
     let mut remaining = readme;
     for heading in [
         "# ricemath-viewfactor",
-        "## What you can compute",
-        "## Install and compute rectangle view factors",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Functions",
         "## Handle errors and choose float types",
         "## Check accuracy and validation",

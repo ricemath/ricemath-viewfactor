@@ -1,0 +1,8 @@
+VIEWF-README-FOR-RUST-USERS: README for Rust users on crates.io
+
+Rewrite README.md: introduction first, Install, Example, guides, tables,
+Other languages with one header per language, Citations and licence.
+Add tests/readme_for_users.rs. Update the README heading checks in
+tests/doc_examples.rs to the new section names.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
