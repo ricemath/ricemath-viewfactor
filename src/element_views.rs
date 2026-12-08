@@ -301,7 +301,7 @@ pub fn element_to_perpendicular_rectangle_offset<T: Float>(
 
 fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
     let q = h * h + e * e;
-    let a = if h >= e {
+    let a = if h > e {
         e * e + (h - r) * (h + r)
     } else {
         h * h + (e - r) * (e + r)
