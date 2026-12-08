@@ -239,7 +239,7 @@ pub fn sphere_to_coaxial_annulus<T: Float>(r_inner: T, r_outer: T, h: T) -> Resu
     check_positive("r_outer", r_outer)?;
     require(r_outer > r_inner, "r_outer", "must be greater than r_inner")?;
     check_positive("h", h)?;
-    let scale = if h >= r_outer { h } else { r_outer };
+    let scale = if h > r_outer { h } else { r_outer };
     let (ri, ro, h) = (r_inner / scale, r_outer / scale, h / scale);
     let (si, so) = (h.hypot(ri), h.hypot(ro));
     finite_value(h * ((r_outer - r_inner) / scale) * (ro + ri) / (T::TWO * si * so * (si + so)))
@@ -275,7 +275,7 @@ pub fn sphere_to_triangle<T: Float>(p0: [T; 3], p1: [T; 3], p2: [T; 3]) -> Resul
     let normalize = |p: [T; 3]| {
         let scale = p
             .into_iter()
-            .fold(T::ZERO, |a, v| if v.abs() >= a { v.abs() } else { a });
+            .fold(T::ZERO, |a, v| if v.abs() > a { v.abs() } else { a });
         p.map(|v| if scale == T::ZERO { T::ZERO } else { v / scale })
     };
     let (a, b, c) = (normalize(p0), normalize(p1), normalize(p2));

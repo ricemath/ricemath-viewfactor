@@ -133,7 +133,7 @@ pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) ->
     check_positive("r_outer", r_outer)?;
     require(r_outer > r_inner, "r_outer", "must be greater than r_inner")?;
     check_positive("h", h)?;
-    let inner = if r_inner >= T::ZERO {
+    let inner = if r_inner > T::ZERO {
         disk(r1, r_inner, h)
     } else {
         T::ZERO
@@ -172,7 +172,7 @@ pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) ->
     require(r_outer > r_inner, "r_outer", "must be greater than r_inner")?;
     check_positive("r2", r2)?;
     check_positive("h", h)?;
-    let inner = if r_inner >= T::ZERO {
+    let inner = if r_inner > T::ZERO {
         r_inner * r_inner * disk(r_inner, r2, h)
     } else {
         T::ZERO

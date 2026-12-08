@@ -178,14 +178,14 @@ pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Re
     check_rect("r2", r2)?;
     require(r1.x0 >= T::ZERO, "r1", "x0 must be at least 0")?;
     require(r2.x0 >= T::ZERO, "r2", "x0 must be at least 0")?;
-    let mut scale = if r1.x1 >= r2.x1 { r1.x1 } else { r2.x1 };
+    let mut scale = if r1.x1 > r2.x1 { r1.x1 } else { r2.x1 };
     for extent in [
         r1.y1 - r1.y0,
         r2.y1 - r2.y0,
         (r2.y1 - r1.y0).abs(),
         (r2.y0 - r1.y1).abs(),
     ] {
-        if extent >= scale {
+        if extent > scale {
             scale = extent;
         }
     }
