@@ -24,6 +24,7 @@ class Detail(ct.Structure):
         + [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
     )
 
+
 RECTS = {
     t: structure("NativeRect", [(p, t) for p in ("x0", "x1", "y0", "y1")])
     for t in (ct.c_double, ct.c_float)

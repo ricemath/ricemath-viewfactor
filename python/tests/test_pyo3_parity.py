@@ -2,10 +2,8 @@
 """Check that the pyo3 module has each public function of the ctypes layer, with equal results."""
 
 import ast
-import importlib
 import inspect
 import math
-import os
 import re
 import struct
 from array import array, typecodes
@@ -42,17 +40,6 @@ CANDIDATES = [
     (math.nan, 1.0, 2.0, 3.0, 4.0),
     (-1.0, 1.0, 2.0, 3.0, 4.0),
 ]
-
-
-@pytest.fixture(scope="module")
-def native() -> ModuleType:
-    """Import the pyo3 module from the directory that the gate names (a development install)."""
-    where = os.environ.get("RICEMATH_VIEWFACTOR_PYO3")
-    if not where:
-        pytest.skip("RICEMATH_VIEWFACTOR_PYO3 is not set (the pyo3 step of the gate sets it)")
-    if where not in vf.__path__:
-        vf.__path__.append(where)
-    return importlib.import_module("pyrmathviewfactor._native_pyo3")
 
 
 def outcome(function: Callable, *args: object) -> tuple:
