@@ -156,8 +156,8 @@ The functions accept real numbers, for example `int`, `float`, `fractions.Fracti
 The package converts each number to a floating-point number.
 In the wheel, a `str` or `None` raises `TypeError`.
 An `int` that is too large for a `float` raises `OverflowError`.
-The standard functions calculate in 64-bit precision.
-The `_f32` functions calculate in 32-bit precision and return a Python `float`.
+The functions without this suffix use 64-bit values.
+The `_f32` functions take and give 32-bit values, in a Python `float`.
 
 ## Accuracy
 

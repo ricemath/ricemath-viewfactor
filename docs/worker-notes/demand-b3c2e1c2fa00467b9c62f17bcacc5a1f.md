@@ -2,3 +2,4 @@
 - Plan: rewrite python/README.md for PyPI users, set pyproject description/urls, fix docs/python.md install, add python/tests/test_readme.py.
 - Why: the previous head had no diff (review finding).
 - 2026-12-08T20:16:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-b3c2e1c2fa00467b9c62f17bcacc5a1f.md.
+- Wrote readme, pyproject urls, docs install, test. Fixed: 'UnknownError' contains 'owner' case-insensitively, so the test matches case. Next: tools/gate.sh.

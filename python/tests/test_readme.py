@@ -42,9 +42,11 @@ def test_every_link_is_absolute() -> None:
 
 
 def test_no_repository_work_text() -> None:
-    """Given the readme, then it has no text about the work on the repository."""
-    lower = README.lower()
-    found = [word for word in ("factory-progress", "dev-0", "owner", "path/to/") if word in lower]
+    """Given the readme, then it has no text about the work on the repository.
+
+    The match keeps the case: the class name `UnknownError` holds the letters of one word.
+    """
+    found = [word for word in ("factory-progress", "dev-0", "owner", "path/to/") if word in README or word.capitalize() in README]
     assert not found, found
 
 
