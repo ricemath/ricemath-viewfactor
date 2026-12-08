@@ -14,13 +14,16 @@ def structure(name: str, fields: list[tuple[str, type]]) -> type[ct.Structure]:
     return type(name, (ct.Structure,), {"_fields_": fields})
 
 
-Detail = structure(
-    "Detail",
-    [("code", ct.c_int32), ("set", ct.c_uint32)]
-    + [(p, ct.c_uint64) for p in ("expected", "found", "index")]
-    + [(p, ct.c_double) for p in ("expected_value", "found_value")]
-    + [("field", ct.c_char * 32), ("reason", ct.c_char * 128)],
-)
+class Detail(ct.Structure):
+    """Caller-owned error detail: status code, set-bits, then the typed fields."""
+
+    _fields_ = (
+        [("code", ct.c_int32), ("set", ct.c_uint32)]
+        + [(p, ct.c_uint64) for p in ("expected", "found", "index")]
+        + [(p, ct.c_double) for p in ("expected_value", "found_value")]
+        + [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
+    )
+
 RECTS = {
     t: structure("NativeRect", [(p, t) for p in ("x0", "x1", "y0", "y1")])
     for t in (ct.c_double, ct.c_float)
