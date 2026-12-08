@@ -5,7 +5,7 @@ import os
 import struct
 from pathlib import Path
 
-import pyrmviewfactor as vf
+import pyrmathviewfactor as vf
 import pytest
 
 VARIABLE = "RICEMATH_VIEWFACTOR_RESULTS"
@@ -189,5 +189,5 @@ def test_layer_in_use() -> None:
         pytest.skip("RICEMATH_VIEWFACTOR_BACKEND is not set: any layer may replay")
     assert want == vf.BACKEND
     if want == "pyo3":
-        assert vf.reciprocity.__module__ == "pyrmviewfactor._native_pyo3"
-        assert vf.reciprocity_f32.__module__ == "pyrmviewfactor._native_pyo3"
+        assert vf.reciprocity.__module__ == "pyrmathviewfactor._native_pyo3"
+        assert vf.reciprocity_f32.__module__ == "pyrmathviewfactor._native_pyo3"

@@ -13,13 +13,13 @@ from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
-import pyrmviewfactor as vf
+import pyrmathviewfactor as vf
 import pytest
-from pyrmviewfactor import _functions
+from pyrmathviewfactor import _functions
 
 ROOT = Path(__file__).resolve().parents[2]
 CRATE = ROOT / "python/pyo3"
-STUB = ROOT / "python/pyrmviewfactor/_native_pyo3.pyi"
+STUB = ROOT / "python/pyrmathviewfactor/_native_pyo3.pyi"
 FIELDS = ["status", "kind", "kind_name", "name", "reason", "position"]
 FIELDS += ["expected", "found", "index", "expected_value", "found_value"]
 NAMES = sorted(n for n in vf.__all__ if n.removesuffix("_f32") in _functions.FUNCTIONS)
@@ -52,7 +52,7 @@ def native() -> ModuleType:
         pytest.skip("RICEMATH_VIEWFACTOR_PYO3 is not set (the pyo3 step of the gate sets it)")
     if where not in vf.__path__:
         vf.__path__.append(where)
-    return importlib.import_module("pyrmviewfactor._native_pyo3")
+    return importlib.import_module("pyrmathviewfactor._native_pyo3")
 
 
 def outcome(function: Callable, *args: object) -> tuple:

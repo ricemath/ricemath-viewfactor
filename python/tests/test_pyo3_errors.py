@@ -13,9 +13,9 @@ import tomllib
 from pathlib import Path
 from types import ModuleType
 
-import pyrmviewfactor as vf
+import pyrmathviewfactor as vf
 import pytest
-from pyrmviewfactor import _errors, _native
+from pyrmathviewfactor import _errors, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python/pyo3"
@@ -37,7 +37,7 @@ def native() -> ModuleType:
         pytest.skip("RICEMATH_VIEWFACTOR_PYO3 is not set (the pyo3 step of the gate sets it)")
     if where not in vf.__path__:
         vf.__path__.append(where)
-    return importlib.import_module("pyrmviewfactor._native_pyo3")
+    return importlib.import_module("pyrmathviewfactor._native_pyo3")
 
 
 def caught(function: object, *args: float) -> Exception:
@@ -100,7 +100,7 @@ def test_no_unsafe_and_no_numpy() -> None:
 def test_import() -> None:
     """Given the module in a development install, when imported, then the import succeeds."""
     module = native()
-    assert module.__name__ == "pyrmviewfactor._native_pyo3"
+    assert module.__name__ == "pyrmathviewfactor._native_pyo3"
 
 
 def test_classes_equal() -> None:
