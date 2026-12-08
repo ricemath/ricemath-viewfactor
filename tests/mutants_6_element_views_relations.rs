@@ -52,20 +52,40 @@ fn mirrored_offset_rectangles_have_equal_factors() {
 fn disk_offset_at_equal_height_and_offset() {
     // h == e == r: q = 2, a = 1, s = sqrt(1 * 5); F = (1 - (q-r²)/sqrt((q+r²)² - 4e²r²))/2.
     let want = 0.5 * (1.0 - 1.0 / 5.0_f64.sqrt());
-    close(element_to_parallel_disk_offset(1.0_f64, 1.0, 1.0).unwrap(), want, 1e-15);
+    close(
+        element_to_parallel_disk_offset(1.0_f64, 1.0, 1.0).unwrap(),
+        want,
+        1e-15,
+    );
     // Scaling all lengths by 3 (ties in every scale comparison) keeps the factor.
-    close(element_to_parallel_disk_offset(3.0_f64, 3.0, 3.0).unwrap(), want, 1e-15);
+    close(
+        element_to_parallel_disk_offset(3.0_f64, 3.0, 3.0).unwrap(),
+        want,
+        1e-15,
+    );
     // r == h with e = 0: F = r²/(h²+r²) = 1/2.
-    close(element_to_parallel_disk_offset(2.0_f64, 2.0, 0.0).unwrap(), 0.5, 1e-15);
+    close(
+        element_to_parallel_disk_offset(2.0_f64, 2.0, 0.0).unwrap(),
+        0.5,
+        1e-15,
+    );
 }
 
 #[test]
 fn annulus_offset_at_equal_outer_radius_height_and_offset() {
     // The annulus factor is the outer disk minus the inner disk.
-    for (ri, ro, h, e) in [(0.5_f64, 1.0, 1.0, 1.0), (1.0, 2.0, 2.0, 0.0), (1.0, 2.0, 2.0, 2.0)] {
+    for (ri, ro, h, e) in [
+        (0.5_f64, 1.0, 1.0, 1.0),
+        (1.0, 2.0, 2.0, 0.0),
+        (1.0, 2.0, 2.0, 2.0),
+    ] {
         let want = element_to_parallel_disk_offset(ro, h, e).unwrap()
             - element_to_parallel_disk_offset(ri, h, e).unwrap();
-        close(element_to_parallel_annulus_offset(ri, ro, h, e).unwrap(), want, 1e-14);
+        close(
+            element_to_parallel_annulus_offset(ri, ro, h, e).unwrap(),
+            want,
+            1e-14,
+        );
     }
 }
 
@@ -91,7 +111,11 @@ fn reradiating_exchange_at_unit_reciprocity_products() {
     // f12 == 1 and a1 == a2: left == right == 0, space == 1.
     assert_eq!(reradiating_exchange(1.0_f64, 1.0, 1.0, 1.0, 1.0), Ok(1.0));
     // Gray parallel plates: 1/(1/e1 + 1/e2 - 1) = 1/3 for e1 = e2 = 1/2.
-    close(reradiating_exchange(0.5_f64, 0.5, 1.0, 1.0, 1.0).unwrap(), 1.0 / 3.0, 1e-15);
+    close(
+        reradiating_exchange(0.5_f64, 0.5, 1.0, 1.0, 1.0).unwrap(),
+        1.0 / 3.0,
+        1e-15,
+    );
 }
 
 #[test]
@@ -117,7 +141,11 @@ fn two_gray_plates_heat_flows() {
 fn sphere_annulus_and_triangle_at_scale_ties() {
     // Sphere to coaxial disk: F = (1 - h/sqrt(h²+r²))/2; with r_inner = 0 and h == r_outer.
     let want = 0.5 * (1.0 - 1.0 / 2.0_f64.sqrt());
-    close(sphere_to_coaxial_annulus(0.0_f64, 3.0, 3.0).unwrap(), want, 1e-15);
+    close(
+        sphere_to_coaxial_annulus(0.0_f64, 3.0, 3.0).unwrap(),
+        want,
+        1e-15,
+    );
     // The octant triangle covers 1/8 of the sphere, for any scale and sign of the axes.
     for s in [1.0_f64, -3.0, 0.5] {
         let f = sphere_to_triangle([s, 0.0, 0.0], [0.0, s, 0.0], [0.0, 0.0, s]).unwrap();
