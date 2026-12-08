@@ -4,7 +4,7 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmviewfactor"
+name = "pyrmathviewfactor"
 version = "0.1.0"
 description = "Closed-form radiation view factors from the ricemath-viewfactor C library."
 readme = "README.md"
@@ -29,10 +29,10 @@ classifiers = [
 Repository = "https://github.com/ricemath/ricemath-viewfactor-rust"
 
 [tool.maturin]
-# The wheel: pyrmviewfactor/ (ctypes layer, stubs) and the abi3 module pyrmviewfactor._native_pyo3.
+# The wheel: pyrmathviewfactor/ (ctypes layer, stubs) and the abi3 module pyrmathviewfactor._native_pyo3.
 bindings = "pyo3"
-module-name = "pyrmviewfactor._native_pyo3"
+module-name = "pyrmathviewfactor._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmviewfactor"]
+python-packages = ["pyrmathviewfactor"]
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]

@@ -3,7 +3,7 @@
 
 import sys
 
-import pyrmviewfactor as vf
+import pyrmathviewfactor as vf
 
 
 def line(text: str) -> None:

@@ -138,9 +138,9 @@ ES module wrapper for Node and browsers. It is not published; see [docs/wasm.md]
 
 ## Python
 
-The package `pyrmviewfactor` in `python/` calls the C library through `ctypes`, with the same
+The package `pyrmathviewfactor` in `python/` calls the C library through `ctypes`, with the same
 bits as the Rust result; see [docs/python.md](docs/python.md).
-The PyPI package is `pyrmviewfactor` (`pip install pyrmviewfactor`), a platform wheel with the C library inside.
+The PyPI package is `pyrmathviewfactor` (`pip install pyrmathviewfactor`), a platform wheel with the C library inside.
 
 ## Citations and licence
 

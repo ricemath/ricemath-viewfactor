@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmviewfactor as vf
+import pyrmathviewfactor as vf
 
 ROOT = Path(__file__).resolve().parents[2]
 PYTHON_MARK = "<!-- expected output of python/examples/example.py -->"

@@ -1,6 +1,6 @@
-//! The pyo3 module `pyrmviewfactor._native_pyo3`.
+//! The pyo3 module `pyrmathviewfactor._native_pyo3`.
 //!
-//! The exception classes have the names, bases and fields of `python/pyrmviewfactor/_errors.py`.
+//! The exception classes have the names, bases and fields of `python/pyrmathviewfactor/_errors.py`.
 //! A core error gets the status that the C interface gives for it (`error_code` of the C crate),
 //! so it raises the class that the ctypes layer raises for the same C status, with the same text.
 
@@ -18,7 +18,7 @@ use ricemath_viewfactor_capi::{
 };
 
 create_exception!(
-    pyrmviewfactor._native_pyo3,
+    pyrmathviewfactor._native_pyo3,
     ViewfactorError,
     PyException,
     "A failure with the original status, field, reason and numeric detail."
@@ -94,7 +94,7 @@ fn build(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyResult<PyErr> {
         _ => ("", ""),
     };
     let errors = py
-        .import("pyrmviewfactor._native_pyo3")?
+        .import("pyrmathviewfactor._native_pyo3")?
         .getattr("ERRORS")?;
     let class = match errors.get_item(status & 255) {
         Ok(class) => class,
@@ -123,7 +123,7 @@ fn reciprocity_probe(py: Python<'_>, f12: f64, a1: f64, a2: f64) -> PyResult<f64
         .map_err(|e| raise(py, &e, &["f12", "a1", "a2"]))
 }
 
-/// The module `pyrmviewfactor._native_pyo3`.
+/// The module `pyrmathviewfactor._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -137,7 +137,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     for (status, name, second) in subclasses(py) {
         let bases = PyTuple::new(py, [base.as_any(), second.as_any()])?;
         let class = type_.call1((name, bases, PyDict::new(py)))?;
-        class.setattr("__module__", "pyrmviewfactor._native_pyo3")?;
+        class.setattr("__module__", "pyrmathviewfactor._native_pyo3")?;
         m.add(name, &class)?;
         errors.set_item(status, class)?;
     }

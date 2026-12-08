@@ -13,6 +13,8 @@ from ._functions import Rect as Rect
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
+BACKEND: str
+__all__: list[str]  # noqa: PYI035 -- the list is built at import time, so the stub cannot give a value
 
 def coaxial_disks(r1: f, r2: f, h: f) -> f: ...
 def coaxial_disks_f32(r1: f, r2: f, h: f) -> f: ...
