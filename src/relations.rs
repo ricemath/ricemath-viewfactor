@@ -176,7 +176,7 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
     let ratio = exchange_inputs(e1, e2, a1, a2, f12)?;
     let left = T::ONE - f12;
     let right = T::ONE - f12 * ratio;
-    let space = if left > T::ZERO || right > T::ZERO {
+    let space = if left >= T::ZERO && right > T::ZERO {
         f12 + left * right / (left * ratio + right)
     } else {
         f12
