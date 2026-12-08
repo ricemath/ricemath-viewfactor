@@ -11,3 +11,4 @@ Why: row asks tests only; no src change outside cfg(test).
 - 2026-12-08T08:54:50Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-22ff59ffc6d449198dfcc1994bf6ed31.md, src/element_views.rs, tests/mutants_6_element_views_relations.rs.
 - 2026-12-08T08:55:50Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-22ff59ffc6d449198dfcc1994bf6ed31.md, src/element_views.rs, tests/mutants_6_element_views_relations.rs.
 - 2026-12-08T08:56:51Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-22ff59ffc6d449198dfcc1994bf6ed31.md, src/element_views.rs, tests/mutants_6_element_views_relations.rs.
+- gate GREEN after rustfmt of test file; src unchanged vs base; done. cargo mutants run not permitted in this session (approval), hand mutations used.
