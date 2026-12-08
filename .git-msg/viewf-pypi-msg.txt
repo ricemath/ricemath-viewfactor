@@ -1,0 +1,7 @@
+VIEWF-PYPI-NAME-PYRMATH: fix joined return lines in pyrmathviewfactor
+
+Split the `return` statements that were merged onto the previous line in
+python/pyrmathviewfactor/_functions.py and python/pyrmathviewfactor/_native.py.
+Both files now byte-compile.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

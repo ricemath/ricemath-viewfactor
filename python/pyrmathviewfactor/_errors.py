@@ -17,21 +17,39 @@ class ViewfactorError(Exception):
         self.kind_name = LIB.rm_viewfactor_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >> 8 else None
-        for bit, (field, _) in enumerate(Detail._fields_[2:7]):
+        for bit, spec in enumerate(Detail._fields_[2:7]):
+            field = spec[0]
             setattr(self, field, getattr(detail, field) if detail.set & (1 << bit) else None)
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-ERRORS = {
-    kind: type(name, (ViewfactorError, base), {})
-    for kind, name, base in zip(
-        range(1, 6),
-        ("InvalidInputError", "NoValueError", "NullPointerError", "PanicError", "UnknownError"),
-        (ValueError, ArithmeticError, ValueError, ArithmeticError, Exception),
-        strict=True,
-    )
+class InvalidInputError(ViewfactorError, ValueError):
+    """Kind 1: an input is outside the domain of the function."""
+
+
+class NoValueError(ViewfactorError, ArithmeticError):
+    """Kind 2: the function has no value for these inputs."""
+
+
+class NullPointerError(ViewfactorError, ValueError):
+    """Kind 3: a required pointer was null."""
+
+
+class PanicError(ViewfactorError, ArithmeticError):
+    """Kind 4: the core panicked."""
+
+
+class UnknownError(ViewfactorError, Exception):
+    """Kind 5: an unclassified failure."""
+
+
+ERRORS: dict[int, type[ViewfactorError]] = {
+    1: InvalidInputError,
+    2: NoValueError,
+    3: NullPointerError,
+    4: PanicError,
+    5: UnknownError,
 }
-globals().update((error.__name__, error) for error in ERRORS.values())
 
 
 def check(code: int, detail: Detail) -> None:

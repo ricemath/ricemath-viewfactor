@@ -1,0 +1,10 @@
+VIEWF-PYPI-NAME-PYRMATH: rename the Python package pyrmviewfactor to pyrmathviewfactor
+
+"rm" reads as the Linux remove command, so the Python package prefix becomes pyrmath.
+The folder, the pyproject name, the pyo3 module, the wheel names, the workflow and the
+docs change together. No alias or old-name redirect is kept: nothing was published.
+
+The gate has a new step, "Python: package name prefix is pyrmath", that fails on any
+tracked file that still names the old prefix.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
