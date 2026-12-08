@@ -15,3 +15,4 @@ Keep the README example in sync with tests/doc_examples.rs. Run tools/gate.sh.
 - docs/worker-notes/commit-msg.txt was snapshot by the launcher by mistake; removed it with git rm.
 - First gate run failed on cargo fmt in tests/readme_for_users.rs; ran cargo fmt; gate run 2 started.
 - 2026-12-08T16:09:49Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-b3d6cd80a1434b7ab23dcdbba9bb5190.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-08T16:10:50Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-b3d6cd80a1434b7ab23dcdbba9bb5190.md, tests/doc_examples.rs, tests/readme_for_users.rs.
