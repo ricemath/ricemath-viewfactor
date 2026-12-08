@@ -12,10 +12,6 @@ exception classes:
 
 ## Install
 
-The PyPI package `pyrmathviewfactor` is an abi3 platform wheel (`cp311-abi3-<platform>`). The wheel
-uses the compiled pyo3 module `pyrmathviewfactor._native_pyo3`; it also holds the `ctypes` layer,
-which is the fallback:
-
 ```sh
 pip install pyrmathviewfactor
 ```
@@ -24,7 +20,17 @@ pip install pyrmathviewfactor
 import pyrmathviewfactor
 ```
 
-To build the wheel from this checkout with maturin:
+The package needs CPython 3.11 or later. Each wheel is an abi3 platform wheel
+(`cp311-abi3-<platform>`). The wheels are for these platforms:
+
+- Linux (manylinux and musllinux): x86_64 and aarch64.
+- macOS: x86_64 and arm64.
+- Windows: x64.
+
+The wheel has no runtime dependency. It uses the compiled pyo3 module
+`pyrmathviewfactor._native_pyo3`. It also holds the `ctypes` layer, which is the fallback.
+
+To build from source, get the repository. Install a Rust toolchain and maturin. Then build the wheel:
 
 ```sh
 cd python && maturin build --release --locked -o ../target/wheels
@@ -35,9 +41,8 @@ The `ctypes` fallback looks for the C library in this order: the file named by
 checkout. The wheel does not hold the C library, so outside the wheel the fallback needs
 `RICEMATH_VIEWFACTOR_LIB` or a checkout build.
 
-`.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux (manylinux and
-musllinux, x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x64), replays the fixtures
-through the installed wheel and keeps the wheels as a workflow artifact; it does not publish them.
+`.github/workflows/wheels.yml` builds the wheels with maturin-action. It replays the fixtures through
+each installed wheel, except the musllinux wheels.
 
 ## Why a ctypes fallback
 
