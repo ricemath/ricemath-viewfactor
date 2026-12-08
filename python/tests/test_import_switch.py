@@ -9,10 +9,10 @@ import sys
 from pathlib import Path
 
 import pytest
-from pyrmviewfactor import _common
+from pyrmathviewfactor import _common
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "python/pyrmviewfactor"
+PACKAGE = ROOT / "python/pyrmathviewfactor"
 ERRORS = ["ViewfactorError", "InvalidInputError", "NoValueError", "NullPointerError"]
 ERRORS += ["PanicError", "UnknownError"]
 EXPECTED = {*ERRORS, "ErrorKind", "Rect", "LibraryNotFoundError"}
@@ -21,14 +21,14 @@ EXPECTED |= {n + s for n in _common.FUNCTIONS for s in ("", "_f32")}
 PROBE = """
 import inspect, json, os, sys
 FUNCTIONS = json.loads(os.environ["PROBE_FUNCTIONS"])
-import pyrmviewfactor as m
+import pyrmathviewfactor as m
 def params(f):
     return [[p.name, repr(p.default)] for p in inspect.signature(f).parameters.values()]
 classes = {n: [c.__name__ for c in getattr(m, n).__mro__] for n in m.__all__ if n.endswith("Error")}
 print(json.dumps({
     "backend": m.BACKEND,
     "module": m.reciprocity.__module__,
-    "pyo3_loaded": "pyrmviewfactor._native_pyo3" in sys.modules,
+    "pyo3_loaded": "pyrmathviewfactor._native_pyo3" in sys.modules,
     "names": m.__all__,
     "signatures": {n: params(getattr(m, n)) for n in m.__all__ if n in FUNCTIONS},
     "classes": classes,
@@ -57,10 +57,10 @@ def probe(where: Path) -> dict:
 def copy_package(target: Path, module: Path | None) -> Path:
     """Copy the package sources (without compiled modules) and optionally one pyo3 module."""
     shutil.copytree(
-        PACKAGE, target / "pyrmviewfactor", ignore=shutil.ignore_patterns("*.so", "*.pyd")
+        PACKAGE, target / "pyrmathviewfactor", ignore=shutil.ignore_patterns("*.so", "*.pyd")
     )
     if module is not None:
-        shutil.copy2(module, target / "pyrmviewfactor" / module.name)
+        shutil.copy2(module, target / "pyrmathviewfactor" / module.name)
     return target
 
 
@@ -78,7 +78,7 @@ def test_ctypes_without_pyo3(tmp_path: Path) -> None:
     """Given no pyo3 module, when imported, then the ctypes layer is in use with all names."""
     report = probe(copy_package(tmp_path, None))
     assert report["backend"] == "ctypes"
-    assert report["module"] == "pyrmviewfactor._functions"
+    assert report["module"] == "pyrmathviewfactor._functions"
     assert not report["pyo3_loaded"]
     assert set(report["names"]) == EXPECTED
 
@@ -87,7 +87,7 @@ def test_pyo3_when_present(tmp_path: Path) -> None:
     """Given the pyo3 module in the package, when imported, then it is the module in use."""
     report = probe(copy_package(tmp_path, pyo3_module()))
     assert report["backend"] == "pyo3"
-    assert report["module"] == "pyrmviewfactor._native_pyo3"
+    assert report["module"] == "pyrmathviewfactor._native_pyo3"
     assert report["pyo3_loaded"]
     assert set(report["names"]) == EXPECTED
 

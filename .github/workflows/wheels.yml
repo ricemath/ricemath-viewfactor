@@ -1,7 +1,7 @@
 name: wheels
 
-# Builds the pyrmviewfactor platform wheels with maturin and keeps them as a workflow artifact.
-# Each wheel holds the abi3 pyo3 module pyrmviewfactor._native_pyo3 and the ctypes layer.
+# Builds the pyrmathviewfactor platform wheels with maturin and keeps them as a workflow artifact.
+# Each wheel holds the abi3 pyo3 module pyrmathviewfactor._native_pyo3 and the ctypes layer.
 # There is no publish step and no secret: an upload to PyPI is a separate, manual action.
 on:
   push:
@@ -64,7 +64,7 @@ jobs:
           python -m venv wheel-venv
           if [ -x wheel-venv/Scripts/python ]; then py=wheel-venv/Scripts/python; else py=wheel-venv/bin/python; fi
           "$py" -m pip install pytest
-          "$py" -m pip install --no-index --find-links wheelhouse pyrmviewfactor
+          "$py" -m pip install --no-index --find-links wheelhouse pyrmathviewfactor
           mkdir wheel-run && cd wheel-run
           RICEMATH_VIEWFACTOR_RESULTS="$PWD/../fixture_results.tsv" RICEMATH_VIEWFACTOR_BACKEND=pyo3 \
             "../$py" -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py

@@ -4,7 +4,7 @@
 from . import _common
 
 try:
-    from . import _native_pyo3 as _pyo3
+    from . import _native_pyo3 as _pyo3  # pyright: ignore[reportMissingModuleSource] -- compiled module; only its stub is in the tree
 except ImportError:
     _pyo3 = None
 
@@ -34,4 +34,5 @@ else:
         for _single in (False, True):
             _function = _functions.make(_name, _parameters, single=_single)
             _exports[_function.__name__] = _function
-globals().update(_exports, __all__=list(_exports))
+globals().update(_exports)
+__all__ = list(_exports)  # pyright: ignore[reportUnsupportedDunderAll] -- names are built at import time

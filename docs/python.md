@@ -1,27 +1,27 @@
 # Python package
 
-The package `pyrmviewfactor` in `python/` has two layers with the same public names, signatures and
+The package `pyrmathviewfactor` in `python/` has two layers with the same public names, signatures and
 exception classes:
 
-- the compiled pyo3 module `pyrmviewfactor._native_pyo3` (crate `python/pyo3/`, abi3 for CPython
+- the compiled pyo3 module `pyrmathviewfactor._native_pyo3` (crate `python/pyo3/`, abi3 for CPython
   3.11 and later), which calls the Rust crate directly;
 - the `ctypes` layer, which calls the C library `capi/` and uses the standard library only.
 
-`import pyrmviewfactor` uses the compiled pyo3 module when it is present and falls back to the
-`ctypes` layer when it is not. `pyrmviewfactor.BACKEND` is `"pyo3"` or `"ctypes"`.
+`import pyrmathviewfactor` uses the compiled pyo3 module when it is present and falls back to the
+`ctypes` layer when it is not. `pyrmathviewfactor.BACKEND` is `"pyo3"` or `"ctypes"`.
 
 ## Install
 
-The PyPI package `pyrmviewfactor` is an abi3 platform wheel (`cp311-abi3-<platform>`). The wheel
-uses the compiled pyo3 module `pyrmviewfactor._native_pyo3`; it also holds the `ctypes` layer,
+The PyPI package `pyrmathviewfactor` is an abi3 platform wheel (`cp311-abi3-<platform>`). The wheel
+uses the compiled pyo3 module `pyrmathviewfactor._native_pyo3`; it also holds the `ctypes` layer,
 which is the fallback:
 
 ```sh
-pip install pyrmviewfactor
+pip install pyrmathviewfactor
 ```
 
 ```python
-import pyrmviewfactor
+import pyrmathviewfactor
 ```
 
 To build the wheel from this checkout with maturin:

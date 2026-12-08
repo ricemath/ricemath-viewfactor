@@ -142,8 +142,9 @@ This README makes no speed claim.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python: the package `pyrmviewfactor` in `python/`.
-It calls the C library through `ctypes` and gives the same bits as the Rust result. Its wheel is a platform wheel with the C library inside.
+The repository of this crate also contains a binding over the C library for Python: the package `pyrmathviewfactor` in `python/`.
+It calls the C library through `ctypes` and gives the same bits as the Rust result.
+The PyPI package is `pyrmathviewfactor` (`pip install pyrmathviewfactor`), a platform wheel with the C library inside.
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
