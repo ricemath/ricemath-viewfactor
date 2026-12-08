@@ -86,5 +86,5 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | N
 
     function.__dict__.update(__signature__=signature)
     function.__name__ = public_name
-    function.__doc__ = f"View factor: {name}{signature}."
+    function.__doc__ = f"View factor: {name}{signature}."  # noqa: vulture -- read by help()
     return function

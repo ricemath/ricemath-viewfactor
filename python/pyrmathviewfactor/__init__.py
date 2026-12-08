@@ -35,4 +35,4 @@ else:
             _function = _functions.make(_name, _parameters, single=_single)
             _exports[_function.__name__] = _function
 globals().update(_exports)
-__all__ = list(_exports)
+__all__ = list(_exports)  # pyright: ignore[reportUnsupportedDunderAll] -- names are built at import time

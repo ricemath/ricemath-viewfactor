@@ -9,11 +9,6 @@ from pathlib import Path
 from ._common import LibraryNotFoundError
 
 
-def structure(name: str, fields: list[tuple[str, type]]) -> type[ct.Structure]:
-    """Build a C storage type from its ordered fields."""
-    return type(name, (ct.Structure,), {"_fields_": fields})
-
-
 class Detail(ct.Structure):
     """Caller-owned error detail: status code, set-bits, then the typed fields."""
 
@@ -26,7 +21,7 @@ class Detail(ct.Structure):
 
 
 RECTS = {
-    t: structure("NativeRect", [(p, t) for p in ("x0", "x1", "y0", "y1")])
+    t: type("NativeRect", (ct.Structure,), {"_fields_": [(p, t) for p in ("x0", "x1", "y0", "y1")]})
     for t in (ct.c_double, ct.c_float)
 }
 
@@ -83,8 +78,7 @@ def load() -> ct.CDLL:
     library = ct.CDLL(str(path.resolve()))
     for name, result, args in PROTOTYPES:
         function = getattr(library, "rm_viewfactor_" + name)
-        function.restype, function.argtypes = KINDS[result], [KINDS[k] for k in args]
-    return library
+        function.restype, function.argtypes = KINDS[result], [KINDS[k] for k in args]    return library
 
 
 LIB = load()
