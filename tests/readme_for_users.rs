@@ -27,7 +27,10 @@ fn introduction_describes_the_crate() {
         .split("\n\n")
         .nth(1)
         .expect("an introduction paragraph must follow the title");
-    assert!(!intro.starts_with('#'), "the introduction must not be a heading");
+    assert!(
+        !intro.starts_with('#'),
+        "the introduction must not be a heading"
+    );
     assert!(intro.contains("view factor"), "{intro}");
 }
 
@@ -50,7 +53,10 @@ fn install_section_has_cargo_add() {
     let install = heading_offset("## Install").expect("## Install");
     let example = heading_offset("## Example").expect("## Example");
     let section = &README[install..example];
-    assert!(section.contains("cargo add ricemath-viewfactor"), "{section}");
+    assert!(
+        section.contains("cargo add ricemath-viewfactor"),
+        "{section}"
+    );
 }
 
 // Given the README, when it is searched, then no repository-work text occurs.

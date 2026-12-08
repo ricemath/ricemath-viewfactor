@@ -12,4 +12,5 @@ Keep the README example in sync with tests/doc_examples.rs. Run tools/gate.sh.
   so I changed only those heading strings; the copied example block is unchanged.
 - Wasm and C are not "binding over the C library"; wrote accurate wording, kept the Status line form.
 - Focused tests pass (readme_for_users, doc_examples, release). Running tools/gate.sh next.
-- docs/worker-notes/commit-msg.txt was snapshot by the launcher by mistake; it holds only a commit message.
+- docs/worker-notes/commit-msg.txt was snapshot by the launcher by mistake; removed it with git rm.
+- First gate run failed on cargo fmt in tests/readme_for_users.rs; ran cargo fmt; gate run 2 started.
