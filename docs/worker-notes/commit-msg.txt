@@ -1,6 +1,0 @@
-VIEWF-NPM-README-AND-DOCS: npm page README with a tested example, install from npm in docs
-
-Rewrite wasm/js/README.md, add wasm/tests/readme.mjs and a gate step, add "Install from npm"
-to docs/wasm.md, add the npm install command to README.md.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
