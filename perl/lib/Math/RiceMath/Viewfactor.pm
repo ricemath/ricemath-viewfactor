@@ -7,7 +7,7 @@ use Exporter 'import';
 use Carp qw(croak);
 use Math::RiceMath::Viewfactor::FFI;
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = ();
 
 # Without FFI::Platypus the module still compiles; each function then croaks when called.
