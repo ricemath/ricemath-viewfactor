@@ -429,6 +429,9 @@ test -s target/wasm-example/example.expected
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_viewfactor_wasm.wasm > target/wasm-example/example.actual
 diff -u target/wasm-example/example.expected target/wasm-example/example.actual
 
+step "WebAssembly: npm page wasm/js/README.md, example output, sections and links"
+node --test wasm/tests/readme.mjs
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
 step "Go: build, vet, standard library only (go/)"
