@@ -1500,3 +1500,18 @@ ok  	github.com/ricemath/ricemath-viewfactor-rust/go/cgo	0.060s
 ?   	github.com/ricemath/ricemath-viewfactor-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+20 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+...ss................................................................... [ 51%]
+..............................ssssssssssssssss.....................s.    [100%]
+122 passed, 19 skipped in 4.05s
+
+== Python: pyo3 module (python/pyo3): fmt, build, clippy, error-map and parity tests
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
