@@ -1621,3 +1621,13 @@ MATLAB steps: 50 seconds
 == Excel: functions.json matches the JSDoc
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+    Finished `release` profile [optimized] target(s) in 0.05s
+TAP version 13
