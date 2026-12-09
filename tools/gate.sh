@@ -81,6 +81,10 @@ if git grep -n -E 'macos-1[34]' -- .github/workflows; then
   fail "a workflow names a retired macOS runner (macos-13 or macos-14); use macos-15-intel or macos-15"
 fi
 
+step "npm.yml: publish only on npm-v tags from environment npm, dry run on manual runs (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml: PyPI publish job on py-v tags (plain text check)"
 python3 -I - .github/workflows/wheels.yml <<'PUBLISH_JOB'
 import re
