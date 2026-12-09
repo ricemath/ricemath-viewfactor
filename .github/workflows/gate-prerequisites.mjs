@@ -526,7 +526,7 @@ test('gate setup installs prerequisite tools outside tools/gate.sh', () => {
     'cppcheck',
     'gcc-mingw-w64-x86-64',
     'libffi-platypus-perl',
-    'liboctave-dev',
+    'octave-dev',
     'libperl-critic-perl',
     'libtest2-suite-perl',
     'octave',
