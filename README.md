@@ -156,7 +156,13 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a WebAssembly module with a plain C ABI in `wasm/`, and an ES module wrapper for Node and browsers in `wasm/js/`.
-Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+Install the JavaScript package from npm:
+
+```sh
+npm install @ricemath/viewfactor
+```
+
+See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
