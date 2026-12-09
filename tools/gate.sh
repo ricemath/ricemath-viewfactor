@@ -157,6 +157,20 @@ def check(path):
 check(sys.argv[1])
 PUBLISH_JOB
 
+step "Python version equals the crate version"
+python3 -I - Cargo.toml python/pyproject.toml <<'PYTHON_VERSION'
+import sys
+import tomllib
+from pathlib import Path
+
+crate = tomllib.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["package"]["version"]
+python = tomllib.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))["project"]["version"]
+if python != crate:
+    print(f"gate: ERROR: {sys.argv[2]} version {python} differs from {sys.argv[1]} version {crate}",
+          file=sys.stderr)
+    raise SystemExit(1)
+PYTHON_VERSION
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - CITATION.cff .zenodo.json <<'RELEASE_FILES'
 import json
@@ -469,8 +483,8 @@ step "Python: wheel build (maturin, pyo3 abi3), install and replay through the p
 {
   rm -rf target/wheels target/wheel-venv target/wheel-run
   (cd python && maturin build --quiet --release --offline --locked $J -o ../target/wheels)
-  wheels=(target/wheels/pyrmathviewfactor-0.1.0-cp311-abi3-*.whl)
-  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathviewfactor-0.1.0-cp311-abi3-*.whl in target/wheels"
+  wheels=(target/wheels/pyrmathviewfactor-0.1.1-cp311-abi3-*.whl)
+  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathviewfactor-0.1.1-cp311-abi3-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
   wheel_files=$(python3 -m zipfile -l "${wheels[0]}")
   grep -q '^pyrmathviewfactor/_native_pyo3\.abi3\.so ' <<<"$wheel_files" ||
