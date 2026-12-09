@@ -72,6 +72,10 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_actions_pinned .github/workflows
 
+step "action pins: no known-missing pypa publish pin; uses shas are 40 lowercase hex"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows/*.yml
+
 step "workflows: no retired macOS runner (macos-13, macos-14)"
 if git grep -n -E 'macos-1[34]' -- .github/workflows; then
   fail "a workflow names a retired macOS runner (macos-13 or macos-14); use macos-15-intel or macos-15"
