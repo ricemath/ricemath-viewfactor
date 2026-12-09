@@ -73,7 +73,7 @@ await test("Given invalid manifest resources or XML, when checked, then validati
       source.replace("VIEWFACTOR", "WRONG"),
       source.replace("functions.html", "missing.html"),
       source.replace("</OfficeApp>", "</Wrong>"),
-      source.replace("0.1.0.0", "9.0.0.0"),
+      source.replace("0.1.1.0", "9.0.0.0"),
       source.replace('resid="metadata"', 'resid="absent"'),
       source.replace('<bt:Url id="metadata"', '<bt:Url id="page"'),
       source.replace("</ProviderName>", " &bogus;</ProviderName>"),

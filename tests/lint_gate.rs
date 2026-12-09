@@ -1,4 +1,4 @@
-//! Regression tests for required JavaScript lint coverage in the gate.
+//! Regression tests for the gate: JavaScript lint coverage and the Python package version.
 
 use std::process::Command;
 
@@ -35,4 +35,45 @@ fn javascript_lint_requires_node() {
     assert_eq!(output.status.code(), Some(127), "{output:?}");
     assert!(String::from_utf8_lossy(&output.stderr).contains("node: command not found"));
     assert!(!String::from_utf8_lossy(&output.stdout).contains("SKIPPED"));
+}
+
+fn python_version_step(name: &str, python_version: &str) -> std::process::Output {
+    let gate = include_str!("../tools/gate.sh");
+    let section = gate
+        .split("step \"Python version equals the crate version\"")
+        .nth(1)
+        .unwrap()
+        .split("step \"release files")
+        .next()
+        .unwrap();
+    let dir = std::env::temp_dir().join(format!("rm-vf-gate-{name}-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("python")).unwrap();
+    std::fs::write(dir.join("Cargo.toml"), "[package]\nversion = \"1.2.3\"\n").unwrap();
+    std::fs::write(
+        dir.join("python/pyproject.toml"),
+        format!("[project]\nversion = \"{python_version}\"\n"),
+    )
+    .unwrap();
+    let output = Command::new("bash")
+        .args(["-c", &format!("set -euo pipefail\n{section}")])
+        .current_dir(&dir)
+        .output()
+        .unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    output
+}
+
+#[test]
+fn python_version_check_accepts_the_crate_version() {
+    // Given equal versions, when the gate step runs, then it passes.
+    let output = python_version_step("equal", "1.2.3");
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn python_version_check_rejects_another_version() {
+    // Given a Python version unlike the crate version, when the gate step runs, then it fails.
+    let output = python_version_step("differs", "1.2.4");
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("version 1.2.4 differs"));
 }

@@ -39,7 +39,7 @@ end
 %! before = sort({before_info.name});
 %! archive = build_pkg(fullfile(work, 'out'), which('ricemath_viewfactor_mex'));
 %! assert(exist(archive, 'file') == 2);
-%! assert(~isempty(strfind(archive, 'ricemath-viewfactor-0.1.0.tar.gz')));
+%! assert(~isempty(strfind(archive, 'ricemath-viewfactor-0.1.1.tar.gz')));
 %! % The child never restores pkg settings to the unwritable default list location.
 %! quote = @(s) ['''' strrep(s, '''', '''''') ''''];
 %! expression = sprintf('addpath(%s); test_pkg(%s, %s);', ...
@@ -58,4 +58,4 @@ end
 %! after_info = dir(root);
 %! after = sort({after_info.name});
 %! assert(isequal(before, after));
-%! assert(exist(fullfile(root, 'ricemath-viewfactor-0.1.0'), 'dir') == 0);
+%! assert(exist(fullfile(root, 'ricemath-viewfactor-0.1.1'), 'dir') == 0);

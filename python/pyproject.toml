@@ -5,7 +5,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathviewfactor"
-version = "0.1.0"
+version = "0.1.1"
 description = "Calculate radiation view factors for heat transfer from closed-form geometry."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

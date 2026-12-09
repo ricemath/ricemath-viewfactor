@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/viewfactor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Radiation view factors: JavaScript wrapper of the ricemath-viewfactor WebAssembly module",
   "type": "module",
   "main": "./viewfactor.js",
