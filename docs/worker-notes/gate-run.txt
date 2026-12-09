@@ -402,3 +402,574 @@ All checks passed!
    Compiling ricemath-viewfactor v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116537-4930ce7d7c2e4bc99c5812866a3541fa/demand-4e16a4894ec04c48be99335b9d00152f-20261208-194821/work)
    Compiling ricemath-viewfactor-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116537-4930ce7d7c2e4bc99c5812866a3541fa/demand-4e16a4894ec04c48be99335b9d00152f-20261208-194821/work/capi)
    Compiling ricemath-viewfactor-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116537-4930ce7d7c2e4bc99c5812866a3541fa/demand-4e16a4894ec04c48be99335b9d00152f-20261208-194821/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 29.67s
+     Running unittests src/lib.rs (target/debug/build/ricemath-viewfactor/50a2549594faf5f1/out/ricemath_viewfactor-50a2549594faf5f1)
+
+running 12 tests
+test element_views::mutation_tests::radius_at_height_preserves_small_offset_square ... ok
+test error::tests::checks ... ok
+test error::tests::checks_reject ... ok
+test error::tests::errors_display ... ok
+test error::tests::checks_reject_more ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test rectangle_pairs::tests::series_limit_uses_closed_form_for_overflowed_square ... ok
+test relations::mutation_tests::equal_magnitude_pivots_keep_first_row ... ok
+test relations::mutation_tests::largest_pivot_wins_over_later_smaller_candidate ... ok
+test relations::mutation_tests::pivoting_reaches_later_rows_and_columns ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/annulus_pairs.rs (target/debug/build/ricemath-viewfactor/1df31719f06a475e/out/annulus_pairs-1df31719f06a475e)
+
+running 4 tests
+test generated_f32 ... ok
+test invalid_inputs_in_argument_order ... ok
+test generated_f64 ... ok
+test reciprocity_splitting_and_disk_limits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/coaxial_cylinders.rs (target/debug/build/ricemath-viewfactor/90d9b7164adec19b/out/coaxial_cylinders-90d9b7164adec19b)
+
+running 1 test
+test references_enclosure_reciprocity_limits_precision_and_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cylinder_enclosure.rs (target/debug/build/ricemath-viewfactor/8725e98f5040da99/out/cylinder_enclosure-8725e98f5040da99)
+
+running 11 tests
+test denser_replay_keeps_coverage ... ok
+test end_sums_to_one ... ok
+test f32_agrees_with_f64 ... ok
+test long_and_flat_limits ... ok
+test incomplete_replay_coverage_is_rejected ... ok
+test radius_is_checked_before_height ... ok
+test reciprocity_of_end_and_side ... ok
+test side_sums_to_one ... ok
+test zero_height_is_invalid ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/disk_pairs.rs (target/debug/build/ricemath-viewfactor/cce8b275f0a2bb6b/out/disk_pairs-cce8b275f0a2bb6b)
+
+running 8 tests
+test adjacent_annuli_sum_to_the_span ... ok
+test annulus_with_zero_inner_radius_is_the_disk ... ok
+test f32_agrees_with_f64 ... ok
+test inputs_are_checked_in_order ... ok
+test reciprocity_of_coaxial_disks ... ok
+test view_factor_rises_with_target_radius ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-viewfactor/d093946ea37df039/out/doc_examples-d093946ea37df039)
+
+running 13 tests
+test guide_differential_element_view_factors_block_1 ... ok
+test guide_disk_and_cylinder_view_factors_block_1 ... ok
+test guide_reciprocity_and_summation_rule_block_1 ... ok
+test guide_rectangle_view_factors_block_1 ... ok
+test guide_index_covers_readme_task_groups ... ok
+test guide_sphere_view_factors_block_1 ... ok
+test guide_strip_and_tube_view_factors_block_1 ... ok
+test metadata_search_fields_have_valid_sizes ... ok
+test readme_quick_start_block_1 ... ok
+test readme_rust_blocks_match_test_bodies ... ok
+test guide_rust_blocks_match_test_bodies ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_indexes_root_functions_and_orders_sections ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/element_disk_offset.rs (target/debug/build/ricemath-viewfactor/94c149ddeba035ec/out/element_disk_offset-94c149ddeba035ec)
+
+running 4 tests
+test coaxial_additivity_decay_and_precision ... ok
+test nonfinite_and_argument_order ... ok
+test generated_f64 ... ok
+test generated_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/element_offset.rs (target/debug/build/ricemath-viewfactor/b6dc87f40e1fc6d2/out/element_offset-b6dc87f40e1fc6d2)
+
+running 3 tests
+test corners_tiles_symmetry_and_precision ... ok
+test generated_f32 ... ok
+test generated_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/element_views.rs (target/debug/build/ricemath-viewfactor/4dce3e6bad6d12f5/out/element_views-4dce3e6bad6d12f5)
+
+running 8 tests
+test f32_agrees_with_f64 ... ok
+test four_large_parallel_rectangles_sum_to_one ... ok
+test large_coaxial_disk_tends_to_one ... ok
+test low_perpendicular_rectangle_matches_the_leading_term ... ok
+test large_perpendicular_rectangle_near_the_element ... ok
+test sphere_requires_the_center_beyond_the_surface ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/gray_exchange.rs (target/debug/build/ricemath-viewfactor/f942a2cafaa2ffe1/out/gray_exchange-f942a2cafaa2ffe1)
+
+running 4 tests
+test black_reciprocity_shields_and_precision ... ok
+test generated_f32 ... ok
+test invalid_inputs ... ok
+test generated_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gray_network.rs (target/debug/build/ricemath-viewfactor/5f0d4d7f4b164691/out/gray_network-5f0d4d7f4b164691)
+
+running 2 tests
+test generated_f64 ... ok
+test generated_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lint_gate.rs (target/debug/build/ricemath-viewfactor/e63f44b25c585694/out/lint_gate-e63f44b25c585694)
+
+running 4 tests
+test javascript_lint_reports_absent_files ... ok
+test javascript_lint_requires_node ... ok
+test python_version_check_rejects_another_version ... ok
+test python_version_check_accepts_the_crate_version ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/mutants_1_element_views_relations.rs (target/debug/build/ricemath-viewfactor/5968d76735c3c3b5/out/mutants_1_element_views_relations-5968d76735c3c3b5)
+
+running 4 tests
+test extreme_disk_scales_have_exact_limits ... ok
+test equal_rectangle_bounds_are_rejected_before_height ... ok
+test distant_disk_retains_a_positive_subnormal_solid_angle ... ok
+test rounding_allowance_in_both_precisions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_offset_rectangles_sphere_views.rs (target/debug/build/ricemath-viewfactor/ba6a52f73870ac77/out/mutants_2_offset_rectangles_sphere_views-ba6a52f73870ac77)
+
+running 11 tests
+test annulus_scale_avoids_overflow_at_extreme_aspect_ratios ... ok
+test cylinder_f32_rounds_promoted_intermediates ... ok
+test large_cylinder_lengths_preserve_similarity ... ok
+test perpendicular_translation_preserves_shared_edge_geometry ... ok
+test zero_width_sphere_targets_are_invalid ... ok
+test nan_predicate_distinguishes_numbers_and_infinities ... ok
+test tiny_second_rectangle_side_has_exact_zero_limit ... ok
+test overflowing_cylinder_length_ratio_is_no_value ... ok
+test degenerate_triangle_is_invalid ... ok
+test zero_holes_skip_nonfinite_disk_arithmetic ... ok
+test perpendicular_intervals_touching_zero_preserve_translation ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_3_element_views_relations.rs (target/debug/build/ricemath-viewfactor/2902929e864f5bbd/out/mutants_3_element_views_relations-2902929e864f5bbd)
+
+running 4 tests
+test disk_offset_with_equal_sizes_is_finite_and_in_range ... ok
+test offset_rectangles_equal_extents_are_symmetric ... ok
+test reradiating_exchange_at_unit_factor_returns_it ... ok
+test sphere_to_annulus_equal_height_and_outer_radius_is_finite ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_element_views_relations.rs (target/debug/build/ricemath-viewfactor/5b4f2d2d9a25fc6a/out/mutants_4_element_views_relations-5b4f2d2d9a25fc6a)
+
+running 7 tests
+test equal_radius_height_and_offset ... ok
+test equal_rectangle_extents ... ok
+test reradiating_exchange_at_unit_view_factor ... ok
+test signed_corners_keep_their_signs ... ok
+test two_plate_enclosure_heat_flows ... ok
+test zero_inner_radius_gives_the_full_disk ... ok
+test sphere_ties_at_the_limit ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_element_views_relations.rs (target/debug/build/ricemath-viewfactor/64d818e3bd6432af/out/mutants_5_element_views_relations-64d818e3bd6432af)
+
+running 8 tests
+test annulus_offset_with_equal_lengths ... ok
+test disk_offset_with_equal_lengths ... ok
+test perpendicular_offset_with_equal_extents ... ok
+test reradiating_exchange_at_unit_view_factor ... ok
+test signed_corners_keep_the_symmetry_of_the_rectangle ... ok
+test single_surface_enclosure_has_no_net_flow ... ok
+test sphere_views_with_equal_lengths ... ok
+test zero_hole_and_zero_source_hole_match_disk_to_disk ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_element_views_relations.rs (target/debug/build/ricemath-viewfactor/914ded54b0e42f73/out/mutants_6_element_views_relations-914ded54b0e42f73)
+
+running 8 tests
+test annulus_offset_at_equal_outer_radius_height_and_offset ... ok
+test disk_offset_at_equal_height_and_offset ... ok
+test mirrored_offset_rectangles_have_equal_factors ... ok
+test offset_perpendicular_rectangles_with_equal_extents ... ok
+test reradiating_exchange_at_unit_reciprocity_products ... ok
+test sphere_annulus_and_triangle_at_scale_ties ... ok
+test two_gray_plates_heat_flows ... ok
+test zero_inner_radius_gives_the_full_disk_factor ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/offset_rectangles.rs (target/debug/build/ricemath-viewfactor/81b21d9ebd4398df/out/offset_rectangles-81b21d9ebd4398df)
+
+running 8 tests
+test equal_opposed_matches_parallel_rectangles ... ok
+test invalid_inputs_name_the_failing_argument ... ok
+test f32_agrees_with_f64 ... ok
+test translation_does_not_change_f ... ok
+test target_halves_sum_to_the_whole ... ok
+test reciprocity_of_areas ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-viewfactor/cc1cf7fb4f11deb2/out/oracle_density-cc1cf7fb4f11deb2)
+
+running 1 test
+test oracle_readme_describes_density_and_out ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_offset.rs (target/debug/build/ricemath-viewfactor/fc92194edf4b2f91/out/perp_offset-fc92194edf4b2f91)
+
+running 4 tests
+test common_edge ... ok
+test splitting_reciprocity_and_precision ... ok
+test generated_f32 ... ok
+test generated_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-viewfactor/6014f4113b250993/out/readme_for_users-6014f4113b250993)
+
+running 6 tests
+test first_line_is_crate_name ... ok
+test each_language_has_status_and_link ... ok
+test introduction_describes_the_crate ... ok
+test main_headings_are_in_order ... ok
+test no_repository_work_text ... ok
+test install_section_has_cargo_add ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rectangle_pairs.rs (target/debug/build/ricemath-viewfactor/8da30ae54fe5eeb4/out/rectangle_pairs-8da30ae54fe5eeb4)
+
+running 8 tests
+test cube_faces_sum_to_one ... ok
+test inputs_are_checked_in_order ... ok
+test f32_agrees_with_f64 ... ok
+test limits ... ok
+test box_faces_sum_to_one ... ok
+test symmetry_and_reciprocity ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/relations.rs (target/debug/build/ricemath-viewfactor/ee4db172c54109e6/out/relations-ee4db172c54109e6)
+
+running 6 tests
+test inputs_are_checked_in_order ... ok
+test reciprocity_limits ... ok
+test reciprocity_round_trip ... ok
+test summation_limits ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/release.rs (target/debug/build/ricemath-viewfactor/07fd77a8b86db16d/out/release-07fd77a8b86db16d)
+
+running 1 test
+test version_and_readme_list_every_public_function ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-viewfactor/1e228f8e633ced99/out/replay_guard-1e228f8e633ced99)
+
+running 12 tests
+test f32_arguments_are_f32_values ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_missing_no_value - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test both_files_hold_the_plan ... ok
+test replay_rejects_the_textbook_form_of_parallel_rectangles - should panic ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_hard_cases_have_rows ... ok
+test helpers_accept_the_f64_oracle ... ok
+test helpers_accept_the_f32_oracle ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/sphere_offset.rs (target/debug/build/ricemath-viewfactor/735fb818c78c4be9/out/sphere_offset-735fb818c78c4be9)
+
+running 3 tests
+test geometric_properties ... ok
+test nonfinite_vertices_and_check_order ... ok
+test generated_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sphere_views.rs (target/debug/build/ricemath-viewfactor/bc2c903bffc2ebe7/out/sphere_views-bc2c903bffc2ebe7)
+
+running 7 tests
+test concentric_ratio_is_exact ... ok
+test f32_agrees_with_f64 ... ok
+test large_targets_tend_to_one_half ... ok
+test inputs_are_checked_in_order ... ok
+test small_disk_is_the_far_limit ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/strips_2d.rs (target/debug/build/ricemath-viewfactor/07e502e5f4a5af18/out/strips_2d-07e502e5f4a5af18)
+
+running 8 tests
+test common_edge_at_right_angle_matches_perpendicular ... ok
+test common_edge_falls_as_the_angle_rises ... ok
+test named_input_and_range_errors ... ok
+test f32_agrees_with_f64 ... ok
+test offset_strips_obey_reciprocity ... ok
+test offset_zero_matches_parallel_strips ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-viewfactor/d97371f60b43677e/out/sverif-d97371f60b43677e)
+
+running 12 tests
+test network_sizes_row_bounds_singular_and_conservation ... ok
+test range_predicates_and_adjacent_endpoints ... ok
+test relation_clamps_and_degenerate_triangle_endpoints ... ok
+test all_functions_have_three_fresh_points ... ok
+test min_positive_and_max_give_finite_value_or_error ... ok
+test every_float_argument_rejects_nonfinite_inputs ... ok
+test common_length_scale_keeps_factors ... ok
+test two_invalid_arguments_report_the_first ... ok
+test scalar_bounds_and_both_error_variants ... ok
+test fresh_points_f64 ... ok
+test fresh_points_f32 ... ok
+test fresh_points_are_not_fixture_rows ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/tubes_2d.rs (target/debug/build/ricemath-viewfactor/0b9e252e8b1313c3/out/tubes_2d-0b9e252e8b1313c3)
+
+running 8 tests
+test far_tubes ... ok
+test f32_agrees_with_f64 ... ok
+test invalid_inputs_name_the_argument ... ok
+test touching_cylinders ... ok
+test symmetric_strip ... ok
+test touching_tubes ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/unequal_tubes.rs (target/debug/build/ricemath-viewfactor/728755d0c8aa8497/out/unequal_tubes-728755d0c8aa8497)
+
+running 8 tests
+test bad_radius_is_named ... ok
+test extreme_intermediates_return_no_value ... ok
+test equal_radii_match_parallel_cylinders ... ok
+test f32_near_f64 ... ok
+test reciprocity ... ok
+test falls_with_distance ... ok
+test rows_f32 ... ok
+test rows_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-viewfactor/845710e5966e52c7/out/validation_report-845710e5966e52c7)
+
+running 2 tests
+test validation_report_counts_and_bounds ... ok
+test validation_report_matches ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-viewfactor-capi/4667c0676cc54d29/out/ricemath_viewfactor_capi-4667c0676cc54d29)
+
+running 57 tests
+test tests::coaxial_disks::f64 ... ok
+test tests::coaxial_disks::f32 ... ok
+test tests::concentric_spheres::f64 ... ok
+test tests::crossed_strings::f32 ... ok
+test tests::cylinder_end_to_end::f32 ... ok
+test tests::cylinder_end_to_end::f64 ... ok
+test tests::cylinder_end_to_side::f64 ... ok
+test tests::cylinder_side_to_end::f32 ... ok
+test tests::cylinder_side_to_self::f32 ... ok
+test tests::cylinder_side_to_self::f64 ... ok
+test tests::concentric_spheres::f32 ... ok
+test tests::crossed_strings::f64 ... ok
+test tests::cylinder_end_to_side::f32 ... ok
+test tests::detail_layout_and_mapping ... ok
+test tests::concentric_cylinders::f32 ... ok
+test tests::concentric_cylinders::f64 ... ok
+test tests::disk_to_coaxial_annulus::f64 ... ok
+test tests::element_to_coaxial_disk::f32 ... ok
+test tests::element_to_coaxial_disk::f64 ... ok
+test tests::cylinder_side_to_end::f64 ... ok
+test tests::element_to_perpendicular_rectangle::f32 ... ok
+test tests::element_to_perpendicular_rectangle::f64 ... ok
+test tests::element_to_sphere::f32 ... ok
+test tests::metadata_and_layout ... ok
+test tests::parallel_cylinders::f32 ... ok
+test tests::parallel_cylinders::f64 ... ok
+test tests::parallel_strips::f32 ... ok
+test tests::parallel_strips_offset::f32 ... ok
+test tests::panic_detail ... ok
+test tests::disk_to_coaxial_annulus::f32 ... ok
+test tests::plane_to_tube_row::f32 ... ok
+test tests::plane_to_tube_row::f64 ... ok
+test tests::reason_boundaries ... ok
+test tests::remaining_details_f32 ... ok
+test tests::remaining_details_f64 ... ok
+test tests::sphere_to_coaxial_disk::f32 ... ok
+test tests::sphere_to_coaxial_disk::f64 ... ok
+test tests::sphere_to_rectangle_corner::f32 ... ok
+test tests::sphere_to_rectangle_corner::f64 ... ok
+test tests::strip_to_cylinder::f32 ... ok
+test tests::element_to_parallel_rectangle::f64 ... ok
+test tests::strip_to_cylinder::f64 ... ok
+test tests::strips_common_edge::f32 ... ok
+test tests::element_to_sphere::f64 ... ok
+test tests::parallel_strips::f64 ... ok
+test tests::strips_common_edge::f64 ... ok
+test tests::text_boundaries ... ok
+test tests::values_f32::errors ... ok
+test tests::values_f64::error_details ... ok
+test tests::values_f64::errors ... ok
+test tests::values_f64::values ... ok
+test tests::values_f64::independent_threads ... ok
+test tests::element_to_parallel_rectangle::f32 ... ok
+test tests::values_f32::independent_threads ... ok
+test tests::values_f32::error_details ... ok
+test tests::values_f32::values ... ok
+test tests::parallel_strips_offset::f64 ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay.rs (target/debug/build/ricemath-viewfactor-capi/65818525d32de36f/out/replay-65818525d32de36f)
+
+running 4 tests
+test replay_tests::later_null_and_mutation_both_types ... ok
+test replay_tests::replay_later_functions_both_types ... ok
+test replay_tests::input_checks_both_types ... ok
+test replay_tests::replay_both_files ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/threads.rs (target/debug/build/ricemath-viewfactor-capi/40ae7075e3db4111/out/threads-40ae7075e3db4111)
+
+running 1 test
+test thread_tests::concurrent_calls_match_single_thread ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-viewfactor-wasm/fc64d8b57ff0e379/out/ricemath_viewfactor_wasm-fc64d8b57ff0e379)
+
+running 6 tests
+test tests::a_core_error_gives_its_c_code_and_detail ... ok
+test tests::a_core_error_of_each_new_module_gives_its_code ... ok
+test tests::the_gray_enclosure_gives_the_core_flows ... ok
+test tests::function_names_have_the_count_of_the_c_exports ... ok
+test tests::each_function_gives_the_core_bits ... ok
+test tests::a_wrong_call_gives_100_and_no_result ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_viewfactor
+
+running 48 tests
+test src/cylinder_enclosure.rs - cylinder_enclosure::coaxial_cylinders_outer_to_self (line 308) ... ok
+test src/cylinder_enclosure.rs - cylinder_enclosure::coaxial_cylinders_outer_to_end (line 332) ... ok
+test src/cylinder_enclosure.rs - cylinder_enclosure::coaxial_cylinders_inner_to_outer (line 280) ... ok
+test src/cylinder_enclosure.rs - cylinder_enclosure::cylinder_end_to_side (line 106) ... ok
+test src/cylinder_enclosure.rs - cylinder_enclosure::cylinder_side_to_self (line 189) ... ok
+test src/cylinder_enclosure.rs - cylinder_enclosure::cylinder_end_to_end (line 64) ... ok
+test src/cylinder_enclosure.rs - cylinder_enclosure::cylinder_side_to_end (line 147) ... ok
+test src/disk_pairs.rs - disk_pairs::annulus_to_coaxial_annulus (line 202) ... ok
+test src/element_views.rs - element_views::element_to_parallel_annulus_offset (line 372) ... ok
+test src/element_views.rs - element_views::element_to_coaxial_disk (line 152) ... ok
+test src/disk_pairs.rs - disk_pairs::annulus_to_coaxial_disk (line 161) ... ok
+test src/disk_pairs.rs - disk_pairs::coaxial_disks (line 63) ... ok
+test src/disk_pairs.rs - disk_pairs::disk_to_coaxial_annulus (line 117) ... ok
+test src/cylinder_enclosure.rs - cylinder_enclosure::coaxial_cylinders_outer_to_inner (line 252) ... ok
+test src/element_views.rs - element_views::element_to_parallel_disk_offset (line 329) ... ok
+test src/element_views.rs - element_views::element_to_parallel_rectangle (line 43) ... ok
+test src/element_views.rs - element_views::element_to_sphere (line 195) ... ok
+test src/lib.rs - (line 33) ... ok
+test src/element_views.rs - element_views::element_to_perpendicular_rectangle_offset (line 277) ... ok
+test src/lib.rs - VERSION (line 82) ... ok
+test src/float.rs - float::Float (line 25) ... ok
+test src/rectangle_pairs.rs - rectangle_pairs::parallel_rectangles (line 83) ... ok
+test src/element_views.rs - element_views::element_to_perpendicular_rectangle (line 104) ... ok
+test src/rectangle_pairs.rs - rectangle_pairs::perpendicular_rectangles (line 157) ... ok
+test src/offset_rectangles.rs - offset_rectangles::parallel_rectangles_offset (line 90) ... ok
+test src/relations.rs - relations::gray_enclosure_heat_flows (line 260) ... ok
+test src/relations.rs - relations::reciprocity (line 43) ... ok
+test src/relations.rs - relations::reradiating_exchange (line 169) ... ok
+test src/element_views.rs - element_views::element_to_parallel_rectangle_offset (line 239) ... ok
+test src/relations.rs - relations::shielded_plates_exchange (line 200) ... ok
+test src/relations.rs - relations::two_surface_exchange (line 144) ... ok
+test src/sphere_views.rs - sphere_views::concentric_spheres (line 160) ... ok
+test src/relations.rs - relations::summation_remainder (line 101) ... ok
+test src/sphere_views.rs - sphere_views::sphere_to_coaxial_disk (line 51) ... ok
+test src/offset_rectangles.rs - offset_rectangles::perpendicular_rectangles_offset (line 167) ... ok
+test src/sphere_views.rs - sphere_views::sphere_to_parallel_rectangle_offset (line 191) ... ok
+test src/sphere_views.rs - sphere_views::sphere_to_triangle (line 263) ... ok
+test src/sphere_views.rs - sphere_views::sphere_to_rectangle_corner (line 106) ... ok
+test src/sphere_views.rs - sphere_views::sphere_to_coaxial_annulus (line 231) ... ok
+test src/strips_2d.rs - strips_2d::parallel_strips_offset (line 230) ... ok
+test src/strips_2d.rs - strips_2d::crossed_strings (line 46) ... ok
+test src/tubes_2d.rs - tubes_2d::concentric_cylinders (line 105) ... ok
+test src/tubes_2d.rs - tubes_2d::parallel_cylinders (line 51) ... ok
+test src/strips_2d.rs - strips_2d::strips_common_edge (line 160) ... ok
+test src/strips_2d.rs - strips_2d::parallel_strips (line 102) ... ok
+test src/tubes_2d.rs - tubes_2d::plane_to_tube_row (line 161) ... ok
+test src/tubes_2d.rs - tubes_2d::parallel_cylinders_unequal (line 290) ... ok
+test src/tubes_2d.rs - tubes_2d::strip_to_cylinder (line 224) ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.66s; merged doctests compilation took 0.63s
+   Doc-tests ricemath_viewfactor_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_viewfactor_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-viewfactor v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116537-4930ce7d7c2e4bc99c5812866a3541fa/demand-4e16a4894ec04c48be99335b9d00152f-20261208-194821/work)
