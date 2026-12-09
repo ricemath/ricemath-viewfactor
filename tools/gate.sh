@@ -72,6 +72,11 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_actions_pinned .github/workflows
 
+step "workflows: no retired macOS runner (macos-13, macos-14)"
+if git grep -n -E 'macos-1[34]' -- .github/workflows; then
+  fail "a workflow names a retired macOS runner (macos-13 or macos-14); use macos-15-intel or macos-15"
+fi
+
 step "wheels.yml: PyPI publish job on py-v tags (plain text check)"
 python3 -I - .github/workflows/wheels.yml <<'PUBLISH_JOB'
 import re
