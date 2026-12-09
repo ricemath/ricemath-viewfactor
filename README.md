@@ -162,7 +162,7 @@ Install the JavaScript package from npm:
 npm install @ricemath/viewfactor
 ```
 
-See [docs/wasm.md](docs/wasm.md).
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
