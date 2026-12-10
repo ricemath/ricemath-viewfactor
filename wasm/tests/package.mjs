@@ -23,6 +23,39 @@ function run(cmd, args, options = {}) {
   return r.stdout;
 }
 
+const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+const cargoField = (name) => {
+  const m = cargo.match(new RegExp(`^${name} = "([^"]*)"`, 'm'));
+  assert.ok(m, `the root Cargo.toml has no ${name} field`);
+  return m[1];
+};
+const cargoRepository = cargoField('repository');
+const cargoVersion = cargoField('version');
+
+/**
+ * Checks the metadata fields of a package.json object against the root Cargo.toml.
+ * Throws an assert error that names the field that is wrong.
+ * @param {object} p the parsed package.json
+ */
+export function checkMetadata(p) {
+  assert.equal(p.repository?.url, `git+${cargoRepository}.git`, 'package.json field "repository.url" must be "git+" + the Cargo.toml repository + ".git"');
+  assert.equal(p.repository?.directory, 'wasm/js', 'package.json field "repository.directory" must be "wasm/js"');
+  assert.ok(String(p.homepage ?? '').startsWith(cargoRepository), 'package.json field "homepage" must start with the Cargo.toml repository');
+  assert.ok(String(p.bugs?.url ?? '').startsWith(cargoRepository), 'package.json field "bugs.url" must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(p.keywords) && p.keywords.length > 0, 'package.json field "keywords" must be a non-empty list');
+  assert.equal(p.version, cargoVersion, 'package.json field "version" must equal the Cargo.toml version');
+}
+
+test('package.json metadata matches the root Cargo.toml', () => {
+  checkMetadata(pack);
+});
+
+test('a package.json with the old repository name fails and names repository.url', () => {
+  const bad = structuredClone(pack);
+  bad.repository.url = 'git+https://github.com/ricemath/ricemath-viewfactor-rust.git';
+  assert.throws(() => checkMetadata(bad), /repository\.url/);
+});
+
 /** The first f64 R line with status 0 of the recorded native results. */
 function recordedRow() {
   const path = process.env.RICEMATH_VIEWFACTOR_RESULTS;
@@ -72,7 +105,17 @@ test('npm package @ricemath/viewfactor from its tarball', { timeout: 60_000 }, (
     const allowed = new Set([...pack.files, 'package.json']);
     for (const p of listed) assert.ok(allowed.has(p), `the tarball has ${p}, outside the "files" list`);
     for (const name of pack.files) assert.ok(listed.includes(name), `the tarball has no ${name}`);
-    assert.equal(info.version, pack.version);
+    assert.equal(info.version, pack.version, 'package.json field "version" must equal the packed tarball version');
+    assert.equal(pack.version, cargoVersion, 'package.json field "version" must equal the Cargo.toml version');
+
+    // No file of the tarball names the old repository.
+    const unpacked = join(work, 'unpacked');
+    mkdirSync(unpacked);
+    run('tar', ['-xzf', join(work, info.filename), '-C', unpacked]);
+    for (const name of listed) {
+      const text = readFileSync(join(unpacked, 'package', name), 'utf8');
+      assert.ok(!text.includes('ricemath-viewfactor-rust'), `the tarball file ${name} names ricemath-viewfactor-rust`);
+    }
 
     // Install the tarball offline into an empty project; extract it when npm cannot install offline.
     const project = join(work, 'project');

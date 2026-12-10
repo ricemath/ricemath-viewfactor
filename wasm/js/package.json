@@ -20,9 +20,22 @@
     "LICENSE-APACHE",
     "NOTICE"
   ],
+  "homepage": "https://github.com/ricemath/ricemath-viewfactor/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-viewfactor/issues"
+  },
+  "keywords": [
+    "view-factor",
+    "radiation",
+    "heat-transfer",
+    "configuration-factor",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-viewfactor-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-viewfactor.git",
     "directory": "wasm/js"
   },
   "engines": {

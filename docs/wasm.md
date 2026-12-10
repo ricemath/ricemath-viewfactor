@@ -13,9 +13,19 @@ It has no import. It is not published.
 | 4 | Gate step: types check and fixture replay | done |
 | 5 | This document in full, and the example | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/viewfactor
+```
+
+Use Node 22 or later. The package is an ES module only.
+The npm page is https://www.npmjs.com/package/@ricemath/viewfactor.
+The source is at https://github.com/ricemath/ricemath-viewfactor.
+
 ## Build
 
-The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then:
+To build from source, the owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then:
 
 ```sh
 cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm

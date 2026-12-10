@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["view-factor", "radiation", "heat-transfer", "configuration-factor", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-viewfactor-rust"
+repository = "https://github.com/ricemath/ricemath-viewfactor"
 # Files of the crates.io package. The paths after "/Cargo.toml" are read by tests (see
 # docs/release-checklist-0.1.md); tools/gate.sh checks this list.
 include = [
