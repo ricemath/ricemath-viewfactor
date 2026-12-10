@@ -95,7 +95,11 @@ for (let n = 0; n < m.functionNames.length; n += 1) {
 }
 
 // Three named members give what `call` gives.
-const same = (a, b) => JSON.stringify([a].flat().map(bitsOf)) === JSON.stringify([b].flat().map(bitsOf));
+const same = (a, b) => {
+  const x = [a].flat().map(bitsOf);
+  const y = [b].flat().map(bitsOf);
+  return x.length === y.length && x.every((v, i) => v === y[i]);
+};
 const named = [
   ['parallelRectangles', 'parallel_rectangles', [1, 2, 3], [1, 2, 3]],
   ['coaxialCylindersOuterToInner', 'coaxial_cylinders_outer_to_inner', [0.5, 1, 2], [0.5, 1, 2]],
