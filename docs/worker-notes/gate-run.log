@@ -1544,3 +1544,14 @@ All checks passed!
 == Python: pyo3 module (python/pyo3): fmt, build, clippy, error-map and parity tests
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling pyrmathviewfactor-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120827-2b67be0d33164ae78509e91472df4039/demand-c90fd4d0e4444594a21250c1709141f1-20261210-003627/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 18.37s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.71s
+.......................                                                  [100%]
+23 passed in 0.89s
+
+== Python: wheel build (maturin, pyo3 abi3), install and replay through the pyo3 module
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
