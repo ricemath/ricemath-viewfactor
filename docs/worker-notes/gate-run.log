@@ -1621,3 +1621,266 @@ MATLAB steps: 43 seconds
 == Excel: tsc --strict --noEmit
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+    Finished `release` profile [optimized] target(s) in 0.11s
+TAP version 13
+# Subtest: Given JSDoc, when checked, then 45 generated functions match
+ok 1 - Given JSDoc, when checked, then 45 generated functions match
+  ---
+  duration_ms: 132.08486
+  type: 'test'
+  ...
+# Subtest: Given changed or missing JSDoc text, when checked, then the function is named
+ok 2 - Given changed or missing JSDoc text, when checked, then the function is named
+  ---
+  duration_ms: 384.327824
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest resources or XML, when checked, then validation fails
+ok 3 - Given invalid manifest resources or XML, when checked, then validation fails
+  ---
+  duration_ms: 936.732598
+  type: 'test'
+  ...
+# Subtest: Given registration, when Office loads, then its map matches every metadata id
+ok 4 - Given registration, when Office loads, then its map matches every metadata id
+  ---
+  duration_ms: 75.048981
+  type: 'test'
+  ...
+# Subtest: Given no engine, when accessed, then initialization is required
+ok 5 - Given no engine, when accessed, then initialization is required
+  ---
+  duration_ms: 2.762435
+  type: 'test'
+  ...
+# Subtest: Given wasm, when cylinder functions run, then every result has wrapper bits
+ok 6 - Given wasm, when cylinder functions run, then every result has wrapper bits
+  ---
+  duration_ms: 9.163147
+  type: 'test'
+  ...
+# Subtest: Given invalid lengths, when called, then NUM names the input
+ok 7 - Given invalid lengths, when called, then NUM names the input
+  ---
+  duration_ms: 2.429921
+  type: 'test'
+  ...
+# Subtest: Given wrapper errors, when mapped, then the factory receives the Excel code
+ok 8 - Given wrapper errors, when mapped, then the factory receives the Excel code
+  ---
+  duration_ms: 1.340043
+  type: 'test'
+  ...
+# Subtest: Given missing lint dependencies, when gate checks run, then the gate fails
+ok 9 - Given missing lint dependencies, when gate checks run, then the gate fails
+  ---
+  duration_ms: 8.897083
+  type: 'test'
+  ...
+# Subtest: Given malformed lint exceptions, when checked, then file and line are reported
+ok 10 - Given malformed lint exceptions, when checked, then file and line are reported
+  ---
+  duration_ms: 475.308404
+  type: 'test'
+  ...
+# Subtest: Given the document, when read, then required sections and all function ids exist
+ok 11 - Given the document, when read, then required sections and all function ids exist
+  ---
+  duration_ms: 6.062979
+  type: 'test'
+  ...
+# Subtest: Given the example source, when documented, then the ts block matches exactly
+ok 12 - Given the example source, when documented, then the ts block matches exactly
+  ---
+  duration_ms: 0.920552
+  type: 'test'
+  ...
+# Subtest: Given wasm, when the example runs, then its output matches the document
+ok 13 - Given wasm, when the example runs, then its output matches the document
+  ---
+  duration_ms: 347.005041
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when compared, then its document line is named
+ok 14 - Given one changed output line, when compared, then its document line is named
+  ---
+  duration_ms: 7.799064
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when summation_remainder runs, then wrapper bits match
+ok 15 - Given two valid inputs, when summation_remainder runs, then wrapper bits match
+  ---
+  duration_ms: 7.332341
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when two_surface_exchange runs, then wrapper bits match
+ok 16 - Given two valid inputs, when two_surface_exchange runs, then wrapper bits match
+  ---
+  duration_ms: 5.545449
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when reradiating_exchange runs, then wrapper bits match
+ok 17 - Given two valid inputs, when reradiating_exchange runs, then wrapper bits match
+  ---
+  duration_ms: 1.365608
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when shielded_plates_exchange runs, then wrapper bits match
+ok 18 - Given two valid inputs, when shielded_plates_exchange runs, then wrapper bits match
+  ---
+  duration_ms: 1.313579
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when gray_enclosure_heat_flows runs, then wrapper bits match
+ok 19 - Given two valid inputs, when gray_enclosure_heat_flows runs, then wrapper bits match
+  ---
+  duration_ms: 2.492831
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when sphere_to_coaxial_disk runs, then wrapper bits match
+ok 20 - Given two valid inputs, when sphere_to_coaxial_disk runs, then wrapper bits match
+  ---
+  duration_ms: 1.610255
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when sphere_to_rectangle_corner runs, then wrapper bits match
+ok 21 - Given two valid inputs, when sphere_to_rectangle_corner runs, then wrapper bits match
+  ---
+  duration_ms: 1.085876
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when concentric_spheres runs, then wrapper bits match
+ok 22 - Given two valid inputs, when concentric_spheres runs, then wrapper bits match
+  ---
+  duration_ms: 4.026054
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when sphere_to_parallel_rectangle_offset runs, then wrapper bits match
+ok 23 - Given two valid inputs, when sphere_to_parallel_rectangle_offset runs, then wrapper bits match
+  ---
+  duration_ms: 1.249198
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when sphere_to_coaxial_annulus runs, then wrapper bits match
+ok 24 - Given two valid inputs, when sphere_to_coaxial_annulus runs, then wrapper bits match
+  ---
+  duration_ms: 1.219848
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when sphere_to_triangle runs, then wrapper bits match
+ok 25 - Given two valid inputs, when sphere_to_triangle runs, then wrapper bits match
+  ---
+  duration_ms: 3.266409
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when crossed_strings runs, then wrapper bits match
+ok 26 - Given two valid inputs, when crossed_strings runs, then wrapper bits match
+  ---
+  duration_ms: 0.712576
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when parallel_strips runs, then wrapper bits match
+ok 27 - Given two valid inputs, when parallel_strips runs, then wrapper bits match
+  ---
+  duration_ms: 0.652175
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when strips_common_edge runs, then wrapper bits match
+ok 28 - Given two valid inputs, when strips_common_edge runs, then wrapper bits match
+  ---
+  duration_ms: 1.16693
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when parallel_strips_offset runs, then wrapper bits match
+ok 29 - Given two valid inputs, when parallel_strips_offset runs, then wrapper bits match
+  ---
+  duration_ms: 0.725058
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when parallel_cylinders runs, then wrapper bits match
+ok 30 - Given two valid inputs, when parallel_cylinders runs, then wrapper bits match
+  ---
+  duration_ms: 0.656701
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when concentric_cylinders runs, then wrapper bits match
+ok 31 - Given two valid inputs, when concentric_cylinders runs, then wrapper bits match
+  ---
+  duration_ms: 0.644808
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when plane_to_tube_row runs, then wrapper bits match
+ok 32 - Given two valid inputs, when plane_to_tube_row runs, then wrapper bits match
+  ---
+  duration_ms: 0.675156
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when strip_to_cylinder runs, then wrapper bits match
+ok 33 - Given two valid inputs, when strip_to_cylinder runs, then wrapper bits match
+  ---
+  duration_ms: 4.062581
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when parallel_cylinders_unequal runs, then wrapper bits match
+ok 34 - Given two valid inputs, when parallel_cylinders_unequal runs, then wrapper bits match
+  ---
+  duration_ms: 0.779061
+  type: 'test'
+  ...
+# Subtest: Given invalid module inputs, when called, then Excel NUM names the input
+ok 35 - Given invalid module inputs, when called, then Excel NUM names the input
+  ---
+  duration_ms: 4.730344
+  type: 'test'
+  ...
+# Subtest: Given invalid integers, when called, then VALUE names the input
+ok 36 - Given invalid integers, when called, then VALUE names the input
+  ---
+  duration_ms: 1.495876
+  type: 'test'
+  ...
+# Subtest: Given f64 members, when inspected, then every member has one custom function
+ok 37 - Given f64 members, when inspected, then every member has one custom function
+  ---
+  duration_ms: 18.458396
+  type: 'test'
+  ...
+# Subtest: Given a missing binding, when coverage runs, then it names the member
+ok 38 - Given a missing binding, when coverage runs, then it names the member
+  ---
+  duration_ms: 106.162918
+  type: 'test'
+  ...
+# Subtest: Given native results, when replayed, then bound functions match bits or Excel errors
+ok 39 - Given native results, when replayed, then bound functions match bits or Excel errors
+  ---
+  duration_ms: 374.835523
+  type: 'test'
+  ...
+# Replayed 1519 f64 R lines across 45 functions
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1837.947535
+
+== Excel: add-in build
+Excel steps: 31 seconds
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.13s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-120827-2b67be0d33164ae78509e91472df4039/demand-c90fd4d0e4444594a21250c1709141f1-20261210-003627/work/excel-xll/src/xll.c.
