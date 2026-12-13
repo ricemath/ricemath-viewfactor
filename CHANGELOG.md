@@ -1,14 +1,30 @@
-# Changelog
+# Release notes
+
+This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
 ## Unreleased
 
-- C library `capi/` (static and shared library, `no_std` static library, generated header `capi/include/ricemath_viewfactor.h`, every function in f64 and f32, optional caller-owned error details, not published).
+- No change for users after the last release.
 
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` for all 45 functions in f64 and f32, with `docs/wasm.md` and a Node example (not published).
+## JavaScript and TypeScript 0.1.1 (2026-12-12)
 
-- Python package `python/ricemath_viewfactor` (ctypes over the C library, all functions in f64 and f32), with `docs/python.md`, a thread test and an example (not published).
+- First release of the npm package `@ricemath/viewfactor`.
+- Gives all 45 functions for `f64` and `f32` numbers, with TypeScript types.
+- Runs in Node and in the browser. It uses a WebAssembly module. See `docs/wasm.md`.
 
-## 0.1.0 (not published)
+## Python 0.1.1 (2026-12-11)
+
+- First release of the PyPI package `pyrmathviewfactor`.
+- Gives all functions for `f64` and `f32` numbers. See `docs/python.md` and `docs/python-install.md`.
+
+## Rust 0.1.1 (2026-12-08)
+
+- The README now explains the library for a user, with examples.
+- The functions are the same as in 0.1.0.
+
+## Rust 0.1.0 (2026-12-08)
+
+First release of the crate `ricemath-viewfactor` on crates.io. It works for `f32` and `f64`, needs no allocation and can run without the standard library.
 
 - Relations: reciprocity and the enclosure summation rule.
 - Rectangles: opposed parallel rectangles; perpendicular rectangles with a common edge; parallel rectangles in any position.
@@ -16,4 +32,4 @@
 - Spheres: a sphere to a coaxial disk; a sphere to a rectangle; concentric spheres.
 - 2D strips and tubes: crossed strings; opposed and common-edge strips; offset strips; parallel and concentric cylinders; a plane to a tube row; a strip to a cylinder.
 - Differential elements: a parallel rectangle; a perpendicular rectangle; a coaxial disk; a sphere.
-- Validation report covers all 26 functions for f32 and f64. See `docs/validation-report.json`.
+- A validation report checks all functions for `f32` and `f64`. See `docs/validation-report.json`.
