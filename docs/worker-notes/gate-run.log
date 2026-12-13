@@ -4,337 +4,337 @@ TAP version 13
 # Subtest: missing tool c++ exits 1 before cargo
 ok 1 - missing tool c++ exits 1 before cargo
   ---
-  duration_ms: 15.429444
+  duration_ms: 23.04484
   type: 'test'
   ...
 # Subtest: missing tool cargo exits 1 before cargo
 ok 2 - missing tool cargo exits 1 before cargo
   ---
-  duration_ms: 5.953552
+  duration_ms: 10.798761
   type: 'test'
   ...
 # Subtest: missing tool cc exits 1 before cargo
 ok 3 - missing tool cc exits 1 before cargo
   ---
-  duration_ms: 7.45229
+  duration_ms: 8.459589
   type: 'test'
   ...
 # Subtest: missing tool clang-tidy exits 1 before cargo
 ok 4 - missing tool clang-tidy exits 1 before cargo
   ---
-  duration_ms: 5.941604
+  duration_ms: 8.602983
   type: 'test'
   ...
 # Subtest: missing tool cppcheck exits 1 before cargo
 ok 5 - missing tool cppcheck exits 1 before cargo
   ---
-  duration_ms: 6.220163
+  duration_ms: 7.690172
   type: 'test'
   ...
 # Subtest: missing tool g++ exits 1 before cargo
 ok 6 - missing tool g++ exits 1 before cargo
   ---
-  duration_ms: 6.655944
+  duration_ms: 10.120439
   type: 'test'
   ...
 # Subtest: missing tool gcc exits 1 before cargo
 ok 7 - missing tool gcc exits 1 before cargo
   ---
-  duration_ms: 11.245195
+  duration_ms: 10.908875
   type: 'test'
   ...
 # Subtest: missing tool go exits 1 before cargo
 ok 8 - missing tool go exits 1 before cargo
   ---
-  duration_ms: 10.559585
+  duration_ms: 8.630042
   type: 'test'
   ...
 # Subtest: missing tool gofumpt exits 1 before cargo
 ok 9 - missing tool gofumpt exits 1 before cargo
   ---
-  duration_ms: 8.157707
+  duration_ms: 10.175562
   type: 'test'
   ...
 # Subtest: missing tool goimports exits 1 before cargo
 ok 10 - missing tool goimports exits 1 before cargo
   ---
-  duration_ms: 6.479251
+  duration_ms: 11.564298
   type: 'test'
   ...
 # Subtest: missing tool golangci-lint exits 1 before cargo
 ok 11 - missing tool golangci-lint exits 1 before cargo
   ---
-  duration_ms: 6.959376
+  duration_ms: 11.213039
   type: 'test'
   ...
 # Subtest: missing tool mh_lint exits 1 before cargo
 ok 12 - missing tool mh_lint exits 1 before cargo
   ---
-  duration_ms: 7.638316
+  duration_ms: 10.420476
   type: 'test'
   ...
 # Subtest: missing tool mh_metric exits 1 before cargo
 ok 13 - missing tool mh_metric exits 1 before cargo
   ---
-  duration_ms: 7.248461
+  duration_ms: 8.487862
   type: 'test'
   ...
 # Subtest: missing tool mh_style exits 1 before cargo
 ok 14 - missing tool mh_style exits 1 before cargo
   ---
-  duration_ms: 7.483213
+  duration_ms: 10.065445
   type: 'test'
   ...
 # Subtest: missing tool mkoctfile exits 1 before cargo
 ok 15 - missing tool mkoctfile exits 1 before cargo
   ---
-  duration_ms: 6.381169
+  duration_ms: 9.810899
   type: 'test'
   ...
 # Subtest: missing tool maturin exits 1 before cargo
 ok 16 - missing tool maturin exits 1 before cargo
   ---
-  duration_ms: 7.11759
+  duration_ms: 10.429242
   type: 'test'
   ...
 # Subtest: missing tool node exits 1 before cargo
 ok 17 - missing tool node exits 1 before cargo
   ---
-  duration_ms: 5.213286
+  duration_ms: 10.609546
   type: 'test'
   ...
 # Subtest: missing tool octave exits 1 before cargo
 ok 18 - missing tool octave exits 1 before cargo
   ---
-  duration_ms: 6.717828
+  duration_ms: 7.294107
   type: 'test'
   ...
 # Subtest: missing tool perl exits 1 before cargo
 ok 19 - missing tool perl exits 1 before cargo
   ---
-  duration_ms: 6.676114
+  duration_ms: 10.95139
   type: 'test'
   ...
 # Subtest: missing tool perlcritic exits 1 before cargo
 ok 20 - missing tool perlcritic exits 1 before cargo
   ---
-  duration_ms: 5.874465
+  duration_ms: 10.332124
   type: 'test'
   ...
 # Subtest: missing tool perltidy exits 1 before cargo
 ok 21 - missing tool perltidy exits 1 before cargo
   ---
-  duration_ms: 5.937919
+  duration_ms: 9.146089
   type: 'test'
   ...
 # Subtest: missing tool podchecker exits 1 before cargo
 ok 22 - missing tool podchecker exits 1 before cargo
   ---
-  duration_ms: 6.108583
+  duration_ms: 8.854945
   type: 'test'
   ...
 # Subtest: missing tool prove exits 1 before cargo
 ok 23 - missing tool prove exits 1 before cargo
   ---
-  duration_ms: 7.751703
+  duration_ms: 8.12401
   type: 'test'
   ...
 # Subtest: missing tool python3 exits 1 before cargo
 ok 24 - missing tool python3 exits 1 before cargo
   ---
-  duration_ms: 8.564865
+  duration_ms: 11.374003
   type: 'test'
   ...
 # Subtest: missing tool ruff exits 1 before cargo
 ok 25 - missing tool ruff exits 1 before cargo
   ---
-  duration_ms: 10.720429
+  duration_ms: 12.310072
   type: 'test'
   ...
 # Subtest: missing tool rustup exits 1 before cargo
 ok 26 - missing tool rustup exits 1 before cargo
   ---
-  duration_ms: 8.010747
+  duration_ms: 7.662317
   type: 'test'
   ...
 # Subtest: missing tool staticcheck exits 1 before cargo
 ok 27 - missing tool staticcheck exits 1 before cargo
   ---
-  duration_ms: 7.474232
+  duration_ms: 8.223396
   type: 'test'
   ...
 # Subtest: missing tool tsc exits 1 before cargo
 ok 28 - missing tool tsc exits 1 before cargo
   ---
-  duration_ms: 7.331055
+  duration_ms: 9.59641
   type: 'test'
   ...
 # Subtest: missing tool wine exits 1 before cargo
 ok 29 - missing tool wine exits 1 before cargo
   ---
-  duration_ms: 7.803452
+  duration_ms: 8.857336
   type: 'test'
   ...
 # Subtest: missing tool x86_64-w64-mingw32-gcc exits 1 before cargo
 ok 30 - missing tool x86_64-w64-mingw32-gcc exits 1 before cargo
   ---
-  duration_ms: 10.11226
+  duration_ms: 10.954343
   type: 'test'
   ...
 # Subtest: missing Rust target thumbv7em-none-eabihf exits 1 before cargo
 ok 31 - missing Rust target thumbv7em-none-eabihf exits 1 before cargo
   ---
-  duration_ms: 11.100761
+  duration_ms: 20.014907
   type: 'test'
   ...
 # Subtest: missing Rust target wasm32-unknown-unknown exits 1 before cargo
 ok 32 - missing Rust target wasm32-unknown-unknown exits 1 before cargo
   ---
-  duration_ms: 13.390651
+  duration_ms: 18.734841
   type: 'test'
   ...
 # Subtest: missing Rust target x86_64-pc-windows-gnu exits 1 before cargo
 ok 33 - missing Rust target x86_64-pc-windows-gnu exits 1 before cargo
   ---
-  duration_ms: 15.975297
+  duration_ms: 17.560019
   type: 'test'
   ...
 # Subtest: failing rustup cannot list installed Rust targets
 ok 34 - failing rustup cannot list installed Rust targets
   ---
-  duration_ms: 8.562695
+  duration_ms: 13.630917
   type: 'test'
   ...
 # Subtest: required Perl module FFI::Platypus is missing fails before any build
 ok 35 - required Perl module FFI::Platypus is missing fails before any build
   ---
-  duration_ms: 18.486373
+  duration_ms: 24.905407
   type: 'test'
   ...
 # Subtest: required Perl module Test2::V0 is missing fails before any build
 ok 36 - required Perl module Test2::V0 is missing fails before any build
   ---
-  duration_ms: 20.5157
+  duration_ms: 24.86317
   type: 'test'
   ...
 # Subtest: required Python module pytest is missing fails before any build
 ok 37 - required Python module pytest is missing fails before any build
   ---
-  duration_ms: 19.163065
+  duration_ms: 25.685598
   type: 'test'
   ...
 # Subtest: required rustfmt component is not installed fails before any build
 ok 38 - required rustfmt component is not installed fails before any build
   ---
-  duration_ms: 21.896391
+  duration_ms: 26.756621
   type: 'test'
   ...
 # Subtest: required clippy component is not installed fails before any build
 ok 39 - required clippy component is not installed fails before any build
   ---
-  duration_ms: 20.410426
+  duration_ms: 32.868621
   type: 'test'
   ...
 # Subtest: both Windows binaries link the GCC runtime statically
 ok 40 - both Windows binaries link the GCC runtime statically
   ---
-  duration_ms: 4.318129
+  duration_ms: 7.380419
   type: 'test'
   ...
 # Subtest: SKIPPED lines that remain name a repository file
 ok 41 - SKIPPED lines that remain name a repository file
   ---
-  duration_ms: 0.621806
+  duration_ms: 3.125446
   type: 'test'
   ...
 # Subtest: workflow pin step passes when the folder has no workflow
 ok 42 - workflow pin step passes when the folder has no workflow
   ---
-  duration_ms: 19.26205
+  duration_ms: 35.557472
   type: 'test'
   ...
 # Subtest: unpinned uses line fails the workflow pin step
 ok 43 - unpinned uses line fails the workflow pin step
   ---
-  duration_ms: 3.952328
+  duration_ms: 6.139062
   type: 'test'
   ...
 # Subtest: pinned uses line passes the workflow pin step
 ok 44 - pinned uses line passes the workflow pin step
   ---
-  duration_ms: 3.776374
+  duration_ms: 5.775674
   type: 'test'
   ...
 # Subtest: release files step passes and owner fields are empty
 ok 45 - release files step passes and owner fields are empty
   ---
-  duration_ms: 55.39858
+  duration_ms: 77.247632
   type: 'test'
   ...
 # Subtest: empty owner fields in CITATION.cff pass the release files step
 ok 46 - empty owner fields in CITATION.cff pass the release files step
   ---
-  duration_ms: 49.155811
+  duration_ms: 66.264562
   type: 'test'
   ...
 # Subtest: filled doi in .zenodo.json fails the release files step
 ok 47 - filled doi in .zenodo.json fails the release files step
   ---
-  duration_ms: 43.939365
+  duration_ms: 75.695694
   type: 'test'
   ...
 # Subtest: filled doi in CITATION.cff fails the release files step
 ok 48 - filled doi in CITATION.cff fails the release files step
   ---
-  duration_ms: 40.991602
+  duration_ms: 84.49433
   type: 'test'
   ...
 # Subtest: filled citation owner fields and a broken zenodo record fail the release files step
 ok 49 - filled citation owner fields and a broken zenodo record fail the release files step
   ---
-  duration_ms: 298.503276
+  duration_ms: 443.319772
   type: 'test'
   ...
 # Subtest: crates.io package step passes on the file list of this repository
 ok 50 - crates.io package step passes on the file list of this repository
   ---
-  duration_ms: 147.329734
+  duration_ms: 236.456774
   type: 'test'
   ...
 # Subtest: an extra path fails the crates.io package step and names the path
 ok 51 - an extra path fails the crates.io package step and names the path
   ---
-  duration_ms: 287.364614
+  duration_ms: 401.07542
   type: 'test'
   ...
 # Subtest: a list without LICENSE-MIT fails the crates.io package step
 ok 52 - a list without LICENSE-MIT fails the crates.io package step
   ---
-  duration_ms: 130.410953
+  duration_ms: 176.633697
   type: 'test'
   ...
 # Subtest: a failing cargo fails the crates.io package step
 ok 53 - a failing cargo fails the crates.io package step
   ---
-  duration_ms: 144.557222
+  duration_ms: 220.19464
   type: 'test'
   ...
 # Subtest: release workflow publishes on a version tag with trusted publishing only
 ok 54 - release workflow publishes on a version tag with trusted publishing only
   ---
-  duration_ms: 2.357551
+  duration_ms: 2.104092
   type: 'test'
   ...
 # Subtest: ci workflow runs the gate on push and pull request with pinned actions
 ok 55 - ci workflow runs the gate on push and pull request with pinned actions
   ---
-  duration_ms: 1.436822
+  duration_ms: 1.237139
   type: 'test'
   ...
 # Subtest: gate setup installs prerequisite tools outside tools/gate.sh
 ok 56 - gate setup installs prerequisite tools outside tools/gate.sh
   ---
-  duration_ms: 1.012748
+  duration_ms: 0.921863
   type: 'test'
   ...
 1..56
@@ -345,7 +345,7 @@ ok 56 - gate setup installs prerequisite tools outside tools/gate.sh
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1795.961883
+# duration_ms 2559.831239
 
 == action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)
 
@@ -380,11 +380,27 @@ check_specs: 18 specs, 45 functions, 45 implemented, all consistent
 == cargo fmt --check
 
 == cargo clippy -D warnings
-   Compiling libm v0.2.16
-    Checking ricemath-viewfactor v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work)
-    Checking ricemath-viewfactor-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work/capi)
-    Checking ricemath-viewfactor-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work/wasm)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.97s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
 
 == lint standard v1
-check_lints: tools/lint/ruff-baseline.toml: ruff finds [('tools/check_pages.py', 'ANN001'), ('tools/check_pages.py', 'ANN201'), ('tools/check_pages.py', 'ANN202'), ('tools/check_pages.py', 'C901'), ('tools/check_pages.py', 'D103'), ('tools/check_pages.py', 'E401'), ('tools/check_pages.py', 'E501'), ('tools/check_pages.py', 'EXE001'), ('tools/check_pages.py', 'FURB167'), ('tools/check_pages.py', 'I001'), ('tools/check_pages.py', 'PERF401'), ('tools/check_pages.py', 'PTH100'), ('tools/check_pages.py', 'PTH103'), ('tools/check_pages.py', 'PTH118'), ('tools/check_pages.py', 'PTH119'), ('tools/check_pages.py', 'PTH120'), ('tools/check_pages.py', 'PTH123'), ('tools/check_pages.py', 'PTH207'), ('tools/check_pages.py', 'UP031')], the baseline has unused []
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok (a clean copy passes; 3 mutations fail)
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-viewfactor v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work)
+   Compiling ricemath-viewfactor-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.57s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work/capi/tests/smoke.c.
+5633 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
