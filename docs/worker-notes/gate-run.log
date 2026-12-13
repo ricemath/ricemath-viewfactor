@@ -1510,3 +1510,82 @@ all doctests ran in 0.78s; merged doctests compilation took 0.75s
 
 == no_std build for a microcontroller target (thumbv7em-none-eabihf)
    Compiling libm v0.2.16
+   Compiling ricemath-viewfactor v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.18s
+
+== C library: header is generated (tools/gen_capi.py --check)
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+450 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-viewfactor v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work)
+   Compiling ricemath-viewfactor-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.28s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+   Compiling libm v0.2.16
+   Compiling ricemath-viewfactor v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work)
+   Compiling ricemath-viewfactor-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work/capi)
+   Compiling ricemath-viewfactor-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work/wasm)
+    Finished `release` profile [optimized] target(s) in 6.47s
+
+== WebAssembly: npm page wasm/js/README.md, example output, sections and links
+TAP version 13
+# Subtest: the first Node example runs on the built package and prints its commented output
+ok 1 - the first Node example runs on the built package and prints its commented output
+  ---
+  duration_ms: 213.510171
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the row
+ok 2 - the sections are in the order of the row
+  ---
+  duration_ms: 0.40966
+  type: 'test'
+  ...
+# Subtest: every link starts with https://
+ok 3 - every link starts with https://
+  ---
+  duration_ms: 0.940844
+  type: 'test'
+  ...
+# Subtest: no line names ricemath-viewfactor-rust
+ok 4 - no line names ricemath-viewfactor-rust
+  ---
+  duration_ms: 0.445631
+  type: 'test'
+  ...
+# Subtest: a line that names ricemath-viewfactor-rust fails and the message names the line
+ok 5 - a line that names ricemath-viewfactor-rust fails and the message names the line
+  ---
+  duration_ms: 1.758948
+  type: 'test'
+  ...
+# Subtest: a link that is not https fails
+ok 6 - a link that is not https fails
+  ---
+  duration_ms: 0.440895
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 335.307968
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
