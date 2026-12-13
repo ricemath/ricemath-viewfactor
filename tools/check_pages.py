@@ -40,14 +40,7 @@ BANNED = [
     "not yet published",
     "names no overlap",
 ]
-PAGES = (
-    "README.md",
-    "go/README.md",
-    "python/README.md",
-    "wasm/js/README.md",
-    "docs/*.md",
-    "docs/pages/*.md",
-)
+PAGES = ["README.md", "*/README.md", "wasm/js/README.md", "docs/*.md", "docs/pages/*.md"]
 LABEL = "**In plain words:**"
 NOTE = "## Technical notes"
 FUNCS = "docs/pages/functions.md"
@@ -199,9 +192,7 @@ def main() -> int:
         self_test()
         return 0
     problems = run(Path(__file__).resolve().parent.parent)
-    for p in problems:
-        print("check_pages:", p)
-    print("check_pages:", "FAILED" if problems else "ok")
+    print("\n".join(f"check_pages: {p}" for p in [*problems, "FAILED" if problems else "ok"]))
     return 1 if problems else 0
 
 
