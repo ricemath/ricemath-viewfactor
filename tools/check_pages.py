@@ -32,13 +32,7 @@ BANNED = [
     *("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"),
     *("route O", "route X", "not yet published", "names no overlap"),
 ]
-PAGES = [
-    "README.md",
-    "*/README.md",
-    "wasm/js/README.md",
-    "docs/*.md",
-    "docs/pages/*.md",
-]
+PAGES = ["README.md", "*/README.md", "wasm/js/README.md", "docs/*.md", "docs/pages/*.md"]
 LABEL = "**In plain words:**"
 NOTE = "## Technical notes"
 FUNCS = "docs/pages/functions.md"
@@ -165,30 +159,14 @@ def self_test() -> None:
     page = f"# P\n\n{LANGUAGES}\n\n### RafterLength\n\n{para}## Release notes\n\nNone.\n\n{FOOTER}"
     assert not errors_for(fn, page)
     cases = {
-        "no header": (
-            fn.replace("### rafter_length", "### other"),
-            page,
-            "no ### header",
-        ),
+        "no header": (fn.replace("### rafter_l", "### o"), page, "no ### header"),
         "no paragraph": (fn.replace(LABEL, "**Other:**"), page, "no In plain words"),
         "changed words": (fn, page.replace("Tells you", "Gives you"), "differs from"),
-        "missing function": (
-            fn,
-            page.replace("### RafterLength", "### Other"),
-            "not documented",
-        ),
+        "missing function": (fn, page.replace("### R", "### O"), "not documented"),
         "missing footer": (fn, page.replace(FOOTER, MARK + "\n"), "footer"),
         "missing languages": (fn, page.replace(LANGUAGES, ""), "Languages line"),
-        "missing release notes": (
-            fn,
-            page.replace("## Release", "## Other"),
-            "Release notes",
-        ),
-        "banned text": (
-            fn,
-            page.replace("None.", "See PLAN.md."),
-            "banned text 'PLAN.md'",
-        ),
+        "missing notes": (fn, page.replace("## Release", "## Other"), "Release notes"),
+        "banned text": (fn, page.replace("None.", "See PLAN.md."), "banned text 'PLAN.md'"),
     }
     for name, (f, p, want) in cases.items():
         errs = errors_for(f, p)
