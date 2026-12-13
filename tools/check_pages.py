@@ -128,7 +128,7 @@ def check_page(rel: str, text: str, funcs: list[str], paras: dict[str, str | Non
                 errs.append(
                     f"{rel}: function {n} is not documented, and not in a Not-in-this-language line"
                 )
-        elif paras.get(n) and paras[n] not in flat:
+        elif (want := paras.get(n)) and want not in flat:
             errs.append(f"{rel}: In plain words paragraph of {n} differs from functions.md")
     return errs
 
@@ -165,7 +165,7 @@ def self_test() -> None:
     para = LABEL + " Tells you the rafter length.\n\n"
     fn = f"# T\n\n{LANGUAGES}\n\n## G\n\n### rafter_length\n\n{para}**Inputs:** x\n\n{FOOTER}"
     page = f"# P\n\n{LANGUAGES}\n\n### RafterLength\n\n{para}## Release notes\n\nNone.\n\n{FOOTER}"
-    assert errors_for(fn, page) == []
+    assert not errors_for(fn, page)
     cases = {
         "no header": (fn.replace("### rafter_length", "### other"), page, "no ### header"),
         "no paragraph": (fn.replace(LABEL, "**Other:**"), page, "no In plain words"),
@@ -180,9 +180,9 @@ def self_test() -> None:
         errs = errors_for(f, p)
         assert any(want in e for e in errs), (name, errs)
     skip = page.replace("### RafterLength", "### Other") + "\nNot in this language: rafterLength\n"
-    assert errors_for(fn, skip) == []
+    assert not errors_for(fn, skip)
     tech = page.replace(FOOTER, FOOTER + "\n## Technical notes\n\nSee PLAN.md.\n")
-    assert errors_for(fn, tech) == []
+    assert not errors_for(fn, tech)
     print("check_pages self-test: ok")
 
 
@@ -192,7 +192,7 @@ def main() -> int:
         self_test()
         return 0
     problems = run(Path(__file__).resolve().parent.parent)
-    print("\n".join(f"check_pages: {p}" for p in [*problems, "FAILED" if problems else "ok"]))
+    print("\n".join(f"check_pages: {p}" for p in (*problems, "FAILED" if problems else "ok")))
     return 1 if problems else 0
 
 
