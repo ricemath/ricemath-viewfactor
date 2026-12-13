@@ -404,3 +404,7 @@ All checks passed!
 == shell lint v1
 
 == cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-viewfactor v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work)
+   Compiling ricemath-viewfactor-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work/capi)
+   Compiling ricemath-viewfactor-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-122755-ec8c4101f54143f884ebe06a9f00ae70/demand-ab3befa80cea44c3a01d8d27d604f1da-20261213-170816/work/wasm)
