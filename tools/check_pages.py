@@ -1,9 +1,4 @@
-"""Check the user pages of the repository (standard library only).
-
-Usage:
-  python3 -I tools/check_pages.py              check the pages of this repository
-  python3 -I tools/check_pages.py --self-test  run the self-test
-"""
+"""Check the user pages of the repository (standard library only; --self-test runs the test)."""
 
 import re
 import sys
@@ -13,23 +8,17 @@ from pathlib import Path
 B = "https://github.com/ricemath/ricemath-viewfactor/blob/main/"
 U = "docs/pages/under-construction.md#"
 LANGS = [
-    ("Rust", "README.md"),
-    ("Go", "go/README.md"),
-    ("Python", "python/README.md"),
-    ("JavaScript and TypeScript", "wasm/js/README.md"),
-    ("C", "docs/c-api.md"),
-    ("R (under construction)", U + "r"),
-    ("Perl", "docs/perl.md"),
-    ("Java (under construction)", U + "java"),
-    ("Ada (under construction)", U + "ada"),
-    ("Kotlin (under construction)", U + "kotlin"),
-    ("Fortran (under construction)", U + "fortran"),
-    ("MATLAB and Octave", "docs/matlab.md"),
-    ("C# and .NET (under construction)", U + "csharp"),
-    ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", U + "php"),
-    ("Swift (under construction)", U + "swift"),
-    ("Visual Basic (under construction)", U + "vb"),
+    x.split("|")
+    for x in (
+        "Rust|README.md;Go|go/README.md;Python|python/README.md;"
+        "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;"
+        f"R (under construction)|{U}r;Perl|docs/perl.md;Java (under construction)|{U}java;"
+        f"Ada (under construction)|{U}ada;Kotlin (under construction)|{U}kotlin;"
+        f"Fortran (under construction)|{U}fortran;MATLAB and Octave|docs/matlab.md;"
+        f"C# and .NET (under construction)|{U}csharp;Excel|docs/excel.md;"
+        f"PHP (under construction)|{U}php;Swift (under construction)|{U}swift;"
+        f"Visual Basic (under construction)|{U}vb"
+    ).split(";")
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({B}{p})" for n, p in LANGS)
 MARK = "<!-- user-page -->"
@@ -51,8 +40,14 @@ BANNED = [
     "not yet published",
     "names no overlap",
 ]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
-PAGE_GLOBS = ["docs/*.md", "docs/pages/*.md"]
+PAGES = (
+    "README.md",
+    "go/README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "docs/*.md",
+    "docs/pages/*.md",
+)
 LABEL = "**In plain words:**"
 NOTE = "## Technical notes"
 FUNCS = "docs/pages/functions.md"
@@ -138,7 +133,7 @@ def check_page(rel: str, text: str, funcs: list[str], paras: dict[str, str | Non
         if not documented(text, n):
             if norm(n) not in absent:
                 errs.append(
-                    f"{rel}: function {n} is not documented and not in a 'Not in this language' line"
+                    f"{rel}: function {n} is not documented, and not in a Not-in-this-language line"
                 )
         elif paras.get(n) and paras[n] not in flat:
             errs.append(f"{rel}: In plain words paragraph of {n} differs from functions.md")
@@ -151,33 +146,24 @@ def run(root: Path) -> list[str]:
     path = root / FUNCS
     paras = paragraphs(path.read_text(encoding="utf-8")) if path.is_file() else {}
     funcs = crate_functions(root)
-    files = {root / p for p in PAGES if (root / p).is_file()}
-    for pattern in PAGE_GLOBS:
-        files |= set(root.glob(pattern))
+    files = {f for pattern in PAGES for f in root.glob(pattern)}
     for f in sorted(files):
         text = f.read_text(encoding="utf-8")
         errs += check_page(str(f.relative_to(root)), text, funcs, paras)
     return errs
 
 
-def build(fn: str, page: str) -> tempfile.TemporaryDirectory[str]:
-    """Make a small repository in a temporary folder for the self-test."""
-    tmp = tempfile.TemporaryDirectory()
-    files = {
-        "src/lib.rs": "pub use a::{rafter_length, Rect};\n",
-        FUNCS: fn,
-        "README.md": page,
-    }
-    for rel, s in files.items():
-        target = Path(tmp.name) / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(s, encoding="utf-8")
-    return tmp
-
-
 def errors_for(fn: str, page: str) -> list[str]:
-    """Run the check on a small repository."""
-    with build(fn, page) as name:
+    """Run the check on a small repository in a temporary folder."""
+    with tempfile.TemporaryDirectory() as name:
+        for rel, text in {
+            "src/lib.rs": "pub use a::{rafter_length, Rect};",
+            FUNCS: fn,
+            "README.md": page,
+        }.items():
+            target = Path(name) / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
         return run(Path(name))
 
 
@@ -194,11 +180,7 @@ def self_test() -> None:
         "missing function": (fn, page.replace("### RafterLength", "### Other"), "not documented"),
         "missing footer": (fn, page.replace(FOOTER, MARK + "\n"), "footer"),
         "missing languages": (fn, page.replace(LANGUAGES, ""), "Languages line"),
-        "missing release notes": (
-            fn,
-            page.replace("## Release notes", "## Other"),
-            "Release notes",
-        ),
+        "missing release notes": (fn, page.replace("## Release", "## Other"), "Release notes"),
         "banned text": (fn, page.replace("None.", "See PLAN.md."), "banned text 'PLAN.md'"),
     }
     for name, (f, p, want) in cases.items():
