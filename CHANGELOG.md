@@ -9,8 +9,7 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 ## JavaScript and TypeScript 0.1.1 (2026-12-12)
 
 - First release of the npm package `@ricemath/viewfactor`.
-- Gives all 45 functions for `f64` and `f32` numbers, with TypeScript types.
-- Runs in Node and in the browser. It uses a WebAssembly module. See `docs/wasm.md`.
+- Gives all 45 functions for `f64` and `f32` numbers. It uses a WebAssembly module. See `docs/wasm.md`.
 
 ## Python 0.1.1 (2026-12-11)
 
