@@ -29,16 +29,8 @@ FOOTER = (
     f" [Apache Licence 2.0]({B}LICENSE-APACHE), at your option.\n\n{MARK}\n"
 )
 BANNED = [
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
+    *("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"),
+    *("route O", "route X", "not yet published", "names no overlap"),
 ]
 PAGES = [
     "README.md",
@@ -72,12 +64,8 @@ def paragraphs(text: str) -> dict[str, str | None]:
     out: dict[str, str | None] = {}
     head = r"^### +`?([A-Za-z0-9_]+)`?[^\n]*\n(.*?)(?=^#{1,3} |\Z)"
     for m in re.finditer(head, text, re.MULTILINE | re.DOTALL):
-        p = re.search(
-            re.escape(LABEL) + r"[ \t]*(.+?)(?:\n\s*\n|\Z)", m.group(2), re.DOTALL
-        )
-        out[m.group(1)] = (
-            " ".join(p.group(1).split()) if p and p.group(1).strip() else None
-        )
+        p = re.search(re.escape(LABEL) + r"[ \t]*(.+?)(?:\n\s*\n|\Z)", m.group(2), re.DOTALL)
+        out[m.group(1)] = " ".join(p.group(1).split()) if p and p.group(1).strip() else None
     return out
 
 
@@ -121,9 +109,7 @@ def check_frame(rel: str, text: str) -> list[str]:
     return errs
 
 
-def check_page(
-    rel: str, text: str, funcs: list[str], paras: dict[str, str | None]
-) -> list[str]:
+def check_page(rel: str, text: str, funcs: list[str], paras: dict[str, str | None]) -> list[str]:
     """Check one page that has the user-page line."""
     if MARK not in text:
         return []
@@ -132,10 +118,7 @@ def check_page(
         return errs
     absent: set[str] = set()
     for m in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
-        absent |= {
-            norm(t).removeprefix("new")
-            for t in re.findall(r"[A-Za-z0-9_]+", m.group(1))
-        }
+        absent |= {norm(t).removeprefix("new") for t in re.findall(r"[A-Za-z0-9_]+", m.group(1))}
     flat = " ".join(text.split())
     for n in funcs:
         if not documented(text, n):
@@ -144,9 +127,7 @@ def check_page(
                     f"{rel}: function {n} is not documented, and not in a Not-in-this-language line"
                 )
         elif (want := paras.get(n)) and want not in flat:
-            errs.append(
-                f"{rel}: In plain words paragraph of {n} differs from functions.md"
-            )
+            errs.append(f"{rel}: In plain words paragraph of {n} differs from functions.md")
     return errs
 
 
@@ -212,10 +193,7 @@ def self_test() -> None:
     for name, (f, p, want) in cases.items():
         errs = errors_for(f, p)
         assert any(want in e for e in errs), (name, errs)
-    skip = (
-        page.replace("### RafterLength", "### Other")
-        + "\nNot in this language: rafterLength\n"
-    )
+    skip = page.replace("### RafterLength", "### Other") + "\nNot in this language: rafterLength\n"
     assert not errors_for(fn, skip)
     tech = page.replace(FOOTER, FOOTER + "\n## Technical notes\n\nSee PLAN.md.\n")
     assert not errors_for(fn, tech)
@@ -228,11 +206,7 @@ def main() -> int:
         self_test()
         return 0
     problems = run(Path(__file__).resolve().parent.parent)
-    print(
-        "\n".join(
-            f"check_pages: {p}" for p in (*problems, "FAILED" if problems else "ok")
-        )
-    )
+    print("\n".join(f"check_pages: {p}" for p in (*problems, "FAILED" if problems else "ok")))
     return 1 if problems else 0
 
 
