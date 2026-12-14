@@ -13,3 +13,4 @@ C documentation examples still pass against static and shared libraries. The gat
 The gate stopped at Staticcheck because its default cache is read-only in this sandbox. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so analysis tools can write caches.
 The gate rerun remains active with writable local caches; waiting for the remaining existing language and platform checks without changing repository policy.
 The gate rerun remains active with writable local caches; waiting for the remaining existing language and platform checks without changing repository policy.
+The gate rerun remains active with writable local caches; waiting for the remaining existing language and platform checks without changing repository policy.
