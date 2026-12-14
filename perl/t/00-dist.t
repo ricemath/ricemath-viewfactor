@@ -25,7 +25,8 @@ find(
 );
 
 my %listed;
-open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
+open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' )
+    or croak "MANIFEST: $!";
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line eq q{};
@@ -52,6 +53,45 @@ if ( -f $cargo ) {
     }
     close $cfh or croak "Cargo.toml: $!";
     ok( defined $version, 'Cargo.toml has a version' );
+}
+
+my $workflow_path
+    = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+if ( -f $workflow_path ) {
+    open my $wfh, '<', $workflow_path or croak "CPAN workflow: $!";
+    my $workflow = do { local $/ = undef; <$wfh> };
+    close $wfh or croak "CPAN workflow: $!";
+    like(
+        $workflow,
+        qr/tags:\s*\['v\*',\s*'perl-v\*'\]/msx,
+        'workflow publishes from v* and perl-v* tags'
+    );
+    like( $workflow, qr/^\s*workflow_dispatch:\s*$/msx, 'workflow supports manual test runs' );
+    like( $workflow, qr/^\s*name:\s*cpan\s*$/msx,       'publish job uses the cpan environment' );
+    like( $workflow, qr/fastapi\.metacpan\.org/msx,     'workflow checks MetaCPAN for duplicates' );
+    like(
+        $workflow,
+        qr/if:\s*github\.event_name\s*==\s*'push'/msx,
+        'upload is gated on push events'
+    );
+    like(
+        $workflow,
+        qr/startsWith\(github\.ref,\s*'refs\/tags\//msx,
+        'upload is gated on tag refs'
+    );
+    like(
+        $workflow,
+        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/msx,
+        'workflow uploads with the PAUSE user'
+    );
+    like(
+        $workflow,
+        qr/\s-p\s+"\$PAUSE_PASSWORD"/msx,
+        'workflow uploads with CPAN::Uploader credentials'
+    );
+}
+elsif ( -e File::Spec->catfile( $root, File::Spec->updir, '.git' ) ) {
+    fail('CPAN workflow exists');
 }
 
 ok( lives { require Math::RiceMath::Viewfactor; 1 },          'Math::RiceMath::Viewfactor loads' );
