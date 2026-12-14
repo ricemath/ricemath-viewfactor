@@ -1,3 +1,4 @@
 # Worker notes: demand-aa2fbbbae24744de8e5358d22f33a110
 
 - 2026-12-14T21:56:24Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: go/LICENSE-APACHE, go/LICENSE-MIT, go/NOTICE, go/licence_test.go.
+- 21:57 gate running in background; cpan.yml and 00-dist.t check already present; awaiting gate output to find the exit 1 cause.
