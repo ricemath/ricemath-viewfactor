@@ -8,19 +8,13 @@ The Go package is named `viewfactor`. It has 45 functions, uses only the Go stan
 
 ## Install
 
-Go has no release of this package yet, and `go get` does not work yet. Use a copy of the repository (a checkout):
+Install the package with `go get`. It needs no `replace` line:
 
 ```sh
-git clone https://github.com/ricemath/ricemath-viewfactor.git
+go get ricemath.com/viewfactor@latest
 ```
 
-Use Go 1.24 or newer. The package works on each platform that Go supports, because it needs no C compiler. In the `go.mod` file of your program, add these lines. Change the path after `=>` to the `go` folder of your copy:
-
-```gomod
-require ricemath.com/viewfactor v0.0.0
-
-replace ricemath.com/viewfactor => ../ricemath-viewfactor/go
-```
+Use Go 1.24 or newer. The package works on each platform that Go supports, because it needs no C compiler and no other module. The tag of each release has the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version 0 makes no promise of a stable API. The page on [pkg.go.dev](https://pkg.go.dev/ricemath.com/viewfactor) shows the package comment and this page. See [INSTALL.md](INSTALL.md) for a fixed version, a build without network and a build from a copy of the repository.
 
 Import line:
 
@@ -1765,11 +1759,13 @@ The [validation report](https://github.com/ricemath/ricemath-viewfactor/blob/mai
 
 ## Release notes
 
-- Go is not released. `go get` does not work yet. Build from a copy of the repository.
+- Each release is the git tag `go/v<version>`. Install with `go get ricemath.com/viewfactor@latest`.
 - The package gives all 45 functions for `float64` and `float32`. It uses only the Go standard library.
 - The Rust crate `ricemath-viewfactor` is on crates.io (0.1.0 and 0.1.1, both 2026-12-08). The Go package follows its functions.
 
-The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).
+The full list is in [CHANGELOG.md](CHANGELOG.md). The notes for the Rust crate are in the [CHANGELOG.md of the repository](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).
+
+The licence files are [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE). The rules for a change are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Help
 
