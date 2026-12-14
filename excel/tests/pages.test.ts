@@ -31,7 +31,9 @@ function run(lines: string[]): { name: string; output: string; expected: string 
   }
   const call = /^=VIEWFACTOR\.([A-Z0-9_]+)\((.*)\)$/.exec(formula);
   assert.ok(call?.[1] !== undefined && call[2] !== undefined, `Bad formula: ${formula}`);
-  const args = call[2].split(",").map((token): number | Cells => ranges.get(token) ?? Number(token));
+  const args = call[2]
+    .split(",")
+    .map((token): number | Cells => ranges.get(token) ?? Number(token));
   const name = call[1].toLowerCase();
   const worksheet = (functions as unknown as Record<string, Worksheet>)[name];
   assert.ok(worksheet !== undefined, `No function for ${name}`);
