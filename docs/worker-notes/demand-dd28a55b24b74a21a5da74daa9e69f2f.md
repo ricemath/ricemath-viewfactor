@@ -27,3 +27,4 @@ Full Python package tests passed: 261 passed, 19 skipped in 16.62 seconds. The g
 The compiled Python module built and passed lint plus all 23 error/parity/import checks. The gate is building and installing the wheel for replay validation.
 Wheel build/install/replay passed. Perl passed all 1,011 tests; MATLAB style/lint checks passed and Octave tests are running. Waiting for the last gate steps.
 MATLAB replay matched all 3,038 rows. The gate passed Excel type checks and is running Excel lint/format and XLL checks; no content changes remain.
+The gate passed all Python, Perl, MATLAB and Excel checks, then Wine could not create its server directory under read-only /run/user/1000. Retrying the unchanged gate with both XDG cache and runtime directories under target/.
