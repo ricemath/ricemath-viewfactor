@@ -766,8 +766,7 @@ Call: C<< parallel_cylinders_unequal_f32($r1, $r2, $d) >>. Single precision form
 
 =head1 ERRORS
 
-Catch exceptions with C<eval>. Save C<$@> at once. Use C<< ->isa >> to test the class.
-Each class below is under C<Math::RiceMath::Viewfactor::Error>:
+Catch exceptions with C<eval>. Save C<$@> at once. Use C<< ->isa >> to test the class. Each class below is under C<Math::RiceMath::Viewfactor::Error>:
 
 =over 4
 
@@ -777,8 +776,7 @@ An input is outside its domain. The first bad argument is named.
 
 =item C<Math::RiceMath::Viewfactor::Error::NoValue>
 
-The inputs together give no valid result. Examples are overflow and a sum above one.
-The enclosure solver also throws this for a zero pivot.
+The inputs together give no valid result. Examples are overflow and a sum above one. The enclosure solver also throws this for a zero pivot.
 
 =item C<Math::RiceMath::Viewfactor::Error::NullPointer>
 
@@ -794,56 +792,29 @@ The C library returned an unknown error kind. This should not occur with valid u
 
 =item C<Math::RiceMath::Viewfactor::Error::LibraryNotFound>
 
-The loader did not find the shared library. The message gives the release page or
-names the invalid C<RICEMATH_VIEWFACTOR_LIB> path. This error has no C detail fields.
+The loader did not find the shared library. The message gives the release page or names the invalid C<RICEMATH_VIEWFACTOR_LIB> path. This error has no C detail fields.
 
 =back
 
-Errors stringify to their message. C errors have hash fields and methods named C<status>,
-C<kind>, C<kind_name>, C<position>, C<field> and C<reason>.
-C<status> preserves the C status code. C<kind> is its low byte.
-C<kind_name> is the C error name. C<position> is the C argument position, counted
-from zero, or C<undef>. C<field> preserves the core input name.
-C<reason> explains the failure. C<expected>, C<found>, C<index>, C<expected_value>
-and C<found_value> are present only when the C detail sets them. Otherwise their
-methods return C<undef>. C<throw> throws a blessed field hash.
-C<from_detail> builds the subclass from a C status, detail record and kind name.
-Each call uses separate detail storage. There is no stored last error.
+Errors stringify to their message. C errors have hash fields and methods named C<status>, C<kind>, C<kind_name>, C<position>, C<field> and C<reason>. C<status> preserves the C status code. C<kind> is its low byte. C<kind_name> is the C error name. C<position> is the C argument position, counted from zero, or C<undef>. C<field> preserves the core input name. C<reason> explains the failure. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> are present only when the C detail sets them. Otherwise their methods return C<undef>. C<throw> throws a blessed field hash. C<from_detail> builds the subclass from a C status, detail record and kind name. Each call uses separate detail storage. There is no stored last error.
 
-Wrong argument counts, non-array inputs, points without three coordinates and invalid
-whole numbers throw plain text before C runs. Missing FFI::Platypus causes a plain-text
-error when a function is called. Pass on exceptions that you do not handle.
+Wrong argument counts, non-array inputs, points without three coordinates and invalid whole numbers throw plain text before C runs. Missing FFI::Platypus causes a plain-text error when a function is called. Pass on exceptions that you do not handle.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Scalar values use Perl numeric conversion through FFI::Platypus. Numeric strings
-can be converted to numbers. There is no separate exact decimal or arbitrary precision
-calculation. Use finite numbers in the stated domains.
-C<n> and C<shields> must match decimal digits only. Integer strings such as C<"2">
-are accepted. Signs, fractions and exponent strings such as C<"2e0"> are rejected
-for these counts. C<shields> must fit uint32 (0 through 4,294,967,295).
-C<n> uses C<size_t> at the C boundary and must be positive for the solver.
-Use the documented count range of 1 through 4,294,967,295 for C<n>.
+Scalar values use Perl numeric conversion through FFI::Platypus. Numeric strings can be converted to numbers. There is no separate exact decimal or arbitrary precision calculation. Use finite numbers in the stated domains. C<n> and C<shields> must match decimal digits only. Integer strings such as C<"2"> are accepted. Signs, fractions and exponent strings such as C<"2e0"> are rejected for these counts. C<shields> must fit uint32 (0 through 4,294,967,295). C<n> uses C<size_t> at the C boundary and must be positive for the solver. Use the documented count range of 1 through 4,294,967,295 for C<n>.
 
-The base functions calculate in C<double>. The C<_f32> functions round inputs to
-C<float>, calculate in C<float> and return Perl numbers. Input arrays are copied
-for conversion. The solver changes the caller's C<work> and C<q> arrays in place.
-Lengths and areas are positive unless a function permits zero. Signed coordinates
-and offsets are allowed where stated. A ring's inner radius is below its outer radius.
+The base functions calculate in C<double>. The C<_f32> functions round inputs to C<float>, calculate in C<float> and return Perl numbers. Input arrays are copied for conversion. The solver changes the caller's C<work> and C<q> arrays in place. Lengths and areas are positive unless a function permits zero. Signed coordinates and offsets are allowed where stated. A ring's inner radius is below its outer radius.
 
 The L<validation report|https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json> covers 26 functions of the Rust core, not all functions. It compares each function with 1,063 reference rows for each precision: 765 values and 298 error cases. The reference values are closed forms that the Python library mpmath calculates with 70 digits. A result passes when C<< |y - o| <= 16 * eps * scale >>, where C<< y >> is the result, C<< o >> is the reference value and C<< eps >> is the size of one step of the number type. The C<< scale >> term accounts for cancellation, so the bound is not a relative error for all inputs. The Perl module adds no arithmetic: the results have the same bits as the C library and the Rust core.
 
 =head1 SEE ALSO
 
-L<Math::RiceMath::Viewfactor::Error>, L<Math::RiceMath::Viewfactor::FFI>,
-L<FFI::Platypus>, L<Math::RiceMath>,
-L<https://github.com/ricemath/ricemath-viewfactor/blob/HEAD/docs/perl.md>,
-L<https://ricemath.com/>.
+L<Math::RiceMath::Viewfactor::Error>, L<Math::RiceMath::Viewfactor::FFI>, L<FFI::Platypus>, L<Math::RiceMath>, L<https://github.com/ricemath/ricemath-viewfactor/blob/HEAD/docs/perl.md>, L<https://ricemath.com/>.
 
 =head1 SUPPORT
 
-Report problems at L<https://github.com/ricemath/ricemath-viewfactor/issues>.
-Read the module page at L<https://metacpan.org/pod/Math::RiceMath::Viewfactor>.
+Report problems at L<https://github.com/ricemath/ricemath-viewfactor/issues>. Read the module page at L<https://metacpan.org/pod/Math::RiceMath::Viewfactor>.
 
 =head1 AUTHOR
 
@@ -851,8 +822,6 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>.
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) 2026 Kevin J. Rice.
-Licensed under MIT OR Apache-2.0, at your choice.
-L<https://justanyone.com> is the home page of Kevin J. Rice.
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your choice. L<https://justanyone.com> is the home page of Kevin J. Rice.
 
 =cut
