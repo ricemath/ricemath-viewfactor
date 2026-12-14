@@ -52,7 +52,7 @@ if ( -f $cargo ) {
     ok( defined $version, 'Cargo.toml has a version' );
 }
 
-ok( lives { require Math::RiceMath::Viewfactor; 1 }, 'Math::RiceMath::Viewfactor loads' );
+ok( lives { require Math::RiceMath::Viewfactor; 1 },          'Math::RiceMath::Viewfactor loads' );
 ok( version::is_strict($Math::RiceMath::Viewfactor::VERSION), 'VERSION is strict' );
 is( $Math::RiceMath::Viewfactor::VERSION, "v$version", 'VERSION equals Cargo.toml' )
     if defined $version;
