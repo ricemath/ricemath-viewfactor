@@ -1627,3 +1627,10 @@ All checks passed!
 == Python: pyo3 module (python/pyo3): fmt, build, clippy, error-map and parity tests
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling pyrmathviewfactor-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 31.96s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
+.......................                                                  [100%]
+23 passed in 1.71s
+
+== Python: wheel build (maturin, pyo3 abi3), install and replay through the pyo3 module
