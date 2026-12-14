@@ -3,3 +3,4 @@ Read the project plan, gate, C package metadata, header, and current workflows f
 Start with offline Rust checks that detect unsafe release triggers and unpinned actions.
 Validate the change with focused tests and the declared project gate; do not publish.
 - 2026-12-14T18:32:19Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: capi/tests/c_release_workflow.rs, docs/worker-notes/demand-9ea0f858dac342bba64fe7dc8eaecb04.md.
+The three offline checks failed before implementation as required. Added native builds, normalized archives, per-archive transport checksums, tag-only release upload, and archive docs; use current macOS runners because the existing gate rejects retired runners.
