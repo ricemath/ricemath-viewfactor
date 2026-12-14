@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/ricemath/ricemath-viewfactor-rust/go/internal/fixture"
+	"ricemath.com/viewfactor/internal/fixture"
 )
 
 type (
@@ -61,7 +61,7 @@ func suffix[T Float]() string {
 
 // replay supports all shapes via slices; replay2/3 accept function values.
 func replay[T Float](t reporter, name string, f func([]T) (T, error)) report {
-	return replayTable(t, "../tests/fixtures/values"+suffix[T]()+".tsv", name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), f, false)
+	return replayTable(t, "testdata/fixtures/values"+suffix[T]()+".tsv", name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), f, false)
 }
 
 func replay2[T Float](t reporter, name string, f func(T, T) (T, error)) report {

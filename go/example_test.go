@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	viewfactor "github.com/ricemath/ricemath-viewfactor-rust/go"
+	viewfactor "ricemath.com/viewfactor"
 )
 
 func ExampleCylinderEndToEnd() {

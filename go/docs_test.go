@@ -22,7 +22,7 @@ func readDocsFile(t *testing.T, path string) string {
 
 // Given marked executable examples, when the guide is checked, then code and output agree line for line.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	guide := readDocsFile(t, "../docs/go.md")
+	guide := string(repoFile(t, "docs/go.md"))
 	source := readDocsFile(t, "example_test.go")
 	file, err := parser.ParseFile(token.NewFileSet(), "example_test.go", source, parser.ParseComments)
 	if err != nil {
@@ -74,7 +74,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 // Given the existing Rust-to-Go map, when the guide is checked, then it names all 45 Go functions.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	guide := readDocsFile(t, "../docs/go.md")
+	guide := string(repoFile(t, "docs/go.md"))
 	source := readDocsFile(t, "tubes_2d_test.go")
 	pattern := regexp.MustCompile(`"[a-z_0-9]+":\s+([A-Z][A-Za-z0-9]+)\[float64\]`)
 	functions := pattern.FindAllStringSubmatch(source, -1)

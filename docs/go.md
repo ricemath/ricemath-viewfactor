@@ -19,22 +19,22 @@ The module is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-viewfactor-rust/go`; the imported
+Use Go 1.24 or newer. The module path is `ricemath.com/viewfactor`; the imported
 package is `viewfactor`. No third-party module is required.
 
 Until publication, use a clone. In your application's `go.mod`, add the following lines, adjusting the local
 path to the clone:
 
 ```gomod
-require github.com/ricemath/ricemath-viewfactor-rust/go v0.0.0
+require ricemath.com/viewfactor v0.0.0
 
-replace github.com/ricemath/ricemath-viewfactor-rust/go => ../ricemath-viewfactor-rust/go
+replace ricemath.com/viewfactor => ../ricemath-viewfactor-rust/go
 ```
 
 Import the package in your Go source:
 
 ```go
-import "github.com/ricemath/ricemath-viewfactor-rust/go"
+import "ricemath.com/viewfactor"
 ```
 
 Calls infer the floating type from their arguments, or accept an explicit `[float32]` or `[float64]` type
@@ -231,7 +231,7 @@ reason: the reciprocity result is greater than 1
 
 ## cgo package
 
-Import path: `github.com/ricemath/ricemath-viewfactor-rust/go/cgo` (package `viewfactorcgo`). It is
+Import path: `ricemath.com/viewfactor/cgo` (package `viewfactorcgo`). It is
 optional: the pure Go package `viewfactor` is the default and needs no cgo. Build the static library first:
 
 ```sh
