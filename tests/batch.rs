@@ -25,18 +25,25 @@ fn same<T: Float>(got: &[Lane<T>], want: &[Lane<T>]) {
     }
 }
 
-/// The fixture rows of one function, as columns of arguments.
+/// The fixture rows of one function, as columns of arguments (`-` fields are skipped).
 fn fixture<T: Float>(function: &str, n: usize) -> Vec<Vec<T>> {
-    let t = common::Table::read::<T>();
-    let f = t.col("function");
+    let text = if T::MANTISSA_DIGITS == 53 {
+        include_str!("fixtures/values.tsv")
+    } else {
+        include_str!("fixtures/values_f32.tsv")
+    };
     let mut cols = vec![Vec::new(); n];
-    for r in t.rows.iter().filter(|r| r[f] == function) {
-        let a = common::args::<T>(&t, r);
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let f: Vec<&str> = line.split('\t').collect();
+        if f[0] != function {
+            continue;
+        }
+        let a = f[1..].iter().take(9).filter(|x| **x != "-");
         for (c, v) in cols.iter_mut().zip(a) {
-            c.push(v);
+            c.push(T::from_f64(v.parse().unwrap()));
         }
     }
-    assert!(!cols[0].is_empty(), "no rows for {function}");
+    assert!(cols[0].len() > 1, "no rows for {function}");
     cols
 }
 
@@ -53,7 +60,7 @@ fn exchange_rows<T: Float>() -> Vec<Vec<T>> {
         .filter(|l| l.starts_with("two_surface_exchange\t"))
     {
         for (c, f) in cols.iter_mut().zip(line.split('\t').skip(1)) {
-            c.push(T::from_f64(common::num(f)));
+            c.push(T::from_f64(f.parse().unwrap()));
         }
     }
     assert!(cols[0].len() > 1, "no exchange rows");
