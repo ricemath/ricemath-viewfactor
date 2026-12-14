@@ -1,6 +1,7 @@
 //! Executable README examples and documentation acceptance checks.
 
-use std::{cell::RefCell, fmt::Write as _, fs, path::Path};
+use core::{cell::RefCell, fmt::Write as _};
+use std::{fs, path::Path};
 
 /// The start of every link to a file of this repository, as the README writes it.
 const BLOB: &str = "https://github.com/ricemath/ricemath-viewfactor/blob/main/";
