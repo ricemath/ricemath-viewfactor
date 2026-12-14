@@ -90,7 +90,7 @@ if ( -f $workflow_path ) {
         'workflow uploads with CPAN::Uploader credentials'
     );
 }
-else {
+elsif ( -e File::Spec->catfile( $root, File::Spec->updir, '.git' ) ) {
     fail('CPAN workflow exists');
 }
 
