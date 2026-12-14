@@ -37,7 +37,7 @@ package body Foundation_Tests is
       Assert (Display (Invalid) = "invalid input a: x", "InvalidInput");
       Assert (Display (Missing) = "no value: r", "NoValue");
       Assert (Display (Empty) = "invalid input : ", "empty fields");
-      Assert (Display (Error'(others => <>)) = "", "success");
+      Assert (Display (Error'(Success, 0, 0, "")) = "", "success");
       Assert
         (Display (Batch) = "slice out has length 1, expected 2",
          "LengthMismatch");
@@ -45,8 +45,6 @@ package body Foundation_Tests is
 
    procedure Constants_Match (Object : in out Test) is
       pragma Unreferenced (Object);
-      use type Single.Result;
-      use type Double.Result;
       S : constant Single.Result := (Success, 0, 0, 0.5);
       D : constant Double.Result := (Success, 0, 0, 0.5);
       R : constant Double.Rect := (0.0, 1.0, 0.0, 2.0);
