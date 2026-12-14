@@ -22,3 +22,4 @@ The gate completed Go cross builds, then found formatter changes needed in three
 After formatting the examples, all 157 focused tests passed again in 11.53 seconds and Python lint/format checks pass. The final gate run is progressing with existing build caches.
 The next gate attempt hit a transient lint-self-test copy race: code-index temporary files disappeared during copytree. Retrying the unchanged gate without touching the index or gate files.
 The retry passed the lint self-test copy stage. All content edits are final; monitoring the unchanged gate through the remaining language checks.
+The final gate retry has passed Rust, C, Node, Go lint and Go race tests. It is continuing through Go cross builds and Python/package checks using the warmed caches.
