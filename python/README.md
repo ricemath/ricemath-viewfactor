@@ -280,7 +280,9 @@ The constructor stores these fields. The calculation checks their limits.
 ```python
 import pyrmathviewfactor as vf
 
-print(f"{vf.parallel_rectangles_offset(vf.Rect(0.0, 1.0, 0.0, 1.0), vf.Rect(0.5, 1.5, 0.0, 1.0), 1.0):.6f}")
+print(
+    f"{vf.parallel_rectangles_offset(vf.Rect(0.0, 1.0, 0.0, 1.0), vf.Rect(0.5, 1.5, 0.0, 1.0), 1.0):.6f}"
+)
 ```
 
 Output:
@@ -317,7 +319,9 @@ Output:
 ```python
 import pyrmathviewfactor as vf
 
-print(f"{vf.perpendicular_rectangles_offset(vf.Rect(0.0, 1.0, 0.0, 1.0), vf.Rect(0.0, 2.0, 0.5, 1.5)):.6f}")
+print(
+    f"{vf.perpendicular_rectangles_offset(vf.Rect(0.0, 1.0, 0.0, 1.0), vf.Rect(0.0, 2.0, 0.5, 1.5)):.6f}"
+)
 ```
 
 Output:
@@ -1891,8 +1895,9 @@ import pyrmathviewfactor as vf
 
 work = [0.0] * 6
 q = [0.0] * 2
-vf.gray_enclosure_heat_flows(2, [0.0, 1.0, 1.0, 0.0],
-                             [1.0, 1.0], [0.8, 0.6], [1000.0, 200.0], work, q)
+vf.gray_enclosure_heat_flows(
+    2, [0.0, 1.0, 1.0, 0.0], [1.0, 1.0], [0.8, 0.6], [1000.0, 200.0], work, q
+)
 print([round(value, 6) for value in q])
 ```
 
