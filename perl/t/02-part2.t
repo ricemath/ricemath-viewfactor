@@ -147,7 +147,7 @@ for my $kind ( 1 .. 5 ) {
     my $error = dies { Math::RiceMath::Viewfactor::FFI::library() };
     isa_ok( $error, ['Math::RiceMath::Viewfactor::Error::LibraryNotFound'] );
     like( "$error", qr{missing-viewfactor-library}msx, 'missing override is named' );
-    like( "$error", qr{target/release/}msx,            'repository default is named' );
+    like( "$error", qr{RICEMATH_VIEWFACTOR_LIB}msx,    'override variable is named' );
 }
 done_testing;
 1;
