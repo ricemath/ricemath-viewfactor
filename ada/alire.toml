@@ -4,6 +4,6 @@ description = "Radiation view factors for Float and Long_Float"
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_viewfactor.gpr"]
 
-[[test]]
-runner = "external"
+[[actions]]
+type = "test"
 command = ["bash", "tests/run.sh"]
