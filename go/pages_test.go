@@ -17,10 +17,15 @@ type pageExample struct{ code, want string }
 func pageExamples(t *testing.T, page string) []pageExample {
 	t.Helper()
 	body, _, _ := strings.Cut(page, "\n## Technical notes")
-	pattern := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```")
+	// Odd parts are fenced blocks; the even part between two blocks is the text outside them.
+	parts := strings.Split(body, "```")
 	var out []pageExample
-	for _, m := range pattern.FindAllStringSubmatch(body, -1) {
-		out = append(out, pageExample{code: strings.TrimSuffix(m[1], "\n"), want: strings.TrimSuffix(m[2], "\n")})
+	for i := 1; i+2 < len(parts); i += 2 {
+		code, isGo := strings.CutPrefix(parts[i], "go\n")
+		want, isText := strings.CutPrefix(parts[i+2], "text\n")
+		if isGo && isText && strings.TrimSpace(parts[i+1]) == "" {
+			out = append(out, pageExample{code: strings.TrimSuffix(code, "\n"), want: strings.TrimSuffix(want, "\n")})
+		}
 	}
 	return out
 }
