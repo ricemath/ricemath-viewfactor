@@ -566,7 +566,7 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
 
   ```text
   =VIEWFACTOR.ELEMENT_TO_PERPENDICULAR_RECTANGLE_OFFSET(1,0,1,0,1)
-  0.0153806612017_offset
+  0.0557341970026
   ```
 
 - **Method:** It uses the closed form for this shape from the radiation textbooks.
