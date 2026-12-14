@@ -6,6 +6,7 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use File::Find;
+use version ();
 use File::Spec;
 use FindBin qw($Bin);
 

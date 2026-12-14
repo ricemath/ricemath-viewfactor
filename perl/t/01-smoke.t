@@ -43,9 +43,12 @@ is( [ Math::RiceMath::Viewfactor::FFI::library_names('linux') ],
 }
 
 # Given the native library, when calling public functions, then values are finite.
-my $have = $ENV{RICEMATH_VIEWFACTOR_LIB};
-if ( !( defined $have && -f $have ) && !eval { Math::RiceMath::Viewfactor::FFI::library(); 1 } ) {
-    diag 'native library not installed: live FFI calls skipped';
+my $live = Math::RiceMath::Viewfactor::FFI::available() && eval {
+    Math::RiceMath::Viewfactor::FFI::library();
+    1;
+};
+if ( !$live ) {
+    diag 'FFI::Platypus or the native library is missing: live FFI calls skipped';
 }
 else {
     require Math::RiceMath::Viewfactor;
