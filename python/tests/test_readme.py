@@ -42,8 +42,12 @@ def test_every_function_has_a_complete_section(node: ast.FunctionDef) -> None:
     name = node.name.removesuffix("_f32")
     assert name in SECTIONS
     section = SECTIONS[name]
-    signature = ast.unparse(node).split(":\n", 1)[0].removeprefix("def ")
-    signature = re.sub(r"\bf\b", "float", signature)
+    parameters = []
+    for arg in node.args.args:
+        annotation = ast.unparse(arg.annotation).replace("f", "float")
+        parameters.append(f"{arg.arg}: {annotation}")
+    result = ast.unparse(node.returns).replace("f", "float")
+    signature = f"{node.name}({', '.join(parameters)}) -> {result}"
     assert f"`{signature}`" in section
     for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
         assert f"**{label}:**" in section, (name, label)
