@@ -14,3 +14,4 @@ Final focused checks passed: 157 tests in 10.74 seconds, including every example
 Final page framing, formatter and whitespace checks pass. Waiting for the required full gate; no further content changes are planned.
 The gate passed no_std host tests, embedded-target builds, C smoke checks, WebAssembly examples and Node page tests. It is now checking Go and the remaining language packages.
 The gate stopped at staticcheck because its default cache directory is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/gate-cache so tool caches stay in the writable checkout.
+The writable cache resolved the staticcheck failure. The unchanged gate now passes Go lint and is running its race tests and remaining language checks.
