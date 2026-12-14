@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import test from 'node:test';
+
+const gate = readFileSync('tools/gate.sh', 'utf8');
+const block = gate.split('# Ada foundation begin\n')[1].split('# Ada foundation end')[0];
+const setup = `
+set -euo pipefail
+step() { :; }
+nice() { shift 2; "$@"; }
+`;
+
+function run(stubs = '') {
+  return spawnSync('/bin/bash', ['-c', `${setup}\n${stubs}\n${block}\nprintf 'GATE GREEN\\n'`], {
+    env: { PATH: '/nonexistent' },
+    encoding: 'utf8',
+    timeout: 1000,
+  });
+}
+
+test('without gprbuild every Ada step skips and the gate continues', () => {
+  const result = run('gnatformat() { exit 9; }; gnatprove() { exit 9; };');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout,
+    'SKIPPED: gprbuild\nSKIPPED: gnatformat\nSKIPPED: gnatcheck\n' +
+    'SKIPPED: gnatprove\nSKIPPED: AUnit\nGATE GREEN\n');
+});
+
+test('available tools run with strict proof settings and an external build directory', () => {
+  const result = run(`
+gprbuild() { printf 'build %s: %s\\n' "$RICEMATH_ADA_BUILD" "$*"; }
+gnatformat() { printf 'format %s\\n' "$*"; }
+gnatcheck() { printf 'check %s\\n' "$*"; }
+gnatprove() { printf 'prove %s\\n' "$*"; }
+gprls() { return 0; }
+timeout() { printf 'test %s\\n' "$*"; }
+`);
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /SKIPPED/);
+  assert.match(result.stdout, /build .*\/target\/ada: -p -j2 -P ada\/tests\/tests.gpr/);
+  assert.match(result.stdout, /format --check/);
+  assert.match(result.stdout, /check .*gnatcheck.rules/);
+  assert.match(result.stdout, /--level=2 --mode=silver --checks-as-errors=on --warnings=error/);
+  assert.match(result.stdout, /test 60 .*\/target\/ada\/bin\/run_tests/);
+});
+
+test('an installed build tool failure fails the gate', () => {
+  const result = run('gprbuild() { return 7; }');
+  assert.equal(result.status, 7);
+  assert.doesNotMatch(result.stdout, /GATE GREEN/);
+});
+
+test('the Ada source tree contains no build products', () => {
+  const visit = (dir) => {
+    for (const item of readdirSync(dir, { withFileTypes: true })) {
+      const path = `${dir}/${item.name}`;
+      if (item.isDirectory()) visit(path);
+      else assert.doesNotMatch(path, /\.(o|ali|a|bexch|lexch|spark|stderr|stdout)$/);
+    }
+  };
+  visit('ada');
+});
