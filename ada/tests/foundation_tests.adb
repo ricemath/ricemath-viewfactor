@@ -42,26 +42,49 @@ package body Foundation_Tests is
          "LengthMismatch");
    end Error_Text;
 
+   procedure Check_32 (Actual, Expected : Float; Message : String);
+   procedure Check_64 (Actual, Expected : Long_Float; Message : String);
+   procedure Check_Bits (Actual, Expected : Positive; Message : String);
+
+   procedure Check_32 (Actual, Expected : Float; Message : String) is
+   begin
+      Assert (Actual = Expected, Message);
+   end Check_32;
+
+   procedure Check_64 (Actual, Expected : Long_Float; Message : String) is
+   begin
+      Assert (Actual = Expected, Message);
+   end Check_64;
+
+   procedure Check_Bits (Actual, Expected : Positive; Message : String) is
+   begin
+      Assert (Actual = Expected, Message);
+   end Check_Bits;
+
    procedure Constants_Match (Object : in out Test) is
       pragma Unreferenced (Object);
       S : constant Single.Result := (Success, 0, 0, 0.5);
       D : constant Double.Result := (Success, 0, 0, 0.5);
       R : constant Double.Rect := (0.0, 1.0, 0.0, 2.0);
    begin
-      Assert (Single.Zero = 0.0 and Single.One = 1.0, "f32 zero, one");
-      Assert (Double.Zero = 0.0 and Double.One = 1.0, "f64 zero, one");
-      Assert (Single.Two = 2.0 and Single.Half = 0.5, "f32 two, half");
-      Assert (Double.Two = 2.0 and Double.Half = 0.5, "f64 two, half");
-      Assert (Single.Pi = 16#1.921FB6#E+0 * 2.0, "f32 pi");
-      Assert (Double.Pi = 16#1.921FB54442D18#E+0 * 2.0, "f64 pi");
-      Assert (Single.Epsilon = 2.0**(-23), "f32 epsilon");
-      Assert (Double.Epsilon = 2.0**(-52), "f64 epsilon");
-      Assert (Single.Max = (2.0 - 2.0**(-23)) * 2.0**127, "f32 max");
-      Assert (Double.Max = (2.0 - 2.0**(-52)) * 2.0**1023, "f64 max");
-      Assert (Single.Min_Positive = 2.0**(-126), "f32 minimum");
-      Assert (Double.Min_Positive = 2.0**(-1022), "f64 minimum");
-      Assert (Single.Mantissa_Digits = 24, "f32 significand");
-      Assert (Double.Mantissa_Digits = 53, "f64 significand");
+      Check_32 (Single.Zero, 0.0, "f32 zero");
+      Check_32 (Single.One, 1.0, "f32 one");
+      Check_64 (Double.Zero, 0.0, "f64 zero");
+      Check_64 (Double.One, 1.0, "f64 one");
+      Check_32 (Single.Two, 2.0, "f32 two");
+      Check_32 (Single.Half, 0.5, "f32 half");
+      Check_64 (Double.Two, 2.0, "f64 two");
+      Check_64 (Double.Half, 0.5, "f64 half");
+      Check_32 (Single.Pi, 16#1.921FB6#E+0 * 2.0, "f32 pi");
+      Check_64 (Double.Pi, 16#1.921FB54442D18#E+0 * 2.0, "f64 pi");
+      Check_32 (Single.Epsilon, 2.0**(-23), "f32 epsilon");
+      Check_64 (Double.Epsilon, 2.0**(-52), "f64 epsilon");
+      Check_32 (Single.Max, (2.0 - 2.0**(-23)) * 2.0**127, "f32 max");
+      Check_64 (Double.Max, (2.0 - 2.0**(-52)) * 2.0**1023, "f64 max");
+      Check_32 (Single.Min_Positive, 2.0**(-126), "f32 minimum");
+      Check_64 (Double.Min_Positive, 2.0**(-1022), "f64 minimum");
+      Check_Bits (Single.Mantissa_Digits, 24, "f32 significand");
+      Check_Bits (Double.Mantissa_Digits, 53, "f64 significand");
       Assert (Single.Is_Nan (Single.Nan), "f32 NaN");
       Assert (Double.Is_Nan (Double.Nan), "f64 NaN");
       Assert (not Single.Is_Nan (Single.One), "finite value");
