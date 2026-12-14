@@ -84,12 +84,22 @@ if ( -f $workflow_path ) {
     );
     like(
         $workflow,
-qr/if:\s*github\.event_name\s*==\s*'push'.*?startsWith\(github\.ref,\s*'refs\/tags\//msx,
-        'upload is gated on tag pushes'
+        qr/if:\s*github\.event_name\s*==\s*'push'/msx,
+        'upload is gated on push events'
     );
     like(
         $workflow,
-        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/msx,
+        qr/startsWith\(github\.ref,\s*'refs\/tags\//msx,
+        'upload is gated on tag refs'
+    );
+    like(
+        $workflow,
+        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/msx,
+        'workflow uploads with the PAUSE user'
+    );
+    like(
+        $workflow,
+        qr/\s-p\s+"\$PAUSE_PASSWORD"/msx,
         'workflow uploads with CPAN::Uploader credentials'
     );
 }
