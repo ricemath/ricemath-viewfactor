@@ -1902,7 +1902,10 @@ Output:
 [417.391304, -417.391304]
 ```
 
-**Method:** It solves the surface radiation balance by Gaussian elimination, which removes one unknown at a time and selects the largest available pivot, then calculates the net heat flows.
+Gaussian elimination removes one unknown at a time from a set of equations.
+Partial pivoting selects the largest available coefficient for each step.
+
+**Method:** It uses Gaussian elimination with partial pivoting to solve the surface radiation balance.
 
 ## Errors
 
