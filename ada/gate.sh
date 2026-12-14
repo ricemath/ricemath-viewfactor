@@ -22,6 +22,7 @@ fi
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
   nice -n 10 gnatcheck -P ada/ricemath_viewfactor.gpr -U \
+    -o "$ada_build/gnatcheck.out" \
     -rules -from=ada/gnatcheck.rules
 else
   printf 'SKIPPED: gnatcheck\n'
