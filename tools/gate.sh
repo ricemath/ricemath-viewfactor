@@ -486,6 +486,8 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go mod tidy -diff
 )
 
+. ada/gate.sh
+
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'

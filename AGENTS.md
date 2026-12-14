@@ -100,6 +100,15 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+12. Ada rows edit only `ada/`. This foundation row also edits `tools/gate.sh` and
+    `AGENTS.md`. Keep Ada 2022, the strict switches and the Ada gate steps green.
+    Use `SPARK_Mode => Off` for float arithmetic, with a one-line reason; use `On`
+    elsewhere. A lint exception uses `pragma Annotate (GNATcheck, Exempt_On, "Rule",
+    "reason");` and a matching `Exempt_Off` for the same rule. Name the rule and give
+    a specific reason. Do not disable a rule for the whole project. Explain each
+    justified recursive subprogram in this way. Build only under `target/ada`.
+    The library has no Alire dependency. Only tests may depend on AUnit.
+
 ## 7. Where things are
 
 | Path | Content |
