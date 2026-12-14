@@ -1,7 +1,3 @@
-// Package viewfactor provides radiation view factors (configuration factors).
-// It ports the Rust crate ricemath-viewfactor in this repository.
-// Lengths in one call use one unit; view factors depend only on their ratios.
-// Angles are in radians.
 package viewfactor
 
 // Version is the library version.

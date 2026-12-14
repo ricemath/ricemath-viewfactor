@@ -45,7 +45,7 @@ The same functions exist for other languages. Only some are in a package registr
 
 - Python: `pip install pyrmathviewfactor` (release 0.1.1, 2026-12-11). See [the Python page](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/python.md).
 - JavaScript and TypeScript: `npm install @ricemath/viewfactor` (release 0.1.1, 2026-12-12). See [the WebAssembly page](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/wasm.md).
-- Go: not released yet, so `go get` does not work. Build from a checkout: clone the repository, run `cd go` and then `go build ./...`. See [the Go page](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/go.md).
+- Go: install with `go get ricemath.com/viewfactor@latest`. The page is [pkg.go.dev/ricemath.com/viewfactor](https://pkg.go.dev/ricemath.com/viewfactor). See [the Go page](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/go.md).
 - C: in this repository only. Build from a checkout with `cargo build --release -p ricemath-viewfactor-capi`. See [the C page](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/c-api.md).
 - Perl: install with `cpanm Math::RiceMath::Viewfactor`. See [Perl](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/perl.md). MATLAB and Octave, Excel: in this repository only, in no package registry. Build from a checkout. See [Perl](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/matlab.md), [Excel add-in](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/excel.md) and [Excel XLL add-in](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/excel-xll.md).
 
