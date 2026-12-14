@@ -41,3 +41,4 @@ The gate is running with writable cache and runtime directories under target/; n
 The gate is running with writable cache and runtime directories under target/; no implementation or gate-policy changes are needed while existing checks repeat.
 The gate is running with writable cache and runtime directories under target/; no implementation or gate-policy changes are needed while existing checks repeat.
 The gate is running with writable cache and runtime directories under target/; no implementation or gate-policy changes are needed while existing checks repeat.
+- 2026-12-14T18:54:47Z launcher: no commit for 60 s; 1468 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-9ea0f858dac342bba64fe7dc8eaecb04.md.
