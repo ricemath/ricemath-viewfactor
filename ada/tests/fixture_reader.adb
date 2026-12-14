@@ -4,12 +4,14 @@ with Ada.Characters.Handling;
 with Ada.Characters.Latin_1;
 with Ada.Direct_IO;
 with Interfaces.C;
-with Interfaces.C.Strings;
+with Interfaces;
+with Ada.Unchecked_Conversion;
 with System;
 
 package body Fixture_Reader is
-   use type Interfaces.C.Strings.chars_ptr;
-   use type System.Address;
+
+   function From_Bits is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
    function C_Strtod
      (Text : Interfaces.C.char_array; End_Ptr : System.Address)
@@ -18,10 +20,10 @@ package body Fixture_Reader is
 
    function Number (Field : String) return Long_Float is
       Low : constant String := Ada.Characters.Handling.To_Lower (Field);
-      Inf : constant Long_Float := Long_Float'Last * 2.0;
+      Inf : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
    begin
       if Low = "nan" then
-         return Long_Float'Machine (Inf - Inf);
+         return From_Bits (16#7FF8_0000_0000_0000#);
       elsif Low = "inf" or else Low = "+inf" then
          return Inf;
       elsif Low = "-inf" then

@@ -34,7 +34,7 @@ package body Ricemath_Viewfactor.Libm_Double with SPARK_Mode => Off is
             return -1.0 / (Xv * Xv);
          end if;
          if Shift_Right (Hx, 31) /= 0 then
-            return (Xv - Xv) / 0.0;
+            return From_Bits (16#7FF8_0000_0000_0000#);
          end if;
          K := K - 54;
          Xv := Xv * X1p54;

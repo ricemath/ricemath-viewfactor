@@ -5,6 +5,7 @@ with Ada.Unchecked_Conversion;
 
 package body Replay is
    use Ricemath_Viewfactor;
+   use type Interfaces.Unsigned_64;
 
    function To_Bits is new
      Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
