@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
-const gate = readFileSync('tools/gate.sh', 'utf8');
+const gate = readFileSync('ada/gate.sh', 'utf8');
 const block = gate.split('# Ada foundation begin\n')[1].split('# Ada foundation end')[0];
 const setup = `
 set -euo pipefail

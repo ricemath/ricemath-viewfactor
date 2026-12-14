@@ -6,4 +6,4 @@ project-files = ["ricemath_viewfactor.gpr"]
 
 [[test]]
 runner = "external"
-command = ["gprbuild", "-p", "-P", "tests/tests.gpr"]
+command = ["bash", "tests/run.sh"]
