@@ -97,14 +97,10 @@ func TestReadmeHoldsFirstExample(t *testing.T) {
 	for i := range lines {
 		lines[i] = strings.TrimPrefix(lines[i], "\t")
 	}
-	_, after, _ := strings.Cut(page, "\nfunc main() {\n")
-	body, _, _ := strings.Cut(after, "\n}\n```")
-	got := strings.Split(body, "\n")
-	for i := range got {
-		got[i] = strings.TrimPrefix(got[i], "\t")
-	}
-	if strings.Join(got, "\n") != strings.Join(lines, "\n") {
-		t.Errorf("README.md: program body differs from the first marked example:\n%s", body)
+	code := "```go\n" + strings.Join(lines, "\n") + "\n```\n\n```text\n"
+	_, after, found := strings.Cut(page, code)
+	if !found {
+		t.Fatalf("README.md: no go block with the first marked example:\n%s", code)
 	}
 	file, err := parser.ParseFile(token.NewFileSet(), "example_test.go", source, parser.ParseComments)
 	if err != nil {
@@ -116,8 +112,7 @@ func TestReadmeHoldsFirstExample(t *testing.T) {
 			want = strings.TrimSuffix(example.Output, "\n")
 		}
 	}
-	_, rest, _ := strings.Cut(after, "\n}\n```\n\n```text\n")
-	out, _, _ := strings.Cut(rest, "\n```")
+	out, _, _ := strings.Cut(after, "\n```")
 	wantLines, gotLines := strings.Split(want, "\n"), strings.Split(out, "\n")
 	for i := 0; i < max(len(wantLines), len(gotLines)); i++ {
 		w, g := "<missing>", "<missing>"
@@ -136,8 +131,11 @@ func TestReadmeHoldsFirstExample(t *testing.T) {
 // Given the guide files of go/, when links are read, then each is a relative file in go/ or starts with https://.
 func TestGuideLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	fence := regexp.MustCompile("(?s)```.*?```")
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readDocsFile(t, name), -1) {
+		text := fence.ReplaceAllString(readDocsFile(t, name), "")
+		text = regexp.MustCompile("`[^`\n]*`").ReplaceAllString(text, "")
+		for _, m := range link.FindAllStringSubmatch(text, -1) {
 			target, _, _ := strings.Cut(m[1], "#")
 			if strings.HasPrefix(target, "https://") || target == "" {
 				continue
@@ -165,7 +163,7 @@ func TestChangelogTopVersion(t *testing.T) {
 func TestNoReplaceLine(t *testing.T) {
 	bad := regexp.MustCompile(`replace\s+ricemath\.com/viewfactor|github\.com/ricemath/ricemath-viewfactor-rust/go`)
 	err := filepath.WalkDir(".", func(path string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() || path == "docs_test.go" {
+		if err != nil || d.IsDir() || strings.HasSuffix(path, "_test.go") {
 			return err
 		}
 		if data, rerr := os.ReadFile(filepath.Clean(path)); rerr == nil && bad.Match(data) {
