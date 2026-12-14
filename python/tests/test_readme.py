@@ -16,14 +16,18 @@ ROOT = PACKAGE.parent
 README = (PACKAGE / "README.md").read_text(encoding="utf-8")
 STUB = ast.parse((PACKAGE / "pyrmathviewfactor/__init__.pyi").read_text(encoding="utf-8"))
 FUNCTIONS = [node for node in STUB.body if isinstance(node, ast.FunctionDef)]
-SECTIONS = dict(re.findall(r"^### (\w+)\n(.*?)(?=^#{1,3} |\Z)", README, re.M | re.S))
-BLOCKS = re.findall(r"^```python\n(.*?)^```\n(.*?)(?=^```python|\Z)", README, re.M | re.S)
+SECTIONS = dict(re.findall(r"^### (\w+)\n(.*?)(?=^#{1,3} |\Z)", README, re.MULTILINE | re.DOTALL))
+BLOCKS = re.findall(
+    r"^```python\n(.*?)^```\n(.*?)(?=^```python|\Z)", README, re.MULTILINE | re.DOTALL
+)
 
 
-@pytest.mark.parametrize("code,after", BLOCKS, ids=[f"example-{i}" for i in range(len(BLOCKS))])
+@pytest.mark.parametrize(
+    ("code", "after"), BLOCKS, ids=[f"example-{i}" for i in range(len(BLOCKS))]
+)
 def test_example_prints_the_output_block(code: str, after: str) -> None:
     """Given each Python example, when run alone, then it prints the next output block."""
-    expected = re.match(r"\s*Output:\s*```text\n(.*?)^```", after, re.M | re.S)
+    expected = re.match(r"\s*Output:\s*```text\n(.*?)^```", after, re.MULTILINE | re.DOTALL)
     assert expected is not None, "Every Python example needs an output block."
     run = subprocess.run(
         [sys.executable, "-"], input=code, check=True, capture_output=True, text=True, timeout=5
@@ -44,10 +48,13 @@ def test_every_function_has_a_complete_section(node: ast.FunctionDef) -> None:
     for arg in node.args.args:
         assert f"| `{arg.arg}` |" in section, (name, arg.arg)
     assert "| Name | Type | Unit | Meaning | Limits |" in section
-    assert "InvalidInputError" in section and "ValueError" in section
-    assert "NoValueError" in section and "ArithmeticError" in section
+    assert "InvalidInputError" in section
+    assert "ValueError" in section
+    assert "NoValueError" in section
+    assert "ArithmeticError" in section
     assert f"[`{name}`](#{name})" in README
-    assert "```python\n" in section and "```text\n" in section
+    assert "```python\n" in section
+    assert "```text\n" in section
 
 
 def test_shared_plain_words_and_page_frame() -> None:
@@ -61,7 +68,9 @@ def test_shared_plain_words_and_page_frame() -> None:
     assert checker["LANGUAGES"] == README.splitlines()[2]
     assert README.endswith(checker["FOOTER"])
     assert not checker["check_page"](
-        "python/README.md", README, [n.name for n in FUNCTIONS if not n.name.endswith("_f32")],
+        "python/README.md",
+        README,
+        [n.name for n in FUNCTIONS if not n.name.endswith("_f32")],
         paragraphs(shared),
     )
 
@@ -74,8 +83,11 @@ def test_pyproject_uses_the_readme_file() -> None:
     assert 0 < len(project["description"]) <= 120
     assert project["keywords"]
     for key, suffix in {
-        "Homepage": "", "Documentation": "/blob/main/python/README.md", "Repository": "",
-        "Issues": "/issues", "Changelog": "/blob/main/CHANGELOG.md",
+        "Homepage": "",
+        "Documentation": "/blob/main/python/README.md",
+        "Repository": "",
+        "Issues": "/issues",
+        "Changelog": "/blob/main/CHANGELOG.md",
     }.items():
         assert project["urls"][key] == base + suffix
     classifiers = project["classifiers"]
@@ -108,8 +120,14 @@ def test_sections_are_in_order() -> None:
     """Given the page, when read in order, then it guides installation through help."""
     assert README.startswith("# pyrmathviewfactor\n")
     assert re.findall(r"^## (.+)$", README, flags=re.MULTILINE) == [
-        "Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy",
-        "Release notes", "Help",
+        "Install",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
+        "Accuracy",
+        "Release notes",
+        "Help",
     ]
     assert "pip install pyrmathviewfactor" in README
     assert len(BLOCKS) >= len(SECTIONS) + 3
