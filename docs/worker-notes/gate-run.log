@@ -1645,4 +1645,25 @@ All checks passed!
 
 == Python: package tests under pytest (ctypes over the C library)
 ...ss................................................................... [ 25%]
-..............................ssssssssssssssss........................
+..............................ssssssssssssssss.......................... [ 51%]
+........................................................................ [ 77%]
+..............................................................s.         [100%]
+261 passed, 19 skipped in 11.23s
+
+== Python: pyo3 module (python/pyo3): fmt, build, clippy, error-map and parity tests
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling libm v0.2.16
+   Compiling libc v0.2.191
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-viewfactor v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-viewfactor-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work/capi)
+   Compiling pyo3-macros v0.30.1
