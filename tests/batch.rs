@@ -1,10 +1,16 @@
 //! Batch functions: each lane has the bits or the error of the scalar function.
 
+#![expect(
+    dead_code,
+    reason = "the shared helpers are used in part by each test file"
+)]
+
 mod common;
 
+use ricemath_viewfactor::relations::two_surface_exchange;
 use ricemath_viewfactor::{
     BatchError, Error, Float, batch_kernel, concentric_spheres, concentric_spheres_batch,
-    reciprocity, reciprocity_batch, two_surface_exchange, two_surface_exchange_batch,
+    reciprocity, reciprocity_batch, two_surface_exchange_batch,
 };
 
 type Lane<T> = Result<T, Error>;
@@ -34,6 +40,26 @@ fn fixture<T: Float>(function: &str, n: usize) -> Vec<Vec<T>> {
     cols
 }
 
+/// The `two_surface_exchange` rows of the gray exchange data file: e1 e2 a1 a2 f12.
+fn exchange_rows<T: Float>() -> Vec<Vec<T>> {
+    let text = if T::MANTISSA_DIGITS == 53 {
+        include_str!("data/gray_exchange.tsv")
+    } else {
+        include_str!("data/gray_exchange_f32.tsv")
+    };
+    let mut cols = vec![Vec::new(); 5];
+    for line in text
+        .lines()
+        .filter(|l| l.starts_with("two_surface_exchange\t"))
+    {
+        for (c, f) in cols.iter_mut().zip(line.split('\t').skip(1)) {
+            c.push(T::from_f64(common::num(f)));
+        }
+    }
+    assert!(!cols[0].is_empty());
+    cols
+}
+
 fn unset<T: Float>(n: usize) -> Vec<Lane<T>> {
     vec![Err(Error::NoValue { reason: "unset" }); n]
 }
@@ -57,7 +83,7 @@ fn fixture_rows<T: Float>() {
         .collect();
     same(&out, &want);
 
-    let c = fixture::<T>("two_surface_exchange", 5);
+    let c = exchange_rows::<T>();
     let mut out = unset::<T>(c[0].len());
     let r = [&c[0][..], &c[1], &c[2], &c[3], &c[4]];
     two_surface_exchange_batch(r, &mut out).unwrap();
@@ -82,7 +108,7 @@ fn lane_counts<T: Float>() {
         let mut inner = Vec::new();
         let mut outer = Vec::new();
         for i in 0..n {
-            let k = T::from_f64(1.0 + i as f64);
+            let k = T::from_f64(1.0 + f64::from(u32::try_from(i).unwrap()));
             inner.push(k);
             outer.push(k + T::from_f64(1.0));
         }
