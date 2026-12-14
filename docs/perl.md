@@ -8,9 +8,19 @@ The Perl module is `Math::RiceMath::Viewfactor`. It calls the Rust core through 
 
 ## Install
 
-The module is not on CPAN, and no package registry has it. Build it from a copy of the repository (a checkout). Use Perl 5.20 or newer, on Linux or macOS. Install the Perl module FFI::Platypus 2.00 or newer with your usual Perl package manager. It is the only runtime need outside the Perl core. You also need a Rust toolchain to build the C library.
+Download the prebuilt C library from [the release page](https://github.com/ricemath/ricemath-viewfactor/releases). Set `RICEMATH_VIEWFACTOR_LIB` to its full path. You can also install the C library on your system and make it available to the Perl loader.
 
-From the repository root on Linux:
+Install the Perl module from CPAN:
+
+```sh
+cpanm Math::RiceMath::Viewfactor
+```
+
+See the [module page on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Viewfactor).
+
+Use Perl 5.20 or newer on Linux or macOS. The module needs FFI::Platypus 2.00 or newer.
+
+To build from source, clone the repository and run these commands from its root on Linux:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-viewfactor.git
@@ -21,15 +31,9 @@ perl -Iperl/lib perl/examples/example.pl
 ```
 
 - On macOS, use `target/release/libricemath_viewfactor_capi.dylib` instead.
-- Set `RICEMATH_VIEWFACTOR_LIB` to an absolute path **before** you load the module. Without it, the loader looks for the release library next to the source tree.
+- Set `RICEMATH_VIEWFACTOR_LIB` to an absolute path before you load the module. Without it, the loader looks for the release library next to the source tree.
 - A wrong path raises `Math::RiceMath::Viewfactor::Error::LibraryNotFound`. Its text gives the path that you chose and the default path.
 - To install the Perl files, run `perl Makefile.PL`, `make` and `make install` in the `perl/` folder. These commands do not build or copy the C library.
-
-Import line. The module exports nothing by default:
-
-```perl
-use Math::RiceMath::Viewfactor qw(parallel_rectangles reciprocity);
-```
 
 ## Quick start
 
