@@ -185,42 +185,23 @@ This prints 0.199825, 0.199825 and 0.381966, with labels on separate lines.
 
 =head1 DESCRIPTION
 
-A view factor is the share of radiation that leaves one surface and lands on another.
-This module calculates view factors, exchange factors and enclosure heat flows.
-It calls the verified Rust core through the C<ricemath-viewfactor-capi> C shared library
-with L<FFI::Platypus>. Get prebuilt libraries at L<https://github.com/ricemath/ricemath-viewfactor/releases> or set C<RICEMATH_VIEWFACTOR_LIB>. It provides 45 functions in double and single precision.
-Use one length unit in each call. Areas use its square. Angles are in radians.
-View factors and exchange factors have no unit.
+A view factor is the share of radiation that leaves one surface and lands on another. This module calculates view factors, exchange factors and enclosure heat flows. It calls the verified Rust core through the C<ricemath-viewfactor-capi> C shared library via L<FFI::Platypus>. It provides 45 functions in double and single precision. Use one length unit in each call. Areas use its square. Angles are in radians. View factors and exchange factors have no unit.
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or newer and L<FFI::Platypus> 2.00 or newer.
-First install the prebuilt C<ricemath-viewfactor-capi> shared library for your system from
-L<https://github.com/ricemath/ricemath-viewfactor/releases>.
-Set C<RICEMATH_VIEWFACTOR_LIB> to its absolute file path before loading this module.
-You can also put the library where the loader can find it.
-Then install the Perl module:
+Use Perl 5.20 or newer and L<FFI::Platypus> 2.00 or newer. Install the prebuilt C<ricemath-viewfactor-capi> shared library from L<https://github.com/ricemath/ricemath-viewfactor/releases>. Set C<RICEMATH_VIEWFACTOR_LIB> to its absolute path before loading this module, or put it where the loader can find it. Then install the Perl module:
 
     cpanm Math::RiceMath::Viewfactor
 
-A source installation uses C<perl Makefile.PL>, C<make> and C<make install> in the distribution.
-These commands do not build or copy the C library. No network is needed for the tests.
+A source installation uses C<perl Makefile.PL>, C<make> and C<make install>. These commands do not build or copy the C library.
 
 =head1 EXPORTS
 
-Nothing is exported by default. Request names from C<@EXPORT_OK>:
-
-    use Math::RiceMath::Viewfactor qw(coaxial_disks coaxial_disks_f32);
-
-Each function below is an optional export. The base name calculates in C<double>.
-The C<_f32> name rounds inputs to C<float> and calculates in C<float>.
+Nothing is exported by default. Request names from C<@EXPORT_OK> with C<use Math::RiceMath::Viewfactor qw(coaxial_disks coaxial_disks_f32);>.
 
 =head1 FUNCTIONS
 
-Each scalar function returns a Perl number. The enclosure solver returns C<undef>.
-The C<_f32> sections refer to the base function for the geometry, domains and errors.
-Import the names used in an example with C<use Math::RiceMath::Viewfactor qw(name);>. You can also use fully qualified names.
-All calls can throw the loader or Perl errors in L</ERRORS>.
+Import the names used in each example as shown in L</EXPORTS>, or use fully qualified names. Scalar functions return Perl numbers. The solver returns C<undef>. Base functions calculate in C<double>. The C<_f32> functions round inputs and calculate in C<float>. Their sections refer to the base function for geometry, domains, errors and examples. All calls can throw the loader or Perl errors in L</ERRORS>.
 
 =head2 cylinder_end_to_end
 
@@ -586,33 +567,13 @@ C<< parallel_cylinders_unequal_f32($r1, $r2, $d) >>. Single precision: use the i
 
 Catch exceptions with C<eval>. Save C<$@> at once. Use C<< ->isa >> to test the class. Each class below is under C<Math::RiceMath::Viewfactor::Error>:
 
-=over 4
+C<Math::RiceMath::Viewfactor::Error::InvalidInput>: an input is outside its domain. The first bad argument is named.
 
-=item C<Math::RiceMath::Viewfactor::Error::InvalidInput>
+C<Math::RiceMath::Viewfactor::Error::NoValue>: the inputs together give no valid result. Examples are overflow and a sum above one. The solver also throws this for a zero pivot.
 
-An input is outside its domain. The first bad argument is named.
+C<Math::RiceMath::Viewfactor::Error::NullPointer>: the C library received a null pointer. C<Math::RiceMath::Viewfactor::Error::Panic>: the Rust core panicked. C<Math::RiceMath::Viewfactor::Error::UnknownError>: the C library returned an unknown error kind. These faults should not occur with valid use.
 
-=item C<Math::RiceMath::Viewfactor::Error::NoValue>
-
-The inputs together give no valid result. Examples are overflow and a sum above one. The enclosure solver also throws this for a zero pivot.
-
-=item C<Math::RiceMath::Viewfactor::Error::NullPointer>
-
-The C library received a null pointer. This should not occur with valid Perl use.
-
-=item C<Math::RiceMath::Viewfactor::Error::Panic>
-
-The Rust core panicked. This should not occur with valid use.
-
-=item C<Math::RiceMath::Viewfactor::Error::UnknownError>
-
-The C library returned an unknown error kind. This should not occur with valid use.
-
-=item C<Math::RiceMath::Viewfactor::Error::LibraryNotFound>
-
-The loader did not find the shared library. The message gives the release page or names the invalid C<RICEMATH_VIEWFACTOR_LIB> path. This error has no C detail fields.
-
-=back
+C<Math::RiceMath::Viewfactor::Error::LibraryNotFound>: the loader did not find the shared library. Its message gives the release page or names the invalid C<RICEMATH_VIEWFACTOR_LIB> path. This error has no C detail fields.
 
 Errors stringify to their message. C errors have hash fields and methods named C<status>, C<kind>, C<kind_name>, C<position>, C<field> and C<reason>. C<status> preserves the C status code. C<kind> is its low byte. C<kind_name> is the C error name. C<position> is the C argument position, counted from zero, or C<undef>. C<field> preserves the core input name. C<reason> explains the failure. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> are present only when the C detail sets them. Otherwise their methods return C<undef>. C<throw> throws a blessed field hash. C<from_detail> builds the subclass from a C status, detail record and kind name. Each call uses separate detail storage. There is no stored last error.
 

@@ -5,7 +5,6 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use File::Find;
-use File::Spec;
 use File::Temp qw(tempfile);
 use FindBin    qw($Bin);
 use Pod::Checker;
@@ -20,8 +19,8 @@ sub read_text {
     return $text;
 }
 
-my $root = File::Spec->rel2abs( File::Spec->catdir( $Bin, File::Spec->updir ) );
-my $lib  = File::Spec->catdir( $root, 'lib' );
+my $root = "$Bin/..";
+my $lib  = "$root/lib";
 my @modules;
 find(
     { no_chdir => 1, wanted => sub { push @modules, $File::Find::name if /[.]pm\z/msx; return; } },
@@ -35,7 +34,7 @@ for my $path ( sort @modules ) {
     is( $checker->num_errors,   0, "$path POD errors" );
     is( $checker->num_warnings, 0, "$path POD warnings" );
 }
-my $source   = read_text( File::Spec->catfile( $lib, qw(Math RiceMath Viewfactor.pm) ) );
+my $source   = read_text("$lib/Math/RiceMath/Viewfactor.pm");
 my ($pod)    = $source =~ /^__END__\n(.*)\z/msx;
 my @required = (
     'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
@@ -57,13 +56,9 @@ croak $error
     || ( defined $ENV{RICEMATH_VIEWFACTOR_LIB} && length $ENV{RICEMATH_VIEWFACTOR_LIB} ) );
 {
     local @INC = ( $lib, @INC );
-    if ($native) {
-        require Math::RiceMath::Viewfactor;
-    }
-    else {
-        local *Math::RiceMath::Viewfactor::FFI::available = sub { return 0; };
-        require Math::RiceMath::Viewfactor;
-    }
+    local *Math::RiceMath::Viewfactor::FFI::available
+        = $native ? \&Math::RiceMath::Viewfactor::FFI::available : sub { return 0; };
+    require Math::RiceMath::Viewfactor;
 }
 
 # Given every export, when reading its heading, then documentation is non-empty.
@@ -93,7 +88,7 @@ SKIP: {
     ok( close($run), 'SYNOPSIS exits successfully' );
     like( $output // q{}, qr/\S/msx, 'SYNOPSIS prints results' );
 }
-my $changes = File::Spec->catfile( $root, 'Changes' );
+my $changes = "$root/Changes";
 ok( -f $changes, 'Changes ships with the distribution' );
 my $version = $Math::RiceMath::Viewfactor::VERSION;
 $version =~ s/\Av//msx;
