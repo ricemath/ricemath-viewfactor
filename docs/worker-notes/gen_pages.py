@@ -138,7 +138,7 @@ def go_args(name, T):
         return f"{rect(T, 0, 1)}, {rect(T, 0, 1)}"
     if name == "sphere_to_triangle":
         return f"[3]{T}{{0, 0, 1}}, [3]{T}{{1, 0, 1}}, [3]{T}{{0, 1, 1}}"
-    return ", ".join(SC[name].split())
+    return ", ".join(v if "." in v else v + ".0" for v in SC[name].split())
 
 
 def perl_args(name):
@@ -175,7 +175,7 @@ def example(name, lang):
 
 
 def run_go(blocks):
-    with tempfile.TemporaryDirectory(dir=ROOT) as d:
+    with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         (d / "go.mod").write_text("module docrun\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-viewfactor-rust/go v0.0.0\n\n"
                                   f"replace github.com/ricemath/ricemath-viewfactor-rust/go => {ROOT / 'go'}\n")
