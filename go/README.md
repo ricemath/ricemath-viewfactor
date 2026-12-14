@@ -54,25 +54,15 @@ is no value: true
 reason: the reciprocity result is greater than 1
 ```
 
-This is a complete program. It uses a very thin can. The result is a very small number:
+This program uses a very thin can. The result is a very small number:
 
 ```go
-package main
-
-import (
-	"fmt"
-
-	viewfactor "ricemath.com/viewfactor"
-)
-
-func main() {
-	// Radius and height use the same length unit.
-	f, err := viewfactor.CylinderEndToEnd(1e-8, 1.0)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("cylinder end to end: %.10g\n", f)
+// Radius and height use the same length unit.
+f, err := viewfactor.CylinderEndToEnd(1e-8, 1.0)
+if err != nil {
+	panic(err)
 }
+fmt.Printf("cylinder end to end: %.10g\n", f)
 ```
 
 ```text
