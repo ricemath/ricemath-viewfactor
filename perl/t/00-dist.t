@@ -39,7 +39,8 @@ my $scratch = qr{^(?:blib|pm_to_blib|Makefile$|MYMETA|META[.](?:yml|json)$)}msx;
 my @missing = grep { !$listed{$_} && $_ !~ $scratch } sort keys %on_disk;
 is( \@missing, [], 'every file of perl/ is in MANIFEST' );
 
-my @gone = grep { $_ !~ m{\AMETA[.](?:yml|json)\z}msx && !-e File::Spec->catfile( $root, $_ ) } sort keys %listed;
+my @gone = grep { $_ !~ m{\AMETA[.](?:yml|json)\z}msx && !-e File::Spec->catfile( $root, $_ ) }
+    sort keys %listed;
 is( \@gone, [], 'every MANIFEST line exists' );
 
 my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
