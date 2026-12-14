@@ -93,7 +93,8 @@ fn tag_builds_have_pinned_actions_targets_and_checksums() -> Result<(), Box<dyn 
 }
 
 #[test]
-fn manual_release_and_removed_action_pins_are_rejected() -> Result<(), Box<dyn core::error::Error>> {
+fn manual_release_and_removed_action_pins_are_rejected() -> Result<(), Box<dyn core::error::Error>>
+{
     let workflow = read(".github/workflows/c-release.yml")?;
     assert!(release_guarded(&workflow));
     for unsafe_guard in [
