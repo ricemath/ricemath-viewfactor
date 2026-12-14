@@ -1,0 +1,148 @@
+//! Batch functions: slices in, slices out. Each lane has the bits (or the error) of the
+//! scalar function for that element. The lanes run in chunks of at most 64; nothing is
+//! allocated.
+
+mod kernel;
+
+use core::fmt;
+
+use crate::error::Error;
+use crate::float::Float;
+use crate::relations::{reciprocity, two_surface_exchange};
+use crate::sphere_views::concentric_spheres;
+
+/// A slice length that does not match the others.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum BatchError {
+    /// An input slice and the output slice differ in length. Nothing was written.
+    LengthMismatch {
+        /// The name of the argument with the wrong length.
+        name: &'static str,
+        /// The length of the first input slice.
+        expected: usize,
+        /// The length found.
+        found: usize,
+    },
+}
+
+impl fmt::Display for BatchError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::LengthMismatch {
+                name,
+                expected,
+                found,
+            } => write!(f, "slice {name} has length {found}, expected {expected}"),
+        }
+    }
+}
+
+impl core::error::Error for BatchError {}
+
+/// The name of the lane kernel in use: `"scalar"`.
+#[must_use]
+pub const fn batch_kernel() -> &'static str {
+    kernel::name()
+}
+
+/// Checks that each named slice has the length of the first.
+fn check<const N: usize>(lens: [(&'static str, usize); N]) -> Result<(), BatchError> {
+    let expected = lens.first().map_or(0, |l| l.1);
+    for (name, found) in lens {
+        if found != expected {
+            return Err(BatchError::LengthMismatch {
+                name,
+                expected,
+                found,
+            });
+        }
+    }
+    Ok(())
+}
+
+/// [`concentric_spheres`] for many pairs of radii.
+///
+/// # Errors
+/// [`BatchError::LengthMismatch`] if `r_inner`, `r_outer` and `out` differ in length;
+/// `out` is not written then. Each lane holds the result or the [`Error`] of the scalar function.
+///
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::{Error, concentric_spheres_batch};
+/// let mut out = [Err(Error::NoValue { reason: "" }); 2];
+/// concentric_spheres_batch(&[1.0_f64, 1.0], &[2.0, 4.0], &mut out).unwrap();
+/// assert_eq!(out, [Ok(0.25), Ok(0.0625)]);
+/// ```
+pub fn concentric_spheres_batch<T: Float>(
+    r_inner: &[T],
+    r_outer: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    check([
+        ("r_inner", r_inner.len()),
+        ("r_outer", r_outer.len()),
+        ("out", out.len()),
+    ])?;
+    kernel::lanes2(r_inner, r_outer, out, concentric_spheres::<T>);
+    Ok(())
+}
+
+/// [`reciprocity`] for many triples.
+///
+/// # Errors
+/// [`BatchError::LengthMismatch`] if `f12`, `a1`, `a2` and `out` differ in length;
+/// `out` is not written then. Each lane holds the result or the [`Error`] of the scalar function.
+///
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::{Error, reciprocity_batch};
+/// let mut out = [Err(Error::NoValue { reason: "" }); 1];
+/// reciprocity_batch(&[1.0_f64], &[1.0], &[4.0], &mut out).unwrap();
+/// assert_eq!(out, [Ok(0.25)]);
+/// ```
+pub fn reciprocity_batch<T: Float>(
+    f12: &[T],
+    a1: &[T],
+    a2: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    check([
+        ("f12", f12.len()),
+        ("a1", a1.len()),
+        ("a2", a2.len()),
+        ("out", out.len()),
+    ])?;
+    kernel::lanes3(f12, a1, a2, out, reciprocity::<T>);
+    Ok(())
+}
+
+/// [`two_surface_exchange`] for many inputs, given as `[e1, e2, a1, a2, f12]`.
+///
+/// # Errors
+/// [`BatchError::LengthMismatch`] if an input slice and `out` differ in length;
+/// `out` is not written then. Each lane holds the result or the [`Error`] of the scalar function.
+///
+/// # Examples
+/// ```
+/// use ricemath_viewfactor::{Error, two_surface_exchange_batch};
+/// let mut out = [Err(Error::NoValue { reason: "" }); 1];
+/// two_surface_exchange_batch([&[1.0_f64], &[1.0], &[1.0], &[2.0], &[0.5]], &mut out).unwrap();
+/// assert_eq!(out, [Ok(0.5)]);
+/// ```
+pub fn two_surface_exchange_batch<T: Float>(
+    inputs: [&[T]; 5],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    let [e1, e2, a1, a2, f12] = inputs;
+    check([
+        ("e1", e1.len()),
+        ("e2", e2.len()),
+        ("a1", a1.len()),
+        ("a2", a2.len()),
+        ("f12", f12.len()),
+        ("out", out.len()),
+    ])?;
+    kernel::lanes5(inputs, out, two_surface_exchange::<T>);
+    Ok(())
+}
