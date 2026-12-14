@@ -29,7 +29,7 @@ When two surfaces are at different temperatures, heat travels between them as ra
 
 ## Install
 
-The C library is in this repository only. It is in no package registry. Build it from a checkout:
+The C library is in no package registry. To build it from a checkout:
 
 ```sh
 cargo build --release -p ricemath-viewfactor-capi
@@ -57,6 +57,42 @@ Or with the shared library:
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_viewfactor_capi -lm -o prog
 LD_LIBRARY_PATH=target/release ./prog
 ```
+
+## Prebuilt archives
+
+Get release archives from <https://github.com/ricemath/ricemath-viewfactor/releases>.
+Tags `v<version>` and `c-v<version>` build the C archives.
+A manual workflow run builds archives for inspection only.
+
+The archive name is `ricemath-viewfactor-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-viewfactor-capi-<version>-<target>.zip`.
+
+| Target | System |
+| --- | --- |
+| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc |
+| `x86_64-apple-darwin` | macOS, Intel |
+| `aarch64-apple-darwin` | macOS, Apple silicon |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC |
+
+Each archive has one folder with the same base name.
+The folder contains `include/ricemath_viewfactor.h`, the shared and static libraries
+in `lib/`, and `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+The Windows archive also contains the DLL import library.
+Use the libraries for your target system.
+The Linux libraries need glibc from Ubuntu 24.04 or a compatible system.
+
+Download `SHA256SUMS.txt` and all five archives to one folder.
+Run this command in that folder before you extract an archive:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+On macOS, use `shasum -a 256 -c SHA256SUMS.txt` if `sha256sum` is not installed.
+On Windows, run the command in a shell that has `sha256sum`, such as Git Bash.
+The checksums detect file changes during download.
 
 ## Quick start
 
