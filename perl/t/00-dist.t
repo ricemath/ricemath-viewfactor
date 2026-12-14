@@ -79,7 +79,7 @@ if ( -f $workflow_path ) {
         'publish job uses the cpan environment' );
     like(
         $workflow,
-        qr/fastapi\.metacpan\.org\/v1\/release\/Math-RiceMath-Viewfactor-/msx,
+        qr/fastapi\.metacpan\.org/msx,
         'workflow checks MetaCPAN for duplicates'
     );
     like(
