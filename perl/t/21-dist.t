@@ -15,6 +15,9 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, File::Spec->updir, File::Spec->updir, '.git' );
+
 my $make         = $Config{make} || 'make';
 my @paths        = File::Spec->path();
 my ($executable) = grep { -x $_ && !-d $_ }
@@ -47,7 +50,7 @@ is( system( $^X,         'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
 is( system( $executable, 'distcheck' ),   0, 'make distcheck succeeds' );
 is( system( $executable, 'dist' ),        0, 'make dist succeeds' );
 my @archives = glob '*.tar.gz';
-is( scalar @archives, 1, 'one distribution tarball' );
+is( \@archives, ['Math-RiceMath-Viewfactor-v0.1.1.tar.gz'], 'one distribution tarball' );
 
 if (@archives) {
     my $archive  = Archive::Tar->new( $archives[0], 1 );

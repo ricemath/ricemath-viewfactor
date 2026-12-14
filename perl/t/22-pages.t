@@ -7,6 +7,9 @@ use Test2::V0;
 use File::Spec;
 use FindBin qw($Bin);
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, File::Spec->updir, File::Spec->updir, '.git' );
+
 sub read_text {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
