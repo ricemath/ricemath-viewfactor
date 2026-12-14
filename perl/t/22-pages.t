@@ -15,10 +15,10 @@ sub read_text {
     return $text;
 }
 
-my $root = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
-my $lib  = File::Spec->catdir( $root, 'perl', 'lib' );
+my $root = File::Spec->catdir( $Bin,  File::Spec->updir, File::Spec->updir );
+my $lib  = File::Spec->catdir( $root, 'perl',            'lib' );
 my $page = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
-my $go   = read_text( File::Spec->catfile( $root, 'go', 'README.md' ) );
+my $go   = read_text( File::Spec->catfile( $root, 'go',   'README.md' ) );
 ( $page, undef ) = split /^\#\#\ Technical\ notes$/msx, $page, 2;
 
 # Given the page, when its blocks are paired, then each Perl block has a text block after it.
@@ -60,7 +60,7 @@ SKIP: {
 my %go_out;
 while ( $go =~ /^\#\#\#\ `(\w+)`\n.*?```text\n(.*?)```/gmsx ) { $go_out{ lc $1 } = $2 }
 for my $name (@names) {
-    my ($section) = $page =~ /^\#\#\#\ `\Q$name\E`\n(.*?)(?=^\#\#\#\ |^\#\#\ )/msx;
+    my ($section) = $page    =~ /^\#\#\#\ `\Q$name\E`\n(.*?)(?=^\#\#\#\ |^\#\#\ )/msx;
     my ($shown)   = $section =~ /```text\n(.*?)```/msx;
     ( my $key = $name ) =~ s/_//gmsx;
     my $want = $go_out{$key};
