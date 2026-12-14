@@ -72,6 +72,9 @@ Angles are in radians: pi radians is a half turn.
 View factors and exchange factors have no unit.
 The package does not convert units.
 A closed form is a formula that gives the result directly.
+Reciprocity links opposite directions: `area1 * F12 = area2 * F21`.
+The summation rule says that view factors from one surface in an enclosure add up to 1.
+Hottel's crossed strings use distances between strip ends to find a view factor.
 Coaxial shapes share a centre line.
 Concentric shapes share a centre.
 An annulus is a flat ring.
@@ -96,7 +99,6 @@ The `_f32` form in each section has the same input limits and result meaning.
 - [`perpendicular_rectangles`](#perpendicular_rectangles): perpendicular rectangles with a common edge.
 - [`parallel_rectangles_offset`](#parallel_rectangles_offset): parallel rectangles with offsets (two `Rect` values).
 - [`perpendicular_rectangles_offset`](#perpendicular_rectangles_offset): perpendicular rectangles with offsets (two `Rect` values).
-
 
 **Disks and annuli**
 
@@ -160,9 +162,171 @@ The `_f32` form in each section has the same input limits and result meaning.
 - [`shielded_plates_exchange`](#shielded_plates_exchange): parallel gray plates with radiation shields.
 - [`gray_enclosure_heat_flows`](#gray_enclosure_heat_flows): heat flows in a gray enclosure.
 
-
 All functions return a `float`, except `gray_enclosure_heat_flows`.
 That function returns `None` and fills two lists that you supply.
+
+### parallel_rectangles
+
+**In plain words:** How much of the radiation that leaves one rectangle lands on an equal rectangle that faces it straight on? Use it for two walls, panels or plates of the same size that face each other.
+
+**Call:**
+
+`parallel_rectangles(a: float, b: float, c: float) -> float`
+
+`parallel_rectangles_f32(a: float, b: float, c: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | `float` | length | First side of both rectangles. | Finite and greater than 0. |
+| `b` | `float` | length | Second side of both rectangles. | Finite and greater than 0. |
+| `c` | `float` | length | Distance between the two rectangles. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.parallel_rectangles(1.0, 1.0, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.199825
+```
+
+**Method:** It uses the closed form for equal, directly opposed rectangles, written so that it stays accurate for small and large rectangles.
+
+### perpendicular_rectangles
+
+**In plain words:** How much of the radiation that leaves one rectangle lands on a second rectangle that meets it at a right angle along a shared edge? Use it for a floor and a wall, or two sides of a box.
+
+**Call:**
+
+`perpendicular_rectangles(w: float, h: float, l: float) -> float`
+
+`perpendicular_rectangles_f32(w: float, h: float, l: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `w` | `float` | length | Width of the first rectangle, across the shared edge. | Finite and greater than 0. |
+| `h` | `float` | length | Height of the second rectangle, away from the shared edge. | Finite and greater than 0. |
+| `l` | `float` | length | Length of the shared edge. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.perpendicular_rectangles(1.0, 1.0, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.200044
+```
+
+**Method:** It uses the closed form for two rectangles with a common edge at a right angle.
+
+### parallel_rectangles_offset
+
+**In plain words:** How much of the radiation that leaves one rectangle lands on a second parallel rectangle that can be shifted sideways and can have another size? Use it for any two parallel rectangles.
+
+**Call:**
+
+`parallel_rectangles_offset(r1: Rect, r2: Rect, z: float) -> float`
+
+`parallel_rectangles_offset_f32(r1: Rect, r2: Rect, z: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r1` | `Rect` | lengths | Source rectangle in the plane z = 0. | All fields finite; `x0 < x1` and `y0 < y1`. |
+| `r2` | `Rect` | lengths | Target rectangle in a parallel plane at distance `z`. | All fields finite; `x0 < x1` and `y0 < y1`. |
+| `z` | `float` | length | Distance between the two planes. | Finite and greater than 0. |
+
+`Rect(x0: float, x1: float, y0: float, y1: float)` is an immutable rectangle object.
+Its fields are lengths in the same unit:
+
+| Field | Type | Meaning | Limits |
+| --- | --- | --- | --- |
+| `x0` | `float` | Lower x bound. | Finite; less than `x1`. |
+| `x1` | `float` | Upper x bound. | Finite; greater than `x0`. |
+| `y0` | `float` | Lower y bound. | Finite; less than `y1`. |
+| `y1` | `float` | Upper y bound. | Finite; greater than `y0`. |
+
+The constructor stores these fields. The calculation checks their limits.
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.parallel_rectangles_offset(vf.Rect(0.0, 1.0, 0.0, 1.0), vf.Rect(0.5, 1.5, 0.0, 1.0), 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.160030
+```
+
+**Method:** It adds and subtracts the closed form for corner pieces of the two rectangles.
+
+### perpendicular_rectangles_offset
+
+**In plain words:** How much of the radiation that leaves one rectangle lands on another rectangle in a plane at a right angle? The rectangles can have different sizes and positions.
+
+**Call:**
+
+`perpendicular_rectangles_offset(r1: Rect, r2: Rect) -> float`
+
+`perpendicular_rectangles_offset_f32(r1: Rect, r2: Rect) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r1` | `Rect` | lengths | Source in z = 0; x is distance from the shared plane edge. | Finite ordered bounds; `x0 >= 0`. |
+| `r2` | `Rect` | lengths | Target in x = 0; its x fields give z; its y fields give y. | Finite ordered bounds; `x0 >= 0`. |
+
+**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.perpendicular_rectangles_offset(vf.Rect(0.0, 1.0, 0.0, 1.0), vf.Rect(0.0, 2.0, 0.5, 1.5)):.6f}")
+```
+
+Output:
+
+```text
+0.160253
+```
+
+**Method:** It adds and subtracts 16 corner terms for perpendicular rectangles.
 
 ### coaxial_disks
 
@@ -184,9 +348,9 @@ That function returns `None` and fills two lists that you supply.
 
 **Result:** `float`. The view factor: a number from 0 to 1 with no unit.
 
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Lengths below are in metres.
 
 ```python
 import pyrmathviewfactor as vf
@@ -223,9 +387,9 @@ Output:
 
 **Result:** `float`. The view factor: a number from 0 to 1 with no unit.
 
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Lengths below are in metres.
 
 ```python
 import pyrmathviewfactor as vf
@@ -240,506 +404,6 @@ Output:
 ```
 
 **Method:** It takes the view factor of the disk to a disk of the outer radius and removes the part for a disk of the inner radius.
-
-### cylinder_end_to_end
-
-**In plain words:** How much of the radiation that leaves one flat end of a can lands on the other flat end? Use it for a can-shaped oven, tank or cavity.
-
-**Call:**
-
-`cylinder_end_to_end(r: float, h: float) -> float`
-
-`cylinder_end_to_end_f32(r: float, h: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r` | `float` | length | Radius of the cylinder. | Finite and greater than 0. |
-| `h` | `float` | length | Height of the cylinder (distance between the two end disks). | Finite and greater than 0. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.cylinder_end_to_end(1.0, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.381966
-```
-
-**Method:** It uses the closed form for two coaxial disks of the same radius.
-
-### cylinder_end_to_side
-
-**In plain words:** How much of the radiation that leaves one flat end of a can lands on the curved side wall? Use it when you need the share of an end that reaches the wall.
-
-**Call:**
-
-`cylinder_end_to_side(r: float, h: float) -> float`
-
-`cylinder_end_to_side_f32(r: float, h: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r` | `float` | length | Radius of the cylinder. | Finite and greater than 0. |
-| `h` | `float` | length | Height of the cylinder (distance between the two end disks). | Finite and greater than 0. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.cylinder_end_to_side(1.0, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.618034
-```
-
-**Method:** It uses the summation rule: what does not reach the other end reaches the side.
-
-### cylinder_side_to_end
-
-**In plain words:** How much of the radiation that leaves the curved side wall lands on one flat end? Use it when you know the end-to-side value and need the reverse direction.
-
-**Call:**
-
-`cylinder_side_to_end(r: float, h: float) -> float`
-
-`cylinder_side_to_end_f32(r: float, h: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r` | `float` | length | Radius of the cylinder. | Finite and greater than 0. |
-| `h` | `float` | length | Height of the cylinder (distance between the two end disks). | Finite and greater than 0. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.cylinder_side_to_end(1.0, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.309017
-```
-
-**Method:** It uses reciprocity with the area of the side and the area of the end.
-
-### cylinder_side_to_self
-
-**In plain words:** How much of the radiation that leaves the curved side wall lands on the side wall itself? A curved wall can see itself across the inside of the can.
-
-**Call:**
-
-`cylinder_side_to_self(r: float, h: float) -> float`
-
-`cylinder_side_to_self_f32(r: float, h: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r` | `float` | length | Radius of the cylinder. | Finite and greater than 0. |
-| `h` | `float` | length | Height of the cylinder (distance between the two end disks). | Finite and greater than 0. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.cylinder_side_to_self(1.0, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.381966
-```
-
-**Method:** It uses the summation rule: the side sees itself and the two ends.
-
-### element_to_parallel_rectangle
-
-**In plain words:** How much of the radiation that leaves a small patch lands on a rectangle that is parallel to the patch? The patch is straight under one corner of the rectangle. Use it for a sensor or a person near a hot wall.
-
-**Call:**
-
-`element_to_parallel_rectangle(a: float, b: float, c: float) -> float`
-
-`element_to_parallel_rectangle_f32(a: float, b: float, c: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `a` | `float` | length | First side of the rectangle. | Finite and greater than 0. |
-| `b` | `float` | length | Second side of the rectangle. | Finite and greater than 0. |
-| `c` | `float` | length | Distance from the patch to the plane of the rectangle. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.element_to_parallel_rectangle(1.0, 1.0, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.138532
-```
-
-**Method:** It uses the closed form for a small element and a parallel rectangle.
-
-### element_to_perpendicular_rectangle
-
-**In plain words:** How much of the radiation that leaves a small patch lands on a rectangle that stands at a right angle to the patch? Use it for a small spot on a floor and a wall.
-
-**Call:**
-
-`element_to_perpendicular_rectangle(a: float, b: float, c: float) -> float`
-
-`element_to_perpendicular_rectangle_f32(a: float, b: float, c: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `a` | `float` | length | Length of the rectangle side that lies in the plane of the patch. | Finite and greater than 0. |
-| `b` | `float` | length | Height of the rectangle, away from the plane of the patch. | Finite and greater than 0. |
-| `c` | `float` | length | Distance from the patch to the plane of the rectangle. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.element_to_perpendicular_rectangle(1.0, 1.0, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.055734
-```
-
-**Method:** It uses a closed form with two positive terms, so it stays accurate for a low rectangle.
-
-### element_to_coaxial_disk
-
-**In plain words:** How much of the radiation that leaves a small patch lands on a round plate that faces it, with the plate centre straight above the patch? Use it for a small sensor under a round lamp or window.
-
-**Call:**
-
-`element_to_coaxial_disk(r: float, h: float) -> float`
-
-`element_to_coaxial_disk_f32(r: float, h: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r` | `float` | length | Radius of the disk. | Finite and greater than 0. |
-| `h` | `float` | length | Distance from the patch to the disk. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.element_to_coaxial_disk(1.0, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.500000
-```
-
-**Method:** It uses the closed form: the square of the ratio r over h, divided by one plus that square.
-
-### element_to_sphere
-
-**In plain words:** How much of the radiation that leaves a small patch lands on a ball in front of it? The patch faces the ball centre. Use it for a small sensor and a ball-shaped source, such as a tank.
-
-**Call:**
-
-`element_to_sphere(r: float, d: float) -> float`
-
-`element_to_sphere_f32(r: float, d: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r` | `float` | length | Radius of the sphere. | Finite and greater than 0. |
-| `d` | `float` | length | Distance from the patch to the centre of the sphere. | Finite and greater than `r` (the patch is outside the ball). |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.element_to_sphere(0.1, 0.5):.6f}")
-```
-
-Output:
-
-```text
-0.040000
-```
-
-**Method:** It uses the closed form: the square of the ratio r over d.
-
-### parallel_rectangles_offset
-
-**In plain words:** How much of the radiation that leaves one rectangle lands on a second parallel rectangle that can be shifted sideways and can have another size? Use it for any two parallel rectangles.
-
-**Call:**
-
-`parallel_rectangles_offset(r1: Rect, r2: Rect, z: float) -> float`
-
-`parallel_rectangles_offset_f32(r1: Rect, r2: Rect, z: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r1` | `Rect` | lengths | First rectangle, given by the corners `x0`, `x1`, `y0`, `y1`. All four are finite, with `x0 < x1` and `y0 < y1`. | See limits below. |
-| `r2` | `Rect` | lengths | Second rectangle, with the same rules as `r1`. It lies in a plane parallel to the first. | See limits below. |
-| `z` | `float` | length | Distance between the two planes. | Finite and greater than 0. |
-
-`Rect(x0: float, x1: float, y0: float, y1: float)` is an immutable rectangle object.
-Its fields are lengths in the same unit:
-
-| Field | Type | Meaning | Limits |
-| --- | --- | --- | --- |
-| `x0` | `float` | Lower x bound. | Finite; less than `x1`. |
-| `x1` | `float` | Upper x bound. | Finite; greater than `x0`. |
-| `y0` | `float` | Lower y bound. | Finite; less than `y1`. |
-| `y1` | `float` | Upper y bound. | Finite; greater than `y0`. |
-
-The constructor stores these fields. The calculation checks their limits.
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.parallel_rectangles_offset(vf.Rect(0.0, 1.0, 0.0, 1.0), vf.Rect(0.5, 1.5, 0.0, 1.0), 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.160030
-```
-
-**Method:** It adds and subtracts the closed form for corner pieces of the two rectangles.
-
-### coaxial_cylinders_outer_to_inner
-
-**In plain words:** How much of the radiation that leaves the outer pipe lands on the inner pipe? The two pipes have the same centre line and length.
-
-**Call:**
-
-`coaxial_cylinders_outer_to_inner(r_inner: float, r_outer: float, l: float) -> float`
-
-`coaxial_cylinders_outer_to_inner_f32(r_inner: float, r_outer: float, l: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r_inner` | `float` | length | Inner radius. | Finite and greater than 0. |
-| `r_outer` | `float` | length | Outer radius. | Finite and greater than `r_inner`. |
-| `l` | `float` | length | Length of both cylinders. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.coaxial_cylinders_outer_to_inner(0.1, 0.2, 0.5):.6f}")
-```
-
-Output:
-
-```text
-0.429440
-```
-
-**Method:** It uses the closed form for finite coaxial cylinders.
-
-### coaxial_cylinders_inner_to_outer
-
-**In plain words:** How much of the radiation that leaves the inner pipe lands on the outer pipe? The two pipes have the same centre line and length.
-
-**Call:**
-
-`coaxial_cylinders_inner_to_outer(r_inner: float, r_outer: float, l: float) -> float`
-
-`coaxial_cylinders_inner_to_outer_f32(r_inner: float, r_outer: float, l: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r_inner` | `float` | length | Inner radius. | Finite and greater than 0. |
-| `r_outer` | `float` | length | Outer radius. | Finite and greater than `r_inner`. |
-| `l` | `float` | length | Length of both cylinders. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.coaxial_cylinders_inner_to_outer(0.1, 0.2, 0.5):.6f}")
-```
-
-Output:
-
-```text
-0.858880
-```
-
-**Method:** It uses reciprocity with the outer-to-inner closed form.
-
-### coaxial_cylinders_outer_to_self
-
-**In plain words:** How much of the radiation that leaves the outer pipe lands on the same outer pipe? The two pipes have the same centre line and length.
-
-**Call:**
-
-`coaxial_cylinders_outer_to_self(r_inner: float, r_outer: float, l: float) -> float`
-
-`coaxial_cylinders_outer_to_self_f32(r_inner: float, r_outer: float, l: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r_inner` | `float` | length | Inner radius. | Finite and greater than 0. |
-| `r_outer` | `float` | length | Outer radius. | Finite and greater than `r_inner`. |
-| `l` | `float` | length | Length of both cylinders. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.coaxial_cylinders_outer_to_self(0.1, 0.2, 0.5):.6f}")
-```
-
-Output:
-
-```text
-0.357046
-```
-
-**Method:** It uses the closed form for the outer cylindrical wall with the inner pipe shadow.
-
-### coaxial_cylinders_outer_to_end
-
-**In plain words:** How much of the radiation that leaves the outer pipe lands on one flat ring at an end? The two pipes have the same centre line and length.
-
-**Call:**
-
-`coaxial_cylinders_outer_to_end(r_inner: float, r_outer: float, l: float) -> float`
-
-`coaxial_cylinders_outer_to_end_f32(r_inner: float, r_outer: float, l: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r_inner` | `float` | length | Inner radius. | Finite and greater than 0. |
-| `r_outer` | `float` | length | Outer radius. | Finite and greater than `r_inner`. |
-| `l` | `float` | length | Length of both cylinders. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.coaxial_cylinders_outer_to_end(0.1, 0.2, 0.5):.6f}")
-```
-
-Output:
-
-```text
-0.106757
-```
-
-**Method:** It uses the enclosure summation rule with two equal annular ends.
 
 ### annulus_to_coaxial_disk
 
@@ -762,9 +426,9 @@ Output:
 
 **Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
 
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Lengths below are in metres.
 
 ```python
 import pyrmathviewfactor as vf
@@ -802,9 +466,9 @@ Output:
 
 **Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
 
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Lengths below are in metres.
 
 ```python
 import pyrmathviewfactor as vf
@@ -820,6 +484,344 @@ Output:
 
 **Method:** It uses disk subtraction for both rings and weights the source terms by their areas.
 
+### cylinder_end_to_end
+
+**In plain words:** How much of the radiation that leaves one flat end of a can lands on the other flat end? Use it for a can-shaped oven, tank or cavity.
+
+**Call:**
+
+`cylinder_end_to_end(r: float, h: float) -> float`
+
+`cylinder_end_to_end_f32(r: float, h: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `float` | length | Radius of the cylinder. | Finite and greater than 0. |
+| `h` | `float` | length | Height of the cylinder (distance between the two end disks). | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.cylinder_end_to_end(1.0, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.381966
+```
+
+**Method:** It uses the closed form for two coaxial disks of the same radius.
+
+### cylinder_end_to_side
+
+**In plain words:** How much of the radiation that leaves one flat end of a can lands on the curved side wall? Use it when you need the share of an end that reaches the wall.
+
+**Call:**
+
+`cylinder_end_to_side(r: float, h: float) -> float`
+
+`cylinder_end_to_side_f32(r: float, h: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `float` | length | Radius of the cylinder. | Finite and greater than 0. |
+| `h` | `float` | length | Height of the cylinder (distance between the two end disks). | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.cylinder_end_to_side(1.0, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.618034
+```
+
+**Method:** It uses the summation rule: what does not reach the other end reaches the side.
+
+### cylinder_side_to_end
+
+**In plain words:** How much of the radiation that leaves the curved side wall lands on one flat end? Use it when you know the end-to-side value and need the reverse direction.
+
+**Call:**
+
+`cylinder_side_to_end(r: float, h: float) -> float`
+
+`cylinder_side_to_end_f32(r: float, h: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `float` | length | Radius of the cylinder. | Finite and greater than 0. |
+| `h` | `float` | length | Height of the cylinder (distance between the two end disks). | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.cylinder_side_to_end(1.0, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.309017
+```
+
+**Method:** It uses reciprocity with the area of the side and the area of the end.
+
+### cylinder_side_to_self
+
+**In plain words:** How much of the radiation that leaves the curved side wall lands on the side wall itself? A curved wall can see itself across the inside of the can.
+
+**Call:**
+
+`cylinder_side_to_self(r: float, h: float) -> float`
+
+`cylinder_side_to_self_f32(r: float, h: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `float` | length | Radius of the cylinder. | Finite and greater than 0. |
+| `h` | `float` | length | Height of the cylinder (distance between the two end disks). | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.cylinder_side_to_self(1.0, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.381966
+```
+
+**Method:** It uses the summation rule: the side sees itself and the two ends.
+
+### coaxial_cylinders_outer_to_inner
+
+**In plain words:** How much of the radiation that leaves the outer pipe lands on the inner pipe? The two pipes have the same centre line and length.
+
+**Call:**
+
+`coaxial_cylinders_outer_to_inner(r_inner: float, r_outer: float, l: float) -> float`
+
+`coaxial_cylinders_outer_to_inner_f32(r_inner: float, r_outer: float, l: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r_inner` | `float` | length | Inner radius. | Finite and greater than 0. |
+| `r_outer` | `float` | length | Outer radius. | Finite and greater than `r_inner`. |
+| `l` | `float` | length | Length of both cylinders. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.coaxial_cylinders_outer_to_inner(0.1, 0.2, 0.5):.6f}")
+```
+
+Output:
+
+```text
+0.429440
+```
+
+**Method:** It uses the closed form for finite coaxial cylinders.
+
+### coaxial_cylinders_inner_to_outer
+
+**In plain words:** How much of the radiation that leaves the inner pipe lands on the outer pipe? The two pipes have the same centre line and length.
+
+**Call:**
+
+`coaxial_cylinders_inner_to_outer(r_inner: float, r_outer: float, l: float) -> float`
+
+`coaxial_cylinders_inner_to_outer_f32(r_inner: float, r_outer: float, l: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r_inner` | `float` | length | Inner radius. | Finite and greater than 0. |
+| `r_outer` | `float` | length | Outer radius. | Finite and greater than `r_inner`. |
+| `l` | `float` | length | Length of both cylinders. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.coaxial_cylinders_inner_to_outer(0.1, 0.2, 0.5):.6f}")
+```
+
+Output:
+
+```text
+0.858880
+```
+
+**Method:** It uses reciprocity with the outer-to-inner closed form.
+
+### coaxial_cylinders_outer_to_self
+
+**In plain words:** How much of the radiation that leaves the outer pipe lands on the same outer pipe? The two pipes have the same centre line and length.
+
+**Call:**
+
+`coaxial_cylinders_outer_to_self(r_inner: float, r_outer: float, l: float) -> float`
+
+`coaxial_cylinders_outer_to_self_f32(r_inner: float, r_outer: float, l: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r_inner` | `float` | length | Inner radius. | Finite and greater than 0. |
+| `r_outer` | `float` | length | Outer radius. | Finite and greater than `r_inner`. |
+| `l` | `float` | length | Length of both cylinders. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.coaxial_cylinders_outer_to_self(0.1, 0.2, 0.5):.6f}")
+```
+
+Output:
+
+```text
+0.357046
+```
+
+**Method:** It uses the closed form for the outer cylindrical wall with the inner pipe shadow.
+
+### coaxial_cylinders_outer_to_end
+
+**In plain words:** How much of the radiation that leaves the outer pipe lands on one flat ring at an end? The two pipes have the same centre line and length.
+
+**Call:**
+
+`coaxial_cylinders_outer_to_end(r_inner: float, r_outer: float, l: float) -> float`
+
+`coaxial_cylinders_outer_to_end_f32(r_inner: float, r_outer: float, l: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r_inner` | `float` | length | Inner radius. | Finite and greater than 0. |
+| `r_outer` | `float` | length | Outer radius. | Finite and greater than `r_inner`. |
+| `l` | `float` | length | Length of both cylinders. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.coaxial_cylinders_outer_to_end(0.1, 0.2, 0.5):.6f}")
+```
+
+Output:
+
+```text
+0.106757
+```
+
+**Method:** It uses the enclosure summation rule with two equal annular ends.
+
+### element_to_parallel_rectangle
+
+**In plain words:** How much of the radiation that leaves a small patch lands on a rectangle that is parallel to the patch? The patch is straight under one corner of the rectangle. Use it for a sensor or a person near a hot wall.
+
+**Call:**
+
+`element_to_parallel_rectangle(a: float, b: float, c: float) -> float`
+
+`element_to_parallel_rectangle_f32(a: float, b: float, c: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | `float` | length | First side of the rectangle. | Finite and greater than 0. |
+| `b` | `float` | length | Second side of the rectangle. | Finite and greater than 0. |
+| `c` | `float` | length | Distance from the patch to the plane of the rectangle. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.element_to_parallel_rectangle(1.0, 1.0, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.138532
+```
+
+**Method:** It uses the closed form for a small element and a parallel rectangle.
+
 ### element_to_parallel_rectangle_offset
 
 **In plain words:** How much of the radiation that leaves a small flat patch lands on a parallel rectangle that can be shifted sideways?
@@ -832,6 +834,8 @@ Output:
 
 **Inputs:**
 
+The patch is at the origin and faces +z. The target is in the plane z = c.
+
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `x0` | `float` | length | Lower x coordinate. | Finite; less than `x1`. |
@@ -842,9 +846,9 @@ Output:
 
 **Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
 
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Lengths below are in metres.
 
 ```python
 import pyrmathviewfactor as vf
@@ -860,6 +864,44 @@ Output:
 
 **Method:** It adds and subtracts four parallel rectangle corner terms.
 
+### element_to_perpendicular_rectangle
+
+**In plain words:** How much of the radiation that leaves a small patch lands on a rectangle that stands at a right angle to the patch? Use it for a small spot on a floor and a wall.
+
+**Call:**
+
+`element_to_perpendicular_rectangle(a: float, b: float, c: float) -> float`
+
+`element_to_perpendicular_rectangle_f32(a: float, b: float, c: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | `float` | length | Length of the rectangle side that lies in the plane of the patch. | Finite and greater than 0. |
+| `b` | `float` | length | Height of the rectangle, away from the plane of the patch. | Finite and greater than 0. |
+| `c` | `float` | length | Distance from the patch to the plane of the rectangle. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.element_to_perpendicular_rectangle(1.0, 1.0, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.055734
+```
+
+**Method:** It uses a closed form with two positive terms, so it stays accurate for a low rectangle.
+
 ### element_to_perpendicular_rectangle_offset
 
 **In plain words:** How much of the radiation that leaves a small flat patch lands on a rectangle in a plane at a right angle, with shifted edges?
@@ -872,6 +914,8 @@ Output:
 
 **Inputs:**
 
+The patch is at the origin and faces +z. The target is in the plane x = d. Its y and z bounds set its edges.
+
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `d` | `float` | length | Distance from the patch at the origin to the plane x = d. | Finite and greater than 0. |
@@ -882,9 +926,9 @@ Output:
 
 **Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
 
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Lengths below are in metres.
 
 ```python
 import pyrmathviewfactor as vf
@@ -899,6 +943,43 @@ Output:
 ```
 
 **Method:** It adds and subtracts four perpendicular rectangle corner terms.
+
+### element_to_coaxial_disk
+
+**In plain words:** How much of the radiation that leaves a small patch lands on a round plate that faces it, with the plate centre straight above the patch? Use it for a small sensor under a round lamp or window.
+
+**Call:**
+
+`element_to_coaxial_disk(r: float, h: float) -> float`
+
+`element_to_coaxial_disk_f32(r: float, h: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `float` | length | Radius of the disk. | Finite and greater than 0. |
+| `h` | `float` | length | Distance from the patch to the disk. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.element_to_coaxial_disk(1.0, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.500000
+```
+
+**Method:** It uses the closed form: the square of the ratio r over h, divided by one plus that square.
 
 ### element_to_parallel_disk_offset
 
@@ -920,9 +1001,9 @@ Output:
 
 **Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
 
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Lengths below are in metres.
 
 ```python
 import pyrmathviewfactor as vf
@@ -959,9 +1040,9 @@ Output:
 
 **Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
 
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Lengths below are in metres.
 
 ```python
 import pyrmathviewfactor as vf
@@ -977,118 +1058,612 @@ Output:
 
 **Method:** It uses a stable difference of the outer and inner off-axis disk forms.
 
-### perpendicular_rectangles_offset
+### element_to_sphere
 
-**In plain words:** How much of the radiation that leaves one rectangle lands on another rectangle in a plane at a right angle? The rectangles can have different sizes and positions.
+**In plain words:** How much of the radiation that leaves a small patch lands on a ball in front of it? The patch faces the ball centre. Use it for a small sensor and a ball-shaped source, such as a tank.
 
 **Call:**
 
-`perpendicular_rectangles_offset(r1: Rect, r2: Rect) -> float`
+`element_to_sphere(r: float, d: float) -> float`
 
-`perpendicular_rectangles_offset_f32(r1: Rect, r2: Rect) -> float`
+`element_to_sphere_f32(r: float, d: float) -> float`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `r1` | `Rect` | lengths | Source in z = 0; x is distance from the shared plane edge. | Finite ordered bounds; `x0 >= 0`. |
-| `r2` | `Rect` | lengths | Target in x = 0; its x fields give z; its y fields give y. | Finite ordered bounds; `x0 >= 0`. |
+| `r` | `float` | length | Radius of the sphere. | Finite and greater than 0. |
+| `d` | `float` | length | Distance from the patch to the centre of the sphere. | Finite and greater than `r` (the patch is outside the ball). |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.element_to_sphere(0.1, 0.5):.6f}")
+```
+
+Output:
+
+```text
+0.040000
+```
+
+**Method:** It uses the closed form: the square of the ratio r over d.
+
+### sphere_to_coaxial_disk
+
+**In plain words:** How much of the radiation that leaves a ball lands on a round plate that faces it, with the plate centre on the line through the ball centre? Use it for a lamp or a heat source and a round target.
+
+**Call:**
+
+`sphere_to_coaxial_disk(r: float, h: float) -> float`
+
+`sphere_to_coaxial_disk_f32(r: float, h: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `float` | length | Radius of the disk. | Finite and greater than 0. |
+| `h` | `float` | length | Distance from the centre of the sphere to the plane of the disk. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.sphere_to_coaxial_disk(1.0, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.146447
+```
+
+**Method:** It uses the closed form for a sphere and a coaxial disk.
+
+### sphere_to_coaxial_annulus
+
+**In plain words:** How much of the radiation that leaves a ball lands on a flat ring whose centre line passes through the ball centre?
+
+**Call:**
+
+`sphere_to_coaxial_annulus(r_inner: float, r_outer: float, h: float) -> float`
+
+`sphere_to_coaxial_annulus_f32(r_inner: float, r_outer: float, h: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r_inner` | `float` | length | Inner radius. | Finite and at least 0. |
+| `r_outer` | `float` | length | Outer radius. | Finite and greater than `r_inner`. |
+| `h` | `float` | length | Distance between planes, or from sphere centre to target plane. | Finite and greater than 0. |
 
 **Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
 
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Lengths below are in metres.
 
 ```python
 import pyrmathviewfactor as vf
 
-print(f"{vf.perpendicular_rectangles_offset(vf.Rect(0.0, 1.0, 0.0, 1.0), vf.Rect(0.0, 2.0, 0.5, 1.5)):.6f}")
+print(f"{vf.sphere_to_coaxial_annulus(0.2, 0.5, 1.0):.6f}")
 ```
 
 Output:
 
 ```text
-0.160253
+0.043077
 ```
 
-**Method:** It adds and subtracts 16 corner terms for perpendicular rectangles.
+**Method:** It uses a stable difference of the outer and inner sphere-to-disk forms.
 
-### parallel_rectangles
+### sphere_to_rectangle_corner
 
-**In plain words:** How much of the radiation that leaves one rectangle lands on an equal rectangle that faces it straight on? Use it for two walls, panels or plates of the same size that face each other.
+**In plain words:** How much of the radiation that leaves a ball lands on a rectangle, when the ball is straight above one corner of the rectangle? Put four such rectangles together to get a rectangle that is under the ball centre.
 
 **Call:**
 
-`parallel_rectangles(a: float, b: float, c: float) -> float`
+`sphere_to_rectangle_corner(a: float, b: float, h: float) -> float`
 
-`parallel_rectangles_f32(a: float, b: float, c: float) -> float`
+`sphere_to_rectangle_corner_f32(a: float, b: float, h: float) -> float`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `a` | `float` | length | First side of both rectangles. | Finite and greater than 0. |
-| `b` | `float` | length | Second side of both rectangles. | Finite and greater than 0. |
-| `c` | `float` | length | Distance between the two rectangles. | Finite and greater than 0. |
+| `a` | `float` | length | First side of the rectangle. | Finite and greater than 0. |
+| `b` | `float` | length | Second side of the rectangle. | Finite and greater than 0. |
+| `h` | `float` | length | Distance from the centre of the sphere to the plane of the rectangle. | Finite and greater than 0. |
 
 **Result:** `float`. The view factor: a number from 0 to 1 with no unit.
 
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Lengths below are in metres.
 
 ```python
 import pyrmathviewfactor as vf
 
-print(f"{vf.parallel_rectangles(1.0, 1.0, 1.0):.6f}")
+print(f"{vf.sphere_to_rectangle_corner(1.0, 1.0, 1.0):.6f}")
 ```
 
 Output:
 
 ```text
-0.199825
+0.041667
 ```
 
-**Method:** It uses the closed form for equal, directly opposed rectangles, written so that it stays accurate for small and large rectangles.
+**Method:** It uses the closed form with an arc tangent for a sphere and a rectangle.
 
-### perpendicular_rectangles
+### sphere_to_parallel_rectangle_offset
 
-**In plain words:** How much of the radiation that leaves one rectangle lands on a second rectangle that meets it at a right angle along a shared edge? Use it for a floor and a wall, or two sides of a box.
+**In plain words:** How much of the radiation that leaves a ball lands on a rectangle that can be shifted sideways from the ball centre?
 
 **Call:**
 
-`perpendicular_rectangles(w: float, h: float, l: float) -> float`
+`sphere_to_parallel_rectangle_offset(x0: float, x1: float, y0: float, y1: float, h: float) -> float`
 
-`perpendicular_rectangles_f32(w: float, h: float, l: float) -> float`
+`sphere_to_parallel_rectangle_offset_f32(x0: float, x1: float, y0: float, y1: float, h: float) -> float`
+
+**Inputs:**
+
+The sphere centre is at the origin. The target is in the plane z = h.
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x0` | `float` | length | Lower x coordinate. | Finite; less than `x1`. |
+| `x1` | `float` | length | Upper x coordinate. | Finite; greater than `x0`. |
+| `y0` | `float` | length | Lower y coordinate. | Finite; less than `y1`. |
+| `y1` | `float` | length | Upper y coordinate. | Finite; greater than `y0`. |
+| `h` | `float` | length | Distance to the target plane. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.sphere_to_parallel_rectangle_offset(-0.5, 0.5, -0.5, 0.5, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.064094
+```
+
+**Method:** It adds and subtracts four solid-angle corner terms and divides by four pi.
+
+### sphere_to_triangle
+
+**In plain words:** How much of the radiation that leaves a ball lands on a flat triangle? Give the three corners relative to the ball centre.
+
+**Call:**
+
+`sphere_to_triangle(p0: Sequence[float], p1: Sequence[float], p2: Sequence[float]) -> float`
+
+`sphere_to_triangle_f32(p0: Sequence[float], p1: Sequence[float], p2: Sequence[float]) -> float`
 
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `w` | `float` | length | Width of the first rectangle, across the shared edge. | Finite and greater than 0. |
-| `h` | `float` | length | Height of the second rectangle, away from the shared edge. | Finite and greater than 0. |
-| `l` | `float` | length | Length of the shared edge. | Finite and greater than 0. |
+| `p0` | `Sequence[float]` | lengths | Vertex [x, y, z] relative to the sphere centre. | Exactly 3 finite coordinates; triangle has nonzero area; its plane does not pass through the centre. |
+| `p1` | `Sequence[float]` | lengths | Vertex [x, y, z] relative to the sphere centre. | Exactly 3 finite coordinates; triangle has nonzero area; its plane does not pass through the centre. |
+| `p2` | `Sequence[float]` | lengths | Vertex [x, y, z] relative to the sphere centre. | Exactly 3 finite coordinates; triangle has nonzero area; its plane does not pass through the centre. |
 
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
 
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. `ValueError` means that a vertex does not have exactly three coordinates; supply [x, y, z]. `InvalidInputError` (`ValueError`) also means that the triangle has zero area or its plane passes through the centre; correct the vertices. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Lengths below are in metres.
 
 ```python
 import pyrmathviewfactor as vf
 
-print(f"{vf.perpendicular_rectangles(1.0, 1.0, 1.0):.6f}")
+print(f"{vf.sphere_to_triangle([0.0, 0.0, 1.0], [1.0, 0.0, 1.0], [0.0, 1.0, 1.0]):.6f}")
 ```
 
 Output:
 
 ```text
-0.200044
+0.027043
 ```
 
-**Method:** It uses the closed form for two rectangles with a common edge at a right angle.
+**Method:** It calculates the unsigned solid angle from the three vertex vectors and divides by four pi.
+
+### concentric_spheres
+
+**In plain words:** How much of the radiation that leaves the inside of a large ball lands on a smaller ball at its centre? Use it for a hot ball in a spherical shell.
+
+**Call:**
+
+`concentric_spheres(r_inner: float, r_outer: float) -> float`
+
+`concentric_spheres_f32(r_inner: float, r_outer: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r_inner` | `float` | length | Radius of the inner sphere. | Finite and greater than 0. |
+| `r_outer` | `float` | length | Radius of the outer sphere. | Finite, greater than 0 and greater than `r_inner`. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit. It is the share of the outer sphere that the inner sphere takes.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.concentric_spheres(0.1, 0.2):.6f}")
+```
+
+Output:
+
+```text
+0.250000
+```
+
+**Method:** It is the ratio of the two areas: the square of the inner radius over the square of the outer radius.
+
+### crossed_strings
+
+**In plain words:** How much of the radiation that leaves one strip lands on another strip, when you can measure the crossed and the uncrossed string lengths between the strip ends? Use it for any long enclosure with flat sides.
+
+**Call:**
+
+`crossed_strings(crossed: float, uncrossed: float, w1: float) -> float`
+
+`crossed_strings_f32(crossed: float, uncrossed: float, w1: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `crossed` | `float` | length | Sum of the lengths of the two crossed strings. | Finite and greater than 0. |
+| `uncrossed` | `float` | length | Sum of the lengths of the two uncrossed strings. | Finite and greater than 0. |
+| `w1` | `float` | length | Width of the first strip. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not a finite number greater than 0. `NoValueError` (`ArithmeticError`) when the result is outside the range 0 to 1 (the lengths do not fit one real shape), or is not finite. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.crossed_strings(2.8284271247461903, 2.0, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.414214
+```
+
+**Method:** It uses the crossed-strings rule of Hottel: crossed minus uncrossed, divided by two times the width.
+
+### parallel_strips
+
+**In plain words:** How much of the radiation that leaves one long strip lands on an equal strip that faces it straight on? Use it for two long walls or plates of the same width.
+
+**Call:**
+
+`parallel_strips(w: float, h: float) -> float`
+
+`parallel_strips_f32(w: float, h: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `w` | `float` | length | Width of both strips. | Finite and greater than 0. |
+| `h` | `float` | length | Distance between the strips. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.parallel_strips(1.0, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.414214
+```
+
+**Method:** It uses the closed form for two equal, directly opposed strips.
+
+### parallel_strips_offset
+
+**In plain words:** How much of the radiation that leaves one long strip lands on a parallel strip that can be shifted sideways and can have another width? Use it for any two parallel strips.
+
+**Call:**
+
+`parallel_strips_offset(w1: float, w2: float, s: float, h: float) -> float`
+
+`parallel_strips_offset_f32(w1: float, w2: float, s: float, h: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `w1` | `float` | length | Width of the first strip. | Finite and greater than 0. |
+| `w2` | `float` | length | Width of the second strip. | Finite and greater than 0. |
+| `s` | `float` | length | Sideways shift of the start of the second strip; it can be negative. | Finite number, any sign. |
+| `h` | `float` | length | Distance between the strips. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.parallel_strips_offset(1.0, 2.0, 0.5, 1.0):.6f}")
+```
+
+Output:
+
+```text
+0.444903
+```
+
+**Method:** It uses the crossed-strings rule on the four distances between the strip ends.
+
+### strips_common_edge
+
+**In plain words:** How much of the radiation that leaves one long strip lands on a second long strip that shares one edge with it and meets it at an angle? Use it for two walls of a long duct or a roof.
+
+**Call:**
+
+`strips_common_edge(w1: float, w2: float, angle: float) -> float`
+
+`strips_common_edge_f32(w1: float, w2: float, angle: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `w1` | `float` | length | Width of the first strip. | Finite and greater than 0. |
+| `w2` | `float` | length | Width of the second strip. | Finite and greater than 0. |
+| `angle` | `float` | radian | Angle between the two strips. | Finite, greater than 0 and less than pi. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.strips_common_edge(1.0, 2.0, 1.5707963267948966):.6f}")
+```
+
+Output:
+
+```text
+0.381966
+```
+
+**Method:** It uses the closed form for two strips with a common edge.
+
+### parallel_cylinders
+
+**In plain words:** How much of the radiation that leaves one long round pipe lands on an equal pipe next to it? Use it for two pipes or wires that run side by side.
+
+**Call:**
+
+`parallel_cylinders(r: float, d: float) -> float`
+
+`parallel_cylinders_f32(r: float, d: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `float` | length | Radius of both cylinders. | Finite and greater than 0. |
+| `d` | `float` | length | Distance between the two axes. | Finite and at least `2 r` (the pipes may touch, but not overlap). |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.parallel_cylinders(0.1, 0.3):.6f}")
+```
+
+Output:
+
+```text
+0.110696
+```
+
+**Method:** It uses the closed form for two equal cylinders.
+
+### parallel_cylinders_unequal
+
+**In plain words:** How much of the radiation that leaves one long pipe lands on a parallel pipe with a different radius?
+
+**Call:**
+
+`parallel_cylinders_unequal(r1: float, r2: float, d: float) -> float`
+
+`parallel_cylinders_unequal_f32(r1: float, r2: float, d: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r1` | `float` | length | Source cylinder radius. | Finite and greater than 0. |
+| `r2` | `float` | length | Target cylinder radius. | Finite and greater than 0. |
+| `d` | `float` | length | Distance between the cylinder axes. | Finite and at least `r1 + r2`. |
+
+**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.parallel_cylinders_unequal(0.1, 0.2, 0.5):.6f}")
+```
+
+Output:
+
+```text
+0.132125
+```
+
+**Method:** It uses Hottel's crossed strings with lengths of open and crossed belts around the cylinders.
+
+### concentric_cylinders
+
+**In plain words:** How much of the radiation that leaves the inside of a long outer pipe lands on a long inner pipe that has the same axis? Use it for a pipe in a pipe.
+
+**Call:**
+
+`concentric_cylinders(r_inner: float, r_outer: float) -> float`
+
+`concentric_cylinders_f32(r_inner: float, r_outer: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r_inner` | `float` | length | Radius of the inner cylinder. | Finite and greater than 0. |
+| `r_outer` | `float` | length | Radius of the outer cylinder. | Finite, greater than 0 and greater than `r_inner`. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.concentric_cylinders(0.1, 0.2):.6f}")
+```
+
+Output:
+
+```text
+0.500000
+```
+
+**Method:** It is the ratio of the two radii.
+
+### plane_to_tube_row
+
+**In plain words:** How much of the radiation that leaves a large flat wall lands on a row of equal tubes in front of it? Use it for a boiler wall with a row of tubes, or a heat exchanger.
+
+**Call:**
+
+`plane_to_tube_row(d: float, s: float) -> float`
+
+`plane_to_tube_row_f32(d: float, s: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `d` | `float` | length | Outer diameter of one tube. | Finite and greater than 0. |
+| `s` | `float` | length | Distance between the centres of two next tubes (the pitch). | Finite and at least `d`. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.plane_to_tube_row(0.05, 0.1):.6f}")
+```
+
+Output:
+
+```text
+0.657573
+```
+
+**Method:** It uses the closed form for one pitch of a tube row.
+
+### strip_to_cylinder
+
+**In plain words:** How much of the radiation that leaves a strip of a flat wall lands on a long pipe that runs parallel to the wall? Use it to find how much of a wall a pipe sees.
+
+**Call:**
+
+`strip_to_cylinder(r: float, b1: float, b2: float, c: float) -> float`
+
+`strip_to_cylinder_f32(r: float, b1: float, b2: float, c: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `float` | length | Radius of the cylinder. | Finite and greater than 0. |
+| `b1` | `float` | length | Start of the strip, measured on the plane from the foot of the pipe axis. | Finite number, any sign. |
+| `b2` | `float` | length | End of the strip. | Finite and greater than `b1`. |
+| `c` | `float` | length | Distance from the pipe axis to the plane. | Finite and greater than `r`. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.strip_to_cylinder(0.1, -0.5, 0.5, 0.3):.6f}")
+```
+
+Output:
+
+```text
+0.206075
+```
+
+**Method:** It uses the difference of two arc tangents, divided by the width of the strip.
 
 ### reciprocity
 
@@ -1110,9 +1685,9 @@ Output:
 
 **Result:** `float`. The view factor from surface 2 to surface 1: a number from 0 to 1 with no unit.
 
-**Errors:** `InvalidInputError` (`ValueError`) when an input is outside the range above. `NoValueError` (`ArithmeticError`) when the result is greater than 1, because the three inputs do not fit one real shape. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is outside the range above. `NoValueError` (`ArithmeticError`) when the result is greater than 1, because the three inputs do not fit one real shape. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Lengths below are in metres.
 
 ```python
 import pyrmathviewfactor as vf
@@ -1127,6 +1702,42 @@ Output:
 ```
 
 **Method:** It uses reciprocity: F21 equals F12 times A1 over A2.
+
+### summation_remainder
+
+**In plain words:** You know the view factors from one surface to some other surfaces of a closed space, and you need the last one. This function gives the share that is left.
+
+**Call:**
+
+`summation_remainder(known: Sequence[float]) -> float`
+
+`summation_remainder_f32(known: Sequence[float]) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `known` | `Sequence[float]` | none | View factors from one surface to the other surfaces, one for each surface that you know. | Each is finite and from 0 to 1. The list can be empty. |
+
+**Result:** `float`. The view factor that is left: one minus the sum of the list, as a number from 0 to 1. A sum that is above 1 only by rounding gives 0.
+
+**Errors:** `InvalidInputError` (`ValueError`) when a value in the list is outside 0 to 1. `NoValueError` (`ArithmeticError`) when the sum is clearly greater than 1. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** The factors below have no unit.
+
+```python
+import pyrmathviewfactor as vf
+
+print(f"{vf.summation_remainder([0.2, 0.3]):.6f}")
+```
+
+Output:
+
+```text
+0.500000
+```
+
+**Method:** It uses the summation rule: all view factors from one surface in a closed space add up to 1.
 
 ### two_surface_exchange
 
@@ -1150,9 +1761,9 @@ Output:
 
 **Result:** `float`. The exchange factor relative to area `a1`, with no unit. Multiply it by `a1 * (eb1 - eb2)` to get net power from surface 1. Here `eb1` and `eb2` are black-body radiation powers per unit area at the surface temperatures.
 
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. `NoValueError` (`ArithmeticError`) also means that `f12 * a1 / a2 > 1`; correct the areas or the view factor to describe one real enclosure. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. `NoValueError` (`ArithmeticError`) also means that `f12 * a1 / a2 > 1`; correct the areas or the view factor to describe one real enclosure. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Areas below are in square metres.
 
 ```python
 import pyrmathviewfactor as vf
@@ -1190,9 +1801,9 @@ Output:
 
 **Result:** `float`. The exchange factor relative to area `a1`, with no unit. Multiply it by `a1 * (eb1 - eb2)` to get net power from surface 1. Here `eb1` and `eb2` are black-body radiation powers per unit area at the surface temperatures.
 
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. `NoValueError` (`ArithmeticError`) also means that `f12 * a1 / a2 > 1`; correct the areas or the view factor to describe one real enclosure. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. `NoValueError` (`ArithmeticError`) also means that `f12 * a1 / a2 > 1`; correct the areas or the view factor to describe one real enclosure. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Areas below are in square metres.
 
 ```python
 import pyrmathviewfactor as vf
@@ -1207,572 +1818,6 @@ Output:
 ```
 
 **Method:** It combines the direct path and the path through the third surface, then adds the surface resistances.
-
-### sphere_to_coaxial_disk
-
-**In plain words:** How much of the radiation that leaves a ball lands on a round plate that faces it, with the plate centre on the line through the ball centre? Use it for a lamp or a heat source and a round target.
-
-**Call:**
-
-`sphere_to_coaxial_disk(r: float, h: float) -> float`
-
-`sphere_to_coaxial_disk_f32(r: float, h: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r` | `float` | length | Radius of the disk. | Finite and greater than 0. |
-| `h` | `float` | length | Distance from the centre of the sphere to the plane of the disk. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.sphere_to_coaxial_disk(1.0, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.146447
-```
-
-**Method:** It uses the closed form for a sphere and a coaxial disk.
-
-### sphere_to_rectangle_corner
-
-**In plain words:** How much of the radiation that leaves a ball lands on a rectangle, when the ball is straight above one corner of the rectangle? Put four such rectangles together to get a rectangle that is under the ball centre.
-
-**Call:**
-
-`sphere_to_rectangle_corner(a: float, b: float, h: float) -> float`
-
-`sphere_to_rectangle_corner_f32(a: float, b: float, h: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `a` | `float` | length | First side of the rectangle. | Finite and greater than 0. |
-| `b` | `float` | length | Second side of the rectangle. | Finite and greater than 0. |
-| `h` | `float` | length | Distance from the centre of the sphere to the plane of the rectangle. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.sphere_to_rectangle_corner(1.0, 1.0, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.041667
-```
-
-**Method:** It uses the closed form with an arc tangent for a sphere and a rectangle.
-
-### concentric_spheres
-
-**In plain words:** How much of the radiation that leaves the inside of a large ball lands on a smaller ball at its centre? Use it for a hot ball in a spherical shell.
-
-**Call:**
-
-`concentric_spheres(r_inner: float, r_outer: float) -> float`
-
-`concentric_spheres_f32(r_inner: float, r_outer: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r_inner` | `float` | length | Radius of the inner sphere. | Finite and greater than 0. |
-| `r_outer` | `float` | length | Radius of the outer sphere. | Finite, greater than 0 and greater than `r_inner`. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit. It is the share of the outer sphere that the inner sphere takes.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.concentric_spheres(0.1, 0.2):.6f}")
-```
-
-Output:
-
-```text
-0.250000
-```
-
-**Method:** It is the ratio of the two areas: the square of the inner radius over the square of the outer radius.
-
-### sphere_to_parallel_rectangle_offset
-
-**In plain words:** How much of the radiation that leaves a ball lands on a rectangle that can be shifted sideways from the ball centre?
-
-**Call:**
-
-`sphere_to_parallel_rectangle_offset(x0: float, x1: float, y0: float, y1: float, h: float) -> float`
-
-`sphere_to_parallel_rectangle_offset_f32(x0: float, x1: float, y0: float, y1: float, h: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `x0` | `float` | length | Lower x coordinate. | Finite; less than `x1`. |
-| `x1` | `float` | length | Upper x coordinate. | Finite; greater than `x0`. |
-| `y0` | `float` | length | Lower y coordinate. | Finite; less than `y1`. |
-| `y1` | `float` | length | Upper y coordinate. | Finite; greater than `y0`. |
-| `h` | `float` | length | Distance to the target plane. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.sphere_to_parallel_rectangle_offset(-0.5, 0.5, -0.5, 0.5, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.064094
-```
-
-**Method:** It adds and subtracts four solid-angle corner terms and divides by four pi.
-
-### sphere_to_coaxial_annulus
-
-**In plain words:** How much of the radiation that leaves a ball lands on a flat ring whose centre line passes through the ball centre?
-
-**Call:**
-
-`sphere_to_coaxial_annulus(r_inner: float, r_outer: float, h: float) -> float`
-
-`sphere_to_coaxial_annulus_f32(r_inner: float, r_outer: float, h: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r_inner` | `float` | length | Inner radius. | Finite and at least 0. |
-| `r_outer` | `float` | length | Outer radius. | Finite and greater than `r_inner`. |
-| `h` | `float` | length | Distance between planes, or from sphere centre to target plane. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.sphere_to_coaxial_annulus(0.2, 0.5, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.043077
-```
-
-**Method:** It uses a stable difference of the outer and inner sphere-to-disk forms.
-
-### crossed_strings
-
-**In plain words:** How much of the radiation that leaves one strip lands on another strip, when you can measure the crossed and the uncrossed string lengths between the strip ends? Use it for any long enclosure with flat sides.
-
-**Call:**
-
-`crossed_strings(crossed: float, uncrossed: float, w1: float) -> float`
-
-`crossed_strings_f32(crossed: float, uncrossed: float, w1: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `crossed` | `float` | length | Sum of the lengths of the two crossed strings. | Finite and greater than 0. |
-| `uncrossed` | `float` | length | Sum of the lengths of the two uncrossed strings. | Finite and greater than 0. |
-| `w1` | `float` | length | Width of the first strip. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not a finite number greater than 0. `NoValueError` (`ArithmeticError`) when the result is outside the range 0 to 1 (the lengths do not fit one real shape), or is not finite. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.crossed_strings(2.8284271247461903, 2.0, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.414214
-```
-
-**Method:** It uses the crossed-strings rule of Hottel: crossed minus uncrossed, divided by two times the width.
-
-### parallel_strips
-
-**In plain words:** How much of the radiation that leaves one long strip lands on an equal strip that faces it straight on? Use it for two long walls or plates of the same width.
-
-**Call:**
-
-`parallel_strips(w: float, h: float) -> float`
-
-`parallel_strips_f32(w: float, h: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `w` | `float` | length | Width of both strips. | Finite and greater than 0. |
-| `h` | `float` | length | Distance between the strips. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.parallel_strips(1.0, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.414214
-```
-
-**Method:** It uses the closed form for two equal, directly opposed strips.
-
-### strips_common_edge
-
-**In plain words:** How much of the radiation that leaves one long strip lands on a second long strip that shares one edge with it and meets it at an angle? Use it for two walls of a long duct or a roof.
-
-**Call:**
-
-`strips_common_edge(w1: float, w2: float, angle: float) -> float`
-
-`strips_common_edge_f32(w1: float, w2: float, angle: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `w1` | `float` | length | Width of the first strip. | Finite and greater than 0. |
-| `w2` | `float` | length | Width of the second strip. | Finite and greater than 0. |
-| `angle` | `float` | radian | Angle between the two strips. | Finite, greater than 0 and less than pi. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.strips_common_edge(1.0, 2.0, 1.5707963267948966):.6f}")
-```
-
-Output:
-
-```text
-0.381966
-```
-
-**Method:** It uses the closed form for two strips with a common edge.
-
-### parallel_strips_offset
-
-**In plain words:** How much of the radiation that leaves one long strip lands on a parallel strip that can be shifted sideways and can have another width? Use it for any two parallel strips.
-
-**Call:**
-
-`parallel_strips_offset(w1: float, w2: float, s: float, h: float) -> float`
-
-`parallel_strips_offset_f32(w1: float, w2: float, s: float, h: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `w1` | `float` | length | Width of the first strip. | Finite and greater than 0. |
-| `w2` | `float` | length | Width of the second strip. | Finite and greater than 0. |
-| `s` | `float` | length | Sideways shift of the start of the second strip; it can be negative. | Finite number, any sign. |
-| `h` | `float` | length | Distance between the strips. | Finite and greater than 0. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.parallel_strips_offset(1.0, 2.0, 0.5, 1.0):.6f}")
-```
-
-Output:
-
-```text
-0.444903
-```
-
-**Method:** It uses the crossed-strings rule on the four distances between the strip ends.
-
-### parallel_cylinders
-
-**In plain words:** How much of the radiation that leaves one long round pipe lands on an equal pipe next to it? Use it for two pipes or wires that run side by side.
-
-**Call:**
-
-`parallel_cylinders(r: float, d: float) -> float`
-
-`parallel_cylinders_f32(r: float, d: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r` | `float` | length | Radius of both cylinders. | Finite and greater than 0. |
-| `d` | `float` | length | Distance between the two axes. | Finite and at least `2 r` (the pipes may touch, but not overlap). |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.parallel_cylinders(0.1, 0.3):.6f}")
-```
-
-Output:
-
-```text
-0.110696
-```
-
-**Method:** It uses the closed form for two equal cylinders.
-
-### concentric_cylinders
-
-**In plain words:** How much of the radiation that leaves the inside of a long outer pipe lands on a long inner pipe that has the same axis? Use it for a pipe in a pipe.
-
-**Call:**
-
-`concentric_cylinders(r_inner: float, r_outer: float) -> float`
-
-`concentric_cylinders_f32(r_inner: float, r_outer: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r_inner` | `float` | length | Radius of the inner cylinder. | Finite and greater than 0. |
-| `r_outer` | `float` | length | Radius of the outer cylinder. | Finite, greater than 0 and greater than `r_inner`. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.concentric_cylinders(0.1, 0.2):.6f}")
-```
-
-Output:
-
-```text
-0.500000
-```
-
-**Method:** It is the ratio of the two radii.
-
-### plane_to_tube_row
-
-**In plain words:** How much of the radiation that leaves a large flat wall lands on a row of equal tubes in front of it? Use it for a boiler wall with a row of tubes, or a heat exchanger.
-
-**Call:**
-
-`plane_to_tube_row(d: float, s: float) -> float`
-
-`plane_to_tube_row_f32(d: float, s: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `d` | `float` | length | Outer diameter of one tube. | Finite and greater than 0. |
-| `s` | `float` | length | Distance between the centres of two next tubes (the pitch). | Finite and at least `d`. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.plane_to_tube_row(0.05, 0.1):.6f}")
-```
-
-Output:
-
-```text
-0.657573
-```
-
-**Method:** It uses the closed form for one pitch of a tube row.
-
-### strip_to_cylinder
-
-**In plain words:** How much of the radiation that leaves a strip of a flat wall lands on a long pipe that runs parallel to the wall? Use it to find how much of a wall a pipe sees.
-
-**Call:**
-
-`strip_to_cylinder(r: float, b1: float, b2: float, c: float) -> float`
-
-`strip_to_cylinder_f32(r: float, b1: float, b2: float, c: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r` | `float` | length | Radius of the cylinder. | Finite and greater than 0. |
-| `b1` | `float` | length | Start of the strip, measured on the plane from the foot of the pipe axis. | Finite number, any sign. |
-| `b2` | `float` | length | End of the strip. | Finite and greater than `b1`. |
-| `c` | `float` | length | Distance from the pipe axis to the plane. | Finite and greater than `r`. |
-
-**Result:** `float`. The view factor: a number from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.strip_to_cylinder(0.1, -0.5, 0.5, 0.3):.6f}")
-```
-
-Output:
-
-```text
-0.206075
-```
-
-**Method:** It uses the difference of two arc tangents, divided by the width of the strip.
-
-### parallel_cylinders_unequal
-
-**In plain words:** How much of the radiation that leaves one long pipe lands on a parallel pipe with a different radius?
-
-**Call:**
-
-`parallel_cylinders_unequal(r1: float, r2: float, d: float) -> float`
-
-`parallel_cylinders_unequal_f32(r1: float, r2: float, d: float) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `r1` | `float` | length | Source cylinder radius. | Finite and greater than 0. |
-| `r2` | `float` | length | Target cylinder radius. | Finite and greater than 0. |
-| `d` | `float` | length | Distance between the cylinder axes. | Finite and at least `r1 + r2`. |
-
-**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.parallel_cylinders_unequal(0.1, 0.2, 0.5):.6f}")
-```
-
-Output:
-
-```text
-0.132125
-```
-
-**Method:** It uses crossed strings with the open and crossed belt lengths around the two cylinders.
-
-### summation_remainder
-
-**In plain words:** You know the view factors from one surface to some other surfaces of a closed space, and you need the last one. This function gives the share that is left.
-
-**Call:**
-
-`summation_remainder(known: Sequence[float]) -> float`
-
-`summation_remainder_f32(known: Sequence[float]) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `known` | `Sequence[float]` | none | View factors from one surface to the other surfaces, one for each surface that you know. | Each is finite and from 0 to 1. The list can be empty. |
-
-**Result:** `float`. The view factor that is left: one minus the sum of the list, as a number from 0 to 1. A sum that is above 1 only by rounding gives 0.
-
-**Errors:** `InvalidInputError` (`ValueError`) when a value in the list is outside 0 to 1. `NoValueError` (`ArithmeticError`) when the sum is clearly greater than 1. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.summation_remainder([0.2, 0.3]):.6f}")
-```
-
-Output:
-
-```text
-0.500000
-```
-
-**Method:** It uses the summation rule: all view factors from one surface in a closed space add up to 1.
 
 ### shielded_plates_exchange
 
@@ -1795,9 +1840,9 @@ Output:
 
 **Result:** `float`. The exchange factor, with no unit. Multiply by plate area and the difference of black-body radiation powers per unit area to get net power.
 
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. `OverflowError` means that `shields` is outside 0 to 4294967295; supply a count in this range. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. `OverflowError` means that `shields` is outside 0 to 4294967295; supply a count in this range. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** The factors below have no unit.
 
 ```python
 import pyrmathviewfactor as vf
@@ -1812,44 +1857,6 @@ Output:
 ```
 
 **Method:** It adds the surface radiation resistances of the plates and shields, then takes the reciprocal.
-
-### sphere_to_triangle
-
-**In plain words:** How much of the radiation that leaves a ball lands on a flat triangle? Give the three corners relative to the ball centre.
-
-**Call:**
-
-`sphere_to_triangle(p0: Sequence[float], p1: Sequence[float], p2: Sequence[float]) -> float`
-
-`sphere_to_triangle_f32(p0: Sequence[float], p1: Sequence[float], p2: Sequence[float]) -> float`
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-| --- | --- | --- | --- | --- |
-| `p0` | `Sequence[float]` | lengths | Vertex [x, y, z] relative to the sphere centre. | Exactly 3 finite coordinates; triangle has nonzero area; its plane does not pass through the centre. |
-| `p1` | `Sequence[float]` | lengths | Vertex [x, y, z] relative to the sphere centre. | Exactly 3 finite coordinates; triangle has nonzero area; its plane does not pass through the centre. |
-| `p2` | `Sequence[float]` | lengths | Vertex [x, y, z] relative to the sphere centre. | Exactly 3 finite coordinates; triangle has nonzero area; its plane does not pass through the centre. |
-
-**Result:** `float`. The view factor from the first surface to the second, from 0 to 1 with no unit.
-
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. `ValueError` means that a vertex does not have exactly three coordinates; supply [x, y, z]. `InvalidInputError` (`ValueError`) also means that the triangle has zero area or its plane passes through the centre; correct the vertices. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
-
-**Example:** Lengths below are in metres; areas are in square metres.
-
-```python
-import pyrmathviewfactor as vf
-
-print(f"{vf.sphere_to_triangle([0.0, 0.0, 1.0], [1.0, 0.0, 1.0], [0.0, 1.0, 1.0]):.6f}")
-```
-
-Output:
-
-```text
-0.027043
-```
-
-**Method:** It calculates the unsigned solid angle from the three vertex vectors and divides by four pi.
 
 ### gray_enclosure_heat_flows
 
@@ -1875,9 +1882,9 @@ Output:
 
 **Result:** `None`. The function replaces `q[i]` with net power leaving surface `i`, in the power unit set by `area * eb`. Positive values mean heat leaves the surface. Negative values mean heat enters it. It also replaces `work` with calculation storage; do not use those values as a result. You must supply view factors that obey reciprocity: `area[i] * f[i*n+j] = area[j] * f[j*n+i]`.
 
-**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. `NoValueError` (`ArithmeticError`) also means that the balance equations cannot be solved; check the enclosure data and surface properties. `OverflowError` means that `n` or its buffer sizes exceed the platform limit; use a smaller enclosure. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, check extreme size ratios and use the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when arithmetic does not give a finite result. `NoValueError` (`ArithmeticError`) also means that the balance equations cannot be solved; check the enclosure data and surface properties. `OverflowError` means that `n` or its buffer sizes exceed the platform limit; use a smaller enclosure. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
 
-**Example:** Lengths below are in metres; areas are in square metres.
+**Example:** Two walls exchange heat. Areas are in square metres and `eb` values are in watts per square metre. The printed heat flows are in watts.
 
 ```python
 import pyrmathviewfactor as vf
@@ -1895,7 +1902,7 @@ Output:
 [417.391304, -417.391304]
 ```
 
-**Method:** It solves the radiosity balance by Gaussian elimination with partial pivoting, then calculates the net heat flows.
+**Method:** It solves the surface radiation balance by Gaussian elimination, which removes one unknown at a time and selects the largest available pivot, then calculates the net heat flows.
 
 ## Errors
 
@@ -1907,13 +1914,15 @@ Output:
 | `NoValueError` | `ArithmeticError` | The function has no value for these inputs. |
 | `NullPointerError` | `ValueError` | Required input storage was absent. |
 | `PanicError` | `ArithmeticError` | An unexpected internal failure occurred. |
-| `UnknownError` | `Exception` | The failure has no class. |
+| `UnknownError` | `Exception` | The failure has no specific class. |
 
 Each error has the fields `status`, `kind`, `kind_name`, `name`, `reason` and `position`.
-`name` is the name of the incorrect argument.
+`name` is the name of the incorrect argument when one is identified.
+`reason` explains the failure.
+`status` is the numeric error code.
+`kind` is the error category number, and `kind_name` is its text name.
 It also has numeric detail fields, which are `None` when not set.
 `LibraryNotFoundError` (`OSError`) means that a required package component is missing. Reinstall a wheel for your platform.
-
 
 For `InvalidInputError`, correct the named argument.
 For `NoValueError`, check that the geometry is possible and the size ratios are not extreme.
@@ -1949,11 +1958,10 @@ None None
 
 The functions accept real numbers, for example `int`, `float`, `fractions.Fraction` and `decimal.Decimal`.
 The package converts each number to a floating-point number.
-In the installed package, a `str` or `None` raises `TypeError`.
+In an installed wheel, a `str` or `None` raises `TypeError`.
 An `int` that is too large for a `float` raises `OverflowError`.
-The functions without this suffix use 64-bit values.
+The functions without the `_f32` suffix use 64-bit values.
 The `_f32` functions take and give 32-bit values, in a Python `float`.
-
 
 Use the types and argument counts in each signature. Incorrect call arguments raise `TypeError`.
 Counts such as `n` and `shields` must be integers.
@@ -1967,7 +1975,7 @@ The [validation report](https://github.com/ricemath/ricemath-viewfactor/blob/mai
 It compares 765 calculated values and 298 error cases for each number type.
 The reference formulas were calculated with mpmath at 70 digits.
 Independent numerical integration also checked selected cases.
-The largest measured error was 1.831 times `eps * scale` for 64-bit values and 1.682 times `eps * scale` for 32-bit values.
+The largest measured error, rounded to three decimal places, was 1.831 times `eps * scale` for 64-bit values and 1.682 times `eps * scale` for 32-bit values.
 Here `eps` is the spacing of numbers near 1: `2**-52` or `2**-23`.
 `scale` is the reference magnitude or the size of terms that are subtracted.
 The allowed bound was 16 times `eps * scale`.
