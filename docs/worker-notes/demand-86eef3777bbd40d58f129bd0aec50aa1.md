@@ -2,3 +2,4 @@ Plan: rewrite README.md per task (sections, per-function docs from docs/pages/fu
 00:20:01 read all sources; writing generator /tmp/gen/gen.py to build README, tests; then run gate
 - 2026-12-14T00:21:09Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-86eef3777bbd40d58f129bd0aec50aa1.md.
 - 2026-12-14T00:22:09Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-86eef3777bbd40d58f129bd0aec50aa1.md.
+00:22:42 README generated and committed; next: tests/doc_examples.rs, readme_for_users.rs, PROVENANCE.md, gate
