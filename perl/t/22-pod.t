@@ -51,7 +51,10 @@ like( $pod, qr{https://justanyone[.]com}msx, 'copyright holder home page' );
 my $native = eval { Math::RiceMath::Viewfactor::FFI::library() };
 my $error  = $@;
 croak $error
-    if !$native && defined $ENV{RICEMATH_VIEWFACTOR_LIB} && length $ENV{RICEMATH_VIEWFACTOR_LIB};
+    if !$native
+    && ( !ref $error
+    || !$error->isa('Math::RiceMath::Viewfactor::Error::LibraryNotFound')
+    || ( defined $ENV{RICEMATH_VIEWFACTOR_LIB} && length $ENV{RICEMATH_VIEWFACTOR_LIB} ) );
 {
     local @INC = ( $lib, @INC );
     if ($native) {
