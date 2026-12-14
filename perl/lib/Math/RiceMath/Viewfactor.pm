@@ -187,7 +187,7 @@ This prints 0.199825, 0.199825 and 0.381966, with labels on separate lines.
 A view factor is the share of radiation that leaves one surface and lands on another.
 This module calculates view factors, exchange factors and enclosure heat flows.
 It calls the verified Rust core through the C<ricemath-viewfactor-capi> C shared library
-with L<FFI::Platypus>. It provides 45 functions in double and single precision.
+with L<FFI::Platypus>. Get prebuilt libraries at L<https://github.com/ricemath/ricemath-viewfactor/releases> or set C<RICEMATH_VIEWFACTOR_LIB>. It provides 45 functions in double and single precision.
 Use one length unit in each call. Areas use its square. Angles are in radians.
 View factors and exchange factors have no unit.
 
@@ -231,7 +231,7 @@ Inputs: C<< r >> (number; length, one unit for all lengths): Radius of the cylin
 
 =head2 cylinder_end_to_end_f32
 
-Single precision form of L</cylinder_end_to_end>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< cylinder_end_to_end_f32($r, $h) >>. Single precision form of L</cylinder_end_to_end>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 cylinder_end_to_side
 
@@ -243,7 +243,7 @@ Inputs: C<< r >> (number; length, one unit for all lengths): Radius of the cylin
 
 =head2 cylinder_end_to_side_f32
 
-Single precision form of L</cylinder_end_to_side>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< cylinder_end_to_side_f32($r, $h) >>. Single precision form of L</cylinder_end_to_side>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 cylinder_side_to_end
 
@@ -255,7 +255,7 @@ Inputs: C<< r >> (number; length, one unit for all lengths): Radius of the cylin
 
 =head2 cylinder_side_to_end_f32
 
-Single precision form of L</cylinder_side_to_end>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< cylinder_side_to_end_f32($r, $h) >>. Single precision form of L</cylinder_side_to_end>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 cylinder_side_to_self
 
@@ -267,7 +267,7 @@ Inputs: C<< r >> (number; length, one unit for all lengths): Radius of the cylin
 
 =head2 cylinder_side_to_self_f32
 
-Single precision form of L</cylinder_side_to_self>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< cylinder_side_to_self_f32($r, $h) >>. Single precision form of L</cylinder_side_to_self>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 coaxial_cylinders_outer_to_inner
 
@@ -279,7 +279,7 @@ Inputs: C<< r_inner >> (number; length): Radius of the inner tube. Finite, great
 
 =head2 coaxial_cylinders_outer_to_inner_f32
 
-Single precision form of L</coaxial_cylinders_outer_to_inner>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< coaxial_cylinders_outer_to_inner_f32($r_inner, $r_outer, $l) >>. Single precision form of L</coaxial_cylinders_outer_to_inner>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 coaxial_cylinders_inner_to_outer
 
@@ -291,7 +291,7 @@ Inputs: C<< r_inner >> (number; length): Radius of the inner tube. Finite, great
 
 =head2 coaxial_cylinders_inner_to_outer_f32
 
-Single precision form of L</coaxial_cylinders_inner_to_outer>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< coaxial_cylinders_inner_to_outer_f32($r_inner, $r_outer, $l) >>. Single precision form of L</coaxial_cylinders_inner_to_outer>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 coaxial_cylinders_outer_to_self
 
@@ -303,7 +303,7 @@ Inputs: C<< r_inner >> (number; length): Radius of the inner tube. Finite, great
 
 =head2 coaxial_cylinders_outer_to_self_f32
 
-Single precision form of L</coaxial_cylinders_outer_to_self>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< coaxial_cylinders_outer_to_self_f32($r_inner, $r_outer, $l) >>. Single precision form of L</coaxial_cylinders_outer_to_self>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 coaxial_cylinders_outer_to_end
 
@@ -315,7 +315,7 @@ Inputs: C<< r_inner >> (number; length): Radius of the inner tube. Finite, great
 
 =head2 coaxial_cylinders_outer_to_end_f32
 
-Single precision form of L</coaxial_cylinders_outer_to_end>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< coaxial_cylinders_outer_to_end_f32($r_inner, $r_outer, $l) >>. Single precision form of L</coaxial_cylinders_outer_to_end>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 coaxial_disks
 
@@ -327,7 +327,7 @@ Inputs: C<< r1 >> (number; length, one unit for all lengths): Radius of the firs
 
 =head2 coaxial_disks_f32
 
-Single precision form of L</coaxial_disks>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< coaxial_disks_f32($r1, $r2, $h) >>. Single precision form of L</coaxial_disks>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 disk_to_coaxial_annulus
 
@@ -339,7 +339,7 @@ Inputs: C<< r1 >> (number; length, one unit for all lengths): Radius of the disk
 
 =head2 disk_to_coaxial_annulus_f32
 
-Single precision form of L</disk_to_coaxial_annulus>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< disk_to_coaxial_annulus_f32($r1, $r_inner, $r_outer, $h) >>. Single precision form of L</disk_to_coaxial_annulus>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 annulus_to_coaxial_disk
 
@@ -351,7 +351,7 @@ Inputs: C<< r_inner >> (number; length): Radius of the hole of the ring. Finite,
 
 =head2 annulus_to_coaxial_disk_f32
 
-Single precision form of L</annulus_to_coaxial_disk>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< annulus_to_coaxial_disk_f32($r_inner, $r_outer, $r2, $h) >>. Single precision form of L</annulus_to_coaxial_disk>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 annulus_to_coaxial_annulus
 
@@ -363,7 +363,7 @@ Inputs: C<< r1_inner >> (number; length): Radius of the hole of the first ring. 
 
 =head2 annulus_to_coaxial_annulus_f32
 
-Single precision form of L</annulus_to_coaxial_annulus>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< annulus_to_coaxial_annulus_f32($r1_inner, $r1_outer, $r2_inner, $r2_outer, $h) >>. Single precision form of L</annulus_to_coaxial_annulus>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 element_to_parallel_rectangle
 
@@ -375,7 +375,7 @@ Inputs: C<< a >> (number; length, one unit for all lengths): First side of the r
 
 =head2 element_to_parallel_rectangle_f32
 
-Single precision form of L</element_to_parallel_rectangle>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< element_to_parallel_rectangle_f32($a, $b, $c) >>. Single precision form of L</element_to_parallel_rectangle>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 element_to_perpendicular_rectangle
 
@@ -387,7 +387,7 @@ Inputs: C<< a >> (number; length, one unit for all lengths): Length of the recta
 
 =head2 element_to_perpendicular_rectangle_f32
 
-Single precision form of L</element_to_perpendicular_rectangle>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< element_to_perpendicular_rectangle_f32($a, $b, $c) >>. Single precision form of L</element_to_perpendicular_rectangle>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 element_to_coaxial_disk
 
@@ -399,7 +399,7 @@ Inputs: C<< r >> (number; length, one unit for all lengths): Radius of the disk.
 
 =head2 element_to_coaxial_disk_f32
 
-Single precision form of L</element_to_coaxial_disk>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< element_to_coaxial_disk_f32($r, $h) >>. Single precision form of L</element_to_coaxial_disk>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 element_to_sphere
 
@@ -411,7 +411,7 @@ Inputs: C<< r >> (number; length, one unit for all lengths): Radius of the spher
 
 =head2 element_to_sphere_f32
 
-Single precision form of L</element_to_sphere>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< element_to_sphere_f32($r, $d) >>. Single precision form of L</element_to_sphere>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 element_to_parallel_rectangle_offset
 
@@ -423,7 +423,7 @@ Inputs: C<< x0 >> (number; length): Left edge of the rectangle, measured from th
 
 =head2 element_to_parallel_rectangle_offset_f32
 
-Single precision form of L</element_to_parallel_rectangle_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< element_to_parallel_rectangle_offset_f32($x0, $x1, $y0, $y1, $c) >>. Single precision form of L</element_to_parallel_rectangle_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 element_to_perpendicular_rectangle_offset
 
@@ -435,7 +435,7 @@ Inputs: C<< d >> (number; length): Distance from the patch to the plane of the r
 
 =head2 element_to_perpendicular_rectangle_offset_f32
 
-Single precision form of L</element_to_perpendicular_rectangle_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< element_to_perpendicular_rectangle_offset_f32($d, $y0, $y1, $z0, $z1) >>. Single precision form of L</element_to_perpendicular_rectangle_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 element_to_parallel_disk_offset
 
@@ -447,7 +447,7 @@ Inputs: C<< r >> (number; length): Radius of the plate. Finite and greater than 
 
 =head2 element_to_parallel_disk_offset_f32
 
-Single precision form of L</element_to_parallel_disk_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< element_to_parallel_disk_offset_f32($r, $h, $e) >>. Single precision form of L</element_to_parallel_disk_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 element_to_parallel_annulus_offset
 
@@ -459,7 +459,7 @@ Inputs: C<< r_inner >> (number; length): Radius of the hole of the ring. Finite,
 
 =head2 element_to_parallel_annulus_offset_f32
 
-Single precision form of L</element_to_parallel_annulus_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< element_to_parallel_annulus_offset_f32($r_inner, $r_outer, $h, $e) >>. Single precision form of L</element_to_parallel_annulus_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 parallel_rectangles_offset
 
@@ -471,7 +471,7 @@ Inputs: C<< r1 >> (hash ref (x0, x1, y0, y1); C<< Rect >>, lengths in one unit):
 
 =head2 parallel_rectangles_offset_f32
 
-Single precision form of L</parallel_rectangles_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< parallel_rectangles_offset_f32($r1, $r2, $z) >>. Single precision form of L</parallel_rectangles_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 perpendicular_rectangles_offset
 
@@ -483,7 +483,7 @@ Inputs: C<< r1 >> (hash ref (x0, x1, y0, y1); C<< Rect >>, lengths in one unit):
 
 =head2 perpendicular_rectangles_offset_f32
 
-Single precision form of L</perpendicular_rectangles_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< perpendicular_rectangles_offset_f32($r1, $r2) >>. Single precision form of L</perpendicular_rectangles_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 parallel_rectangles
 
@@ -495,7 +495,7 @@ Inputs: C<< a >> (number; length, one unit for all lengths): First side of both 
 
 =head2 parallel_rectangles_f32
 
-Single precision form of L</parallel_rectangles>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< parallel_rectangles_f32($a, $b, $c) >>. Single precision form of L</parallel_rectangles>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 perpendicular_rectangles
 
@@ -507,7 +507,7 @@ Inputs: C<< w >> (number; length, one unit for all lengths): Width of the first 
 
 =head2 perpendicular_rectangles_f32
 
-Single precision form of L</perpendicular_rectangles>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< perpendicular_rectangles_f32($w, $h, $l) >>. Single precision form of L</perpendicular_rectangles>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 reciprocity
 
@@ -519,7 +519,7 @@ Inputs: C<< f12 >> (number; no unit): View factor from surface 1 to surface 2. F
 
 =head2 reciprocity_f32
 
-Single precision form of L</reciprocity>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< reciprocity_f32($f12, $a1, $a2) >>. Single precision form of L</reciprocity>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 summation_remainder
 
@@ -531,7 +531,7 @@ Inputs: C<< known >> (array ref of numbers; list of numbers, no unit): View fact
 
 =head2 summation_remainder_f32
 
-Single precision form of L</summation_remainder>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< summation_remainder_f32($known) >>. Single precision form of L</summation_remainder>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 two_surface_exchange
 
@@ -543,7 +543,7 @@ Inputs: C<< e1 >> (number; no unit): Emissivity of surface 1. Finite, greater th
 
 =head2 two_surface_exchange_f32
 
-Single precision form of L</two_surface_exchange>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< two_surface_exchange_f32($e1, $e2, $a1, $a2, $f12) >>. Single precision form of L</two_surface_exchange>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 reradiating_exchange
 
@@ -555,7 +555,7 @@ Inputs: C<< e1 >> (number; no unit): Emissivity of surface 1. Finite, greater th
 
 =head2 reradiating_exchange_f32
 
-Single precision form of L</reradiating_exchange>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< reradiating_exchange_f32($e1, $e2, $a1, $a2, $f12) >>. Single precision form of L</reradiating_exchange>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 shielded_plates_exchange
 
@@ -567,7 +567,7 @@ Inputs: C<< e1 >> (number; no unit): Emissivity of plate 1. Finite, greater than
 
 =head2 shielded_plates_exchange_f32
 
-Single precision form of L</shielded_plates_exchange>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< shielded_plates_exchange_f32($e1, $e2, $e_shield, $shields) >>. Single precision form of L</shielded_plates_exchange>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 gray_enclosure_heat_flows
 
@@ -594,7 +594,7 @@ Inputs: C<< r >> (number; length, one unit for all lengths): Radius of the disk.
 
 =head2 sphere_to_coaxial_disk_f32
 
-Single precision form of L</sphere_to_coaxial_disk>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< sphere_to_coaxial_disk_f32($r, $h) >>. Single precision form of L</sphere_to_coaxial_disk>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 sphere_to_rectangle_corner
 
@@ -606,7 +606,7 @@ Inputs: C<< a >> (number; length, one unit for all lengths): First side of the r
 
 =head2 sphere_to_rectangle_corner_f32
 
-Single precision form of L</sphere_to_rectangle_corner>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< sphere_to_rectangle_corner_f32($a, $b, $h) >>. Single precision form of L</sphere_to_rectangle_corner>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 concentric_spheres
 
@@ -618,7 +618,7 @@ Inputs: C<< r_inner >> (number; length, one unit for all lengths): Radius of the
 
 =head2 concentric_spheres_f32
 
-Single precision form of L</concentric_spheres>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< concentric_spheres_f32($r_inner, $r_outer) >>. Single precision form of L</concentric_spheres>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 sphere_to_parallel_rectangle_offset
 
@@ -630,7 +630,7 @@ Inputs: C<< x0 >> (number; length): Left edge of the rectangle, measured from th
 
 =head2 sphere_to_parallel_rectangle_offset_f32
 
-Single precision form of L</sphere_to_parallel_rectangle_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< sphere_to_parallel_rectangle_offset_f32($x0, $x1, $y0, $y1, $h) >>. Single precision form of L</sphere_to_parallel_rectangle_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 sphere_to_coaxial_annulus
 
@@ -642,7 +642,7 @@ Inputs: C<< r_inner >> (number; length): Radius of the hole of the ring. Finite,
 
 =head2 sphere_to_coaxial_annulus_f32
 
-Single precision form of L</sphere_to_coaxial_annulus>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< sphere_to_coaxial_annulus_f32($r_inner, $r_outer, $h) >>. Single precision form of L</sphere_to_coaxial_annulus>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 sphere_to_triangle
 
@@ -654,7 +654,7 @@ Inputs: C<< p0 >> (array ref of 3 numbers; array of 3 lengths): First corner of 
 
 =head2 sphere_to_triangle_f32
 
-Single precision form of L</sphere_to_triangle>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< sphere_to_triangle_f32($p0, $p1, $p2) >>. Single precision form of L</sphere_to_triangle>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 crossed_strings
 
@@ -666,7 +666,7 @@ Inputs: C<< crossed >> (number; length, one unit for all lengths): Sum of the le
 
 =head2 crossed_strings_f32
 
-Single precision form of L</crossed_strings>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< crossed_strings_f32($crossed, $uncrossed, $w1) >>. Single precision form of L</crossed_strings>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 parallel_strips
 
@@ -678,7 +678,7 @@ Inputs: C<< w >> (number; length, one unit for all lengths): Width of both strip
 
 =head2 parallel_strips_f32
 
-Single precision form of L</parallel_strips>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< parallel_strips_f32($w, $h) >>. Single precision form of L</parallel_strips>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 strips_common_edge
 
@@ -690,7 +690,7 @@ Inputs: C<< w1 >> (number; length, one unit for all lengths): Width of the first
 
 =head2 strips_common_edge_f32
 
-Single precision form of L</strips_common_edge>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< strips_common_edge_f32($w1, $w2, $angle) >>. Single precision form of L</strips_common_edge>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 parallel_strips_offset
 
@@ -702,7 +702,7 @@ Inputs: C<< w1 >> (number; length, one unit for all lengths): Width of the first
 
 =head2 parallel_strips_offset_f32
 
-Single precision form of L</parallel_strips_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< parallel_strips_offset_f32($w1, $w2, $s, $h) >>. Single precision form of L</parallel_strips_offset>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 parallel_cylinders
 
@@ -714,7 +714,7 @@ Inputs: C<< r >> (number; length, one unit for all lengths): Radius of both cyli
 
 =head2 parallel_cylinders_f32
 
-Single precision form of L</parallel_cylinders>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< parallel_cylinders_f32($r, $d) >>. Single precision form of L</parallel_cylinders>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 concentric_cylinders
 
@@ -726,7 +726,7 @@ Inputs: C<< r_inner >> (number; length, one unit for all lengths): Radius of the
 
 =head2 concentric_cylinders_f32
 
-Single precision form of L</concentric_cylinders>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< concentric_cylinders_f32($r_inner, $r_outer) >>. Single precision form of L</concentric_cylinders>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 plane_to_tube_row
 
@@ -738,7 +738,7 @@ Inputs: C<< d >> (number; length, one unit for all lengths): Outer diameter of o
 
 =head2 plane_to_tube_row_f32
 
-Single precision form of L</plane_to_tube_row>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< plane_to_tube_row_f32($d, $s) >>. Single precision form of L</plane_to_tube_row>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 strip_to_cylinder
 
@@ -750,7 +750,7 @@ Inputs: C<< r >> (number; length, one unit for all lengths): Radius of the cylin
 
 =head2 strip_to_cylinder_f32
 
-Single precision form of L</strip_to_cylinder>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< strip_to_cylinder_f32($r, $b1, $b2, $c) >>. Single precision form of L</strip_to_cylinder>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 parallel_cylinders_unequal
 
@@ -762,7 +762,7 @@ Inputs: C<< r1 >> (number; length): Radius of rod 1. Finite and greater than 0. 
 
 =head2 parallel_cylinders_unequal_f32
 
-Single precision form of L</parallel_cylinders_unequal>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
+Call: C<< parallel_cylinders_unequal_f32($r1, $r2, $d) >>. Single precision form of L</parallel_cylinders_unequal>. Use the same inputs, limits and errors. It returns the same type. Use the example above with this name. See L</NUMBER TYPES AND ACCURACY>.
 
 =head1 ERRORS
 
