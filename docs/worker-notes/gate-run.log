@@ -388,3 +388,27 @@ check_specs: 18 specs, 45 functions, 45 implemented, all consistent
 
 == lint standard v1
 lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok (a clean copy passes; 3 mutations fail)
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-viewfactor v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work)
+   Compiling ricemath-viewfactor-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.27s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work/capi/tests/smoke.c.
+5633 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-viewfactor v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work)
+   Compiling ricemath-viewfactor-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work/capi)
+   Compiling ricemath-viewfactor-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work/wasm)
