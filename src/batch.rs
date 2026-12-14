@@ -41,6 +41,17 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The name of the lane kernel in use: `"scalar"`.
+///
+/// # Usage
+/// Call it to learn which code runs the batch functions.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_viewfactor::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+/// [`concentric_spheres_batch`], [`reciprocity_batch`], [`two_surface_exchange_batch`].
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     kernel::name()
@@ -63,6 +74,9 @@ fn check<const N: usize>(lens: [(&'static str, usize); N]) -> Result<(), BatchEr
 
 /// [`concentric_spheres`] for many pairs of radii.
 ///
+/// # Usage
+/// Give one slice for each argument of the scalar function, and an output slice of the same length.
+///
 /// # Errors
 /// [`BatchError::LengthMismatch`] if `r_inner`, `r_outer` and `out` differ in length;
 /// `out` is not written then. Each lane holds the result or the [`Error`] of the scalar function.
@@ -74,6 +88,9 @@ fn check<const N: usize>(lens: [(&'static str, usize); N]) -> Result<(), BatchEr
 /// concentric_spheres_batch(&[1.0_f64, 1.0], &[2.0, 4.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(0.25), Ok(0.0625)]);
 /// ```
+///
+/// # See also
+/// [`concentric_spheres`], [`reciprocity_batch`].
 pub fn concentric_spheres_batch<T: Float>(
     r_inner: &[T],
     r_outer: &[T],
@@ -90,6 +107,9 @@ pub fn concentric_spheres_batch<T: Float>(
 
 /// [`reciprocity`] for many triples.
 ///
+/// # Usage
+/// Give one slice for each argument of the scalar function, and an output slice of the same length.
+///
 /// # Errors
 /// [`BatchError::LengthMismatch`] if `f12`, `a1`, `a2` and `out` differ in length;
 /// `out` is not written then. Each lane holds the result or the [`Error`] of the scalar function.
@@ -101,6 +121,9 @@ pub fn concentric_spheres_batch<T: Float>(
 /// reciprocity_batch(&[1.0_f64], &[1.0], &[4.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(0.25)]);
 /// ```
+///
+/// # See also
+/// [`reciprocity`], [`concentric_spheres_batch`].
 pub fn reciprocity_batch<T: Float>(
     f12: &[T],
     a1: &[T],
@@ -119,6 +142,9 @@ pub fn reciprocity_batch<T: Float>(
 
 /// [`two_surface_exchange`] for many inputs, given as `[e1, e2, a1, a2, f12]`.
 ///
+/// # Usage
+/// Give one slice for each argument of the scalar function, and an output slice of the same length.
+///
 /// # Errors
 /// [`BatchError::LengthMismatch`] if an input slice and `out` differ in length;
 /// `out` is not written then. Each lane holds the result or the [`Error`] of the scalar function.
@@ -130,6 +156,9 @@ pub fn reciprocity_batch<T: Float>(
 /// two_surface_exchange_batch([&[1.0_f64], &[1.0], &[1.0], &[2.0], &[0.5]], &mut out).unwrap();
 /// assert_eq!(out, [Ok(0.5)]);
 /// ```
+///
+/// # See also
+/// [`two_surface_exchange`], [`reciprocity_batch`].
 pub fn two_surface_exchange_batch<T: Float>(
     inputs: [&[T]; 5],
     out: &mut [Result<T, Error>],
