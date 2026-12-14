@@ -85,11 +85,7 @@ func TestRepositoryHelpersMissing(t *testing.T) {
 	for _, helper := range []string{"file", "dir"} {
 		for _, strict := range []string{"", "1"} {
 			t.Run(helper+"/strict="+strict, func(t *testing.T) {
-				executable, err := os.Executable()
-				if err != nil {
-					t.Fatal(err)
-				}
-				cmd := exec.Command(executable, "-test.run=^TestRepositoryHelpersMissing$", "-test.v")
+				cmd := exec.Command("go", "test", "-run=^TestRepositoryHelpersMissing$", "-v", ".")
 				cmd.Env = append(os.Environ(), "RICEMATH_REPO_HELPER_PROBE="+helper, "RICEMATH_REPO_TESTS="+strict)
 				output, err := cmd.CombinedOutput()
 				want := "--- SKIP: TestRepositoryHelpersMissing"
@@ -118,7 +114,11 @@ func TestGateFixtureParity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 	for _, folder := range []string{"tests", "tests/fixtures", "go", "go/testdata", "go/testdata/fixtures"} {
 		if err := root.Mkdir(folder, 0o700); err != nil {
 			t.Fatal(err)
