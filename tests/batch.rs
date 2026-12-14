@@ -56,7 +56,7 @@ fn exchange_rows<T: Float>() -> Vec<Vec<T>> {
             c.push(T::from_f64(common::num(f)));
         }
     }
-    assert!(!cols[0].is_empty());
+    assert!(cols[0].len() > 1, "no exchange rows");
     cols
 }
 
