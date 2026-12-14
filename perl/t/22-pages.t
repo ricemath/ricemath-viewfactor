@@ -23,7 +23,8 @@ my $go   = read_text( File::Spec->catfile( $root, 'go', 'README.md' ) );
 
 # Given the page, when its blocks are paired, then each Perl block has a text block after it.
 my @pairs;
-while ( $page =~ /^```perl\n(.*?)^```\n\n(?:<!--[^\n]*-->\n)?```text\n(.*?)^```\n/gmsx ) {
+my $note = qr/(?:<!--[^\n]*-->\n)?/msx;
+while ( $page =~ /^```perl\n(.*?)^```\n\n${note}```text\n(.*?)^```\n/gmsx ) {
     push @pairs, [ $1, $2 ];
 }
 ok( @pairs >= 47, 'two quick start programs and 45 function examples' ) or diag scalar @pairs;

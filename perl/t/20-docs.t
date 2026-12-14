@@ -21,7 +21,8 @@ my $doc    = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 
 # Given the document, when compared with the example, then its Perl block is exact.
-my ($code) = $doc =~ / ^```perl\n ((?:(?!```).)*) ^```\n\n<!--\ expected\ output\ of\ perl\/examples\/example.pl\ --> /msx;
+my $mark = qr/<!--\ expected\ output\ of\ perl\/examples\/example.pl\ -->/msx;
+my ($code) = $doc =~ / ^```perl\n ((?:(?!```).)*) ^```\n\n $mark /msx;
 is( $code, read_text($script), 'document Perl block equals the example script' );
 
 # Given each optional export, when reading the Functions section, then its name is present.
