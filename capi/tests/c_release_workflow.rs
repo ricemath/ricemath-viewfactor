@@ -10,11 +10,11 @@ const TARGETS: [&str; 5] = [
     "x86_64-pc-windows-msvc",
 ];
 
-fn read(relative: &str) -> String {
+fn read(relative: &str) -> std::io::Result<String> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
         .join(relative);
-    fs::read_to_string(path).expect("repository input must exist")
+    fs::read_to_string(path)
 }
 
 fn actions_pinned(workflow: &str) -> bool {
@@ -53,8 +53,9 @@ fn release_guarded(workflow: &str) -> bool {
 }
 
 #[test]
-fn tag_builds_have_pinned_actions_targets_and_checksums() {
-    let workflow = read(".github/workflows/c-release.yml");
+fn tag_builds_have_pinned_actions_targets_and_checksums() -> Result<(), Box<dyn core::error::Error>>
+{
+    let workflow = read(".github/workflows/c-release.yml")?;
     assert!(workflow.contains("on:\n  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:\n"));
     assert!(workflow.contains("permissions:\n  contents: read\n"));
     assert!(workflow.contains("      fail-fast: false\n"));
@@ -88,11 +89,12 @@ fn tag_builds_have_pinned_actions_targets_and_checksums() {
         assert!(workflow.contains(required), "missing {required}");
     }
     assert!(release_guarded(&workflow));
+    Ok(())
 }
 
 #[test]
-fn manual_release_and_removed_action_pins_are_rejected() {
-    let workflow = read(".github/workflows/c-release.yml");
+fn manual_release_and_removed_action_pins_are_rejected() -> Result<(), Box<dyn core::error::Error>> {
+    let workflow = read(".github/workflows/c-release.yml")?;
     assert!(release_guarded(&workflow));
     for unsafe_guard in [
         "    if: startsWith(github.ref, 'refs/tags/v')",
@@ -117,11 +119,13 @@ fn manual_release_and_removed_action_pins_are_rejected() {
         ));
         assert!(!actions_pinned(&workflow.replace(action, name)));
     }
+    Ok(())
 }
 
 #[test]
-fn archive_documentation_names_downloads_targets_and_verification() {
-    let docs = read("docs/c-api.md");
+fn archive_documentation_names_downloads_targets_and_verification()
+-> Result<(), Box<dyn core::error::Error>> {
+    let docs = read("docs/c-api.md")?;
     for required in [
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-viewfactor/releases",
@@ -135,4 +139,5 @@ fn archive_documentation_names_downloads_targets_and_verification() {
     for target in TARGETS {
         assert!(docs.contains(target), "missing {target}");
     }
+    Ok(())
 }
