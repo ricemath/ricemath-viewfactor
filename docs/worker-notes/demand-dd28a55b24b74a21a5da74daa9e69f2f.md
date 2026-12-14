@@ -28,3 +28,4 @@ The compiled Python module built and passed lint plus all 23 error/parity/import
 Wheel build/install/replay passed. Perl passed all 1,011 tests; MATLAB style/lint checks passed and Octave tests are running. Waiting for the last gate steps.
 MATLAB replay matched all 3,038 rows. The gate passed Excel type checks and is running Excel lint/format and XLL checks; no content changes remain.
 The gate passed all Python, Perl, MATLAB and Excel checks, then Wine could not create its server directory under read-only /run/user/1000. Retrying the unchanged gate with both XDG cache and runtime directories under target/.
+The gate retry with writable cache and runtime directories has passed Rust/C/Go checks and reached the Python suite. Only environment variables differ from the declared gate command.
