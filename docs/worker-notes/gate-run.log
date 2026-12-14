@@ -1634,3 +1634,7 @@ All checks passed!
 23 passed in 1.71s
 
 == Python: wheel build (maturin, pyo3 abi3), install and replay through the pyo3 module
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
