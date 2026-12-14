@@ -8,10 +8,12 @@ use Math::RiceMath::Viewfactor::FFI;
 # Given each platform name, when listing library files, then the extension matches.
 is( [ Math::RiceMath::Viewfactor::FFI::library_names('MSWin32') ],
     [ 'ricemath_viewfactor_capi.dll', 'libricemath_viewfactor_capi.dll' ],
-    'Windows names' );
+    'Windows names'
+);
 is( [ Math::RiceMath::Viewfactor::FFI::library_names('darwin') ],
     ['libricemath_viewfactor_capi.dylib'],
-    'macOS name' );
+    'macOS name'
+);
 is( [ Math::RiceMath::Viewfactor::FFI::library_names('linux') ],
     ['libricemath_viewfactor_capi.so'],
     'Linux name' );
