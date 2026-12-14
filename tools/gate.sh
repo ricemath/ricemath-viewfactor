@@ -486,9 +486,6 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go mod tidy -diff
 )
 
-step "Ada: gate regression tests"
-node --test ada/tests/gate_steps.mjs
-
 # Ada foundation begin
 ada_build="$PWD/target/ada"
 export RICEMATH_ADA_BUILD="$ada_build"
@@ -533,6 +530,9 @@ else
   printf 'SKIPPED: AUnit\n'
 fi
 # Ada foundation end
+
+step "Ada: gate regression tests and clean source tree"
+node --test ada/tests/gate_steps.mjs
 
 step "Python: package name prefix is pyrmath"
 a='py''rm'

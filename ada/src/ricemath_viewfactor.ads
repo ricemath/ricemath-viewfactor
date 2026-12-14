@@ -21,7 +21,11 @@ is
       end case;
    end record;
 
-   function Display (Item : Error) return String;
+   function Display (Item : Error) return String
+   with
+     Pre =>
+       Item.Reason_Length <= Natural'Last - 16
+       and then Item.Name_Length <= Natural'Last - 16 - Item.Reason_Length;
 
    type Batch_Status_Kind is (Length_Mismatch);
    type Batch_Error
@@ -33,5 +37,6 @@ is
       Found    : Natural;
    end record;
 
-   function Display (Item : Batch_Error) return String;
+   function Display (Item : Batch_Error) return String
+   with Pre => Item.Name_Length <= Natural'Last - 32 - 2 * Natural'Width;
 end Ricemath_Viewfactor;

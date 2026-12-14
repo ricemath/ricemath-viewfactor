@@ -17,7 +17,8 @@ is
       end case;
    end Display;
 
-   function Decimal (Value : Natural) return String;
+   function Decimal (Value : Natural) return String
+   with Post => Decimal'Result'Length <= Natural'Width;
 
    function Decimal (Value : Natural) return String is
       Image : constant String := Natural'Image (Value);
