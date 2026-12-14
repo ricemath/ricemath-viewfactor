@@ -9,7 +9,7 @@ package body Foundation_Tests is
 
    procedure Version_Matches (Object : in out Test) is
       pragma Unreferenced (Object);
-      File : Ada.Text_IO.File_Type;
+      File  : Ada.Text_IO.File_Type;
       Found : Boolean := False;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
@@ -28,11 +28,10 @@ package body Foundation_Tests is
 
    procedure Error_Text (Object : in out Test) is
       pragma Unreferenced (Object);
-      Invalid : constant Error :=
-        (Invalid_Input, 1, 1, "x", "a");
+      Invalid : constant Error := (Invalid_Input, 1, 1, "x", "a");
       Missing : constant Error := (No_Value, 0, 1, "r");
-      Empty : constant Error := (Invalid_Input, 0, 0, "", "");
-      Batch : constant Batch_Error := (Length_Mismatch, 3, "out", 2, 1);
+      Empty   : constant Error := (Invalid_Input, 0, 0, "", "");
+      Batch   : constant Batch_Error := (Length_Mismatch, 3, "out", 2, 1);
    begin
       Assert (Display (Invalid) = "invalid input a: x", "InvalidInput");
       Assert (Display (Missing) = "no value: r", "NoValue");
@@ -55,12 +54,12 @@ package body Foundation_Tests is
       Assert (Double.Two = 2.0 and Double.Half = 0.5, "f64 two, half");
       Assert (Single.Pi = 16#1.921FB6#E+0 * 2.0, "f32 pi");
       Assert (Double.Pi = 16#1.921FB54442D18#E+0 * 2.0, "f64 pi");
-      Assert (Single.Epsilon = 2.0 ** (-23), "f32 epsilon");
-      Assert (Double.Epsilon = 2.0 ** (-52), "f64 epsilon");
-      Assert (Single.Max = (2.0 - 2.0 ** (-23)) * 2.0 ** 127, "f32 max");
-      Assert (Double.Max = (2.0 - 2.0 ** (-52)) * 2.0 ** 1023, "f64 max");
-      Assert (Single.Min_Positive = 2.0 ** (-126), "f32 minimum");
-      Assert (Double.Min_Positive = 2.0 ** (-1022), "f64 minimum");
+      Assert (Single.Epsilon = 2.0**(-23), "f32 epsilon");
+      Assert (Double.Epsilon = 2.0**(-52), "f64 epsilon");
+      Assert (Single.Max = (2.0 - 2.0**(-23)) * 2.0**127, "f32 max");
+      Assert (Double.Max = (2.0 - 2.0**(-52)) * 2.0**1023, "f64 max");
+      Assert (Single.Min_Positive = 2.0**(-126), "f32 minimum");
+      Assert (Double.Min_Positive = 2.0**(-1022), "f64 minimum");
       Assert (Single.Mantissa_Digits = 24, "f32 significand");
       Assert (Double.Mantissa_Digits = 53, "f64 significand");
       Assert (Single.Is_Nan (Single.Nan), "f32 NaN");
