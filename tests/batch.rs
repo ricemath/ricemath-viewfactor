@@ -1,12 +1,5 @@
 //! Batch functions: each lane has the bits or the error of the scalar function.
 
-#![expect(
-    dead_code,
-    reason = "the shared helpers are used in part by each test file"
-)]
-
-mod common;
-
 use ricemath_viewfactor::relations::two_surface_exchange;
 use ricemath_viewfactor::{
     BatchError, Error, Float, batch_kernel, concentric_spheres, concentric_spheres_batch,
