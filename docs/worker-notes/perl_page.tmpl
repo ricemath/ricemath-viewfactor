@@ -1,0 +1,103 @@
+# Math::RiceMath::Viewfactor, for Perl
+
+@LANGS@
+
+@PLAINLIB@
+
+The Perl module is `Math::RiceMath::Viewfactor`. It calls the Rust core through the C library, so the numbers are the same as in Rust. It has 45 functions. Each one has a version for `f64` and a version for `f32` (the name ends in `_f32`).
+
+## Install
+
+The module is not on CPAN, and no package registry has it. Build it from a copy of the repository (a checkout). Use Perl 5.20 or newer, on Linux or macOS. Install the Perl module FFI::Platypus 2.00 or newer with your usual Perl package manager. It is the only runtime need outside the Perl core. You also need a Rust toolchain to build the C library.
+
+From the repository root on Linux:
+
+```sh
+git clone https://github.com/ricemath/ricemath-viewfactor.git
+cd ricemath-viewfactor
+cargo build --release -p ricemath-viewfactor-capi
+export RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so"
+perl -Iperl/lib perl/examples/example.pl
+```
+
+- On macOS, use `target/release/libricemath_viewfactor_capi.dylib` instead.
+- Set `RICEMATH_VIEWFACTOR_LIB` to an absolute path **before** you load the module. Without it, the loader looks for the release library next to the source tree.
+- A wrong path raises `Math::RiceMath::Viewfactor::Error::LibraryNotFound`. Its text gives the path that you chose and the default path.
+- To install the Perl files, run `perl Makefile.PL`, `make` and `make install` in the `perl/` folder. These commands do not build or copy the C library.
+
+Import line. The module exports nothing by default:
+
+```perl
+use Math::RiceMath::Viewfactor qw(parallel_rectangles reciprocity);
+```
+
+## Quick start
+
+This program gets results and shows an error. It is the file `perl/examples/example.pl`.
+
+@EXAMPLE@
+
+This second program shows an error and its fields:
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Viewfactor qw(reciprocity);
+
+my $ok = eval { reciprocity( 0.1, 1, 1e-6 ); 1 };
+if ( !$ok ) {
+    my $error = $@;
+    printf "kind: %s\n", $error->kind_name;
+    printf "field: %s\n", $error->field;
+    printf "reason: %s\n", $error->reason;
+}
+```
+
+```text
+@QS2@
+```
+
+## Functions
+
+Each name in the table links to its section. Use one length unit in a call. Areas use its square. Angles are in radian. View factors and exchange factors have no unit. Each function has a version for `f32`: add `_f32` to the name. That version rounds the inputs to `f32`, calculates in `f32` and returns a Perl number.
+
+- A rectangle argument is a hash reference with the keys `x0`, `x1`, `y0` and `y1`.
+- A point is an array reference of exactly three numbers.
+- `known` is an array reference of view factors. An empty list `[]` is valid.
+- The enclosure function takes array references. It changes `work` and `q` in place.
+
+@INDEX@
+
+@SECTIONS@
+## Errors
+
+A call that fails throws an exception. Catch it with `eval`, save `$@` at once, and use `->isa` to find the kind:
+
+- `Math::RiceMath::Viewfactor::Error::InvalidInput`: an input is outside its range.
+- `Math::RiceMath::Viewfactor::Error::NoValue`: each input is valid, but the inputs together give no number (for example a sum of view factors above 1, or an overflow).
+- `Math::RiceMath::Viewfactor::Error::NullPointer`, `Math::RiceMath::Viewfactor::Error::Panic` and `Math::RiceMath::Viewfactor::Error::UnknownError`: faults of the C library. They should not occur with valid use.
+- `Math::RiceMath::Viewfactor::Error::LibraryNotFound`: the loader did not find the C library. It gives a text and no C fields.
+
+A C error has these accessors: `status`, `kind`, `kind_name`, `position`, `field` and `reason`. `position` is the position of the C argument, counted from 0, or `undef`. `field` is the name of the input. The accessors `expected`, `found`, `index`, `expected_value` and `found_value` give `undef` when the C library gives no such detail. An exception turns into a readable text when you print it.
+
+Checks on the Perl side (the number of arguments, array references, the length of a point, whole numbers) throw plain text before the C library runs. If you catch one kind, pass on every other exception.
+
+## Number types
+
+- Each number that you give is a Perl number. The `f64` functions calculate in `double`. The `_f32` functions round the inputs to `float`, calculate in `float` and return a Perl number.
+- Whole numbers (`n`, `shields`) must be integers from 0 up to 4,294,967,295. The value `n` must be 1 or more.
+- Lengths and areas must be positive, unless the section of the function says that 0 is allowed. Signed coordinates and offsets are allowed.
+- The radius of a hole (`r_inner`) must be below `r_outer`. The value 0 is allowed for rings.
+
+@ACC@
+@REL@
+## Help
+
+Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-viewfactor/issues).
+
+@FOOTER@
+## Technical notes
+
+These notes are for people who work on the binding.
+
+@TECH@

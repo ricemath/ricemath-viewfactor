@@ -1,0 +1,101 @@
+# viewfactor, for Go
+
+@LANGS@
+
+@PLAINLIB@
+
+The Go package is named `viewfactor`. It has 45 functions, uses only the Go standard library and gives results for `float64` and `float32`.
+
+## Install
+
+Go has no release of this package yet, and `go get` does not work yet. Use a copy of the repository (a checkout):
+
+```sh
+git clone https://github.com/ricemath/ricemath-viewfactor.git
+```
+
+Use Go 1.24 or newer. The package works on each platform that Go supports, because it needs no C compiler. In the `go.mod` file of your program, add these lines. Change the path after `=>` to the `go` folder of your copy:
+
+```gomod
+require github.com/ricemath/ricemath-viewfactor-rust/go v0.0.0
+
+replace github.com/ricemath/ricemath-viewfactor-rust/go => ../ricemath-viewfactor/go
+```
+
+Import line:
+
+```go
+import viewfactor "github.com/ricemath/ricemath-viewfactor-rust/go"
+```
+
+## Quick start
+
+This program gets a result. Two squares of 1 metre by 1 metre face each other, 1 metre apart.
+
+```go
+f, err := viewfactor.ParallelRectangles(1.0, 1.0, 1.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("parallel rectangles: %.6f\n", f)
+```
+
+```text
+@QS1@
+```
+
+This program shows an error. The three numbers do not fit one real shape, so the function gives a `NoValue` error:
+
+```go
+_, err := viewfactor.Reciprocity(0.1, 1.0, 1e-6)
+fmt.Printf("is no value: %t\n", errors.Is(err, viewfactor.ErrNoValue))
+var detail *viewfactor.NoValueError
+if errors.As(err, &detail) {
+	fmt.Printf("reason: %s\n", detail.Reason)
+}
+```
+
+```text
+@QS2@
+```
+
+Each program body goes in a `main` function. Import `fmt` and `viewfactor` as shown above. The error program also imports `errors`.
+
+## Functions
+
+Each name in the table links to its section. Rust names in snake_case become PascalCase names in Go. Every function takes `float64` or `float32` numbers. Write the type in square brackets when Go cannot infer it, for example `viewfactor.CoaxialDisks[float32](1, 1, 1)`.
+
+@INDEX@
+
+@SECTIONS@
+## Errors
+
+Every function, except `GrayEnclosureHeatFlows` (it gives only an error), returns a number and an `error`. Check the `error` before you use the number. A good call returns a `nil` error.
+
+- `ErrInvalidInput` and `ErrNoValue` are two error values. Use `errors.Is(err, viewfactor.ErrInvalidInput)` or `errors.Is(err, viewfactor.ErrNoValue)` to find the kind of error. This also works when your code wraps the error.
+- `*InvalidInputError` means that an input is outside its range. It has the fields `Name` (the name of the first bad input) and `Reason`.
+- `*NoValueError` means that each input is valid, but the inputs together give no number. It has the field `Reason`.
+- Use `errors.As` to read the fields, as the second quick start program shows.
+- The text of an error has this form: `invalid input {name}: {reason}` or `no value: {reason}`.
+
+## Number types
+
+- Each function accepts `float32` and `float64`, and defined types with these base types. The type `Float` names this set.
+- Go takes the type from the arguments, or you write it in square brackets: `[float32]`.
+- A `float32` call rounds to single precision. Go computes some `float32` steps in `float64` and rounds back.
+- `Rect[T]` is a rectangle `[X0, X1]` by `[Y0, Y1]` with `X0 < X1` and `Y0 < Y1`.
+- All lengths in one call use one unit. Areas use its square. Angles are in radian. View factors have no unit.
+- The library does not convert units.
+
+@ACC@
+@REL@
+## Help
+
+Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-viewfactor/issues).
+
+@FOOTER@
+## Technical notes
+
+These notes are for people who work on the package. The older guide is [docs/go.md](@B@docs/go.md).
+
+@TECH@
