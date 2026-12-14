@@ -51,7 +51,6 @@ croak $error if !$native && defined $ENV{RICEMATH_VIEWFACTOR_LIB} && length $ENV
         require Math::RiceMath::Viewfactor;
     }
     else {
-        no warnings 'redefine';
         local *Math::RiceMath::Viewfactor::FFI::available = sub { return 0; };
         require Math::RiceMath::Viewfactor;
     }
@@ -69,8 +68,8 @@ like( $code, qr/use\ warnings;/msx, 'SYNOPSIS enables warnings' );
 unlike( $code, qr/\$ (?:Math::RiceMath::Viewfactor::)? VERSION\b/msx, 'SYNOPSIS calculates results' );
 
 # Given a native library, when executing the extracted code, then it prints results.
-if ( !$native ) { skip 'no native library: SYNOPSIS execution', 2; }
-else {
+SKIP: {
+    skip 'no native library: SYNOPSIS execution', 2 if !$native;
     my ( $fh, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$fh} $code or croak "SYNOPSIS: $!";
     close $fh or croak "SYNOPSIS: $!";
