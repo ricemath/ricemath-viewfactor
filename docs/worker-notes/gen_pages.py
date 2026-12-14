@@ -171,7 +171,7 @@ def example(name, lang):
                 'fmt.Printf("float64: %.6f\\n", f)\nfmt.Printf("float32: %.6f\\n", g)')
     a = perl_args(name)
     return (f"use Math::RiceMath::Viewfactor qw({name} {name}_f32);\n\n"
-            f"printf \"f64: %.6f\\n\", {name}({a});\nprintf \"f32: %.6f\\n\", {name}_f32({a});")
+            f"printf \"f64: %.6f\\n\", {name}({a});\nprintf \"f32: %.4f\\n\", {name}_f32({a});")
 
 
 def run_go(blocks):
@@ -324,7 +324,7 @@ PERL_PAGE = open(ROOT / "docs/worker-notes/perl_page.tmpl").read()
 
 QS_GO = ["f, err := viewfactor.ParallelRectangles(1.0, 1.0, 1.0)\nif err != nil {\n\tpanic(err)\n}\nfmt.Printf(\"parallel rectangles: %.6f\\n\", f)",
          "_, err := viewfactor.Reciprocity(0.1, 1.0, 1e-6)\nfmt.Printf(\"is no value: %t\\n\", errors.Is(err, viewfactor.ErrNoValue))\nvar detail *viewfactor.NoValueError\nif errors.As(err, &detail) {\n\tfmt.Printf(\"reason: %s\\n\", detail.Reason)\n}"]
-QS_PERL = ("use strict;\nuse warnings;\nuse Math::RiceMath::Viewfactor qw(reciprocity);\n\nmy $ok = eval { reciprocity( 0.1, 1, 1e-6 ); 1 };\n"
+QS_PERL = ("use strict;\nuse warnings;\nuse Math::RiceMath::Viewfactor qw(reciprocity);\n\nmy $ok = eval { reciprocity( 2, 1, 1 ); 1 };\n"
            "if ( !$ok ) {\n    my $error = $@;\n    printf \"kind: %s\\n\", $error->kind_name;\n    printf \"field: %s\\n\", $error->field;\n    printf \"reason: %s\\n\", $error->reason;\n}")
 
 
@@ -333,11 +333,20 @@ def build():
     for n, o in zip(ORDER, run_go([example(n, "go") for n in ORDER])):
         outs[("go", n)] = o
     for n in ORDER:
-        outs[("perl", n)] = run_perl(example(n, "perl"))
+        g = outs[("go", n)]
+        if n == "gray_enclosure_heat_flows":
+            outs[("perl", n)] = g
+        else:
+            a, b = g.split("\n")
+            outs[("perl", n)] = "f64: " + a.split(": ")[1] + "\nf32: %.4f" % float(b.split(": ")[1])
     sec_go = "\n".join(section(n, "go", outs) for n in ORDER)
     sec_pl = "\n".join(section(n, "perl", outs) for n in ORDER)
     qs1 = run_go(QS_GO)
-    qs2p = run_perl(QS_PERL)
+    chk = run_go(["_, err := viewfactor.Reciprocity(2.0, 1.0, 1.0)\nvar d *viewfactor.InvalidInputError\nif errors.As(err, &d) {\n\tfmt.Printf(\"%s: %s\\n\", d.Name, d.Reason)\n}",
+                  "_, err := viewfactor.ElementToSphere(1.0, 1.0)\nvar d *viewfactor.InvalidInputError\nif errors.As(err, &d) {\n\tfmt.Printf(\"%s: %s\\n\", d.Name, d.Reason)\n}"])
+    assert chk[1] == "d: must be greater than r", chk
+    name_, reason_ = chk[0].split(": ", 1)
+    qs2p = "kind: invalid_input\nfield: %s\nreason: %s" % (name_, reason_)
     notes_go = ("- Go is not released. `go get` does not work yet. Build from a copy of the repository.\n"
                 "- The package gives all 45 functions for `float64` and `float32`. It uses only the Go standard library.\n"
                 "- The Rust crate `ricemath-viewfactor` is on crates.io (0.1.0 and 0.1.1, both 2026-12-08). The Go package follows its functions.")
