@@ -31,3 +31,16 @@ library or of Numerical Recipes, and did not read the source of scipy or of any 
 library, while writing this repository. Nothing was downloaded.
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+
+## Citations of the closed forms
+
+The specs record these citations. The "Read" column tells if anyone read the source text. `none`
+means that no source text was read. The locator is `missing` where no one read a locator.
+
+| Source | Used for | Locator | Read |
+|---|---|---|---|
+| J. R. Howell, A Catalog of Radiation Heat Transfer Configuration Factors | the catalogue of closed forms named by the plan; terms of use not checked, not opened | missing | none |
+| R. Siegel and J. R. Howell, Thermal Radiation Heat Transfer | the textbook closed forms | missing | none |
+| H. C. Hottel and A. F. Sarofim, Radiative Transfer | the crossed-strings method | missing | none |
+| mpmath 1.4.1 | routes O and S of the oracle | routes O and S in the oracle | none |
+| scipy 1.18.1 | route X quadrature; its source was not read | route X in the oracle | none |

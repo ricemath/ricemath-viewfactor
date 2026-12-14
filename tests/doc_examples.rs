@@ -54,6 +54,12 @@ fn readme_and_guide_links_resolve() {
             continue;
         }
         let text = fs::read_to_string(&path).unwrap();
+        // The Languages line links to the pages of the other languages. Another row makes them.
+        let text: String = text
+            .lines()
+            .filter(|line| !line.starts_with("**Languages:**"))
+            .flat_map(|line| [line, "\n"])
+            .collect();
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
             let file = target.split('#').next().unwrap();
@@ -62,11 +68,18 @@ fn readme_and_guide_links_resolve() {
                 continue;
             }
             if file.starts_with("https://") {
-                assert!(path.ends_with("README.md"), "external link in {}", path.display());
+                assert!(
+                    path.ends_with("README.md"),
+                    "external link in {}",
+                    path.display()
+                );
                 continue;
             }
             assert!(!file.contains("://"), "external link in {}", path.display());
-            assert!(!path.ends_with("README.md") || file.is_empty(), "relative link {target}");
+            assert!(
+                !path.ends_with("README.md") || file.is_empty(),
+                "relative link {target}"
+            );
             let resolved = if file.is_empty() {
                 path.clone()
             } else {
@@ -95,7 +108,11 @@ fn code_blocks(readme: &str, tag: &str) -> Vec<String> {
                 if fence == "```" {
                     blocks.push(text);
                 } else {
-                    let line = if line.len() >= cut { &line[cut..] } else { line };
+                    let line = if line.len() >= cut {
+                        &line[cut..]
+                    } else {
+                        line
+                    };
                     current = Some((cut, format!("{text}{line}\n")));
                 }
             }
@@ -415,8 +432,18 @@ fn example_26() -> String {
 fn example_27() -> String {
     use ricemath_viewfactor::{Rect, parallel_rectangles_offset};
 
-    let a = Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 };
-    let b = Rect { x0: 0.5, x1: 1.5, y0: 0.0, y1: 1.0 };
+    let a = Rect {
+        x0: 0.0_f64,
+        x1: 1.0,
+        y0: 0.0,
+        y1: 1.0,
+    };
+    let b = Rect {
+        x0: 0.5,
+        x1: 1.5,
+        y0: 0.0,
+        y1: 1.0,
+    };
     let f = parallel_rectangles_offset(a, b, 1.0).unwrap();
     println!("{f:.6}");
     take_output()
@@ -424,34 +451,10 @@ fn example_27() -> String {
 
 /// The README examples, in the order of the README.
 const EXAMPLES: [fn() -> String; 28] = [
-    example_0,
-    example_1,
-    example_2,
-    example_3,
-    example_4,
-    example_5,
-    example_6,
-    example_7,
-    example_8,
-    example_9,
-    example_10,
-    example_11,
-    example_12,
-    example_13,
-    example_14,
-    example_15,
-    example_16,
-    example_17,
-    example_18,
-    example_19,
-    example_20,
-    example_21,
-    example_22,
-    example_23,
-    example_24,
-    example_25,
-    example_26,
-    example_27,
+    example_0, example_1, example_2, example_3, example_4, example_5, example_6, example_7,
+    example_8, example_9, example_10, example_11, example_12, example_13, example_14, example_15,
+    example_16, example_17, example_18, example_19, example_20, example_21, example_22, example_23,
+    example_24, example_25, example_26, example_27,
 ];
 
 // END GENERATED README EXAMPLES

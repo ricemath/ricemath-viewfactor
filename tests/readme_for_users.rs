@@ -14,49 +14,70 @@ fn heading_offset(heading: &str) -> Option<usize> {
     None
 }
 
+/// Returns the text of the section that starts at the heading and ends at the next `## ` heading.
+fn section(heading: &str) -> &str {
+    let start = heading_offset(heading).unwrap_or_else(|| panic!("missing {heading}"));
+    let text = &README[start + heading.len()..];
+    text.split("\n## ").next().expect("split gives one part")
+}
+
 // Given the README, when its first line is read, then it is the crate name heading.
 #[test]
 fn first_line_is_crate_name() {
     assert_eq!(README.lines().next(), Some("# ricemath-viewfactor"));
 }
 
-// Given the README, when the first paragraph is read, then it describes what the crate calculates.
+// Given the README, when its start is read, then the Languages line and a plain description
+// of the library come before Install.
 #[test]
-fn introduction_describes_the_crate() {
-    let intro = README
-        .split("\n\n")
-        .nth(1)
-        .expect("an introduction paragraph must follow the title");
+fn languages_line_and_description_come_before_install() {
+    let mut paragraphs = README.split("\n\n");
+    paragraphs.next().expect("title");
+    let languages = paragraphs.next().expect("Languages line");
     assert!(
-        !intro.starts_with('#'),
-        "the introduction must not be a heading"
+        languages.starts_with("**Languages:** [Rust]("),
+        "{languages}"
     );
+    let intro = paragraphs.next().expect("description");
+    assert!(!intro.starts_with('#'), "the description is not a heading");
     assert!(intro.contains("view factor"), "{intro}");
+    let install = heading_offset("## Install").expect("## Install");
+    assert!(README.find(intro).unwrap() < install);
 }
 
-// Given the README, when the headings are read, then Install, Example and Citations come in order.
+// Given the README, when the headings are read, then they come in the planned order.
 #[test]
 fn main_headings_are_in_order() {
-    let install = heading_offset("## Install").expect("## Install");
-    let example = heading_offset("## Example").expect("## Example");
-    let citations = heading_offset("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example, "Install must come before Example");
-    assert!(example < citations, "Example must come before Citations");
-    if let Some(other) = heading_offset("## Other languages") {
-        assert!(example < other, "Other languages must come after Example");
+    let mut previous = 0;
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading_offset(heading).unwrap_or_else(|| panic!("missing {heading}"));
+        assert!(at > previous, "{heading} is out of order");
+        previous = at;
     }
+    assert!(
+        heading_offset("## Other languages").is_none(),
+        "the Languages line replaces the Other languages section"
+    );
 }
 
-// Given the Install section, when it is read, then it has the cargo add command.
+// Given the Install section, when it is read, then it has the command, the versions and the import.
 #[test]
-fn install_section_has_cargo_add() {
-    let install = heading_offset("## Install").expect("## Install");
-    let example = heading_offset("## Example").expect("## Example");
-    let section = &README[install..example];
-    assert!(
-        section.contains("cargo add ricemath-viewfactor"),
-        "{section}"
-    );
+fn install_section_has_command_versions_and_import() {
+    let text = section("## Install");
+    assert!(text.contains("cargo add ricemath-viewfactor"), "{text}");
+    assert!(text.contains("Rust version: 1.85"), "{text}");
+    assert!(text.contains("Platforms:"), "{text}");
+    assert!(text.contains("use ricemath_viewfactor::"), "{text}");
 }
 
 // Given the README, when it is searched, then no repository-work text occurs.
@@ -72,48 +93,43 @@ fn no_repository_work_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "not yet published",
     ] {
         assert!(!README.contains(text), "README must not contain {text:?}");
     }
 }
 
-// Given the Other languages section, when it is read, then each language has a status and a link.
+// Given the Sources section, when it is read, then it does not say that a source was read.
 #[test]
-fn each_language_has_status_and_link() {
-    let other = heading_offset("## Other languages").expect("## Other languages");
-    let section = &README[other..];
-    let section = section
-        .split("\n## ")
-        .next()
-        .expect("split gives at least one part");
-    let mut previous = 0;
-    for (header, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
+fn sources_section_claims_no_reading() {
+    let text = section("## Sources");
+    assert!(text.contains("PROVENANCE.md"), "{text}");
+    assert!(!text.contains("read: direct"), "{text}");
+    assert!(!text.contains("was read"), "{text}");
+}
+
+// Given the Release notes, when they are read, then each release has a date and the full
+// changelog is linked.
+#[test]
+fn release_notes_have_dates_and_a_changelog_link() {
+    let text = section("## Release notes");
+    assert!(text.contains("**0.1.1** (2026-12-08)"), "{text}");
+    assert!(text.contains("**0.1.0** (2026-12-08)"), "{text}");
+    assert!(text.find("0.1.1").unwrap() < text.find("0.1.0").unwrap());
+    assert!(text.contains("/CHANGELOG.md)"), "{text}");
+}
+
+// Given the README, when its end is read, then it has the Help link and the footer.
+#[test]
+fn help_section_and_footer_close_the_page() {
+    assert!(section("## Help").contains("/issues"));
+    assert!(README.ends_with("<!-- user-page -->\n"));
+    for text in [
+        "justanyone.com",
+        "Copyright (c) 2026",
+        "MIT licence",
+        "Apache Licence",
     ] {
-        let start = section
-            .find(&format!("\n{header}\n"))
-            .unwrap_or_else(|| panic!("missing {header}"));
-        assert!(start >= previous, "{header} is out of order");
-        previous = start;
-        let body = section[start + header.len() + 2..]
-            .split("\n### ")
-            .next()
-            .expect("split gives at least one part");
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header} needs a status"
-        );
-        assert!(
-            body.contains(&format!("]({document})")),
-            "{header} needs a link to {document}"
-        );
+        assert!(README.contains(text), "footer needs {text:?}");
     }
 }

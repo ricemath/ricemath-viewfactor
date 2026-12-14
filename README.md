@@ -1192,8 +1192,18 @@ Each function name in this table links to its section.
   ```rust
   use ricemath_viewfactor::{Rect, parallel_rectangles_offset};
 
-  let a = Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 };
-  let b = Rect { x0: 0.5, x1: 1.5, y0: 0.0, y1: 1.0 };
+  let a = Rect {
+      x0: 0.0_f64,
+      x1: 1.0,
+      y0: 0.0,
+      y1: 1.0,
+  };
+  let b = Rect {
+      x0: 0.5,
+      x1: 1.5,
+      y0: 0.0,
+      y1: 1.0,
+  };
   let f = parallel_rectangles_offset(a, b, 1.0).unwrap();
   println!("{f:.6}");
   ```
