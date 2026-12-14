@@ -85,7 +85,11 @@ func TestRepositoryHelpersMissing(t *testing.T) {
 	for _, helper := range []string{"file", "dir"} {
 		for _, strict := range []string{"", "1"} {
 			t.Run(helper+"/strict="+strict, func(t *testing.T) {
-				cmd := exec.Command(os.Args[0], "-test.run=^TestRepositoryHelpersMissing$", "-test.v")
+				executable, err := os.Executable()
+				if err != nil {
+					t.Fatal(err)
+				}
+				cmd := exec.Command(executable, "-test.run=^TestRepositoryHelpersMissing$", "-test.v")
 				cmd.Env = append(os.Environ(), "RICEMATH_REPO_HELPER_PROBE="+helper, "RICEMATH_REPO_TESTS="+strict)
 				output, err := cmd.CombinedOutput()
 				want := "--- SKIP: TestRepositoryHelpersMissing"
@@ -110,27 +114,41 @@ func TestGateFixtureParity(t *testing.T) {
 	}
 	script := "fail() { printf '%s\\n' \"$*\" >&2; exit 1; }\nfor fixture in go/testdata/fixtures/*; do\n" + body + "\ndone\n"
 	dir := t.TempDir()
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	for _, folder := range []string{"tests", "tests/fixtures", "go", "go/testdata", "go/testdata/fixtures"} {
+		if err := root.Mkdir(folder, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write := func(path string, data []byte) {
+		file, err := root.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, writeErr := file.Write(data)
+		closeErr := file.Close()
+		if writeErr != nil || closeErr != nil {
+			t.Fatalf("write: %v; close: %v", writeErr, closeErr)
+		}
+	}
 	original, copyPath := "tests/fixtures/values.tsv", "go/testdata/fixtures/values.tsv"
 	data, err := os.ReadFile("testdata/fixtures/values.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, path := range []string{original, copyPath} {
-		target := filepath.Join(dir, path)
-		if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(target, data, 0o600); err != nil {
-			t.Fatal(err)
-		}
+		write(path, data)
 	}
 	for _, mismatch := range []bool{false, true} {
 		if mismatch {
-			if err := os.WriteFile(filepath.Join(dir, copyPath), append(data, '\n'), 0o600); err != nil {
-				t.Fatal(err)
-			}
+			write(copyPath, append(data, '\n'))
 		}
-		cmd := exec.Command("bash", "-eu", "-c", script)
+		cmd := exec.Command("bash", "-eu")
+		cmd.Stdin = strings.NewReader(script)
 		cmd.Dir = dir
 		output, err := cmd.CombinedOutput()
 		if (err != nil) != mismatch {
