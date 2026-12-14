@@ -34,17 +34,19 @@ function compareOutput(document: string, output: string): void {
 await test("Given the document, when read, then required sections and all function ids exist", (): void => {
   const document = readFileSync(documentUrl, "utf8");
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ])
     assert.ok(document.includes(`## ${section}\n`), section);
   assert.match(document, /owner steps/i);
-  assert.match(document, /nothing.*published/i);
+  assert.match(document, /in no package registry/i);
   assert.ok(!document.includes("TODO"));
   const metadata = JSON.parse(
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
