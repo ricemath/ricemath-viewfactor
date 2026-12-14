@@ -99,3 +99,45 @@ func TestRepositoryHelpersMissing(t *testing.T) {
 		}
 	}
 }
+
+// Given fixture copies, when the gate check runs, then equal bytes pass and changed bytes fail with both paths.
+func TestGateFixtureParity(t *testing.T) {
+	gate := string(repoFile(t, "tools/gate.sh"))
+	_, rest, found := strings.Cut(gate, "for fixture in go/testdata/fixtures/*; do\n")
+	body, _, closed := strings.Cut(rest, "\ndone")
+	if !found || !closed {
+		t.Fatal("gate fixture check is missing")
+	}
+	script := "fail() { printf '%s\\n' \"$*\" >&2; exit 1; }\nfor fixture in go/testdata/fixtures/*; do\n" + body + "\ndone\n"
+	dir := t.TempDir()
+	original, copyPath := "tests/fixtures/values.tsv", "go/testdata/fixtures/values.tsv"
+	data, err := os.ReadFile("testdata/fixtures/values.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{original, copyPath} {
+		target := filepath.Join(dir, path)
+		if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(target, data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, mismatch := range []bool{false, true} {
+		if mismatch {
+			if err := os.WriteFile(filepath.Join(dir, copyPath), append(data, '\n'), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		cmd := exec.Command("bash", "-eu", "-c", script)
+		cmd.Dir = dir
+		output, err := cmd.CombinedOutput()
+		if (err != nil) != mismatch {
+			t.Fatalf("mismatch=%t: %v\n%s", mismatch, err, output)
+		}
+		if mismatch && (!strings.Contains(string(output), original) || !strings.Contains(string(output), copyPath)) {
+			t.Fatalf("failure does not name both fixtures: %s", output)
+		}
+	}
+}
