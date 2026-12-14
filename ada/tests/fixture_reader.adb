@@ -9,6 +9,7 @@ with Ada.Unchecked_Conversion;
 with System;
 
 package body Fixture_Reader is
+   use type Ada.Containers.Count_Type;
 
    function From_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
@@ -34,8 +35,12 @@ package body Fixture_Reader is
       then
          raise Fixture_Error with "bad number '" & Field & "'";
       end if;
-      return Long_Float (C_Strtod (Interfaces.C.To_C (Low), System.Null_Address));
+      return
+        Long_Float
+          (C_Strtod (Interfaces.C.To_C (Low), System.Null_Address));
    end Number;
+
+   function Split (Line : String) return Field_Vectors.Vector;
 
    function Split (Line : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
@@ -58,6 +63,8 @@ package body Fixture_Reader is
       Result  : Table;
       First   : Positive := Text'First;
       Line_No : Natural := 0;
+
+      procedure Take (Line : String);
 
       procedure Take (Line : String) is
       begin

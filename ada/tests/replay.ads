@@ -3,12 +3,7 @@
 
 with Ricemath_Viewfactor;
 
-generic
-   type Real is digits <>;
-   with function To_Long (Item : Real) return Long_Float;
 package Replay is
-   type Vector is array (Positive range <>) of Real;
-
    function Within_Bound
      (Got, Oracle, Scipy : Long_Float; Has_X : Boolean;
       Bound : Long_Float) return Boolean;

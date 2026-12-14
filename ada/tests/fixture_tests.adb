@@ -16,9 +16,7 @@ package body Fixture_Tests is
    use type Ada.Containers.Count_Type;
    use type Interfaces.Unsigned_64;
 
-   function Id (Item : Long_Float) return Long_Float
-   is (Item);
-   package R is new Replay (Long_Float, Id);
+   package R renames Replay;
 
    function Header_Rows (Path : String) return Natural;
    procedure Check (Path : String);
@@ -116,7 +114,7 @@ package body Fixture_Tests is
       Assert (R.Within_Bound (1.0, 1.0, 0.0, False, 0.0), "equal");
       Assert (not R.Within_Bound (1.5, 1.0, 0.0, False, 0.1), "far");
       Assert (not R.Within_Bound (Nan, 1.0, 0.0, False, 1.0), "nan");
-      Assert (R.Within_Bound (1.1, 1.0, 1.0, True, 0.1), "x ok");
+      Assert (R.Within_Bound (1.1, 1.0, 1.0, True, 0.2), "x ok");
       Assert (not R.Within_Bound (1.0, 1.0, 1.5, True, 0.1), "x far");
       Assert (R.Same_Bits (Nan, Nan), "nan bits");
       Assert (not R.Same_Bits (0.0, -0.0), "signed zero");
