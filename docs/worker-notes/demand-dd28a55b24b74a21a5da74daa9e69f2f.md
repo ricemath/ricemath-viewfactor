@@ -16,3 +16,4 @@ The gate passed no_std host tests, embedded-target builds, C smoke checks, WebAs
 The gate stopped at staticcheck because its default cache directory is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/gate-cache so tool caches stay in the writable checkout.
 The writable cache resolved the staticcheck failure. The unchanged gate now passes Go lint and is running its race tests and remaining language checks.
 Go race tests passed. Continuing to wait for the Python, package and other binding checks in the full gate.
+Go tests and benchmark checks passed. The gate is compiling the Go cross-platform builds with the fresh writable cache; no source changes or further test failures.
