@@ -1680,3 +1680,18 @@ All checks passed!
    Compiling libc v0.2.191
    Compiling syn v3.0.10
    Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking ricemath-viewfactor v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work)
+    Checking once_cell v1.21.4
+    Checking ricemath-viewfactor-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work/capi)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathviewfactor-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126660-23129c1321424309bc208ece973273bc/demand-9f7351b7c89c451b8db588576b0f8cb4-20261214-152341/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.92s
+.......................                                                  [100%]
+23 passed in 1.10s
+
+== Python: wheel build (maturin, pyo3 abi3), install and replay through the pyo3 module
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
