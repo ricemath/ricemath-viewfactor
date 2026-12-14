@@ -29,7 +29,7 @@ When two surfaces are at different temperatures, heat travels between them as ra
 
 ## Install
 
-The C library is in this repository only. It is in no package registry. Build it from a checkout:
+The C library is in no package registry. To build it from a checkout:
 
 ```sh
 cargo build --release -p ricemath-viewfactor-capi
