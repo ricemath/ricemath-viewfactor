@@ -119,7 +119,7 @@ jobs:
                   subprocess.run([str(executable.resolve())], env=environment, check=True)
 
           # Normalize archive order, modes, ownership, and times for the same commit.
-          epoch = int(subprocess.check_output(['git', 'show', '-s', '--format=%ct', 'HEAD'], text=True))
+          epoch = int(subprocess.check_output(['git', 'show', '-s', '--format=%ct', os.environ.get('GITHUB_SHA', 'HEAD')], text=True))
           dist = Path('dist')
           dist.mkdir()
           files = sorted(path for path in stage.rglob('*') if path.is_file())
