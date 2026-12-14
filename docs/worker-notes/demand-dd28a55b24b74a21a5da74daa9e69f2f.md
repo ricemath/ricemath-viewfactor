@@ -33,3 +33,4 @@ The Python package suite passed again (261 passed, 19 skipped), and all 23 compi
 - 2026-12-14T00:43:55Z launcher: no commit for 60 s; 1503 s elapsed. Files changed so far: docs/worker-notes/demand-dd28a55b24b74a21a5da74daa9e69f2f.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 The current gate run passed wheel replay and Perl again. Octave and the final Excel checks remain in progress; the completed page and tests are unchanged.
 Excel lint, formatting, all 39 tests and the add-in build passed. The gate is at the final XLL cross-build and Wine harness checks with writable runtime storage.
+Wine still targets read-only /run/user/1000 despite XDG_RUNTIME_DIR. All other gate stages passed. Testing the existing XLL harness directly with writable temporary/runtime environment settings before deciding whether the environment blocks that last check.
