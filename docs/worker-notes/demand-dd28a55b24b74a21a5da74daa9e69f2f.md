@@ -11,3 +11,4 @@ The stronger signature check exposed a test bug: it expanded the solver argument
 The focused page and existing PyPI-document tests passed (156 tests in 15.36 seconds). Added a report-derived check for the accuracy figures and simplified the solver method wording. The gate is still building Rust test binaries.
 Final focused checks passed: 157 tests in 10.74 seconds, including every example and the report-derived accuracy claims. The full gate has passed the Rust and C-library test suites and is continuing through documentation and language checks.
 - 2026-12-14T00:27:35Z launcher: no commit for 61 s; 523 s elapsed. Files changed so far: docs/worker-notes/demand-dd28a55b24b74a21a5da74daa9e69f2f.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
+Final page framing, formatter and whitespace checks pass. Waiting for the required full gate; no further content changes are planned.
