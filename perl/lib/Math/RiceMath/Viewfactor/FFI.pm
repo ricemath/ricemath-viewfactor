@@ -69,12 +69,10 @@ sub library {
     $found //= first_file( $names,
         File::Spec->rel2abs( File::Spec->catdir( $root, 'target', 'release' ) ) );
     return $found if defined $found;
-    return Math::RiceMath::Viewfactor::Error::LibraryNotFound->throw(
-        {   message => 'C library not found: set RICEMATH_VIEWFACTOR_LIB to the path of '
-                . $names->[0]
-                . '; prebuilt archives: https://github.com/ricemath/ricemath-viewfactor/releases'
-        }
-    );
+    my $url     = 'https://github.com/ricemath/ricemath-viewfactor/releases';
+    my $message = "C library not found: set RICEMATH_VIEWFACTOR_LIB to the path of $names->[0]; "
+        . "prebuilt archives: $url";
+    return Math::RiceMath::Viewfactor::Error::LibraryNotFound->throw( { message => $message } );
 }
 
 sub available {
