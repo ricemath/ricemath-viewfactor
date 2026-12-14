@@ -1,7 +1,7 @@
 # Go package
 
 `go/` ports all 45 public Rust functions as package `viewfactor`, using only the Go standard library.
-The module is not published.
+The module is installed with `go get ricemath.com/viewfactor@latest`.
 
 ## Status
 
@@ -22,14 +22,13 @@ The module is not published.
 Use Go 1.24 or newer. The module path is `ricemath.com/viewfactor`; the imported
 package is `viewfactor`. No third-party module is required.
 
-Until publication, use a clone. In your application's `go.mod`, add the following lines, adjusting the local
-path to the clone:
+Install the module from the module proxy. No `replace` line is needed:
 
-```gomod
-require ricemath.com/viewfactor v0.0.0
-
-replace ricemath.com/viewfactor => ../ricemath-viewfactor-rust/go
+```sh
+go get ricemath.com/viewfactor@latest
 ```
+
+The page [go/README.md](../go/README.md) is the user page. It is the page that pkg.go.dev shows.
 
 Import the package in your Go source:
 
