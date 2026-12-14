@@ -293,6 +293,46 @@ Rules that link the view factors of one closed space. They help when you know so
 **It fails when:** `Error::InvalidInput` when a value in the list is outside 0 to 1. `Error::NoValue` when the sum is clearly greater than 1.  
 **Method:** It uses the summation rule: all view factors from one surface in a closed space add up to 1.
 
+## Batch functions
+
+These functions take slices and write one result for each element. Each result has the same bits as the single-call function. They are in the Rust library only.
+
+### concentric_spheres_batch
+
+**In plain words:** The same as `concentric_spheres`, for many pairs of radii in one call. Use it when you have a long list of shells.
+
+**Inputs:** `r_inner` and `r_outer`: slices of radii, and `out`: a slice of results. The three slices have the same length.  
+**Result:** One result for each element: the view factor or the error of the single-call function.  
+**It fails when:** `BatchError::LengthMismatch` when the slice lengths differ. Nothing is written then.  
+**Method:** Each element runs the single-call function, in chunks of at most 64 elements.
+
+### reciprocity_batch
+
+**In plain words:** The same as `reciprocity`, for many triples in one call.
+
+**Inputs:** `f12`, `a1` and `a2`: slices of values, and `out`: a slice of results. The four slices have the same length.  
+**Result:** One result for each element: the reverse view factor or the error of the single-call function.  
+**It fails when:** `BatchError::LengthMismatch` when the slice lengths differ. Nothing is written then.  
+**Method:** Each element runs the single-call function, in chunks of at most 64 elements.
+
+### two_surface_exchange_batch
+
+**In plain words:** The same as `two_surface_exchange`, for many cases in one call.
+
+**Inputs:** An array of five slices (`e1`, `e2`, `a1`, `a2`, `f12`), and `out`: a slice of results. All slices have the same length.  
+**Result:** One result for each element: the exchange factor or the error of the single-call function.  
+**It fails when:** `BatchError::LengthMismatch` when the slice lengths differ. Nothing is written then.  
+**Method:** Each element runs the single-call function, in chunks of at most 64 elements.
+
+### batch_kernel
+
+**In plain words:** It tells you which code runs the batch functions. Today the answer is `scalar`.
+
+**Inputs:** None.  
+**Result:** The text `scalar`.  
+**It fails when:** It does not fail.  
+**Method:** It returns a fixed name.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

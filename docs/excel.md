@@ -1241,6 +1241,10 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-viewfact
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-viewfactor/issues).
 
+Not in this language: concentric_spheres_batch, reciprocity_batch, two_surface_exchange_batch, batch_kernel
+
+The batch functions are in the Rust library only.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
