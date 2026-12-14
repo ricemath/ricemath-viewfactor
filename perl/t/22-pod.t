@@ -28,17 +28,11 @@ find(
 for my $path ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2, -quiet => 1 );
     $checker->parse_from_file($path);
-    is( $checker->num_errors,   0, "$path POD errors" );
-    is( $checker->num_warnings, 0, "$path POD warnings" );
+    is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "$path POD checks" );
 }
-my $source   = read_text("$lib/Math/RiceMath/Viewfactor.pm");
-my ($pod)    = $source =~ /^__END__\n(.*)\z/msx;
-my @required = (
-    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
-    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
-    'COPYRIGHT AND LICENSE'
-);
+my ($pod) = read_text("$lib/Math/RiceMath/Viewfactor.pm") =~ /^__END__\n(.*)\z/msx;
+my @required = map {s/_/ /gmsxr} qw(NAME VERSION SYNOPSIS DESCRIPTION INSTALLATION EXPORTS
+    FUNCTIONS ERRORS NUMBER_TYPES_AND_ACCURACY SEE_ALSO SUPPORT AUTHOR COPYRIGHT_AND_LICENSE);
 my @headings = $pod =~ /^=head1\ ([^\n]+)/gmsx;
 is( \@headings, \@required, 'all 13 CPAN sections in order' );
 like( $pod, qr{https://justanyone[.]com}msx, 'copyright holder home page' );
