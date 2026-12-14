@@ -57,10 +57,11 @@ pub mod sphere_views;
 pub mod strips_2d;
 pub mod tubes_2d;
 
-pub use batch::{
-    BatchError, batch_kernel, concentric_spheres_batch, reciprocity_batch,
-    two_surface_exchange_batch,
-};
+pub use batch::BatchError;
+pub use batch::batch_kernel;
+pub use batch::concentric_spheres_batch;
+pub use batch::reciprocity_batch;
+pub use batch::two_surface_exchange_batch;
 pub use error::Error;
 pub use float::Float;
 
