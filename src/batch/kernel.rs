@@ -64,13 +64,7 @@ pub(crate) fn lanes5<T: Float>(
         .zip(d.chunks(CHUNK).zip(e.chunks(CHUNK)))
         .zip(out.chunks_mut(CHUNK))
     {
-        for ((((x, y), z), (u, v)), o) in ca
-            .iter()
-            .zip(cb)
-            .zip(cc)
-            .zip(cd.iter().zip(ce))
-            .zip(co)
-        {
+        for ((((x, y), z), (u, v)), o) in ca.iter().zip(cb).zip(cc).zip(cd.iter().zip(ce)).zip(co) {
             *o = f(*x, *y, *z, *u, *v);
         }
     }
