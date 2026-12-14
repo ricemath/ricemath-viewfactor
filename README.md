@@ -166,7 +166,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{reciprocity};
+  use ricemath_viewfactor::reciprocity;
 
   let f = reciprocity(0.2_f64, 1.0, 2.0).unwrap();
   println!("{f:.6}");
@@ -205,7 +205,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{summation_remainder};
+  use ricemath_viewfactor::summation_remainder;
 
   let f = summation_remainder(&[0.2_f64, 0.3]).unwrap();
   println!("{f:.6}");
@@ -246,7 +246,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{parallel_rectangles};
+  use ricemath_viewfactor::parallel_rectangles;
 
   let f = parallel_rectangles(1.0_f64, 2.0, 1.5).unwrap();
   println!("{f:.6}");
@@ -287,7 +287,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{perpendicular_rectangles};
+  use ricemath_viewfactor::perpendicular_rectangles;
 
   let f = perpendicular_rectangles(1.0_f64, 2.0, 3.0).unwrap();
   println!("{f:.6}");
@@ -328,7 +328,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{coaxial_disks};
+  use ricemath_viewfactor::coaxial_disks;
 
   let f = coaxial_disks(1.0_f64, 1.5, 2.0).unwrap();
   println!("{f:.6}");
@@ -370,7 +370,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{disk_to_coaxial_annulus};
+  use ricemath_viewfactor::disk_to_coaxial_annulus;
 
   let f = disk_to_coaxial_annulus(1.0_f64, 0.5, 2.0, 1.0).unwrap();
   println!("{f:.6}");
@@ -410,7 +410,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{cylinder_end_to_end};
+  use ricemath_viewfactor::cylinder_end_to_end;
 
   let f = cylinder_end_to_end(0.5_f64, 1.0).unwrap();
   println!("{f:.6}");
@@ -450,7 +450,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{cylinder_end_to_side};
+  use ricemath_viewfactor::cylinder_end_to_side;
 
   let f = cylinder_end_to_side(0.5_f64, 1.0).unwrap();
   println!("{f:.6}");
@@ -490,7 +490,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{cylinder_side_to_end};
+  use ricemath_viewfactor::cylinder_side_to_end;
 
   let f = cylinder_side_to_end(0.5_f64, 1.0).unwrap();
   println!("{f:.6}");
@@ -530,7 +530,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{cylinder_side_to_self};
+  use ricemath_viewfactor::cylinder_side_to_self;
 
   let f = cylinder_side_to_self(0.5_f64, 1.0).unwrap();
   println!("{f:.6}");
@@ -570,7 +570,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{sphere_to_coaxial_disk};
+  use ricemath_viewfactor::sphere_to_coaxial_disk;
 
   let f = sphere_to_coaxial_disk(1.0_f64, 2.0).unwrap();
   println!("{f:.6}");
@@ -611,7 +611,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{sphere_to_rectangle_corner};
+  use ricemath_viewfactor::sphere_to_rectangle_corner;
 
   let f = sphere_to_rectangle_corner(1.0_f64, 2.0, 1.5).unwrap();
   println!("{f:.6}");
@@ -651,7 +651,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{concentric_spheres};
+  use ricemath_viewfactor::concentric_spheres;
 
   let f = concentric_spheres(1.0_f64, 2.0).unwrap();
   println!("{f:.6}");
@@ -692,7 +692,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{crossed_strings};
+  use ricemath_viewfactor::crossed_strings;
 
   let f = crossed_strings(5.0_f64, 4.0, 1.0).unwrap();
   println!("{f:.6}");
@@ -732,7 +732,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{parallel_strips};
+  use ricemath_viewfactor::parallel_strips;
 
   let f = parallel_strips(1.0_f64, 1.0).unwrap();
   println!("{f:.6}");
@@ -773,7 +773,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{strips_common_edge};
+  use ricemath_viewfactor::strips_common_edge;
 
   let f = strips_common_edge(1.0_f64, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
   println!("{f:.6}");
@@ -815,7 +815,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{parallel_strips_offset};
+  use ricemath_viewfactor::parallel_strips_offset;
 
   let f = parallel_strips_offset(1.0_f64, 1.0, 0.5, 1.0).unwrap();
   println!("{f:.6}");
@@ -855,7 +855,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{parallel_cylinders};
+  use ricemath_viewfactor::parallel_cylinders;
 
   let f = parallel_cylinders(1.0_f64, 3.0).unwrap();
   println!("{f:.6}");
@@ -895,7 +895,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{concentric_cylinders};
+  use ricemath_viewfactor::concentric_cylinders;
 
   let f = concentric_cylinders(1.0_f64, 2.0).unwrap();
   println!("{f:.6}");
@@ -935,7 +935,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{plane_to_tube_row};
+  use ricemath_viewfactor::plane_to_tube_row;
 
   let f = plane_to_tube_row(0.05_f64, 0.1).unwrap();
   println!("{f:.6}");
@@ -977,7 +977,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{strip_to_cylinder};
+  use ricemath_viewfactor::strip_to_cylinder;
 
   let f = strip_to_cylinder(1.0_f64, -1.0, 1.0, 3.0).unwrap();
   println!("{f:.6}");
@@ -1018,7 +1018,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{element_to_parallel_rectangle};
+  use ricemath_viewfactor::element_to_parallel_rectangle;
 
   let f = element_to_parallel_rectangle(1.0_f64, 2.0, 1.5).unwrap();
   println!("{f:.6}");
@@ -1059,7 +1059,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{element_to_perpendicular_rectangle};
+  use ricemath_viewfactor::element_to_perpendicular_rectangle;
 
   let f = element_to_perpendicular_rectangle(1.0_f64, 2.0, 1.5).unwrap();
   println!("{f:.6}");
@@ -1099,7 +1099,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{element_to_coaxial_disk};
+  use ricemath_viewfactor::element_to_coaxial_disk;
 
   let f = element_to_coaxial_disk(1.0_f64, 2.0).unwrap();
   println!("{f:.6}");
@@ -1140,7 +1140,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{element_to_sphere};
+  use ricemath_viewfactor::element_to_sphere;
 
   let f = element_to_sphere(1.0_f64, 3.0).unwrap();
   println!("{f:.6}");
@@ -1190,7 +1190,7 @@ Each function name in this table links to its section.
 - **Example:**
 
   ```rust
-  use ricemath_viewfactor::{parallel_rectangles_offset, Rect};
+  use ricemath_viewfactor::{Rect, parallel_rectangles_offset};
 
   let a = Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 };
   let b = Rect { x0: 0.5, x1: 1.5, y0: 0.0, y1: 1.0 };
