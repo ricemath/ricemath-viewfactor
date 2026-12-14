@@ -1587,3 +1587,41 @@ ok 7 - a link that is not https fails
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/viewfactor	6.616s
+ok  	ricemath.com/viewfactor/cgo	1.686s
+?   	ricemath.com/viewfactor/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/viewfactor	0.033s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/viewfactor/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkCylinderEndToEndGo-88     	       1	     81359 ns/op
+BenchmarkCylinderEndToEndCgo-88    	       1	     18092 ns/op
+BenchmarkCrossedStringsGo-88       	       1	     46366 ns/op
+BenchmarkCrossedStringsCgo-88      	       1	     18204 ns/op
+PASS
+ok  	ricemath.com/viewfactor/cgo	0.052s
+?   	ricemath.com/viewfactor/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/viewfactor	6.238s
+?   	ricemath.com/viewfactor/cgo	[no test files]
+?   	ricemath.com/viewfactor/internal/fixture	[no test files]
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+20 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+...ss................................................................... [ 25%]
+..............................ssssssssssssssss.......................... [ 51%]
+........................................................................ [ 77%]
+..............................................................s.         [100%]
+261 passed, 19 skipped in 13.42s
+
+== Python: pyo3 module (python/pyo3): fmt, build, clippy, error-map and parity tests
