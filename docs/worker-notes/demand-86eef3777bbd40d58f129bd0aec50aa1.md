@@ -10,3 +10,4 @@ Plan: rewrite README.md per task (sections, per-function docs from docs/pages/fu
 - 2026-12-14T00:29:45Z launcher: no commit for 60 s; 666 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-86eef3777bbd40d58f129bd0aec50aa1.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T00:30:45Z launcher: no commit for 60 s; 727 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-86eef3777bbd40d58f129bd0aec50aa1.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T00:31:46Z launcher: no commit for 60 s; 787 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-86eef3777bbd40d58f129bd0aec50aa1.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+00:32:11 GATE GREEN; done
