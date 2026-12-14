@@ -540,6 +540,8 @@ test('gate setup installs prerequisite tools outside tools/gate.sh', () => {
     'ruff==0.17.6',
     'pytest==9.2.0',
     'miss_hit==0.9.44',
+    'maturin==1.16.0',
+    'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml',
     '--break-system-packages',
     'mvdan.cc/gofumpt@v0.8.0',
     'golang.org/x/tools/cmd/goimports@v0.31.0',
@@ -550,6 +552,18 @@ test('gate setup installs prerequisite tools outside tools/gate.sh', () => {
   ];
   for (const needle of needles) {
     assert.ok(setup.includes(needle), needle);
+  }
+  // Every tool that gate.sh requires must be in the setup, or be part of the runner image.
+  const runner = new Set(['c++', 'cc', 'g++', 'gcc', 'cargo', 'rustup', 'go', 'node', 'perl', 'python3', 'podchecker', 'prove']);
+  const alias = {
+    mkoctfile: 'octave-dev', tsc: 'typescript', mh_lint: 'miss_hit', mh_metric: 'miss_hit',
+    mh_style: 'miss_hit', perlcritic: 'libperl-critic-perl',
+    'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  };
+  const loop = gate.match(/for _tool in \\\n([\s\S]*?)\ndo\n/)[1].replace(/\\\n/g, ' ');
+  for (const tool of loop.split(/\s+/).filter(Boolean)) {
+    if (runner.has(tool)) continue;
+    assert.ok(setup.includes(alias[tool] ?? tool), `setup does not install ${tool}`);
   }
   assert.match(setup, /\bwine\b/);
   assert.match(setup, /\bwine64\b/);
