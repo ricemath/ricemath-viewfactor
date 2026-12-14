@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-viewfactor-rust/go/internal/fixture"
+	"ricemath.com/viewfactor/internal/fixture"
 )
 
 // Given generated relations and exchange tables, when both types replay, then O/X and errors match Rust.
@@ -20,14 +20,14 @@ func relationsReplay[T Float](t *testing.T) {
 		rows, errors, cross int
 		call                func([]T) (T, error)
 	}{
-		{"reciprocity", "../tests/fixtures/values", 79, 30, 0, func(a []T) (T, error) { return Reciprocity(a[0], a[1], a[2]) }},
-		{"summation_remainder", "../tests/fixtures/values", 18, 7, 0, SummationRemainder[T]},
-		{"two_surface_exchange", "../tests/data/gray_exchange", 17, 2, 15, func(a []T) (T, error) { return TwoSurfaceExchange(a[0], a[1], a[2], a[3], a[4]) }},
-		{"reradiating_exchange", "../tests/data/gray_exchange", 17, 2, 15, func(a []T) (T, error) { return ReradiatingExchange(a[0], a[1], a[2], a[3], a[4]) }},
-		{"shielded_plates_exchange", "../tests/data/gray_exchange", 16, 1, 15, func(a []T) (T, error) { return ShieldedPlatesExchange(a[0], a[1], a[2], uint32(a[3])) }},
+		{"reciprocity", "testdata/fixtures/values", 79, 30, 0, func(a []T) (T, error) { return Reciprocity(a[0], a[1], a[2]) }},
+		{"summation_remainder", "testdata/fixtures/values", 18, 7, 0, SummationRemainder[T]},
+		{"two_surface_exchange", "tests/data/gray_exchange", 17, 2, 15, func(a []T) (T, error) { return TwoSurfaceExchange(a[0], a[1], a[2], a[3], a[4]) }},
+		{"reradiating_exchange", "tests/data/gray_exchange", 17, 2, 15, func(a []T) (T, error) { return ReradiatingExchange(a[0], a[1], a[2], a[3], a[4]) }},
+		{"shielded_plates_exchange", "tests/data/gray_exchange", 16, 1, 15, func(a []T) (T, error) { return ShieldedPlatesExchange(a[0], a[1], a[2], uint32(a[3])) }},
 	} {
 		t.Run(tc.name+suffix[T](), func(t *testing.T) {
-			r := replayTable(t, tc.path+suffix[T]()+".tsv", tc.name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), tc.call, false)
+			r := replayTable(t, replayPath(t, tc.path+suffix[T]()+".tsv"), tc.name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), tc.call, false)
 			t.Logf("%s%s: %+v", tc.name, suffix[T](), r)
 			check(t, r.rows == tc.rows && r.errorRows == tc.errors && r.xRows == tc.cross, r)
 		})
@@ -54,7 +54,7 @@ func networkList[T Float](t *testing.T, s string) []T {
 }
 
 func networkReplay[T Float](t *testing.T) {
-	table, err := fixture.Read("../tests/data/gray_network" + suffix[T]() + ".tsv")
+	table, err := fixture.Read(replayPath(t, "tests/data/gray_network"+suffix[T]()+".tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}

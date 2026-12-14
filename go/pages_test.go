@@ -42,7 +42,7 @@ func TestPagesGoRunsEveryExample(t *testing.T) {
 		t.Fatal(err)
 	}
 	var src strings.Builder
-	src.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\tviewfactor \"github.com/ricemath/ricemath-viewfactor-rust/go\"\n)\n\nvar _ = errors.New\n\n")
+	src.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\tviewfactor \"ricemath.com/viewfactor\"\n)\n\nvar _ = errors.New\n\n")
 	for i, e := range examples {
 		fmt.Fprintf(&src, "func ex%d() {\n%s\n}\n\n", i, e.code)
 	}
@@ -52,8 +52,8 @@ func TestPagesGoRunsEveryExample(t *testing.T) {
 	}
 	src.WriteString("}\n")
 	dir := t.TempDir()
-	mod := "module docrun\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-viewfactor-rust/go v0.0.0\n\n" +
-		"replace github.com/ricemath/ricemath-viewfactor-rust/go => " + root + "\n"
+	mod := "module docrun\n\ngo 1.24\n\nrequire ricemath.com/viewfactor v0.0.0\n\n" +
+		"replace ricemath.com/viewfactor => " + root + "\n"
 	for name, text := range map[string]string{"go.mod": mod, "main.go": src.String()} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
 			t.Fatal(err)

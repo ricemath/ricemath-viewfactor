@@ -31,13 +31,13 @@ func twoDReplay[T Float](t *testing.T) {
 	counts := map[string][3]int{"crossed_strings": {21, 14, 0}, "parallel_strips": {21, 8, 8}, "strips_common_edge": {61, 12, 0}, "parallel_strips_offset": {127, 15, 0}, "parallel_cylinders": {22, 10, 0}, "concentric_cylinders": {19, 10, 0}, "plane_to_tube_row": {22, 10, 0}, "strip_to_cylinder": {46, 18, 8}, "parallel_cylinders_unequal": {31, 6, 8}}
 	for name, call := range twoDCalls[T]() {
 		t.Run(name+suffix[T](), func(t *testing.T) {
-			path := "../tests/fixtures/values"
+			path := "testdata/fixtures/values"
 			columns := "a1 a2 a3 a4 a5 a6 a7 a8 a9"
 			if name == "parallel_cylinders_unequal" {
-				path = "../tests/data/unequal_tubes"
+				path = "tests/data/unequal_tubes"
 				columns = "a1 a2 a3"
 			}
-			r := replayTable(t, path+suffix[T]()+".tsv", name, strings.Fields(columns), call, name == "parallel_cylinders_unequal")
+			r := replayTable(t, replayPath(t, path+suffix[T]()+".tsv"), name, strings.Fields(columns), call, name == "parallel_cylinders_unequal")
 			t.Logf("%s%s: %+v", name, suffix[T](), r)
 			want := counts[name]
 			if is32[T]() {

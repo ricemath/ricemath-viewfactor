@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-viewfactor-rust/go
+module ricemath.com/viewfactor
 
 go 1.24

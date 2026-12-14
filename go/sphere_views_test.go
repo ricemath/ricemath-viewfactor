@@ -18,17 +18,17 @@ func sphereReplay[T Float](t *testing.T) {
 		rows, errors, cross int
 		call                func([]T) (T, error)
 	}{
-		{"sphere_to_coaxial_disk", "../tests/fixtures/values", 21, 8, 8, func(a []T) (T, error) { return SphereToCoaxialDisk(a[0], a[1]) }},
-		{"sphere_to_rectangle_corner", "../tests/fixtures/values", 65, 12, 0, func(a []T) (T, error) { return SphereToRectangleCorner(a[0], a[1], a[2]) }},
-		{"concentric_spheres", "../tests/fixtures/values", 19, 10, 0, func(a []T) (T, error) { return ConcentricSpheres(a[0], a[1]) }},
-		{"sphere_to_parallel_rectangle_offset", "../tests/data/sphere_offset", 8, 3, 5, func(a []T) (T, error) { return SphereToParallelRectangleOffset(a[0], a[1], a[2], a[3], a[4]) }},
-		{"sphere_to_coaxial_annulus", "../tests/data/sphere_offset", 8, 3, 5, func(a []T) (T, error) { return SphereToCoaxialAnnulus(a[0], a[1], a[2]) }},
-		{"sphere_to_triangle", "../tests/data/sphere_offset", 8, 3, 5, func(a []T) (T, error) {
+		{"sphere_to_coaxial_disk", "testdata/fixtures/values", 21, 8, 8, func(a []T) (T, error) { return SphereToCoaxialDisk(a[0], a[1]) }},
+		{"sphere_to_rectangle_corner", "testdata/fixtures/values", 65, 12, 0, func(a []T) (T, error) { return SphereToRectangleCorner(a[0], a[1], a[2]) }},
+		{"concentric_spheres", "testdata/fixtures/values", 19, 10, 0, func(a []T) (T, error) { return ConcentricSpheres(a[0], a[1]) }},
+		{"sphere_to_parallel_rectangle_offset", "tests/data/sphere_offset", 8, 3, 5, func(a []T) (T, error) { return SphereToParallelRectangleOffset(a[0], a[1], a[2], a[3], a[4]) }},
+		{"sphere_to_coaxial_annulus", "tests/data/sphere_offset", 8, 3, 5, func(a []T) (T, error) { return SphereToCoaxialAnnulus(a[0], a[1], a[2]) }},
+		{"sphere_to_triangle", "tests/data/sphere_offset", 8, 3, 5, func(a []T) (T, error) {
 			return SphereToTriangle([3]T{a[0], a[1], a[2]}, [3]T{a[3], a[4], a[5]}, [3]T{a[6], a[7], a[8]})
 		}},
 	} {
 		t.Run(tc.name+suffix[T](), func(t *testing.T) {
-			r := replayTable(t, tc.path+suffix[T]()+".tsv", tc.name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), tc.call, false)
+			r := replayTable(t, replayPath(t, tc.path+suffix[T]()+".tsv"), tc.name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), tc.call, false)
 			t.Logf("%s%s: %+v", tc.name, suffix[T](), r)
 			cross := tc.cross
 			if is32[T]() {
