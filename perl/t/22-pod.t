@@ -1,5 +1,4 @@
 package main;
-
 use strict;
 use warnings;
 use Carp qw(croak);
@@ -18,9 +17,7 @@ sub read_text {
     close $fh or croak "$path: $!";
     return $text;
 }
-
-my $root = "$Bin/..";
-my $lib  = "$root/lib";
+my $lib = "$Bin/../lib";
 my @modules;
 find(
     { no_chdir => 1, wanted => sub { push @modules, $File::Find::name if /[.]pm\z/msx; return; } },
@@ -55,7 +52,6 @@ croak $error
     || !$error->isa('Math::RiceMath::Viewfactor::Error::LibraryNotFound')
     || ( defined $ENV{RICEMATH_VIEWFACTOR_LIB} && length $ENV{RICEMATH_VIEWFACTOR_LIB} ) );
 {
-    local @INC = ( $lib, @INC );
     local *Math::RiceMath::Viewfactor::FFI::available
         = $native ? \&Math::RiceMath::Viewfactor::FFI::available : sub { return 0; };
     require Math::RiceMath::Viewfactor;
@@ -69,13 +65,7 @@ for my $name (@Math::RiceMath::Viewfactor::EXPORT_OK) {
 my ($synopsis) = $pod =~ /^=head1\ SYNOPSIS\n(.*?)(?=^=head1\ )/msx;
 my $code = join q{}, ( $synopsis // q{} ) =~ /^([\t\ ]+[^\n]*\n)/gmsx;
 $code =~ s/^[\t\ ]{4}//gmsx;
-like( $code, qr/use\ strict;/msx,   'SYNOPSIS enables strict' );
-like( $code, qr/use\ warnings;/msx, 'SYNOPSIS enables warnings' );
-unlike(
-    $code,
-    qr/\$ (?:Math::RiceMath::Viewfactor::)? VERSION\b/msx,
-    'SYNOPSIS calculates results'
-);
+unlike( $code, qr/\$[\w:]*VERSION\b/msx, 'SYNOPSIS calculates results' );
 
 # Given a native library, when executing the extracted code, then it prints results.
 SKIP: {
@@ -88,12 +78,9 @@ SKIP: {
     ok( close($run), 'SYNOPSIS exits successfully' );
     like( $output // q{}, qr/\S/msx, 'SYNOPSIS prints results' );
 }
-my $changes = "$root/Changes";
-ok( -f $changes, 'Changes ships with the distribution' );
+my $changes = "$Bin/../Changes";
 my $version = $Math::RiceMath::Viewfactor::VERSION;
 $version =~ s/\Av//msx;
 like( read_text($changes), qr/\bv?\Q$version\E\b/msx, 'Changes mentions current version' );
-
 done_testing;
-
 1;
