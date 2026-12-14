@@ -3,6 +3,7 @@ package viewfactor
 import (
 	"bytes"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -10,7 +11,7 @@ import (
 func TestLicenceFiles(t *testing.T) {
 	for _, name := range []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"} {
 		t.Run(name, func(t *testing.T) {
-			data, err := os.ReadFile(name)
+			data, err := os.ReadFile(filepath.Clean(name))
 			if err != nil {
 				t.Fatalf("%s: %v", name, err)
 			}
@@ -26,7 +27,7 @@ func TestLicenceFiles(t *testing.T) {
 func TestLicenceCopiesMatchRoot(t *testing.T) {
 	for _, name := range []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"} {
 		t.Run(name, func(t *testing.T) {
-			data, err := os.ReadFile(name)
+			data, err := os.ReadFile(filepath.Clean(name))
 			if err != nil {
 				t.Fatalf("%s: %v", name, err)
 			}
