@@ -32,3 +32,4 @@ The gate retry with writable cache and runtime directories has passed Rust/C/Go 
 The Python package suite passed again (261 passed, 19 skipped), and all 23 compiled-module checks passed. The wheel build also succeeded; waiting for the rest of the full gate.
 - 2026-12-14T00:43:55Z launcher: no commit for 60 s; 1503 s elapsed. Files changed so far: docs/worker-notes/demand-dd28a55b24b74a21a5da74daa9e69f2f.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 The current gate run passed wheel replay and Perl again. Octave and the final Excel checks remain in progress; the completed page and tests are unchanged.
+Excel lint, formatting, all 39 tests and the add-in build passed. The gate is at the final XLL cross-build and Wine harness checks with writable runtime storage.
