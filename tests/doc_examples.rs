@@ -1,22 +1,33 @@
 //! Executable README examples and documentation acceptance checks.
 
-use std::{fs, path::Path};
+use std::{cell::RefCell, fmt::Write as _, fs, path::Path};
 
-// Given README task groups, when the index is read, then every group links to a guide.
+/// The start of every link to a file of this repository, as the README writes it.
+const BLOB: &str = "https://github.com/ricemath/ricemath-viewfactor/blob/main/";
+
+thread_local! {
+    /// The text that a README example printed in this thread.
+    static OUTPUT: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+/// Returns and clears the text that a README example printed in this thread.
+fn take_output() -> String {
+    OUTPUT.with(RefCell::take)
+}
+
+/// Replaces `println!` in the README examples, so that a test can read what they print.
+macro_rules! println {
+    ($($arg:tt)*) => {
+        OUTPUT.with(|out| writeln!(out.borrow_mut(), $($arg)*).unwrap())
+    };
+}
+
+// Given the guide folder, when the index is read, then every guide is linked from it.
 #[test]
-fn guide_index_covers_readme_task_groups() {
+fn guide_index_links_every_guide() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     assert!(index.contains("## Which function do I need?"));
-    let readme = include_str!("../README.md");
-    let groups = readme.split("## What you can calculate").nth(1).unwrap();
-    let groups = groups.split("\n## ").next().unwrap();
-    for line in groups.lines().filter(|line| line.starts_with("- ")) {
-        let link = line.split_once("](docs/guide/").unwrap().1;
-        let target = link.split(')').next().unwrap();
-        assert!(root.join("docs/guide").join(target).is_file(), "{target}");
-        assert!(index.contains(&format!("]({target})")), "{target}");
-    }
     for entry in fs::read_dir(root.join("docs/guide")).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().is_some_and(|ext| ext == "md") {
@@ -46,7 +57,16 @@ fn readme_and_guide_links_resolve() {
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
             let file = target.split('#').next().unwrap();
+            if let Some(local) = file.strip_prefix(BLOB) {
+                assert!(root.join(local).is_file(), "{}: {target}", path.display());
+                continue;
+            }
+            if file.starts_with("https://") {
+                assert!(path.ends_with("README.md"), "external link in {}", path.display());
+                continue;
+            }
             assert!(!file.contains("://"), "external link in {}", path.display());
+            assert!(!path.ends_with("README.md") || file.is_empty(), "relative link {target}");
             let resolved = if file.is_empty() {
                 path.clone()
             } else {
@@ -58,30 +78,43 @@ fn readme_and_guide_links_resolve() {
     }
 }
 
-#[test]
-fn readme_quick_start_block_1() {
-    use ricemath_viewfactor::{parallel_rectangles, reciprocity, summation_remainder};
-
-    // Two directly opposed unit squares, one unit apart.
-    let f12 = parallel_rectangles(1.0_f64, 1.0, 1.0).unwrap();
-    let f21 = reciprocity(f12, 1.0, 1.0).unwrap();
-    assert_eq!(f12, f21);
-    // In a cube, the four adjacent faces share the remaining view factor.
-    let side = summation_remainder(&[f12]).unwrap() / 4.0;
-    assert!(side > 0.0);
-    assert!((f12 + 4.0 * side - 1.0).abs() <= f64::EPSILON);
+/// Returns the text of each fenced code block that has the tag, without the indent of the fence.
+fn code_blocks(readme: &str, tag: &str) -> Vec<String> {
+    let mut blocks = Vec::new();
+    let mut current: Option<(usize, String)> = None;
+    for line in readme.lines() {
+        let fence = line.trim_start();
+        let indent = line.len() - fence.len();
+        match current.take() {
+            None => {
+                if fence == format!("```{tag}") {
+                    current = Some((indent, String::new()));
+                }
+            }
+            Some((cut, text)) => {
+                if fence == "```" {
+                    blocks.push(text);
+                } else {
+                    let line = if line.len() >= cut { &line[cut..] } else { line };
+                    current = Some((cut, format!("{text}{line}\n")));
+                }
+            }
+        }
+    }
+    blocks
 }
 
-// Given the README, when its examples change, then each Rust block must match a tested body.
+// Given the README examples, when each one runs, then it prints the result that the README shows.
 #[test]
-fn readme_rust_blocks_match_test_bodies() {
+fn readme_examples_run_and_print_the_shown_result() {
     let readme = include_str!("../README.md");
     let tests = include_str!("doc_examples.rs");
-    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    for block in blocks {
-        let body = block.split("```").next().unwrap();
-        let indented: String = body
+    let programs = code_blocks(readme, "rust");
+    let shown = code_blocks(readme, "text");
+    assert_eq!(programs.len(), EXAMPLES.len());
+    assert_eq!(shown.len(), EXAMPLES.len());
+    for ((program, shown), run) in programs.iter().zip(&shown).zip(EXAMPLES) {
+        let indented: String = program
             .lines()
             .map(|line| {
                 if line.is_empty() {
@@ -93,50 +126,335 @@ fn readme_rust_blocks_match_test_bodies() {
             .collect();
         assert!(
             tests.contains(&indented),
-            "README block must be copied verbatim"
+            "README block must be copied verbatim: {program}"
         );
+        assert_eq!(run(), *shown, "printed result of {program}");
     }
 }
 
-// Given root exports, when the README is read, then each function has one table row with units.
+// Given root exports, when the README is read, then each function has an index row and a section.
 #[test]
-fn readme_indexes_root_functions_and_orders_sections() {
+fn readme_has_a_full_section_for_each_root_function() {
     let readme = include_str!("../README.md");
-    let mut remaining = readme;
-    for heading in [
-        "# ricemath-viewfactor",
-        "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Functions",
-        "## Handle errors and choose float types",
-        "## Check accuracy and validation",
-        "## Citations and licence",
-    ] {
-        remaining = remaining.split_once(heading).unwrap().1;
-    }
     let exports = include_str!("../src/lib.rs");
     let mut count = 0;
     for export in exports.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap();
-        if let Some((_, names)) = declaration.split_once('{') {
-            for name in names.trim_end_matches('}').split(',').map(str::trim) {
-                if name.is_empty() || name == "Rect" {
-                    continue;
-                }
-                let prefix = format!("| `{name}` |");
-                let rows: Vec<_> = readme
-                    .lines()
-                    .filter(|line| line.starts_with(&prefix))
-                    .collect();
-                assert_eq!(rows.len(), 1, "index row for {name}");
-                assert!(rows.iter().all(|row| row.contains("dimensionless")));
-                count += 1;
+        let Some((_, names)) = declaration.split_once('{') else {
+            continue;
+        };
+        for name in names.trim_end_matches('}').split(',').map(str::trim) {
+            if name.is_empty() || name == "Rect" {
+                continue;
             }
+            let prefix = format!("| [`{name}`](#{name}) |");
+            let rows: Vec<_> = readme.lines().filter(|l| l.starts_with(&prefix)).collect();
+            assert_eq!(rows.len(), 1, "index row for {name}");
+            assert!(rows.iter().all(|row| row.contains("dimensionless")));
+            let header = format!("\n### `{name}`\n");
+            let section = readme.split_once(&header).unwrap().1;
+            let section = section.split("\n## ").next().unwrap();
+            let section = section.split("\n### ").next().unwrap();
+            let mut from = 0;
+            for label in [
+                "- **In plain words:** ",
+                "- **Call:**",
+                "- **Inputs:**",
+                "| Name | Type | Unit | Meaning | Limits |",
+                "- **Result:** ",
+                "- **Errors:**",
+                "- **Example:**",
+                "- **Method:** ",
+            ] {
+                let at = section[from..]
+                    .find(label)
+                    .unwrap_or_else(|| panic!("{name}: {label} missing or out of order"));
+                from += at + label.len();
+            }
+            count += 1;
         }
     }
-    assert!(count > 0);
+    assert_eq!(count, 26);
 }
+
+// BEGIN GENERATED README EXAMPLES: a verbatim copy of each README example
+
+fn example_0() -> String {
+    use ricemath_viewfactor::{parallel_rectangles, reciprocity, summation_remainder};
+
+    fn main() {
+        // Two directly opposed squares. Each side is 1 m. They are 1 m apart.
+        let f12 = parallel_rectangles(1.0_f64, 1.0, 1.0).unwrap();
+        // The two squares are equal, so the view factor is the same in both directions.
+        let f21 = reciprocity(f12, 1.0, 1.0).unwrap();
+        // In a cube, the four side faces share what is left.
+        let side = summation_remainder(&[f12]).unwrap() / 4.0;
+        println!("F12 = {f12:.6}");
+        println!("F21 = {f21:.6}");
+        println!("each side face = {side:.6}");
+    }
+    main();
+    take_output()
+}
+
+fn example_1() -> String {
+    use ricemath_viewfactor::{Error, parallel_rectangles};
+
+    fn main() {
+        // A negative side is not a length, so the call gives an error.
+        match parallel_rectangles(-1.0_f64, 1.0, 1.0) {
+            Ok(f12) => println!("F12 = {f12:.6}"),
+            Err(error @ Error::InvalidInput { .. }) => println!("bad input: {error}"),
+            Err(error) => println!("no value: {error}"),
+        }
+    }
+    main();
+    take_output()
+}
+
+fn example_2() -> String {
+    use ricemath_viewfactor::reciprocity;
+
+    let f = reciprocity(0.2_f64, 1.0, 2.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_3() -> String {
+    use ricemath_viewfactor::summation_remainder;
+
+    let f = summation_remainder(&[0.2_f64, 0.3]).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_4() -> String {
+    use ricemath_viewfactor::parallel_rectangles;
+
+    let f = parallel_rectangles(1.0_f64, 2.0, 1.5).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_5() -> String {
+    use ricemath_viewfactor::perpendicular_rectangles;
+
+    let f = perpendicular_rectangles(1.0_f64, 2.0, 3.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_6() -> String {
+    use ricemath_viewfactor::coaxial_disks;
+
+    let f = coaxial_disks(1.0_f64, 1.5, 2.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_7() -> String {
+    use ricemath_viewfactor::disk_to_coaxial_annulus;
+
+    let f = disk_to_coaxial_annulus(1.0_f64, 0.5, 2.0, 1.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_8() -> String {
+    use ricemath_viewfactor::cylinder_end_to_end;
+
+    let f = cylinder_end_to_end(0.5_f64, 1.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_9() -> String {
+    use ricemath_viewfactor::cylinder_end_to_side;
+
+    let f = cylinder_end_to_side(0.5_f64, 1.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_10() -> String {
+    use ricemath_viewfactor::cylinder_side_to_end;
+
+    let f = cylinder_side_to_end(0.5_f64, 1.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_11() -> String {
+    use ricemath_viewfactor::cylinder_side_to_self;
+
+    let f = cylinder_side_to_self(0.5_f64, 1.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_12() -> String {
+    use ricemath_viewfactor::sphere_to_coaxial_disk;
+
+    let f = sphere_to_coaxial_disk(1.0_f64, 2.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_13() -> String {
+    use ricemath_viewfactor::sphere_to_rectangle_corner;
+
+    let f = sphere_to_rectangle_corner(1.0_f64, 2.0, 1.5).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_14() -> String {
+    use ricemath_viewfactor::concentric_spheres;
+
+    let f = concentric_spheres(1.0_f64, 2.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_15() -> String {
+    use ricemath_viewfactor::crossed_strings;
+
+    let f = crossed_strings(5.0_f64, 4.0, 1.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_16() -> String {
+    use ricemath_viewfactor::parallel_strips;
+
+    let f = parallel_strips(1.0_f64, 1.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_17() -> String {
+    use ricemath_viewfactor::strips_common_edge;
+
+    let f = strips_common_edge(1.0_f64, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_18() -> String {
+    use ricemath_viewfactor::parallel_strips_offset;
+
+    let f = parallel_strips_offset(1.0_f64, 1.0, 0.5, 1.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_19() -> String {
+    use ricemath_viewfactor::parallel_cylinders;
+
+    let f = parallel_cylinders(1.0_f64, 3.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_20() -> String {
+    use ricemath_viewfactor::concentric_cylinders;
+
+    let f = concentric_cylinders(1.0_f64, 2.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_21() -> String {
+    use ricemath_viewfactor::plane_to_tube_row;
+
+    let f = plane_to_tube_row(0.05_f64, 0.1).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_22() -> String {
+    use ricemath_viewfactor::strip_to_cylinder;
+
+    let f = strip_to_cylinder(1.0_f64, -1.0, 1.0, 3.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_23() -> String {
+    use ricemath_viewfactor::element_to_parallel_rectangle;
+
+    let f = element_to_parallel_rectangle(1.0_f64, 2.0, 1.5).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_24() -> String {
+    use ricemath_viewfactor::element_to_perpendicular_rectangle;
+
+    let f = element_to_perpendicular_rectangle(1.0_f64, 2.0, 1.5).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_25() -> String {
+    use ricemath_viewfactor::element_to_coaxial_disk;
+
+    let f = element_to_coaxial_disk(1.0_f64, 2.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_26() -> String {
+    use ricemath_viewfactor::element_to_sphere;
+
+    let f = element_to_sphere(1.0_f64, 3.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+fn example_27() -> String {
+    use ricemath_viewfactor::{Rect, parallel_rectangles_offset};
+
+    let a = Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 };
+    let b = Rect { x0: 0.5, x1: 1.5, y0: 0.0, y1: 1.0 };
+    let f = parallel_rectangles_offset(a, b, 1.0).unwrap();
+    println!("{f:.6}");
+    take_output()
+}
+
+/// The README examples, in the order of the README.
+const EXAMPLES: [fn() -> String; 28] = [
+    example_0,
+    example_1,
+    example_2,
+    example_3,
+    example_4,
+    example_5,
+    example_6,
+    example_7,
+    example_8,
+    example_9,
+    example_10,
+    example_11,
+    example_12,
+    example_13,
+    example_14,
+    example_15,
+    example_16,
+    example_17,
+    example_18,
+    example_19,
+    example_20,
+    example_21,
+    example_22,
+    example_23,
+    example_24,
+    example_25,
+    example_26,
+    example_27,
+];
+
+// END GENERATED README EXAMPLES
 
 // Given package metadata, when read by a registry or host, then search fields stay within limits.
 #[test]
