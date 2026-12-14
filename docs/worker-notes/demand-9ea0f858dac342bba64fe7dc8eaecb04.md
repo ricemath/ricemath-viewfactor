@@ -12,3 +12,4 @@ Executed the release validation shell offline: both v and c-v tag versions pass;
 C documentation examples still pass against static and shared libraries. The gate is now running Go analysis; no further implementation changes are needed. Native macOS and MSVC workflow execution must occur on GitHub runners.
 The gate stopped at Staticcheck because its default cache is read-only in this sandbox. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so analysis tools can write caches.
 The gate rerun remains active with writable local caches; waiting for the remaining existing language and platform checks without changing repository policy.
+The gate rerun remains active with writable local caches; waiting for the remaining existing language and platform checks without changing repository policy.
