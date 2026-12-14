@@ -1912,6 +1912,30 @@ Partial pivoting selects the largest available coefficient for each step.
 
 **Method:** It uses Gaussian elimination with partial pivoting to solve the surface radiation balance.
 
+### concentric_spheres_batch (Rust only)
+
+**In plain words:** The same as `concentric_spheres`, for many pairs of radii in one call. Use it when you have a long list of shells.
+
+This function is in the Rust library only.
+
+### reciprocity_batch (Rust only)
+
+**In plain words:** The same as `reciprocity`, for many triples in one call.
+
+This function is in the Rust library only.
+
+### two_surface_exchange_batch (Rust only)
+
+**In plain words:** The same as `two_surface_exchange`, for many cases in one call.
+
+This function is in the Rust library only.
+
+### batch_kernel (Rust only)
+
+**In plain words:** It tells you which code runs the batch functions. Today the answer is `scalar`.
+
+This function is in the Rust library only.
+
 ## Errors
 
 `ViewfactorError` is the base class of the calculation errors.
@@ -2002,6 +2026,10 @@ Read the [full changelog](https://github.com/ricemath/ricemath-viewfactor/blob/m
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-viewfactor/issues).
 For source builds and technical details, read the [Python guide](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/python.md).
+
+Not in this language: concentric_spheres_batch, reciprocity_batch, two_surface_exchange_batch, batch_kernel
+
+The batch functions are in the Rust library only.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
