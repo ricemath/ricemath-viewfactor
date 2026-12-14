@@ -1089,7 +1089,7 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
 
   ```text
   =VIEWFACTOR.PARALLEL_STRIPS_OFFSET(1,1,0.5,1)
-  0.414213562373_offset
+  0.342370824491
   ```
 
 - **Method:** It uses the crossed-strings rule on the four distances between the strip ends.
