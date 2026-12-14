@@ -3,6 +3,7 @@ package viewfactor
 import (
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -68,4 +69,33 @@ func replayPath(t *testing.T, path string) string {
 		return repoPath(t, path)
 	}
 	return path
+}
+
+// Given missing clone data, when each helper runs, then it skips or fails in strict mode and names the path.
+func TestRepositoryHelpersMissing(t *testing.T) {
+	const missing = "tests/missing-repository-helper-input"
+	if probe := os.Getenv("RICEMATH_REPO_HELPER_PROBE"); probe != "" {
+		if probe == "file" {
+			repoFile(t, missing)
+		} else {
+			repoDir(t, missing)
+		}
+		t.Fatal("missing repository data was accepted")
+	}
+	for _, helper := range []string{"file", "dir"} {
+		for _, strict := range []string{"", "1"} {
+			t.Run(helper+"/strict="+strict, func(t *testing.T) {
+				cmd := exec.Command(os.Args[0], "-test.run=^TestRepositoryHelpersMissing$", "-test.v")
+				cmd.Env = append(os.Environ(), "RICEMATH_REPO_HELPER_PROBE="+helper, "RICEMATH_REPO_TESTS="+strict)
+				output, err := cmd.CombinedOutput()
+				want := "--- SKIP: TestRepositoryHelpersMissing"
+				if strict == "1" {
+					want = "--- FAIL: TestRepositoryHelpersMissing"
+				}
+				if (err != nil) != (strict == "1") || !strings.Contains(string(output), want) || !strings.Contains(string(output), missing+": not in a clone of the repository") {
+					t.Fatalf("unexpected helper result: %v\n%s", err, output)
+				}
+			})
+		}
+	}
 }
