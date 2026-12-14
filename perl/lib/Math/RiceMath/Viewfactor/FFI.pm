@@ -134,7 +134,8 @@ Math::RiceMath::Viewfactor::FFI - internal C library loader and ABI records
 
 =head1 DESCRIPTION
 
-Uses C<RICEMATH_VIEWFACTOR_LIB> when set, otherwise the repository release library.
+Uses C<RICEMATH_VIEWFACTOR_LIB> when set. Otherwise it searches Alien::RiceMath,
+shared distribution files, FFI::CheckLib, system paths and the repository release library.
 The detail and rectangle records preserve the C header field order and types.
 Each call owns its records. This module is internal.
 
