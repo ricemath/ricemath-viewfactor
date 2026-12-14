@@ -46,7 +46,7 @@ await test("Given the document, when read, then required sections and all functi
   ])
     assert.ok(document.includes(`## ${section}\n`), section);
   assert.match(document, /owner steps/i);
-  assert.match(document, /not in a package registry/i);
+  assert.match(document, /in no package registry/i);
   assert.ok(!document.includes("TODO"));
   const metadata = JSON.parse(
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),

@@ -541,7 +541,7 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
 
   ```text
   =VIEWFACTOR.ELEMENT_TO_PARALLEL_RECTANGLE_OFFSET(0,1,0,1,1)
-  0.0522678087939_offset
+  0.138531605995
   ```
 
 - **Method:** It uses the closed form for this shape from the radiation textbooks.
