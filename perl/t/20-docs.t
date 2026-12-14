@@ -8,6 +8,9 @@ use File::Spec;
 use FindBin                    qw($Bin);
 use Math::RiceMath::Viewfactor ();
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, File::Spec->updir, File::Spec->updir, '.git' );
+
 sub read_text {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
