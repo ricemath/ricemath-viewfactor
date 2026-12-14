@@ -17,15 +17,15 @@ git clone https://github.com/ricemath/ricemath-viewfactor.git
 Use Go 1.24 or newer. The package works on each platform that Go supports, because it needs no C compiler. In the `go.mod` file of your program, add these lines. Change the path after `=>` to the `go` folder of your copy:
 
 ```gomod
-require github.com/ricemath/ricemath-viewfactor-rust/go v0.0.0
+require ricemath.com/viewfactor v0.0.0
 
-replace github.com/ricemath/ricemath-viewfactor-rust/go => ../ricemath-viewfactor/go
+replace ricemath.com/viewfactor => ../ricemath-viewfactor/go
 ```
 
 Import line:
 
 ```go
-import viewfactor "github.com/ricemath/ricemath-viewfactor-rust/go"
+import viewfactor "ricemath.com/viewfactor"
 ```
 
 ## Quick start
@@ -1864,7 +1864,7 @@ existing port map.
 
 ### cgo package
 
-Import path: `github.com/ricemath/ricemath-viewfactor-rust/go/cgo` (package `viewfactorcgo`). It is
+Import path: `ricemath.com/viewfactor/cgo` (package `viewfactorcgo`). It is
 optional: the pure Go package `viewfactor` is the default and needs no cgo. Build the static library first:
 
 ```sh
