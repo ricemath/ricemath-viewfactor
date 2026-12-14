@@ -30,3 +30,4 @@ The gate rerun remains active with writable local caches; waiting for the remain
 The gate rerun remains active with writable local caches; waiting for the remaining existing language and platform checks without changing repository policy.
 The rerun passed through Excel and XLL compilation/lint, then Wine hit a read-only XDG_RUNTIME_DIR under /run/user/1000. Run the unchanged gate again with a private mode-700 runtime directory and caches under target/.
 The gate is running with writable cache and runtime directories under target/; no implementation or gate-policy changes are needed while existing checks repeat.
+The gate is running with writable cache and runtime directories under target/; no implementation or gate-policy changes are needed while existing checks repeat.
