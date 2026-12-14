@@ -1202,7 +1202,7 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
 
   ```text
   =VIEWFACTOR.PARALLEL_CYLINDERS_UNEQUAL(1,2,4)
-  0.110695969632_unequal
+  0.169384459415
   ```
 
 - **Method:** It uses the closed form for this shape from the radiation textbooks.
