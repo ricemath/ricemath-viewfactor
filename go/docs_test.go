@@ -162,17 +162,18 @@ func TestChangelogTopVersion(t *testing.T) {
 // Given the files of go/, when they are read, then none tells a replace line for this module.
 func TestNoReplaceLine(t *testing.T) {
 	bad := regexp.MustCompile(`replace\s+ricemath\.com/viewfactor|github\.com/ricemath/ricemath-viewfactor-rust/go`)
-	err := filepath.WalkDir(".", func(path string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() || strings.HasSuffix(path, "_test.go") {
-			return err
-		}
-		if data, rerr := os.ReadFile(filepath.Clean(path)); rerr == nil && bad.Match(data) {
-			t.Errorf("%s: names a replace line or the old path", path)
-		}
-		return nil
-	})
+	entries, err := os.ReadDir(".")
 	if err != nil {
 		t.Fatal(err)
+	}
+	for _, e := range entries {
+		name := e.Name()
+		if e.IsDir() || strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		if bad.MatchString(readDocsFile(t, name)) {
+			t.Errorf("%s: names a replace line or the old path", name)
+		}
 	}
 }
 
