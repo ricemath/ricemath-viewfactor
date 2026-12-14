@@ -154,8 +154,8 @@ Each function name in this table links to its section.
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `f12` | `T` | no unit | View factor from surface 1 to surface 2. | Finite number from 0 to 1. |
-  | `a1` | `T` | area, any unit; same unit as `a2 | Area of surface 1. | Finite and greater than 0. |
-  | `a2` | `T` | area | Area of surface 2. | Finite and greater than 0. |
+  | `a1` | `T` | area, any unit; same unit as `a2` | Area of surface 1. | Finite and greater than 0. |
+  | `a2` | `T` | area, same unit as `a1` | Area of surface 2. | Finite and greater than 0. |
 
 - **Result:** `Ok(T)`, with no unit. The view factor from surface 2 to surface 1: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -1128,8 +1128,7 @@ Each function name in this table links to its section.
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `r` | `T` | length, one unit for all lengths | Radius of the sphere. | Finite and greater than 0. |
-  | `d` | `T` | length, one unit for all lengths | Distance from the patch to the centre of the sphere. | Finite and greater than |
-  | `r` | `T` | the patch is outside the ball). |  | none |
+  | `d` | `T` | length, one unit for all lengths | Distance from the patch to the centre of the sphere. | Finite and greater than `r` (the patch is outside the ball). |
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -1168,8 +1167,8 @@ Each function name in this table links to its section.
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `r1` | `Rect<T>` | Rect`, lengths in one unit | First rectangle, given by the corners `x0`, `x1`, `y0`, `y1`. | All four are finite, with `x0 < x1` and `y0 < y1`. |
-  | `r2` | `Rect<T>` | Rect | Second rectangle, with the same rules as `r1`. | It lies in a plane parallel to the first. |
+  | `r1` | `Rect<T>` | lengths in one unit | First rectangle, given by the corners `x0`, `x1`, `y0`, `y1`. | All four are finite, with `x0 < x1` and `y0 < y1`. |
+  | `r2` | `Rect<T>` | lengths in one unit | Second rectangle, with the same rules as `r1`. | It lies in a plane parallel to the first. |
   | `z` | `T` | length, one unit for all lengths | Distance between the two planes. | Finite and greater than 0. |
 
   `Rect<T>` is a public struct. It describes one rectangle by the coordinates of opposite corners in its plane. Its fields are:
