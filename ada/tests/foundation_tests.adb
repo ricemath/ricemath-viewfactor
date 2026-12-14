@@ -28,10 +28,13 @@ package body Foundation_Tests is
 
    procedure Error_Text (Object : in out Test) is
       pragma Unreferenced (Object);
-      Invalid : constant Error := (Invalid_Input, 1, 1, "x", "a");
-      Missing : constant Error := (No_Value, 0, 1, "r");
-      Empty   : constant Error := (Invalid_Input, 0, 0, "", "");
-      Batch   : constant Batch_Error := (Length_Mismatch, 3, "out", 2, 1);
+      Invalid     : constant Error := (Invalid_Input, 1, 1, "x", "a");
+      Missing     : constant Error := (No_Value, 0, 1, "r");
+      Empty       : constant Error := (Invalid_Input, 0, 0, "", "");
+      Batch       : constant Batch_Error := (Length_Mismatch, 3, "out", 2, 1);
+      S           : constant Single.Result := (Invalid_Input, 1, 1, Invalid);
+      D           : constant Double.Result := (No_Value, 0, 1, Missing);
+      Empty_Batch : constant Batch_Error := (Length_Mismatch, 0, "", 0, 0);
    begin
       Assert (Display (Invalid) = "invalid input a: x", "InvalidInput");
       Assert (Display (Missing) = "no value: r", "NoValue");
@@ -40,6 +43,11 @@ package body Foundation_Tests is
       Assert
         (Display (Batch) = "slice out has length 1, expected 2",
          "LengthMismatch");
+      Assert (Display (S.Failure) = "invalid input a: x", "f32 failure");
+      Assert (Display (D.Failure) = "no value: r", "f64 failure");
+      Assert
+        (Display (Empty_Batch) = "slice  has length 0, expected 0",
+         "empty batch fields");
    end Error_Text;
 
    procedure Check_32 (Actual, Expected : Float; Message : String);
