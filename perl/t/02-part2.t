@@ -4,7 +4,11 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
+use FindBin qw($Bin);
 use Math::RiceMath::Viewfactor ();
+
+plan( skip_all => 'repository checkout required' )
+    if !defined $ENV{RICEMATH_VIEWFACTOR_RESULTS} && !-e "$Bin/../../.git";
 
 my @names = qw(
     cylinder_end_to_end cylinder_end_to_side cylinder_side_to_end cylinder_side_to_self

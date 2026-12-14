@@ -29,6 +29,7 @@ open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line eq q{};
+    $line =~ s{\s.*}{}msx;
     $listed{$line} = 1;
 }
 close $fh or croak "MANIFEST: $!";
@@ -38,7 +39,7 @@ my $scratch = qr{^(?:blib|pm_to_blib|Makefile$|MYMETA|META[.](?:yml|json)$)}msx;
 my @missing = grep { !$listed{$_} && $_ !~ $scratch } sort keys %on_disk;
 is( \@missing, [], 'every file of perl/ is in MANIFEST' );
 
-my @gone = grep { !-e File::Spec->catfile( $root, $_ ) } sort keys %listed;
+my @gone = grep { $_ !~ m{\AMETA[.](?:yml|json)\z}msx && !-e File::Spec->catfile( $root, $_ ) } sort keys %listed;
 is( \@gone, [], 'every MANIFEST line exists' );
 
 my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
