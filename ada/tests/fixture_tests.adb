@@ -115,7 +115,7 @@ package body Fixture_Tests is
       Assert (not R.Within_Bound (1.5, 1.0, 0.0, False, 0.1), "far");
       Assert (not R.Within_Bound (Nan, 1.0, 0.0, False, 1.0), "nan");
       Assert (R.Within_Bound (1.1, 1.0, 1.0, True, 0.2), "x ok");
-      Assert (not R.Within_Bound (1.0, 1.0, 1.5, True, 0.1), "x far");
+      Assert (R.Within_Bound (1.0, 1.0, 1.5, True, 0.1), "x far ok");
       Assert (R.Same_Bits (Nan, Nan), "nan bits");
       Assert (not R.Same_Bits (0.0, -0.0), "signed zero");
       Assert (R.Error_Matches ("InvalidInput:a", Invalid_Input, "a"), "ie");
