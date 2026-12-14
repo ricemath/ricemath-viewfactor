@@ -16,7 +16,8 @@ is( [ Math::RiceMath::Viewfactor::FFI::library_names('darwin') ],
 );
 is( [ Math::RiceMath::Viewfactor::FFI::library_names('linux') ],
     ['libricemath_viewfactor_capi.so'],
-    'Linux name' );
+    'Linux name'
+);
 
 # Given a Windows search, when listing directories, then PATH is included.
 {
@@ -39,8 +40,11 @@ is( [ Math::RiceMath::Viewfactor::FFI::library_names('linux') ],
     local $ENV{LD_LIBRARY_PATH}         = q{};
     my $found = eval { Math::RiceMath::Viewfactor::FFI::library() };
     if ( !defined $found ) {
-        like( "$@", qr{https://github[.]com/ricemath/ricemath-viewfactor/releases}msx,
-            'message names the release page' );
+        like(
+            "$@",
+            qr{https://github[.]com/ricemath/ricemath-viewfactor/releases}msx,
+            'message names the release page'
+        );
     }
 }
 
