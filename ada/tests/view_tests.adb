@@ -179,9 +179,10 @@ package body View_Tests is
          begin
             Assert (F >= Previous and then F <= 1.0, "disk monotonicity");
             Previous := F;
-            Near
-              ([F - R * R * Coaxial_Disks (R, 1.0, 1.0).Value,
-                Disk_To_Coaxial_Annulus (1.0, -0.0, R, 1.0).Value - F]);
+            Near ([F - R * R * Coaxial_Disks (R, 1.0, 1.0).Value]);
+            Assert
+              (Disk_To_Coaxial_Annulus (1.0, -0.0, R, 1.0).Value = F,
+               "zero hole disk");
          end;
       end loop;
       for H of Grid'[0.01, 0.5, 2.0, 100.0] loop
