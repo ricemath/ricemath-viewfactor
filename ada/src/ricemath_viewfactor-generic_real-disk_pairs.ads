@@ -4,6 +4,7 @@
 generic
 package Ricemath_Viewfactor.Generic_Real.Disk_Pairs with SPARK_Mode => Off is
    --  F = 2*R2^2/(1+R1^2+R2^2+root), Rj=rj/h.
+   --  root = sqrt(1+(R1-R2)^2)*sqrt(1+(R1+R2)^2).
    --  Lengths share one unit. Invalid_Input checks r1,r2,h > 0 in order;
    --  all must be finite. No_Value means nonfinite arithmetic.
    function Coaxial_Disks (R1, R2, H : Real) return Result;
