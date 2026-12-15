@@ -229,7 +229,7 @@ fn example_1() -> String {
         match parallel_rectangles(-1.0_f64, 1.0, 1.0) {
             Ok(f12) => println!("F12 = {f12:.6}"),
             Err(error @ Error::InvalidInput { .. }) => {
-                println!("bad input: {error}")
+                println!("bad input: {error}");
             }
             Err(error) => println!("no value: {error}"),
         }
