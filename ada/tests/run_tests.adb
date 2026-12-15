@@ -1,6 +1,6 @@
 with Ada.Command_Line;
 with AUnit.Reporter.Text, AUnit.Run, AUnit.Test_Caller, AUnit.Test_Suites;
-with Foundation_Tests, Fixture_Tests;
+with Foundation_Tests, Fixture_Tests, Cylinder_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
@@ -8,6 +8,7 @@ procedure Run_Tests is
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
 
    package FC is new AUnit.Test_Caller (Fixture_Tests.Test);
+   package CC is new AUnit.Test_Caller (Cylinder_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -29,6 +30,14 @@ procedure Run_Tests is
       Result.Add_Test
         (FC.Create ("replay rules", Fixture_Tests.Replay_Rules'Access));
       Result.Add_Test (FC.Create ("log bits", Fixture_Tests.Log_Bits'Access));
+      Result.Add_Test
+        (CC.Create ("cylinder f64", Cylinder_Tests.Replay_F64'Access));
+      Result.Add_Test
+        (CC.Create ("cylinder f32", Cylinder_Tests.Replay_F32'Access));
+      Result.Add_Test
+        (CC.Create ("cylinder errors", Cylinder_Tests.Error_Order'Access));
+      Result.Add_Test
+        (CC.Create ("cylinder examples", Cylinder_Tests.Doc_Examples'Access));
       return Result;
    end Suite;
 

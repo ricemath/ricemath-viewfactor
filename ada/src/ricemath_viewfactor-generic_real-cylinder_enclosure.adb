@@ -51,6 +51,11 @@ is
        else Ok (Zero));
    --  Finite, then at least 0, then greater than 0 (src/error.rs).
 
+   function Validate (R, H : Real) return Result;
+   --  Radius first, then height.
+   procedure Terms (R, H : Real; X, S, Den : out Real);
+   --  x = r / h, s = sqrt (1 + (2 x)^2), den = (1 + 2 x x) + s.
+
    function Validate (R, H : Real) return Result is
       Bad : constant Result := Check_Positive ("r", R);
    begin
