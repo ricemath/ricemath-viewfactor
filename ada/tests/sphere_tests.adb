@@ -10,16 +10,16 @@ package body Sphere_Tests is
    package D renames Ricemath_Viewfactor.Double;
    package V renames Ricemath_Viewfactor.Double_Sphere_Views;
    package L renames Ricemath_Viewfactor.Single_Sphere_Views;
-   function Disk (R, H : Long_Float) return D.Result
-   renames V.Sphere_To_Coaxial_Disk;
-   function Corner (A, B, H : Long_Float) return D.Result
-   renames V.Sphere_To_Rectangle_Corner;
-   function Annulus (R_Inner, R_Outer, H : Long_Float) return D.Result
-   renames V.Sphere_To_Coaxial_Annulus;
-   function Rect (X0, X1, Y0, Y1, H : Long_Float) return D.Result
-   renames V.Sphere_To_Parallel_Rectangle_Offset;
-   function Tri (P0, P1, P2 : V.Point) return D.Result
-   renames V.Sphere_To_Triangle;
+   function Disk (R, H : Long_Float) return Long_Float
+   is (V.Sphere_To_Coaxial_Disk (R, H).Value);
+   function Corner (A, B, H : Long_Float) return Long_Float
+   is (V.Sphere_To_Rectangle_Corner (A, B, H).Value);
+   function Annulus (R_Inner, R_Outer, H : Long_Float) return Long_Float
+   is (V.Sphere_To_Coaxial_Annulus (R_Inner, R_Outer, H).Value);
+   function Rect (X0, X1, Y0, Y1, H : Long_Float) return Long_Float
+   is (V.Sphere_To_Parallel_Rectangle_Offset (X0, X1, Y0, Y1, H).Value);
+   function Tri (P0, P1, P2 : V.Point) return Long_Float
+   is (V.Sphere_To_Triangle (P0, P1, P2).Value);
    type Grid is array (Positive range <>) of View_Tests.Arguments (1 .. 5);
    procedure Near (X, Y : Long_Float; Bound : Long_Float := 1.0E-14);
    procedure Near (X, Y : Long_Float; Bound : Long_Float := 1.0E-14) is
@@ -44,23 +44,17 @@ package body Sphere_Tests is
             R : constant V.Point := [A (2), A (4), A (5)];
             U : constant V.Point := [A (1), A (4), A (5)];
             C : V.Point;
-            F : constant Long_Float := Tri (P, Q, R).Value;
+            F : constant Long_Float := Tri (P, Q, R);
          begin
             for I in C'Range loop
                C (I) := (P (I) + Q (I) + R (I)) / 3.0;
             end loop;
+            Near (F + Tri (P, R, U), Rect (A (1), A (2), A (3), A (4), A (5)));
+            Near (F, Tri (P, Q, C) + Tri (Q, R, C) + Tri (R, P, C));
+            Near (F, Tri (R, Q, P));
             Near
-              (F + Tri (P, R, U).Value,
-               Rect (A (1), A (2), A (3), A (4), A (5)).Value);
-            Near
-              (F,
-               Tri (P, Q, C).Value
-               + Tri (Q, R, C).Value
-               + Tri (R, P, C).Value);
-            Near (F, Tri (R, Q, P).Value);
-            Near
-              (Rect (A (1), A (2), A (3), A (4), A (5)).Value,
-               Rect (-A (2), -A (1), A (3), A (4), A (5)).Value);
+              (Rect (A (1), A (2), A (3), A (4), A (5)),
+               Rect (-A (2), -A (1), A (3), A (4), A (5)));
          end;
       end loop;
    end Triangles;
@@ -69,9 +63,9 @@ package body Sphere_Tests is
       pragma Unreferenced (Object);
       Tiles : Long_Float;
    begin
-      Near (4.0 * Corner (1.0E8, 1.0E8, 1.0).Value, 0.5, 1.0E-7);
-      Near (Disk (1.0E8, 1.0).Value, 0.5, 1.0E-7);
-      Near (Disk (1.0E-4, 1.0).Value, 1.0E-8 / 4.0, 1.0E-8 * (1.0E-8 / 4.0));
+      Near (4.0 * Corner (1.0E8, 1.0E8, 1.0), 0.5, 1.0E-7);
+      Near (Disk (1.0E8, 1.0), 0.5, 1.0E-7);
+      Near (Disk (1.0E-4, 1.0), 1.0E-8 / 4.0, 1.0E-8 * (1.0E-8 / 4.0));
       Assert (V.Concentric_Spheres (1.0, 2.0).Value = 0.25, "exact ratio");
       for A of
         Grid'
@@ -93,31 +87,34 @@ package body Sphere_Tests is
                      .Value;
             end loop;
          end loop;
-         Near (Tiles, 4.0 * Corner (A (1), A (2), A (3)).Value);
-         Near (Annulus (0.0, A (1), A (3)).Value, Disk (A (1), A (3)).Value);
+         Near (Tiles, 4.0 * Corner (A (1), A (2), A (3)));
+         Near (Annulus (0.0, A (1), A (3)), Disk (A (1), A (3)));
       end loop;
       Triangles;
    end Properties;
+   procedure Bad (R : D.Result; Name : String);
+   procedure Bad (R : D.Result; Name : String) is
+   begin
+      Assert (R.Kind = Invalid_Input and then R.Failure.Name = Name, Name);
+   end Bad;
    --  Given invalid inputs, return the first Rust argument name.
    procedure Errors (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
-      Assert (Disk (-1.0, D.Nan).Failure.Name = "r", "r first");
+      Bad (V.Sphere_To_Coaxial_Disk (-1.0, D.Nan), "r");
       Assert (L.Sphere_To_Coaxial_Disk (1.0, 0.0).Failure.Name = "h", "h");
-      Assert
-        (Corner (Fixture_Reader.Number ("inf"), 1.0, 1.0).Failure.Name = "a",
+      Bad
+        (V.Sphere_To_Rectangle_Corner
+           (Fixture_Reader.Number ("inf"), 1.0, 1.0),
          "a");
-      Assert (Corner (1.0, -2.0, D.Nan).Failure.Name = "b", "b first");
+      Bad (V.Sphere_To_Rectangle_Corner (1.0, -2.0, D.Nan), "b");
       Assert
         (L.Sphere_To_Rectangle_Corner (1.0, 1.0, S.Nan).Failure.Name = "h",
          "h last");
+      Bad (V.Concentric_Spheres (0.0, 1.0), "r_inner");
+      Bad (V.Concentric_Spheres (2.0, 1.0), "r_outer");
       Assert
-        (V.Concentric_Spheres (0.0, 1.0).Failure.Name = "r_inner", "inner");
-      Assert
-        (V.Concentric_Spheres (2.0, 1.0).Failure.Name = "r_outer", "outer");
-      Assert
-        (L.Concentric_Spheres (1.0, 1.0).Failure.Name = "r_outer",
-         "equal radii");
+        (L.Concentric_Spheres (1.0, 1.0).Failure.Name = "r_outer", "equal");
       for Bad of
         View_Tests.Arguments'
           [Fixture_Reader.Number ("nan"),
