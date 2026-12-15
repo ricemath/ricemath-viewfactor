@@ -56,12 +56,16 @@ is
             K : constant Natural := (N / 2) mod 2;
             M : constant Natural := N mod 2;
          begin
-            Term := (if P then Perpendicular_Corner
-                       (X (I) / Scale, U (K) / Scale, (V (M) - Y (J)) / Scale)
-                     else Corner ((U (K) - X (I)) / Scale,
-                                  (V (M) - Y (J)) / Scale));
-            Total := (if (I + J + K + M) mod 2 = 0
-                      then Total + Term else Total - Term);
+            Term :=
+              (if P
+               then
+                 Perpendicular_Corner
+                   (X (I) / Scale, U (K) / Scale, (V (M) - Y (J)) / Scale)
+               else Corner ((U (K) - X (I)) / Scale, (V (M) - Y (J)) / Scale));
+            Total :=
+              (if (I + J + K + M) mod 2 = 0
+               then Total + Term
+               else Total - Term);
          end;
       end loop;
       return Total;

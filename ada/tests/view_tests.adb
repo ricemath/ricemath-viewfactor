@@ -192,6 +192,101 @@ package body View_Tests is
    generic
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
+   procedure Rectangles;
+   procedure Rectangles is
+      package P is new V.Rectangle_Pairs;
+      package O is new V.Offset_Rectangles;
+      function Par (A, B, C : Number) return Number
+      is (P.Parallel_Rectangles (A, B, C).Value);
+      function Perp (A, B, C : Number) return Number
+      is (P.Perpendicular_Rectangles (A, B, C).Value);
+      function Off (A, B : V.Rect; Z : Number := 1.0) return Number
+      is (O.Parallel_Rectangles_Offset (A, B, Z).Value);
+      function Bend (A, B : V.Rect) return Number
+      is (O.Perpendicular_Rectangles_Offset (A, B).Value);
+      type Grid is array (Positive range <>) of Number;
+      procedure Near (X, Y : Number; T : Long_Float := 1.0E-14);
+      procedure Near (X, Y : Number; T : Long_Float := 1.0E-14) is
+      begin
+         Assert
+           (abs (X - Y) <= Number'Max (Number (T), 256.0 * V.Epsilon),
+            "rectangle property");
+      end Near;
+      A : constant V.Rect := (0.0, 1.0, 0.0, 2.0);
+      B : constant V.Rect := (0.5, 2.5, -1.0, 1.0);
+      C : constant V.Rect := (0.25, 2.0, -1.0, 2.0);
+      E : constant V.Rect := (0.5, 1.5, -0.5, 1.0);
+      type Triples is array (Positive range <>) of Grid (1 .. 3);
+   begin
+      for X of Grid'[1.0E-20, 1.0, 3.0E20] loop
+         Near (Par (X, X, X) + 4.0 * Perp (X, X, X), 1.0);
+      end loop;
+      for T of Triples'[[1.0, 2.0, 3.0], [0.01, 5.0, 0.2], [40.0, 0.5, 7.0]]
+      loop
+         Near
+           (Par (T (1), T (2), T (3))
+            + 2.0 * Perp (T (2), T (3), T (1))
+            + 2.0 * Perp (T (1), T (3), T (2)),
+            1.0);
+      end loop;
+      for T of Triples'[[1.0, 2.0, 0.5], [1.0E-3, 4.0, 2.0], [300.0, 0.7, 1.0]]
+      loop
+         Near (Par (T (1), T (2), T (3)), Par (T (2), T (1), T (3)));
+         Near
+           (T (1) * Perp (T (1), T (2), T (3)),
+            T (2) * Perp (T (2), T (1), T (3)));
+      end loop;
+      Near
+        (Par (1.0E-5, 2.0E-5, 1.0),
+         2.0E-10 / V.Pi,
+         1.0E-9 * 2.0E-10 / Long_Float (V.Pi));
+      Near (Perp (1.0, 3.0, 1.0E9), (4.0 - V.Hypot (1.0, 3.0)) / 2.0, 1.0E-7);
+      for T of Triples'[[1.0, 1.0, 1.0], [2.0, 3.0, 1.0], [0.5, 1.5, 2.0]] loop
+         Near
+           (Off ((0.0, T (1), 0.0, T (2)), (0.0, T (1), 0.0, T (2)), T (3)),
+            Par (T (1), T (2), T (3)),
+            1.0E-12);
+      end loop;
+      for T of Triples'[[1.0, 1.0, 1.0], [0.1, 2.0, 3.0], [4.0, 0.2, 1.5]] loop
+         Near
+           (Bend ((0.0, T (1), 0.0, T (3)), (0.0, T (2), 0.0, T (3))),
+            Perp (T (1), T (2), T (3)),
+            2.0E-14);
+      end loop;
+      Near (2.0 * Off (A, B), 4.0 * Off (B, A), 1.0E-13);
+      Near
+        (Off (A, B),
+         Off ((3.0, 4.0, -7.0, -5.0), (3.5, 5.5, -8.0, -6.0)),
+         1.0E-13);
+      Near
+        (Off (A, B),
+         Off (A, (0.5, 2.5, -1.0, 0.0)) + Off (A, (0.5, 2.5, 0.0, 1.0)),
+         1.0E-13);
+      Near (5.25 * Bend (C, E), 1.5 * Bend (E, C));
+      Near
+        (Bend (C, E),
+         Bend (C, (0.5, 1.0, -0.5, 1.0)) + Bend (C, (1.0, 1.5, -0.5, 1.0)));
+      Near
+        (Bend (C, E),
+         Bend (C, (0.5, 1.5, -0.5, 0.0)) + Bend (C, (0.5, 1.5, 0.0, 1.0)));
+      Assert
+        (P.Parallel_Rectangles (-1.0, V.Nan, 0.0).Failure.Name = "a",
+         "order a");
+      Assert
+        (P.Parallel_Rectangles (1.0, V.Nan, 0.0).Failure.Name = "b",
+         "order b");
+      Assert
+        (P.Perpendicular_Rectangles (1.0, 1.0, 0.0).Failure.Name = "l",
+         "order l");
+      Assert
+        (P.Parallel_Rectangles (0.25, V.Max, 1.0).Kind = No_Value,
+         "overflow at switch");
+   end Rectangles;
+   procedure Rectangles_Double is new Rectangles (Long_Float, D);
+   procedure Rectangles_Single is new Rectangles (Float, S);
+   generic
+      type Number is digits <>;
+      with package V is new Ricemath_Viewfactor.Generic_Real (Number);
    procedure Geometry;
    procedure Geometry is
       package Disks is new V.Disk_Pairs;
@@ -280,6 +375,8 @@ package body View_Tests is
       R : constant D.Result :=
         Call ("coaxial_disks", [-1.0, D.Nan, 0.0, 1.0, 1.0]);
    begin
+      Rectangles_Double;
+      Rectangles_Single;
       Geometry_Double;
       Geometry_Single;
       Assert
