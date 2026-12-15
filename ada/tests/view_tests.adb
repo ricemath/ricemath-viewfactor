@@ -201,7 +201,9 @@ package body View_Tests is
          Check_Double ("tests/fixtures/values.tsv", 84, True);
       end if;
    end Cylinder_Fixtures;
-   procedure Sphere_Fixtures is
+   --  Given sphere rows, when replayed in both types, bounds and errors match.
+   procedure Sphere_Fixtures (Object : in out Test) is
+      pragma Unreferenced (Object);
    begin
       Check_Single ("tests/fixtures/values_f32.tsv", 105, Sphere => True);
       Check_Single ("tests/data/sphere_offset_f32.tsv", 24, Sphere => True);

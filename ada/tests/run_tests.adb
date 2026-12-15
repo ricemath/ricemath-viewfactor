@@ -57,7 +57,7 @@ procedure Run_Tests is
       Result.Add_Test
         (RC.Create ("relations properties", Relation_Tests.Properties'Access));
       Result.Add_Test
-        (SC.Create ("sphere fixtures", Sphere_Tests.Fixtures'Access));
+        (VC.Create ("sphere fixtures", View_Tests.Sphere_Fixtures'Access));
       Result.Add_Test
         (SC.Create ("sphere properties", Sphere_Tests.Properties'Access));
       Result.Add_Test

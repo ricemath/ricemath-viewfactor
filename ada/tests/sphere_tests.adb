@@ -26,12 +26,6 @@ package body Sphere_Tests is
    begin
       Assert (abs (X - Y) <= Bound, "sphere property");
    end Near;
-   --  Given all sphere rows, both types meet bounds and error names.
-   procedure Fixtures (Object : in out Test) is
-      pragma Unreferenced (Object);
-   begin
-      View_Tests.Sphere_Fixtures;
-   end Fixtures;
    procedure Triangles;
    procedure Triangles is
    begin
