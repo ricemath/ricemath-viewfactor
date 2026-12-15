@@ -23,20 +23,18 @@ is
         (X * Hy * Arctan (X / Hy) + Y * Hx * Arctan (Y / Hx))
         - Half * Log_1p (X * X + Y * Y);
    end Corner;
-   function Perpendicular_Corner (X, Z, D : Real) return Real;
-   function Perpendicular_Corner (X, Z, D : Real) return Real is
-      R : constant Real := Hypot (X, Z);
-      Q : constant Real := R * R + D * D;
+   function Perp_Corner (X, Z, D : Real) return Real;
+   function Perp_Corner (X, Z, D : Real) return Real is
+      R     : constant Real := Hypot (X, Z);
+      Q     : constant Real := R * R + D * D;
+      Value : Real;
    begin
       if Q = Zero then
          return Zero;
       end if;
-      return
-        Quarter
-        * (D * D - R * R)
-        * Log (Q)
-        + (if R = Zero then Zero else R * D * Arctan (D / R));
-   end Perpendicular_Corner;
+      Value := Quarter * (D * D - R * R) * Log (Q);
+      return Value + (if R = Zero then Zero else R * D * Arctan (D / R));
+   end Perp_Corner;
    function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real;
    function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real
    is
@@ -51,7 +49,7 @@ is
          Term :=
            (if P
             then
-              Perpendicular_Corner
+              Perp_Corner
                 (X (N / 8) / Scale,
                  U ((N / 2) mod 2) / Scale,
                  (V (N mod 2) - Y ((N / 4) mod 2)) / Scale)

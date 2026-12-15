@@ -148,8 +148,7 @@ package body View_Tests is
                                      else N (Xc)),
                                     not Rd.Is_Absent (Row (Xc)),
                                     N (Kc) * Long_Float (V.Epsilon) * N (Sc))
-                        and then (Group /= 2
-                                  or else Number'Machine_Mantissa /= 24
+                        and then (Number'Machine_Mantissa /= 24
                                   or else abs (Long_Float (R.Value)
                                                - Wide (Name, A).Value)
                                           <= 2.0
@@ -225,10 +224,11 @@ package body View_Tests is
    end Check_Tuple;
    procedure Rectangles;
    procedure Rectangles is
-      A : constant V.Rect := (0.0, 1.0, 0.0, 2.0);
-      B : constant V.Rect := (0.5, 2.5, -1.0, 1.0);
-      C : constant V.Rect := (0.25, 2.0, -1.0, 2.0);
-      E : constant V.Rect := (0.5, 1.5, -0.5, 1.0);
+      A   : constant V.Rect := (0.0, 1.0, 0.0, 2.0);
+      B   : constant V.Rect := (0.5, 2.5, -1.0, 1.0);
+      C   : constant V.Rect := (0.25, 2.0, -1.0, 2.0);
+      E   : constant V.Rect := (0.5, 1.5, -0.5, 1.0);
+      Far : constant Number := 2.0E-10 / V.Pi;
    begin
       for X of Grid'[1.0E-20, 1.0, 3.0E20] loop
          Near (Par (X, X, X) + 4.0 * Perp (X, X, X), 1.0);
@@ -244,10 +244,7 @@ package body View_Tests is
       Check_Tuple (0.5, 1.5, 2.0);
       Check_Tuple (0.1, 2.0, 3.0);
       Check_Tuple (4.0, 0.2, 1.5);
-      Near
-        (Par (1.0E-5, 2.0E-5, 1.0),
-         2.0E-10 / V.Pi,
-         1.0E-9 * 2.0E-10 / Long_Float (V.Pi));
+      Near (Par (1.0E-5, 2.0E-5, 1.0), Far, 1.0E-9 * Far);
       Near (Perp (1.0, 3.0, 1.0E9), (4.0 - Fn.Sqrt (10.0)) / 2.0, 1.0E-7);
       Near (2.0 * Off (A, B), 4.0 * Off (B, A), 1.0E-13);
       Near
