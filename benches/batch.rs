@@ -51,9 +51,10 @@ mod tests {
 #[cfg(feature = "simd")]
 mod program {
     use core::hint::black_box;
+    use core::time::Duration;
     use ricemath_viewfactor::{Error, Float, batch, batch_kernel};
     use std::io::Write;
-    use std::time::{Duration, Instant};
+    use std::time::Instant;
 
     type Fallible<T> = Result<T, Box<dyn core::error::Error>>;
 
