@@ -82,9 +82,9 @@ package body View_Tests is
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
    procedure Check_File
-     (Path : String; Expected : Natural; Group : Natural := 0);
+     (Path : String; Expected : Natural; Cylinder : Boolean := False);
    procedure Check_File
-     (Path : String; Expected : Natural; Group : Natural := 0)
+     (Path : String; Expected : Natural; Cylinder : Boolean := False)
    is
       T    : constant Rd.Table := Rd.Read (Path);
       Fc   : constant Natural := Rd.Col (T, "function");
@@ -103,16 +103,15 @@ package body View_Tests is
             Name : constant String := Row (Fc);
             A    : Arguments (1 .. 9) := [others => 1.0];
          begin
-            if (if Group = 2
-                then
-                  Name = "parallel_rectangles"
-                  or else Name = "perpendicular_rectangles"
-                  or else Name = "parallel_rectangles_offset"
-                  or else Name = "perpendicular_rectangles_offset"
-                elsif Group = 1
+            if (if Cylinder
                 then Name'Length > 9 and then Name (1 .. 9) = "cylinder_"
                 else
-                  Name = "coaxial_disks"
+                  Name
+                  in "parallel_rectangles"
+                   | "perpendicular_rectangles"
+                   | "parallel_rectangles_offset"
+                   | "perpendicular_rectangles_offset"
+                  or else Name = "coaxial_disks"
                   or else Name = "disk_to_coaxial_annulus"
                   or else (Name'Length > 8 and then Name (1 .. 8) = "annulus_")
                   or else (Name'Length > 8
@@ -169,20 +168,18 @@ package body View_Tests is
    procedure Cylinder_Fixtures (Single : Boolean) is
    begin
       if Single then
-         Check_Single ("tests/fixtures/values_f32.tsv", 84, 1);
+         Check_Single ("tests/fixtures/values_f32.tsv", 84, True);
       else
-         Check_Double ("tests/fixtures/values.tsv", 84, 1);
+         Check_Double ("tests/fixtures/values.tsv", 84, True);
       end if;
    end Cylinder_Fixtures;
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
-      Check_Double ("tests/fixtures/values.tsv", 182, Group => 2);
-      Check_Single ("tests/fixtures/values_f32.tsv", 182, Group => 2);
-      Check_Double ("tests/data/perp_offset.tsv", 26, Group => 2);
-      Check_Single ("tests/data/perp_offset_f32.tsv", 26, Group => 2);
-      Check_Double ("tests/fixtures/values.tsv", 256);
-      Check_Single ("tests/fixtures/values_f32.tsv", 256);
+      Check_Double ("tests/data/perp_offset.tsv", 26);
+      Check_Single ("tests/data/perp_offset_f32.tsv", 26);
+      Check_Double ("tests/fixtures/values.tsv", 438);
+      Check_Single ("tests/fixtures/values_f32.tsv", 438);
       Check_Double ("tests/data/annulus_pairs.tsv", 24);
       Check_Single ("tests/data/annulus_pairs_f32.tsv", 24);
       Check_Double ("tests/data/element_offset.tsv", 40);
