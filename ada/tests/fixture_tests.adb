@@ -1,5 +1,4 @@
 with Ada.Containers;
-with Ada.Characters.Latin_1;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
@@ -60,17 +59,15 @@ package body Fixture_Tests is
 
    procedure Bad_Row_Names_Line (Object : in out Test) is
       pragma Unreferenced (Object);
-      use Ada.Characters.Latin_1;
-      Text : constant String :=
-        "# comment" & LF & "a" & HT & "b" & LF & "1" & HT & "2" & LF
-        & "3" & LF;
    begin
-      Assert (Fixture_Reader.Parse (Text, "t.tsv").Rows.Length = 99, "x");
+      Assert
+        (Fixture_Reader.Read ("ada/tests/data/bad_row.tsv").Rows.Length = 99,
+         "bad row must raise");
    exception
       when E : Fixture_Reader.Fixture_Error =>
          Assert
            (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "t.tsv: 4") = 1,
+              (Ada.Exceptions.Exception_Message (E), "bad_row.tsv: 4") > 0,
             "message names line 4");
    end Bad_Row_Names_Line;
 

@@ -76,24 +76,6 @@ package body Fixture_Reader is
       end if;
    end Add;
 
-   function Parse (Text, Name : String) return Table is
-      Result : Table;
-      First  : Positive := Text'First;
-      No     : Natural := 0;
-   begin
-      for I in Text'Range loop
-         if Text (I) = Ada.Characters.Latin_1.LF then
-            No := No + 1;
-            Add (Result, Text (First .. I - 1), Name, No);
-            First := I + 1;
-         end if;
-      end loop;
-      if First <= Text'Last then
-         Add (Result, Text (First .. Text'Last), Name, No + 1);
-      end if;
-      return Result;
-   end Parse;
-
    function Read (Path : String) return Table is
       File   : Ada.Text_IO.File_Type;
       Result : Table;

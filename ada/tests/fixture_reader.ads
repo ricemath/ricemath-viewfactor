@@ -22,8 +22,6 @@ package Fixture_Reader is
    --  Skips lines that start with '#'. A row with another field count
    --  raises Fixture_Error.
 
-   function Parse (Text, Name : String) return Table;
-
    function Col (T : Table; Name : String) return Natural;
    --  Index of a column, or 0 when it is absent.
 
