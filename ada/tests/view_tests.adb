@@ -209,14 +209,20 @@ package body View_Tests is
             end if;
          end loop;
       end loop;
-      Near
-        ([(4.0 * Element_To_Parallel_Rectangle (1.0E8, 1.0E8, 1.0).Value - 1.0)
-          * (V.Epsilon / 1.0E-7),
-          Element_To_Coaxial_Disk (1.0E8, 1.0).Value - 1.0,
-          (2.0
-           * Element_To_Perpendicular_Rectangle (1.0E8, 1.0E8, 1.0E-8).Value
-           - 0.5)
-          * (V.Epsilon / 1.0E-7)]);
+      Assert
+        (abs (4.0
+              * Element_To_Parallel_Rectangle (1.0E8, 1.0E8, 1.0).Value
+              - 1.0)
+         <= 1.0E-7
+         and then abs (Element_To_Coaxial_Disk (1.0E8, 1.0).Value - 1.0)
+                  <= 1.0E-15
+         and then abs (2.0
+                       * Element_To_Perpendicular_Rectangle
+                           (1.0E8, 1.0E8, 1.0E-8)
+                           .Value
+                       - 0.5)
+                  <= 1.0E-7,
+         "plane, disk and perpendicular limits");
       Near
         ([P - Offset (-2.0, 0.5, 0.2, 3.0, 1.0).Value,
           P - Offset (-0.5, 2.0, -3.0, -0.2, 1.0).Value,
