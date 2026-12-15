@@ -11,15 +11,13 @@ package body Fixture_Tests is
    function Header_Rows (Path : String) return Natural;
    procedure Check (Path : String);
    function Header_Rows (Path : String) return Natural is
-      --  The "N rows" count that the generator writes in the file header.
       File : Ada.Text_IO.File_Type;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
-            Stop : constant Natural :=
-              Ada.Strings.Fixed.Index (Line, " rows");
+            Stop : constant Natural := Ada.Strings.Fixed.Index (Line, " rows");
             F    : Natural := Stop;
          begin
             if Line (1) = '#' and then Stop > 0 then

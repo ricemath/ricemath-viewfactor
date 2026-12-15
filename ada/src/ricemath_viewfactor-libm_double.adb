@@ -3,6 +3,7 @@
 
 with Ada.Unchecked_Conversion;
 with Interfaces;
+
 package body Ricemath_Viewfactor.Libm_Double
   with SPARK_Mode => Off
 is

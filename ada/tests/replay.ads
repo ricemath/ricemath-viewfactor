@@ -11,7 +11,6 @@ package Replay is
    --  |y - x| <= bound + |x - o|. A NaN result fails.
 
    function Same_Bits (Left, Right : Long_Float) return Boolean;
-   --  Equal bits; two NaN values count as equal.
 
    function Error_Matches
      (Field : String; Kind : Ricemath_Viewfactor.Status_Kind; Name : String)

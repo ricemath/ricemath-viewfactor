@@ -2,6 +2,7 @@
 
 with Interfaces;
 with Ada.Unchecked_Conversion;
+
 package body Replay is
    use Ricemath_Viewfactor;
    use type Interfaces.Unsigned_64;

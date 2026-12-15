@@ -3,6 +3,7 @@
 with Ada.Characters.Handling, Ada.Characters.Latin_1, Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces.C, Interfaces, System;
+
 package body Fixture_Reader is
    use type Ada.Containers.Count_Type;
    function From_Bits is new
