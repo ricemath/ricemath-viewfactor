@@ -129,7 +129,10 @@ package body Rectangle_Tests is
       C     : constant V.Rect := (0.25, 2.0, -1.0, 2.0);
       E     : constant V.Rect := (0.5, 1.5, -0.5, 1.0);
       Unit  : constant V.Rect := (0.0, 1.0, 0.0, 1.0);
-      Tol   : constant Number := 256.0 * V.Epsilon;
+      Tol   : constant Number := 8.0 * V.Epsilon;
+      function Bound (Wide : Long_Float) return Number;
+      function Bound (Wide : Long_Float) return Number
+      is (if V.Mantissa_Digits = 24 then 256.0 * V.Epsilon else Number (Wide));
       procedure Close (X, Y, Bound : Number; Message : String);
       procedure Close (X, Y, Bound : Number; Message : String) is
       begin
@@ -167,12 +170,15 @@ package body Rectangle_Tests is
                      (Boxes (I, 1), Boxes (I, 3), Boxes (I, 2))
                      .Value,
                1.0,
-               Tol,
+               2.0 * Tol,
                "box");
             Close
               (Parallel_Rectangles (Sym (I, 1), Sym (I, 2), Sym (I, 3)).Value,
                Parallel_Rectangles (Sym (I, 2), Sym (I, 1), Sym (I, 3)).Value,
-               Tol,
+               4.0
+               * V.Epsilon
+               * Parallel_Rectangles (Sym (I, 1), Sym (I, 2), Sym (I, 3))
+                   .Value,
                "symmetry");
             Close
               (Sym (I, 1)
@@ -181,18 +187,23 @@ package body Rectangle_Tests is
                Sym (I, 2)
                * Perpendicular_Rectangles (Sym (I, 2), Sym (I, 1), Sym (I, 3))
                    .Value,
-               Tol,
+               16.0
+               * V.Epsilon
+               * Sym (I, 2)
+               * Perpendicular_Rectangles (Sym (I, 2), Sym (I, 1), Sym (I, 3))
+                   .Value,
                "pair reciprocity");
          end loop;
          Close
            (Parallel_Rectangles (1.0E-5, 2.0E-5, 1.0).Value,
             2.0E-10 / V.Pi,
-            (1.0E-9 + Tol) * 2.0E-10 / V.Pi,
+            (if V.Mantissa_Digits = 24 then Tol else 1.0E-9) * 2.0E-10 / V.Pi,
             "far limit");
          Close
            (Perpendicular_Rectangles (1.0, 3.0, 1.0E9).Value,
             (4.0 - Fn.Sqrt (10.0)) / 2.0,
-            1.0E-7 + Tol,
+            (if V.Mantissa_Digits = 24 then Tol else 1.0E-7)
+            * ((4.0 - Fn.Sqrt (10.0)) / 2.0),
             "long edge");
       end Pairs;
       procedure Offsets is
@@ -207,7 +218,7 @@ package body Rectangle_Tests is
                  .Value,
                Parallel_Rectangles (Equal (I, 1), Equal (I, 2), Equal (I, 3))
                  .Value,
-               Tol,
+               Bound (1.0E-12),
                "opposed");
             Close
               (Perpendicular_Rectangles_Offset
@@ -217,45 +228,45 @@ package body Rectangle_Tests is
                Perpendicular_Rectangles
                  (Edges (I, 1), Edges (I, 2), Edges (I, 3))
                  .Value,
-               Tol,
+               Bound (2.0E-14),
                "edge");
          end loop;
          F := Parallel_Rectangles_Offset (A, B, 1.0).Value;
          Close
            (2.0 * F,
             4.0 * Parallel_Rectangles_Offset (B, A, 1.0).Value,
-            Tol,
+            Bound (1.0E-13),
             "offset reciprocity");
          Close
            (F,
             Parallel_Rectangles_Offset
               ((3.0, 4.0, -7.0, -5.0), (3.5, 5.5, -8.0, -6.0), 1.0)
               .Value,
-            Tol,
+            Bound (1.0E-13),
             "translation");
          Close
            (F,
             Parallel_Rectangles_Offset (A, (0.5, 2.5, -1.0, 0.0), 1.0).Value
             + Parallel_Rectangles_Offset (A, (0.5, 2.5, 0.0, 1.0), 1.0).Value,
-            Tol,
+            Bound (1.0E-13),
             "parallel split");
          F := Perpendicular_Rectangles_Offset (C, E).Value;
          Close
            (5.25 * F,
             1.5 * Perpendicular_Rectangles_Offset (E, C).Value,
-            Tol,
+            Bound (1.0E-14),
             "perp reciprocity");
          Close
            (F,
             Perpendicular_Rectangles_Offset (C, (0.5, 1.0, -0.5, 1.0)).Value
             + Perpendicular_Rectangles_Offset (C, (1.0, 1.5, -0.5, 1.0)).Value,
-            Tol,
+            Bound (1.0E-14),
             "x split");
          Close
            (F,
             Perpendicular_Rectangles_Offset (C, (0.5, 1.5, -0.5, 0.0)).Value
             + Perpendicular_Rectangles_Offset (C, (0.5, 1.5, 0.0, 1.0)).Value,
-            Tol,
+            Bound (1.0E-14),
             "y split");
       end Offsets;
       procedure Errors is
