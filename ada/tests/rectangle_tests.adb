@@ -1,20 +1,18 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with Ada.Numerics.Generic_Elementary_Functions;
-with Fixture_Reader, Replay;
+with View_Tests;
 with Ricemath_Viewfactor.Single, Ricemath_Viewfactor.Double;
 with Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs;
 with Ricemath_Viewfactor.Generic_Real.Offset_Rectangles;
 
 package body Rectangle_Tests is
    use Ricemath_Viewfactor;
-   package Rd renames Fixture_Reader;
    package D renames Ricemath_Viewfactor.Double;
    package S renames Ricemath_Viewfactor.Single;
    generic
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
    package Checks is
-      procedure Check_File (Path : String; Expected, Errors, X_Rows : Natural);
       procedure Pairs;
       procedure Offsets;
       procedure Errors;
@@ -24,94 +22,6 @@ package body Rectangle_Tests is
       package O is new V.Offset_Rectangles;
       package Fn is new Ada.Numerics.Generic_Elementary_Functions (Number);
       use P, O;
-      type Arguments is array (1 .. 9) of Number;
-      function Call (Name : String; A : Arguments) return V.Result;
-      function Call (Name : String; A : Arguments) return V.Result is
-         R1 : constant V.Rect := (A (1), A (2), A (3), A (4));
-         R2 : constant V.Rect := (A (5), A (6), A (7), A (8));
-      begin
-         if Name = "parallel_rectangles" then
-            return P.Parallel_Rectangles (A (1), A (2), A (3));
-         elsif Name = "perpendicular_rectangles" then
-            return P.Perpendicular_Rectangles (A (1), A (2), A (3));
-         elsif Name = "parallel_rectangles_offset" then
-            return O.Parallel_Rectangles_Offset (R1, R2, A (9));
-         else
-            return O.Perpendicular_Rectangles_Offset (R1, R2);
-         end if;
-      end Call;
-      procedure Check_File (Path : String; Expected, Errors, X_Rows : Natural)
-      is
-         T             : constant Rd.Table := Rd.Read (Path);
-         Fc            : constant Positive := Rd.Col (T, "function");
-         Ec            : constant Positive := Rd.Col (T, "error");
-         Oc            : constant Positive := Rd.Col (T, "o");
-         Sc            : constant Positive := Rd.Col (T, "scale");
-         Kc            : constant Positive := Rd.Col (T, "k");
-         Xc            : constant Positive := Rd.Col (T, "x");
-         A1            : constant Positive := Rd.Col (T, "a1");
-         Seen, Bad, Xs : Natural := 0;
-      begin
-         for Row of T.Rows loop
-            declare
-               Name : constant String := Row (Fc);
-               A    : Arguments := [others => 1.0];
-            begin
-               if Name = "parallel_rectangles"
-                 or else Name = "perpendicular_rectangles"
-                 or else Name = "parallel_rectangles_offset"
-                 or else Name = "perpendicular_rectangles_offset"
-               then
-                  Seen := Seen + 1;
-                  for I in A'Range loop
-                     if Row (A1 + I - 1) /= "-" then
-                        A (I) := Number (Rd.Number (Row (A1 + I - 1)));
-                     end if;
-                  end loop;
-                  declare
-                     R : constant V.Result := Call (Name, A);
-                     function N (C : Positive) return Long_Float
-                     is (Rd.Number (Row (C)));
-                  begin
-                     if Row (Ec) /= "-" then
-                        Bad := Bad + 1;
-                        Assert
-                          (Replay.Error_Matches
-                             (Row (Ec),
-                              R.Kind,
-                              (if R.Kind = Invalid_Input
-                               then R.Failure.Name
-                               else "")),
-                           Name & " error");
-                     else
-                        if not Rd.Is_Absent (Row (Xc)) then
-                           Xs := Xs + 1;
-                        end if;
-                        Assert
-                          (R.Kind = Success
-                           and then Replay.Within_Bound
-                                      (Long_Float (R.Value),
-                                       N (Oc),
-                                       (if Rd.Is_Absent (Row (Xc))
-                                        then 0.0
-                                        else N (Xc)),
-                                       not Rd.Is_Absent (Row (Xc)),
-                                       N (Kc)
-                                       * Long_Float (V.Epsilon)
-                                       * N (Sc)),
-                           Name & " row" & Natural'Image (Seen));
-                     end if;
-                  end;
-               end if;
-            end;
-         end loop;
-         Assert
-           (Seen = Expected and Bad = Errors and Xs = X_Rows,
-            "rectangle row counts"
-            & Natural'Image (Seen)
-            & Natural'Image (Bad)
-            & Natural'Image (Xs));
-      end Check_File;
       subtype Axis is Positive range 1 .. 3;
       type Triples is array (Positive range <>, Axis range <>) of Number;
       type Scales is array (Positive range <>) of Number;
@@ -315,10 +225,7 @@ package body Rectangle_Tests is
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
-      DC.Check_File ("tests/fixtures/values.tsv", 182, 31, 8);
-      SC.Check_File ("tests/fixtures/values_f32.tsv", 182, 31, 0);
-      DC.Check_File ("tests/data/perp_offset.tsv", 26, 9, 8);
-      SC.Check_File ("tests/data/perp_offset_f32.tsv", 26, 10, 0);
+      View_Tests.Rectangle_Fixtures;
    end Fixtures;
    procedure Precision;
    procedure Precision is

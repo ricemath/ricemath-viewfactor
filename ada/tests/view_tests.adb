@@ -5,6 +5,9 @@ with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
 with Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
 with Ricemath_Viewfactor.Generic_Real.Element_Views;
 
+with Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs;
+with Ricemath_Viewfactor.Generic_Real.Offset_Rectangles;
+
 package body View_Tests is
    use Ricemath_Viewfactor;
    package Rd renames Fixture_Reader;
@@ -16,6 +19,13 @@ package body View_Tests is
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
       use Disks, Elements;
+      package P is new V.Rectangle_Pairs;
+      package O is new V.Offset_Rectangles;
+      function Rect (I : Positive) return V.Rect
+      is (Number (A (I)),
+          Number (A (I + 1)),
+          Number (A (I + 2)),
+          Number (A (I + 3)));
       X : constant Number := Number (A (1));
       Y : constant Number := Number (A (2));
       Z : constant Number := Number (A (3));
@@ -54,6 +64,15 @@ package body View_Tests is
          return Element_To_Parallel_Disk_Offset (X, Y, Z);
       elsif Name = "element_to_parallel_annulus_offset" then
          return Element_To_Parallel_Annulus_Offset (X, Y, Z, W);
+      elsif Name = "parallel_rectangles" then
+         return P.Parallel_Rectangles (X, Y, Z);
+      elsif Name = "perpendicular_rectangles" then
+         return P.Perpendicular_Rectangles (X, Y, Z);
+      elsif Name = "parallel_rectangles_offset" then
+         return
+           O.Parallel_Rectangles_Offset (Rect (1), Rect (5), Number (A (9)));
+      elsif Name = "perpendicular_rectangles_offset" then
+         return O.Perpendicular_Rectangles_Offset (Rect (1), Rect (5));
       else
          raise Program_Error with "unknown view " & Name;
       end if;
@@ -62,9 +81,15 @@ package body View_Tests is
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
    procedure Check_File
-     (Path : String; Expected : Natural; Cylinder : Boolean := False);
+     (Path      : String;
+      Expected  : Natural;
+      Cylinder  : Boolean := False;
+      Rectangle : Boolean := False);
    procedure Check_File
-     (Path : String; Expected : Natural; Cylinder : Boolean := False)
+     (Path      : String;
+      Expected  : Natural;
+      Cylinder  : Boolean := False;
+      Rectangle : Boolean := False)
    is
       T    : constant Rd.Table := Rd.Read (Path);
       Fc   : constant Natural := Rd.Col (T, "function");
@@ -80,9 +105,15 @@ package body View_Tests is
       for Row of T.Rows loop
          declare
             Name : constant String := Row (Fc);
-            A    : Arguments := [others => 1.0];
+            A    : Arguments (1 .. 9) := [others => 1.0];
          begin
-            if (if Cylinder
+            if (if Rectangle
+                then
+                  Name = "parallel_rectangles"
+                  or else Name = "perpendicular_rectangles"
+                  or else Name = "parallel_rectangles_offset"
+                  or else Name = "perpendicular_rectangles_offset"
+                elsif Cylinder
                 then Name'Length > 9 and then Name (1 .. 9) = "cylinder_"
                 else
                   Name = "coaxial_disks"
@@ -130,6 +161,13 @@ package body View_Tests is
    end Check_File;
    procedure Check_Double is new Check_File (Long_Float, D);
    procedure Check_Single is new Check_File (Float, S);
+   procedure Rectangle_Fixtures is
+   begin
+      Check_Double ("tests/fixtures/values.tsv", 182, Rectangle => True);
+      Check_Single ("tests/fixtures/values_f32.tsv", 182, Rectangle => True);
+      Check_Double ("tests/data/perp_offset.tsv", 26, Rectangle => True);
+      Check_Single ("tests/data/perp_offset_f32.tsv", 26, Rectangle => True);
+   end Rectangle_Fixtures;
    procedure Cylinder_Fixtures (Single : Boolean) is
    begin
       if Single then
