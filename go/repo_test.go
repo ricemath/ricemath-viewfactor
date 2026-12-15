@@ -115,19 +115,19 @@ func TestGateFixtureParity(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		if err := root.Close(); err != nil {
-			t.Error(err)
+		if closeErr := root.Close(); closeErr != nil {
+			t.Error(closeErr)
 		}
 	})
 	for _, folder := range []string{"tests", "tests/fixtures", "go", "go/testdata", "go/testdata/fixtures"} {
-		if err := root.Mkdir(folder, 0o700); err != nil {
-			t.Fatal(err)
+		if mkErr := root.Mkdir(folder, 0o700); mkErr != nil {
+			t.Fatal(mkErr)
 		}
 	}
 	write := func(path string, data []byte) {
-		file, err := root.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
-		if err != nil {
-			t.Fatal(err)
+		file, openErr := root.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+		if openErr != nil {
+			t.Fatal(openErr)
 		}
 		_, writeErr := file.Write(data)
 		closeErr := file.Close()
