@@ -228,7 +228,7 @@ package body View_Tests is
          <= 1.0E-7,
          "plane limit");
       Assert
-        (abs (Element_To_Coaxial_Disk (1.0E8, 1.0).Value - 1.0) <= 1.0E-7,
+        (abs (Element_To_Coaxial_Disk (1.0E8, 1.0).Value - 1.0) <= 1.0E-15,
          "large disk");
       Assert
         (abs (2.0
