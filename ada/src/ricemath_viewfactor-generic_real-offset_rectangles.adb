@@ -32,8 +32,8 @@ is
       if Q = Zero then
          return Zero;
       end if;
-      Value := Quarter * (D * D - R * R) * Log (Q);
-      return Value + (if R = Zero then Zero else R * D * Arctan (D / R));
+      Value := (if R = Zero then Zero else R * D * Arctan (D / R));
+      return Quarter * (D * D - R * R) * Log (Q) + Value;
    end Perp_Corner;
    function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real;
    function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real
@@ -57,10 +57,10 @@ is
               Corner
                 ((U ((N / 2) mod 2) - X (N / 8)) / Scale,
                  (V (N mod 2) - Y ((N / 4) mod 2)) / Scale));
-         if (N / 8 + N / 4 + N / 2 + N) mod 2 /= 0 then
-            Term := -Term;
-         end if;
-         Total := Total + Term;
+         Total :=
+           (if (N / 8 + N / 4 + N / 2 + N) mod 2 = 0
+            then Total + Term
+            else Total - Term);
       end loop;
       return Total;
    end Corner_Sum;
