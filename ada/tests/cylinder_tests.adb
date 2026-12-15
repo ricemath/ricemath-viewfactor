@@ -10,6 +10,7 @@ package body Cylinder_Tests is
    use Ricemath_Viewfactor;
    use Ada.Strings.Unbounded;
    package Rd renames Fixture_Reader;
+   package Rp renames Replay;
    package S renames Ricemath_Viewfactor.Single;
    package D renames Ricemath_Viewfactor.Double;
 
@@ -90,7 +91,7 @@ package body Cylinder_Tests is
                   R);
                if Have then
                   Assert
-                    (Replay.Error_Matches (Row (Ec), R.Kind, To_String (R.Bad)),
+                    (Rp.Error_Matches (Row (Ec), R.Kind, To_String (R.Bad)),
                      Id & " error " & Row (Ec));
                else
                   Assert (R.Kind = Success, Id & " value");
@@ -103,7 +104,7 @@ package body Cylinder_Tests is
                        (if Has_X then Rd.Number (Row (Xc)) else 0.0);
                   begin
                      Assert
-                       (Replay.Within_Bound (R.Value, O, X, Has_X, Bound),
+                       (Rp.Within_Bound (R.Value, O, X, Has_X, Bound),
                         Id & " route O or X");
                   end;
                end if;
