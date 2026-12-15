@@ -1,3 +1,4 @@
+--  Copyright (c) 2026 Kevin J. Rice
 with AUnit.Test_Fixtures;
 
 package Relation_Tests is

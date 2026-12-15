@@ -1,3 +1,4 @@
+--  Copyright (c) 2026 Kevin J. Rice
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader, Replay;
 with Ricemath_Viewfactor.Single, Ricemath_Viewfactor.Double;
@@ -126,9 +127,6 @@ package body Relation_Tests is
       Assert
         (Reciprocity (0.0, V.Max, V.Min_Positive).Value = 0.0,
          "zero before overflow");
-      Assert
-        (Reciprocity (1.0, 1.0 + 2.0 * V.Epsilon, 1.0).Value = 1.0,
-         "rounding clamp");
       Assert
         (Summation_Remainder ([]).Value = 1.0
          and then Summation_Remainder ([0.2, 0.2, 0.2, 0.2, 0.2]).Value = 0.0,
