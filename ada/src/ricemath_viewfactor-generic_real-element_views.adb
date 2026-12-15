@@ -6,34 +6,47 @@ package body Ricemath_Viewfactor.Generic_Real.Element_Views
   with SPARK_Mode => Off
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   function Signed_Corner
-     (A, B, C : Real; Perpendicular : Boolean) return Result;
-   function Signed_Corner
-     (A, B, C : Real; Perpendicular : Boolean) return Result
-   is (if A = Zero or else B = Zero
-       then Ok (Zero)
-       else
-         (declare
-            V : constant Result :=
-              (if Perpendicular
-               then Element_To_Perpendicular_Rectangle (abs A, B, C)
-               else Element_To_Parallel_Rectangle (abs A, abs B, C));
-          begin
-            (if V.Kind /= Success
-             then V
-             else Ok (V.Value * (A / abs A) * (B / abs B)))));
-   function Corner_Sum (X0, X1, Y0, Y1, C : Real; P : Boolean) return Result;
-   function Corner_Sum (X0, X1, Y0, Y1, C : Real; P : Boolean) return Result
+   function Corner (A, B, C : Real; Perpendicular : Boolean) return Real;
+   function Corner (A, B, C : Real; Perpendicular : Boolean) return Real is
+      X             : constant Real := A / C;
+      Y             : constant Real := B / C;
+      Sy            : constant Real := Hypot (One, Y);
+      Sx, U, Tx, Ty : Real;
+   begin
+      if Perpendicular then
+         U := (Y * Y) / (One + Sy);
+         Tx := Fn.Arctan ((X * U) / (Sy + X * X));
+         Ty := Fn.Arctan (X / Sy) * (U / Sy);
+      else
+         Sx := Hypot (One, X);
+         Tx := (X / Sx) * Fn.Arctan (Y / Sx);
+         Ty := (Y / Sy) * Fn.Arctan (X / Sy);
+      end if;
+      return (Tx + Ty) / (Two * Pi);
+   end Corner;
+   function Rectangle (A, B, C : Real; Perpendicular : Boolean) return Result;
+   function Rectangle (A, B, C : Real; Perpendicular : Boolean) return Result
    is (declare
-         A      : constant Result := Signed_Corner (X1, Y1, C, P);
-         B      : constant Result := Signed_Corner (X0, Y1, C, P);
-         D      : constant Result := Signed_Corner (X1, Y0, C, P);
-         E      : constant Result := Signed_Corner (X0, Y0, C, P);
-         Checks : constant Result := A and B and D and E;
+         Checks : constant Result :=
+           Check_Positive ("a", A)
+           and Check_Positive ("b", B)
+           and Check_Positive ("c", C);
        begin
          (if Checks.Kind /= Success
           then Checks
-          else Finite_Value (A.Value - B.Value - D.Value + E.Value)));
+          else Finite_Value (Corner (A, B, C, Perpendicular))));
+   function Signed_Corner (A, B, C : Real; P : Boolean) return Real;
+   function Signed_Corner (A, B, C : Real; P : Boolean) return Real
+   is (if A = Zero or else B = Zero
+       then Zero
+       else Corner (abs A, abs B, C, P) * (A / abs A) * (B / abs B));
+   function Corner_Sum (X0, X1, Y0, Y1, C : Real; P : Boolean) return Result;
+   function Corner_Sum (X0, X1, Y0, Y1, C : Real; P : Boolean) return Result
+   is (Finite_Value
+         (Signed_Corner (X1, Y1, C, P)
+          - Signed_Corner (X0, Y1, C, P)
+          - Signed_Corner (X1, Y0, C, P)
+          + Signed_Corner (X0, Y0, C, P)));
    procedure Offset_Parts (R, H, E : Real; Q, A, S : out Real);
    procedure Offset_Parts (R, H, E : Real; Q, A, S : out Real) is
    begin
@@ -44,32 +57,6 @@ is
          else H * H + (E - R) * (E + R));
       S := Hypot (H, R - E) * Hypot (H, R + E);
    end Offset_Parts;
-   function Rectangle (A, B, C : Real; Perpendicular : Boolean) return Result;
-   function Rectangle (A, B, C : Real; Perpendicular : Boolean) return Result
-   is
-      Checks                  : constant Result :=
-        Check_Positive ("a", A)
-        and Check_Positive ("b", B)
-        and Check_Positive ("c", C);
-      X, Y, Sx, Sy, U, Tx, Ty : Real;
-   begin
-      if Checks.Kind /= Success then
-         return Checks;
-      end if;
-      X := A / C;
-      Y := B / C;
-      Sy := Hypot (One, Y);
-      if Perpendicular then
-         U := (Y * Y) / (One + Sy);
-         Tx := Fn.Arctan ((X * U) / (Sy + X * X));
-         Ty := Fn.Arctan (X / Sy) * (U / Sy);
-      else
-         Sx := Hypot (One, X);
-         Tx := (X / Sx) * Fn.Arctan (Y / Sx);
-         Ty := (Y / Sy) * Fn.Arctan (X / Sy);
-      end if;
-      return Finite_Value ((Tx + Ty) / (Two * Pi));
-   end Rectangle;
    function Element_To_Parallel_Rectangle (A, B, C : Real) return Result
    is (Rectangle (A, B, C, False));
    function Element_To_Perpendicular_Rectangle (A, B, C : Real) return Result

@@ -98,33 +98,30 @@ package body View_Tests is
                   end if;
                end loop;
                declare
-                  R   : constant V.Result := Call (Name, A);
-                  Bad : constant String :=
-                    (if R.Kind = Invalid_Input then R.Failure.Name else "");
+                  R : constant V.Result := Call (Name, A);
+                  function N (Column : Positive) return Long_Float
+                  is (Rd.Number (Row (Column)));
                begin
-                  if Row (Ec) /= "-" then
-                     Assert
-                       (Replay.Error_Matches (Row (Ec), R.Kind, Bad),
-                        Name & " error " & Row (Ec));
-                  else
-                     Assert (R.Kind = Success, Name & " value");
-                     declare
-                        O     : constant Long_Float := Rd.Number (Row (Oc));
-                        Bound : constant Long_Float :=
-                          Rd.Number (Row (Kc))
-                          * Long_Float (V.Epsilon)
-                          * Rd.Number (Row (Sc));
-                        Has_X : constant Boolean :=
-                          not Rd.Is_Absent (Row (Xc));
-                        X     : constant Long_Float :=
-                          (if Has_X then Rd.Number (Row (Xc)) else 0.0);
-                     begin
-                        Assert
-                          (Replay.Within_Bound
-                             (Long_Float (R.Value), O, X, Has_X, Bound),
-                           Name & " route O/X " & Long_Float'Image (A (1)));
-                     end;
-                  end if;
+                  Assert
+                    ((if Row (Ec) /= "-"
+                      then
+                        Replay.Error_Matches
+                          (Row (Ec),
+                           R.Kind,
+                           (if R.Kind = Invalid_Input
+                            then R.Failure.Name
+                            else ""))
+                      else
+                        R.Kind = Success
+                        and then Replay.Within_Bound
+                                   (Long_Float (R.Value),
+                                    N (Oc),
+                                    (if Rd.Is_Absent (Row (Xc))
+                                     then 0.0
+                                     else N (Xc)),
+                                    not Rd.Is_Absent (Row (Xc)),
+                                    N (Kc) * Long_Float (V.Epsilon) * N (Sc))),
+                     Name & " " & Long_Float'Image (A (1)));
                end;
             end if;
          end;
