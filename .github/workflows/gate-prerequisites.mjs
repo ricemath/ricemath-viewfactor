@@ -23,7 +23,11 @@ const TARGETS = [
   'x86_64-pc-windows-gnu',
 ];
 
+// Optional tools: the gate skips the ARM64 step when one is missing, so they are not in TOOLS.
+const OPTIONAL_TOOLS = ['qemu-aarch64', 'aarch64-linux-gnu-gcc'];
+
 const FILE_SKIPPED = [
+  /SKIPPED: ARM64 step needs qemu-aarch64, aarch64-linux-gnu-gcc and the aarch64-unknown-linux-gnu target/,
   /SKIPPED: no C files/,
   /SKIPPED: no JavaScript files/,
   /SKIPPED: no wasm\/js JavaScript files/,
@@ -166,6 +170,10 @@ test('SKIPPED lines that remain name a repository file', () => {
   assert.ok(lines.length >= 1);
   for (const line of lines) {
     assert.ok(FILE_SKIPPED.some((pattern) => pattern.test(line)), line);
+  }
+  for (const tool of OPTIONAL_TOOLS) {
+    assert.equal(text.includes(`require_tool ${tool}`), false);
+    assert.ok(text.includes(tool), tool);
   }
   assert.equal(text.includes('have_go'), false);
   assert.equal(text.includes('xll_ready'), false);
