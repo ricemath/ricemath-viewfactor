@@ -151,7 +151,9 @@ package body View_Tests is
             A    : Arguments (1 .. 9) := [others => 1.0];
          begin
             if (if Strips
-                then Name in "crossed_strings"
+                then
+                  Name
+                  in "crossed_strings"
                    | "parallel_strips"
                    | "strips_common_edge"
                    | "parallel_strips_offset"
