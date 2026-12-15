@@ -53,8 +53,9 @@ is
 
    type Direction is (End_End, End_Side, Side_End, Side_Self);
 
+   function View (R, H : Real; Face : Direction) return Result;
    function View (R, H : Real; Face : Direction) return Result is
-      Bad_R : constant Result := Check_Positive ("r", R);
+      Bad_R         : constant Result := Check_Positive ("r", R);
       X, Tr, S, Den : Real;
    begin
       if Bad_R.Kind /= Success then
@@ -71,13 +72,14 @@ is
       Tr := Two * X;
       S := Fn.Sqrt (One + Tr * Tr);
       Den := (One + Two * X * X) + S;
-      return Finite_Value
-        (case Face is
-            when End_End => Two * X * X / Den,
-            when End_Side => (One + S) / Den,
-            when Side_End => (X * Half) * ((One + S) / Den),
-            when Side_Self =>
-              ((One + X) + (One / (S + Two * X)) * (One - X)) / Den);
+      return
+        Finite_Value
+          (case Face is
+             when End_End   => Two * X * X / Den,
+             when End_Side  => (One + S) / Den,
+             when Side_End  => (X * Half) * ((One + S) / Den),
+             when Side_Self =>
+               ((One + X) + (One / (S + Two * X)) * (One - X)) / Den);
    end View;
 
    function Cylinder_End_To_End (R, H : Real) return Result

@@ -168,20 +168,17 @@ package body Cylinder_Tests is
    begin
       Assert
         (abs (Cylinder_End_To_End (1.0, 1.0).Value - 0.381_966_011_250_105)
-         < 1.0E-14,
-         "end to end");
-      Assert
-        (abs (Cylinder_End_To_Side (1.0, 1.0).Value - 0.618_033_988_749_895)
-         < 1.0E-14,
-         "end to side");
-      Assert
-        (abs (Cylinder_Side_To_End (1.0, 1.0).Value - 0.309_016_994_374_947)
-         < 1.0E-14,
-         "side to end");
-      Assert
-        (abs (Cylinder_Side_To_Self (1.0, 1.0).Value - 0.381_966_011_250_105)
-         < 1.0E-14,
-         "side to self");
+         < 1.0E-14
+         and then abs (Cylinder_End_To_Side (1.0, 1.0).Value
+                       - 0.618_033_988_749_895)
+                  < 1.0E-14
+         and then abs (Cylinder_Side_To_End (1.0, 1.0).Value
+                       - 0.309_016_994_374_947)
+                  < 1.0E-14
+         and then abs (Cylinder_Side_To_Self (1.0, 1.0).Value
+                       - 0.381_966_011_250_105)
+                  < 1.0E-14,
+         "four cylinder examples");
    end Doc_Examples;
    --  Given long, square and flat cylinders, the enclosure sums and
    --  reciprocity hold with the bounds in tests/cylinder_enclosure.rs.
