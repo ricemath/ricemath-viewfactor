@@ -145,8 +145,8 @@ package body Cylinder_Tests is
    procedure Error_Order (Object : in out Test) is
       pragma Unreferenced (Object);
       use Ricemath_Viewfactor.Double_Cylinder_Enclosure;
-      Inf : constant Long_Float := Rd.Number ("inf");
-      Nan : constant Long_Float := Rd.Number ("nan");
+      Inf  : constant Long_Float := Rd.Number ("inf");
+      Nan  : constant Long_Float := Rd.Number ("nan");
       Big  : constant Long_Float := 1.0E300;
       Tiny : constant Long_Float := 1.0E-300;
    begin
