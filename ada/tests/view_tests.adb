@@ -1,5 +1,4 @@
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with AUnit.Assertions;      use AUnit.Assertions;
+with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader, Replay;
 with Ricemath_Viewfactor.Single, Ricemath_Viewfactor.Double;
 with Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
@@ -125,18 +124,15 @@ package body View_Tests is
    --  pass.
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
-      type Paths is array (Positive range <>) of Unbounded_String;
-      Files  : constant Paths :=
-        [To_Unbounded_String ("tests/fixtures/values"),
-         To_Unbounded_String ("tests/data/annulus_pairs"),
-         To_Unbounded_String ("tests/data/element_offset"),
-         To_Unbounded_String ("tests/data/element_disk_offset")];
-      Counts : constant array (1 .. 4) of Natural := [256, 24, 40, 86];
    begin
-      for I in Files'Range loop
-         Check_Double (To_String (Files (I)) & ".tsv", Counts (I));
-         Check_Single (To_String (Files (I)) & "_f32.tsv", Counts (I));
-      end loop;
+      Check_Double ("tests/fixtures/values.tsv", 256);
+      Check_Single ("tests/fixtures/values_f32.tsv", 256);
+      Check_Double ("tests/data/annulus_pairs.tsv", 24);
+      Check_Single ("tests/data/annulus_pairs_f32.tsv", 24);
+      Check_Double ("tests/data/element_offset.tsv", 40);
+      Check_Single ("tests/data/element_offset_f32.tsv", 40);
+      Check_Double ("tests/data/element_disk_offset.tsv", 86);
+      Check_Single ("tests/data/element_disk_offset_f32.tsv", 86);
    end Fixtures;
    generic
       type Number is digits <>;
