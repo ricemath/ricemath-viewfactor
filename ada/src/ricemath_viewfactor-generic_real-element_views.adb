@@ -7,8 +7,6 @@ package body Ricemath_Viewfactor.Generic_Real.Element_Views
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Signed_Corner
-     (A, B, C : Real; Perpendicular : Boolean) return Result;
-   function Signed_Corner
      (A, B, C : Real; Perpendicular : Boolean) return Result is
    begin
       if A = Zero or else B = Zero then
@@ -26,7 +24,6 @@ is
          return Ok (V.Value * (A / abs A) * (B / abs B));
       end;
    end Signed_Corner;
-   function Corner_Sum (X0, X1, Y0, Y1, C : Real; P : Boolean) return Result;
    function Corner_Sum (X0, X1, Y0, Y1, C : Real; P : Boolean) return Result is
       A : constant Result := Signed_Corner (X1, Y1, C, P);
    begin
@@ -45,7 +42,6 @@ is
          return Finite_Value (A.Value - B.Value - D.Value + E.Value);
       end;
    end Corner_Sum;
-   procedure Offset_Parts (R, H, E : Real; Q, A, S : out Real);
    procedure Offset_Parts (R, H, E : Real; Q, A, S : out Real) is
    begin
       Q := H * H + E * E;

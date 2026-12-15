@@ -6,7 +6,6 @@ package body Ricemath_Viewfactor.Generic_Real.Disk_Pairs
   with SPARK_Mode => Off
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   function Disk (R1, R2, H : Real) return Real;
    function Disk (R1, R2, H : Real) return Real is
       X1   : constant Real := R1 / H;
       X2   : constant Real := R2 / H;
@@ -17,93 +16,104 @@ is
    begin
       return (Two * X2 * X2) / (((One + X1 * X1) + X2 * X2) + Root);
    end Disk;
-   type Direction is (Disk_Disk, Disk_Ring, Ring_Disk, Ring_Ring);
-   function View (A, B, C, D, E : Real; Kind : Direction) return Result;
-   function View (A, B, C, D, E : Real; Kind : Direction) return Result is
+   function Coaxial_Disks (R1, R2, H : Real) return Result is
       Checks : constant Result :=
-        (case Kind is
-           when Disk_Disk =>
-             Check_Positive ("r1", A)
-             and Check_Positive ("r2", B)
-             and Check_Positive ("h", C),
-           when Disk_Ring =>
-             Check_Positive ("r1", A)
-             and Check_Non_Negative ("r_inner", B)
-             and Check_Positive ("r_outer", C)
-             and Require (C > B, "r_outer", "must be greater than r_inner")
-             and Check_Positive ("h", D),
-           when Ring_Disk =>
-             Check_Non_Negative ("r_inner", A)
-             and Check_Positive ("r_outer", B)
-             and Require (B > A, "r_outer", "must be greater than r_inner")
-             and Check_Positive ("r2", C)
-             and Check_Positive ("h", D),
-           when Ring_Ring =>
-             Check_Non_Negative ("r1_inner", A)
-             and Check_Positive ("r1_outer", B)
-             and Require (B > A, "r1_outer", "must be greater than r1_inner")
-             and Check_Non_Negative ("r2_inner", C)
-             and Check_Positive ("r2_outer", D)
-             and Require (D > C, "r2_outer", "must be greater than r2_inner")
-             and Check_Positive ("h", E));
+        Check_Positive ("r1", R1)
+        and Check_Positive ("r2", R2)
+        and Check_Positive ("h", H);
+   begin
+      if Checks.Kind /= Success then
+         return Checks;
+      end if;
+      return Finite_Value (Disk (R1, R2, H));
+   end Coaxial_Disks;
+   function Disk_To_Coaxial_Annulus
+     (R1, R_Inner, R_Outer, H : Real) return Result
+   is
+      Checks : constant Result :=
+        Check_Positive ("r1", R1)
+        and Check_Non_Negative ("r_inner", R_Inner)
+        and Check_Positive ("r_outer", R_Outer)
+        and Require
+              (R_Outer > R_Inner, "r_outer", "must be greater than r_inner")
+        and Check_Positive ("h", H);
       Inner  : Real := Zero;
    begin
       if Checks.Kind /= Success then
          return Checks;
       end if;
-      case Kind is
-         when Disk_Disk =>
-            return Finite_Value (Disk (A, B, C));
-
-         when Disk_Ring =>
-            if B > Zero then
-               Inner := Disk (A, B, D);
-            end if;
-            return Finite_Value (Disk (A, C, D) - Inner);
-
-         when Ring_Disk =>
-            if A > Zero then
-               Inner := A * A * Disk (A, C, D);
-            end if;
-            return
-              Finite_Value
-                ((B * B * Disk (B, C, D) - Inner) / ((B - A) * (B + A)));
-
-         when Ring_Ring =>
-            declare
-               I : constant Result :=
-                 (if A > Zero
-                  then Disk_To_Coaxial_Annulus (A, C, D, E)
-                  else Ok (Zero));
-            begin
-               if I.Kind /= Success then
-                  return I;
-               end if;
-               if A > Zero then
-                  Inner := A * A * I.Value;
-               end if;
-               declare
-                  O : constant Result := Disk_To_Coaxial_Annulus (B, C, D, E);
-               begin
-                  return
-                    (if O.Kind /= Success
-                     then O
-                     else
-                       Finite_Value
-                         ((B * B * O.Value - Inner) / ((B - A) * (B + A))));
-               end;
-            end;
-      end case;
-   end View;
-   function Coaxial_Disks (R1, R2, H : Real) return Result
-   is (View (R1, R2, H, Zero, Zero, Disk_Disk));
-   function Disk_To_Coaxial_Annulus
-     (R1, R_Inner, R_Outer, H : Real) return Result
-   is (View (R1, R_Inner, R_Outer, H, Zero, Disk_Ring));
+      if R_Inner > Zero then
+         Inner := Disk (R1, R_Inner, H);
+      end if;
+      return Finite_Value (Disk (R1, R_Outer, H) - Inner);
+   end Disk_To_Coaxial_Annulus;
    function Annulus_To_Coaxial_Disk
      (R_Inner, R_Outer, R2, H : Real) return Result
-   is (View (R_Inner, R_Outer, R2, H, Zero, Ring_Disk));
+   is
+      Checks : constant Result :=
+        Check_Non_Negative ("r_inner", R_Inner)
+        and Check_Positive ("r_outer", R_Outer)
+        and Require
+              (R_Outer > R_Inner, "r_outer", "must be greater than r_inner")
+        and Check_Positive ("r2", R2)
+        and Check_Positive ("h", H);
+      Inner  : Real := Zero;
+   begin
+      if Checks.Kind /= Success then
+         return Checks;
+      end if;
+      if R_Inner > Zero then
+         Inner := R_Inner * R_Inner * Disk (R_Inner, R2, H);
+      end if;
+      return
+        Finite_Value
+          ((R_Outer * R_Outer * Disk (R_Outer, R2, H) - Inner)
+           / ((R_Outer - R_Inner) * (R_Outer + R_Inner)));
+   end Annulus_To_Coaxial_Disk;
    function Annulus_To_Coaxial_Annulus
      (R1_Inner, R1_Outer, R2_Inner, R2_Outer, H : Real) return Result
-   is (View (R1_Inner, R1_Outer, R2_Inner, R2_Outer, H, Ring_Ring));
+   is
+      Checks : constant Result :=
+        Check_Non_Negative ("r1_inner", R1_Inner)
+        and Check_Positive ("r1_outer", R1_Outer)
+        and Require
+              (R1_Outer > R1_Inner,
+               "r1_outer",
+               "must be greater than r1_inner")
+        and Check_Non_Negative ("r2_inner", R2_Inner)
+        and Check_Positive ("r2_outer", R2_Outer)
+        and Require
+              (R2_Outer > R2_Inner,
+               "r2_outer",
+               "must be greater than r2_inner")
+        and Check_Positive ("h", H);
+      Inner  : Real := Zero;
+   begin
+      if Checks.Kind /= Success then
+         return Checks;
+      end if;
+      if R1_Inner > Zero then
+         declare
+            V : constant Result :=
+              Disk_To_Coaxial_Annulus (R1_Inner, R2_Inner, R2_Outer, H);
+         begin
+            if V.Kind /= Success then
+               return V;
+            end if;
+            Inner := R1_Inner * R1_Inner * V.Value;
+         end;
+      end if;
+      declare
+         V : constant Result :=
+           Disk_To_Coaxial_Annulus (R1_Outer, R2_Inner, R2_Outer, H);
+      begin
+         if V.Kind /= Success then
+            return V;
+         end if;
+         return
+           Finite_Value
+             ((R1_Outer * R1_Outer * V.Value - Inner)
+              / ((R1_Outer - R1_Inner) * (R1_Outer + R1_Inner)));
+      end;
+   end Annulus_To_Coaxial_Annulus;
 end Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
