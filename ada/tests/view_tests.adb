@@ -207,19 +207,16 @@ package body View_Tests is
    end Near;
    procedure Check_Tuple (X, Y, Z : Number);
    procedure Check_Tuple (X, Y, Z : Number) is
+      Face : constant V.Rect := (0.0, X, 0.0, Y);
+      Edge : constant V.Rect := (0.0, X, 0.0, Z);
+      Side : constant V.Rect := (0.0, Y, 0.0, Z);
    begin
       Near (Par (X, Y, Z) + 2.0 * Perp (Y, Z, X) + 2.0 * Perp (X, Z, Y), 1.0);
       Near (Par (X, Y, Z), Par (Y, X, Z));
       Near (X * Perp (X, Y, Z), Y * Perp (Y, X, Z));
       if X in 0.1 .. 4.0 then
-         Near
-           (Off ((0.0, X, 0.0, Y), (0.0, X, 0.0, Y), Z),
-            Par (X, Y, Z),
-            1.0E-12);
-         Near
-           (Bend ((0.0, X, 0.0, Z), (0.0, Y, 0.0, Z)),
-            Perp (X, Y, Z),
-            2.0E-14);
+         Near (Off (Face, Face, Z), Par (X, Y, Z), 1.0E-12);
+         Near (Bend (Edge, Side), Perp (X, Y, Z), 2.0E-14);
       end if;
    end Check_Tuple;
    procedure Rectangles;
