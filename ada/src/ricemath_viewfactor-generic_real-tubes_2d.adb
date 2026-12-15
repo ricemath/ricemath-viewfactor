@@ -75,8 +75,15 @@ is
          return Invalid ("d", "must be at least r1 + r2");
       end if;
       W := R2 - R1;
-      Ds := Fn.Sqrt ((D - S) * (D + S));
-      Dw := Fn.Sqrt ((D - W) * (D + W));
+      Ds := (D - S) * (D + S);
+      Dw := (D - W) * (D + W);
+      --  Nonfinite roots make the belt difference nonfinite in Rust.
+      --  Check first because Ada elementary functions have postconditions.
+      if not Is_Finite (Ds) or else not Is_Finite (Dw) then
+         return Finite_Value (Nan);
+      end if;
+      Ds := Fn.Sqrt (Ds);
+      Dw := Fn.Sqrt (Dw);
       Phi := Fn.Arctan (W, Dw);
       Crossed := Two * Ds + S * (Pi + Two * Fn.Arctan (S, Ds));
       Open := Two * Dw + R1 * (Pi - Two * Phi) + R2 * (Pi + Two * Phi);
