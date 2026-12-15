@@ -145,6 +145,13 @@ package body Relation_Tests is
          and then Reciprocity (0.5, V.Nan, 0.0).Failure.Name = "a1"
          and then Reciprocity (0.5, 1.0, 0.0).Failure.Name = "a2",
          "argument order");
+      Assert
+        (Two_Surface_Exchange (0.0, 0.0, 0.0, 0.0, 0.0).Failure.Name = "e1",
+         "exchange order");
+      Assert
+        (Display (Shielded_Plates_Exchange (0.5, 0.5, 0.0, 0).Failure)
+         = "invalid input e_shield: must be greater than 0",
+         "zero shields check");
       for F of Values'[1.0E-6, 0.1, 0.5, 1.0] loop
          Assert
            (Two_Surface_Exchange (1.0, 1.0, 1.0, 2.0, F).Value = F,
