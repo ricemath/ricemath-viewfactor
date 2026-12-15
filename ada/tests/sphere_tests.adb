@@ -111,7 +111,7 @@ package body Sphere_Tests is
       Bad (L.Concentric_Spheres (1.0, 1.0), "r_outer");
       for Nonfinite of
         View_Tests.Arguments'
-          [Fixture_Reader.Number ("nan"),
+          [D.Nan,
            Fixture_Reader.Number ("inf"),
            Fixture_Reader.Number ("-inf")]
       loop

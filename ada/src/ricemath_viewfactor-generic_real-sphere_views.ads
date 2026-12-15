@@ -3,13 +3,12 @@
 
 generic
 package Ricemath_Viewfactor.Generic_Real.Sphere_Views with SPARK_Mode => Off is
-   --  Lengths share one unit; all results are dimensionless.
-   --  Invalid_Input checks follow the stated order; No_Value means nonfinite.
+   --  One length unit; dimensionless results. Checks require finite inputs
+   --  in order (Invalid_Input); No_Value means nonfinite arithmetic.
    type Point is array (1 .. 3) of Real;
    --  F=x*x/(s*(1+s))/2, x=r/h, s=sqrt(1+x*x). Check finite r,h>0.
    function Sphere_To_Coaxial_Disk (R, H : Real) return Result;
-   --  F=atan(x*y/sqrt((1+x*x)+y*y))/(4*pi), x=a/h,y=b/h.
-   --  Check finite a,b,h>0.
+   --  F=atan(x*y/sqrt((1+x*x)+y*y))/(4*pi); x=a/h,y=b/h; a,b,h>0.
    function Sphere_To_Rectangle_Corner (A, B, H : Real) return Result;
    --  F=(r_inner/r_outer)^2. Check finite radii>0, then outer>inner.
    function Concentric_Spheres (R_Inner, R_Outer : Real) return Result;
