@@ -1,3 +1,4 @@
+with Ada.Numerics.Generic_Elementary_Functions;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader, Replay;
 with Ricemath_Viewfactor.Single, Ricemath_Viewfactor.Double;
@@ -205,6 +206,7 @@ package body View_Tests is
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
    procedure Rectangles;
    procedure Rectangles is
+      package Fn is new Ada.Numerics.Generic_Elementary_Functions (Number);
       package P is new V.Rectangle_Pairs;
       package O is new V.Offset_Rectangles;
       function Par (A, B, C : Number) return Number
@@ -251,7 +253,7 @@ package body View_Tests is
         (Par (1.0E-5, 2.0E-5, 1.0),
          2.0E-10 / V.Pi,
          1.0E-9 * 2.0E-10 / Long_Float (V.Pi));
-      Near (Perp (1.0, 3.0, 1.0E9), (4.0 - V.Hypot (1.0, 3.0)) / 2.0, 1.0E-7);
+      Near (Perp (1.0, 3.0, 1.0E9), (4.0 - Fn.Sqrt (10.0)) / 2.0, 1.0E-7);
       for T of Triples'[[1.0, 1.0, 1.0], [2.0, 3.0, 1.0], [0.5, 1.5, 2.0]] loop
          Near
            (Off ((0.0, T (1), 0.0, T (2)), (0.0, T (1), 0.0, T (2)), T (3)),

@@ -91,13 +91,9 @@ is
            - R * Fn.Arctan (One / R);
       else
          Dr := Small * Small / (Big + R);
+         J := Pi * Big * Small / ((Big + Small) + R);
          J :=
-           ((Pi
-             * Big
-             * Small
-             / ((Big + Small) + R)
-             - Small * Fn.Arctan (Small))
-            + Dr * Fn.Arctan (R))
+           ((J - Small * Fn.Arctan (Small)) + Dr * Fn.Arctan (R))
            + Big * Fn.Arctan (Dr / (One + R * Big));
       end if;
       Lsum :=

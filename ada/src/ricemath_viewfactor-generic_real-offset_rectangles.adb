@@ -50,76 +50,65 @@ is
       U           : constant Ends := [R2.X0, R2.X1];
       V           : constant Ends := [R2.Y0, R2.Y1];
       Total, Term : Real := Zero;
+      I, J, K, M  : Natural;
    begin
-      --  Decode corners in the Rust i/j/k/m order.
       for N in 0 .. 15 loop
-         declare
-            I : constant Natural := N / 8;
-            J : constant Natural := (N / 4) mod 2;
-            K : constant Natural := (N / 2) mod 2;
-            M : constant Natural := N mod 2;
-         begin
-            Term :=
-              (if P
-               then
-                 Perpendicular_Corner
-                   (X (I) / Scale, U (K) / Scale, (V (M) - Y (J)) / Scale)
-               else Corner ((U (K) - X (I)) / Scale, (V (M) - Y (J)) / Scale));
-            Total :=
-              (if (I + J + K + M) mod 2 = 0
-               then Total + Term
-               else Total - Term);
-         end;
+         I := N / 8;
+         J := (N / 4) mod 2;
+         K := (N / 2) mod 2;
+         M := N mod 2;
+         Term :=
+           (if P
+            then
+              Perpendicular_Corner
+                (X (I) / Scale, U (K) / Scale, (V (M) - Y (J)) / Scale)
+            else Corner ((U (K) - X (I)) / Scale, (V (M) - Y (J)) / Scale));
+         if (I + J + K + M) mod 2 /= 0 then
+            Term := -Term;
+         end if;
+         Total := Total + Term;
       end loop;
       return Total;
    end Corner_Sum;
-   function Parallel_Rectangles_Offset (R1, R2 : Rect; Z : Real) return Result
-   is
-      Checks      : constant Result :=
+   function View (R1, R2 : Rect; Z : Real; P : Boolean) return Result;
+   function View (R1, R2 : Rect; Z : Real; P : Boolean) return Result is
+      Checks : constant Result :=
         Check_Rect ("r1", R1)
         and Check_Rect ("r2", R2)
-        and Check_Positive ("z", Z);
-      Total, Area : Real;
-   begin
-      if Checks.Kind /= Success then
-         return Checks;
-      end if;
-      Total := Corner_Sum (R1, R2, Z, False);
-      Area := ((R1.X1 - R1.X0) / Z) * ((R1.Y1 - R1.Y0) / Z);
-      return Finite_Value (Total / ((Two * Pi) * Area));
-   exception
-      when Constraint_Error | Ada.Numerics.Argument_Error =>
-         return Finite_Value (Nan);
-   end Parallel_Rectangles_Offset;
-   function Perpendicular_Rectangles_Offset (R1, R2 : Rect) return Result is
-      Checks             : constant Result :=
-        Check_Rect ("r1", R1)
-        and Check_Rect ("r2", R2)
-        and Require (R1.X0 >= Zero, "r1", "x0 must be at least 0")
-        and Require (R2.X0 >= Zero, "r2", "x0 must be at least 0");
+        and (if P
+             then
+               Require (R1.X0 >= Zero, "r1", "x0 must be at least 0")
+               and Require (R2.X0 >= Zero, "r2", "x0 must be at least 0")
+             else Check_Positive ("z", Z));
       type Extents is array (1 .. 4) of Real;
-      Lengths            : Extents;
-      Scale, Total, Area : Real;
+      Scale  : Real := Z;
    begin
       if Checks.Kind /= Success then
          return Checks;
       end if;
-      Lengths :=
-        [R1.Y1 - R1.Y0,
-         R2.Y1 - R2.Y0,
-         abs (R2.Y1 - R1.Y0),
-         abs (R2.Y0 - R1.Y1)];
-      Scale := Real'Max (R1.X1, R2.X1);
-      for Extent of Lengths loop
-         if Extent > Scale then
-            Scale := Extent;
-         end if;
-      end loop;
-      Total := Corner_Sum (R1, R2, Scale, True);
-      Area := ((R1.X1 - R1.X0) / Scale) * ((R1.Y1 - R1.Y0) / Scale);
-      return Finite_Value (Total / ((Two * Pi) * Area));
+      if P then
+         Scale := Real'Max (R1.X1, R2.X1);
+         for E of
+           Extents'
+             [R1.Y1 - R1.Y0,
+              R2.Y1 - R2.Y0,
+              abs (R2.Y1 - R1.Y0),
+              abs (R2.Y0 - R1.Y1)]
+         loop
+            Scale := Real'Max (Scale, E);
+         end loop;
+      end if;
+      return
+        Finite_Value
+          (Corner_Sum (R1, R2, Scale, P)
+           / ((Two * Pi)
+              * (((R1.X1 - R1.X0) / Scale) * ((R1.Y1 - R1.Y0) / Scale))));
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return Finite_Value (Nan);
-   end Perpendicular_Rectangles_Offset;
+   end View;
+   function Parallel_Rectangles_Offset (R1, R2 : Rect; Z : Real) return Result
+   is (View (R1, R2, Z, False));
+   function Perpendicular_Rectangles_Offset (R1, R2 : Rect) return Result
+   is (View (R1, R2, One, True));
 end Ricemath_Viewfactor.Generic_Real.Offset_Rectangles;
