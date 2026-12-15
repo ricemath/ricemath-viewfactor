@@ -67,7 +67,8 @@ package body Fixture_Tests is
       when E : Fixture_Reader.Fixture_Error =>
          Assert
            (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "bad_row.tsv: 4") > 0,
+              (Ada.Exceptions.Exception_Message (E), "bad_row.tsv: 4")
+            > 0,
             "message names line 4");
    end Bad_Row_Names_Line;
 

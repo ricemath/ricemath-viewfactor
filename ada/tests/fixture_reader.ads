@@ -8,7 +8,9 @@ package Fixture_Reader is
      Ada.Containers.Indefinite_Vectors (Positive, String);
    package Row_Vectors is new
      Ada.Containers.Indefinite_Vectors
-       (Positive, Field_Vectors.Vector, Field_Vectors."=");
+       (Positive,
+        Field_Vectors.Vector,
+        Field_Vectors."=");
 
    Fixture_Error : exception;
    --  The message names the file and the line.

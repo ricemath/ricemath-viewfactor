@@ -67,10 +67,14 @@ package body Fixture_Reader is
          T.Columns := Fields;
       elsif Fields.Length /= T.Columns.Length then
          raise Fixture_Error
-           with Name & ":" & Positive'Image (No) & ": got"
-                & Ada.Containers.Count_Type'Image (Fields.Length)
-                & " fields, want"
-                & Ada.Containers.Count_Type'Image (T.Columns.Length);
+           with
+             Name
+             & ":"
+             & Positive'Image (No)
+             & ": got"
+             & Ada.Containers.Count_Type'Image (Fields.Length)
+             & " fields, want"
+             & Ada.Containers.Count_Type'Image (T.Columns.Length);
       else
          T.Rows.Append (Fields);
       end if;

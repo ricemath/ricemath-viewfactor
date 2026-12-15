@@ -6,7 +6,9 @@
 
 --  SPARK is off because this unit handles IEEE floating-point values.
 
-package Ricemath_Viewfactor.Libm_Double with SPARK_Mode => Off is
+package Ricemath_Viewfactor.Libm_Double
+  with SPARK_Mode => Off
+is
    function Log (X : Long_Float) return Long_Float;
    --  The natural logarithm; the bits of libm::log.
 end Ricemath_Viewfactor.Libm_Double;

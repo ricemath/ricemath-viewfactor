@@ -5,8 +5,8 @@ with Ricemath_Viewfactor;
 
 package Replay is
    function Within_Bound
-     (Got, Oracle, Scipy : Long_Float; Has_X : Boolean;
-      Bound : Long_Float) return Boolean;
+     (Got, Oracle, Scipy : Long_Float; Has_X : Boolean; Bound : Long_Float)
+      return Boolean;
    --  Route O: |y - o| <= bound. Route X (when Has_X):
    --  |y - x| <= bound + |x - o|. A NaN result fails.
 
@@ -17,8 +17,8 @@ package Replay is
    is (Field /= "-");
 
    function Error_Matches
-     (Field : String; Kind : Ricemath_Viewfactor.Status_Kind;
-      Name : String) return Boolean;
+     (Field : String; Kind : Ricemath_Viewfactor.Status_Kind; Name : String)
+      return Boolean;
    --  "InvalidInput:<name>" needs Invalid_Input with that name; any
    --  other error text needs No_Value.
 end Replay;

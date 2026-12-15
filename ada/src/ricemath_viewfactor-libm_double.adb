@@ -4,11 +4,12 @@
 with Ada.Unchecked_Conversion;
 with Interfaces;
 
-package body Ricemath_Viewfactor.Libm_Double with SPARK_Mode => Off is
+package body Ricemath_Viewfactor.Libm_Double
+  with SPARK_Mode => Off
+is
    use Interfaces;
 
-   function To_Bits is new
-     Ada.Unchecked_Conversion (Long_Float, Unsigned_64);
+   function To_Bits is new Ada.Unchecked_Conversion (Long_Float, Unsigned_64);
    function From_Bits is new
      Ada.Unchecked_Conversion (Unsigned_64, Long_Float);
 
