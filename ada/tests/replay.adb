@@ -10,31 +10,21 @@ package body Replay is
    function To_Bits is new
      Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
 
-   function Dist (A, B : Long_Float) return Long_Float
-   is (abs (A - B));
-
    function Within_Bound
      (Got, Oracle, Scipy : Long_Float; Has_X : Boolean;
       Bound : Long_Float) return Boolean is
    begin
-      if Got /= Got then
-         return False;
-      end if;
-      if Dist (Got, Oracle) > Bound then
-         return False;
-      end if;
       return
-        not Has_X
-        or else Dist (Got, Scipy) <= Bound + Dist (Scipy, Oracle);
+        Got = Got
+        and then abs (Got - Oracle) <= Bound
+        and then
+          (not Has_X
+           or else abs (Got - Scipy) <= Bound + abs (Scipy - Oracle));
    end Within_Bound;
 
-   function Same_Bits (Left, Right : Long_Float) return Boolean is
-   begin
-      if Left /= Left and then Right /= Right then
-         return True;
-      end if;
-      return To_Bits (Left) = To_Bits (Right);
-   end Same_Bits;
+   function Same_Bits (Left, Right : Long_Float) return Boolean
+   is ((Left /= Left and then Right /= Right)
+       or else To_Bits (Left) = To_Bits (Right));
 
    function Error_Matches
      (Field : String; Kind : Status_Kind; Name : String) return Boolean
