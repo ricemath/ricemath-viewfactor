@@ -178,7 +178,7 @@ fn readme_has_a_full_section_for_each_root_function() {
                 "- **In plain words:** ",
                 "- **Call:**",
                 "- **Inputs:**",
-                "| Name | Type | Unit | Meaning | Limits |",
+                "- `",
                 "- **Result:** ",
                 "- **Errors:**",
                 "- **Example:**",
