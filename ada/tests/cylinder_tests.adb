@@ -24,11 +24,6 @@ package body Cylinder_Tests is
       Bad   : Unbounded_String;
    end record;
 
-   procedure Eval_Double (Name : String; A, B : Long_Float; O : out Outcome);
-   procedure Eval_Single (Name : String; A, B : Long_Float; O : out Outcome);
-   procedure Fill_Double (Res : D.Result; O : out Outcome);
-   procedure Fill_Single (Res : S.Result; O : out Outcome);
-
    procedure Fill_Double (Res : D.Result; O : out Outcome) is
    begin
       O := (Res.Kind, 0.0, Null_Unbounded_String);

@@ -51,69 +51,44 @@ is
        else Ok (Zero));
    --  Finite, then at least 0, then greater than 0 (src/error.rs).
 
-   function Validate (R, H : Real) return Result;
-   --  Radius first, then height.
-   procedure Terms (R, H : Real; X, S, Den : out Real);
-   --  x = r / h, s = sqrt (1 + (2 x)^2), den = (1 + 2 x x) + s.
+   type Direction is (End_End, End_Side, Side_End, Side_Self);
 
-   function Validate (R, H : Real) return Result is
-      Bad : constant Result := Check_Positive ("r", R);
+   function View (R, H : Real; Face : Direction) return Result is
+      Bad_R : constant Result := Check_Positive ("r", R);
+      X, Tr, S, Den : Real;
    begin
-      return (if Bad.Kind = Success then Check_Positive ("h", H) else Bad);
-   end Validate;
-
-   procedure Terms (R, H : Real; X, S, Den : out Real) is
-      Tr : Real;
-   begin
+      if Bad_R.Kind /= Success then
+         return Bad_R;
+      end if;
+      declare
+         Bad_H : constant Result := Check_Positive ("h", H);
+      begin
+         if Bad_H.Kind /= Success then
+            return Bad_H;
+         end if;
+      end;
       X := R / H;
       Tr := Two * X;
       S := Fn.Sqrt (One + Tr * Tr);
       Den := (One + Two * X * X) + S;
-   end Terms;
+      return Finite_Value
+        (case Face is
+            when End_End => Two * X * X / Den,
+            when End_Side => (One + S) / Den,
+            when Side_End => (X * Half) * ((One + S) / Den),
+            when Side_Self =>
+              ((One + X) + (One / (S + Two * X)) * (One - X)) / Den);
+   end View;
 
-   function Cylinder_End_To_End (R, H : Real) return Result is
-      Bad       : constant Result := Validate (R, H);
-      X, S, Den : Real;
-   begin
-      if Bad.Kind /= Success then
-         return Bad;
-      end if;
-      Terms (R, H, X, S, Den);
-      return Finite_Value (Two * X * X / Den);
-   end Cylinder_End_To_End;
+   function Cylinder_End_To_End (R, H : Real) return Result
+   is (View (R, H, End_End));
 
-   function Cylinder_End_To_Side (R, H : Real) return Result is
-      Bad       : constant Result := Validate (R, H);
-      X, S, Den : Real;
-   begin
-      if Bad.Kind /= Success then
-         return Bad;
-      end if;
-      Terms (R, H, X, S, Den);
-      return Finite_Value ((One + S) / Den);
-   end Cylinder_End_To_Side;
+   function Cylinder_End_To_Side (R, H : Real) return Result
+   is (View (R, H, End_Side));
 
-   function Cylinder_Side_To_End (R, H : Real) return Result is
-      Bad       : constant Result := Validate (R, H);
-      X, S, Den : Real;
-   begin
-      if Bad.Kind /= Success then
-         return Bad;
-      end if;
-      Terms (R, H, X, S, Den);
-      return Finite_Value ((X * Half) * ((One + S) / Den));
-   end Cylinder_Side_To_End;
+   function Cylinder_Side_To_End (R, H : Real) return Result
+   is (View (R, H, Side_End));
 
-   function Cylinder_Side_To_Self (R, H : Real) return Result is
-      Bad       : constant Result := Validate (R, H);
-      X, S, Den : Real;
-      Delta_V   : Real;
-   begin
-      if Bad.Kind /= Success then
-         return Bad;
-      end if;
-      Terms (R, H, X, S, Den);
-      Delta_V := One / (S + Two * X);
-      return Finite_Value (((One + X) + Delta_V * (One - X)) / Den);
-   end Cylinder_Side_To_Self;
+   function Cylinder_Side_To_Self (R, H : Real) return Result
+   is (View (R, H, Side_Self));
 end Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
