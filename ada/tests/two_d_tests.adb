@@ -23,37 +23,27 @@ package body Two_D_Tests is
       Z : constant Number := Number (A (3));
       W : constant Number := Number (A (4));
    begin
-      case Name is
-         when "crossed_strings"            =>
-            return Crossed_Strings (X, Y, Z);
-
-         when "parallel_strips"            =>
-            return Parallel_Strips (X, Y);
-
-         when "strips_common_edge"         =>
-            return Strips_Common_Edge (X, Y, Z);
-
-         when "parallel_strips_offset"     =>
-            return Parallel_Strips_Offset (X, Y, Z, W);
-
-         when "parallel_cylinders"         =>
-            return Parallel_Cylinders (X, Y);
-
-         when "concentric_cylinders"       =>
-            return Concentric_Cylinders (X, Y);
-
-         when "plane_to_tube_row"          =>
-            return Plane_To_Tube_Row (X, Y);
-
-         when "strip_to_cylinder"          =>
-            return Strip_To_Cylinder (X, Y, Z, W);
-
-         when "parallel_cylinders_unequal" =>
-            return Parallel_Cylinders_Unequal (X, Y, Z);
-
-         when others                       =>
-            raise Program_Error with Name;
-      end case;
+      if Name = "crossed_strings" then
+         return Crossed_Strings (X, Y, Z);
+      elsif Name = "parallel_strips" then
+         return Parallel_Strips (X, Y);
+      elsif Name = "strips_common_edge" then
+         return Strips_Common_Edge (X, Y, Z);
+      elsif Name = "parallel_strips_offset" then
+         return Parallel_Strips_Offset (X, Y, Z, W);
+      elsif Name = "parallel_cylinders" then
+         return Parallel_Cylinders (X, Y);
+      elsif Name = "concentric_cylinders" then
+         return Concentric_Cylinders (X, Y);
+      elsif Name = "plane_to_tube_row" then
+         return Plane_To_Tube_Row (X, Y);
+      elsif Name = "strip_to_cylinder" then
+         return Strip_To_Cylinder (X, Y, Z, W);
+      elsif Name = "parallel_cylinders_unequal" then
+         return Parallel_Cylinders_Unequal (X, Y, Z);
+      else
+         raise Program_Error with Name;
+      end if;
    end Call;
    function Eval is new Call (Long_Float, D);
    function Single is new Call (Float, S);
@@ -141,7 +131,7 @@ package body Two_D_Tests is
    end Check_File;
    procedure Check_Double is new Check_File (Long_Float, D);
    procedure Check_Single is new Check_File (Float, S);
-   --  Given 2D fixtures, when replayed, both types meet bounds and named errors.
+   --  Given 2D fixtures, when replayed, both types meet bounds and errors.
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
@@ -356,6 +346,31 @@ package body Two_D_Tests is
    procedure Errors (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
+      Bad
+        ("crossed_strings",
+         [0.0, 0.0, 0.0, 0.0, 0.0],
+         "crossed",
+         "must be greater than 0");
+      Bad
+        ("parallel_strips",
+         [0.0, 0.0, 0.0, 0.0, 0.0],
+         "w",
+         "must be greater than 0");
+      Bad
+        ("strips_common_edge",
+         [1.0, 0.0, 0.0, 0.0, 0.0],
+         "w2",
+         "must be greater than 0");
+      Bad
+        ("parallel_strips_offset",
+         [1.0, 1.0, D.Nan, 0.0, 0.0],
+         "s",
+         "must be finite");
+      Bad
+        ("strip_to_cylinder",
+         [1.0, 2.0, 1.0, 0.0, 0.0],
+         "b2",
+         "must be greater than b1");
       for Angle of Numbers'[0.0, D.Pi] loop
          Bad
            ("strips_common_edge",
