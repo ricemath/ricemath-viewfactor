@@ -40,21 +40,35 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the lane kernel in use: `"scalar"`.
+/// The name of the lane kernel in use: `"scalar"`, or `"avx2"` with the feature `simd` on a
+/// processor with AVX2.
 ///
 /// # Usage
 /// Call it to learn which code runs the batch functions.
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_viewfactor::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_viewfactor::batch_kernel()));
 /// ```
 ///
 /// # See also
 /// [`concentric_spheres_batch`], [`reciprocity_batch`], [`two_surface_exchange_batch`].
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
     kernel::name()
+}
+
+/// Test hook: `true` forces the scalar kernel, `false` allows the SIMD kernel again.
+///
+/// # Examples
+/// ```
+/// ricemath_viewfactor::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_viewfactor::batch_kernel(), "scalar");
+/// ricemath_viewfactor::batch::force_scalar_kernel(false);
+/// ```
+#[cfg(feature = "simd")]
+pub fn force_scalar_kernel(on: bool) {
+    crate::simd::force_scalar(on);
 }
 
 /// Checks that each named slice has the length of the first.
