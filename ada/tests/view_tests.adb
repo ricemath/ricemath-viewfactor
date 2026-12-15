@@ -56,8 +56,8 @@ package body View_Tests is
    generic
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
-   procedure Check_File (Path : String);
-   procedure Check_File (Path : String) is
+   procedure Check_File (Path : String; Expected : Natural);
+   procedure Check_File (Path : String; Expected : Natural) is
       T    : constant Rd.Table := Rd.Read (Path);
       Fc   : constant Natural := Rd.Col (T, "function");
       Ec   : constant Natural := Rd.Col (T, "error");
@@ -117,16 +117,7 @@ package body View_Tests is
             end if;
          end;
       end loop;
-      Assert
-        (Seen
-         = (if Path (7 .. 10) = "fixt"
-            then 256
-            elsif Path (12 .. 18) = "annulus"
-            then 24
-            elsif Path (20 .. 23) = "disk"
-            then 86
-            else 40),
-         "all view rows in " & Path);
+      Assert (Seen = Expected, "all view rows in " & Path);
    end Check_File;
    procedure Check_Double is new Check_File (Long_Float, D);
    procedure Check_Single is new Check_File (Float, S);
@@ -135,15 +126,16 @@ package body View_Tests is
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
       type Paths is array (Positive range <>) of Unbounded_String;
-      Files : constant Paths :=
+      Files  : constant Paths :=
         [To_Unbounded_String ("tests/fixtures/values"),
          To_Unbounded_String ("tests/data/annulus_pairs"),
          To_Unbounded_String ("tests/data/element_offset"),
          To_Unbounded_String ("tests/data/element_disk_offset")];
+      Counts : constant array (1 .. 4) of Natural := [256, 24, 40, 86];
    begin
-      for File of Files loop
-         Check_Double (To_String (File) & ".tsv");
-         Check_Single (To_String (File) & "_f32.tsv");
+      for I in Files'Range loop
+         Check_Double (To_String (Files (I)) & ".tsv", Counts (I));
+         Check_Single (To_String (Files (I)) & "_f32.tsv", Counts (I));
       end loop;
    end Fixtures;
    generic
@@ -233,7 +225,7 @@ package body View_Tests is
    end Geometry;
    procedure Geometry_Double is new Geometry (Long_Float, D);
    procedure Geometry_Single is new Geometry (Float, S);
-   --  Given geometric partitions, when evaluated, then additivity and limits hold.
+   --  Given partitions, when evaluated, then additivity and limits hold.
    procedure Properties (Object : in out Test) is
       pragma Unreferenced (Object);
       package Elements is new D.Element_Views;
