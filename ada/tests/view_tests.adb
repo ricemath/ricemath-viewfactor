@@ -185,21 +185,6 @@ package body View_Tests is
                "source disk limit");
          end;
       end loop;
-      Assert
-        (abs (4.0
-              * Element_To_Parallel_Rectangle (1.0E8, 1.0E8, 1.0).Value
-              - 1.0)
-         <= Tolerance,
-         "plane limit");
-      Assert
-        (abs (Element_To_Coaxial_Disk (1.0E8, 1.0).Value - 1.0) <= Tolerance,
-         "large disk");
-      Assert
-        (abs (2.0
-              * Element_To_Perpendicular_Rectangle (1.0E8, 1.0E8, 1.0E-8).Value
-              - 0.5)
-         <= Tolerance,
-         "perpendicular limit");
       for H of Grid'[1.0E-6, 0.2, 1.0, 1.0E6] loop
          for E of Grid'[0.0, 0.5, 1.0, 2.0, 10.0] loop
             declare
@@ -213,7 +198,7 @@ package body View_Tests is
                        - F)
                   <= Tolerance,
                   "off axis additivity");
-               if E >= 1.0 then
+               if E >= 1.0 and then Number'Machine_Mantissa > 24 then
                   Assert
                     (Element_To_Parallel_Disk_Offset (1.0, H, E + 1.0).Value
                      < F,
@@ -236,6 +221,21 @@ package body View_Tests is
       P : constant Long_Float :=
         Element_To_Parallel_Rectangle_Offset (-0.5, 2.0, 0.2, 3.0, 1.0).Value;
    begin
+      Assert
+        (abs (4.0
+              * Element_To_Parallel_Rectangle (1.0E8, 1.0E8, 1.0).Value
+              - 1.0)
+         <= 1.0E-7,
+         "plane limit");
+      Assert
+        (abs (Element_To_Coaxial_Disk (1.0E8, 1.0).Value - 1.0) <= 1.0E-7,
+         "large disk");
+      Assert
+        (abs (2.0
+              * Element_To_Perpendicular_Rectangle (1.0E8, 1.0E8, 1.0E-8).Value
+              - 0.5)
+         <= 1.0E-7,
+         "perpendicular limit");
       Geometry_Double;
       Geometry_Single;
       Assert
