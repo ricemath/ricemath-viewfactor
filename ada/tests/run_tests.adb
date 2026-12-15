@@ -63,7 +63,8 @@ procedure Run_Tests is
       Result.Add_Test
         (SC.Create ("sphere errors", Sphere_Tests.Errors'Access));
       Result.Add_Test
-        (VC.Create ("strips and tubes fixtures", View_Tests.Strips_Fixtures'Access));
+        (VC.Create
+           ("strips and tubes fixtures", View_Tests.Strips_Fixtures'Access));
       return Result;
    end Suite;
 
