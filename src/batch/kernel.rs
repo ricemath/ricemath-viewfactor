@@ -26,6 +26,10 @@ pub(crate) fn lanes2<T: Float>(
     if crate::simd::x86_64::lanes2(a, b, out, f) {
         return;
     }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if crate::simd::aarch64::lanes2([a, b], out, f) {
+        return;
+    }
     for ((ca, cb), co) in a
         .chunks(CHUNK)
         .zip(b.chunks(CHUNK))
@@ -49,6 +53,10 @@ pub(crate) fn lanes3<T: Float>(
     if crate::simd::x86_64::lanes3([a, b, c], out, f) {
         return;
     }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if crate::simd::aarch64::lanes3([a, b, c], out, f) {
+        return;
+    }
     for (((ca, cb), cc), co) in a
         .chunks(CHUNK)
         .zip(b.chunks(CHUNK))
@@ -69,6 +77,10 @@ pub(crate) fn lanes5<T: Float>(
 ) {
     #[cfg(all(feature = "simd", target_arch = "x86_64"))]
     if crate::simd::x86_64::lanes5(inputs, out, f) {
+        return;
+    }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if crate::simd::aarch64::lanes5(inputs, out, f) {
         return;
     }
     let [a, b, c, d, e] = inputs;

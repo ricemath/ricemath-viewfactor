@@ -48,7 +48,7 @@ impl core::error::Error for BatchError {}
 ///
 /// # Examples
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_viewfactor::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_viewfactor::batch_kernel()));
 /// ```
 ///
 /// # See also

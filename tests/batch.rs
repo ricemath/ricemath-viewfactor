@@ -212,7 +212,7 @@ fn kernel_name() {
     #[cfg(not(feature = "simd"))]
     assert_eq!(batch_kernel(), "scalar");
     #[cfg(feature = "simd")]
-    assert!(["scalar", "avx2"].contains(&batch_kernel()));
+    assert!(["scalar", "avx2", "neon"].contains(&batch_kernel()));
 }
 
 /// Edge lanes (zero, one, huge, tiny, NaN, infinity) in each of the three functions.
