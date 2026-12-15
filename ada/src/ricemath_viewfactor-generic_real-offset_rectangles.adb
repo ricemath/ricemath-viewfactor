@@ -45,6 +45,7 @@ is
       V           : constant Ends := [R2.Y0, R2.Y1];
       Total, Term : Real := Zero;
    begin
+      --  Decode corners in i/j/k/m order.
       for N in 0 .. 15 loop
          Term :=
            (if P
@@ -66,7 +67,7 @@ is
    end Corner_Sum;
    function View (R1, R2 : Rect; Z : Real; P : Boolean) return Result;
    function View (R1, R2 : Rect; Z : Real; P : Boolean) return Result is
-      Checks : constant Result :=
+      Checks      : constant Result :=
         Check_Rect ("r1", R1)
         and Check_Rect ("r2", R2)
         and (if P
@@ -74,7 +75,8 @@ is
                Require (R1.X0 >= Zero, "r1", "x0 must be at least 0")
                and Require (R2.X0 >= Zero, "r2", "x0 must be at least 0")
              else Check_Positive ("z", Z));
-      Scale  : Real := Z;
+      Scale       : Real := Z;
+      Total, Area : Real;
    begin
       if Checks.Kind /= Success then
          return Checks;
@@ -86,11 +88,9 @@ is
          Scale := Real'Max (Scale, abs (R2.Y1 - R1.Y0));
          Scale := Real'Max (Scale, abs (R2.Y0 - R1.Y1));
       end if;
-      return
-        Finite_Value
-          (Corner_Sum (R1, R2, Scale, P)
-           / ((Two * Pi)
-              * (((R1.X1 - R1.X0) / Scale) * ((R1.Y1 - R1.Y0) / Scale))));
+      Total := Corner_Sum (R1, R2, Scale, P);
+      Area := ((R1.X1 - R1.X0) / Scale) * ((R1.Y1 - R1.Y0) / Scale);
+      return Finite_Value (Total / ((Two * Pi) * Area));
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return Finite_Value (Nan);
