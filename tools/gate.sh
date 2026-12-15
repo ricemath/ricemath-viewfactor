@@ -385,6 +385,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document: table coverage and README feature contract"
+cargo test --offline --locked $J --bench batch
+
 step "cargo test --features simd (AVX2 kernels, equal bits to the scalar kernels)"
 cargo test --offline --locked $J --features simd --test batch
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
@@ -490,7 +493,8 @@ step "Go: the module alone (a copy of go/ outside the repository)"
 (
   tmp=$(mktemp -d)
   trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  git archive --format=tar HEAD go > "$tmp/go.tar"
+  tar -xf "$tmp/go.tar" -C "$tmp"
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
   export CGO_ENABLED=0

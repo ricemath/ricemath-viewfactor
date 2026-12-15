@@ -8,7 +8,7 @@ The crate has these features:
 
 - `no_std`: the crate works without the standard library.
 - No allocation: the crate allocates no memory.
-- No unsafe code.
+- No unsafe code with the default features.
 - Generic over `f32` and `f64`: one function works for both number types.
 - All transcendental math (logarithms, arctangents and the like) goes through the `libm` crate.
 - Every function returns `Result<T, Error>`.
@@ -38,6 +38,23 @@ Import the functions that you need from the crate root:
 ```rust,ignore
 use ricemath_viewfactor::{parallel_rectangles, reciprocity, Error};
 ```
+
+### SIMD batches
+
+The `simd` feature is off by default. Enable it in your dependency:
+
+```toml
+ricemath-viewfactor = { version = "0.1", features = ["simd"] }
+```
+
+It adds AVX2 kernels on x86-64 and NEON kernels on AArch64 for
+`concentric_spheres_batch`, `reciprocity_batch`, and `two_surface_exchange_batch`.
+With `std`, x86-64 checks for AVX2 at run time. Other targets use the scalar kernel.
+On x86-64 without `std`, the batch kernel is scalar.
+Each result has the same bits as the scalar call for that element.
+Invalid inputs give the same errors. This feature permits unsafe code in the SIMD module.
+Use `batch_kernel()` to check which kernel runs.
+See [the measurements and repeat command](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/benchmarks.md) for costs and limits.
 
 ### Use the library from another language
 
