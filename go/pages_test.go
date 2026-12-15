@@ -55,8 +55,8 @@ func TestPagesGoRunsEveryExample(t *testing.T) {
 	mod := "module docrun\n\ngo 1.24\n\nrequire ricemath.com/viewfactor v0.0.0\n\n" +
 		"replace ricemath.com/viewfactor => " + root + "\n"
 	for name, text := range map[string]string{"go.mod": mod, "main.go": src.String()} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
-			t.Fatal(err)
+		if werr := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); werr != nil {
+			t.Fatal(werr)
 		}
 	}
 	cmd := exec.Command("go", "run", ".")
