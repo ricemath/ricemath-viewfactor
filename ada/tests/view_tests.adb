@@ -14,11 +14,50 @@ package body View_Tests is
    generic
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
-   procedure Check_File (Path : String);
-   procedure Check_File (Path : String) is
+   function Eval (Name : String; A : Arguments) return V.Result;
+   function Eval (Name : String; A : Arguments) return V.Result is
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
       use Disks, Elements;
+      X : constant Number := Number (A (1));
+      Y : constant Number := Number (A (2));
+      Z : constant Number := Number (A (3));
+      W : constant Number := Number (A (4));
+      Q : constant Number := Number (A (5));
+   begin
+      if Name = "coaxial_disks" then
+         return Coaxial_Disks (X, Y, Z);
+      elsif Name = "disk_to_coaxial_annulus" then
+         return Disk_To_Coaxial_Annulus (X, Y, Z, W);
+      elsif Name = "annulus_to_coaxial_disk" then
+         return Annulus_To_Coaxial_Disk (X, Y, Z, W);
+      elsif Name = "annulus_to_coaxial_annulus" then
+         return Annulus_To_Coaxial_Annulus (X, Y, Z, W, Q);
+      elsif Name = "element_to_parallel_rectangle" then
+         return Element_To_Parallel_Rectangle (X, Y, Z);
+      elsif Name = "element_to_perpendicular_rectangle" then
+         return Element_To_Perpendicular_Rectangle (X, Y, Z);
+      elsif Name = "element_to_coaxial_disk" then
+         return Element_To_Coaxial_Disk (X, Y);
+      elsif Name = "element_to_sphere" then
+         return Element_To_Sphere (X, Y);
+      elsif Name = "element_to_parallel_rectangle_offset" then
+         return Element_To_Parallel_Rectangle_Offset (X, Y, Z, W, Q);
+      elsif Name = "element_to_perpendicular_rectangle_offset" then
+         return Element_To_Perpendicular_Rectangle_Offset (X, Y, Z, W, Q);
+      elsif Name = "element_to_parallel_disk_offset" then
+         return Element_To_Parallel_Disk_Offset (X, Y, Z);
+      elsif Name = "element_to_parallel_annulus_offset" then
+         return Element_To_Parallel_Annulus_Offset (X, Y, Z, W);
+      else
+         raise Program_Error with "unknown view " & Name;
+      end if;
+   end Eval;
+   generic
+      type Number is digits <>;
+      with package V is new Ricemath_Viewfactor.Generic_Real (Number);
+   procedure Check_File (Path : String);
+   procedure Check_File (Path : String) is
       T    : constant Rd.Table := Rd.Read (Path);
       Fc   : constant Natural := Rd.Col (T, "function");
       Ec   : constant Natural := Rd.Col (T, "error");
@@ -28,42 +67,7 @@ package body View_Tests is
       Xc   : constant Natural := Rd.Col (T, "x");
       A1   : constant Natural := Rd.Col (T, "a1");
       Seen : Natural := 0;
-      function Eval (Name : String; A : Arguments) return V.Result;
-      function Eval (Name : String; A : Arguments) return V.Result is
-         X : constant Number := Number (A (1));
-         Y : constant Number := Number (A (2));
-         Z : constant Number := Number (A (3));
-         W : constant Number := Number (A (4));
-         Q : constant Number := Number (A (5));
-      begin
-         if Name = "coaxial_disks" then
-            return Coaxial_Disks (X, Y, Z);
-         elsif Name = "disk_to_coaxial_annulus" then
-            return Disk_To_Coaxial_Annulus (X, Y, Z, W);
-         elsif Name = "annulus_to_coaxial_disk" then
-            return Annulus_To_Coaxial_Disk (X, Y, Z, W);
-         elsif Name = "annulus_to_coaxial_annulus" then
-            return Annulus_To_Coaxial_Annulus (X, Y, Z, W, Q);
-         elsif Name = "element_to_parallel_rectangle" then
-            return Element_To_Parallel_Rectangle (X, Y, Z);
-         elsif Name = "element_to_perpendicular_rectangle" then
-            return Element_To_Perpendicular_Rectangle (X, Y, Z);
-         elsif Name = "element_to_coaxial_disk" then
-            return Element_To_Coaxial_Disk (X, Y);
-         elsif Name = "element_to_sphere" then
-            return Element_To_Sphere (X, Y);
-         elsif Name = "element_to_parallel_rectangle_offset" then
-            return Element_To_Parallel_Rectangle_Offset (X, Y, Z, W, Q);
-         elsif Name = "element_to_perpendicular_rectangle_offset" then
-            return Element_To_Perpendicular_Rectangle_Offset (X, Y, Z, W, Q);
-         elsif Name = "element_to_parallel_disk_offset" then
-            return Element_To_Parallel_Disk_Offset (X, Y, Z);
-         elsif Name = "element_to_parallel_annulus_offset" then
-            return Element_To_Parallel_Annulus_Offset (X, Y, Z, W);
-         else
-            raise Program_Error with "unknown view " & Name;
-         end if;
-      end Eval;
+      function Call is new Eval (Number, V);
    begin
       for Row of T.Rows loop
          declare
@@ -82,7 +86,7 @@ package body View_Tests is
                   end if;
                end loop;
                declare
-                  R   : constant V.Result := Eval (Name, A);
+                  R   : constant V.Result := Call (Name, A);
                   Bad : constant String :=
                     (if R.Kind = Invalid_Input then R.Failure.Name else "");
                begin
@@ -113,7 +117,16 @@ package body View_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen > 0, "view rows in " & Path);
+      Assert
+        (Seen
+         = (if Path (7 .. 10) = "fixt"
+            then 256
+            elsif Path (12 .. 18) = "annulus"
+            then 24
+            elsif Path (20 .. 23) = "disk"
+            then 86
+            else 40),
+         "all view rows in " & Path);
    end Check_File;
    procedure Check_Double is new Check_File (Long_Float, D);
    procedure Check_Single is new Check_File (Float, S);
@@ -133,12 +146,139 @@ package body View_Tests is
          Check_Single (To_String (File) & "_f32.tsv");
       end loop;
    end Fixtures;
+   generic
+      type Number is digits <>;
+      with package V is new Ricemath_Viewfactor.Generic_Real (Number);
+   procedure Geometry;
+   procedure Geometry is
+      package Disks is new V.Disk_Pairs;
+      package Elements is new V.Element_Views;
+      use Disks, Elements;
+      type Grid is array (Positive range <>) of Number;
+      Tolerance : constant Number := 64.0 * V.Epsilon;
+      Previous  : Number := 0.0;
+   begin
+      for R of Grid'[0.1, 1.0, 10.0, 1.0E4] loop
+         declare
+            F : constant Number := Coaxial_Disks (1.0, R, 1.0).Value;
+         begin
+            Assert (F >= Previous and then F <= 1.0, "disk monotonicity");
+            Previous := F;
+            Assert
+              (abs (F - R * R * Coaxial_Disks (R, 1.0, 1.0).Value)
+               <= Tolerance,
+               "disk reciprocity");
+            Assert
+              (Disk_To_Coaxial_Annulus (1.0, -0.0, R, 1.0).Value = F,
+               "zero hole disk");
+         end;
+      end loop;
+      for H of Grid'[0.01, 0.5, 2.0, 100.0] loop
+         declare
+            F     : constant Number :=
+              Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 1.5, H).Value;
+            G     : constant Number :=
+              Annulus_To_Coaxial_Annulus (0.4, 1.5, 0.2, 1.0, H).Value;
+            Split : constant Number :=
+              Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 0.95, H).Value
+              + Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.95, 1.5, H).Value;
+         begin
+            Assert
+              (abs (0.96 * F - 2.09 * G) <= Tolerance, "ring reciprocity");
+            Assert (abs (F - Split) <= Tolerance, "target ring split");
+            Assert
+              (abs (Annulus_To_Coaxial_Disk (0.0, 1.0, 2.0, H).Value
+                    - Coaxial_Disks (1.0, 2.0, H).Value)
+               <= Tolerance,
+               "source disk limit");
+         end;
+      end loop;
+      Assert
+        (abs (4.0
+              * Element_To_Parallel_Rectangle (1.0E8, 1.0E8, 1.0).Value
+              - 1.0)
+         <= Tolerance,
+         "plane limit");
+      Assert
+        (abs (Element_To_Coaxial_Disk (1.0E8, 1.0).Value - 1.0) <= Tolerance,
+         "large disk");
+      Assert
+        (abs (2.0
+              * Element_To_Perpendicular_Rectangle (1.0E8, 1.0E8, 1.0E-8).Value
+              - 0.5)
+         <= Tolerance,
+         "perpendicular limit");
+      for H of Grid'[1.0E-6, 0.2, 1.0, 1.0E6] loop
+         for E of Grid'[0.0, 0.5, 1.0, 2.0, 10.0] loop
+            declare
+               F : constant Number :=
+                 Element_To_Parallel_Disk_Offset (1.0, H, E).Value;
+            begin
+               Assert
+                 (abs (Element_To_Parallel_Annulus_Offset (0.5, 1.0, H, E)
+                         .Value
+                       + Element_To_Parallel_Disk_Offset (0.5, H, E).Value
+                       - F)
+                  <= Tolerance,
+                  "off axis additivity");
+               if E >= 1.0 then
+                  Assert
+                    (Element_To_Parallel_Disk_Offset (1.0, H, E + 1.0).Value
+                     < F,
+                     "off axis decay");
+               end if;
+            end;
+         end loop;
+      end loop;
+   end Geometry;
+   procedure Geometry_Double is new Geometry (Long_Float, D);
+   procedure Geometry_Single is new Geometry (Float, S);
+   --  Given geometric partitions, when evaluated, then additivity and limits hold.
    procedure Properties (Object : in out Test) is
       pragma Unreferenced (Object);
-      package Disks is new D.Disk_Pairs;
       package Elements is new D.Element_Views;
-      use Disks, Elements;
+      use Elements;
+      function Call is new Eval (Long_Float, D);
+      R : constant D.Result :=
+        Call ("coaxial_disks", [-1.0, D.Nan, 0.0, 1.0, 1.0]);
+      P : constant Long_Float :=
+        Element_To_Parallel_Rectangle_Offset (-0.5, 2.0, 0.2, 3.0, 1.0).Value;
    begin
-      Assert (Coaxial_Disks (1.0, 2.0, 1.0).Value > 0.0, "positive");
+      Geometry_Double;
+      Geometry_Single;
+      Assert
+        (R.Kind = Invalid_Input and then R.Failure.Name = "r1",
+         "first error precedes nan and zero");
+      Assert
+        (abs (P
+              - Element_To_Parallel_Rectangle_Offset (-2.0, 0.5, 0.2, 3.0, 1.0)
+                  .Value)
+         < 1.0E-14,
+         "x reflection");
+      Assert
+        (abs (P
+              - Element_To_Parallel_Rectangle_Offset
+                  (-0.5, 2.0, -3.0, -0.2, 1.0)
+                  .Value)
+         < 1.0E-14,
+         "y reflection");
+      Assert
+        (abs (Element_To_Parallel_Rectangle_Offset (-1.0, 1.0, -2.0, 2.0, 3.0)
+                .Value
+              - 4.0 * Element_To_Parallel_Rectangle (1.0, 2.0, 3.0).Value)
+         < 1.0E-14,
+         "rectangle tiling");
+      Assert
+        (abs (Element_To_Perpendicular_Rectangle_Offset
+                (1.0, -0.5, 2.0, 0.2, 3.0)
+                .Value
+              - Element_To_Perpendicular_Rectangle_Offset
+                  (1.0, -0.5, 2.0, 0.2, 1.0)
+                  .Value
+              - Element_To_Perpendicular_Rectangle_Offset
+                  (1.0, -0.5, 2.0, 1.0, 3.0)
+                  .Value)
+         < 1.0E-14,
+         "perpendicular tiles");
    end Properties;
 end View_Tests;
