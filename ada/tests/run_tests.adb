@@ -51,8 +51,11 @@ procedure Run_Tests is
       Result.Add_Test
         (VC.Create
            ("disk and element properties", View_Tests.Properties'Access));
-      Result.Add_Test (RC.Create ("rectangle fixtures", Rectangle_Tests.Fixtures'Access));
-      Result.Add_Test (RC.Create ("rectangle properties", Rectangle_Tests.Properties'Access));
+      Result.Add_Test
+        (RC.Create ("rectangle fixtures", Rectangle_Tests.Fixtures'Access));
+      Result.Add_Test
+        (RC.Create
+           ("rectangle properties", Rectangle_Tests.Properties'Access));
       return Result;
    end Suite;
 

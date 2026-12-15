@@ -17,14 +17,14 @@ package body Rectangle_Tests is
    procedure Check_File (Path : String; Expected, Errors, X_Rows : Natural) is
       package P is new V.Rectangle_Pairs;
       package O is new V.Offset_Rectangles;
-      T : constant Rd.Table := Rd.Read (Path);
-      Fc : constant Positive := Rd.Col (T, "function");
-      Ec : constant Positive := Rd.Col (T, "error");
-      Oc : constant Positive := Rd.Col (T, "o");
-      Sc : constant Positive := Rd.Col (T, "scale");
-      Kc : constant Positive := Rd.Col (T, "k");
-      Xc : constant Positive := Rd.Col (T, "x");
-      A1 : constant Positive := Rd.Col (T, "a1");
+      T             : constant Rd.Table := Rd.Read (Path);
+      Fc            : constant Positive := Rd.Col (T, "function");
+      Ec            : constant Positive := Rd.Col (T, "error");
+      Oc            : constant Positive := Rd.Col (T, "o");
+      Sc            : constant Positive := Rd.Col (T, "scale");
+      Kc            : constant Positive := Rd.Col (T, "k");
+      Xc            : constant Positive := Rd.Col (T, "x");
+      A1            : constant Positive := Rd.Col (T, "a1");
       Seen, Bad, Xs : Natural := 0;
       type Arguments is array (1 .. 9) of Number;
       function Call (Name : String; A : Arguments) return V.Result;
@@ -46,9 +46,10 @@ package body Rectangle_Tests is
       for Row of T.Rows loop
          declare
             Name : constant String := Row (Fc);
-            A : Arguments := [others => 1.0];
+            A    : Arguments := [others => 1.0];
          begin
-            if Name = "parallel_rectangles" or else Name = "perpendicular_rectangles"
+            if Name = "parallel_rectangles"
+              or else Name = "perpendicular_rectangles"
               or else Name = "parallel_rectangles_offset"
               or else Name = "perpendicular_rectangles_offset"
             then
@@ -65,24 +66,37 @@ package body Rectangle_Tests is
                begin
                   if Row (Ec) /= "-" then
                      Bad := Bad + 1;
-                     Assert (Replay.Error_Matches (Row (Ec), R.Kind,
-                       (if R.Kind = Invalid_Input then R.Failure.Name else "")), Name & " error");
+                     Assert
+                       (Replay.Error_Matches
+                          (Row (Ec),
+                           R.Kind,
+                           (if R.Kind = Invalid_Input
+                            then R.Failure.Name
+                            else "")),
+                        Name & " error");
                   else
                      if not Rd.Is_Absent (Row (Xc)) then
                         Xs := Xs + 1;
                      end if;
-                     Assert (R.Kind = Success and then Replay.Within_Bound
-                       (Long_Float (R.Value), N (Oc),
-                        (if Rd.Is_Absent (Row (Xc)) then 0.0 else N (Xc)),
-                        not Rd.Is_Absent (Row (Xc)),
-                        N (Kc) * Long_Float (V.Epsilon) * N (Sc)),
+                     Assert
+                       (R.Kind = Success
+                        and then Replay.Within_Bound
+                                   (Long_Float (R.Value),
+                                    N (Oc),
+                                    (if Rd.Is_Absent (Row (Xc))
+                                     then 0.0
+                                     else N (Xc)),
+                                    not Rd.Is_Absent (Row (Xc)),
+                                    N (Kc) * Long_Float (V.Epsilon) * N (Sc)),
                         Name & " row" & Natural'Image (Seen));
                   end if;
                end;
             end if;
          end;
       end loop;
-      Assert (Seen = Expected and Bad = Errors and Xs = X_Rows, "rectangle row counts");
+      Assert
+        (Seen = Expected and Bad = Errors and Xs = X_Rows,
+         "rectangle row counts");
    end Check_File;
    procedure Check_Double is new Check_File (Long_Float, D);
    procedure Check_Single is new Check_File (Float, S);
@@ -103,18 +117,25 @@ package body Rectangle_Tests is
       package O is new V.Offset_Rectangles;
       package Fn is new Ada.Numerics.Generic_Elementary_Functions (Number);
       use P, O;
-      type Triples is array (Positive range <>, 1 .. 3) of Number;
-      Boxes : constant Triples := [(1.0, 2.0, 3.0), (0.01, 5.0, 0.2), (40.0, 0.5, 7.0)];
-      Sym : constant Triples := [(1.0, 2.0, 0.5), (1.0E-3, 4.0, 2.0), (300.0, 0.7, 1.0)];
-      Equal : constant Triples := [(1.0, 1.0, 1.0), (2.0, 3.0, 1.0), (0.5, 1.5, 2.0)];
-      Edges : constant Triples := [(1.0, 1.0, 1.0), (0.1, 2.0, 3.0), (4.0, 0.2, 1.5)];
-      A : constant V.Rect := (0.0, 1.0, 0.0, 2.0);
-      B : constant V.Rect := (0.5, 2.5, -1.0, 1.0);
-      C : constant V.Rect := (0.25, 2.0, -1.0, 2.0);
-      E : constant V.Rect := (0.5, 1.5, -0.5, 1.0);
-      Unit : constant V.Rect := (0.0, 1.0, 0.0, 1.0);
-      Tol : constant Number := 256.0 * V.Epsilon;
-      F : Number;
+      subtype Axis is Positive range 1 .. 3;
+      type Triples is array (Positive range <>, Axis range <>) of Number;
+      type Scales is array (Positive range <>) of Number;
+      Sizes : constant Scales := [1.0E-20, 1.0, 3.0E20];
+      Boxes : constant Triples (1 .. 3, 1 .. 3) :=
+        [(1.0, 2.0, 3.0), (0.01, 5.0, 0.2), (40.0, 0.5, 7.0)];
+      Sym   : constant Triples (1 .. 3, 1 .. 3) :=
+        [(1.0, 2.0, 0.5), (1.0E-3, 4.0, 2.0), (300.0, 0.7, 1.0)];
+      Equal : constant Triples (1 .. 3, 1 .. 3) :=
+        [(1.0, 1.0, 1.0), (2.0, 3.0, 1.0), (0.5, 1.5, 2.0)];
+      Edges : constant Triples (1 .. 3, 1 .. 3) :=
+        [(1.0, 1.0, 1.0), (0.1, 2.0, 3.0), (4.0, 0.2, 1.5)];
+      A     : constant V.Rect := (0.0, 1.0, 0.0, 2.0);
+      B     : constant V.Rect := (0.5, 2.5, -1.0, 1.0);
+      C     : constant V.Rect := (0.25, 2.0, -1.0, 2.0);
+      E     : constant V.Rect := (0.5, 1.5, -0.5, 1.0);
+      Unit  : constant V.Rect := (0.0, 1.0, 0.0, 1.0);
+      Tol   : constant Number := 256.0 * V.Epsilon;
+      F     : Number;
       procedure Close (X, Y, Bound : Number; Message : String);
       procedure Close (X, Y, Bound : Number; Message : String) is
       begin
@@ -123,59 +144,153 @@ package body Rectangle_Tests is
       procedure Error_Is (R : V.Result; Name, Reason : String);
       procedure Error_Is (R : V.Result; Name, Reason : String) is
       begin
-         Assert (R.Kind = Invalid_Input and then R.Failure.Name = Name
-           and then R.Failure.Reason = Reason, "validation order: " & Name);
+         Assert
+           (R.Kind = Invalid_Input
+            and then R.Failure.Name = Name
+            and then R.Failure.Reason = Reason,
+            "validation order: " & Name);
       end Error_Is;
    begin
-      for Scale of [Number'(1.0E-20), 1.0, 3.0E20] loop
-         Close (Parallel_Rectangles (Scale, Scale, Scale).Value + 4.0 *
-           Perpendicular_Rectangles (Scale, Scale, Scale).Value, 1.0, Tol, "cube");
+      for Scale of Sizes loop
+         Close
+           (Parallel_Rectangles (Scale, Scale, Scale).Value
+            + 4.0 * Perpendicular_Rectangles (Scale, Scale, Scale).Value,
+            1.0,
+            Tol,
+            "cube");
       end loop;
       for I in Boxes'Range (1) loop
-         Close (Parallel_Rectangles (Boxes (I, 1), Boxes (I, 2), Boxes (I, 3)).Value
-           + 2.0 * Perpendicular_Rectangles (Boxes (I, 2), Boxes (I, 3), Boxes (I, 1)).Value
-           + 2.0 * Perpendicular_Rectangles (Boxes (I, 1), Boxes (I, 3), Boxes (I, 2)).Value,
-           1.0, Tol, "box");
-         Close (Parallel_Rectangles (Sym (I, 1), Sym (I, 2), Sym (I, 3)).Value,
-           Parallel_Rectangles (Sym (I, 2), Sym (I, 1), Sym (I, 3)).Value, Tol, "symmetry");
-         Close (Sym (I, 1) * Perpendicular_Rectangles (Sym (I, 1), Sym (I, 2), Sym (I, 3)).Value,
-           Sym (I, 2) * Perpendicular_Rectangles (Sym (I, 2), Sym (I, 1), Sym (I, 3)).Value,
-           Tol, "pair reciprocity");
-         Close (Parallel_Rectangles_Offset ((0.0, Equal (I, 1), 0.0, Equal (I, 2)),
-           (0.0, Equal (I, 1), 0.0, Equal (I, 2)), Equal (I, 3)).Value,
-           Parallel_Rectangles (Equal (I, 1), Equal (I, 2), Equal (I, 3)).Value, Tol, "opposed");
-         Close (Perpendicular_Rectangles_Offset ((0.0, Edges (I, 1), 0.0, Edges (I, 3)),
-           (0.0, Edges (I, 2), 0.0, Edges (I, 3))).Value,
-           Perpendicular_Rectangles (Edges (I, 1), Edges (I, 2), Edges (I, 3)).Value, Tol, "edge");
+         Close
+           (Parallel_Rectangles (Boxes (I, 1), Boxes (I, 2), Boxes (I, 3))
+              .Value
+            + 2.0
+              * Perpendicular_Rectangles
+                  (Boxes (I, 2), Boxes (I, 3), Boxes (I, 1))
+                  .Value
+            + 2.0
+              * Perpendicular_Rectangles
+                  (Boxes (I, 1), Boxes (I, 3), Boxes (I, 2))
+                  .Value,
+            1.0,
+            Tol,
+            "box");
+         Close
+           (Parallel_Rectangles (Sym (I, 1), Sym (I, 2), Sym (I, 3)).Value,
+            Parallel_Rectangles (Sym (I, 2), Sym (I, 1), Sym (I, 3)).Value,
+            Tol,
+            "symmetry");
+         Close
+           (Sym (I, 1)
+            * Perpendicular_Rectangles (Sym (I, 1), Sym (I, 2), Sym (I, 3))
+                .Value,
+            Sym (I, 2)
+            * Perpendicular_Rectangles (Sym (I, 2), Sym (I, 1), Sym (I, 3))
+                .Value,
+            Tol,
+            "pair reciprocity");
+         Close
+           (Parallel_Rectangles_Offset
+              ((0.0, Equal (I, 1), 0.0, Equal (I, 2)),
+               (0.0, Equal (I, 1), 0.0, Equal (I, 2)),
+               Equal (I, 3))
+              .Value,
+            Parallel_Rectangles (Equal (I, 1), Equal (I, 2), Equal (I, 3))
+              .Value,
+            Tol,
+            "opposed");
+         Close
+           (Perpendicular_Rectangles_Offset
+              ((0.0, Edges (I, 1), 0.0, Edges (I, 3)),
+               (0.0, Edges (I, 2), 0.0, Edges (I, 3)))
+              .Value,
+            Perpendicular_Rectangles (Edges (I, 1), Edges (I, 2), Edges (I, 3))
+              .Value,
+            Tol,
+            "edge");
       end loop;
-      Close (Parallel_Rectangles (1.0E-5, 2.0E-5, 1.0).Value,
-        2.0E-10 / V.Pi, (1.0E-9 + Tol) * 2.0E-10 / V.Pi, "far limit");
-      Close (Perpendicular_Rectangles (1.0, 3.0, 1.0E9).Value,
-        (4.0 - Fn.Sqrt (10.0)) / 2.0, 1.0E-7 + Tol, "long edge");
+      Close
+        (Parallel_Rectangles (1.0E-5, 2.0E-5, 1.0).Value,
+         2.0E-10 / V.Pi,
+         (1.0E-9 + Tol) * 2.0E-10 / V.Pi,
+         "far limit");
+      Close
+        (Perpendicular_Rectangles (1.0, 3.0, 1.0E9).Value,
+         (4.0 - Fn.Sqrt (10.0)) / 2.0,
+         1.0E-7 + Tol,
+         "long edge");
       F := Parallel_Rectangles_Offset (A, B, 1.0).Value;
-      Close (2.0 * F, 4.0 * Parallel_Rectangles_Offset (B, A, 1.0).Value, Tol, "offset reciprocity");
-      Close (F, Parallel_Rectangles_Offset ((3.0, 4.0, -7.0, -5.0),
-        (3.5, 5.5, -8.0, -6.0), 1.0).Value, Tol, "translation");
-      Close (F, Parallel_Rectangles_Offset (A, (0.5, 2.5, -1.0, 0.0), 1.0).Value
-        + Parallel_Rectangles_Offset (A, (0.5, 2.5, 0.0, 1.0), 1.0).Value, Tol, "parallel split");
+      Close
+        (2.0 * F,
+         4.0 * Parallel_Rectangles_Offset (B, A, 1.0).Value,
+         Tol,
+         "offset reciprocity");
+      Close
+        (F,
+         Parallel_Rectangles_Offset
+           ((3.0, 4.0, -7.0, -5.0), (3.5, 5.5, -8.0, -6.0), 1.0)
+           .Value,
+         Tol,
+         "translation");
+      Close
+        (F,
+         Parallel_Rectangles_Offset (A, (0.5, 2.5, -1.0, 0.0), 1.0).Value
+         + Parallel_Rectangles_Offset (A, (0.5, 2.5, 0.0, 1.0), 1.0).Value,
+         Tol,
+         "parallel split");
       F := Perpendicular_Rectangles_Offset (C, E).Value;
-      Close (5.25 * F, 1.5 * Perpendicular_Rectangles_Offset (E, C).Value, Tol, "perp reciprocity");
-      Close (F, Perpendicular_Rectangles_Offset (C, (0.5, 1.0, -0.5, 1.0)).Value
-        + Perpendicular_Rectangles_Offset (C, (1.0, 1.5, -0.5, 1.0)).Value, Tol, "x split");
-      Close (F, Perpendicular_Rectangles_Offset (C, (0.5, 1.5, -0.5, 0.0)).Value
-        + Perpendicular_Rectangles_Offset (C, (0.5, 1.5, 0.0, 1.0)).Value, Tol, "y split");
-      Error_Is (Parallel_Rectangles (-1.0, V.Nan, 0.0), "a", "must be at least 0");
+      Close
+        (5.25 * F,
+         1.5 * Perpendicular_Rectangles_Offset (E, C).Value,
+         Tol,
+         "perp reciprocity");
+      Close
+        (F,
+         Perpendicular_Rectangles_Offset (C, (0.5, 1.0, -0.5, 1.0)).Value
+         + Perpendicular_Rectangles_Offset (C, (1.0, 1.5, -0.5, 1.0)).Value,
+         Tol,
+         "x split");
+      Close
+        (F,
+         Perpendicular_Rectangles_Offset (C, (0.5, 1.5, -0.5, 0.0)).Value
+         + Perpendicular_Rectangles_Offset (C, (0.5, 1.5, 0.0, 1.0)).Value,
+         Tol,
+         "y split");
+      Error_Is
+        (Parallel_Rectangles (-1.0, V.Nan, 0.0), "a", "must be at least 0");
       Error_Is (Parallel_Rectangles (1.0, V.Nan, 0.0), "b", "must be finite");
-      Error_Is (Perpendicular_Rectangles (1.0, 1.0, 0.0), "l", "must be greater than 0");
-      Error_Is (Parallel_Rectangles_Offset ((1.0, 0.0, 0.0, 1.0),
-        (V.Nan, 1.0, 0.0, 1.0), 0.0), "r1", "x0 must be less than x1 and y0 less than y1");
-      Error_Is (Parallel_Rectangles_Offset (Unit, (V.Nan, 1.0, 0.0, 1.0), 0.0), "r2", "must be finite");
-      Error_Is (Parallel_Rectangles_Offset (Unit, Unit, 0.0), "z", "must be greater than 0");
-      Error_Is (Perpendicular_Rectangles_Offset ((-1.0, 1.0, 0.0, 1.0),
-        (V.Nan, 1.0, 0.0, 1.0)), "r2", "must be finite");
-      Error_Is (Perpendicular_Rectangles_Offset ((-1.0, 1.0, 0.0, 1.0), Unit), "r1", "x0 must be at least 0");
-      Error_Is (Perpendicular_Rectangles_Offset (Unit, (-1.0, 1.0, 0.0, 1.0)), "r2", "x0 must be at least 0");
-      Assert (Parallel_Rectangles (0.25, V.Max, 1.0).Kind = No_Value, "series threshold overflow");
+      Error_Is
+        (Perpendicular_Rectangles (1.0, 1.0, 0.0),
+         "l",
+         "must be greater than 0");
+      Error_Is
+        (Parallel_Rectangles_Offset
+           ((1.0, 0.0, 0.0, 1.0), (V.Nan, 1.0, 0.0, 1.0), 0.0),
+         "r1",
+         "x0 must be less than x1 and y0 less than y1");
+      Error_Is
+        (Parallel_Rectangles_Offset (Unit, (V.Nan, 1.0, 0.0, 1.0), 0.0),
+         "r2",
+         "must be finite");
+      Error_Is
+        (Parallel_Rectangles_Offset (Unit, Unit, 0.0),
+         "z",
+         "must be greater than 0");
+      Error_Is
+        (Perpendicular_Rectangles_Offset
+           ((-1.0, 1.0, 0.0, 1.0), (V.Nan, 1.0, 0.0, 1.0)),
+         "r2",
+         "must be finite");
+      Error_Is
+        (Perpendicular_Rectangles_Offset ((-1.0, 1.0, 0.0, 1.0), Unit),
+         "r1",
+         "x0 must be at least 0");
+      Error_Is
+        (Perpendicular_Rectangles_Offset (Unit, (-1.0, 1.0, 0.0, 1.0)),
+         "r2",
+         "x0 must be at least 0");
+      Assert
+        (Parallel_Rectangles (0.25, V.Max, 1.0).Kind = No_Value,
+         "series threshold overflow");
    end Geometry;
    procedure Double_Geometry is new Geometry (Long_Float, D);
    procedure Single_Geometry is new Geometry (Float, S);
