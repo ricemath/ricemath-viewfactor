@@ -29,8 +29,8 @@ mod tests {
             "rustc ",
             "Processor family:",
             "--features simd",
-            "benches/batch.rs",
-            "target/batch-bench",
+            "--bench batch",
+            "--ignored --nocapture",
         ] {
             assert!(doc.contains(text), "missing {text}");
         }
@@ -48,7 +48,7 @@ mod tests {
     }
 }
 
-#[cfg(not(test))]
+#[cfg(feature = "simd")]
 mod program {
     use core::hint::black_box;
     use ricemath_viewfactor::{Error, Float, batch, batch_kernel};
@@ -188,7 +188,9 @@ mod program {
     }
 }
 
-#[cfg(not(test))]
-fn main() -> Result<(), Box<dyn core::error::Error>> {
+#[cfg(feature = "simd")]
+#[test]
+#[ignore = "timing run: cargo bench --features simd --bench batch -- --ignored --nocapture"]
+fn benchmark() -> Result<(), Box<dyn core::error::Error>> {
     program::run()
 }
