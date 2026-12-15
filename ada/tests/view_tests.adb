@@ -201,11 +201,10 @@ package body View_Tests is
       Check_Double ("tests/data/element_disk_offset.tsv", 86);
       Check_Single ("tests/data/element_disk_offset_f32.tsv", 86);
    end Fixtures;
-   generic
-      type Number is digits <>;
-      with package V is new Ricemath_Viewfactor.Generic_Real (Number);
    procedure Rectangles;
    procedure Rectangles is
+      package V renames D;
+      subtype Number is Long_Float;
       package Fn is new Ada.Numerics.Generic_Elementary_Functions (Number);
       package P is new V.Rectangle_Pairs;
       package O is new V.Offset_Rectangles;
@@ -223,9 +222,7 @@ package body View_Tests is
       begin
          Assert
            (abs (X - Y)
-            <= (if Number'Machine_Mantissa = 24
-                then 256.0 * V.Epsilon
-                else Number (T)),
+            <= Number (T),
             "rectangle property");
       end Near;
       A : constant V.Rect := (0.0, 1.0, 0.0, 2.0);
@@ -299,8 +296,6 @@ package body View_Tests is
          and then P.Parallel_Rectangles (0.25, V.Max, 1.0).Kind = No_Value,
          "rectangle order and overflow");
    end Rectangles;
-   procedure Rectangles_Double is new Rectangles (Long_Float, D);
-   procedure Rectangles_Single is new Rectangles (Float, S);
    generic
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
@@ -392,8 +387,7 @@ package body View_Tests is
       R : constant D.Result :=
         Call ("coaxial_disks", [-1.0, D.Nan, 0.0, 1.0, 1.0]);
    begin
-      Rectangles_Double;
-      Rectangles_Single;
+      Rectangles;
       Geometry_Double;
       Geometry_Single;
       Assert

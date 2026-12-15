@@ -1,14 +1,12 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because these formulas use floating-point arithmetic.
 with Ada.Numerics.Generic_Elementary_Functions;
-with Ricemath_Viewfactor.Generic_Real.Stable_Math;
 
 package body Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs
   with SPARK_Mode => Off
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   package Stable is new Stable_Math;
-   use Stable;
+   use Fn;
    Quarter_64 : constant Long_Float := 0.25;
    Quarter    : constant Real := Real (Quarter_64);
    function D_Term (X, P, Q : Real) return Real;
@@ -29,12 +27,12 @@ is
          end loop;
          return Total;
       end if;
-      S := Fn.Sqrt (One + Q);
+      S := Sqrt (One + Q);
       U := Q / (One + S);
       W := X / (S + P);
       Z := U * W;
-      At_Ratio := (if Z > Zero then Fn.Arctan (Z) / Z else One);
-      return U * (Fn.Arctan (X / S) - W * At_Ratio);
+      At_Ratio := (if Z > Zero then Arctan (Z) / Z else One);
+      return U * (Arctan (X / S) - W * At_Ratio);
    end D_Term;
    function Log_Part (U, V, R, R2 : Real) return Real;
    function Log_Part (U, V, R, R2 : Real) return Real is
@@ -43,7 +41,7 @@ is
       if X >= -Half then
          return Log_1p (X);
       end if;
-      return Two * Fn.Log (U / R) + Log_1p (V * V / (One + U * U));
+      return Two * Log (U / R) + Log_1p (V * V / (One + U * U));
    end Log_Part;
    function Parallel_Rectangles (A, B, C : Real) return Result is
       Checks                 : constant Result :=
@@ -87,14 +85,14 @@ is
       Small := Real'Min (X, Y);
       if Small >= One then
          J :=
-           (X * Fn.Arctan (One / X) + Y * Fn.Arctan (One / Y))
-           - R * Fn.Arctan (One / R);
+           (X * Arctan (One / X) + Y * Arctan (One / Y))
+           - R * Arctan (One / R);
       else
          Dr := Small * Small / (Big + R);
          J := Pi * Big * Small / ((Big + Small) + R);
          J :=
-           ((J - Small * Fn.Arctan (Small)) + Dr * Fn.Arctan (R))
-           + Big * Fn.Arctan (Dr / (One + R * Big));
+           ((J - Small * Arctan (Small)) + Dr * Arctan (R))
+           + Big * Arctan (Dr / (One + R * Big));
       end if;
       Lsum :=
         (Log_1p ((Xx / ((One + Xx) + Yy)) * Yy) + Xx * Log_Part (X, Y, R, R2))

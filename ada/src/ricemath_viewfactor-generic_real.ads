@@ -42,6 +42,8 @@ package Ricemath_Viewfactor.Generic_Real with SPARK_Mode => Off is
       end case;
    end record;
 private
+   function Log_1p (X : Real) return Real;
+   function Exp_M1 (X : Real) return Real;
    function Is_Finite (Value : Real) return Boolean;
    function Ok (Value : Real) return Result;
    function Invalid (Name, Reason : String) return Result;

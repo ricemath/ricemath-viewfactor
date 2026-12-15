@@ -1,13 +1,12 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because these formulas use floating-point arithmetic.
 with Ada.Numerics.Generic_Elementary_Functions;
-with Ricemath_Viewfactor.Generic_Real.Stable_Math;
 
 package body Ricemath_Viewfactor.Generic_Real.Offset_Rectangles
   with SPARK_Mode => Off
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   package Stable is new Stable_Math;
+   use Fn;
    Quarter_64 : constant Long_Float := 0.25;
    function Check_Rect (Name : String; R : Rect) return Result
    is (Check_Finite (Name, R.X0)
@@ -24,8 +23,8 @@ is
       Hx : constant Real := Hypot (X, One);
    begin
       return
-        (X * Hy * Fn.Arctan (X / Hy) + Y * Hx * Fn.Arctan (Y / Hx))
-        - Half * Stable.Log_1p (X * X + Y * Y);
+        (X * Hy * Arctan (X / Hy) + Y * Hx * Arctan (Y / Hx))
+        - Half * Log_1p (X * X + Y * Y);
    end Corner;
    function Perpendicular_Corner (X, Z, D : Real) return Real;
    function Perpendicular_Corner (X, Z, D : Real) return Real is
@@ -37,9 +36,9 @@ is
          return Zero;
       end if;
       if R /= Zero then
-         Angle := R * D * Fn.Arctan (D / R);
+         Angle := R * D * Arctan (D / R);
       end if;
-      return Real (Quarter_64) * (D * D - R * R) * Fn.Log (Q) + Angle;
+      return Real (Quarter_64) * (D * D - R * R) * Log (Q) + Angle;
    end Perpendicular_Corner;
    function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real;
    function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real
@@ -50,7 +49,6 @@ is
       U           : constant Ends := [R2.X0, R2.X1];
       V           : constant Ends := [R2.Y0, R2.Y1];
       Total, Term : Real := Zero;
-      I, J, K, M  : Natural;
    begin
       for N in 0 .. 15 loop
          Term :=
