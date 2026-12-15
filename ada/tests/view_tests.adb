@@ -6,6 +6,8 @@ with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
 with Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
 with Ricemath_Viewfactor.Generic_Real.Element_Views;
 with Ricemath_Viewfactor.Generic_Real.Sphere_Views;
+with Ricemath_Viewfactor.Generic_Real.Strips_2D;
+with Ricemath_Viewfactor.Generic_Real.Tubes_2D;
 
 with Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs;
 with Ricemath_Viewfactor.Generic_Real.Offset_Rectangles;
@@ -20,7 +22,9 @@ package body View_Tests is
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
       package Spheres is new V.Sphere_Views;
-      use Cylinders, Disks, Elements, Spheres;
+      package Strips is new V.Strips_2D;
+      package Tubes is new V.Tubes_2D;
+      use Cylinders, Disks, Elements, Spheres, Strips, Tubes;
       package P is new V.Rectangle_Pairs;
       package O is new V.Offset_Rectangles;
       function Rect (I : Positive) return V.Rect
@@ -91,6 +95,24 @@ package body View_Tests is
              ([X, Y, Z],
               [W, Q, Number (A (6))],
               [Number (A (7)), Number (A (8)), Number (A (9))]);
+      elsif Name = "crossed_strings" then
+         return Crossed_Strings (X, Y, Z);
+      elsif Name = "parallel_strips" then
+         return Parallel_Strips (X, Y);
+      elsif Name = "strips_common_edge" then
+         return Strips_Common_Edge (X, Y, Z);
+      elsif Name = "parallel_strips_offset" then
+         return Parallel_Strips_Offset (X, Y, Z, W);
+      elsif Name = "parallel_cylinders" then
+         return Parallel_Cylinders (X, Y);
+      elsif Name = "concentric_cylinders" then
+         return Concentric_Cylinders (X, Y);
+      elsif Name = "plane_to_tube_row" then
+         return Plane_To_Tube_Row (X, Y);
+      elsif Name = "strip_to_cylinder" then
+         return Strip_To_Cylinder (X, Y, Z, W);
+      elsif Name = "parallel_cylinders_unequal" then
+         return Parallel_Cylinders_Unequal (X, Y, Z);
       else
          raise Program_Error with "unknown view " & Name;
       end if;
@@ -102,12 +124,14 @@ package body View_Tests is
      (Path     : String;
       Expected : Natural;
       Cylinder : Boolean := False;
-      Sphere   : Boolean := False);
+      Sphere   : Boolean := False;
+      Strips   : Boolean := False);
    procedure Check_File
      (Path     : String;
       Expected : Natural;
       Cylinder : Boolean := False;
-      Sphere   : Boolean := False)
+      Sphere   : Boolean := False;
+      Strips   : Boolean := False)
    is
       T    : constant Rd.Table := Rd.Read (Path);
       Fc   : constant Natural := Rd.Col (T, "function");
@@ -126,7 +150,17 @@ package body View_Tests is
             Name : constant String := Row (Fc);
             A    : Arguments (1 .. 9) := [others => 1.0];
          begin
-            if (if Sphere
+            if (if Strips
+                then Name in "crossed_strings"
+                   | "parallel_strips"
+                   | "strips_common_edge"
+                   | "parallel_strips_offset"
+                   | "parallel_cylinders"
+                   | "concentric_cylinders"
+                   | "plane_to_tube_row"
+                   | "strip_to_cylinder"
+                   | "parallel_cylinders_unequal"
+                elsif Sphere
                 then
                   Name = "concentric_spheres"
                   or else (Name'Length > 7 and then Name (1 .. 7) = "sphere_")
@@ -208,6 +242,15 @@ package body View_Tests is
       Check_Double ("tests/fixtures/values.tsv", 105, Sphere => True);
       Check_Double ("tests/data/sphere_offset.tsv", 24, Sphere => True);
    end Sphere_Fixtures;
+   --  Given all 2D rows, when replayed, both precisions meet each row bound.
+   procedure Strips_Fixtures (Object : in out Test) is
+      pragma Unreferenced (Object);
+   begin
+      Check_Double ("tests/fixtures/values.tsv", 339, Strips => True);
+      Check_Single ("tests/fixtures/values_f32.tsv", 339, Strips => True);
+      Check_Double ("tests/data/unequal_tubes.tsv", 31, Strips => True);
+      Check_Single ("tests/data/unequal_tubes_f32.tsv", 31, Strips => True);
+   end Strips_Fixtures;
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin

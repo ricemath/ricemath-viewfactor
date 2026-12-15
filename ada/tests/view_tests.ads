@@ -8,6 +8,7 @@ package View_Tests is
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
    function Eval (Name : String; A : Arguments) return V.Result;
+   procedure Strips_Fixtures (Object : in out Test);
    procedure Sphere_Fixtures (Object : in out Test);
    procedure Cylinder_Fixtures (Single : Boolean);
    procedure Fixtures (Object : in out Test);
