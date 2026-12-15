@@ -313,8 +313,6 @@ package body View_Tests is
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
       use Disks, Elements;
-      package Spheres is new V.Sphere_Views;
-      use Spheres;
       type Grid is array (Positive range <>) of Number;
       procedure Near (Differences : Grid);
       procedure Near (Differences : Grid) is
