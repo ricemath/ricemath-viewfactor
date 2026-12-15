@@ -17,20 +17,16 @@ package body Cylinder_Tests is
    is (Name'Length > 9
        and then Name (Name'First .. Name'First + 8) = "cylinder_");
 
-   procedure Eval_Double
-     (Name : String; A, B : Long_Float;
-      Kind : out Status_Kind; Value : out Long_Float;
-      Bad  : out Unbounded_String);
-   procedure Eval_Single
-     (Name : String; A, B : Long_Float;
-      Kind : out Status_Kind; Value : out Long_Float;
-      Bad  : out Unbounded_String);
+   type Outcome is record
+      Kind  : Status_Kind;
+      Value : Long_Float;
+      Bad   : Unbounded_String;
+   end record;
 
-   procedure Eval_Double
-     (Name : String; A, B : Long_Float;
-      Kind : out Status_Kind; Value : out Long_Float;
-      Bad  : out Unbounded_String)
-   is
+   procedure Eval_Double (Name : String; A, B : Long_Float; O : out Outcome);
+   procedure Eval_Single (Name : String; A, B : Long_Float; O : out Outcome);
+
+   procedure Eval_Double (Name : String; A, B : Long_Float; O : out Outcome) is
       use Ricemath_Viewfactor.Double_Cylinder_Enclosure;
       Res : constant D.Result :=
         (if Name = "cylinder_end_to_end" then Cylinder_End_To_End (A, B)
@@ -38,45 +34,34 @@ package body Cylinder_Tests is
          elsif Name = "cylinder_side_to_end" then Cylinder_Side_To_End (A, B)
          else Cylinder_Side_To_Self (A, B));
    begin
-      Kind := Res.Kind;
-      Value := 0.0;
-      Bad := Null_Unbounded_String;
+      O := (Res.Kind, 0.0, Null_Unbounded_String);
       case Res.Kind is
-         when Success       => Value := Res.Value;
-         when Invalid_Input => Bad := To_Unbounded_String (Res.Failure.Name);
+         when Success       => O.Value := Res.Value;
+         when Invalid_Input => O.Bad := To_Unbounded_String (Res.Failure.Name);
          when No_Value      => null;
       end case;
    end Eval_Double;
 
-   procedure Eval_Single
-     (Name : String; A, B : Long_Float;
-      Kind : out Status_Kind; Value : out Long_Float;
-      Bad  : out Unbounded_String)
-   is
+   procedure Eval_Single (Name : String; A, B : Long_Float; O : out Outcome) is
       use Ricemath_Viewfactor.Single_Cylinder_Enclosure;
-      X : constant Float := Float (A);
-      Y : constant Float := Float (B);
+      X   : constant Float := Float (A);
+      Y   : constant Float := Float (B);
       Res : constant S.Result :=
         (if Name = "cylinder_end_to_end" then Cylinder_End_To_End (X, Y)
          elsif Name = "cylinder_end_to_side" then Cylinder_End_To_Side (X, Y)
          elsif Name = "cylinder_side_to_end" then Cylinder_Side_To_End (X, Y)
          else Cylinder_Side_To_Self (X, Y));
    begin
-      Kind := Res.Kind;
-      Value := 0.0;
-      Bad := Null_Unbounded_String;
+      O := (Res.Kind, 0.0, Null_Unbounded_String);
       case Res.Kind is
-         when Success       => Value := Long_Float (Res.Value);
-         when Invalid_Input => Bad := To_Unbounded_String (Res.Failure.Name);
+         when Success       => O.Value := Long_Float (Res.Value);
+         when Invalid_Input => O.Bad := To_Unbounded_String (Res.Failure.Name);
          when No_Value      => null;
       end case;
    end Eval_Single;
 
    generic
-      with procedure Eval
-        (Name : String; A, B : Long_Float;
-         Kind : out Status_Kind; Value : out Long_Float;
-         Bad  : out Unbounded_String);
+      with procedure Eval (Name : String; A, B : Long_Float; O : out Outcome);
    procedure Replay_File (Path : String; Epsilon : Long_Float);
 
    procedure Replay_File (Path : String; Epsilon : Long_Float) is
@@ -94,19 +79,21 @@ package body Cylinder_Tests is
          if Is_Cylinder (Row (Fc)) then
             Seen := Seen + 1;
             declare
-               Kind  : Status_Kind;
-               Value : Long_Float;
-               Bad   : Unbounded_String;
+               R    : Outcome;
+               Id   : constant String := Row (Fc) & " " & Row (A1);
+               Have : constant Boolean := Row (Ec) /= "-";
             begin
-               Eval (Row (Fc), Rd.Number (Row (A1)), Rd.Number (Row (A1 + 1)),
-                     Kind, Value, Bad);
-               if Row (Ec) /= "-" then
+               Eval
+                 (Row (Fc),
+                  Rd.Number (Row (A1)),
+                  Rd.Number (Row (A1 + 1)),
+                  R);
+               if Have then
                   Assert
-                    (Replay.Error_Matches (Row (Ec), Kind, To_String (Bad)),
-                     Row (Fc) & " " & Row (A1) & " error " & Row (Ec));
+                    (Replay.Error_Matches (Row (Ec), R.Kind, To_String (R.Bad)),
+                     Id & " error " & Row (Ec));
                else
-                  Assert
-                    (Kind = Success, Row (Fc) & " " & Row (A1) & " value");
+                  Assert (R.Kind = Success, Id & " value");
                   declare
                      O     : constant Long_Float := Rd.Number (Row (Oc));
                      Bound : constant Long_Float :=
@@ -116,8 +103,8 @@ package body Cylinder_Tests is
                        (if Has_X then Rd.Number (Row (Xc)) else 0.0);
                   begin
                      Assert
-                       (Replay.Within_Bound (Value, O, X, Has_X, Bound),
-                        Row (Fc) & " " & Row (A1) & " route O or X");
+                       (Replay.Within_Bound (R.Value, O, X, Has_X, Bound),
+                        Id & " route O or X");
                   end;
                end if;
             end;
@@ -146,15 +133,13 @@ package body Cylinder_Tests is
       use Ricemath_Viewfactor.Double_Cylinder_Enclosure;
       Inf : constant Long_Float := Rd.Number ("inf");
       Nan : constant Long_Float := Rd.Number ("nan");
-      Big : constant Long_Float := 1.0E300;
+      Big  : constant Long_Float := 1.0E300;
       Tiny : constant Long_Float := 1.0E-300;
    begin
       Assert (Cylinder_End_To_End (-1.0, -1.0).Failure.Name = "r", "r first");
       Assert (Cylinder_End_To_End (1.0, 0.0).Failure.Name = "h", "h second");
       Assert (Cylinder_End_To_Side (Inf, 1.0).Failure.Name = "r", "inf r");
-      Assert
-        (Cylinder_Side_To_End (1.0, Nan)
-           .Kind = Invalid_Input, "nan h");
+      Assert (Cylinder_Side_To_End (1.0, Nan).Kind = Invalid_Input, "nan h");
       Assert
         (Display (Cylinder_End_To_End (0.0, 1.0).Failure)
          = "invalid input r: must be greater than 0", "text");
