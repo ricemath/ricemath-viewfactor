@@ -138,9 +138,8 @@ macro_rules! kernels {
                                 *o = if (m >> i) & 1 == 1 {
                                     Ok(T::from_f64($w(x)))
                                 } else {
-                                    f(cols.map(|c| {
-                                        c.get(i).map_or(T::ZERO, |x| T::from_f64($w(*x)))
-                                    }))
+                                    f(cols
+                                        .map(|c| c.get(i).map_or(T::ZERO, |x| T::from_f64($w(*x)))))
                                 };
                             }
                         }
@@ -154,12 +153,40 @@ macro_rules! kernels {
     };
 }
 
-kernels!(k64, f64, 4, core::convert::identity, __m256d, _mm256_loadu_pd, _mm256_storeu_pd,
-    _mm256_set1_pd, _mm256_add_pd, _mm256_sub_pd, _mm256_mul_pd, _mm256_div_pd,
-    _mm256_and_pd, _mm256_cmp_pd, _mm256_movemask_pd);
-kernels!(k32, f32, 8, f64::from, __m256, _mm256_loadu_ps, _mm256_storeu_ps,
-    _mm256_set1_ps, _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps,
-    _mm256_and_ps, _mm256_cmp_ps, _mm256_movemask_ps);
+kernels!(
+    k64,
+    f64,
+    4,
+    core::convert::identity,
+    __m256d,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd,
+    _mm256_set1_pd,
+    _mm256_add_pd,
+    _mm256_sub_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    _mm256_and_pd,
+    _mm256_cmp_pd,
+    _mm256_movemask_pd
+);
+kernels!(
+    k32,
+    f32,
+    8,
+    f64::from,
+    __m256,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps,
+    _mm256_set1_ps,
+    _mm256_add_ps,
+    _mm256_sub_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    _mm256_and_ps,
+    _mm256_cmp_ps,
+    _mm256_movemask_ps
+);
 
 /// Views the slices of `T` as slices of `U` when both have the same size (both `f32` or both
 /// `f64`, because `Float` is sealed); `None` otherwise.
