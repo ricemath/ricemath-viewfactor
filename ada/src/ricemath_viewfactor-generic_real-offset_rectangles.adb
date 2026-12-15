@@ -101,16 +101,17 @@ is
         and Require (R1.X0 >= Zero, "r1", "x0 must be at least 0")
         and Require (R2.X0 >= Zero, "r2", "x0 must be at least 0");
       type Extents is array (1 .. 4) of Real;
-      Lengths            : constant Extents :=
-        [R1.Y1 - R1.Y0,
-         R2.Y1 - R2.Y0,
-         abs (R2.Y1 - R1.Y0),
-         abs (R2.Y0 - R1.Y1)];
+      Lengths            : Extents;
       Scale, Total, Area : Real;
    begin
       if Checks.Kind /= Success then
          return Checks;
       end if;
+      Lengths :=
+        [R1.Y1 - R1.Y0,
+         R2.Y1 - R2.Y0,
+         abs (R2.Y1 - R1.Y0),
+         abs (R2.Y0 - R1.Y1)];
       Scale := Real'Max (R1.X1, R2.X1);
       for Extent of Lengths loop
          if Extent > Scale then
