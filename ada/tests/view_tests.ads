@@ -3,7 +3,7 @@ with Ricemath_Viewfactor.Generic_Real;
 
 package View_Tests is
    type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
-   type Arguments is array (1 .. 5) of Long_Float;
+   type Arguments is array (Positive range <>) of Long_Float;
    generic
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);

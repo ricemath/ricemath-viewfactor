@@ -1,6 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice
 with Ada.Unchecked_Conversion;
 with Interfaces;
+with Ada.Numerics.Generic_Elementary_Functions;
 
 --  SPARK is off because this unit handles IEEE floating-point values.
 
@@ -42,6 +43,11 @@ package Ricemath_Viewfactor.Generic_Real with SPARK_Mode => Off is
       end case;
    end record;
 private
+   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   Quarter_64 : constant Long_Float := 0.25;
+   Quarter    : constant Real := Real (Quarter_64);
+   function Log_1p (X : Real) return Real;
+   function Exp_M1 (X : Real) return Real;
    function Is_Finite (Value : Real) return Boolean;
    function Ok (Value : Real) return Result;
    function Invalid (Name, Reason : String) return Result;
@@ -60,7 +66,7 @@ private
      Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
    function To_Double is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-   Nan : constant Real :=
+   Nan        : constant Real :=
      (if Real'Machine_Mantissa = 24
       then Real (To_Single (16#7FC0_0000#))
       else Real (To_Double (16#7FF8_0000_0000_0000#)));

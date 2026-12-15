@@ -1,9 +1,13 @@
+with Ada.Numerics.Generic_Elementary_Functions;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader, Replay;
 with Ricemath_Viewfactor.Single, Ricemath_Viewfactor.Double;
 with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
 with Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
 with Ricemath_Viewfactor.Generic_Real.Element_Views;
+
+with Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs;
+with Ricemath_Viewfactor.Generic_Real.Offset_Rectangles;
 
 package body View_Tests is
    use Ricemath_Viewfactor;
@@ -16,6 +20,13 @@ package body View_Tests is
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
       use Disks, Elements;
+      package P is new V.Rectangle_Pairs;
+      package O is new V.Offset_Rectangles;
+      function Rect (I : Positive) return V.Rect
+      is (Number (A (I)),
+          Number (A (I + 1)),
+          Number (A (I + 2)),
+          Number (A (I + 3)));
       X : constant Number := Number (A (1));
       Y : constant Number := Number (A (2));
       Z : constant Number := Number (A (3));
@@ -54,6 +65,15 @@ package body View_Tests is
          return Element_To_Parallel_Disk_Offset (X, Y, Z);
       elsif Name = "element_to_parallel_annulus_offset" then
          return Element_To_Parallel_Annulus_Offset (X, Y, Z, W);
+      elsif Name = "parallel_rectangles" then
+         return P.Parallel_Rectangles (X, Y, Z);
+      elsif Name = "perpendicular_rectangles" then
+         return P.Perpendicular_Rectangles (X, Y, Z);
+      elsif Name = "parallel_rectangles_offset" then
+         return
+           O.Parallel_Rectangles_Offset (Rect (1), Rect (5), Number (A (9)));
+      elsif Name = "perpendicular_rectangles_offset" then
+         return O.Perpendicular_Rectangles_Offset (Rect (1), Rect (5));
       else
          raise Program_Error with "unknown view " & Name;
       end if;
@@ -76,16 +96,22 @@ package body View_Tests is
       A1   : constant Natural := Rd.Col (T, "a1");
       Seen : Natural := 0;
       function Call is new Eval (Number, V);
+      function Wide is new Eval (Long_Float, D);
    begin
       for Row of T.Rows loop
          declare
             Name : constant String := Row (Fc);
-            A    : Arguments := [others => 1.0];
+            A    : Arguments (1 .. 9) := [others => 1.0];
          begin
             if (if Cylinder
                 then Name'Length > 9 and then Name (1 .. 9) = "cylinder_"
                 else
-                  Name = "coaxial_disks"
+                  Name
+                  in "parallel_rectangles"
+                   | "perpendicular_rectangles"
+                   | "parallel_rectangles_offset"
+                   | "perpendicular_rectangles_offset"
+                  or else Name = "coaxial_disks"
                   or else Name = "disk_to_coaxial_annulus"
                   or else (Name'Length > 8 and then Name (1 .. 8) = "annulus_")
                   or else (Name'Length > 8
@@ -94,7 +120,8 @@ package body View_Tests is
                Seen := Seen + 1;
                for I in A'Range loop
                   if A1 + I - 1 < Ec and then Row (A1 + I - 1) /= "-" then
-                     A (I) := Rd.Number (Row (A1 + I - 1));
+                     A (I) :=
+                       Long_Float (Number (Rd.Number (Row (A1 + I - 1))));
                   end if;
                end loop;
                declare
@@ -120,7 +147,14 @@ package body View_Tests is
                                      then 0.0
                                      else N (Xc)),
                                     not Rd.Is_Absent (Row (Xc)),
-                                    N (Kc) * Long_Float (V.Epsilon) * N (Sc))),
+                                    N (Kc) * Long_Float (V.Epsilon) * N (Sc))
+                        and then (Number'Machine_Mantissa /= 24
+                                  or else abs (Long_Float (R.Value)
+                                               - Wide (Name, A).Value)
+                                          <= 2.0
+                                             * N (Kc)
+                                             * Long_Float (V.Epsilon)
+                                             * N (Sc))),
                      Name & " " & Long_Float'Image (A (1)));
                end;
             end if;
@@ -141,8 +175,10 @@ package body View_Tests is
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
-      Check_Double ("tests/fixtures/values.tsv", 256);
-      Check_Single ("tests/fixtures/values_f32.tsv", 256);
+      Check_Double ("tests/data/perp_offset.tsv", 26);
+      Check_Single ("tests/data/perp_offset_f32.tsv", 26);
+      Check_Double ("tests/fixtures/values.tsv", 438);
+      Check_Single ("tests/fixtures/values_f32.tsv", 438);
       Check_Double ("tests/data/annulus_pairs.tsv", 24);
       Check_Single ("tests/data/annulus_pairs_f32.tsv", 24);
       Check_Double ("tests/data/element_offset.tsv", 40);
@@ -150,6 +186,86 @@ package body View_Tests is
       Check_Double ("tests/data/element_disk_offset.tsv", 86);
       Check_Single ("tests/data/element_disk_offset_f32.tsv", 86);
    end Fixtures;
+   package V renames D;
+   subtype Number is Long_Float;
+   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Number);
+   package P is new V.Rectangle_Pairs;
+   package O is new V.Offset_Rectangles;
+   function Par (A, B, C : Number) return Number
+   is (P.Parallel_Rectangles (A, B, C).Value);
+   function Perp (A, B, C : Number) return Number
+   is (P.Perpendicular_Rectangles (A, B, C).Value);
+   function Off (A, B : V.Rect; Z : Number := 1.0) return Number
+   is (O.Parallel_Rectangles_Offset (A, B, Z).Value);
+   function Bend (A, B : V.Rect) return Number
+   is (O.Perpendicular_Rectangles_Offset (A, B).Value);
+   type Grid is array (Positive range <>) of Number;
+   procedure Near (X, Y : Number; T : Long_Float := 1.0E-14);
+   procedure Near (X, Y : Number; T : Long_Float := 1.0E-14) is
+   begin
+      Assert (abs (X - Y) <= T, "rectangle property");
+   end Near;
+   procedure Check_Tuple (X, Y, Z : Number);
+   procedure Check_Tuple (X, Y, Z : Number) is
+      Face : constant V.Rect := (0.0, X, 0.0, Y);
+      Edge : constant V.Rect := (0.0, X, 0.0, Z);
+      Side : constant V.Rect := (0.0, Y, 0.0, Z);
+   begin
+      Near (Par (X, Y, Z) + 2.0 * Perp (Y, Z, X) + 2.0 * Perp (X, Z, Y), 1.0);
+      Near (Par (X, Y, Z), Par (Y, X, Z));
+      Near (X * Perp (X, Y, Z), Y * Perp (Y, X, Z));
+      if X in 0.1 .. 4.0 then
+         Near (Off (Face, Face, Z), Par (X, Y, Z), 1.0E-12);
+         Near (Bend (Edge, Side), Perp (X, Y, Z), 2.0E-14);
+      end if;
+   end Check_Tuple;
+   procedure Rectangles;
+   procedure Rectangles is
+      A   : constant V.Rect := (0.0, 1.0, 0.0, 2.0);
+      B   : constant V.Rect := (0.5, 2.5, -1.0, 1.0);
+      C   : constant V.Rect := (0.25, 2.0, -1.0, 2.0);
+      E   : constant V.Rect := (0.5, 1.5, -0.5, 1.0);
+      Far : constant Number := 2.0E-10 / V.Pi;
+   begin
+      for X of Grid'[1.0E-20, 1.0, 3.0E20] loop
+         Near (Par (X, X, X) + 4.0 * Perp (X, X, X), 1.0);
+      end loop;
+      Check_Tuple (1.0, 2.0, 3.0);
+      Check_Tuple (0.01, 5.0, 0.2);
+      Check_Tuple (40.0, 0.5, 7.0);
+      Check_Tuple (1.0, 2.0, 0.5);
+      Check_Tuple (1.0E-3, 4.0, 2.0);
+      Check_Tuple (300.0, 0.7, 1.0);
+      Check_Tuple (1.0, 1.0, 1.0);
+      Check_Tuple (2.0, 3.0, 1.0);
+      Check_Tuple (0.5, 1.5, 2.0);
+      Check_Tuple (0.1, 2.0, 3.0);
+      Check_Tuple (4.0, 0.2, 1.5);
+      Near (Par (1.0E-5, 2.0E-5, 1.0), Far, 1.0E-9 * Far);
+      Near (Perp (1.0, 3.0, 1.0E9), (4.0 - Fn.Sqrt (10.0)) / 2.0, 1.0E-7);
+      Near (2.0 * Off (A, B), 4.0 * Off (B, A), 1.0E-13);
+      Near
+        (Off (A, B),
+         Off ((3.0, 4.0, -7.0, -5.0), (3.5, 5.5, -8.0, -6.0)),
+         1.0E-13);
+      Near
+        (Off (A, B),
+         Off (A, (0.5, 2.5, -1.0, 0.0)) + Off (A, (0.5, 2.5, 0.0, 1.0)),
+         1.0E-13);
+      Near (5.25 * Bend (C, E), 1.5 * Bend (E, C));
+      Near
+        (Bend (C, E),
+         Bend (C, (0.5, 1.0, -0.5, 1.0)) + Bend (C, (1.0, 1.5, -0.5, 1.0)));
+      Near
+        (Bend (C, E),
+         Bend (C, (0.5, 1.5, -0.5, 0.0)) + Bend (C, (0.5, 1.5, 0.0, 1.0)));
+      Assert
+        (P.Parallel_Rectangles (-1.0, V.Nan, 0.0).Failure.Name = "a"
+         and then P.Parallel_Rectangles (1.0, V.Nan, 0.0).Failure.Name = "b"
+         and then P.Perpendicular_Rectangles (1.0, 1.0, 0.0).Failure.Name = "l"
+         and then P.Parallel_Rectangles (0.25, V.Max, 1.0).Kind = No_Value,
+         "rectangle order and overflow");
+   end Rectangles;
    generic
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
@@ -241,6 +357,7 @@ package body View_Tests is
       R : constant D.Result :=
         Call ("coaxial_disks", [-1.0, D.Nan, 0.0, 1.0, 1.0]);
    begin
+      Rectangles;
       Geometry_Double;
       Geometry_Single;
       Assert
