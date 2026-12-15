@@ -2,7 +2,7 @@
 
 with Ada.Characters.Handling;
 with Ada.Characters.Latin_1;
-with Ada.Direct_IO;
+with Ada.Text_IO;
 with Interfaces.C;
 with Interfaces;
 with Ada.Unchecked_Conversion;
@@ -36,11 +36,8 @@ package body Fixture_Reader is
          raise Fixture_Error with "bad number '" & Field & "'";
       end if;
       return
-        Long_Float
-          (C_Strtod (Interfaces.C.To_C (Low), System.Null_Address));
+        Long_Float (C_Strtod (Interfaces.C.To_C (Low), System.Null_Address));
    end Number;
-
-   function Split (Line : String) return Field_Vectors.Vector;
 
    function Split (Line : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
@@ -56,71 +53,56 @@ package body Fixture_Reader is
       return Result;
    end Split;
 
-   function Parse (Text, Name : String; Line_Skipped : Boolean := False)
-     return Table
-   is
-      pragma Unreferenced (Line_Skipped);
-      Result  : Table;
-      First   : Positive := Text'First;
-      Line_No : Natural := 0;
-
-      procedure Take (Line : String);
-
-      procedure Take (Line : String) is
-      begin
-         Line_No := Line_No + 1;
-         if Line'Length > 0 and then Line (Line'First) = '#' then
-            return;
-         end if;
-         declare
-            Fields : constant Field_Vectors.Vector := Split (Line);
-         begin
-            if Result.Columns.Is_Empty then
-               Result.Columns := Fields;
-            elsif Fields.Length /= Result.Columns.Length then
-               raise Fixture_Error
-                 with Name & ":" & Natural'Image (Line_No) & ": got"
-                      & Ada.Containers.Count_Type'Image (Fields.Length)
-                      & " fields, want"
-                      & Ada.Containers.Count_Type'Image
-                          (Result.Columns.Length);
-            else
-               Result.Rows.Append (Fields);
-            end if;
-         end;
-      end Take;
+   procedure Add (T : in out Table; Line, Name : String; No : Positive) is
+      Fields : Field_Vectors.Vector;
    begin
-      Result.Name := To_Unbounded_String (Name);
+      if Line'Length > 0 and then Line (Line'First) = '#' then
+         return;
+      end if;
+      Fields := Split (Line);
+      if T.Columns.Is_Empty then
+         T.Columns := Fields;
+      elsif Fields.Length /= T.Columns.Length then
+         raise Fixture_Error
+           with Name & ":" & Positive'Image (No) & ": got"
+                & Ada.Containers.Count_Type'Image (Fields.Length)
+                & " fields, want"
+                & Ada.Containers.Count_Type'Image (T.Columns.Length);
+      else
+         T.Rows.Append (Fields);
+      end if;
+   end Add;
+
+   function Parse (Text, Name : String) return Table is
+      Result : Table;
+      First  : Positive := Text'First;
+      No     : Natural := 0;
+   begin
       for I in Text'Range loop
          if Text (I) = Ada.Characters.Latin_1.LF then
-            Take (Text (First .. I - 1));
+            No := No + 1;
+            Add (Result, Text (First .. I - 1), Name, No);
             First := I + 1;
          end if;
       end loop;
       if First <= Text'Last then
-         Take (Text (First .. Text'Last));
-      end if;
-      if Result.Columns.Is_Empty then
-         raise Fixture_Error with Name & ": no column line";
+         Add (Result, Text (First .. Text'Last), Name, No + 1);
       end if;
       return Result;
    end Parse;
 
    function Read (Path : String) return Table is
-      package Char_IO is new Ada.Direct_IO (Character);
-      File : Char_IO.File_Type;
+      File   : Ada.Text_IO.File_Type;
+      Result : Table;
+      No     : Natural := 0;
    begin
-      Char_IO.Open (File, Char_IO.In_File, Path);
-      declare
-         Size : constant Natural := Natural (Char_IO.Size (File));
-         Text : String (1 .. Size);
-      begin
-         for I in Text'Range loop
-            Char_IO.Read (File, Text (I));
-         end loop;
-         Char_IO.Close (File);
-         return Parse (Text, Path);
-      end;
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         No := No + 1;
+         Add (Result, Ada.Text_IO.Get_Line (File), Path, No);
+      end loop;
+      Ada.Text_IO.Close (File);
+      return Result;
    end Read;
 
    function Col (T : Table; Name : String) return Natural is

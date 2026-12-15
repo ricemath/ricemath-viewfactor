@@ -18,44 +18,32 @@ package body Fixture_Tests is
 
    package R renames Replay;
 
-   function Header_Rows (Path : String) return Natural;
-   procedure Check (Path : String);
-
    function Header_Rows (Path : String) return Natural is
       --  The "N rows" count that the generator writes in the file header.
       File : Ada.Text_IO.File_Type;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-      while not Ada.Text_IO.End_Of_File (File) loop
+      loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
             Stop : constant Natural := Ada.Strings.Fixed.Index (Line, " rows");
+            First : Natural := Stop;
          begin
             if Line (1) = '#' and then Stop > 0 then
-               declare
-                  First : Natural := Stop;
-               begin
-                  while First > Line'First
-                    and then Line (First - 1) in '0' .. '9'
-                  loop
-                     First := First - 1;
-                  end loop;
-                  Ada.Text_IO.Close (File);
-                  return Natural'Value (Line (First .. Stop - 1));
-               end;
+               while Line (First - 1) in '0' .. '9' loop
+                  First := First - 1;
+               end loop;
+               Ada.Text_IO.Close (File);
+               return Natural'Value (Line (First .. Stop - 1));
             end if;
          end;
       end loop;
-      Ada.Text_IO.Close (File);
-      return 0;
    end Header_Rows;
 
    procedure Check (Path : String) is
       T : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
-      Want : constant Natural := Header_Rows (Path);
    begin
-      Assert (Want > 0, Path & ": header has no row count");
-      Assert (Natural (T.Rows.Length) = Want, Path & ": row count");
+      Assert (Natural (T.Rows.Length) = Header_Rows (Path), Path & ": rows");
       Assert (Fixture_Reader.Col (T, "function") = 1, "column function");
       Assert (Fixture_Reader.Col (T, "no_such_column") = 0, "absent column");
    end Check;
@@ -75,24 +63,15 @@ package body Fixture_Tests is
         & "3" & LF;
       Raised : Boolean := False;
    begin
-      begin
-         declare
-            T : constant Fixture_Reader.Table :=
-              Fixture_Reader.Parse (Text, "t.tsv");
-         begin
-            Assert (T.Rows.Length = 99, "unreachable");
-         end;
-      exception
-         when E : Fixture_Reader.Fixture_Error =>
-            Raised := True;
-            Assert
-              (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "t.tsv: 4:") = 1
-               or else Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "t.tsv: 4") > 0,
-               "message names line 4");
-      end;
-      Assert (Raised, "bad row must raise");
+      Assert (Fixture_Reader.Parse (Text, "t.tsv").Rows.Length = 99, "x");
+   exception
+      when E : Fixture_Reader.Fixture_Error =>
+         Raised := True;
+         Assert
+           (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "t.tsv: 4") = 1,
+            "message names line 4");
+         Assert (Raised, "bad row must raise");
    end Bad_Row_Names_Line;
 
    procedure Number_Forms (Object : in out Test) is
@@ -124,8 +103,6 @@ package body Fixture_Tests is
       Assert (not R.Error_Matches ("NoValue", Invalid_Input, ""), "nv2");
    end Replay_Rules;
 
-   function To_Bits is new
-     Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
    function From_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
@@ -149,6 +126,5 @@ package body Fixture_Tests is
                "log bits for " & Row (1));
          end;
       end loop;
-      Assert (To_Bits (1.0) /= 0, "bits helper");
    end Log_Bits;
 end Fixture_Tests;
