@@ -77,7 +77,8 @@ package body Two_D_Tests is
       for Row of T.Rows loop
          if Is_Two_D (Row (Fc)) then
             declare
-               A : View_Tests.Arguments (1 .. 5) := [others => 1.0];
+               Name : constant String := Row (Fc);
+               A    : View_Tests.Arguments (1 .. 5) := [others => 1.0];
                function N (Name : String) return Long_Float
                is (Rd.Number (Row (Rd.Col (T, Name))));
             begin
@@ -94,7 +95,7 @@ package body Two_D_Tests is
                   end;
                end loop;
                declare
-                  R     : constant V.Result := Run (Row (Fc), A);
+                  R     : constant V.Result := Run (Name, A);
                   Has_X : constant Boolean := not Rd.Is_Absent (Row (Xc));
                begin
                   if Row (Ec) /= "-" then
@@ -106,7 +107,7 @@ package body Two_D_Tests is
                            (if R.Kind = Invalid_Input
                             then R.Failure.Name
                             else "")),
-                        Row (Fc) & " error");
+                        Name & " error");
                   else
                      X_Count := X_Count + Boolean'Pos (Has_X);
                      Assert
@@ -119,7 +120,7 @@ package body Two_D_Tests is
                                     N ("k")
                                     * Long_Float (V.Epsilon)
                                     * N ("scale")),
-                        Row (Fc) & A (1)'Image);
+                        Name & A (1)'Image);
                   end if;
                end;
             end;
@@ -342,9 +343,8 @@ package body Two_D_Tests is
          and then R.Failure.Reason = Reason,
          Name);
    end Bad;
-   --  Given bad inputs, when checked, the first name and reason match Rust.
-   procedure Errors (Object : in out Test) is
-      pragma Unreferenced (Object);
+   procedure Error_Order;
+   procedure Error_Order is
    begin
       Bad
         ("crossed_strings",
@@ -371,6 +371,12 @@ package body Two_D_Tests is
          [1.0, 2.0, 1.0, 0.0, 0.0],
          "b2",
          "must be greater than b1");
+   end Error_Order;
+   --  Given bad inputs, when checked, the first name and reason match Rust.
+   procedure Errors (Object : in out Test) is
+      pragma Unreferenced (Object);
+   begin
+      Error_Order;
       for Angle of Numbers'[0.0, D.Pi] loop
          Bad
            ("strips_common_edge",
