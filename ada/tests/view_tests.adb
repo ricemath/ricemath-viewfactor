@@ -140,7 +140,6 @@ package body View_Tests is
       Sc   : constant Natural := Rd.Col (T, "scale");
       Kc   : constant Natural := Rd.Col (T, "k");
       Xc   : constant Natural := Rd.Col (T, "x");
-      A1   : constant Natural := Rd.Col (T, "a1");
       Seen : Natural := 0;
       function Call is new Eval (Number, V);
       function Wide is new Eval (Long_Float, D);
@@ -182,10 +181,16 @@ package body View_Tests is
             then
                Seen := Seen + 1;
                for I in A'Range loop
-                  if A1 + I - 1 < Ec and then Row (A1 + I - 1) /= "-" then
-                     A (I) :=
-                       Long_Float (Number (Rd.Number (Row (A1 + I - 1))));
-                  end if;
+                  declare
+                     Column : constant Natural :=
+                       Rd.Col
+                         (T, "a" & Character'Val (Character'Pos ('0') + I));
+                  begin
+                     if Column /= 0 and then Row (Column) /= "-" then
+                        A (I) :=
+                          Long_Float (Number (Rd.Number (Row (Column))));
+                     end if;
+                  end;
                end loop;
                declare
                   R : constant V.Result := Call (Name, A);
