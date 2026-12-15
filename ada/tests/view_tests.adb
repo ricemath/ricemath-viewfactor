@@ -17,12 +17,10 @@ package body View_Tests is
    package S renames Ricemath_Viewfactor.Single;
    function Eval (Name : String; A : Arguments) return V.Result is
       package Cylinders is new V.Cylinder_Enclosure;
-      use Cylinders;
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
-      use Disks, Elements;
       package Spheres is new V.Sphere_Views;
-      use Spheres;
+      use Cylinders, Disks, Elements, Spheres;
       package P is new V.Rectangle_Pairs;
       package O is new V.Offset_Rectangles;
       function Rect (I : Positive) return V.Rect
