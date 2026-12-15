@@ -218,7 +218,24 @@ package body View_Tests is
                                              * N (Kc)
                                              * Long_Float (V.Epsilon)
                                              * N (Sc))),
-                     Name & " " & Long_Float'Image (A (1)));
+                     Name
+                     & " "
+                     & Number'Machine_Mantissa'Image
+                     & " args "
+                     & A (1)'Image
+                     & A (2)'Image
+                     & A (3)'Image
+                     & " kind "
+                     & R.Kind'Image
+                     & (if R.Kind = Success
+                        then
+                          " got "
+                          & R.Value'Image
+                          & " oracle "
+                          & Row (Oc)
+                          & " k "
+                          & Row (Kc)
+                        else ""));
                end;
             end if;
          end;
