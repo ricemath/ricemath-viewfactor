@@ -89,7 +89,7 @@ package body Relation_Tests is
    procedure Double_File is new
      Check_File (Long_Float, Ricemath_Viewfactor.Double);
    procedure Single_File is new Check_File (Float, Ricemath_Viewfactor.Single);
-   --  Given generated rows, when both precisions replay, then O/X and errors match.
+   --  Given generated rows, when replayed, then O/X and errors match.
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
@@ -180,7 +180,7 @@ package body Relation_Tests is
      Check_Properties (Long_Float, Ricemath_Viewfactor.Double);
    procedure Single_Properties is new
      Check_Properties (Float, Ricemath_Viewfactor.Single);
-   --  Given valid and boundary inputs, when relations run, then Rust properties hold.
+   --  Given boundary inputs, when evaluated, then Rust properties hold.
    procedure Properties (Object : in out Test) is
       pragma Unreferenced (Object);
    begin

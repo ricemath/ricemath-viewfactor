@@ -55,6 +55,7 @@ is
          then Ok (Zero)
          else Missing ("the known view factors sum to more than 1"));
    end Summation_Remainder;
+   function Exchange_Inputs (E1, E2, A1, A2, F12 : Real) return Result;
    function Exchange_Inputs (E1, E2, A1, A2, F12 : Real) return Result is
       Check : constant Result :=
         Emissivity ("e1", E1)
