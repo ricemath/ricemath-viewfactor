@@ -4,6 +4,8 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 ## Unreleased
 
+- New cargo feature `simd` (off by default): AVX2 kernels for the batch functions on x86-64. The processor is checked at run time. Each result has the bits of the scalar function. The feature needs Rust 1.87. `batch::force_scalar_kernel` forces the scalar kernel.
+
 - No change for users after the last release.
 
 ## JavaScript and TypeScript 0.1.1 (2026-12-12)
