@@ -208,6 +208,8 @@ package body View_Tests is
       pragma Unreferenced (Object);
       package Elements is new D.Element_Views;
       use Elements;
+      function Perp (D0, Y0, Y1, Z0, Z1 : Long_Float) return D.Result
+      renames Element_To_Perpendicular_Rectangle_Offset;
       function Call is new Eval (Long_Float, D);
       R : constant D.Result :=
         Call ("coaxial_disks", [-1.0, D.Nan, 0.0, 1.0, 1.0]);
@@ -254,15 +256,9 @@ package body View_Tests is
          < 1.0E-14,
          "rectangle tiling");
       Assert
-        (abs (Element_To_Perpendicular_Rectangle_Offset
-                (1.0, -0.5, 2.0, 0.2, 3.0)
-                .Value
-              - Element_To_Perpendicular_Rectangle_Offset
-                  (1.0, -0.5, 2.0, 0.2, 1.0)
-                  .Value
-              - Element_To_Perpendicular_Rectangle_Offset
-                  (1.0, -0.5, 2.0, 1.0, 3.0)
-                  .Value)
+        (abs (Perp (1.0, -0.5, 2.0, 0.2, 3.0).Value
+              - Perp (1.0, -0.5, 2.0, 0.2, 1.0).Value
+              - Perp (1.0, -0.5, 2.0, 1.0, 3.0).Value)
          < 1.0E-14,
          "perpendicular tiles");
    end Properties;
