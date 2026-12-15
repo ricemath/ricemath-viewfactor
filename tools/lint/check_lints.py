@@ -245,6 +245,35 @@ def expect_lints(attr: str) -> int:
     return len(re.findall(r"[A-Za-z_][\w:]*", names))
 
 
+UNSAFE_LINES = (
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+)
+SIMD_MOD = re.compile(
+    r'#\[cfg\(feature = "simd"\)\]\s*#\[cfg_attr\([^\]]*?\bexpect\(unsafe_code,[^\]]*\]\s*mod simd;'
+)
+
+
+def unsafe_policy(root: pathlib.Path) -> list[str]:
+    """The two unsafe_code lines of src/lib.rs, and the one expect on `mod simd;`."""
+    faults = []
+    lib = root / "src" / "lib.rs"
+    text = lib.read_text(encoding="utf-8") if lib.is_file() else ""
+    lines = [line.strip() for line in text.splitlines()]
+    for want in UNSAFE_LINES:
+        if want not in lines:
+            faults.append(f"src/lib.rs: needs the line {want}")
+    if len(SIMD_MOD.findall(text)) != 1:
+        faults.append(
+            'src/lib.rs: needs one expect(unsafe_code, ...) on "mod simd;" after #[cfg(feature = "simd")]'
+        )
+    for path in files(root / "src", (".rs",)) if (root / "src").is_dir() else []:
+        n = len(re.findall(r"\bexpect\s*\(\s*unsafe_code\b", path.read_text(encoding="utf-8")))
+        if path != lib and n:
+            faults.append(f"{path.relative_to(root).as_posix()}: an expect(unsafe_code) outside src/lib.rs")
+    return faults
+
+
 def rule_r1(root: pathlib.Path) -> list[str]:
     """R1: the lint tables of the root Cargo.toml, the [lints] of each member, forbid(unsafe)."""
     faults = []
@@ -262,9 +291,7 @@ def rule_r1(root: pathlib.Path) -> list[str]:
             faults.append(
                 f"{path.relative_to(root)}: needs [lints] workspace = true and no [lints.*]"
             )
-    lib = root / "src" / "lib.rs"
-    if not lib.is_file() or "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs #![forbid(unsafe_code)]")
+    faults.extend(unsafe_policy(root))
     return faults
 
 
@@ -395,7 +422,7 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test(root: pathlib.Path) -> list[str]:
-    """R6: a copy passes, and each of three faults makes it fail."""
+    """R6: a copy passes, and each fault makes it fail."""
     faults = []
     mutations = [
         ("src/lib.rs", lambda t: t + "\n#[allow(dead_code)]\nfn self_test_probe() {}\n"),
@@ -408,6 +435,13 @@ def self_test(root: pathlib.Path) -> list[str]:
             lambda t: (
                 t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn self_test_probe() {}\n'
             ),
+        ),
+        ("src/lib.rs", lambda t: t.replace(UNSAFE_LINES[1] + "\n", "#![deny(unsafe_code)]\n")),
+        ("src/lib.rs", lambda t: t.replace(UNSAFE_LINES[1] + "\n", "")),
+        ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n#[cfg_attr', "#[cfg_attr")),
+        (
+            "src/batch.rs",
+            lambda t: t + '\n#[expect(unsafe_code, reason = "x")]\nfn self_test_probe() {}\n',
         ),
     ]
     with tempfile.TemporaryDirectory() as tmp:
@@ -434,7 +468,7 @@ def main() -> None:
             print(f"check_lints: {f}")
         if faults:
             sys.exit(1)
-        print("lint standard v1: self-test ok (a clean copy passes; 3 mutations fail)")
+        print("lint standard v1: self-test ok (a clean copy passes; 7 mutations fail)")
         return
     faults, n = check(root)
     for f in faults:
