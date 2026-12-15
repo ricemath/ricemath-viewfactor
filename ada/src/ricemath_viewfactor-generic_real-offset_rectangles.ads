@@ -1,8 +1,9 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because these formulas use floating-point arithmetic.
+
 generic
-package Ricemath_Viewfactor.Generic_Real.Offset_Rectangles
-  with SPARK_Mode => Off
+package Ricemath_Viewfactor.Generic_Real.Offset_Rectangles with
+    SPARK_Mode => Off
 is
    --  F=sum((-1)^(i+j+k+m)*g(u_k-x_i,v_m-y_j))/(2*pi*A1),
    --  after division by z. g=x*hy*atan(x/hy)+y*hx*atan(y/hx)
