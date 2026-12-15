@@ -44,7 +44,7 @@ fn version_and_readme_list_every_public_function() {
         assert!(
             table
                 .lines()
-                .any(|line| line.starts_with('|') && line.contains(function)),
+                .any(|line| line.starts_with("- [") && line.contains(function)),
             "function table must name {function}"
         );
     }
