@@ -66,19 +66,11 @@ package body Sphere_Tests is
            [0.1, 0.3, 2.0, 0.0, 0.0],
            [4.0, 0.2, 1.5, 0.0, 0.0]]
       loop
-         Tiles := 0.0;
-         for I in 0 .. 1 loop
-            for J in 0 .. 1 loop
-               Tiles :=
-                 Tiles
-                 + Rect
-                     (Long_Float (I - 1) * A (1),
-                      Long_Float (I) * A (1),
-                      Long_Float (J - 1) * A (2),
-                      Long_Float (J) * A (2),
-                      A (3));
-            end loop;
-         end loop;
+         Tiles :=
+           Rect (-A (1), 0.0, -A (2), 0.0, A (3))
+           + Rect (-A (1), 0.0, 0.0, A (2), A (3))
+           + Rect (0.0, A (1), -A (2), 0.0, A (3))
+           + Rect (0.0, A (1), 0.0, A (2), A (3));
          Near (Tiles, 4.0 * Corner (A (1), A (2), A (3)));
          Near (Annulus (0.0, A (1), A (3)), Disk (A (1), A (3)));
       end loop;
