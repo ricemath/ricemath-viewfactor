@@ -161,17 +161,12 @@ package body View_Tests is
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
       use Disks, Elements;
-      function Disk_Offset (R, H, E : Number) return V.Result
-      renames Elements.Element_To_Parallel_Disk_Offset;
-      function Annulus_Offset (Ri, Ro, H, E : Number) return V.Result
-      renames Elements.Element_To_Parallel_Annulus_Offset;
       type Grid is array (Positive range <>) of Number;
-      Tolerance : constant Number := 64.0 * V.Epsilon;
-      Previous  : Number := 0.0;
-      procedure Near (Left, Right : Number; Label : String);
-      procedure Near (Left, Right : Number; Label : String) is
+      Previous : Number := 0.0;
+      procedure Near (Delta : Number);
+      procedure Near (Delta : Number) is
       begin
-         Assert (abs (Left - Right) <= Tolerance, Label);
+         Assert (abs Delta <= 64.0 * V.Epsilon, "geometry delta" & Delta'Image);
       end Near;
    begin
       for R of Grid'[0.1, 1.0, 10.0, 1.0E4] loop
@@ -180,49 +175,30 @@ package body View_Tests is
          begin
             Assert (F >= Previous and then F <= 1.0, "disk monotonicity");
             Previous := F;
-            Near
-              (F,
-               R * R * Coaxial_Disks (R, 1.0, 1.0).Value,
-               "disk reciprocity");
-            Assert
-              (Disk_To_Coaxial_Annulus (1.0, -0.0, R, 1.0).Value = F,
-               "zero hole disk");
+            Near (F - R * R * Coaxial_Disks (R, 1.0, 1.0).Value);
+            Assert (Disk_To_Coaxial_Annulus (1.0, -0.0, R, 1.0).Value = F,
+                    "zero hole disk");
          end;
       end loop;
       for H of Grid'[0.01, 0.5, 2.0, 100.0] loop
-         declare
-            F     : constant Number :=
-              Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 1.5, H).Value;
-            G     : constant Number :=
-              Annulus_To_Coaxial_Annulus (0.4, 1.5, 0.2, 1.0, H).Value;
-            Split : constant Number :=
-              Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 0.95, H).Value
-              + Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.95, 1.5, H).Value;
-         begin
-            Near (0.96 * F, 2.09 * G, "ring reciprocity");
-            Near (F, Split, "target ring split");
-            Near
-              (Annulus_To_Coaxial_Disk (0.0, 1.0, 2.0, H).Value,
-               Coaxial_Disks (1.0, 2.0, H).Value,
-               "source disk limit");
-         end;
+         Near (0.96 * Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 1.5, H).Value
+               - 2.09 * Annulus_To_Coaxial_Annulus (0.4, 1.5, 0.2, 1.0, H).Value);
+         Near (Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 1.5, H).Value
+               - Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 0.95, H).Value
+               - Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.95, 1.5, H).Value);
+         Near (Annulus_To_Coaxial_Disk (0.0, 1.0, 2.0, H).Value
+               - Coaxial_Disks (1.0, 2.0, H).Value);
       end loop;
       for H of Grid'[1.0E-6, 0.2, 1.0, 1.0E6] loop
          for E of Grid'[0.0, 0.5, 1.0, 2.0, 10.0] loop
-            declare
-               F : constant Number := Disk_Offset (1.0, H, E).Value;
-            begin
-               Near
-                 (Annulus_Offset (0.5, 1.0, H, E).Value
-                  + Disk_Offset (0.5, H, E).Value,
-                  F,
-                  "off axis additivity");
-               if E >= 1.0 and then Number'Machine_Mantissa > 24 then
-                  Assert
-                    (Disk_Offset (1.0, H, E + 1.0).Value < F,
-                     "off axis decay");
-               end if;
-            end;
+            Near (Element_To_Parallel_Annulus_Offset (0.5, 1.0, H, E).Value
+                  + Element_To_Parallel_Disk_Offset (0.5, H, E).Value
+                  - Element_To_Parallel_Disk_Offset (1.0, H, E).Value);
+            if E >= 1.0 and then Number'Machine_Mantissa > 24 then
+               Assert (Element_To_Parallel_Disk_Offset (1.0, H, E + 1.0).Value
+                       < Element_To_Parallel_Disk_Offset (1.0, H, E).Value,
+                       "off axis decay");
+            end if;
          end loop;
       end loop;
    end Geometry;
@@ -232,54 +208,36 @@ package body View_Tests is
       pragma Unreferenced (Object);
       package Elements is new D.Element_Views;
       use Elements;
-      function Parallel (A, B, C : Long_Float) return D.Result
-      renames Elements.Element_To_Parallel_Rectangle;
-      function Perpendicular (A, B, C : Long_Float) return D.Result
-      renames Elements.Element_To_Perpendicular_Rectangle;
-      function Coaxial (R, H : Long_Float) return D.Result
-      renames Elements.Element_To_Coaxial_Disk;
-      function Parallel_Offset (X0, X1, Y0, Y1, C : Long_Float) return D.Result
-      renames Elements.Element_To_Parallel_Rectangle_Offset;
-      function Perp_Offset (D0, Y0, Y1, Z0, Z1 : Long_Float) return D.Result
-      renames Elements.Element_To_Perpendicular_Rectangle_Offset;
+      function Offset (X0, X1, Y0, Y1, C : Long_Float) return D.Result
+        renames Element_To_Parallel_Rectangle_Offset;
       function Perp (D0, Y0, Y1, Z0, Z1 : Long_Float) return D.Result
-      renames Perp_Offset;
+        renames Element_To_Perpendicular_Rectangle_Offset;
+      type Grid is array (Positive range <>) of Long_Float;
       function Call is new Eval (Long_Float, D);
-      R : constant D.Result :=
-        Call ("coaxial_disks", [-1.0, D.Nan, 0.0, 1.0, 1.0]);
-      P : constant Long_Float :=
-        Parallel_Offset (-0.5, 2.0, 0.2, 3.0, 1.0).Value;
+      R : constant D.Result := Call ("coaxial_disks", [-1.0, D.Nan, 0.0, 1.0, 1.0]);
+      P : constant Long_Float := Offset (-0.5, 2.0, 0.2, 3.0, 1.0).Value;
    begin
-      Assert
-        (abs (4.0 * Parallel (1.0E8, 1.0E8, 1.0).Value - 1.0) <= 1.0E-7,
-         "plane limit");
-      Assert (abs (Coaxial (1.0E8, 1.0).Value - 1.0) <= 1.0E-15, "large disk");
-      Assert
-        (abs (2.0 * Perpendicular (1.0E8, 1.0E8, 1.0E-8).Value - 0.5)
-         <= 1.0E-7,
-         "perpendicular limit");
       Geometry_Double;
       Geometry_Single;
-      Assert
-        (R.Kind = Invalid_Input and then R.Failure.Name = "r1",
-         "first error precedes nan and zero");
-      Assert
-        (abs (P - Parallel_Offset (-2.0, 0.5, 0.2, 3.0, 1.0).Value) < 1.0E-14,
-         "x reflection");
-      Assert
-        (abs (P - Parallel_Offset (-0.5, 2.0, -3.0, -0.2, 1.0).Value)
-         < 1.0E-14,
-         "y reflection");
-      Assert
-        (abs (Parallel_Offset (-1.0, 1.0, -2.0, 2.0, 3.0).Value
-              - 4.0 * Parallel (1.0, 2.0, 3.0).Value)
-         < 1.0E-14,
-         "rectangle tiling");
-      Assert
-        (abs (Perp (1.0, -0.5, 2.0, 0.2, 3.0).Value
-              - Perp (1.0, -0.5, 2.0, 0.2, 1.0).Value
-              - Perp (1.0, -0.5, 2.0, 1.0, 3.0).Value)
-         < 1.0E-14,
-         "perpendicular tiles");
+      Assert (abs (4.0 * Element_To_Parallel_Rectangle (1.0E8, 1.0E8, 1.0).Value
+                   - 1.0) <= 1.0E-7, "plane limit");
+      Assert (abs (Element_To_Coaxial_Disk (1.0E8, 1.0).Value - 1.0)
+              <= 1.0E-15, "large disk");
+      Assert (abs (2.0 * Element_To_Perpendicular_Rectangle
+                   (1.0E8, 1.0E8, 1.0E-8).Value - 0.5) <= 1.0E-7,
+              "perpendicular limit");
+      Assert (R.Kind = Invalid_Input and then R.Failure.Name = "r1",
+              "first error precedes nan and zero");
+      for Delta of Grid'
+        [P - Offset (-2.0, 0.5, 0.2, 3.0, 1.0).Value,
+         P - Offset (-0.5, 2.0, -3.0, -0.2, 1.0).Value,
+         Offset (-1.0, 1.0, -2.0, 2.0, 3.0).Value
+         - 4.0 * Element_To_Parallel_Rectangle (1.0, 2.0, 3.0).Value,
+         Perp (1.0, -0.5, 2.0, 0.2, 3.0).Value
+         - Perp (1.0, -0.5, 2.0, 0.2, 1.0).Value
+         - Perp (1.0, -0.5, 2.0, 1.0, 3.0).Value]
+      loop
+         Assert (abs Delta < 1.0E-14, "reflection or tiling" & Delta'Image);
+      end loop;
    end Properties;
 end View_Tests;
