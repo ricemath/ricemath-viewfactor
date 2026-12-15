@@ -6,6 +6,7 @@ mod tests {
     fn measured_table_covers_each_batch_and_size() -> Result<(), Box<dyn core::error::Error>> {
         // Given the document, when its table is read, then every case has three timings.
         let doc = std::fs::read_to_string("docs/benchmarks.md")?;
+        assert!(doc.contains("| Function | Type | Elements | Scalar loop | Scalar batch | SIMD batch |\n|---|---|---:|---:|---:|---:|"));
         let mut rows = doc.lines().filter(|line| line.starts_with("| `"));
         for function in ["concentric_spheres", "reciprocity", "two_surface_exchange"] {
             for kind in ["f32", "f64"] {
@@ -191,7 +192,7 @@ mod program {
 
 #[cfg(feature = "simd")]
 #[test]
-#[ignore = "timing run: cargo bench --features simd --bench batch -- --ignored --nocapture"]
+#[ignore = "timing run: cargo bench --features simd --bench batch -- --test --ignored --nocapture"]
 fn benchmark() -> Result<(), Box<dyn core::error::Error>> {
     program::run()
 }
