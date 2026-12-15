@@ -1,15 +1,13 @@
 with Ada.Command_Line;
-with AUnit.Reporter.Text;
-with AUnit.Run;
-with AUnit.Test_Caller;
-with AUnit.Test_Suites;
-with Foundation_Tests;
+with AUnit.Reporter.Text, AUnit.Run, AUnit.Test_Caller, AUnit.Test_Suites;
+with Foundation_Tests, Fixture_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
 
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
 
+   package FC is new AUnit.Test_Caller (Fixture_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -22,6 +20,15 @@ procedure Run_Tests is
         (Caller.Create ("errors", Foundation_Tests.Error_Text'Access));
       Result.Add_Test
         (Caller.Create ("constants", Foundation_Tests.Constants_Match'Access));
+      Result.Add_Test
+        (FC.Create ("row counts", Fixture_Tests.Row_Counts'Access));
+      Result.Add_Test
+        (FC.Create ("bad row", Fixture_Tests.Bad_Row_Names_Line'Access));
+      Result.Add_Test
+        (FC.Create ("numbers", Fixture_Tests.Number_Forms'Access));
+      Result.Add_Test
+        (FC.Create ("replay rules", Fixture_Tests.Replay_Rules'Access));
+      Result.Add_Test (FC.Create ("log bits", Fixture_Tests.Log_Bits'Access));
       return Result;
    end Suite;
 
