@@ -391,7 +391,7 @@ cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 
 step "ARM64 NEON kernels (clippy, and the batch tests under qemu-aarch64)"
 if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1 \
-  && rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu; then
+  && [ -d "$(rustc --print target-libdir --target aarch64-unknown-linux-gnu 2>/dev/null)" ]; then
   cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
   cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch \
     --config 'target.aarch64-unknown-linux-gnu.linker="aarch64-linux-gnu-gcc"' \
