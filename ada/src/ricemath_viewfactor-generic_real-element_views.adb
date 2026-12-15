@@ -95,27 +95,24 @@ is
    function Element_To_Coaxial_Disk (R, H : Real) return Result is
       Checks : constant Result :=
         Check_Positive ("r", R) and Check_Positive ("h", H);
-      X, T   : Real;
+
    begin
       if Checks.Kind /= Success then
          return Checks;
       end if;
-      X := R / H;
-      T := X * X;
-      return Finite_Value (T / (One + T));
+      return Finite_Value (((R / H) * (R / H)) / (One + (R / H) * (R / H)));
    end Element_To_Coaxial_Disk;
    function Element_To_Sphere (R, D : Real) return Result is
       Checks : constant Result :=
         Check_Positive ("r", R)
         and Check_Positive ("d", D)
         and Require (D > R, "d", "must be greater than r");
-      T      : Real;
+
    begin
       if Checks.Kind /= Success then
          return Checks;
       end if;
-      T := R / D;
-      return Finite_Value (T * T);
+      return Finite_Value ((R / D) * (R / D));
    end Element_To_Sphere;
    function Element_To_Parallel_Rectangle_Offset
      (X0, X1, Y0, Y1, C : Real) return Result

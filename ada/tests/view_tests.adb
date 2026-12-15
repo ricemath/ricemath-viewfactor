@@ -161,6 +161,10 @@ package body View_Tests is
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
       use Disks, Elements;
+      function Disk_Offset (R, H, E : Number) return V.Result
+      renames Elements.Element_To_Parallel_Disk_Offset;
+      function Annulus_Offset (Ri, Ro, H, E : Number) return V.Result
+      renames Elements.Element_To_Parallel_Annulus_Offset;
       type Grid is array (Positive range <>) of Number;
       Tolerance : constant Number := 64.0 * V.Epsilon;
       Previous  : Number := 0.0;
@@ -236,7 +240,7 @@ package body View_Tests is
       renames Elements.Element_To_Coaxial_Disk;
       function Parallel_Offset (X0, X1, Y0, Y1, C : Long_Float) return D.Result
       renames Elements.Element_To_Parallel_Rectangle_Offset;
-      function Perp_Offset (D, Y0, Y1, Z0, Z1 : Long_Float) return D.Result
+      function Perp_Offset (D0, Y0, Y1, Z0, Z1 : Long_Float) return D.Result
       renames Elements.Element_To_Perpendicular_Rectangle_Offset;
       function Perp (D0, Y0, Y1, Z0, Z1 : Long_Float) return D.Result
       renames Perp_Offset;
