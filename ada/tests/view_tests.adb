@@ -28,6 +28,7 @@ package body View_Tests is
       Xc   : constant Natural := Rd.Col (T, "x");
       A1   : constant Natural := Rd.Col (T, "a1");
       Seen : Natural := 0;
+      function Eval (Name : String; A : Arguments) return V.Result;
       function Eval (Name : String; A : Arguments) return V.Result is
          X : constant Number := Number (A (1));
          Y : constant Number := Number (A (2));
@@ -116,7 +117,8 @@ package body View_Tests is
    end Check_File;
    procedure Check_Double is new Check_File (Long_Float, D);
    procedure Check_Single is new Check_File (Float, S);
-   --  Given generated rows, when both types replay them, then O/X and errors pass.
+   --  Given generated rows, when both types replay them, then O/X and errors
+   --  pass.
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
       type Paths is array (Positive range <>) of Unbounded_String;

@@ -42,6 +42,16 @@ package Ricemath_Viewfactor.Generic_Real with SPARK_Mode => Off is
       end case;
    end record;
 private
+   function Is_Finite (Value : Real) return Boolean;
+   function Ok (Value : Real) return Result;
+   function Invalid (Name, Reason : String) return Result;
+   function Finite_Value (Value : Real) return Result;
+   function Check_Finite (Name : String; Value : Real) return Result;
+   function Check_Non_Negative (Name : String; Value : Real) return Result;
+   function Check_Positive (Name : String; Value : Real) return Result;
+   function Require (Valid : Boolean; Name, Reason : String) return Result;
+   function "and" (Left, Right : Result) return Result;
+   function Hypot (X, Y : Real) return Real;
    function To_Single is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
    function To_Double is new
