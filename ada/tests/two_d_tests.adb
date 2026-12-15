@@ -1,18 +1,155 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Viewfactor.Single, Ricemath_Viewfactor.Double;
-with View_Tests;
+with View_Tests, Fixture_Reader, Replay;
+with Ricemath_Viewfactor.Generic_Real.Strips_2D;
+with Ricemath_Viewfactor.Generic_Real.Tubes_2D;
 
 package body Two_D_Tests is
    use Ricemath_Viewfactor;
    package D renames Ricemath_Viewfactor.Double;
    package S renames Ricemath_Viewfactor.Single;
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
-   function Eval is new View_Tests.Eval (Long_Float, D);
-   function Single is new View_Tests.Eval (Float, S);
+   generic
+      type Number is digits <>;
+      with package V is new Ricemath_Viewfactor.Generic_Real (Number);
+   function Call (Name : String; A : View_Tests.Arguments) return V.Result;
+   function Call (Name : String; A : View_Tests.Arguments) return V.Result is
+      package Strips is new V.Strips_2D;
+      package Tubes is new V.Tubes_2D;
+      use Strips, Tubes;
+      X : constant Number := Number (A (1));
+      Y : constant Number := Number (A (2));
+      Z : constant Number := Number (A (3));
+      W : constant Number := Number (A (4));
+   begin
+      case Name is
+         when "crossed_strings"            =>
+            return Crossed_Strings (X, Y, Z);
+
+         when "parallel_strips"            =>
+            return Parallel_Strips (X, Y);
+
+         when "strips_common_edge"         =>
+            return Strips_Common_Edge (X, Y, Z);
+
+         when "parallel_strips_offset"     =>
+            return Parallel_Strips_Offset (X, Y, Z, W);
+
+         when "parallel_cylinders"         =>
+            return Parallel_Cylinders (X, Y);
+
+         when "concentric_cylinders"       =>
+            return Concentric_Cylinders (X, Y);
+
+         when "plane_to_tube_row"          =>
+            return Plane_To_Tube_Row (X, Y);
+
+         when "strip_to_cylinder"          =>
+            return Strip_To_Cylinder (X, Y, Z, W);
+
+         when "parallel_cylinders_unequal" =>
+            return Parallel_Cylinders_Unequal (X, Y, Z);
+
+         when others                       =>
+            raise Program_Error with Name;
+      end case;
+   end Call;
+   function Eval is new Call (Long_Float, D);
+   function Single is new Call (Float, S);
    subtype Args is View_Tests.Arguments (1 .. 5);
    type Grid is array (Positive range <>) of Args;
    type Numbers is array (Positive range <>) of Long_Float;
+   function Is_Two_D (Name : String) return Boolean
+   is (Name
+       in "crossed_strings"
+        | "parallel_strips"
+        | "strips_common_edge"
+        | "parallel_strips_offset"
+        | "parallel_cylinders"
+        | "concentric_cylinders"
+        | "plane_to_tube_row"
+        | "strip_to_cylinder"
+        | "parallel_cylinders_unequal");
+   generic
+      type Number is digits <>;
+      with package V is new Ricemath_Viewfactor.Generic_Real (Number);
+   procedure Check_File (Path : String; Expected, Errors, X_Rows : Natural);
+   procedure Check_File (Path : String; Expected, Errors, X_Rows : Natural) is
+      package Rd renames Fixture_Reader;
+      T                        : constant Rd.Table := Rd.Read (Path);
+      Fc                       : constant Natural := Rd.Col (T, "function");
+      Ec                       : constant Natural := Rd.Col (T, "error");
+      Xc                       : constant Natural := Rd.Col (T, "x");
+      Seen, Bad_Count, X_Count : Natural := 0;
+      function Run is new Call (Number, V);
+   begin
+      for Row of T.Rows loop
+         if Is_Two_D (Row (Fc)) then
+            declare
+               A : View_Tests.Arguments (1 .. 5) := [others => 1.0];
+               function N (Name : String) return Long_Float
+               is (Rd.Number (Row (Rd.Col (T, Name))));
+            begin
+               Seen := Seen + 1;
+               for I in A'Range loop
+                  declare
+                     C : constant Natural :=
+                       Rd.Col
+                         (T, "a" & Character'Val (Character'Pos ('0') + I));
+                  begin
+                     if C /= 0 and then Row (C) /= "-" then
+                        A (I) := Long_Float (Number (Rd.Number (Row (C))));
+                     end if;
+                  end;
+               end loop;
+               declare
+                  R     : constant V.Result := Run (Row (Fc), A);
+                  Has_X : constant Boolean := not Rd.Is_Absent (Row (Xc));
+               begin
+                  if Row (Ec) /= "-" then
+                     Bad_Count := Bad_Count + 1;
+                     Assert
+                       (Replay.Error_Matches
+                          (Row (Ec),
+                           R.Kind,
+                           (if R.Kind = Invalid_Input
+                            then R.Failure.Name
+                            else "")),
+                        Row (Fc) & " error");
+                  else
+                     X_Count := X_Count + Boolean'Pos (Has_X);
+                     Assert
+                       (R.Kind = Success
+                        and then Replay.Within_Bound
+                                   (Long_Float (R.Value),
+                                    N ("o"),
+                                    (if Has_X then N ("x") else 0.0),
+                                    Has_X,
+                                    N ("k")
+                                    * Long_Float (V.Epsilon)
+                                    * N ("scale")),
+                        Row (Fc) & A (1)'Image);
+                  end if;
+               end;
+            end;
+         end if;
+      end loop;
+      Assert
+        (Seen = Expected and then Bad_Count = Errors and then X_Count = X_Rows,
+         "all 2D rows, errors and quadrature rows: " & Path);
+   end Check_File;
+   procedure Check_Double is new Check_File (Long_Float, D);
+   procedure Check_Single is new Check_File (Float, S);
+   --  Given 2D fixtures, when replayed, both types meet bounds and named errors.
+   procedure Fixtures (Object : in out Test) is
+      pragma Unreferenced (Object);
+   begin
+      Check_Double ("tests/fixtures/values.tsv", 339, 97, 16);
+      Check_Single ("tests/fixtures/values_f32.tsv", 339, 97, 0);
+      Check_Double ("tests/data/unequal_tubes.tsv", 31, 6, 8);
+      Check_Single ("tests/data/unequal_tubes_f32.tsv", 31, 6, 0);
+   end Fixtures;
    function Value (Name : String; A : Args) return Long_Float
    is (Eval (Name, A).Value);
    procedure Near (X, Y : Long_Float; Bound : Long_Float := 1.0E-14);

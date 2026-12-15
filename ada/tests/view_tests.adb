@@ -6,8 +6,6 @@ with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
 with Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
 with Ricemath_Viewfactor.Generic_Real.Element_Views;
 with Ricemath_Viewfactor.Generic_Real.Sphere_Views;
-with Ricemath_Viewfactor.Generic_Real.Strips_2D;
-with Ricemath_Viewfactor.Generic_Real.Tubes_2D;
 
 with Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs;
 with Ricemath_Viewfactor.Generic_Real.Offset_Rectangles;
@@ -22,9 +20,7 @@ package body View_Tests is
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
       package Spheres is new V.Sphere_Views;
-      package Strips is new V.Strips_2D;
-      package Tubes is new V.Tubes_2D;
-      use Cylinders, Disks, Elements, Spheres, Strips, Tubes;
+      use Cylinders, Disks, Elements, Spheres;
       package P is new V.Rectangle_Pairs;
       package O is new V.Offset_Rectangles;
       function Rect (I : Positive) return V.Rect
@@ -95,24 +91,6 @@ package body View_Tests is
              ([X, Y, Z],
               [W, Q, Number (A (6))],
               [Number (A (7)), Number (A (8)), Number (A (9))]);
-      elsif Name = "crossed_strings" then
-         return Crossed_Strings (X, Y, Z);
-      elsif Name = "parallel_strips" then
-         return Parallel_Strips (X, Y);
-      elsif Name = "strips_common_edge" then
-         return Strips_Common_Edge (X, Y, Z);
-      elsif Name = "parallel_strips_offset" then
-         return Parallel_Strips_Offset (X, Y, Z, W);
-      elsif Name = "parallel_cylinders" then
-         return Parallel_Cylinders (X, Y);
-      elsif Name = "concentric_cylinders" then
-         return Concentric_Cylinders (X, Y);
-      elsif Name = "plane_to_tube_row" then
-         return Plane_To_Tube_Row (X, Y);
-      elsif Name = "strip_to_cylinder" then
-         return Strip_To_Cylinder (X, Y, Z, W);
-      elsif Name = "parallel_cylinders_unequal" then
-         return Parallel_Cylinders_Unequal (X, Y, Z);
       else
          raise Program_Error with "unknown view " & Name;
       end if;
@@ -124,14 +102,12 @@ package body View_Tests is
      (Path     : String;
       Expected : Natural;
       Cylinder : Boolean := False;
-      Sphere   : Boolean := False;
-      Strips   : Boolean := False);
+      Sphere   : Boolean := False);
    procedure Check_File
      (Path     : String;
       Expected : Natural;
       Cylinder : Boolean := False;
-      Sphere   : Boolean := False;
-      Strips   : Boolean := False)
+      Sphere   : Boolean := False)
    is
       T    : constant Rd.Table := Rd.Read (Path);
       Fc   : constant Natural := Rd.Col (T, "function");
@@ -140,6 +116,7 @@ package body View_Tests is
       Sc   : constant Natural := Rd.Col (T, "scale");
       Kc   : constant Natural := Rd.Col (T, "k");
       Xc   : constant Natural := Rd.Col (T, "x");
+      A1   : constant Natural := Rd.Col (T, "a1");
       Seen : Natural := 0;
       function Call is new Eval (Number, V);
       function Wide is new Eval (Long_Float, D);
@@ -149,19 +126,7 @@ package body View_Tests is
             Name : constant String := Row (Fc);
             A    : Arguments (1 .. 9) := [others => 1.0];
          begin
-            if (if Strips
-                then
-                  Name
-                  in "crossed_strings"
-                   | "parallel_strips"
-                   | "strips_common_edge"
-                   | "parallel_strips_offset"
-                   | "parallel_cylinders"
-                   | "concentric_cylinders"
-                   | "plane_to_tube_row"
-                   | "strip_to_cylinder"
-                   | "parallel_cylinders_unequal"
-                elsif Sphere
+            if (if Sphere
                 then
                   Name = "concentric_spheres"
                   or else (Name'Length > 7 and then Name (1 .. 7) = "sphere_")
@@ -181,16 +146,10 @@ package body View_Tests is
             then
                Seen := Seen + 1;
                for I in A'Range loop
-                  declare
-                     Column : constant Natural :=
-                       Rd.Col
-                         (T, "a" & Character'Val (Character'Pos ('0') + I));
-                  begin
-                     if Column /= 0 and then Row (Column) /= "-" then
-                        A (I) :=
-                          Long_Float (Number (Rd.Number (Row (Column))));
-                     end if;
-                  end;
+                  if A1 + I - 1 < Ec and then Row (A1 + I - 1) /= "-" then
+                     A (I) :=
+                       Long_Float (Number (Rd.Number (Row (A1 + I - 1))));
+                  end if;
                end loop;
                declare
                   R : constant V.Result := Call (Name, A);
@@ -223,24 +182,7 @@ package body View_Tests is
                                              * N (Kc)
                                              * Long_Float (V.Epsilon)
                                              * N (Sc))),
-                     Name
-                     & " "
-                     & Number'Machine_Mantissa'Image
-                     & " args "
-                     & A (1)'Image
-                     & A (2)'Image
-                     & A (3)'Image
-                     & " kind "
-                     & R.Kind'Image
-                     & (if R.Kind = Success
-                        then
-                          " got "
-                          & R.Value'Image
-                          & " oracle "
-                          & Row (Oc)
-                          & " k "
-                          & Row (Kc)
-                        else ""));
+                     Name & " " & Long_Float'Image (A (1)));
                end;
             end if;
          end;
@@ -266,15 +208,6 @@ package body View_Tests is
       Check_Double ("tests/fixtures/values.tsv", 105, Sphere => True);
       Check_Double ("tests/data/sphere_offset.tsv", 24, Sphere => True);
    end Sphere_Fixtures;
-   --  Given all 2D rows, when replayed, both precisions meet each row bound.
-   procedure Strips_Fixtures (Object : in out Test) is
-      pragma Unreferenced (Object);
-   begin
-      Check_Double ("tests/fixtures/values.tsv", 339, Strips => True);
-      Check_Single ("tests/fixtures/values_f32.tsv", 339, Strips => True);
-      Check_Double ("tests/data/unequal_tubes.tsv", 31, Strips => True);
-      Check_Single ("tests/data/unequal_tubes_f32.tsv", 31, Strips => True);
-   end Strips_Fixtures;
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
@@ -335,135 +268,5 @@ package body View_Tests is
       end loop;
       Check_Tuple (1.0, 2.0, 3.0);
       Check_Tuple (0.01, 5.0, 0.2);
-      Check_Tuple (40.0, 0.5, 7.0);
-      Check_Tuple (1.0, 2.0, 0.5);
-      Check_Tuple (1.0E-3, 4.0, 2.0);
-      Check_Tuple (300.0, 0.7, 1.0);
-      Check_Tuple (1.0, 1.0, 1.0);
-      Check_Tuple (2.0, 3.0, 1.0);
-      Check_Tuple (0.5, 1.5, 2.0);
-      Check_Tuple (0.1, 2.0, 3.0);
-      Check_Tuple (4.0, 0.2, 1.5);
-      Near (Par (1.0E-5, 2.0E-5, 1.0), Far, 1.0E-9 * Far);
-      Near (Perp (1.0, 3.0, 1.0E9), (4.0 - Fn.Sqrt (10.0)) / 2.0, 1.0E-7);
-      Near (2.0 * Off (A, B), 4.0 * Off (B, A), 1.0E-13);
-      Near
-        (Off (A, B),
-         Off ((3.0, 4.0, -7.0, -5.0), (3.5, 5.5, -8.0, -6.0)),
-         1.0E-13);
-      Near
-        (Off (A, B),
-         Off (A, (0.5, 2.5, -1.0, 0.0)) + Off (A, (0.5, 2.5, 0.0, 1.0)),
-         1.0E-13);
-      Near (5.25 * Bend (C, E), 1.5 * Bend (E, C));
-      Near
-        (Bend (C, E),
-         Bend (C, (0.5, 1.0, -0.5, 1.0)) + Bend (C, (1.0, 1.5, -0.5, 1.0)));
-      Near
-        (Bend (C, E),
-         Bend (C, (0.5, 1.5, -0.5, 0.0)) + Bend (C, (0.5, 1.5, 0.0, 1.0)));
-      Assert
-        (P.Parallel_Rectangles (-1.0, V.Nan, 0.0).Failure.Name = "a"
-         and then P.Parallel_Rectangles (1.0, V.Nan, 0.0).Failure.Name = "b"
-         and then P.Perpendicular_Rectangles (1.0, 1.0, 0.0).Failure.Name = "l"
-         and then P.Parallel_Rectangles (0.25, V.Max, 1.0).Kind = No_Value,
-         "rectangle order and overflow");
-   end Rectangles;
-   generic
-      type Number is digits <>;
-      with package V is new Ricemath_Viewfactor.Generic_Real (Number);
-   procedure Geometry;
-   procedure Geometry is
-      package Disks is new V.Disk_Pairs;
-      package Elements is new V.Element_Views;
-      use Disks, Elements;
-      type Grid is array (Positive range <>) of Number;
-      procedure Near (Differences : Grid);
-      procedure Near (Differences : Grid) is
-      begin
-         for Delta_Value of Differences loop
-            Assert (abs Delta_Value <= 64.0 * V.Epsilon, Delta_Value'Image);
-         end loop;
-      end Near;
-      function Offset (X0, X1, Y0, Y1, C : Number) return V.Result
-      renames Element_To_Parallel_Rectangle_Offset;
-      function Perp (D0, Y0, Y1, Z0, Z1 : Number) return V.Result
-      renames Element_To_Perpendicular_Rectangle_Offset;
-      Previous : Number := 0.0;
-      P        : constant Number := Offset (-0.5, 2.0, 0.2, 3.0, 1.0).Value;
-   begin
-      for R of Grid'[0.1, 1.0, 10.0, 1.0E4] loop
-         declare
-            F : constant Number := Coaxial_Disks (1.0, R, 1.0).Value;
-         begin
-            Assert (F >= Previous and then F <= 1.0, "disk monotonicity");
-            Previous := F;
-            Near ([F - R * R * Coaxial_Disks (R, 1.0, 1.0).Value]);
-            Assert
-              (Disk_To_Coaxial_Annulus (1.0, -0.0, R, 1.0).Value = F,
-               "zero hole disk");
-         end;
-      end loop;
-      for H of Grid'[0.01, 0.5, 2.0, 100.0] loop
-         Near
-           ([0.96
-             * Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 1.5, H).Value
-             - 2.09 * Annulus_To_Coaxial_Annulus (0.4, 1.5, 0.2, 1.0, H).Value,
-             Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 1.5, H).Value
-             - Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 0.95, H).Value
-             - Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.95, 1.5, H).Value,
-             Annulus_To_Coaxial_Disk (0.0, 1.0, 2.0, H).Value
-             - Coaxial_Disks (1.0, 2.0, H).Value]);
-      end loop;
-      for H of Grid'[1.0E-6, 0.2, 1.0, 1.0E6] loop
-         for E of Grid'[0.0, 0.5, 1.0, 2.0, 10.0] loop
-            Near
-              ([Element_To_Parallel_Annulus_Offset (0.5, 1.0, H, E).Value
-                + Element_To_Parallel_Disk_Offset (0.5, H, E).Value
-                - Element_To_Parallel_Disk_Offset (1.0, H, E).Value]);
-            if E >= 1.0 and then Number'Machine_Mantissa > 24 then
-               Assert
-                 (Element_To_Parallel_Disk_Offset (1.0, H, E + 1.0).Value
-                  < Element_To_Parallel_Disk_Offset (1.0, H, E).Value,
-                  "off axis decay");
-            end if;
-         end loop;
-      end loop;
-      Assert
-        (abs (4.0
-              * Element_To_Parallel_Rectangle (1.0E8, 1.0E8, 1.0).Value
-              - 1.0)
-         <= 1.0E-7
-         and then abs (Element_To_Coaxial_Disk (1.0E8, 1.0).Value - 1.0)
-                  <= 1.0E-15
-         and then abs (2.0
-                       * Element_To_Perpendicular_Rectangle
-                           (1.0E8, 1.0E8, 1.0E-8)
-                           .Value
-                       - 0.5)
-                  <= 1.0E-7,
-         "plane, disk and perpendicular limits");
-      Near
-        ([P - Offset (-2.0, 0.5, 0.2, 3.0, 1.0).Value,
-          P - Offset (-0.5, 2.0, -3.0, -0.2, 1.0).Value,
-          Offset (-1.0, 1.0, -2.0, 2.0, 3.0).Value
-          - 4.0 * Element_To_Parallel_Rectangle (1.0, 2.0, 3.0).Value,
-          Perp (1.0, -0.5, 2.0, 0.2, 3.0).Value
-          - Perp (1.0, -0.5, 2.0, 0.2, 1.0).Value
-          - Perp (1.0, -0.5, 2.0, 1.0, 3.0).Value]);
-   end Geometry;
-   procedure Geometry_Double is new Geometry (Long_Float, D);
-   procedure Geometry_Single is new Geometry (Float, S);
-   procedure Properties (Object : in out Test) is
-      pragma Unreferenced (Object);
-      function Call is new Eval (Long_Float, D);
-      R : constant D.Result :=
-        Call ("coaxial_disks", [-1.0, D.Nan, 0.0, 1.0, 1.0]);
-   begin
-      Rectangles;
-      Geometry_Double;
-      Geometry_Single;
-      Assert
-        (R.Kind = Invalid_Input and then R.Failure.Name = "r1", "first error");
-   end Properties;
-end View_Tests;
+      Check_Tuple (40.0, 0
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 5524 bytes)
