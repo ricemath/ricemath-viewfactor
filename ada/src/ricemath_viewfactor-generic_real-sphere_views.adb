@@ -5,14 +5,13 @@ package body Ricemath_Viewfactor.Generic_Real.Sphere_Views
   with SPARK_Mode => Off
 is
    Four_64 : constant Long_Float := 4.0;
-   function Corner (A, B, H : Real) return Result;
-   function Corner (A, B, H : Real) return Result is
-      X : constant Real := A / H;
-      Y : constant Real := B / H;
-      S : constant Real := Fn.Sqrt ((One + X * X) + Y * Y);
-   begin
-      return Finite_Value (Fn.Arctan ((X * Y) / S) / (Real (Four_64) * Pi));
-   end Corner;
+   function Corner (A, B, H : Real) return Result
+   is (declare
+         X : constant Real := A / H;
+         Y : constant Real := B / H;
+         S : constant Real := Fn.Sqrt ((One + X * X) + Y * Y);
+       begin
+         Finite_Value (Fn.Arctan ((X * Y) / S) / (Real (Four_64) * Pi)));
    function Sphere_To_Coaxial_Disk (R, H : Real) return Result is
       Check : constant Result :=
         Check_Positive ("r", R) and Check_Positive ("h", H);
@@ -99,16 +98,14 @@ is
    end Sphere_To_Coaxial_Annulus;
    function Dot (A, B : Point) return Real
    is ((A (1) * B (1) + A (2) * B (2)) + A (3) * B (3));
-   function Normalize (P : Point) return Point;
-   function Normalize (P : Point) return Point is
-      Scale : constant Real :=
-        Real'Max (abs P (1), Real'Max (abs P (2), abs P (3)));
-   begin
-      return
-        (if Scale = Zero
-         then [others => Zero]
-         else [P (1) / Scale, P (2) / Scale, P (3) / Scale]);
-   end Normalize;
+   function Normalize (P : Point) return Point
+   is (declare
+         Scale : constant Real :=
+           Real'Max (abs P (1), Real'Max (abs P (2), abs P (3)));
+       begin
+         (if Scale = Zero
+          then [others => Zero]
+          else [P (1) / Scale, P (2) / Scale, P (3) / Scale]));
    function Norm (P : Point) return Real
    is (Hypot (Hypot (P (1), P (2)), P (3)));
    function Sphere_To_Triangle (P0, P1, P2 : Point) return Result is
