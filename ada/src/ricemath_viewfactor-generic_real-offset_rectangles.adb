@@ -1,13 +1,10 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because these formulas use floating-point arithmetic.
-with Ada.Numerics.Generic_Elementary_Functions;
 
 package body Ricemath_Viewfactor.Generic_Real.Offset_Rectangles
   with SPARK_Mode => Off
 is
-   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    use Fn;
-   Quarter_64 : constant Long_Float := 0.25;
    function Check_Rect (Name : String; R : Rect) return Result
    is (Check_Finite (Name, R.X0)
        and Check_Finite (Name, R.X1)
@@ -28,17 +25,17 @@ is
    end Corner;
    function Perpendicular_Corner (X, Z, D : Real) return Real;
    function Perpendicular_Corner (X, Z, D : Real) return Real is
-      R     : constant Real := Hypot (X, Z);
-      Q     : constant Real := R * R + D * D;
-      Angle : Real := Zero;
+      R : constant Real := Hypot (X, Z);
+      Q : constant Real := R * R + D * D;
    begin
       if Q = Zero then
          return Zero;
       end if;
-      if R /= Zero then
-         Angle := R * D * Arctan (D / R);
-      end if;
-      return Real (Quarter_64) * (D * D - R * R) * Log (Q) + Angle;
+      return
+        Quarter
+        * (D * D - R * R)
+        * Log (Q)
+        + (if R = Zero then Zero else R * D * Arctan (D / R));
    end Perpendicular_Corner;
    function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real;
    function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real
@@ -79,7 +76,6 @@ is
                Require (R1.X0 >= Zero, "r1", "x0 must be at least 0")
                and Require (R2.X0 >= Zero, "r2", "x0 must be at least 0")
              else Check_Positive ("z", Z));
-      type Extents is array (1 .. 4) of Real;
       Scale  : Real := Z;
    begin
       if Checks.Kind /= Success then
@@ -87,15 +83,10 @@ is
       end if;
       if P then
          Scale := Real'Max (R1.X1, R2.X1);
-         for E of
-           Extents'
-             [R1.Y1 - R1.Y0,
-              R2.Y1 - R2.Y0,
-              abs (R2.Y1 - R1.Y0),
-              abs (R2.Y0 - R1.Y1)]
-         loop
-            Scale := Real'Max (Scale, E);
-         end loop;
+         Scale := Real'Max (Scale, R1.Y1 - R1.Y0);
+         Scale := Real'Max (Scale, R2.Y1 - R2.Y0);
+         Scale := Real'Max (Scale, abs (R2.Y1 - R1.Y0));
+         Scale := Real'Max (Scale, abs (R2.Y0 - R1.Y1));
       end if;
       return
         Finite_Value

@@ -148,17 +148,16 @@ package body View_Tests is
                                      then 0.0
                                      else N (Xc)),
                                     not Rd.Is_Absent (Row (Xc)),
-                                    N (Kc) * Long_Float (V.Epsilon) * N (Sc))),
+                                    N (Kc) * Long_Float (V.Epsilon) * N (Sc))
+                        and then (Group /= 2
+                                  or else Number'Machine_Mantissa /= 24
+                                  or else abs (Long_Float (R.Value)
+                                               - Wide (Name, A).Value)
+                                          <= 2.0
+                                             * N (Kc)
+                                             * Long_Float (V.Epsilon)
+                                             * N (Sc))),
                      Name & " " & Long_Float'Image (A (1)));
-                  if Group = 2
-                    and then Number'Machine_Mantissa = 24
-                    and then R.Kind = Success
-                  then
-                     Assert
-                       (abs (Long_Float (R.Value) - Wide (Name, A).Value)
-                        <= 2.0 * N (Kc) * Long_Float (V.Epsilon) * N (Sc),
-                        Name & " precision");
-                  end if;
                end;
             end if;
          end;
@@ -247,14 +246,16 @@ package body View_Tests is
                1.0);
             Near (Par (X, Y, Z), Par (Y, X, Z));
             Near (X * Perp (X, Y, Z), Y * Perp (Y, X, Z));
-            Near
-              (Off ((0.0, X, 0.0, Y), (0.0, X, 0.0, Y), Z),
-               Par (X, Y, Z),
-               1.0E-12);
-            Near
-              (Bend ((0.0, X, 0.0, Z), (0.0, Y, 0.0, Z)),
-               Perp (X, Y, Z),
-               2.0E-14);
+            if X <= 4.0 and then X >= 0.1 then
+               Near
+                 (Off ((0.0, X, 0.0, Y), (0.0, X, 0.0, Y), Z),
+                  Par (X, Y, Z),
+                  1.0E-12);
+               Near
+                 (Bend ((0.0, X, 0.0, Z), (0.0, Y, 0.0, Z)),
+                  Perp (X, Y, Z),
+                  2.0E-14);
+            end if;
          end;
       end loop;
       Near

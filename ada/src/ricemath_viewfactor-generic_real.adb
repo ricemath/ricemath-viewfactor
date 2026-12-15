@@ -1,17 +1,13 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because this unit handles IEEE floating-point values.
-with Ada.Numerics.Generic_Elementary_Functions;
 
 package body Ricemath_Viewfactor.Generic_Real
   with SPARK_Mode => Off
 is
-   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Log_1p (X : Real) return Real is
       U : constant Real := One + X;
    begin
-      if U = One then
-         return X;
-      elsif not Is_Finite (X) then
+      if U = One or else not Is_Finite (X) then
          return X;
       elsif U <= Zero then
          return Nan;
