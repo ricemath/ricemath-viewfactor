@@ -10,11 +10,6 @@ package body View_Tests is
    package Rd renames Fixture_Reader;
    package D renames Ricemath_Viewfactor.Double;
    package S renames Ricemath_Viewfactor.Single;
-   type Arguments is array (1 .. 5) of Long_Float;
-   generic
-      type Number is digits <>;
-      with package V is new Ricemath_Viewfactor.Generic_Real (Number);
-   function Eval (Name : String; A : Arguments) return V.Result;
    function Eval (Name : String; A : Arguments) return V.Result is
       package Cylinders is new V.Cylinder_Enclosure;
       use Cylinders;

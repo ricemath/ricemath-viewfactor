@@ -3,7 +3,6 @@ with AUnit.Assertions;
 with Fixture_Reader;
 with View_Tests;
 with Ricemath_Viewfactor.Single, Ricemath_Viewfactor.Double;
-with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
 with Ricemath_Viewfactor.Double_Cylinder_Enclosure;
 
 package body Cylinder_Tests is
@@ -14,46 +13,8 @@ package body Cylinder_Tests is
    package S renames Ricemath_Viewfactor.Single;
    package D renames Ricemath_Viewfactor.Double;
 
-   type Outcome is record
-      Kind  : Status_Kind;
-      Value : Long_Float;
-      Bad   : Unbounded_String;
-   end record;
-
-   generic
-      type Number is digits <>;
-      with package Values is new Ricemath_Viewfactor.Generic_Real (Number);
-   procedure Eval (Name : String; A, B : Long_Float; O : out Outcome);
-
-   procedure Eval (Name : String; A, B : Long_Float; O : out Outcome) is
-      package Cylinder is new Values.Cylinder_Enclosure;
-      use Cylinder;
-      X : constant Number := Number (A);
-      Y : constant Number := Number (B);
-      procedure Fill (Res : Values.Result);
-      procedure Fill (Res : Values.Result) is
-      begin
-         O := (Res.Kind, 0.0, Null_Unbounded_String);
-         if Res.Kind = Success then
-            O.Value := Long_Float (Res.Value);
-         elsif Res.Kind = Invalid_Input then
-            O.Bad := To_Unbounded_String (Res.Failure.Name);
-         end if;
-      end Fill;
-   begin
-      if Name = "cylinder_end_to_end" then
-         Fill (Cylinder_End_To_End (X, Y));
-      elsif Name = "cylinder_end_to_side" then
-         Fill (Cylinder_End_To_Side (X, Y));
-      elsif Name = "cylinder_side_to_end" then
-         Fill (Cylinder_Side_To_End (X, Y));
-      else
-         Fill (Cylinder_Side_To_Self (X, Y));
-      end if;
-   end Eval;
-
-   procedure Eval_Double is new Eval (Long_Float, D);
-   procedure Eval_Single is new Eval (Float, S);
+   function Eval_Double is new View_Tests.Eval (Long_Float, D);
+   function Eval_Single is new View_Tests.Eval (Float, S);
 
    procedure Replay_F64 (Object : in out Test) is
       pragma Unreferenced (Object);
@@ -147,19 +108,23 @@ package body Cylinder_Tests is
          To_Unbounded_String ("cylinder_end_to_side"),
          To_Unbounded_String ("cylinder_side_to_end"),
          To_Unbounded_String ("cylinder_side_to_self")];
-      Full, Low : Outcome;
    begin
       for Name of Functions loop
          for Radius in 1 .. 2 loop
-            Eval_Double (To_String (Name), Long_Float (Radius), 1.0, Full);
-            Eval_Single (To_String (Name), Long_Float (Radius), 1.0, Low);
-            Assert
-              (Full.Kind = Success and then Low.Kind = Success,
-               "both precisions succeed");
-            Assert
-              (abs (Low.Value - Full.Value)
-               <= 32.0 * Long_Float (S.Epsilon) * abs Full.Value,
-               To_String (Name) & " precision agreement");
+            declare
+               A    : constant View_Tests.Arguments :=
+                 [Long_Float (Radius), 1.0, 1.0, 1.0, 1.0];
+               Full : constant D.Result := Eval_Double (To_String (Name), A);
+               Low  : constant S.Result := Eval_Single (To_String (Name), A);
+            begin
+               Assert
+                 (Full.Kind = Success and then Low.Kind = Success,
+                  "both precisions succeed");
+               Assert
+                 (abs (Long_Float (Low.Value) - Full.Value)
+                  <= 32.0 * Long_Float (S.Epsilon) * abs Full.Value,
+                  To_String (Name) & " precision agreement");
+            end;
          end loop;
       end loop;
    end Precision_Agreement;
