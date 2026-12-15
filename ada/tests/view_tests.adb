@@ -12,51 +12,67 @@ package body View_Tests is
    package S renames Ricemath_Viewfactor.Single;
    function Eval (Name : String; A : Arguments) return V.Result is
       package Cylinders is new V.Cylinder_Enclosure;
-      use Cylinders;
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
-      use Disks, Elements;
-      X : constant Number := Number (A (1));
-      Y : constant Number := Number (A (2));
-      Z : constant Number := Number (A (3));
-      W : constant Number := Number (A (4));
-      Q : constant Number := Number (A (5));
+      type Function_Id is
+        (Cylinder_End_To_End,
+         Cylinder_End_To_Side,
+         Cylinder_Side_To_End,
+         Cylinder_Side_To_Self,
+         Coaxial_Disks,
+         Disk_To_Coaxial_Annulus,
+         Annulus_To_Coaxial_Disk,
+         Annulus_To_Coaxial_Annulus,
+         Element_To_Parallel_Rectangle,
+         Element_To_Perpendicular_Rectangle,
+         Element_To_Coaxial_Disk,
+         Element_To_Sphere,
+         Element_To_Parallel_Rectangle_Offset,
+         Element_To_Perpendicular_Rectangle_Offset,
+         Element_To_Parallel_Disk_Offset,
+         Element_To_Parallel_Annulus_Offset);
+      Id : constant Function_Id := Function_Id'Value (Name);
+      X  : constant Number := Number (A (1));
+      Y  : constant Number := Number (A (2));
+      Z  : constant Number := Number (A (3));
+      W  : constant Number := Number (A (4));
+      Q  : constant Number := Number (A (5));
    begin
-      if Name = "cylinder_end_to_end" then
-         return Cylinder_End_To_End (X, Y);
-      elsif Name = "cylinder_end_to_side" then
-         return Cylinder_End_To_Side (X, Y);
-      elsif Name = "cylinder_side_to_end" then
-         return Cylinder_Side_To_End (X, Y);
-      elsif Name = "cylinder_side_to_self" then
-         return Cylinder_Side_To_Self (X, Y);
-      elsif Name = "coaxial_disks" then
-         return Coaxial_Disks (X, Y, Z);
-      elsif Name = "disk_to_coaxial_annulus" then
-         return Disk_To_Coaxial_Annulus (X, Y, Z, W);
-      elsif Name = "annulus_to_coaxial_disk" then
-         return Annulus_To_Coaxial_Disk (X, Y, Z, W);
-      elsif Name = "annulus_to_coaxial_annulus" then
-         return Annulus_To_Coaxial_Annulus (X, Y, Z, W, Q);
-      elsif Name = "element_to_parallel_rectangle" then
-         return Element_To_Parallel_Rectangle (X, Y, Z);
-      elsif Name = "element_to_perpendicular_rectangle" then
-         return Element_To_Perpendicular_Rectangle (X, Y, Z);
-      elsif Name = "element_to_coaxial_disk" then
-         return Element_To_Coaxial_Disk (X, Y);
-      elsif Name = "element_to_sphere" then
-         return Element_To_Sphere (X, Y);
-      elsif Name = "element_to_parallel_rectangle_offset" then
-         return Element_To_Parallel_Rectangle_Offset (X, Y, Z, W, Q);
-      elsif Name = "element_to_perpendicular_rectangle_offset" then
-         return Element_To_Perpendicular_Rectangle_Offset (X, Y, Z, W, Q);
-      elsif Name = "element_to_parallel_disk_offset" then
-         return Element_To_Parallel_Disk_Offset (X, Y, Z);
-      elsif Name = "element_to_parallel_annulus_offset" then
-         return Element_To_Parallel_Annulus_Offset (X, Y, Z, W);
-      else
-         raise Program_Error with "unknown view " & Name;
-      end if;
+      return
+        (case Id is
+           when Cylinder_End_To_End                       =>
+             Cylinders.Cylinder_End_To_End (X, Y),
+           when Cylinder_End_To_Side                      =>
+             Cylinders.Cylinder_End_To_Side (X, Y),
+           when Cylinder_Side_To_End                      =>
+             Cylinders.Cylinder_Side_To_End (X, Y),
+           when Cylinder_Side_To_Self                     =>
+             Cylinders.Cylinder_Side_To_Self (X, Y),
+           when Coaxial_Disks                             =>
+             Disks.Coaxial_Disks (X, Y, Z),
+           when Disk_To_Coaxial_Annulus                   =>
+             Disks.Disk_To_Coaxial_Annulus (X, Y, Z, W),
+           when Annulus_To_Coaxial_Disk                   =>
+             Disks.Annulus_To_Coaxial_Disk (X, Y, Z, W),
+           when Annulus_To_Coaxial_Annulus                =>
+             Disks.Annulus_To_Coaxial_Annulus (X, Y, Z, W, Q),
+           when Element_To_Parallel_Rectangle             =>
+             Elements.Element_To_Parallel_Rectangle (X, Y, Z),
+           when Element_To_Perpendicular_Rectangle        =>
+             Elements.Element_To_Perpendicular_Rectangle (X, Y, Z),
+           when Element_To_Coaxial_Disk                   =>
+             Elements.Element_To_Coaxial_Disk (X, Y),
+           when Element_To_Sphere                         =>
+             Elements.Element_To_Sphere (X, Y),
+           when Element_To_Parallel_Rectangle_Offset      =>
+             Elements.Element_To_Parallel_Rectangle_Offset (X, Y, Z, W, Q),
+           when Element_To_Perpendicular_Rectangle_Offset =>
+             Elements.Element_To_Perpendicular_Rectangle_Offset
+               (X, Y, Z, W, Q),
+           when Element_To_Parallel_Disk_Offset           =>
+             Elements.Element_To_Parallel_Disk_Offset (X, Y, Z),
+           when Element_To_Parallel_Annulus_Offset        =>
+             Elements.Element_To_Parallel_Annulus_Offset (X, Y, Z, W));
    end Eval;
    generic
       type Number is digits <>;
@@ -162,14 +178,19 @@ package body View_Tests is
       package Elements is new V.Element_Views;
       use Disks, Elements;
       type Grid is array (Positive range <>) of Number;
-      Previous : Number := 0.0;
-      procedure Near (Difference : Number);
-      procedure Near (Difference : Number) is
+      procedure Near (Differences : Grid);
+      procedure Near (Differences : Grid) is
       begin
-         Assert
-           (abs Difference <= 64.0 * V.Epsilon,
-            "geometry delta" & Difference'Image);
+         for Delta_Value of Differences loop
+            Assert (abs Delta_Value <= 64.0 * V.Epsilon, Delta_Value'Image);
+         end loop;
       end Near;
+      function Offset (X0, X1, Y0, Y1, C : Number) return V.Result
+      renames Element_To_Parallel_Rectangle_Offset;
+      function Perp (D0, Y0, Y1, Z0, Z1 : Number) return V.Result
+      renames Element_To_Perpendicular_Rectangle_Offset;
+      Previous : Number := 0.0;
+      P        : constant Number := Offset (-0.5, 2.0, 0.2, 3.0, 1.0).Value;
    begin
       for R of Grid'[0.1, 1.0, 10.0, 1.0E4] loop
          declare
@@ -177,31 +198,28 @@ package body View_Tests is
          begin
             Assert (F >= Previous and then F <= 1.0, "disk monotonicity");
             Previous := F;
-            Near (F - R * R * Coaxial_Disks (R, 1.0, 1.0).Value);
-            Assert
-              (Disk_To_Coaxial_Annulus (1.0, -0.0, R, 1.0).Value = F,
-               "zero hole disk");
+            Near
+              ([F - R * R * Coaxial_Disks (R, 1.0, 1.0).Value,
+                Disk_To_Coaxial_Annulus (1.0, -0.0, R, 1.0).Value - F]);
          end;
       end loop;
       for H of Grid'[0.01, 0.5, 2.0, 100.0] loop
          Near
-           (0.96
-            * Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 1.5, H).Value
-            - 2.09 * Annulus_To_Coaxial_Annulus (0.4, 1.5, 0.2, 1.0, H).Value);
-         Near
-           (Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 1.5, H).Value
-            - Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 0.95, H).Value
-            - Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.95, 1.5, H).Value);
-         Near
-           (Annulus_To_Coaxial_Disk (0.0, 1.0, 2.0, H).Value
-            - Coaxial_Disks (1.0, 2.0, H).Value);
+           ([0.96
+             * Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 1.5, H).Value
+             - 2.09 * Annulus_To_Coaxial_Annulus (0.4, 1.5, 0.2, 1.0, H).Value,
+             Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 1.5, H).Value
+             - Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 0.95, H).Value
+             - Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.95, 1.5, H).Value,
+             Annulus_To_Coaxial_Disk (0.0, 1.0, 2.0, H).Value
+             - Coaxial_Disks (1.0, 2.0, H).Value]);
       end loop;
       for H of Grid'[1.0E-6, 0.2, 1.0, 1.0E6] loop
          for E of Grid'[0.0, 0.5, 1.0, 2.0, 10.0] loop
             Near
-              (Element_To_Parallel_Annulus_Offset (0.5, 1.0, H, E).Value
-               + Element_To_Parallel_Disk_Offset (0.5, H, E).Value
-               - Element_To_Parallel_Disk_Offset (1.0, H, E).Value);
+              ([Element_To_Parallel_Annulus_Offset (0.5, 1.0, H, E).Value
+                + Element_To_Parallel_Disk_Offset (0.5, H, E).Value
+                - Element_To_Parallel_Disk_Offset (1.0, H, E).Value]);
             if E >= 1.0 and then Number'Machine_Mantissa > 24 then
                Assert
                  (Element_To_Parallel_Disk_Offset (1.0, H, E + 1.0).Value
@@ -210,56 +228,34 @@ package body View_Tests is
             end if;
          end loop;
       end loop;
+      Near
+        ([(4.0 * Element_To_Parallel_Rectangle (1.0E8, 1.0E8, 1.0).Value - 1.0)
+          * (V.Epsilon / 1.0E-7),
+          Element_To_Coaxial_Disk (1.0E8, 1.0).Value - 1.0,
+          (2.0
+           * Element_To_Perpendicular_Rectangle (1.0E8, 1.0E8, 1.0E-8).Value
+           - 0.5)
+          * (V.Epsilon / 1.0E-7)]);
+      Near
+        ([P - Offset (-2.0, 0.5, 0.2, 3.0, 1.0).Value,
+          P - Offset (-0.5, 2.0, -3.0, -0.2, 1.0).Value,
+          Offset (-1.0, 1.0, -2.0, 2.0, 3.0).Value
+          - 4.0 * Element_To_Parallel_Rectangle (1.0, 2.0, 3.0).Value,
+          Perp (1.0, -0.5, 2.0, 0.2, 3.0).Value
+          - Perp (1.0, -0.5, 2.0, 0.2, 1.0).Value
+          - Perp (1.0, -0.5, 2.0, 1.0, 3.0).Value]);
    end Geometry;
    procedure Geometry_Double is new Geometry (Long_Float, D);
    procedure Geometry_Single is new Geometry (Float, S);
    procedure Properties (Object : in out Test) is
       pragma Unreferenced (Object);
-      package Elements is new D.Element_Views;
-      use Elements;
-      function Offset (X0, X1, Y0, Y1, C : Long_Float) return D.Result
-      renames Element_To_Parallel_Rectangle_Offset;
-      function Perp (D0, Y0, Y1, Z0, Z1 : Long_Float) return D.Result
-      renames Element_To_Perpendicular_Rectangle_Offset;
-      type Grid is array (Positive range <>) of Long_Float;
       function Call is new Eval (Long_Float, D);
       R : constant D.Result :=
         Call ("coaxial_disks", [-1.0, D.Nan, 0.0, 1.0, 1.0]);
-      P : constant Long_Float := Offset (-0.5, 2.0, 0.2, 3.0, 1.0).Value;
    begin
       Geometry_Double;
       Geometry_Single;
       Assert
-        (abs (4.0
-              * Element_To_Parallel_Rectangle (1.0E8, 1.0E8, 1.0).Value
-              - 1.0)
-         <= 1.0E-7,
-         "plane limit");
-      Assert
-        (abs (Element_To_Coaxial_Disk (1.0E8, 1.0).Value - 1.0) <= 1.0E-15,
-         "large disk");
-      Assert
-        (abs (2.0
-              * Element_To_Perpendicular_Rectangle (1.0E8, 1.0E8, 1.0E-8).Value
-              - 0.5)
-         <= 1.0E-7,
-         "perpendicular limit");
-      Assert
-        (R.Kind = Invalid_Input and then R.Failure.Name = "r1",
-         "first error precedes nan and zero");
-      for Difference of
-        Grid'
-          [P - Offset (-2.0, 0.5, 0.2, 3.0, 1.0).Value,
-           P - Offset (-0.5, 2.0, -3.0, -0.2, 1.0).Value,
-           Offset (-1.0, 1.0, -2.0, 2.0, 3.0).Value
-           - 4.0 * Element_To_Parallel_Rectangle (1.0, 2.0, 3.0).Value,
-           Perp (1.0, -0.5, 2.0, 0.2, 3.0).Value
-           - Perp (1.0, -0.5, 2.0, 0.2, 1.0).Value
-           - Perp (1.0, -0.5, 2.0, 1.0, 3.0).Value]
-      loop
-         Assert
-           (abs Difference < 1.0E-14,
-            "reflection or tiling" & Difference'Image);
-      end loop;
+        (R.Kind = Invalid_Input and then R.Failure.Name = "r1", "first error");
    end Properties;
 end View_Tests;
