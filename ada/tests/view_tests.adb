@@ -120,8 +120,6 @@ package body View_Tests is
    end Check_File;
    procedure Check_Double is new Check_File (Long_Float, D);
    procedure Check_Single is new Check_File (Float, S);
-   --  Given generated rows, when both types replay them, then O/X and errors
-   --  pass.
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
@@ -206,7 +204,6 @@ package body View_Tests is
    end Geometry;
    procedure Geometry_Double is new Geometry (Long_Float, D);
    procedure Geometry_Single is new Geometry (Float, S);
-   --  Given partitions, when evaluated, then additivity and limits hold.
    procedure Properties (Object : in out Test) is
       pragma Unreferenced (Object);
       package Elements is new D.Element_Views;
