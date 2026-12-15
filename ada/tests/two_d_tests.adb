@@ -20,7 +20,7 @@ package body Two_D_Tests is
    begin
       Assert (abs (X - Y) <= Bound, "2D property" & X'Image & Y'Image);
    end Near;
-   --  Given Rust strip property cases, when evaluated, geometry identities hold.
+   --  Given strip cases, when evaluated, geometry identities hold.
    procedure Strip_Properties (Object : in out Test) is
       pragma Unreferenced (Object);
       W, H, Expected : Long_Float;
@@ -213,9 +213,9 @@ package body Two_D_Tests is
         (R.Kind = Invalid_Input
          and then R.Failure.Name = Field
          and then R.Failure.Reason = Reason,
-         "named input: " & Name);
+         Name);
    end Bad;
-   --  Given invalid inputs, when checked, the first name and reason match Rust.
+   --  Given bad inputs, when checked, the first name and reason match Rust.
    procedure Errors (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
