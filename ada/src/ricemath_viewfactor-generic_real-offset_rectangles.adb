@@ -53,17 +53,18 @@ is
       I, J, K, M  : Natural;
    begin
       for N in 0 .. 15 loop
-         I := N / 8;
-         J := (N / 4) mod 2;
-         K := (N / 2) mod 2;
-         M := N mod 2;
          Term :=
            (if P
             then
               Perpendicular_Corner
-                (X (I) / Scale, U (K) / Scale, (V (M) - Y (J)) / Scale)
-            else Corner ((U (K) - X (I)) / Scale, (V (M) - Y (J)) / Scale));
-         if (I + J + K + M) mod 2 /= 0 then
+                (X (N / 8) / Scale,
+                 U ((N / 2) mod 2) / Scale,
+                 (V (N mod 2) - Y ((N / 4) mod 2)) / Scale)
+            else
+              Corner
+                ((U ((N / 2) mod 2) - X (N / 8)) / Scale,
+                 (V (N mod 2) - Y ((N / 4) mod 2)) / Scale));
+         if (N / 8 + N / 4 + N / 2 + N) mod 2 /= 0 then
             Term := -Term;
          end if;
          Total := Total + Term;
