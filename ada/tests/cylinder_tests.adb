@@ -37,9 +37,12 @@ package body Cylinder_Tests is
    begin
       O := (Res.Kind, 0.0, Null_Unbounded_String);
       case Res.Kind is
-         when Success       => O.Value := Res.Value;
-         when Invalid_Input => O.Bad := To_Unbounded_String (Res.Failure.Name);
-         when No_Value      => null;
+         when Success =>
+            O.Value := Res.Value;
+         when Invalid_Input =>
+            O.Bad := To_Unbounded_String (Res.Failure.Name);
+         when No_Value =>
+            null;
       end case;
    end Eval_Double;
 
@@ -55,9 +58,12 @@ package body Cylinder_Tests is
    begin
       O := (Res.Kind, 0.0, Null_Unbounded_String);
       case Res.Kind is
-         when Success       => O.Value := Long_Float (Res.Value);
-         when Invalid_Input => O.Bad := To_Unbounded_String (Res.Failure.Name);
-         when No_Value      => null;
+         when Success =>
+            O.Value := Long_Float (Res.Value);
+         when Invalid_Input =>
+            O.Bad := To_Unbounded_String (Res.Failure.Name);
+         when No_Value =>
+            null;
       end case;
    end Eval_Single;
 
@@ -143,11 +149,13 @@ package body Cylinder_Tests is
       Assert (Cylinder_Side_To_End (1.0, Nan).Kind = Invalid_Input, "nan h");
       Assert
         (Display (Cylinder_End_To_End (0.0, 1.0).Failure)
-         = "invalid input r: must be greater than 0", "text");
+         = "invalid input r: must be greater than 0",
+         "text");
       Assert
         (Display (Cylinder_Side_To_Self (Big, Tiny).Failure)
          = "no value: a ratio of the inputs is outside the range of the "
-           & "float type", "overflow is NoValue");
+           & "float type",
+         "overflow is NoValue");
    end Error_Order;
 
    procedure Doc_Examples (Object : in out Test) is
@@ -156,15 +164,19 @@ package body Cylinder_Tests is
    begin
       Assert
         (abs (Cylinder_End_To_End (1.0, 1.0).Value - 0.381_966_011_250_105)
-         < 1.0E-14, "end to end");
+         < 1.0E-14,
+         "end to end");
       Assert
         (abs (Cylinder_End_To_Side (1.0, 1.0).Value - 0.618_033_988_749_895)
-         < 1.0E-14, "end to side");
+         < 1.0E-14,
+         "end to side");
       Assert
         (abs (Cylinder_Side_To_End (1.0, 1.0).Value - 0.309_016_994_374_947)
-         < 1.0E-14, "side to end");
+         < 1.0E-14,
+         "side to end");
       Assert
         (abs (Cylinder_Side_To_Self (1.0, 1.0).Value - 0.381_966_011_250_105)
-         < 1.0E-14, "side to self");
+         < 1.0E-14,
+         "side to self");
    end Doc_Examples;
 end Cylinder_Tests;
