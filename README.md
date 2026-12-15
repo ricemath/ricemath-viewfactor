@@ -54,7 +54,7 @@ On x86-64 without `std`, the batch kernel is scalar.
 Each result has the same bits as the scalar call for that element.
 Invalid inputs give the same errors. This feature permits unsafe code in the SIMD module.
 Use `batch_kernel()` to check which kernel runs.
-See [the measurements and repeat command](docs/benchmarks.md) for costs and limits.
+See [the measurements and repeat command](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/benchmarks.md) for costs and limits.
 
 ### Use the library from another language
 
