@@ -79,10 +79,10 @@ is
    function Sphere_To_Coaxial_Annulus
      (R_Inner, R_Outer, H : Real) return Result
    is
-      Check                     : constant Result :=
+      Check                              : constant Result :=
         Check_Annulus (R_Inner, R_Outer, "r_inner", "r_outer")
         and Check_Positive ("h", H);
-      Scale, Ri, Ro, Hs, Si, So : Real;
+      Scale, Ri, Ro, Hs, Si, So, Delta_R : Real;
    begin
       if Check.Kind /= Success then
          return Check;
@@ -93,27 +93,21 @@ is
       Hs := H / Scale;
       Si := Hypot (Hs, Ri);
       So := Hypot (Hs, Ro);
+      Delta_R := (R_Outer - R_Inner) / Scale;
       return
-        Finite_Value
-          (Hs
-           * ((R_Outer - R_Inner) / Scale)
-           * (Ro + Ri)
-           / (Two * Si * So * (Si + So)));
+        Finite_Value (Hs * Delta_R * (Ro + Ri) / (Two * Si * So * (Si + So)));
    end Sphere_To_Coaxial_Annulus;
    function Dot (A, B : Point) return Real
    is ((A (1) * B (1) + A (2) * B (2)) + A (3) * B (3));
    function Normalize (P : Point) return Point;
    function Normalize (P : Point) return Point is
-      Scale : Real := Zero;
-      Q     : Point;
+      Scale : constant Real :=
+        Real'Max (abs P (1), Real'Max (abs P (2), abs P (3)));
    begin
-      for V of P loop
-         Scale := Real'Max (Scale, abs V);
-      end loop;
-      for I in P'Range loop
-         Q (I) := (if Scale = Zero then Zero else P (I) / Scale);
-      end loop;
-      return Q;
+      return
+        (if Scale = Zero
+         then [others => Zero]
+         else [P (1) / Scale, P (2) / Scale, P (3) / Scale]);
    end Normalize;
    function Norm (P : Point) return Real
    is (Hypot (Hypot (P (1), P (2)), P (3)));

@@ -201,15 +201,12 @@ package body View_Tests is
          Check_Double ("tests/fixtures/values.tsv", 84, True);
       end if;
    end Cylinder_Fixtures;
-   procedure Sphere_Fixtures (Single : Boolean) is
+   procedure Sphere_Fixtures is
    begin
-      if Single then
-         Check_Single ("tests/fixtures/values_f32.tsv", 105, Sphere => True);
-         Check_Single ("tests/data/sphere_offset_f32.tsv", 24, Sphere => True);
-      else
-         Check_Double ("tests/fixtures/values.tsv", 105, Sphere => True);
-         Check_Double ("tests/data/sphere_offset.tsv", 24, Sphere => True);
-      end if;
+      Check_Single ("tests/fixtures/values_f32.tsv", 105, Sphere => True);
+      Check_Single ("tests/data/sphere_offset_f32.tsv", 24, Sphere => True);
+      Check_Double ("tests/fixtures/values.tsv", 105, Sphere => True);
+      Check_Double ("tests/data/sphere_offset.tsv", 24, Sphere => True);
    end Sphere_Fixtures;
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);

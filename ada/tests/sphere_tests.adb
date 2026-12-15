@@ -30,8 +30,7 @@ package body Sphere_Tests is
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
-      View_Tests.Sphere_Fixtures (False);
-      View_Tests.Sphere_Fixtures (True);
+      View_Tests.Sphere_Fixtures;
    end Fixtures;
    procedure Triangles;
    procedure Triangles is
@@ -83,8 +82,7 @@ package body Sphere_Tests is
                       Long_Float (I) * A (1),
                       Long_Float (J - 1) * A (2),
                       Long_Float (J) * A (2),
-                      A (3))
-                     .Value;
+                      A (3));
             end loop;
          end loop;
          Near (Tiles, 4.0 * Corner (A (1), A (2), A (3)));
@@ -97,25 +95,27 @@ package body Sphere_Tests is
    begin
       Assert (R.Kind = Invalid_Input and then R.Failure.Name = Name, Name);
    end Bad;
+   procedure Bad (R : S.Result; Name : String);
+   procedure Bad (R : S.Result; Name : String) is
+   begin
+      Assert (R.Kind = Invalid_Input and then R.Failure.Name = Name, Name);
+   end Bad;
    --  Given invalid inputs, return the first Rust argument name.
    procedure Errors (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
       Bad (V.Sphere_To_Coaxial_Disk (-1.0, D.Nan), "r");
-      Assert (L.Sphere_To_Coaxial_Disk (1.0, 0.0).Failure.Name = "h", "h");
+      Bad (L.Sphere_To_Coaxial_Disk (1.0, 0.0), "h");
       Bad
         (V.Sphere_To_Rectangle_Corner
            (Fixture_Reader.Number ("inf"), 1.0, 1.0),
          "a");
       Bad (V.Sphere_To_Rectangle_Corner (1.0, -2.0, D.Nan), "b");
-      Assert
-        (L.Sphere_To_Rectangle_Corner (1.0, 1.0, S.Nan).Failure.Name = "h",
-         "h last");
+      Bad (L.Sphere_To_Rectangle_Corner (1.0, 1.0, S.Nan), "h");
       Bad (V.Concentric_Spheres (0.0, 1.0), "r_inner");
       Bad (V.Concentric_Spheres (2.0, 1.0), "r_outer");
-      Assert
-        (L.Concentric_Spheres (1.0, 1.0).Failure.Name = "r_outer", "equal");
-      for Bad of
+      Bad (L.Concentric_Spheres (1.0, 1.0), "r_outer");
+      for Nonfinite of
         View_Tests.Arguments'
           [Fixture_Reader.Number ("nan"),
            Fixture_Reader.Number ("inf"),
@@ -129,26 +129,21 @@ package body Sphere_Tests is
                Names : constant array (1 .. 3) of String (1 .. 2) :=
                  ["p0", "p1", "p2"];
             begin
-               P ((I - 1) / 3 + 1) ((I - 1) mod 3 + 1) := Float (Bad);
+               P ((I - 1) / 3 + 1) ((I - 1) mod 3 + 1) := Float (Nonfinite);
                Assert
                  (L.Sphere_To_Triangle (P (1), P (2), P (3)).Failure.Name
                   = Names ((I - 1) / 3 + 1),
                   "vertex order");
             end;
          end loop;
-         Assert
+         Bad
            (L.Sphere_To_Parallel_Rectangle_Offset
-              (Float (Bad), 1.0, 0.0, 1.0, 1.0)
-              .Failure
-              .Name
-            = "x0",
-            "offset order");
-         Assert
-           (L.Sphere_To_Coaxial_Annulus (Float (Bad), 0.0, Float (Bad))
-              .Failure
-              .Name
-            = "r_inner",
-            "annulus order");
+              (Float (Nonfinite), 1.0, 0.0, 1.0, 1.0),
+            "x0");
+         Bad
+           (L.Sphere_To_Coaxial_Annulus
+              (Float (Nonfinite), 0.0, Float (Nonfinite)),
+            "r_inner");
       end loop;
    end Errors;
 end Sphere_Tests;
