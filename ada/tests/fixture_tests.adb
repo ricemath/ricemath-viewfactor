@@ -8,6 +8,8 @@ package body Fixture_Tests is
    use AUnit.Assertions;
    use type Ada.Containers.Count_Type;
    package R renames Replay;
+   function Header_Rows (Path : String) return Natural;
+   procedure Check (Path : String);
    function Header_Rows (Path : String) return Natural is
       --  The "N rows" count that the generator writes in the file header.
       File : Ada.Text_IO.File_Type;

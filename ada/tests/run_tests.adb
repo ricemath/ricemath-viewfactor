@@ -8,6 +8,7 @@ procedure Run_Tests is
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
 
    package FC is new AUnit.Test_Caller (Fixture_Tests.Test);
+   function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=

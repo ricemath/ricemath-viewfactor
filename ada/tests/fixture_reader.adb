@@ -30,6 +30,8 @@ package body Fixture_Reader is
       return
         Long_Float (C_Strtod (Interfaces.C.To_C (Low), System.Null_Address));
    end Number;
+   function Split (Line : String) return Field_Vectors.Vector;
+   procedure Add (T : in out Table; Line, Name : String; No : Positive);
    function Split (Line : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
       First  : Positive := Line'First;
