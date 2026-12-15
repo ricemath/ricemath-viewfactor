@@ -268,5 +268,135 @@ package body View_Tests is
       end loop;
       Check_Tuple (1.0, 2.0, 3.0);
       Check_Tuple (0.01, 5.0, 0.2);
-      Check_Tuple (40.0, 0
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 5524 bytes)
+      Check_Tuple (40.0, 0.5, 7.0);
+      Check_Tuple (1.0, 2.0, 0.5);
+      Check_Tuple (1.0E-3, 4.0, 2.0);
+      Check_Tuple (300.0, 0.7, 1.0);
+      Check_Tuple (1.0, 1.0, 1.0);
+      Check_Tuple (2.0, 3.0, 1.0);
+      Check_Tuple (0.5, 1.5, 2.0);
+      Check_Tuple (0.1, 2.0, 3.0);
+      Check_Tuple (4.0, 0.2, 1.5);
+      Near (Par (1.0E-5, 2.0E-5, 1.0), Far, 1.0E-9 * Far);
+      Near (Perp (1.0, 3.0, 1.0E9), (4.0 - Fn.Sqrt (10.0)) / 2.0, 1.0E-7);
+      Near (2.0 * Off (A, B), 4.0 * Off (B, A), 1.0E-13);
+      Near
+        (Off (A, B),
+         Off ((3.0, 4.0, -7.0, -5.0), (3.5, 5.5, -8.0, -6.0)),
+         1.0E-13);
+      Near
+        (Off (A, B),
+         Off (A, (0.5, 2.5, -1.0, 0.0)) + Off (A, (0.5, 2.5, 0.0, 1.0)),
+         1.0E-13);
+      Near (5.25 * Bend (C, E), 1.5 * Bend (E, C));
+      Near
+        (Bend (C, E),
+         Bend (C, (0.5, 1.0, -0.5, 1.0)) + Bend (C, (1.0, 1.5, -0.5, 1.0)));
+      Near
+        (Bend (C, E),
+         Bend (C, (0.5, 1.5, -0.5, 0.0)) + Bend (C, (0.5, 1.5, 0.0, 1.0)));
+      Assert
+        (P.Parallel_Rectangles (-1.0, V.Nan, 0.0).Failure.Name = "a"
+         and then P.Parallel_Rectangles (1.0, V.Nan, 0.0).Failure.Name = "b"
+         and then P.Perpendicular_Rectangles (1.0, 1.0, 0.0).Failure.Name = "l"
+         and then P.Parallel_Rectangles (0.25, V.Max, 1.0).Kind = No_Value,
+         "rectangle order and overflow");
+   end Rectangles;
+   generic
+      type Number is digits <>;
+      with package V is new Ricemath_Viewfactor.Generic_Real (Number);
+   procedure Geometry;
+   procedure Geometry is
+      package Disks is new V.Disk_Pairs;
+      package Elements is new V.Element_Views;
+      use Disks, Elements;
+      type Grid is array (Positive range <>) of Number;
+      procedure Near (Differences : Grid);
+      procedure Near (Differences : Grid) is
+      begin
+         for Delta_Value of Differences loop
+            Assert (abs Delta_Value <= 64.0 * V.Epsilon, Delta_Value'Image);
+         end loop;
+      end Near;
+      function Offset (X0, X1, Y0, Y1, C : Number) return V.Result
+      renames Element_To_Parallel_Rectangle_Offset;
+      function Perp (D0, Y0, Y1, Z0, Z1 : Number) return V.Result
+      renames Element_To_Perpendicular_Rectangle_Offset;
+      Previous : Number := 0.0;
+      P        : constant Number := Offset (-0.5, 2.0, 0.2, 3.0, 1.0).Value;
+   begin
+      for R of Grid'[0.1, 1.0, 10.0, 1.0E4] loop
+         declare
+            F : constant Number := Coaxial_Disks (1.0, R, 1.0).Value;
+         begin
+            Assert (F >= Previous and then F <= 1.0, "disk monotonicity");
+            Previous := F;
+            Near ([F - R * R * Coaxial_Disks (R, 1.0, 1.0).Value]);
+            Assert
+              (Disk_To_Coaxial_Annulus (1.0, -0.0, R, 1.0).Value = F,
+               "zero hole disk");
+         end;
+      end loop;
+      for H of Grid'[0.01, 0.5, 2.0, 100.0] loop
+         Near
+           ([0.96
+             * Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 1.5, H).Value
+             - 2.09 * Annulus_To_Coaxial_Annulus (0.4, 1.5, 0.2, 1.0, H).Value,
+             Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 1.5, H).Value
+             - Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.4, 0.95, H).Value
+             - Annulus_To_Coaxial_Annulus (0.2, 1.0, 0.95, 1.5, H).Value,
+             Annulus_To_Coaxial_Disk (0.0, 1.0, 2.0, H).Value
+             - Coaxial_Disks (1.0, 2.0, H).Value]);
+      end loop;
+      for H of Grid'[1.0E-6, 0.2, 1.0, 1.0E6] loop
+         for E of Grid'[0.0, 0.5, 1.0, 2.0, 10.0] loop
+            Near
+              ([Element_To_Parallel_Annulus_Offset (0.5, 1.0, H, E).Value
+                + Element_To_Parallel_Disk_Offset (0.5, H, E).Value
+                - Element_To_Parallel_Disk_Offset (1.0, H, E).Value]);
+            if E >= 1.0 and then Number'Machine_Mantissa > 24 then
+               Assert
+                 (Element_To_Parallel_Disk_Offset (1.0, H, E + 1.0).Value
+                  < Element_To_Parallel_Disk_Offset (1.0, H, E).Value,
+                  "off axis decay");
+            end if;
+         end loop;
+      end loop;
+      Assert
+        (abs (4.0
+              * Element_To_Parallel_Rectangle (1.0E8, 1.0E8, 1.0).Value
+              - 1.0)
+         <= 1.0E-7
+         and then abs (Element_To_Coaxial_Disk (1.0E8, 1.0).Value - 1.0)
+                  <= 1.0E-15
+         and then abs (2.0
+                       * Element_To_Perpendicular_Rectangle
+                           (1.0E8, 1.0E8, 1.0E-8)
+                           .Value
+                       - 0.5)
+                  <= 1.0E-7,
+         "plane, disk and perpendicular limits");
+      Near
+        ([P - Offset (-2.0, 0.5, 0.2, 3.0, 1.0).Value,
+          P - Offset (-0.5, 2.0, -3.0, -0.2, 1.0).Value,
+          Offset (-1.0, 1.0, -2.0, 2.0, 3.0).Value
+          - 4.0 * Element_To_Parallel_Rectangle (1.0, 2.0, 3.0).Value,
+          Perp (1.0, -0.5, 2.0, 0.2, 3.0).Value
+          - Perp (1.0, -0.5, 2.0, 0.2, 1.0).Value
+          - Perp (1.0, -0.5, 2.0, 1.0, 3.0).Value]);
+   end Geometry;
+   procedure Geometry_Double is new Geometry (Long_Float, D);
+   procedure Geometry_Single is new Geometry (Float, S);
+   procedure Properties (Object : in out Test) is
+      pragma Unreferenced (Object);
+      function Call is new Eval (Long_Float, D);
+      R : constant D.Result :=
+        Call ("coaxial_disks", [-1.0, D.Nan, 0.0, 1.0, 1.0]);
+   begin
+      Rectangles;
+      Geometry_Double;
+      Geometry_Single;
+      Assert
+        (R.Kind = Invalid_Input and then R.Failure.Name = "r1", "first error");
+   end Properties;
+end View_Tests;
