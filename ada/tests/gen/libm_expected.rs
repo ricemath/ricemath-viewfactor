@@ -1,11 +1,10 @@
-// Makes ada/tests/data/libm_f64.tsv: for each input of the argument columns a1..a9 of
 // Makes ada/tests/data/libm_f64.tsv: bits of libm 0.2.16 results for the a1..a9 columns of
 // tests/fixtures/values.tsv. Run in a scratch crate with libm = "=0.2.16" from the repo root.
 fn main() {
     let text = std::fs::read_to_string("tests/fixtures/values.tsv").unwrap();
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let cols: Vec<&str> = lines.next().unwrap().split('\t').collect();
-    let mut set = BTreeSet::new();
+    let mut set = std::collections::BTreeSet::new();
     for l in lines {
         for (c, f) in cols.iter().zip(l.split('\t')) {
             if c.len() == 2 && c.starts_with('a') && f != "-" {
