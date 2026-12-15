@@ -6,7 +6,7 @@
 
 generic
 package Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure
-  with SPARK_Mode => Off
+with SPARK_Mode => Off
 is
    --  Radius R and height H: finite and greater than 0, checked in that
    --  order (Invalid_Input, names "r" and "h"). Both use one length unit;
