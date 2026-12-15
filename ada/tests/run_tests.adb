@@ -5,9 +5,7 @@ with Relation_Tests, Sphere_Tests, Two_D_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
-
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
-
    package FC is new AUnit.Test_Caller (Fixture_Tests.Test);
    package CC is new AUnit.Test_Caller (Cylinder_Tests.Test);
    package VC is new AUnit.Test_Caller (View_Tests.Test);
@@ -15,7 +13,6 @@ procedure Run_Tests is
    package SC is new AUnit.Test_Caller (Sphere_Tests.Test);
    package TC is new AUnit.Test_Caller (Two_D_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
-
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
@@ -75,7 +72,6 @@ procedure Run_Tests is
       Result.Add_Test (TC.Create ("2D Errors", Two_D_Tests.Errors'Access));
       return Result;
    end Suite;
-
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
