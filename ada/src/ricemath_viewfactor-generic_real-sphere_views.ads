@@ -17,7 +17,7 @@ package Ricemath_Viewfactor.Generic_Real.Sphere_Views with SPARK_Mode => Off is
    function Sphere_To_Parallel_Rectangle_Offset
      (X0, X1, Y0, Y1, H : Real) return Result;
    --  F=h*((outer-inner)/scale)*(ro+ri)/(2*si*so*(si+so)).
-   --  scale=max(h,outer); ri,ro,h scaled; si,so=hypot(h,ri/ro).
+   --  scale=max(h,outer); ri,ro,h scaled; si=hypot(h,ri), so=hypot(h,ro).
    --  Check finite inner>=0,outer>0,outer>inner,h>0.
    function Sphere_To_Coaxial_Annulus
      (R_Inner, R_Outer, H : Real) return Result;
