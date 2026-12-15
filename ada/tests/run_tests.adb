@@ -32,8 +32,7 @@ procedure Run_Tests is
         (FC.Create ("numbers", Fixture_Tests.Number_Forms'Access));
       Result.Add_Test
         (FC.Create ("replay rules", Fixture_Tests.Replay_Rules'Access));
-      Result.Add_Test
-        (FC.Create ("log bits", Fixture_Tests.Log_Bits'Access));
+      Result.Add_Test (FC.Create ("log bits", Fixture_Tests.Log_Bits'Access));
       return Result;
    end Suite;
 

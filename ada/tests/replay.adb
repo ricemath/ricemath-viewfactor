@@ -11,15 +11,14 @@ package body Replay is
      Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
 
    function Within_Bound
-     (Got, Oracle, Scipy : Long_Float; Has_X : Boolean;
-      Bound : Long_Float) return Boolean is
+     (Got, Oracle, Scipy : Long_Float; Has_X : Boolean; Bound : Long_Float)
+      return Boolean is
    begin
       return
         Got = Got
         and then abs (Got - Oracle) <= Bound
-        and then
-          (not Has_X
-           or else abs (Got - Scipy) <= Bound + abs (Scipy - Oracle));
+        and then (not Has_X
+                  or else abs (Got - Scipy) <= Bound + abs (Scipy - Oracle));
    end Within_Bound;
 
    function Same_Bits (Left, Right : Long_Float) return Boolean
