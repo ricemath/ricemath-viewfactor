@@ -45,8 +45,8 @@ package body Doc_Tests is
 
    --  Return the lines after Marker and the next fence, up to the closing
    --  fence. First is set to the page line number of the first of them.
-   function Block (Doc : Lines; Marker : String; First : out Positive)
-     return Lines
+   function Block
+     (Doc : Lines; Marker : String; First : out Positive) return Lines
    is
       Result : Lines;
       Index  : Positive := 1;
@@ -57,9 +57,7 @@ package body Doc_Tests is
       Assert (Index + 1 <= Natural (Doc.Length), Page & ": no " & Marker);
       Index := Index + 2;
       First := Index;
-      while Index <= Natural (Doc.Length)
-        and then Doc (Index) /= "```"
-      loop
+      while Index <= Natural (Doc.Length) and then Doc (Index) /= "```" loop
          Result.Append (Doc (Index));
          Index := Index + 1;
       end loop;
@@ -111,22 +109,24 @@ package body Doc_Tests is
       Code_First : Positive;
       Out_First  : Positive;
       Code       : constant Lines :=
-        Block (Doc, "<!-- code of ada/examples/doc_example.adb -->",
-               Code_First);
+        Block
+          (Doc, "<!-- code of ada/examples/doc_example.adb -->", Code_First);
       Output     : constant Lines :=
-        Block (Doc, "<!-- output of ada/examples/example_main.adb -->",
-               Out_First);
+        Block
+          (Doc, "<!-- output of ada/examples/example_main.adb -->", Out_First);
       Dedented   : Lines;
       Bad        : Natural;
    begin
       for Line of Marked_Code loop
          Dedented.Append
-           (if Line'Length >= 3 and then Line (Line'First .. Line'First + 2) = "   "
+           (if Line'Length >= 3
+              and then Line (Line'First .. Line'First + 2) = "   "
             then Line (Line'First + 3 .. Line'Last)
             else Line);
       end loop;
       Bad := Difference (Code, Code_First, Dedented);
-      Assert (Bad = 0, Page & ": code line" & Natural'Image (Bad) & " differs");
+      Assert
+        (Bad = 0, Page & ": code line" & Natural'Image (Bad) & " differs");
       Bad := Difference (Output, Out_First, Split (Doc_Example.Output));
       if Bad /= 0 then
          declare
@@ -148,8 +148,8 @@ package body Doc_Tests is
       Doc       : constant Lines := Read (Page);
       Out_First : Positive;
       Output    : Lines :=
-        Block (Doc, "<!-- output of ada/examples/example_main.adb -->",
-               Out_First);
+        Block
+          (Doc, "<!-- output of ada/examples/example_main.adb -->", Out_First);
       Bad       : Natural;
    begin
       Output.Replace_Element (1, Output (1) & " x");
@@ -182,7 +182,8 @@ package body Doc_Tests is
       for Line of Doc loop
          if Line = "### " & Name then
             Inside := True;
-         elsif Inside and then Line'Length >= 3
+         elsif Inside
+           and then Line'Length >= 3
            and then Line (Line'First .. Line'First + 2) in "## " | "###"
          then
             exit;
@@ -197,14 +198,12 @@ package body Doc_Tests is
       Spec : constant Lines := Read (Path);
    begin
       for Line of Spec loop
-         if Line'Length > 12 and then Line (Line'First .. Line'First + 11)
-                                       = "   function "
+         if Line'Length > 12
+           and then Line (Line'First .. Line'First + 11) = "   function "
          then
             declare
-               Rest : constant String :=
-                 Line (Line'First + 12 .. Line'Last);
-               Stop : constant Natural :=
-                 Ada.Strings.Fixed.Index (Rest, " ");
+               Rest : constant String := Line (Line'First + 12 .. Line'Last);
+               Stop : constant Natural := Ada.Strings.Fixed.Index (Rest, " ");
                Name : constant String :=
                  (if Stop = 0 then Rest else Rest (Rest'First .. Stop - 1));
                Part : constant Lines := Section (Doc, Name);
@@ -255,8 +254,9 @@ package body Doc_Tests is
         (Has (Toml, "maintainers = [""Kevin J. Rice <info@ricemath.com>""]"),
          "maintainers");
       Assert (Has (Toml, "maintainers-logins = [""justanyone""]"), "logins");
-      Assert (Has (Toml, "website = ""https://ricemath.com/viewfactor"""),
-              "website");
+      Assert
+        (Has (Toml, "website = ""https://ricemath.com/viewfactor"""),
+         "website");
       Assert (Has (Toml, "name = ""ricemath_viewfactor"""), "name");
    end Alire_Fields;
 end Doc_Tests;

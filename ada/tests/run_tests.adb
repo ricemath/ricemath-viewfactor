@@ -74,9 +74,11 @@ procedure Run_Tests is
       Result.Add_Test
         (DC.Create ("doc example", Doc_Tests.Example_Matches_Document'Access));
       Result.Add_Test
-        (DC.Create ("doc changed line", Doc_Tests.Changed_Line_Is_Named'Access));
+        (DC.Create
+           ("doc changed line", Doc_Tests.Changed_Line_Is_Named'Access));
       Result.Add_Test
-        (DC.Create ("doc functions", Doc_Tests.Every_Function_Has_A_Section'Access));
+        (DC.Create
+           ("doc functions", Doc_Tests.Every_Function_Has_A_Section'Access));
       Result.Add_Test
         (DC.Create ("alire fields", Doc_Tests.Alire_Fields'Access));
       return Result;
