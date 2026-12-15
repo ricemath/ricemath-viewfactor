@@ -1,24 +1,16 @@
 --  Copyright (c) 2026 Kevin J. Rice
 
-with Ada.Characters.Handling;
-with Ada.Characters.Latin_1;
-with Ada.Text_IO;
-with Interfaces.C;
-with Interfaces;
+with Ada.Characters.Handling, Ada.Characters.Latin_1, Ada.Text_IO;
 with Ada.Unchecked_Conversion;
-with System;
-
+with Interfaces.C, Interfaces, System;
 package body Fixture_Reader is
    use type Ada.Containers.Count_Type;
-
    function From_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-
    function C_Strtod
      (Text : Interfaces.C.char_array; End_Ptr : System.Address)
       return Interfaces.C.double
    with Import, Convention => C, External_Name => "strtod";
-
    function Number (Field : String) return Long_Float is
       Low : constant String := Ada.Characters.Handling.To_Lower (Field);
       Inf : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
@@ -38,10 +30,6 @@ package body Fixture_Reader is
       return
         Long_Float (C_Strtod (Interfaces.C.To_C (Low), System.Null_Address));
    end Number;
-
-   function Split (Line : String) return Field_Vectors.Vector;
-   procedure Add (T : in out Table; Line, Name : String; No : Positive);
-
    function Split (Line : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
       First  : Positive := Line'First;
@@ -55,7 +43,6 @@ package body Fixture_Reader is
       Result.Append (Line (First .. Line'Last));
       return Result;
    end Split;
-
    procedure Add (T : in out Table; Line, Name : String; No : Positive) is
       Fields : Field_Vectors.Vector;
    begin
@@ -67,19 +54,11 @@ package body Fixture_Reader is
          T.Columns := Fields;
       elsif Fields.Length /= T.Columns.Length then
          raise Fixture_Error
-           with
-             Name
-             & ":"
-             & Positive'Image (No)
-             & ": got"
-             & Ada.Containers.Count_Type'Image (Fields.Length)
-             & " fields, want"
-             & Ada.Containers.Count_Type'Image (T.Columns.Length);
+           with Name & ":" & Positive'Image (No) & ": wrong field count";
       else
          T.Rows.Append (Fields);
       end if;
    end Add;
-
    function Read (Path : String) return Table is
       File   : Ada.Text_IO.File_Type;
       Result : Table;
@@ -93,7 +72,6 @@ package body Fixture_Reader is
       Ada.Text_IO.Close (File);
       return Result;
    end Read;
-
    function Col (T : Table; Name : String) return Natural is
    begin
       for I in 1 .. Natural (T.Columns.Length) loop

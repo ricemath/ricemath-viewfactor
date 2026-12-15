@@ -29,7 +29,6 @@ package Fixture_Reader is
 
    function Number (Field : String) return Long_Float;
    --  nan, inf, -inf and decimal text. Raises Fixture_Error on bad text.
-
    function Is_Absent (Field : String) return Boolean
    is (Field = "-");
 end Fixture_Reader;

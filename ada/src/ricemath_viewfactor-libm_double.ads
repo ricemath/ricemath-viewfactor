@@ -3,7 +3,6 @@
 --  msun, Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
 --  Permission to use, copy, modify, and distribute this software is freely
 --  granted, provided that this notice is preserved.
-
 --  SPARK is off because this unit handles IEEE floating-point values.
 
 package Ricemath_Viewfactor.Libm_Double

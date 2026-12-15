@@ -3,16 +3,13 @@
 
 with Ada.Unchecked_Conversion;
 with Interfaces;
-
 package body Ricemath_Viewfactor.Libm_Double
   with SPARK_Mode => Off
 is
    use Interfaces;
-
    function To_Bits is new Ada.Unchecked_Conversion (Long_Float, Unsigned_64);
    function From_Bits is new
      Ada.Unchecked_Conversion (Unsigned_64, Long_Float);
-
    Ln2_Hi : constant Long_Float := 6.93147180369123816490e-01;
    Ln2_Lo : constant Long_Float := 1.90821492927058770002e-10;
    Lg1    : constant Long_Float := 6.666666666666735130e-01;
@@ -22,7 +19,6 @@ is
    Lg5    : constant Long_Float := 1.818357216161805012e-01;
    Lg6    : constant Long_Float := 1.531383769920937332e-01;
    Lg7    : constant Long_Float := 1.479819860511658591e-01;
-
    function Log (X : Long_Float) return Long_Float is
       X1p54 : constant Long_Float := From_Bits (16#4350_0000_0000_0000#);
       Xv    : Long_Float := X;
@@ -46,13 +42,11 @@ is
       elsif Hx = 16#3ff0_0000# and then Shift_Left (Ui, 32) = 0 then
          return 0.0;
       end if;
-
       Hx := Hx + (16#3ff0_0000# - 16#3fe6_a09e#);
       K := K + Integer (Shift_Right (Hx, 20)) - 16#3ff#;
       Hx := (Hx and 16#000f_ffff#) + 16#3fe6_a09e#;
       Ui := Shift_Left (Unsigned_64 (Hx), 32) or (Ui and 16#ffff_ffff#);
       Xv := From_Bits (Ui);
-
       declare
          F  : constant Long_Float := Xv - 1.0;
          Hf : constant Long_Float := 0.5 * F * F;

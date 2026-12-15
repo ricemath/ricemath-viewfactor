@@ -13,9 +13,6 @@ package Replay is
    function Same_Bits (Left, Right : Long_Float) return Boolean;
    --  Equal bits; two NaN values count as equal.
 
-   function Is_Error_Row (Field : String) return Boolean
-   is (Field /= "-");
-
    function Error_Matches
      (Field : String; Kind : Ricemath_Viewfactor.Status_Kind; Name : String)
       return Boolean;
