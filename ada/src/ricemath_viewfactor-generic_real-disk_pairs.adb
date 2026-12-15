@@ -17,17 +17,6 @@ is
    begin
       return (Two * X2 * X2) / (((One + X1 * X1) + X2 * X2) + Root);
    end Disk;
-   function Coaxial_Disks (R1, R2, H : Real) return Result is
-      Checks : constant Result :=
-        Check_Positive ("r1", R1)
-        and Check_Positive ("r2", R2)
-        and Check_Positive ("h", H);
-   begin
-      if Checks.Kind /= Success then
-         return Checks;
-      end if;
-      return Finite_Value (Disk (R1, R2, H));
-   end Coaxial_Disks;
    function Disk_To_Coaxial_Annulus
      (R1, R_Inner, R_Outer, H : Real) return Result
    is

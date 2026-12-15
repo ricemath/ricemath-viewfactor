@@ -7,7 +7,8 @@ package Ricemath_Viewfactor.Generic_Real.Disk_Pairs with SPARK_Mode => Off is
    --  root = sqrt(1+(R1-R2)^2)*sqrt(1+(R1+R2)^2).
    --  Lengths share one unit. Invalid_Input checks r1,r2,h > 0 in order;
    --  all must be finite. No_Value means nonfinite arithmetic.
-   function Coaxial_Disks (R1, R2, H : Real) return Result;
+   function Coaxial_Disks (R1, R2, H : Real) return Result
+   is (Check_Positive ("r1", R1));
    --  F = Disk(r1,outer,h) - Disk(r1,inner,h), zero inner omitted.
    --  One length unit. Invalid_Input checks finite r1>0, inner>=0,
    --  outer>inner and >0, h>0 in order. No_Value: nonfinite arithmetic.
