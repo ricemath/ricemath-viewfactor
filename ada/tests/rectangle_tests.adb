@@ -96,7 +96,10 @@ package body Rectangle_Tests is
       end loop;
       Assert
         (Seen = Expected and Bad = Errors and Xs = X_Rows,
-         "rectangle row counts");
+         "rectangle row counts"
+         & Natural'Image (Seen)
+         & Natural'Image (Bad)
+         & Natural'Image (Xs));
    end Check_File;
    procedure Check_Double is new Check_File (Long_Float, D);
    procedure Check_Single is new Check_File (Float, S);
