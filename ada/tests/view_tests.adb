@@ -88,9 +88,11 @@ package body View_Tests is
       elsif Name = "sphere_to_coaxial_annulus" then
          return Sphere_To_Coaxial_Annulus (X, Y, Z);
       elsif Name = "sphere_to_triangle" then
-         return Sphere_To_Triangle
-           ([X, Y, Z], [W, Q, Number (A (6))],
-            [Number (A (7)), Number (A (8)), Number (A (9))]);
+         return
+           Sphere_To_Triangle
+             ([X, Y, Z],
+              [W, Q, Number (A (6))],
+              [Number (A (7)), Number (A (8)), Number (A (9))]);
       else
          raise Program_Error with "unknown view " & Name;
       end if;
@@ -99,11 +101,15 @@ package body View_Tests is
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
    procedure Check_File
-     (Path : String; Expected : Natural; Cylinder : Boolean := False;
-      Sphere : Boolean := False);
+     (Path     : String;
+      Expected : Natural;
+      Cylinder : Boolean := False;
+      Sphere   : Boolean := False);
    procedure Check_File
-     (Path : String; Expected : Natural; Cylinder : Boolean := False;
-      Sphere : Boolean := False)
+     (Path     : String;
+      Expected : Natural;
+      Cylinder : Boolean := False;
+      Sphere   : Boolean := False)
    is
       T    : constant Rd.Table := Rd.Read (Path);
       Fc   : constant Natural := Rd.Col (T, "function");
@@ -123,7 +129,8 @@ package body View_Tests is
             A    : Arguments (1 .. 9) := [others => 1.0];
          begin
             if (if Sphere
-                then Name = "concentric_spheres"
+                then
+                  Name = "concentric_spheres"
                   or else (Name'Length > 7 and then Name (1 .. 7) = "sphere_")
                 elsif Cylinder
                 then Name'Length > 9 and then Name (1 .. 9) = "cylinder_"
