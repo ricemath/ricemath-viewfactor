@@ -60,12 +60,18 @@ pub fn batch_kernel() -> &'static str {
 
 /// Test hook: `true` forces the scalar kernel, `false` allows the SIMD kernel again.
 ///
+/// # Usage
+/// Call it in a test to run the batch functions with the scalar kernel.
+///
 /// # Examples
 /// ```
 /// ricemath_viewfactor::batch::force_scalar_kernel(true);
 /// assert_eq!(ricemath_viewfactor::batch_kernel(), "scalar");
 /// ricemath_viewfactor::batch::force_scalar_kernel(false);
 /// ```
+///
+/// # See also
+/// [`batch_kernel`].
 #[cfg(feature = "simd")]
 pub fn force_scalar_kernel(on: bool) {
     crate::simd::force_scalar(on);
