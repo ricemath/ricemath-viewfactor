@@ -5,7 +5,6 @@ package body Ricemath_Viewfactor.Generic_Real.Sphere_Views
   with SPARK_Mode => Off
 is
    Four_64 : constant Long_Float := 4.0;
-   function Corner (A, B, H : Real) return Result;
    function Corner (A, B, H : Real) return Result is
       X : constant Real := A / H;
       Y : constant Real := B / H;
@@ -47,7 +46,7 @@ is
    function Sphere_To_Parallel_Rectangle_Offset
      (X0, X1, Y0, Y1, H : Real) return Result
    is
-      Check : constant Result :=
+      Check  : constant Result :=
         Check_Finite ("x0", X0)
         and Check_Finite ("x1", X1)
         and Require (X0 < X1, "x1", "must be greater than x0")
@@ -55,25 +54,26 @@ is
         and Check_Finite ("y1", Y1)
         and Require (Y0 < Y1, "y1", "must be greater than y0")
         and Check_Positive ("h", H);
-      Total : Real := Zero;
       type Bounds is array (1 .. 4) of Point;
+      P      : constant Bounds :=
+        [[X1, Y1, Zero], [X0, Y1, Zero], [X1, Y0, Zero], [X0, Y0, Zero]];
+      type Corners is array (1 .. 4) of Real;
+      Values : Corners;
    begin
       if Check.Kind /= Success then
          return Check;
       end if;
-      for P of
-        Bounds'[[X1, Y1, One], [X0, Y1, -One], [X1, Y0, -One], [X0, Y0, One]]
-      loop
+      for I in P'Range loop
          declare
-            C : constant Result := Corner (P (1), P (2), H);
+            C : constant Result := Corner (P (I) (1), P (I) (2), H);
          begin
             if C.Kind /= Success then
                return C;
             end if;
-            Total := Total + P (3) * C.Value;
+            Values (I) := C.Value;
          end;
       end loop;
-      return Finite_Value (Total);
+      return Finite_Value (Values (1) - Values (2) - Values (3) + Values (4));
    end Sphere_To_Parallel_Rectangle_Offset;
    function Sphere_To_Coaxial_Annulus
      (R_Inner, R_Outer, H : Real) return Result
@@ -99,10 +99,8 @@ is
            * (Ro + Ri)
            / (Two * Si * So * (Si + So)));
    end Sphere_To_Coaxial_Annulus;
-   function Dot (A, B : Point) return Real;
    function Dot (A, B : Point) return Real
    is ((A (1) * B (1) + A (2) * B (2)) + A (3) * B (3));
-   function Normalize (P : Point) return Point;
    function Normalize (P : Point) return Point is
       Scale : Real := Zero;
       Q     : Point;
@@ -115,7 +113,6 @@ is
       end loop;
       return Q;
    end Normalize;
-   function Norm (P : Point) return Real;
    function Norm (P : Point) return Real
    is (Hypot (Hypot (P (1), P (2)), P (3)));
    function Sphere_To_Triangle (P0, P1, P2 : Point) return Result is
