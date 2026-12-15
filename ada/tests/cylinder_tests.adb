@@ -104,9 +104,9 @@ package body Cylinder_Tests is
                   Assert
                     (Replay.Error_Matches (Row (Ec), Kind, To_String (Bad)),
                      Row (Fc) & " " & Row (A1) & " error " & Row (Ec));
+               else
                   Assert
                     (Kind = Success, Row (Fc) & " " & Row (A1) & " value");
-                  Assert (Kind = Success, Row (Fc) & " " & Row (A1) & " value");
                   declare
                      O     : constant Long_Float := Rd.Number (Row (Oc));
                      Bound : constant Long_Float :=
