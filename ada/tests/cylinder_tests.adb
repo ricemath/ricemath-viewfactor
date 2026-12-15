@@ -101,10 +101,7 @@ package body Cylinder_Tests is
                Have : constant Boolean := Row (Ec) /= "-";
             begin
                Eval
-                 (Row (Fc),
-                  Rd.Number (Row (A1)),
-                  Rd.Number (Row (A1 + 1)),
-                  R);
+                 (Row (Fc), Rd.Number (Row (A1)), Rd.Number (Row (A1 + 1)), R);
                if Have then
                   Assert
                     (Rp.Error_Matches (Row (Ec), R.Kind, To_String (R.Bad)),
