@@ -1,6 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because these helpers use floating-point arithmetic.
 with Ada.Numerics.Generic_Elementary_Functions;
+
 package body Ricemath_Viewfactor.Generic_Real.Stable_Math
   with SPARK_Mode => Off
 is

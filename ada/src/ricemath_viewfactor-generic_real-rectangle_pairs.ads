@@ -1,8 +1,8 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because these formulas use floating-point arithmetic.
+
 generic
-package Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs
-  with SPARK_Mode => Off
+package Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs with SPARK_Mode => Off
 is
    --  F=2/(pi*X*Y)*(log1p(X^2*Y^2/(1+X^2+Y^2))/2+X*dX+Y*dY),
    --  X=a/c, Y=b/c, dX=sqrt(1+Y^2)*atan(X/sqrt(1+Y^2))-atan(X).
