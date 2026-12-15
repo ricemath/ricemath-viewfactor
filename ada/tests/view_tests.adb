@@ -179,6 +179,7 @@ package body View_Tests is
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
+      Rectangle_Fixtures;
       Check_Double ("tests/fixtures/values.tsv", 256);
       Check_Single ("tests/fixtures/values_f32.tsv", 256);
       Check_Double ("tests/data/annulus_pairs.tsv", 24);

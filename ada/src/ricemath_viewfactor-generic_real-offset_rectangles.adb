@@ -9,7 +9,6 @@ is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    package Stable is new Stable_Math;
    Quarter_64 : constant Long_Float := 0.25;
-   function Check_Rect (Name : String; R : Rect) return Result;
    function Check_Rect (Name : String; R : Rect) return Result
    is (Check_Finite (Name, R.X0)
        and Check_Finite (Name, R.X1)
@@ -19,7 +18,6 @@ is
              (R.X0 < R.X1 and R.Y0 < R.Y1,
               Name,
               "x0 must be less than x1 and y0 less than y1"));
-   function Corner (X, Y : Real) return Real;
    function Corner (X, Y : Real) return Real is
       Hy : constant Real := Hypot (Y, One);
       Hx : constant Real := Hypot (X, One);
@@ -28,7 +26,6 @@ is
         (X * Hy * Fn.Arctan (X / Hy) + Y * Hx * Fn.Arctan (Y / Hx))
         - Half * Stable.Log_1p (X * X + Y * Y);
    end Corner;
-   function Perpendicular_Corner (X, Z, D : Real) return Real;
    function Perpendicular_Corner (X, Z, D : Real) return Real is
       R     : constant Real := Hypot (X, Z);
       Q     : constant Real := R * R + D * D;
@@ -42,7 +39,6 @@ is
       end if;
       return Real (Quarter_64) * (D * D - R * R) * Fn.Log (Q) + Angle;
    end Perpendicular_Corner;
-   function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real;
    function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real
    is
       type Ends is array (0 .. 1) of Real;
@@ -52,27 +48,21 @@ is
       V           : constant Ends := [R2.Y0, R2.Y1];
       Total, Term : Real := Zero;
    begin
-      for I in X'Range loop
-         for J in Y'Range loop
-            for K in U'Range loop
-               for M in V'Range loop
-                  Term :=
-                    (if P
-                     then
-                       Perpendicular_Corner
-                         (X (I) / Scale,
-                          U (K) / Scale,
-                          (V (M) - Y (J)) / Scale)
-                     else
-                       Corner
-                         ((U (K) - X (I)) / Scale, (V (M) - Y (J)) / Scale));
-                  Total :=
-                    (if (I + J + K + M) mod 2 = 0
-                     then Total + Term
-                     else Total - Term);
-               end loop;
-            end loop;
-         end loop;
+      --  Decode corners in the Rust i/j/k/m order.
+      for N in 0 .. 15 loop
+         declare
+            I : constant Natural := N / 8;
+            J : constant Natural := (N / 4) mod 2;
+            K : constant Natural := (N / 2) mod 2;
+            M : constant Natural := N mod 2;
+         begin
+            Term := (if P then Perpendicular_Corner
+                       (X (I) / Scale, U (K) / Scale, (V (M) - Y (J)) / Scale)
+                     else Corner ((U (K) - X (I)) / Scale,
+                                  (V (M) - Y (J)) / Scale));
+            Total := (if (I + J + K + M) mod 2 = 0
+                      then Total + Term else Total - Term);
+         end;
       end loop;
       return Total;
    end Corner_Sum;
