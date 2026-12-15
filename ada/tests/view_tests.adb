@@ -12,67 +12,51 @@ package body View_Tests is
    package S renames Ricemath_Viewfactor.Single;
    function Eval (Name : String; A : Arguments) return V.Result is
       package Cylinders is new V.Cylinder_Enclosure;
+      use Cylinders;
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
-      type Function_Id is
-        (Cylinder_End_To_End,
-         Cylinder_End_To_Side,
-         Cylinder_Side_To_End,
-         Cylinder_Side_To_Self,
-         Coaxial_Disks,
-         Disk_To_Coaxial_Annulus,
-         Annulus_To_Coaxial_Disk,
-         Annulus_To_Coaxial_Annulus,
-         Element_To_Parallel_Rectangle,
-         Element_To_Perpendicular_Rectangle,
-         Element_To_Coaxial_Disk,
-         Element_To_Sphere,
-         Element_To_Parallel_Rectangle_Offset,
-         Element_To_Perpendicular_Rectangle_Offset,
-         Element_To_Parallel_Disk_Offset,
-         Element_To_Parallel_Annulus_Offset);
-      Id : constant Function_Id := Function_Id'Value (Name);
-      X  : constant Number := Number (A (1));
-      Y  : constant Number := Number (A (2));
-      Z  : constant Number := Number (A (3));
-      W  : constant Number := Number (A (4));
-      Q  : constant Number := Number (A (5));
+      use Disks, Elements;
+      X : constant Number := Number (A (1));
+      Y : constant Number := Number (A (2));
+      Z : constant Number := Number (A (3));
+      W : constant Number := Number (A (4));
+      Q : constant Number := Number (A (5));
    begin
-      return
-        (case Id is
-           when Cylinder_End_To_End                       =>
-             Cylinders.Cylinder_End_To_End (X, Y),
-           when Cylinder_End_To_Side                      =>
-             Cylinders.Cylinder_End_To_Side (X, Y),
-           when Cylinder_Side_To_End                      =>
-             Cylinders.Cylinder_Side_To_End (X, Y),
-           when Cylinder_Side_To_Self                     =>
-             Cylinders.Cylinder_Side_To_Self (X, Y),
-           when Coaxial_Disks                             =>
-             Disks.Coaxial_Disks (X, Y, Z),
-           when Disk_To_Coaxial_Annulus                   =>
-             Disks.Disk_To_Coaxial_Annulus (X, Y, Z, W),
-           when Annulus_To_Coaxial_Disk                   =>
-             Disks.Annulus_To_Coaxial_Disk (X, Y, Z, W),
-           when Annulus_To_Coaxial_Annulus                =>
-             Disks.Annulus_To_Coaxial_Annulus (X, Y, Z, W, Q),
-           when Element_To_Parallel_Rectangle             =>
-             Elements.Element_To_Parallel_Rectangle (X, Y, Z),
-           when Element_To_Perpendicular_Rectangle        =>
-             Elements.Element_To_Perpendicular_Rectangle (X, Y, Z),
-           when Element_To_Coaxial_Disk                   =>
-             Elements.Element_To_Coaxial_Disk (X, Y),
-           when Element_To_Sphere                         =>
-             Elements.Element_To_Sphere (X, Y),
-           when Element_To_Parallel_Rectangle_Offset      =>
-             Elements.Element_To_Parallel_Rectangle_Offset (X, Y, Z, W, Q),
-           when Element_To_Perpendicular_Rectangle_Offset =>
-             Elements.Element_To_Perpendicular_Rectangle_Offset
-               (X, Y, Z, W, Q),
-           when Element_To_Parallel_Disk_Offset           =>
-             Elements.Element_To_Parallel_Disk_Offset (X, Y, Z),
-           when Element_To_Parallel_Annulus_Offset        =>
-             Elements.Element_To_Parallel_Annulus_Offset (X, Y, Z, W));
+      if Name = "cylinder_end_to_end" then
+         return Cylinder_End_To_End (X, Y);
+      elsif Name = "cylinder_end_to_side" then
+         return Cylinder_End_To_Side (X, Y);
+      elsif Name = "cylinder_side_to_end" then
+         return Cylinder_Side_To_End (X, Y);
+      elsif Name = "cylinder_side_to_self" then
+         return Cylinder_Side_To_Self (X, Y);
+      elsif Name = "coaxial_disks" then
+         return Coaxial_Disks (X, Y, Z);
+      elsif Name = "disk_to_coaxial_annulus" then
+         return Disk_To_Coaxial_Annulus (X, Y, Z, W);
+      elsif Name = "annulus_to_coaxial_disk" then
+         return Annulus_To_Coaxial_Disk (X, Y, Z, W);
+      elsif Name = "annulus_to_coaxial_annulus" then
+         return Annulus_To_Coaxial_Annulus (X, Y, Z, W, Q);
+      elsif Name = "element_to_parallel_rectangle" then
+         return Element_To_Parallel_Rectangle (X, Y, Z);
+      elsif Name = "element_to_perpendicular_rectangle" then
+         return Element_To_Perpendicular_Rectangle (X, Y, Z);
+      elsif Name = "element_to_coaxial_disk" then
+         return Element_To_Coaxial_Disk (X, Y);
+      elsif Name = "element_to_sphere" then
+         return Element_To_Sphere (X, Y);
+      elsif Name = "element_to_parallel_rectangle_offset" then
+         return Element_To_Parallel_Rectangle_Offset (X, Y, Z, W, Q);
+      elsif Name = "element_to_perpendicular_rectangle_offset" then
+         return Element_To_Perpendicular_Rectangle_Offset (X, Y, Z, W, Q);
+      elsif Name = "element_to_parallel_disk_offset" then
+         return Element_To_Parallel_Disk_Offset (X, Y, Z);
+      elsif Name = "element_to_parallel_annulus_offset" then
+         return Element_To_Parallel_Annulus_Offset (X, Y, Z, W);
+      else
+         raise Program_Error with "unknown view " & Name;
+      end if;
    end Eval;
    generic
       type Number is digits <>;
