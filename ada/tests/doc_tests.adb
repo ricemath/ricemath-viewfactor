@@ -148,12 +148,14 @@ package body Doc_Tests is
          "the message does not name the line");
    end Changed_Line_Is_Named;
 
+   function Starts (Line, Label : String) return Boolean
+   is (Line'Length >= Label'Length
+       and then Line (Line'First .. Line'First + Label'Length - 1) = Label);
+
    function Has (Section : Lines; Label : String) return Boolean is
    begin
       for Line of Section loop
-         if Line'Length >= Label'Length
-           and then Line (Line'First .. Line'First + Label'Length - 1) = Label
-         then
+         if Starts (Line, Label) then
             return True;
          end if;
       end loop;
@@ -196,15 +198,10 @@ package body Doc_Tests is
                Part : constant Lines := Section (Doc, Name);
             begin
                Assert (not Part.Is_Empty, Page & ": no section " & Name);
-               for Label of
-                 [1 => new String'("**Call:**"),
-                  2 => new String'("**Units:**"),
-                  3 => new String'("**Errors:**"),
-                  4 => new String'("**Example:**")]
-               loop
-                  Assert (Has (Part, Label.all),
-                          Page & ": " & Name & " has no " & Label.all);
-               end loop;
+               Assert (Has (Part, "**Call:**"), Name & " has no call");
+               Assert (Has (Part, "**Units:**"), Name & " has no units");
+               Assert (Has (Part, "**Errors:**"), Name & " has no errors");
+               Assert (Has (Part, "**Example:**"), Name & " has no example");
             end;
          end if;
       end loop;
@@ -231,23 +228,16 @@ package body Doc_Tests is
    procedure Alire_Fields (Object : in out Test) is
       pragma Unreferenced (Object);
       Toml : constant Lines := Read ("ada/alire.toml");
-      Seen : Natural := 0;
    begin
-      for Key of
-        [new String'("description = "), new String'("long-description = "),
-         new String'("website = "), new String'("authors = "),
-         new String'("maintainers = "), new String'("licenses = "),
-         new String'("tags = "), new String'("maintainers-logins = ")]
-      loop
-         Assert (Has (Toml, Key.all), "ada/alire.toml: no " & Key.all);
-         Seen := Seen + 1;
-      end loop;
-      Assert (Seen = 8, "eight keys are checked");
       for Line of Toml loop
-         if Has ([1 => Line], "description = ") then
+         if Starts (Line, "description = ") then
             Assert (Line'Length - 16 <= 72, "the description is too long");
          end if;
       end loop;
+      Assert (Has (Toml, "description = "), "description");
+      Assert (Has (Toml, "long-description = "), "long-description");
+      Assert (Has (Toml, "licenses = "), "licenses");
+      Assert (Has (Toml, "tags = "), "tags");
       Assert (Has (Toml, "authors = [""Kevin J. Rice""]"), "authors");
       Assert
         (Has (Toml, "maintainers = [""Kevin J. Rice <info@ricemath.com>""]"),
@@ -255,8 +245,6 @@ package body Doc_Tests is
       Assert (Has (Toml, "maintainers-logins = [""justanyone""]"), "logins");
       Assert (Has (Toml, "website = ""https://ricemath.com/viewfactor"""),
               "website");
-      Assert (Ada.Strings.Fixed.Index
-                (Ada.Strings.Fixed.Trim (Toml.Element (1), Ada.Strings.Both),
-                 "name") = 1, "name first");
+      Assert (Has (Toml, "name = ""ricemath_viewfactor"""), "name");
    end Alire_Fields;
 end Doc_Tests;

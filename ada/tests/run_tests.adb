@@ -1,7 +1,7 @@
 with Ada.Command_Line;
 with AUnit.Reporter.Text, AUnit.Run, AUnit.Test_Caller, AUnit.Test_Suites;
 with Foundation_Tests, Fixture_Tests, Cylinder_Tests, View_Tests;
-with Relation_Tests, Sphere_Tests, Two_D_Tests;
+with Relation_Tests, Sphere_Tests, Two_D_Tests, Doc_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
@@ -12,6 +12,7 @@ procedure Run_Tests is
    package RC is new AUnit.Test_Caller (Relation_Tests.Test);
    package SC is new AUnit.Test_Caller (Sphere_Tests.Test);
    package TC is new AUnit.Test_Caller (Two_D_Tests.Test);
+   package DC is new AUnit.Test_Caller (Doc_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -70,6 +71,14 @@ procedure Run_Tests is
       Result.Add_Test
         (TC.Create ("2D Precision", Two_D_Tests.Precision'Access));
       Result.Add_Test (TC.Create ("2D Errors", Two_D_Tests.Errors'Access));
+      Result.Add_Test
+        (DC.Create ("doc example", Doc_Tests.Example_Matches_Document'Access));
+      Result.Add_Test
+        (DC.Create ("doc changed line", Doc_Tests.Changed_Line_Is_Named'Access));
+      Result.Add_Test
+        (DC.Create ("doc functions", Doc_Tests.Every_Function_Has_A_Section'Access));
+      Result.Add_Test
+        (DC.Create ("alire fields", Doc_Tests.Alire_Fields'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
