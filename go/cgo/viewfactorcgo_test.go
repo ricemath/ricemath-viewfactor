@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package viewfactorcgo
 
@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	viewfactor "github.com/ricemath/ricemath-viewfactor-rust/go"
-	"github.com/ricemath/ricemath-viewfactor-rust/go/internal/fixture"
+	viewfactor "ricemath.com/viewfactor"
+	"ricemath.com/viewfactor/internal/fixture"
 )
 
 type (
@@ -150,8 +150,8 @@ func agree[T viewfactor.Float](t *testing.T, path string, eps float64, e *entry,
 func TestCgoAgreesWithPureGoOnEveryFixtureRow(t *testing.T) {
 	total, equal := 0, 0
 	for _, e := range entries() {
-		r, s := agree(t, "../../tests/fixtures/values.tsv", 0x1p-52, &e, adapt[float64](e.go64), adapt[float64](e.cgo64))
-		r32, s32 := agree(t, "../../tests/fixtures/values_f32.tsv", 0x1p-23, &e, adapt[float32](e.go32), adapt[float32](e.cgo32))
+		r, s := agree(t, "../testdata/fixtures/values.tsv", 0x1p-52, &e, adapt[float64](e.go64), adapt[float64](e.cgo64))
+		r32, s32 := agree(t, "../testdata/fixtures/values_f32.tsv", 0x1p-23, &e, adapt[float32](e.go32), adapt[float32](e.cgo32))
 		if r == 0 || r32 == 0 {
 			t.Errorf("%s: no fixture rows (%d f64, %d f32)", e.name, r, r32)
 		}
@@ -203,7 +203,7 @@ func TestCgoConcurrentCallsKeepTheirOwnResult(t *testing.T) {
 }
 
 func firstGood(b *testing.B, name string) []float64 {
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}

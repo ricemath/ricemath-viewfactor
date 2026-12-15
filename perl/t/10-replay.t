@@ -4,12 +4,16 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
+use File::Spec;
 use FindBin    qw($Bin);
 use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
 use lib "$Bin/lib";
 use Replay;
 
+plan( skip_all => 'repository checkout required' )
+    if !defined $ENV{RICEMATH_VIEWFACTOR_RESULTS}
+    && !-e File::Spec->catfile( $Bin, File::Spec->updir, File::Spec->updir, '.git' );
 my $path = $ENV{RICEMATH_VIEWFACTOR_RESULTS}
     or croak 'RICEMATH_VIEWFACTOR_RESULTS is not set: it names the native result file';
 

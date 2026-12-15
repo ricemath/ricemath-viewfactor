@@ -18,17 +18,17 @@ func rectangleReplay[T Float](t *testing.T) {
 		rows, errs, errs32, xs int
 		f                      func([]T) (T, error)
 	}{
-		{"parallel_rectangles", "../tests/fixtures/values", 83, 12, 12, 8, func(a []T) (T, error) { return ParallelRectangles(a[0], a[1], a[2]) }},
-		{"perpendicular_rectangles", "../tests/fixtures/values", 74, 12, 12, 0, func(a []T) (T, error) { return PerpendicularRectangles(a[0], a[1], a[2]) }},
-		{"parallel_rectangles_offset", "../tests/fixtures/values", 25, 7, 7, 0, func(a []T) (T, error) {
+		{"parallel_rectangles", "testdata/fixtures/values", 83, 12, 12, 8, func(a []T) (T, error) { return ParallelRectangles(a[0], a[1], a[2]) }},
+		{"perpendicular_rectangles", "testdata/fixtures/values", 74, 12, 12, 0, func(a []T) (T, error) { return PerpendicularRectangles(a[0], a[1], a[2]) }},
+		{"parallel_rectangles_offset", "testdata/fixtures/values", 25, 7, 7, 0, func(a []T) (T, error) {
 			return ParallelRectanglesOffset(rectangleFromArgs(a[:4]), rectangleFromArgs(a[4:8]), a[8])
 		}},
-		{"perpendicular_rectangles_offset", "../tests/data/perp_offset", 26, 9, 10, 8, func(a []T) (T, error) {
+		{"perpendicular_rectangles_offset", "tests/data/perp_offset", 26, 9, 10, 8, func(a []T) (T, error) {
 			return PerpendicularRectanglesOffset(rectangleFromArgs(a[:4]), rectangleFromArgs(a[4:8]))
 		}},
 	} {
 		t.Run(tc.name+suffix[T](), func(t *testing.T) {
-			r := replayTable(t, tc.path+suffix[T]()+".tsv", tc.name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), tc.f, false)
+			r := replayTable(t, replayPath(t, tc.path+suffix[T]()+".tsv"), tc.name, strings.Fields("a1 a2 a3 a4 a5 a6 a7 a8 a9"), tc.f, false)
 			errs, xs := tc.errs, tc.xs
 			if is32[T]() {
 				errs, xs = tc.errs32, 0

@@ -22,7 +22,7 @@ func readDocsFile(t *testing.T, path string) string {
 
 // Given marked executable examples, when the guide is checked, then code and output agree line for line.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	guide := readDocsFile(t, "../docs/go.md")
+	guide := string(repoFile(t, "docs/go.md"))
 	source := readDocsFile(t, "example_test.go")
 	file, err := parser.ParseFile(token.NewFileSet(), "example_test.go", source, parser.ParseComments)
 	if err != nil {
@@ -72,9 +72,114 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	}
 }
 
+// Given go/README.md, when its headings are read, then the user page sections are in order.
+func TestReadmeSectionsInOrder(t *testing.T) {
+	page := readDocsFile(t, "README.md")
+	pos := 0
+	for _, h := range []string{"## Install", "## Quick start", "## Functions", "## Errors", "## Accuracy", "## Release notes", "## Help"} {
+		i := strings.Index(page[pos:], "\n"+h+"\n")
+		if i < 0 {
+			t.Fatalf("README.md: heading %q is missing or out of order", h)
+		}
+		pos += i + 1
+	}
+}
+
+// Given the first marked example, when README.md is read, then its code and output are in the page.
+func TestReadmeHoldsFirstExample(t *testing.T) {
+	page := readDocsFile(t, "README.md")
+	source := readDocsFile(t, "example_test.go")
+	marked := regexp.MustCompile(`(?m)^\t// docs:start\n((?s:.*?))\t// docs:end$`).FindStringSubmatch(source)
+	if marked == nil {
+		t.Fatal("example_test.go: no marked example")
+	}
+	lines := strings.Split(strings.TrimSuffix(marked[1], "\n"), "\n")
+	for i := range lines {
+		lines[i] = strings.TrimPrefix(lines[i], "\t")
+	}
+	code := "```go\n" + strings.Join(lines, "\n") + "\n```\n\n```text\n"
+	_, after, found := strings.Cut(page, code)
+	if !found {
+		t.Fatalf("README.md: no go block with the first marked example:\n%s", code)
+	}
+	file, err := parser.ParseFile(token.NewFileSet(), "example_test.go", source, parser.ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want string
+	for _, example := range doc.Examples(file) {
+		if example.Name == "CylinderEndToEnd" {
+			want = strings.TrimSuffix(example.Output, "\n")
+		}
+	}
+	out, _, _ := strings.Cut(after, "\n```")
+	wantLines, gotLines := strings.Split(want, "\n"), strings.Split(out, "\n")
+	for i := 0; i < max(len(wantLines), len(gotLines)); i++ {
+		w, g := "<missing>", "<missing>"
+		if i < len(wantLines) {
+			w = wantLines[i]
+		}
+		if i < len(gotLines) {
+			g = gotLines[i]
+		}
+		if w != g {
+			t.Errorf("README.md: output line %d: got %q, want %q", i+1, g, w)
+		}
+	}
+}
+
+// Given the guide files of go/, when links are read, then each is a relative file in go/ or starts with https://.
+func TestGuideLinks(t *testing.T) {
+	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	fence := regexp.MustCompile("(?s)```.*?```")
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		text := fence.ReplaceAllString(readDocsFile(t, name), "")
+		text = regexp.MustCompile("`[^`\n]*`").ReplaceAllString(text, "")
+		for _, m := range link.FindAllStringSubmatch(text, -1) {
+			target, _, _ := strings.Cut(m[1], "#")
+			if strings.HasPrefix(target, "https://") || target == "" {
+				continue
+			}
+			if _, err := os.Stat(filepath.Clean(target)); err != nil {
+				t.Errorf("%s: link %q is not a file in go/", name, m[1])
+			}
+		}
+	}
+}
+
+// Given go/CHANGELOG.md, when its top version is read, then it equals Version and the tag form is named.
+func TestChangelogTopVersion(t *testing.T) {
+	text := readDocsFile(t, "CHANGELOG.md")
+	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
+	if m == nil || m[1] != Version {
+		t.Fatalf("CHANGELOG.md: top version %v, want %q", m, Version)
+	}
+	if !strings.Contains(text, "go/v<version>") {
+		t.Error("CHANGELOG.md: tag form go/v<version> is not named")
+	}
+}
+
+// Given the files of go/, when they are read, then none tells a replace line for this module.
+func TestNoReplaceLine(t *testing.T) {
+	bad := regexp.MustCompile(`replace\s+ricemath\.com/viewfactor|github\.com/ricemath/ricemath-viewfactor-rust/go`)
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		name := e.Name()
+		if e.IsDir() || strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		if bad.MatchString(readDocsFile(t, name)) {
+			t.Errorf("%s: names a replace line or the old path", name)
+		}
+	}
+}
+
 // Given the existing Rust-to-Go map, when the guide is checked, then it names all 45 Go functions.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	guide := readDocsFile(t, "../docs/go.md")
+	guide := string(repoFile(t, "docs/go.md"))
 	source := readDocsFile(t, "tubes_2d_test.go")
 	pattern := regexp.MustCompile(`"[a-z_0-9]+":\s+([A-Z][A-Za-z0-9]+)\[float64\]`)
 	functions := pattern.FindAllStringSubmatch(source, -1)

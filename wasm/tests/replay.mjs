@@ -55,11 +55,11 @@ function outcome(type, name, args) {
 
 for (const line of readFileSync(tablePath, 'utf8').split('\n')) {
   if (line === '') continue;
-  if (line.startsWith('END\t') || line.startsWith('END ')) {
-    end = Number(line.slice(4));
+  const f = line.split('\t');
+  if (f[0] === 'END') {
+    end = Number(f[1]);
     continue;
   }
-  const f = line.split('\t');
   if (f[0] !== 'R' || f.length !== 8) {
     note(`bad line: ${line.slice(0, 80)}`);
     failures += 1;
@@ -96,9 +96,9 @@ for (let n = 0; n < m.functionNames.length; n += 1) {
 
 // Three named members give what `call` gives.
 const same = (a, b) => {
-  const xa = [a].flat().map(bitsOf);
-  const xb = [b].flat().map(bitsOf);
-  return xa.length === xb.length && xa.every((v, i) => v === xb[i]);
+  const x = [a].flat().map(bitsOf);
+  const y = [b].flat().map(bitsOf);
+  return x.length === y.length && x.every((v, i) => v === y[i]);
 };
 const named = [
   ['parallelRectangles', 'parallel_rectangles', [1, 2, 3], [1, 2, 3]],

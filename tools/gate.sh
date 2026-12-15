@@ -73,6 +73,10 @@ step "action pins: no known-bad publish pin, every uses: line has a full commit 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "workflow actions are pinned by full commit hash"
 check_workflow_actions_pinned .github/workflows
 
@@ -436,12 +440,17 @@ diff -u target/wasm-example/example.expected target/wasm-example/example.actual
 step "WebAssembly: npm page wasm/js/README.md, example output, sections and links"
 node --test wasm/tests/readme.mjs
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
-(cd go && go build ./... && go vet ./...)
+for fixture in go/testdata/fixtures/*; do
+  original="tests/fixtures/${fixture##*/}"
+  cmp -s "$fixture" "$original" || fail "$fixture differs from $original"
+done
+(cd go && go build ./... && go vet -tags ricemath_capi ./...)
 
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
@@ -450,11 +459,11 @@ for tool in gofumpt goimports; do
 done
 
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
@@ -462,10 +471,27 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
+step "Go: the module alone (a copy of go/ outside the repository)"
+(
+  tmp=$(mktemp -d)
+  trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
+  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  cd "$tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/viewfactor
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
+
+. ada/gate.sh
+
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python: ruff check and ruff format --check (python/)"
@@ -494,8 +520,8 @@ step "Python: wheel build (maturin, pyo3 abi3), install and replay through the p
 {
   rm -rf target/wheels target/wheel-venv target/wheel-run
   (cd python && maturin build --quiet --release --offline --locked $J -o ../target/wheels)
-  wheels=(target/wheels/pyrmathviewfactor-0.1.1-cp311-abi3-*.whl)
-  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathviewfactor-0.1.1-cp311-abi3-*.whl in target/wheels"
+  wheels=(target/wheels/pyrmathviewfactor-0.1.2-cp311-abi3-*.whl)
+  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathviewfactor-0.1.2-cp311-abi3-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
   wheel_files=$(python3 -m zipfile -l "${wheels[0]}")
   grep -q '^pyrmathviewfactor/_native_pyo3\.abi3\.so ' <<<"$wheel_files" ||
@@ -554,6 +580,15 @@ cargo build --offline --locked $J --release -p ricemath-viewfactor-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone tarball (dist, unpack outside the repository, make test)"
+perl_lib="$PWD/target/release/libricemath_viewfactor_capi.so"
+perl_build=$(mktemp -d)
+perl_unpack=$(mktemp -d)
+cp -R perl/. "$perl_build/"
+(cd "$perl_build" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$perl_build/Math-RiceMath-Viewfactor-v0.1.2.tar.gz" -C "$perl_unpack"
+(cd "$perl_unpack/Math-RiceMath-Viewfactor-v0.1.2" && perl Makefile.PL && RICEMATH_VIEWFACTOR_LIB="$perl_lib" make test)
 
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS

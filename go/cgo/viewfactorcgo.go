@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package viewfactorcgo
 
@@ -26,7 +26,7 @@ import (
 	"fmt"
 	"strings"
 
-	viewfactor "github.com/ricemath/ricemath-viewfactor-rust/go"
+	viewfactor "ricemath.com/viewfactor"
 )
 
 type scalar interface{ float32 | float64 }

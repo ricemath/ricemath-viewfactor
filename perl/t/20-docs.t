@@ -8,6 +8,9 @@ use File::Spec;
 use FindBin                    qw($Bin);
 use Math::RiceMath::Viewfactor ();
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, File::Spec->updir, File::Spec->updir, '.git' );
+
 sub read_text {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
@@ -21,11 +24,12 @@ my $doc    = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 
 # Given the document, when compared with the example, then its Perl block is exact.
-my ($code) = $doc =~ / ^```perl\n (.*?) ^```\n /gmsx;
+my $mark = qr/<!--\ expected\ output\ of\ perl\/examples\/example.pl\ -->/msx;
+my ($code) = $doc =~ / ^```perl\n ((?:(?!```).)*) ^```\n\n $mark /msx;
 is( $code, read_text($script), 'document Perl block equals the example script' );
 
-# Given each optional export, when reading the API table, then its name is present.
-my ($api) = $doc =~ / ^\#\#\ API\n (.*?) ^\#\#\ /gmsx;
+# Given each optional export, when reading the Functions section, then its name is present.
+my ($api) = $doc =~ / ^\#\#\ Functions\n (.*?) ^\#\#\ Errors /gmsx;
 for my $name (@Math::RiceMath::Viewfactor::EXPORT_OK) {
     like( $api, qr/`\Q$name\E`/msx, "API documents $name" );
 }

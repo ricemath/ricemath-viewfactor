@@ -10,26 +10,26 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-viewfactor-rust/go/internal/fixture"
+	"ricemath.com/viewfactor/internal/fixture"
 )
 
 func TestModule(t *testing.T) {
-	cargo, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
-		t.Fatal("Version differs from Cargo.toml")
-	}
 	mod, err := os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(mod) != "module github.com/ricemath/ricemath-viewfactor-rust/go\n\ngo 1.24\n" {
+	if string(mod) != "module ricemath.com/viewfactor\n\ngo 1.24\n" {
 		t.Fatalf("unexpected go.mod: %s", mod)
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("go.sum must not exist: %v", err)
+	}
+}
+
+func TestRepositoryVersion(t *testing.T) {
+	cargo := repoFile(t, "Cargo.toml")
+	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
+		t.Fatal("Version differs from Cargo.toml")
 	}
 }
 
@@ -61,7 +61,7 @@ func TestErrors(t *testing.T) {
 func TestFixtureTables(t *testing.T) {
 	columns := strings.Split("function a1 a2 a3 a4 a5 a6 a7 a8 a9 error o o_dec scale k x", " ")
 	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
+		table, err := fixture.Read(filepath.Join("testdata", "fixtures", name))
 		if err != nil {
 			t.Fatal(err)
 		}

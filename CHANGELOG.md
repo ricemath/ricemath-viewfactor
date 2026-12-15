@@ -1,14 +1,32 @@
-# Changelog
+# Release notes
 
-## Unreleased
+This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
-- C library `capi/` (static and shared library, `no_std` static library, generated header `capi/include/ricemath_viewfactor.h`, every function in f64 and f32, optional caller-owned error details, not published).
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` for all 45 functions in f64 and f32, with `docs/wasm.md` and a Node example (not published).
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- Rust: new batch functions `concentric_spheres_batch`, `reciprocity_batch` and `two_surface_exchange_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
+- Rust: if a slice has the wrong length, a batch call gives `BatchError`. `batch_kernel` gives the name of the code that the batch functions use.
+- No change to the other functions or their results. The Python package has no change to its functions or their results.
 
-- Python package `python/ricemath_viewfactor` (ctypes over the C library, all functions in f64 and f32), with `docs/python.md`, a thread test and an example (not published).
+## JavaScript and TypeScript 0.1.1 (2026-12-12)
 
-## 0.1.0 (not published)
+- First release of the npm package `@ricemath/viewfactor`.
+- Gives all 45 functions for `f64` and `f32` numbers. It uses a WebAssembly module. See `docs/wasm.md`.
+
+## Python 0.1.1 (2026-12-11)
+
+- First release of the PyPI package `pyrmathviewfactor`.
+- Gives all functions for `f64` and `f32` numbers. See `docs/python.md` and `docs/python-install.md`.
+
+## Rust 0.1.1 (2026-12-08)
+
+- The README now explains the library for a user, with examples.
+- The functions are the same as in 0.1.0.
+
+## Rust 0.1.0 (2026-12-08)
+
+First release of the crate `ricemath-viewfactor` on crates.io. It works for `f32` and `f64`, needs no allocation and can run without the standard library.
 
 - Relations: reciprocity and the enclosure summation rule.
 - Rectangles: opposed parallel rectangles; perpendicular rectangles with a common edge; parallel rectangles in any position.
@@ -16,4 +34,4 @@
 - Spheres: a sphere to a coaxial disk; a sphere to a rectangle; concentric spheres.
 - 2D strips and tubes: crossed strings; opposed and common-edge strips; offset strips; parallel and concentric cylinders; a plane to a tube row; a strip to a cylinder.
 - Differential elements: a parallel rectangle; a perpendicular rectangle; a coaxial disk; a sphere.
-- Validation report covers all 26 functions for f32 and f64. See `docs/validation-report.json`.
+- A validation report checks all functions for `f32` and `f64`. See `docs/validation-report.json`.

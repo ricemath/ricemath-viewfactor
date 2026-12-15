@@ -31,8 +31,8 @@ func cylinderReplays[T Float](t *testing.T) {
 	}
 	for i, f := range []func(T, T, T) (T, error){CoaxialCylindersOuterToInner[T], CoaxialCylindersInnerToOuter[T], CoaxialCylindersOuterToSelf[T], CoaxialCylindersOuterToEnd[T]} {
 		name := []string{"coaxial_cylinders_outer_to_inner", "coaxial_cylinders_inner_to_outer", "coaxial_cylinders_outer_to_self", "coaxial_cylinders_outer_to_end"}[i]
-		path := "../tests/data/coaxial_cylinders" + suffix[T]() + ".tsv"
-		r := replayTable(t, path, name, []string{"r_inner", "r_outer", "l"}, func(a []T) (T, error) { return f(a[0], a[1], a[2]) }, true)
+		path := "tests/data/coaxial_cylinders" + suffix[T]() + ".tsv"
+		r := replayTable(t, replayPath(t, path), name, []string{"r_inner", "r_outer", "l"}, func(a []T) (T, error) { return f(a[0], a[1], a[2]) }, true)
 		t.Logf("%s: %+v", name, r)
 		wantX := map[bool]int{false: 8, true: 0}[is32[T]()]
 		check(t, r.rows == 38 && r.errorRows == 18 && r.xRows == wantX, r)

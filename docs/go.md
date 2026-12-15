@@ -1,7 +1,7 @@
 # Go package
 
 `go/` ports all 45 public Rust functions as package `viewfactor`, using only the Go standard library.
-The module is not published.
+The module is installed with `go get ricemath.com/viewfactor@latest`.
 
 ## Status
 
@@ -19,22 +19,21 @@ The module is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-viewfactor-rust/go`; the imported
+Use Go 1.24 or newer. The module path is `ricemath.com/viewfactor`; the imported
 package is `viewfactor`. No third-party module is required.
 
-Until publication, use a clone. In your application's `go.mod`, add the following lines, adjusting the local
-path to the clone:
+Install the module from the module proxy. No `replace` line is needed:
 
-```gomod
-require github.com/ricemath/ricemath-viewfactor-rust/go v0.0.0
-
-replace github.com/ricemath/ricemath-viewfactor-rust/go => ../ricemath-viewfactor-rust/go
+```sh
+go get ricemath.com/viewfactor@latest
 ```
+
+The page [go/README.md](../go/README.md) is the user page. It is the page that pkg.go.dev shows.
 
 Import the package in your Go source:
 
 ```go
-import "github.com/ricemath/ricemath-viewfactor-rust/go"
+import "ricemath.com/viewfactor"
 ```
 
 Calls infer the floating type from their arguments, or accept an explicit `[float32]` or `[float64]` type
@@ -231,7 +230,7 @@ reason: the reciprocity result is greater than 1
 
 ## cgo package
 
-Import path: `github.com/ricemath/ricemath-viewfactor-rust/go/cgo` (package `viewfactorcgo`). It is
+Import path: `ricemath.com/viewfactor/cgo` (package `viewfactorcgo`). It is
 optional: the pure Go package `viewfactor` is the default and needs no cgo. Build the static library first:
 
 ```sh

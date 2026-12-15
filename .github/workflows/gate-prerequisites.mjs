@@ -455,37 +455,36 @@ test('a failing cargo fails the crates.io package step', () => {
   assertReleaseFails(result, /cargo package --list failed \(exit 1\)/);
 });
 
-test('release workflow publishes on a version tag with trusted publishing only', () => {
+test('release workflow publishes on a version tag with the organization token only', () => {
   const text = readFileSync(join(repo, '.github', 'workflows', 'release.yml'), 'utf8');
   assert.match(text, /^name:\s*release\s*$/m);
   assert.match(text, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n\n/m);
   assert.equal(/pull_request|workflow_dispatch|schedule|branches/.test(text), false);
   assert.match(text, /^permissions:\n {2}contents: read\n/m);
-  assert.equal(text.includes('secrets.'), false);
-  assert.match(text, /^# This file has never run\./m);
+  assert.deepEqual(text.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.doesNotMatch(text, /never run/);
   const jobs = text.slice(text.indexOf('\njobs:\n'));
   const publishAt = jobs.indexOf('\n  publish-crate:\n');
   assert.ok(publishAt > 0, 'job publish-crate is missing');
   const check = jobs.slice(0, publishAt);
   const publish = jobs.slice(publishAt);
   assert.match(check, /\n {2}check:\n/);
-  assert.equal(check.includes('id-token'), false);
-  assert.equal((text.match(/id-token: write/g) ?? []).length, 1);
+  assert.equal(check.includes('secrets.'), false);
+  assert.equal(text.includes('id-token'), false);
   assert.match(publish, /\n {4}needs: check\n/);
   assert.match(publish, /\n {4}environment: crates-io\n/);
-  assert.match(publish, /\n {4}permissions:\n {6}contents: read\n {6}id-token: write\n/);
+  assert.match(publish, /\n {4}permissions:\n {6}contents: read\n {4}steps:\n/);
   assert.match(check, /bash \.github\/workflows\/gate-setup\.sh/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
   assert.match(publish, /id: exists/);
   assert.match(publish, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-viewfactor/);
-  assert.match(publish, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(publish, /id: auth/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 2);
+  assert.equal(text.includes('crates-io-auth-action'), false);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 1);
   const uses = text.split('\n').filter((line) => /^\s*(- )?uses:/.test(line));
-  assert.equal(uses.length, 5);
+  assert.equal(uses.length, 4);
   for (const line of uses) {
     assert.match(line, /uses:\s*[\w.-]+(?:\/[\w.-]+)+@[0-9a-f]{40} # \S+\s*$/);
   }
@@ -540,6 +539,8 @@ test('gate setup installs prerequisite tools outside tools/gate.sh', () => {
     'ruff==0.17.6',
     'pytest==9.2.0',
     'miss_hit==0.9.44',
+    'maturin==1.16.0',
+    'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml',
     '--break-system-packages',
     'mvdan.cc/gofumpt@v0.8.0',
     'golang.org/x/tools/cmd/goimports@v0.31.0',
@@ -550,6 +551,18 @@ test('gate setup installs prerequisite tools outside tools/gate.sh', () => {
   ];
   for (const needle of needles) {
     assert.ok(setup.includes(needle), needle);
+  }
+  // Every tool that gate.sh requires must be in the setup, or be part of the runner image.
+  const runner = new Set(['c++', 'cc', 'g++', 'gcc', 'cargo', 'rustup', 'go', 'node', 'perl', 'python3', 'podchecker', 'prove']);
+  const alias = {
+    mkoctfile: 'octave-dev', tsc: 'typescript', mh_lint: 'miss_hit', mh_metric: 'miss_hit',
+    mh_style: 'miss_hit', perlcritic: 'libperl-critic-perl',
+    'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  };
+  const loop = gate.match(/for _tool in \\\n([\s\S]*?)\ndo\n/)[1].replace(/\\\n/g, ' ');
+  for (const tool of loop.split(/\s+/).filter(Boolean)) {
+    if (runner.has(tool)) continue;
+    assert.ok(setup.includes(alias[tool] ?? tool), `setup does not install ${tool}`);
   }
   assert.match(setup, /\bwine\b/);
   assert.match(setup, /\bwine64\b/);

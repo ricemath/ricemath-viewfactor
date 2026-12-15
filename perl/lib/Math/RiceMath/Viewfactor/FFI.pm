@@ -7,20 +7,72 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Viewfactor::Error;
 
-sub library {
-    my $root = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
-    my $file
-        = $^O eq 'darwin'
-        ? 'libricemath_viewfactor_capi.dylib'
-        : 'libricemath_viewfactor_capi.so';
-    my $default = File::Spec->rel2abs( File::Spec->catfile( $root, 'target', 'release', $file ) );
-    my $path    = $ENV{RICEMATH_VIEWFACTOR_LIB} // $default;
-    return $path if -f $path;
-    return Math::RiceMath::Viewfactor::Error::LibraryNotFound->throw(
-        {   message =>
-                "C library not found: RICEMATH_VIEWFACTOR_LIB=$path; repository default=$default"
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return ( 'ricemath_viewfactor_capi.dll', 'libricemath_viewfactor_capi.dll' )
+        if $os eq 'MSWin32';
+    return ('libricemath_viewfactor_capi.dylib') if $os eq 'darwin';
+    return ('libricemath_viewfactor_capi.so');
+}
+
+sub first_file {
+    my ( $names, @dirs ) = @_;
+    for my $dir ( grep { defined && length } @dirs ) {
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
         }
-    );
+    }
+    return;
+}
+
+sub alien_path {
+    my ($names) = @_;
+    return eval {
+        require Alien::RiceMath;
+        first_file( $names, Alien::RiceMath->rpath() );
+    };
+}
+
+sub checklib_path {
+    return eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_viewfactor_capi' );
+    };
+}
+
+sub search_dirs {
+    my ($os) = @_;
+    $os //= $^O;
+    my $sep  = $os eq 'MSWin32' ? q{;} : q{:};
+    my @dirs = map { split /\Q$sep\E/msx, $_ // q{} } $ENV{LD_LIBRARY_PATH},
+        $ENV{DYLD_LIBRARY_PATH};
+    push @dirs, split /\Q$sep\E/msx, $ENV{PATH} // q{} if $os eq 'MSWin32';
+    return ( @dirs, '/usr/local/lib', '/usr/lib', '/opt/homebrew/lib' );
+}
+
+sub library {
+    my $names = [ library_names() ];
+    my $env   = $ENV{RICEMATH_VIEWFACTOR_LIB};
+    if ( defined $env && length $env ) {
+        return $env if -f $env;
+        return Math::RiceMath::Viewfactor::Error::LibraryNotFound->throw(
+            { message => "C library not found: RICEMATH_VIEWFACTOR_LIB=$env does not exist" } );
+    }
+    my $found = alien_path($names);
+    my $share = File::Spec->catdir(qw(auto share dist Math-RiceMath-Viewfactor));
+    $found //= first_file( $names, map { File::Spec->catdir( $_, $share ) } @INC );
+    $found //= checklib_path();
+    $found //= first_file( $names, search_dirs() );
+    my $root = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
+    $found //= first_file( $names,
+        File::Spec->rel2abs( File::Spec->catdir( $root, 'target', 'release' ) ) );
+    return $found if defined $found;
+    my $url     = 'https://github.com/ricemath/ricemath-viewfactor/releases';
+    my $message = "C library not found: set RICEMATH_VIEWFACTOR_LIB to the path of $names->[0]; "
+        . "prebuilt archives: $url";
+    return Math::RiceMath::Viewfactor::Error::LibraryNotFound->throw( { message => $message } );
 }
 
 sub available {
@@ -82,7 +134,8 @@ Math::RiceMath::Viewfactor::FFI - internal C library loader and ABI records
 
 =head1 DESCRIPTION
 
-Uses C<RICEMATH_VIEWFACTOR_LIB> when set, otherwise the repository release library.
+Uses C<RICEMATH_VIEWFACTOR_LIB> when set. Otherwise it searches Alien::RiceMath,
+shared distribution files, FFI::CheckLib, system paths and the repository release library.
 The detail and rectangle records preserve the C header field order and types.
 Each call owns its records. This module is internal.
 

@@ -4,13 +4,13 @@ function test_docs()
 end
 
 %!test
-%! % Given the document, the matlab block equals the script and the text block equals its output.
+%! % Given the Quick start, the matlab block equals the script and the text block equals its output.
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! script_file = fullfile(root, 'matlab', 'examples', 'example.m');
-%! section = doc(strfind(doc, '## Example'):end);
+%! section = doc(strfind(doc, '## Quick start'):end);
 %! block = regexp(section, '```matlab\n(.*?)```', 'tokens', 'once', 'dotall');
-%! assert(~isempty(block), 'docs/matlab.md has no matlab block in Example');
+%! assert(~isempty(block), 'docs/matlab.md has no matlab block in Quick start');
 %! assert(block{1}, fileread(script_file));
 %! marker = '<!-- expected output of matlab/examples/example.m -->';
 %! assert(numel(strfind(doc, marker)) == 1, 'marker must occur once');
@@ -40,4 +40,20 @@ end
 %!     assert(~isempty(strfind(doc, ['`' names{k} '`'])), ['document lacks ' names{k}]);
 %!     assert(~isempty(strfind(doc, ['`rm_viewfactor_' names{k} '`'])), ...
 %!            ['document lacks the C export of ' names{k}]);
+%! end
+
+%!test
+%! % Given each function section, the example program prints the text block that follows it.
+%! root = fileparts(fileparts(fileparts(which('test_docs'))));
+%! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
+%! first = strfind(doc, sprintf('\n## Functions\n'));
+%! last = strfind(doc, sprintf('\n## Errors\n'));
+%! section = doc(first(1):last(1));
+%! blocks = regexp(section, '```matlab\n(.*?)```\s*```text\n(.*?)```', 'tokens', 'dotall');
+%! assert(numel(blocks) >= 45, 'every function needs an example');
+%! for k = 1:numel(blocks)
+%!     code = regexprep(blocks{k}{1}, '(^|\n)  ', '$1');
+%!     want = strtrim(regexprep(blocks{k}{2}, '(^|\n)  ', '$1'));
+%!     got = strtrim(evalc(code));
+%!     assert(strcmp(got, want), sprintf('example %d differs: page "%s", run "%s"', k, want, got));
 %! end
