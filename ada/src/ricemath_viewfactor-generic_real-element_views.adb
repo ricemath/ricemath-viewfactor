@@ -7,6 +7,8 @@ package body Ricemath_Viewfactor.Generic_Real.Element_Views
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Signed_Corner
+     (A, B, C : Real; Perpendicular : Boolean) return Result;
+   function Signed_Corner
      (A, B, C : Real; Perpendicular : Boolean) return Result is
    begin
       if A = Zero or else B = Zero then
@@ -24,6 +26,7 @@ is
          return Ok (V.Value * (A / abs A) * (B / abs B));
       end;
    end Signed_Corner;
+   function Corner_Sum (X0, X1, Y0, Y1, C : Real; P : Boolean) return Result;
    function Corner_Sum (X0, X1, Y0, Y1, C : Real; P : Boolean) return Result is
       A : constant Result := Signed_Corner (X1, Y1, C, P);
    begin
@@ -42,6 +45,7 @@ is
          return Finite_Value (A.Value - B.Value - D.Value + E.Value);
       end;
    end Corner_Sum;
+   procedure Offset_Parts (R, H, E : Real; Q, A, S : out Real);
    procedure Offset_Parts (R, H, E : Real; Q, A, S : out Real) is
    begin
       Q := H * H + E * E;
@@ -91,24 +95,27 @@ is
    function Element_To_Coaxial_Disk (R, H : Real) return Result is
       Checks : constant Result :=
         Check_Positive ("r", R) and Check_Positive ("h", H);
-
+      X, T   : Real;
    begin
       if Checks.Kind /= Success then
          return Checks;
       end if;
-      return Finite_Value (((R / H) * (R / H)) / (One + (R / H) * (R / H)));
+      X := R / H;
+      T := X * X;
+      return Finite_Value (T / (One + T));
    end Element_To_Coaxial_Disk;
    function Element_To_Sphere (R, D : Real) return Result is
       Checks : constant Result :=
         Check_Positive ("r", R)
         and Check_Positive ("d", D)
         and Require (D > R, "d", "must be greater than r");
-
+      T      : Real;
    begin
       if Checks.Kind /= Success then
          return Checks;
       end if;
-      return Finite_Value ((R / D) * (R / D));
+      T := R / D;
+      return Finite_Value (T * T);
    end Element_To_Sphere;
    function Element_To_Parallel_Rectangle_Offset
      (X0, X1, Y0, Y1, C : Real) return Result

@@ -6,6 +6,7 @@ package body Ricemath_Viewfactor.Generic_Real.Disk_Pairs
   with SPARK_Mode => Off
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   function Disk (R1, R2, H : Real) return Real;
    function Disk (R1, R2, H : Real) return Real is
       X1   : constant Real := R1 / H;
       X2   : constant Real := R2 / H;
