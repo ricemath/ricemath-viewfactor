@@ -128,7 +128,19 @@ package body Doc_Tests is
       Bad := Difference (Code, Code_First, Dedented);
       Assert (Bad = 0, Page & ": code line" & Natural'Image (Bad) & " differs");
       Bad := Difference (Output, Out_First, Split (Doc_Example.Output));
-      Assert (Bad = 0, Message (Positive'Max (Bad, 1)));
+      if Bad /= 0 then
+         declare
+            Actual : constant Lines := Split (Doc_Example.Output);
+            Index  : constant Positive := Bad - Out_First + 1;
+         begin
+            Assert
+              (False,
+               Message (Bad)
+               & (if Index <= Natural (Actual.Length)
+                  then ", program prints: " & Actual (Index)
+                  else ", program prints no such line"));
+         end;
+      end if;
    end Example_Matches_Document;
 
    procedure Changed_Line_Is_Named (Object : in out Test) is
