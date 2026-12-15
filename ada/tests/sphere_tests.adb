@@ -89,6 +89,7 @@ package body Sphere_Tests is
    --  Given invalid inputs, return the first Rust argument name.
    procedure Errors (Object : in out Test) is
       pragma Unreferenced (Object);
+      Inf : constant Long_Float := Fixture_Reader.Number ("inf");
    begin
       Bad (V.Sphere_To_Coaxial_Disk (-1.0, D.Nan), "r");
       Bad (L.Sphere_To_Coaxial_Disk (1.0, 0.0), "h");
@@ -101,12 +102,7 @@ package body Sphere_Tests is
       Bad (V.Concentric_Spheres (0.0, 1.0), "r_inner");
       Bad (V.Concentric_Spheres (2.0, 1.0), "r_outer");
       Bad (L.Concentric_Spheres (1.0, 1.0), "r_outer");
-      for Nonfinite of
-        View_Tests.Arguments'
-          [D.Nan,
-           Fixture_Reader.Number ("inf"),
-           Fixture_Reader.Number ("-inf")]
-      loop
+      for Nonfinite of View_Tests.Arguments'[D.Nan, Inf, -Inf] loop
          for I in 1 .. 9 loop
             declare
                type Points is array (1 .. 3) of L.Point;
