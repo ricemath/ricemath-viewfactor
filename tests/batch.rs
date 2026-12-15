@@ -254,12 +254,8 @@ fn edge_lanes<T: Float>() {
 }
 
 #[test]
-fn edge_lanes_f64() {
+fn edge_lanes_both_types() {
     edge_lanes::<f64>();
-}
-
-#[test]
-fn edge_lanes_f32() {
     edge_lanes::<f32>();
 }
 

@@ -15,6 +15,9 @@ macro_rules! kernels {
             use super::{Error, Float, arch};
 
             type V = arch::$vt;
+            const GT: i32 = arch::_CMP_GT_OQ;
+            const LT: i32 = arch::_CMP_LT_OQ;
+            const LE: i32 = arch::_CMP_LE_OQ;
             type Cols<const N: usize> = [[$t; $l]; N];
 
             #[target_feature(enable = "avx2")]
@@ -25,7 +28,7 @@ macro_rules! kernels {
 
             #[target_feature(enable = "avx2")]
             fn st(v: V) -> [$t; $l] {
-                let mut o = [<$t>::default(); $l];
+                let mut o = [<$t>::defaucmp::<LT>(); $l];
                 // SAFETY: `o` holds the lane count of elements; the store is unaligned.
                 unsafe { arch::$st(o.as_mut_ptr(), v) };
                 o
@@ -37,30 +40,20 @@ macro_rules! kernels {
             }
 
             #[target_feature(enable = "avx2")]
-            fn gt(x: V, y: V) -> V {
-                arch::$cmp::<{ arch::_CMP_GT_OQ }>(x, y)
-            }
-
-            #[target_feature(enable = "avx2")]
-            fn lt(x: V, y: V) -> V {
-                arch::$cmp::<{ arch::_CMP_LT_OQ }>(x, y)
-            }
-
-            #[target_feature(enable = "avx2")]
-            fn le(x: V, y: V) -> V {
-                arch::$cmp::<{ arch::_CMP_LE_OQ }>(x, y)
+            fn cmp<const P: i32>(x: V, y: V) -> V {
+                arch::$cmp::<P>(x, y)
             }
 
             /// Finite and greater than 0 (false for NaN).
             #[target_feature(enable = "avx2")]
             fn pos(x: V) -> V {
-                arch::$and(gt(x, k(0.0)), lt(x, k(<$t>::INFINITY)))
+                arch::$and(cmp::<GT>(x, k(0.0)), cmp::<LT>(x, k(<$t>::INFINITY)))
             }
 
             /// In `(0, 1]`.
             #[target_feature(enable = "avx2")]
             fn unit(x: V) -> V {
-                arch::$and(pos(x), le(x, k(1.0)))
+                arch::$and(pos(x), cmp::<LE>(x, k(1.0)))
             }
 
             #[target_feature(enable = "avx2")]
@@ -71,7 +64,7 @@ macro_rules! kernels {
                 let r = arch::$mul(t, t);
                 let ok = arch::$and(
                     arch::$and(pos(ri), pos(ro)),
-                    arch::$and(gt(ro, ri), lt(r, k(<$t>::INFINITY))),
+                    arch::$and(cmp::<GT>(ro, ri), cmp::<LT>(r, k(<$t>::INFINITY))),
                 );
                 (st(r), arch::$mask(ok))
             }
@@ -83,7 +76,7 @@ macro_rules! kernels {
                 let r = arch::$mul(f, arch::$div(a1, a2));
                 let ok = arch::$and(
                     arch::$and(unit(f), arch::$and(pos(a1), pos(a2))),
-                    le(r, k(1.0)),
+                    cmp::<LE>(r, k(1.0)),
                 );
                 (st(r), arch::$mask(ok))
             }
@@ -104,8 +97,8 @@ macro_rules! kernels {
                 );
                 let inf = k(<$t>::INFINITY);
                 let ok = arch::$and(
-                    arch::$and(inputs, lt(ratio, inf)),
-                    arch::$and(le(arch::$mul(f, ratio), one), lt(r, inf)),
+                    arch::$and(inputs, cmp::<LT>(ratio, inf)),
+                    arch::$and(cmp::<LE>(arch::$mul(f, ratio), one), cmp::<LT>(r, inf)),
                 );
                 (st(r), arch::$mask(ok))
             }
@@ -123,7 +116,7 @@ macro_rules! kernels {
                         for chunk in out.chunks_mut($l) {
                             let lo = base;
                             base += chunk.len();
-                            let mut cols: Cols<$n> = [[<$t>::default(); $l]; $n];
+                            let mut cols: Cols<$n> = [[<$t>::defaucmp::<LT>(); $l]; $n];
                             for (col, s) in cols.iter_mut().zip(inp) {
                                 for (d, v) in col.iter_mut().zip(s.iter().skip(lo)) {
                                     *d = *v;
@@ -132,7 +125,7 @@ macro_rules! kernels {
                             let (v, m) = if chunk.len() == $l {
                                 $kernel(&cols)
                             } else {
-                                ([<$t>::default(); $l], 0)
+                                ([<$t>::defaucmp::<LT>(); $l], 0)
                             };
                             for (i, (o, x)) in chunk.iter_mut().zip(v).enumerate() {
                                 *o = if (m >> i) & 1 == 1 {
