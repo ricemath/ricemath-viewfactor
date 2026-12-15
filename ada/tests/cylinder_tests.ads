@@ -9,5 +9,7 @@ package Cylinder_Tests is
    procedure Replay_F64 (Object : in out Test);
    procedure Replay_F32 (Object : in out Test);
    procedure Error_Order (Object : in out Test);
+   procedure Properties (Object : in out Test);
+   procedure Precision_Agreement (Object : in out Test);
    procedure Doc_Examples (Object : in out Test);
 end Cylinder_Tests;

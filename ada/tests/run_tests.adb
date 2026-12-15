@@ -38,6 +38,11 @@ procedure Run_Tests is
         (CC.Create ("cylinder errors", Cylinder_Tests.Error_Order'Access));
       Result.Add_Test
         (CC.Create ("cylinder examples", Cylinder_Tests.Doc_Examples'Access));
+      Result.Add_Test
+        (CC.Create ("cylinder properties", Cylinder_Tests.Properties'Access));
+      Result.Add_Test
+        (CC.Create
+           ("cylinder precision", Cylinder_Tests.Precision_Agreement'Access));
       return Result;
    end Suite;
 

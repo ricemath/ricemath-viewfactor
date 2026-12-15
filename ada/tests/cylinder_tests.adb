@@ -24,6 +24,8 @@ package body Cylinder_Tests is
       Bad   : Unbounded_String;
    end record;
 
+   procedure Eval_Double (Name : String; A, B : Long_Float; O : out Outcome);
+   procedure Eval_Single (Name : String; A, B : Long_Float; O : out Outcome);
    procedure Fill_Double (Res : D.Result; O : out Outcome);
    procedure Fill_Single (Res : S.Result; O : out Outcome);
 
@@ -186,4 +188,59 @@ package body Cylinder_Tests is
          < 1.0E-14,
          "side to self");
    end Doc_Examples;
+   --  Given long, square and flat cylinders, the enclosure sums and
+   --  reciprocity hold with the bounds in tests/cylinder_enclosure.rs.
+   procedure Properties (Object : in out Test) is
+      pragma Unreferenced (Object);
+      use Ricemath_Viewfactor.Double_Cylinder_Enclosure;
+      type Radii is array (Positive range <>) of Long_Float;
+      Grid : constant Radii := [1.0E-4, 1.0, 1.0E4];
+   begin
+      for R of Grid loop
+         declare
+            A     : constant Long_Float := Cylinder_End_To_End (R, 1.0).Value;
+            B     : constant Long_Float := Cylinder_End_To_Side (R, 1.0).Value;
+            C     : constant Long_Float := Cylinder_Side_To_End (R, 1.0).Value;
+            E     : constant Long_Float :=
+              Cylinder_Side_To_Self (R, 1.0).Value;
+            Left  : constant Long_Float := D.Pi * R * R * B;
+            Right : constant Long_Float := (2.0 * D.Pi) * R * 1.0 * C;
+         begin
+            Assert (abs ((A + B) - 1.0) <= 4.0 * D.Epsilon, "end sum");
+            Assert (abs ((2.0 * C + E) - 1.0) <= 8.0 * D.Epsilon, "side sum");
+            Assert (abs (Left - Right) <= 1.0E-14 * abs Right, "reciprocity");
+         end;
+      end loop;
+      Assert
+        (Cylinder_Side_To_Self (1.0, 1.0E6).Value > 1.0 - 1.0E-5,
+         "long limit");
+      Assert
+        (Cylinder_End_To_End (1.0E6, 1.0).Value > 1.0 - 1.0E-5, "flat limit");
+   end Properties;
+
+   --  Given either precision, all four functions agree within 32 f32 eps.
+   procedure Precision_Agreement (Object : in out Test) is
+      pragma Unreferenced (Object);
+      type Names is array (Positive range <>) of Unbounded_String;
+      Functions : constant Names :=
+        [To_Unbounded_String ("cylinder_end_to_end"),
+         To_Unbounded_String ("cylinder_end_to_side"),
+         To_Unbounded_String ("cylinder_side_to_end"),
+         To_Unbounded_String ("cylinder_side_to_self")];
+      Full, Low : Outcome;
+   begin
+      for Name of Functions loop
+         for Radius in 1 .. 2 loop
+            Eval_Double (To_String (Name), Long_Float (Radius), 1.0, Full);
+            Eval_Single (To_String (Name), Long_Float (Radius), 1.0, Low);
+            Assert
+              (Full.Kind = Success and then Low.Kind = Success,
+               "both precisions succeed");
+            Assert
+              (abs (Low.Value - Full.Value)
+               <= 32.0 * Long_Float (S.Epsilon) * abs Full.Value,
+               To_String (Name) & " precision agreement");
+         end loop;
+      end loop;
+   end Precision_Agreement;
 end Cylinder_Tests;
