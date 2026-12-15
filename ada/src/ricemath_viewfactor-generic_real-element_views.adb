@@ -55,43 +55,36 @@ is
          else H * H + (E - R) * (E + R));
       S := Hypot (H, R - E) * Hypot (H, R + E);
    end Offset_Parts;
-   function Element_To_Parallel_Rectangle (A, B, C : Real) return Result is
-      Checks               : constant Result :=
-        Check_Positive ("a", A)
-        and Check_Positive ("b", B)
-        and Check_Positive ("c", C);
-      X, Y, Sx, Sy, Tx, Ty : Real;
-   begin
-      if Checks.Kind /= Success then
-         return Checks;
-      end if;
-      X := A / C;
-      Y := B / C;
-      Sx := Hypot (One, X);
-      Sy := Hypot (One, Y);
-      Tx := (X / Sx) * Fn.Arctan (Y / Sx);
-      Ty := (Y / Sy) * Fn.Arctan (X / Sy);
-      return Finite_Value ((Tx + Ty) / (Two * Pi));
-   end Element_To_Parallel_Rectangle;
-   function Element_To_Perpendicular_Rectangle (A, B, C : Real) return Result
+   function Rectangle (A, B, C : Real; Perpendicular : Boolean) return Result;
+   function Rectangle (A, B, C : Real; Perpendicular : Boolean) return Result
    is
-      Checks             : constant Result :=
+      Checks                  : constant Result :=
         Check_Positive ("a", A)
         and Check_Positive ("b", B)
         and Check_Positive ("c", C);
-      X, Y, S, U, Tx, Ty : Real;
+      X, Y, Sx, Sy, U, Tx, Ty : Real;
    begin
       if Checks.Kind /= Success then
          return Checks;
       end if;
       X := A / C;
       Y := B / C;
-      S := Hypot (One, Y);
-      U := (Y * Y) / (One + S);
-      Tx := Fn.Arctan ((X * U) / (S + X * X));
-      Ty := Fn.Arctan (X / S) * (U / S);
+      Sy := Hypot (One, Y);
+      if Perpendicular then
+         U := (Y * Y) / (One + Sy);
+         Tx := Fn.Arctan ((X * U) / (Sy + X * X));
+         Ty := Fn.Arctan (X / Sy) * (U / Sy);
+      else
+         Sx := Hypot (One, X);
+         Tx := (X / Sx) * Fn.Arctan (Y / Sx);
+         Ty := (Y / Sy) * Fn.Arctan (X / Sy);
+      end if;
       return Finite_Value ((Tx + Ty) / (Two * Pi));
-   end Element_To_Perpendicular_Rectangle;
+   end Rectangle;
+   function Element_To_Parallel_Rectangle (A, B, C : Real) return Result
+   is (Rectangle (A, B, C, False));
+   function Element_To_Perpendicular_Rectangle (A, B, C : Real) return Result
+   is (Rectangle (A, B, C, True));
    function Element_To_Coaxial_Disk (R, H : Real) return Result is
       Checks : constant Result :=
         Check_Positive ("r", R) and Check_Positive ("h", H);
@@ -177,10 +170,7 @@ is
    is
       Checks                                                :
         constant Result :=
-          Check_Positive ("r_inner", R_Inner)
-          and Check_Positive ("r_outer", R_Outer)
-          and Require
-                (R_Outer > R_Inner, "r_outer", "must be greater than r_inner")
+          Check_Annulus (R_Inner, R_Outer, "r_inner", "r_outer", True)
           and Check_Positive ("h", H)
           and Check_Non_Negative ("e", E);
       Scale, Ri, Ro, Hn, En, Q, Ai, Si, Ao, So, Gap, Unused : Real;

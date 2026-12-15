@@ -37,6 +37,18 @@ is
    function Check_Positive (Name : String; Value : Real) return Result
    is (Check_Non_Negative (Name, Value)
        and Require (Value > Zero, Name, "must be greater than 0"));
+   function Check_Annulus
+     (Inner, Outer           : Real;
+      Inner_Name, Outer_Name : String;
+      Positive_Inner         : Boolean := False) return Result
+   is ((if Positive_Inner
+        then Check_Positive (Inner_Name, Inner)
+        else Check_Non_Negative (Inner_Name, Inner))
+       and Check_Positive (Outer_Name, Outer)
+       and Require
+             (Outer > Inner,
+              Outer_Name,
+              "must be greater than " & Inner_Name));
    function Hypot (X, Y : Real) return Real is
       Hi : constant Real := Real'Max (abs X, abs Y);
       Lo : constant Real := Real'Min (abs X, abs Y);

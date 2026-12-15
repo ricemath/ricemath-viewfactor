@@ -33,10 +33,7 @@ is
    is
       Checks : constant Result :=
         Check_Positive ("r1", R1)
-        and Check_Non_Negative ("r_inner", R_Inner)
-        and Check_Positive ("r_outer", R_Outer)
-        and Require
-              (R_Outer > R_Inner, "r_outer", "must be greater than r_inner")
+        and Check_Annulus (R_Inner, R_Outer, "r_inner", "r_outer")
         and Check_Positive ("h", H);
       Inner  : Real := Zero;
    begin
@@ -48,73 +45,54 @@ is
       end if;
       return Finite_Value (Disk (R1, R_Outer, H) - Inner);
    end Disk_To_Coaxial_Annulus;
+   function Source_Annulus
+     (Ri, Ro, R2i, R2o, H : Real; Target_Hole : Boolean) return Result;
+   function Source_Annulus
+     (Ri, Ro, R2i, R2o, H : Real; Target_Hole : Boolean) return Result
+   is
+      function Target (R : Real) return Result;
+      function Target (R : Real) return Result
+      is (if Target_Hole
+          then Disk_To_Coaxial_Annulus (R, R2i, R2o, H)
+          else Ok (Disk (R, R2o, H)));
+      Inner  : constant Result :=
+        (if Ri > Zero then Target (Ri) else Ok (Zero));
+      Outer  : constant Result := Target (Ro);
+      Checks : constant Result := Inner and Outer;
+   begin
+      return
+        (if Checks.Kind /= Success
+         then Checks
+         else
+           Finite_Value
+             ((Ro * Ro * Outer.Value - Ri * Ri * Inner.Value)
+              / ((Ro - Ri) * (Ro + Ri))));
+   end Source_Annulus;
    function Annulus_To_Coaxial_Disk
      (R_Inner, R_Outer, R2, H : Real) return Result
    is
       Checks : constant Result :=
-        Check_Non_Negative ("r_inner", R_Inner)
-        and Check_Positive ("r_outer", R_Outer)
-        and Require
-              (R_Outer > R_Inner, "r_outer", "must be greater than r_inner")
+        Check_Annulus (R_Inner, R_Outer, "r_inner", "r_outer")
         and Check_Positive ("r2", R2)
         and Check_Positive ("h", H);
-      Inner  : Real := Zero;
    begin
-      if Checks.Kind /= Success then
-         return Checks;
-      end if;
-      if R_Inner > Zero then
-         Inner := R_Inner * R_Inner * Disk (R_Inner, R2, H);
-      end if;
       return
-        Finite_Value
-          ((R_Outer * R_Outer * Disk (R_Outer, R2, H) - Inner)
-           / ((R_Outer - R_Inner) * (R_Outer + R_Inner)));
+        (if Checks.Kind /= Success
+         then Checks
+         else Source_Annulus (R_Inner, R_Outer, Zero, R2, H, False));
    end Annulus_To_Coaxial_Disk;
    function Annulus_To_Coaxial_Annulus
      (R1_Inner, R1_Outer, R2_Inner, R2_Outer, H : Real) return Result
    is
       Checks : constant Result :=
-        Check_Non_Negative ("r1_inner", R1_Inner)
-        and Check_Positive ("r1_outer", R1_Outer)
-        and Require
-              (R1_Outer > R1_Inner,
-               "r1_outer",
-               "must be greater than r1_inner")
-        and Check_Non_Negative ("r2_inner", R2_Inner)
-        and Check_Positive ("r2_outer", R2_Outer)
-        and Require
-              (R2_Outer > R2_Inner,
-               "r2_outer",
-               "must be greater than r2_inner")
+        Check_Annulus (R1_Inner, R1_Outer, "r1_inner", "r1_outer")
+        and Check_Annulus (R2_Inner, R2_Outer, "r2_inner", "r2_outer")
         and Check_Positive ("h", H);
-      Inner  : Real := Zero;
    begin
-      if Checks.Kind /= Success then
-         return Checks;
-      end if;
-      if R1_Inner > Zero then
-         declare
-            V : constant Result :=
-              Disk_To_Coaxial_Annulus (R1_Inner, R2_Inner, R2_Outer, H);
-         begin
-            if V.Kind /= Success then
-               return V;
-            end if;
-            Inner := R1_Inner * R1_Inner * V.Value;
-         end;
-      end if;
-      declare
-         V : constant Result :=
-           Disk_To_Coaxial_Annulus (R1_Outer, R2_Inner, R2_Outer, H);
-      begin
-         if V.Kind /= Success then
-            return V;
-         end if;
-         return
-           Finite_Value
-             ((R1_Outer * R1_Outer * V.Value - Inner)
-              / ((R1_Outer - R1_Inner) * (R1_Outer + R1_Inner)));
-      end;
+      return
+        (if Checks.Kind /= Success
+         then Checks
+         else
+           Source_Annulus (R1_Inner, R1_Outer, R2_Inner, R2_Outer, H, True));
    end Annulus_To_Coaxial_Annulus;
 end Ricemath_Viewfactor.Generic_Real.Disk_Pairs;

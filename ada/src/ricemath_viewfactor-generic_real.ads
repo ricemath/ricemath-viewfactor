@@ -51,6 +51,10 @@ private
    function Check_Positive (Name : String; Value : Real) return Result;
    function Require (Valid : Boolean; Name, Reason : String) return Result;
    function "and" (Left, Right : Result) return Result;
+   function Check_Annulus
+     (Inner, Outer           : Real;
+      Inner_Name, Outer_Name : String;
+      Positive_Inner         : Boolean := False) return Result;
    function Hypot (X, Y : Real) return Real;
    function To_Single is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
