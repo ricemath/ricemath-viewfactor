@@ -4,7 +4,6 @@
 use crate::error::Error;
 use crate::float::Float;
 use core::arch::x86_64 as arch;
-/// Defines the lane kernels and the chunk drivers of one float type.
 macro_rules! kernels {
     ($mod:ident, $t:ty, $l:expr, $w:expr, $vt:ident, $ld:ident, $st:ident, $set1:ident,
      $add:ident, $sub:ident, $mul:ident, $div:ident, $and:ident, $cmp:ident, $mask:ident) => {
@@ -35,12 +34,10 @@ macro_rules! kernels {
             fn cmp<const P: i32>(x: V, y: V) -> V {
                 arch::$cmp::<P>(x, y)
             }
-            /// Finite and greater than 0 (false for NaN).
             #[target_feature(enable = "avx2")]
             fn pos(x: V) -> V {
                 arch::$and(cmp::<GT>(x, k(0.0)), cmp::<LT>(x, k(<$t>::INFINITY)))
             }
-            /// In `(0, 1]`.
             #[target_feature(enable = "avx2")]
             fn unit(x: V) -> V {
                 arch::$and(pos(x), cmp::<LE>(x, k(1.0)))
@@ -89,7 +86,6 @@ macro_rules! kernels {
                 );
                 (st(r), arch::$mask(ok))
             }
-            /// Runs the kernel on chunks of the lane count; the last short chunk runs `f`.
             macro_rules! driver {
                 ($name:ident, $n:expr, $kernel:ident) => {
                     #[target_feature(enable = "avx2")]
@@ -165,8 +161,6 @@ kernels!(
     _mm256_cmp_ps,
     _mm256_movemask_ps
 );
-/// Views the slices of `T` as slices of `U` when both have the same size (both `f32` or both
-/// `f64`, because `Float` is sealed); `None` otherwise.
 fn views<T: Float, U, const N: usize>(inp: [&[T]; N]) -> Option<[&[U]; N]> {
     if size_of::<T>() != size_of::<U>() {
         return None;
@@ -174,7 +168,6 @@ fn views<T: Float, U, const N: usize>(inp: [&[T]; N]) -> Option<[&[U]; N]> {
     // SAFETY: `T` and `U` are the same float type (same size and alignment); the length is kept.
     Some(inp.map(|s| unsafe { core::slice::from_raw_parts(s.as_ptr().cast::<U>(), s.len()) }))
 }
-/// Calls the driver of the float type of `T`; returns false when `T` is neither.
 macro_rules! dispatch {
     ($inp:expr, $out:expr, $f:expr, $run:ident) => {
         if let Some(v) = views::<T, f64, _>($inp) {
