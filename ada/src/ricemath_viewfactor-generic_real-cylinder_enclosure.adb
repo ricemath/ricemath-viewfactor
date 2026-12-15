@@ -8,49 +8,6 @@ package body Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   Overflow_Text : constant String :=
-     "a ratio of the inputs is outside the range of the float type";
-
-   function Is_Finite (Value : Real) return Boolean
-   is (Value = Value and then abs Value <= Max);
-
-   function Ok (Value : Real) return Result
-   is (Kind => Success, Name_Length => 0, Reason_Length => 0, Value => Value);
-
-   function Invalid (Name, Reason : String) return Result
-   is (Kind          => Invalid_Input,
-       Name_Length   => Name'Length,
-       Reason_Length => Reason'Length,
-       Failure       =>
-         (Kind          => Invalid_Input,
-          Name_Length   => Name'Length,
-          Reason_Length => Reason'Length,
-          Reason        => Reason,
-          Name          => Name));
-
-   function Finite_Value (Value : Real) return Result
-   is (if Is_Finite (Value)
-       then Ok (Value)
-       else
-         (Kind          => No_Value,
-          Name_Length   => 0,
-          Reason_Length => Overflow_Text'Length,
-          Failure       =>
-            (Kind          => No_Value,
-             Name_Length   => 0,
-             Reason_Length => Overflow_Text'Length,
-             Reason        => Overflow_Text)));
-
-   function Check_Positive (Name : String; Value : Real) return Result
-   is (if not Is_Finite (Value)
-       then Invalid (Name, "must be finite")
-       elsif Value < Zero
-       then Invalid (Name, "must be at least 0")
-       elsif not (Value > Zero)
-       then Invalid (Name, "must be greater than 0")
-       else Ok (Zero));
-   --  Finite, then at least 0, then greater than 0 (src/error.rs).
-
    type Direction is (End_End, End_Side, Side_End, Side_Self);
 
    function View (R, H : Real; Face : Direction) return Result;

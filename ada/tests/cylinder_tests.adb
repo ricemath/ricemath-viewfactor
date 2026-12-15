@@ -1,8 +1,8 @@
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;
-with Fixture_Reader, Replay;
+with Fixture_Reader;
+with View_Tests;
 with Ricemath_Viewfactor.Single, Ricemath_Viewfactor.Double;
-with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
 with Ricemath_Viewfactor.Double_Cylinder_Enclosure;
 
 package body Cylinder_Tests is
@@ -10,118 +10,22 @@ package body Cylinder_Tests is
    use Ricemath_Viewfactor;
    use Ada.Strings.Unbounded;
    package Rd renames Fixture_Reader;
-   package Rp renames Replay;
    package S renames Ricemath_Viewfactor.Single;
    package D renames Ricemath_Viewfactor.Double;
 
-   function Is_Cylinder (Name : String) return Boolean
-   is (Name'Length > 9
-       and then Name (Name'First .. Name'First + 8) = "cylinder_");
-
-   type Outcome is record
-      Kind  : Status_Kind;
-      Value : Long_Float;
-      Bad   : Unbounded_String;
-   end record;
-
-   generic
-      type Number is digits <>;
-      with package Values is new Ricemath_Viewfactor.Generic_Real (Number);
-   procedure Eval (Name : String; A, B : Long_Float; O : out Outcome);
-
-   procedure Eval (Name : String; A, B : Long_Float; O : out Outcome) is
-      package Cylinder is new Values.Cylinder_Enclosure;
-      use Cylinder;
-      X : constant Number := Number (A);
-      Y : constant Number := Number (B);
-      procedure Fill (Res : Values.Result);
-      procedure Fill (Res : Values.Result) is
-      begin
-         O := (Res.Kind, 0.0, Null_Unbounded_String);
-         if Res.Kind = Success then
-            O.Value := Long_Float (Res.Value);
-         elsif Res.Kind = Invalid_Input then
-            O.Bad := To_Unbounded_String (Res.Failure.Name);
-         end if;
-      end Fill;
-   begin
-      if Name = "cylinder_end_to_end" then
-         Fill (Cylinder_End_To_End (X, Y));
-      elsif Name = "cylinder_end_to_side" then
-         Fill (Cylinder_End_To_Side (X, Y));
-      elsif Name = "cylinder_side_to_end" then
-         Fill (Cylinder_Side_To_End (X, Y));
-      else
-         Fill (Cylinder_Side_To_Self (X, Y));
-      end if;
-   end Eval;
-
-   procedure Eval_Double is new Eval (Long_Float, D);
-   procedure Eval_Single is new Eval (Float, S);
-
-   generic
-      with procedure Eval (Name : String; A, B : Long_Float; O : out Outcome);
-   procedure Replay_File (Path : String; Epsilon : Long_Float);
-
-   procedure Replay_File (Path : String; Epsilon : Long_Float) is
-      T    : constant Rd.Table := Rd.Read (Path);
-      Fc   : constant Natural := Rd.Col (T, "function");
-      Ec   : constant Natural := Rd.Col (T, "error");
-      Oc   : constant Natural := Rd.Col (T, "o");
-      Sc   : constant Natural := Rd.Col (T, "scale");
-      Kc   : constant Natural := Rd.Col (T, "k");
-      Xc   : constant Natural := Rd.Col (T, "x");
-      A1   : constant Natural := Rd.Col (T, "a1");
-      Seen : Natural := 0;
-   begin
-      for Row of T.Rows loop
-         if Is_Cylinder (Row (Fc)) then
-            Seen := Seen + 1;
-            declare
-               R    : Outcome;
-               Id   : constant String := Row (Fc) & " " & Row (A1);
-               Have : constant Boolean := Row (Ec) /= "-";
-            begin
-               Eval
-                 (Row (Fc), Rd.Number (Row (A1)), Rd.Number (Row (A1 + 1)), R);
-               if Have then
-                  Assert
-                    (Rp.Error_Matches (Row (Ec), R.Kind, To_String (R.Bad)),
-                     Id & " error " & Row (Ec));
-               else
-                  Assert (R.Kind = Success, Id & " value");
-                  declare
-                     O     : constant Long_Float := Rd.Number (Row (Oc));
-                     Bound : constant Long_Float :=
-                       Rd.Number (Row (Kc)) * Epsilon * Rd.Number (Row (Sc));
-                     Has_X : constant Boolean := not Rd.Is_Absent (Row (Xc));
-                     X     : constant Long_Float :=
-                       (if Has_X then Rd.Number (Row (Xc)) else 0.0);
-                  begin
-                     Assert
-                       (Rp.Within_Bound (R.Value, O, X, Has_X, Bound),
-                        Id & " route O or X");
-                  end;
-               end if;
-            end;
-         end if;
-      end loop;
-      Assert (Seen >= 84, "cylinder rows replayed in " & Path);
-   end Replay_File;
-
-   procedure Replay_Double is new Replay_File (Eval_Double);
-   procedure Replay_Single is new Replay_File (Eval_Single);
+   function Eval_Double is new View_Tests.Eval (Long_Float, D);
+   function Eval_Single is new View_Tests.Eval (Float, S);
 
    procedure Replay_F64 (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
-      Replay_Double ("tests/fixtures/values.tsv", 2.0**(-52));
+      View_Tests.Cylinder_Fixtures (False);
    end Replay_F64;
 
    procedure Replay_F32 (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
-      Replay_Single ("tests/fixtures/values_f32.tsv", 2.0**(-23));
+      View_Tests.Cylinder_Fixtures (True);
    end Replay_F32;
 
    procedure Error_Order (Object : in out Test) is
@@ -204,19 +108,23 @@ package body Cylinder_Tests is
          To_Unbounded_String ("cylinder_end_to_side"),
          To_Unbounded_String ("cylinder_side_to_end"),
          To_Unbounded_String ("cylinder_side_to_self")];
-      Full, Low : Outcome;
    begin
       for Name of Functions loop
          for Radius in 1 .. 2 loop
-            Eval_Double (To_String (Name), Long_Float (Radius), 1.0, Full);
-            Eval_Single (To_String (Name), Long_Float (Radius), 1.0, Low);
-            Assert
-              (Full.Kind = Success and then Low.Kind = Success,
-               "both precisions succeed");
-            Assert
-              (abs (Low.Value - Full.Value)
-               <= 32.0 * Long_Float (S.Epsilon) * abs Full.Value,
-               To_String (Name) & " precision agreement");
+            declare
+               A    : constant View_Tests.Arguments :=
+                 [Long_Float (Radius), 1.0, 1.0, 1.0, 1.0];
+               Full : constant D.Result := Eval_Double (To_String (Name), A);
+               Low  : constant S.Result := Eval_Single (To_String (Name), A);
+            begin
+               Assert
+                 (Full.Kind = Success and then Low.Kind = Success,
+                  "both precisions succeed");
+               Assert
+                 (abs (Long_Float (Low.Value) - Full.Value)
+                  <= 32.0 * Long_Float (S.Epsilon) * abs Full.Value,
+                  To_String (Name) & " precision agreement");
+            end;
          end loop;
       end loop;
    end Precision_Agreement;
