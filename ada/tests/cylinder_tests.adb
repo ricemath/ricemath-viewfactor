@@ -1,6 +1,7 @@
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;
-with Fixture_Reader, Replay;
+with Fixture_Reader;
+with View_Tests;
 with Ricemath_Viewfactor.Single, Ricemath_Viewfactor.Double;
 with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
 with Ricemath_Viewfactor.Double_Cylinder_Enclosure;
@@ -10,13 +11,8 @@ package body Cylinder_Tests is
    use Ricemath_Viewfactor;
    use Ada.Strings.Unbounded;
    package Rd renames Fixture_Reader;
-   package Rp renames Replay;
    package S renames Ricemath_Viewfactor.Single;
    package D renames Ricemath_Viewfactor.Double;
-
-   function Is_Cylinder (Name : String) return Boolean
-   is (Name'Length > 9
-       and then Name (Name'First .. Name'First + 8) = "cylinder_");
 
    type Outcome is record
       Kind  : Status_Kind;
@@ -59,69 +55,16 @@ package body Cylinder_Tests is
    procedure Eval_Double is new Eval (Long_Float, D);
    procedure Eval_Single is new Eval (Float, S);
 
-   generic
-      with procedure Eval (Name : String; A, B : Long_Float; O : out Outcome);
-   procedure Replay_File (Path : String; Epsilon : Long_Float);
-
-   procedure Replay_File (Path : String; Epsilon : Long_Float) is
-      T    : constant Rd.Table := Rd.Read (Path);
-      Fc   : constant Natural := Rd.Col (T, "function");
-      Ec   : constant Natural := Rd.Col (T, "error");
-      Oc   : constant Natural := Rd.Col (T, "o");
-      Sc   : constant Natural := Rd.Col (T, "scale");
-      Kc   : constant Natural := Rd.Col (T, "k");
-      Xc   : constant Natural := Rd.Col (T, "x");
-      A1   : constant Natural := Rd.Col (T, "a1");
-      Seen : Natural := 0;
-   begin
-      for Row of T.Rows loop
-         if Is_Cylinder (Row (Fc)) then
-            Seen := Seen + 1;
-            declare
-               R    : Outcome;
-               Id   : constant String := Row (Fc) & " " & Row (A1);
-               Have : constant Boolean := Row (Ec) /= "-";
-            begin
-               Eval
-                 (Row (Fc), Rd.Number (Row (A1)), Rd.Number (Row (A1 + 1)), R);
-               if Have then
-                  Assert
-                    (Rp.Error_Matches (Row (Ec), R.Kind, To_String (R.Bad)),
-                     Id & " error " & Row (Ec));
-               else
-                  Assert (R.Kind = Success, Id & " value");
-                  declare
-                     O     : constant Long_Float := Rd.Number (Row (Oc));
-                     Bound : constant Long_Float :=
-                       Rd.Number (Row (Kc)) * Epsilon * Rd.Number (Row (Sc));
-                     Has_X : constant Boolean := not Rd.Is_Absent (Row (Xc));
-                     X     : constant Long_Float :=
-                       (if Has_X then Rd.Number (Row (Xc)) else 0.0);
-                  begin
-                     Assert
-                       (Rp.Within_Bound (R.Value, O, X, Has_X, Bound),
-                        Id & " route O or X");
-                  end;
-               end if;
-            end;
-         end if;
-      end loop;
-      Assert (Seen >= 84, "cylinder rows replayed in " & Path);
-   end Replay_File;
-
-   procedure Replay_Double is new Replay_File (Eval_Double);
-   procedure Replay_Single is new Replay_File (Eval_Single);
-
    procedure Replay_F64 (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
-      Replay_Double ("tests/fixtures/values.tsv", 2.0**(-52));
+      View_Tests.Cylinder_Fixtures (False);
    end Replay_F64;
 
    procedure Replay_F32 (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
-      Replay_Single ("tests/fixtures/values_f32.tsv", 2.0**(-23));
+      View_Tests.Cylinder_Fixtures (True);
    end Replay_F32;
 
    procedure Error_Order (Object : in out Test) is

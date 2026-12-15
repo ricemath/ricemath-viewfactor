@@ -1,6 +1,7 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader, Replay;
 with Ricemath_Viewfactor.Single, Ricemath_Viewfactor.Double;
+with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
 with Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
 with Ricemath_Viewfactor.Generic_Real.Element_Views;
 
@@ -15,6 +16,8 @@ package body View_Tests is
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
    function Eval (Name : String; A : Arguments) return V.Result;
    function Eval (Name : String; A : Arguments) return V.Result is
+      package Cylinders is new V.Cylinder_Enclosure;
+      use Cylinders;
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
       use Disks, Elements;
@@ -24,7 +27,15 @@ package body View_Tests is
       W : constant Number := Number (A (4));
       Q : constant Number := Number (A (5));
    begin
-      if Name = "coaxial_disks" then
+      if Name = "cylinder_end_to_end" then
+         return Cylinder_End_To_End (X, Y);
+      elsif Name = "cylinder_end_to_side" then
+         return Cylinder_End_To_Side (X, Y);
+      elsif Name = "cylinder_side_to_end" then
+         return Cylinder_Side_To_End (X, Y);
+      elsif Name = "cylinder_side_to_self" then
+         return Cylinder_Side_To_Self (X, Y);
+      elsif Name = "coaxial_disks" then
          return Coaxial_Disks (X, Y, Z);
       elsif Name = "disk_to_coaxial_annulus" then
          return Disk_To_Coaxial_Annulus (X, Y, Z, W);
@@ -55,8 +66,11 @@ package body View_Tests is
    generic
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
-   procedure Check_File (Path : String; Expected : Natural);
-   procedure Check_File (Path : String; Expected : Natural) is
+   procedure Check_File
+     (Path : String; Expected : Natural; Cylinder : Boolean := False);
+   procedure Check_File
+     (Path : String; Expected : Natural; Cylinder : Boolean := False)
+   is
       T    : constant Rd.Table := Rd.Read (Path);
       Fc   : constant Natural := Rd.Col (T, "function");
       Ec   : constant Natural := Rd.Col (T, "error");
@@ -73,10 +87,14 @@ package body View_Tests is
             Name : constant String := Row (Fc);
             A    : Arguments := [others => 1.0];
          begin
-            if Name = "coaxial_disks"
-              or else Name = "disk_to_coaxial_annulus"
-              or else (Name'Length > 8 and then Name (1 .. 8) = "annulus_")
-              or else (Name'Length > 8 and then Name (1 .. 8) = "element_")
+            if (if Cylinder
+                then Name'Length > 9 and then Name (1 .. 9) = "cylinder_"
+                else
+                  Name = "coaxial_disks"
+                  or else Name = "disk_to_coaxial_annulus"
+                  or else (Name'Length > 8 and then Name (1 .. 8) = "annulus_")
+                  or else (Name'Length > 8
+                           and then Name (1 .. 8) = "element_"))
             then
                Seen := Seen + 1;
                for I in A'Range loop
@@ -120,6 +138,14 @@ package body View_Tests is
    end Check_File;
    procedure Check_Double is new Check_File (Long_Float, D);
    procedure Check_Single is new Check_File (Float, S);
+   procedure Cylinder_Fixtures (Single : Boolean) is
+   begin
+      if Single then
+         Check_Single ("tests/fixtures/values_f32.tsv", 84, True);
+      else
+         Check_Double ("tests/fixtures/values.tsv", 84, True);
+      end if;
+   end Cylinder_Fixtures;
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
