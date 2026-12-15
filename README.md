@@ -168,11 +168,9 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `f12` | `T` | no unit | View factor from surface 1 to surface 2. | Finite number from 0 to 1. |
-  | `a1` | `T` | area, any unit; same unit as `a2` | Area of surface 1. | Finite and greater than 0. |
-  | `a2` | `T` | area, same unit as `a1` | Area of surface 2. | Finite and greater than 0. |
+  - `f12` (`T`, no unit): View factor from surface 1 to surface 2. Limits: Finite number from 0 to 1.
+  - `a1` (`T`, unit area, any unit; same unit as `a2`): Area of surface 1. Limits: Finite and greater than 0.
+  - `a2` (`T`, unit area, same unit as `a1`): Area of surface 2. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor from surface 2 to surface 1: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -209,9 +207,7 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `known` | `&[T]` | list of numbers, no unit | View factors from one surface to the other surfaces, one for each surface that you know. | Each is finite and from 0 to 1. The list can be empty. |
+  - `known` (`&[T]`, unit list of numbers, no unit): View factors from one surface to the other surfaces, one for each surface that you know. Limits: Each is finite and from 0 to 1. The list can be empty.
 
 - **Result:** `Ok(T)`, with no unit. The view factor that is left: one minus the sum of the list, as a number from 0 to 1. A sum that is above 1 only by rounding gives 0.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -242,17 +238,19 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn parallel_rectangles<T: Float>(a: T, b: T, c: T) -> Result<T, Error>
+  pub fn parallel_rectangles<T: Float>(
+      a: T,
+      b: T,
+      c: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `T` | length, one unit for all lengths | First side of both rectangles. | Finite and greater than 0. |
-  | `b` | `T` | length, one unit for all lengths | Second side of both rectangles. | Finite and greater than 0. |
-  | `c` | `T` | length, one unit for all lengths | Distance between the two rectangles. | Finite and greater than 0. |
+  - `a` (`T`, unit length, one unit for all lengths): First side of both rectangles. Limits: Finite and greater than 0.
+  - `b` (`T`, unit length, one unit for all lengths): Second side of both rectangles. Limits: Finite and greater than 0.
+  - `c` (`T`, unit length, one unit for all lengths): Distance between the two rectangles. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -283,17 +281,19 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn perpendicular_rectangles<T: Float>(w: T, h: T, l: T) -> Result<T, Error>
+  pub fn perpendicular_rectangles<T: Float>(
+      w: T,
+      h: T,
+      l: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `w` | `T` | length, one unit for all lengths | Width of the first rectangle, across the shared edge. | Finite and greater than 0. |
-  | `h` | `T` | length, one unit for all lengths | Height of the second rectangle, away from the shared edge. | Finite and greater than 0. |
-  | `l` | `T` | length, one unit for all lengths | Length of the shared edge. | Finite and greater than 0. |
+  - `w` (`T`, unit length, one unit for all lengths): Width of the first rectangle, across the shared edge. Limits: Finite and greater than 0.
+  - `h` (`T`, unit length, one unit for all lengths): Height of the second rectangle, away from the shared edge. Limits: Finite and greater than 0.
+  - `l` (`T`, unit length, one unit for all lengths): Length of the shared edge. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -330,11 +330,9 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r1` | `T` | length, one unit for all lengths | Radius of the first disk. | Finite and greater than 0. |
-  | `r2` | `T` | length, one unit for all lengths | Radius of the second disk. | Finite and greater than 0. |
-  | `h` | `T` | length, one unit for all lengths | Distance between the two disks. | Finite and greater than 0. |
+  - `r1` (`T`, unit length, one unit for all lengths): Radius of the first disk. Limits: Finite and greater than 0.
+  - `r2` (`T`, unit length, one unit for all lengths): Radius of the second disk. Limits: Finite and greater than 0.
+  - `h` (`T`, unit length, one unit for all lengths): Distance between the two disks. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -365,18 +363,21 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) -> Result<T, Error>
+  pub fn disk_to_coaxial_annulus<T: Float>(
+      r1: T,
+      r_inner: T,
+      r_outer: T,
+      h: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r1` | `T` | length, one unit for all lengths | Radius of the disk. | Finite and greater than 0. |
-  | `r_inner` | `T` | length, same unit | Inner radius of the ring. | Finite and at least 0. |
-  | `r_outer` | `T` | length, one unit for all lengths | Outer radius of the ring. | Finite, greater than 0 and greater than `r_inner`. |
-  | `h` | `T` | length, one unit for all lengths | Distance between the disk and the ring. | Finite and greater than 0. |
+  - `r1` (`T`, unit length, one unit for all lengths): Radius of the disk. Limits: Finite and greater than 0.
+  - `r_inner` (`T`, unit length, same unit): Inner radius of the ring. Limits: Finite and at least 0.
+  - `r_outer` (`T`, unit length, one unit for all lengths): Outer radius of the ring. Limits: Finite, greater than 0 and greater than `r_inner`.
+  - `h` (`T`, unit length, one unit for all lengths): Distance between the disk and the ring. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -413,10 +414,8 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `T` | length, one unit for all lengths | Radius of the cylinder. | Finite and greater than 0. |
-  | `h` | `T` | length, one unit for all lengths | Height of the cylinder (distance between the two end disks). | Finite and greater than 0. |
+  - `r` (`T`, unit length, one unit for all lengths): Radius of the cylinder. Limits: Finite and greater than 0.
+  - `h` (`T`, unit length, one unit for all lengths): Height of the cylinder (distance between the two end disks). Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -453,10 +452,8 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `T` | length, one unit for all lengths | Radius of the cylinder. | Finite and greater than 0. |
-  | `h` | `T` | length, one unit for all lengths | Height of the cylinder (distance between the two end disks). | Finite and greater than 0. |
+  - `r` (`T`, unit length, one unit for all lengths): Radius of the cylinder. Limits: Finite and greater than 0.
+  - `h` (`T`, unit length, one unit for all lengths): Height of the cylinder (distance between the two end disks). Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -493,10 +490,8 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `T` | length, one unit for all lengths | Radius of the cylinder. | Finite and greater than 0. |
-  | `h` | `T` | length, one unit for all lengths | Height of the cylinder (distance between the two end disks). | Finite and greater than 0. |
+  - `r` (`T`, unit length, one unit for all lengths): Radius of the cylinder. Limits: Finite and greater than 0.
+  - `h` (`T`, unit length, one unit for all lengths): Height of the cylinder (distance between the two end disks). Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -533,10 +528,8 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `T` | length, one unit for all lengths | Radius of the cylinder. | Finite and greater than 0. |
-  | `h` | `T` | length, one unit for all lengths | Height of the cylinder (distance between the two end disks). | Finite and greater than 0. |
+  - `r` (`T`, unit length, one unit for all lengths): Radius of the cylinder. Limits: Finite and greater than 0.
+  - `h` (`T`, unit length, one unit for all lengths): Height of the cylinder (distance between the two end disks). Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -573,10 +566,8 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `T` | length, one unit for all lengths | Radius of the disk. | Finite and greater than 0. |
-  | `h` | `T` | length, one unit for all lengths | Distance from the centre of the sphere to the plane of the disk. | Finite and greater than 0. |
+  - `r` (`T`, unit length, one unit for all lengths): Radius of the disk. Limits: Finite and greater than 0.
+  - `h` (`T`, unit length, one unit for all lengths): Distance from the centre of the sphere to the plane of the disk. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -607,17 +598,19 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error>
+  pub fn sphere_to_rectangle_corner<T: Float>(
+      a: T,
+      b: T,
+      h: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `T` | length, one unit for all lengths | First side of the rectangle. | Finite and greater than 0. |
-  | `b` | `T` | length, one unit for all lengths | Second side of the rectangle. | Finite and greater than 0. |
-  | `h` | `T` | length, one unit for all lengths | Distance from the centre of the sphere to the plane of the rectangle. | Finite and greater than 0. |
+  - `a` (`T`, unit length, one unit for all lengths): First side of the rectangle. Limits: Finite and greater than 0.
+  - `b` (`T`, unit length, one unit for all lengths): Second side of the rectangle. Limits: Finite and greater than 0.
+  - `h` (`T`, unit length, one unit for all lengths): Distance from the centre of the sphere to the plane of the rectangle. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -648,16 +641,17 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error>
+  pub fn concentric_spheres<T: Float>(
+      r_inner: T,
+      r_outer: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r_inner` | `T` | length, one unit for all lengths | Radius of the inner sphere. | Finite and greater than 0. |
-  | `r_outer` | `T` | length, one unit for all lengths | Radius of the outer sphere. | Finite, greater than 0 and greater than `r_inner`. |
+  - `r_inner` (`T`, unit length, one unit for all lengths): Radius of the inner sphere. Limits: Finite and greater than 0.
+  - `r_outer` (`T`, unit length, one unit for all lengths): Radius of the outer sphere. Limits: Finite, greater than 0 and greater than `r_inner`.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit. It is the share of the outer sphere that the inner sphere takes.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -688,17 +682,19 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn crossed_strings<T: Float>(crossed: T, uncrossed: T, w1: T) -> Result<T, Error>
+  pub fn crossed_strings<T: Float>(
+      crossed: T,
+      uncrossed: T,
+      w1: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `crossed` | `T` | length, one unit for all lengths | Sum of the lengths of the two crossed strings. | Finite and greater than 0. |
-  | `uncrossed` | `T` | length, one unit for all lengths | Sum of the lengths of the two uncrossed strings. | Finite and greater than 0. |
-  | `w1` | `T` | length, one unit for all lengths | Width of the first strip. | Finite and greater than 0. |
+  - `crossed` (`T`, unit length, one unit for all lengths): Sum of the lengths of the two crossed strings. Limits: Finite and greater than 0.
+  - `uncrossed` (`T`, unit length, one unit for all lengths): Sum of the lengths of the two uncrossed strings. Limits: Finite and greater than 0.
+  - `w1` (`T`, unit length, one unit for all lengths): Width of the first strip. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -735,10 +731,8 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `w` | `T` | length, one unit for all lengths | Width of both strips. | Finite and greater than 0. |
-  | `h` | `T` | length, one unit for all lengths | Distance between the strips. | Finite and greater than 0. |
+  - `w` (`T`, unit length, one unit for all lengths): Width of both strips. Limits: Finite and greater than 0.
+  - `h` (`T`, unit length, one unit for all lengths): Distance between the strips. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -769,17 +763,19 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn strips_common_edge<T: Float>(w1: T, w2: T, angle: T) -> Result<T, Error>
+  pub fn strips_common_edge<T: Float>(
+      w1: T,
+      w2: T,
+      angle: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `w1` | `T` | length, one unit for all lengths | Width of the first strip. | Finite and greater than 0. |
-  | `w2` | `T` | length, one unit for all lengths | Width of the second strip. | Finite and greater than 0. |
-  | `angle` | `T` | radian | Angle between the two strips. | Finite, greater than 0 and less than pi. |
+  - `w1` (`T`, unit length, one unit for all lengths): Width of the first strip. Limits: Finite and greater than 0.
+  - `w2` (`T`, unit length, one unit for all lengths): Width of the second strip. Limits: Finite and greater than 0.
+  - `angle` (`T`, unit radian): Angle between the two strips. Limits: Finite, greater than 0 and less than pi.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -810,18 +806,21 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn parallel_strips_offset<T: Float>(w1: T, w2: T, s: T, h: T) -> Result<T, Error>
+  pub fn parallel_strips_offset<T: Float>(
+      w1: T,
+      w2: T,
+      s: T,
+      h: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `w1` | `T` | length, one unit for all lengths | Width of the first strip. | Finite and greater than 0. |
-  | `w2` | `T` | length, one unit for all lengths | Width of the second strip. | Finite and greater than 0. |
-  | `s` | `T` | length, same unit as the other lengths | Sideways shift of the start of the second strip; it can be negative. | Finite number, any sign. |
-  | `h` | `T` | length, one unit for all lengths | Distance between the strips. | Finite and greater than 0. |
+  - `w1` (`T`, unit length, one unit for all lengths): Width of the first strip. Limits: Finite and greater than 0.
+  - `w2` (`T`, unit length, one unit for all lengths): Width of the second strip. Limits: Finite and greater than 0.
+  - `s` (`T`, unit length, same unit as the other lengths): Sideways shift of the start of the second strip; it can be negative. Limits: Finite number, any sign.
+  - `h` (`T`, unit length, one unit for all lengths): Distance between the strips. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -858,10 +857,8 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `T` | length, one unit for all lengths | Radius of both cylinders. | Finite and greater than 0. |
-  | `d` | `T` | length, one unit for all lengths | Distance between the two axes. | Finite and at least `2 r` (the pipes may touch, but not overlap). |
+  - `r` (`T`, unit length, one unit for all lengths): Radius of both cylinders. Limits: Finite and greater than 0.
+  - `d` (`T`, unit length, one unit for all lengths): Distance between the two axes. Limits: Finite and at least `2 r` (the pipes may touch, but not overlap).
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -892,16 +889,17 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error>
+  pub fn concentric_cylinders<T: Float>(
+      r_inner: T,
+      r_outer: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r_inner` | `T` | length, one unit for all lengths | Radius of the inner cylinder. | Finite and greater than 0. |
-  | `r_outer` | `T` | length, one unit for all lengths | Radius of the outer cylinder. | Finite, greater than 0 and greater than `r_inner`. |
+  - `r_inner` (`T`, unit length, one unit for all lengths): Radius of the inner cylinder. Limits: Finite and greater than 0.
+  - `r_outer` (`T`, unit length, one unit for all lengths): Radius of the outer cylinder. Limits: Finite, greater than 0 and greater than `r_inner`.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -938,10 +936,8 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `d` | `T` | length, one unit for all lengths | Outer diameter of one tube. | Finite and greater than 0. |
-  | `s` | `T` | length, one unit for all lengths | Distance between the centres of two next tubes (the pitch). | Finite and at least `d`. |
+  - `d` (`T`, unit length, one unit for all lengths): Outer diameter of one tube. Limits: Finite and greater than 0.
+  - `s` (`T`, unit length, one unit for all lengths): Distance between the centres of two next tubes (the pitch). Limits: Finite and at least `d`.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -972,18 +968,21 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn strip_to_cylinder<T: Float>(r: T, b1: T, b2: T, c: T) -> Result<T, Error>
+  pub fn strip_to_cylinder<T: Float>(
+      r: T,
+      b1: T,
+      b2: T,
+      c: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `T` | length, one unit for all lengths | Radius of the cylinder. | Finite and greater than 0. |
-  | `b1` | `T` | length, same unit as the other lengths | Start of the strip, measured on the plane from the foot of the pipe axis. | Finite number, any sign. |
-  | `b2` | `T` | length, same unit as the other lengths | End of the strip. | Finite and greater than `b1`. |
-  | `c` | `T` | length, one unit for all lengths | Distance from the pipe axis to the plane. | Finite and greater than `r`. |
+  - `r` (`T`, unit length, one unit for all lengths): Radius of the cylinder. Limits: Finite and greater than 0.
+  - `b1` (`T`, unit length, same unit as the other lengths): Start of the strip, measured on the plane from the foot of the pipe axis. Limits: Finite number, any sign.
+  - `b2` (`T`, unit length, same unit as the other lengths): End of the strip. Limits: Finite and greater than `b1`.
+  - `c` (`T`, unit length, one unit for all lengths): Distance from the pipe axis to the plane. Limits: Finite and greater than `r`.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -1014,17 +1013,19 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Error>
+  pub fn element_to_parallel_rectangle<T: Float>(
+      a: T,
+      b: T,
+      c: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `T` | length, one unit for all lengths | First side of the rectangle. | Finite and greater than 0. |
-  | `b` | `T` | length, one unit for all lengths | Second side of the rectangle. | Finite and greater than 0. |
-  | `c` | `T` | length, one unit for all lengths | Distance from the patch to the plane of the rectangle. | Finite and greater than 0. |
+  - `a` (`T`, unit length, one unit for all lengths): First side of the rectangle. Limits: Finite and greater than 0.
+  - `b` (`T`, unit length, one unit for all lengths): Second side of the rectangle. Limits: Finite and greater than 0.
+  - `c` (`T`, unit length, one unit for all lengths): Distance from the patch to the plane of the rectangle. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -1055,17 +1056,19 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Error>
+  pub fn element_to_perpendicular_rectangle<T: Float>(
+      a: T,
+      b: T,
+      c: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `T` | length, one unit for all lengths | Length of the rectangle side that lies in the plane of the patch. | Finite and greater than 0. |
-  | `b` | `T` | length, one unit for all lengths | Height of the rectangle, away from the plane of the patch. | Finite and greater than 0. |
-  | `c` | `T` | length, one unit for all lengths | Distance from the patch to the plane of the rectangle. | Finite and greater than 0. |
+  - `a` (`T`, unit length, one unit for all lengths): Length of the rectangle side that lies in the plane of the patch. Limits: Finite and greater than 0.
+  - `b` (`T`, unit length, one unit for all lengths): Height of the rectangle, away from the plane of the patch. Limits: Finite and greater than 0.
+  - `c` (`T`, unit length, one unit for all lengths): Distance from the patch to the plane of the rectangle. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -1102,10 +1105,8 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `T` | length, one unit for all lengths | Radius of the disk. | Finite and greater than 0. |
-  | `h` | `T` | length, one unit for all lengths | Distance from the patch to the disk. | Finite and greater than 0. |
+  - `r` (`T`, unit length, one unit for all lengths): Radius of the disk. Limits: Finite and greater than 0.
+  - `h` (`T`, unit length, one unit for all lengths): Distance from the patch to the disk. Limits: Finite and greater than 0.
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -1142,10 +1143,8 @@ Each function name in this table links to its section.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `T` | length, one unit for all lengths | Radius of the sphere. | Finite and greater than 0. |
-  | `d` | `T` | length, one unit for all lengths | Distance from the patch to the centre of the sphere. | Finite and greater than `r` (the patch is outside the ball). |
+  - `r` (`T`, unit length, one unit for all lengths): Radius of the sphere. Limits: Finite and greater than 0.
+  - `d` (`T`, unit length, one unit for all lengths): Distance from the patch to the centre of the sphere. Limits: Finite and greater than `r` (the patch is outside the ball).
 
 - **Result:** `Ok(T)`, with no unit. The view factor: a number from 0 to 1 with no unit.
 - **Errors:** the function returns `Err(Error)` in these cases:
@@ -1176,17 +1175,19 @@ Each function name in this table links to its section.
 - **Call:**
 
   ```rust,ignore
-  pub fn parallel_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>, z: T) -> Result<T, Error>
+  pub fn parallel_rectangles_offset<T: Float>(
+      r1: Rect<T>,
+      r2: Rect<T>,
+      z: T,
+  ) -> Result<T, Error>
   ```
   `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r1` | `Rect<T>` | lengths in one unit | First rectangle, given by the corners `x0`, `x1`, `y0`, `y1`. | All four are finite, with `x0 < x1` and `y0 < y1`. |
-  | `r2` | `Rect<T>` | lengths in one unit | Second rectangle, with the same rules as `r1`. | It lies in a plane parallel to the first. |
-  | `z` | `T` | length, one unit for all lengths | Distance between the two planes. | Finite and greater than 0. |
+  - `r1` (`Rect<T>`, unit lengths in one unit): First rectangle, given by the corners `x0`, `x1`, `y0`, `y1`. Limits: All four are finite, with `x0 < x1` and `y0 < y1`.
+  - `r2` (`Rect<T>`, unit lengths in one unit): Second rectangle, with the same rules as `r1`. Limits: It lies in a plane parallel to the first.
+  - `z` (`T`, unit length, one unit for all lengths): Distance between the two planes. Limits: Finite and greater than 0.
 
   `Rect<T>` is a public struct. It describes one rectangle by the coordinates of opposite corners in its plane. Its fields are:
 
