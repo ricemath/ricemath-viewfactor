@@ -1652,3 +1652,4 @@ ok  	ricemath.com/viewfactor	4.297s
 == Ada: build with warnings as errors
 
 == Ada: gnatformat --check
+ada/tests/cylinder_tests.adb is not correctly formatted
