@@ -25,12 +25,13 @@ is
             Total := Total + Term;
          end loop;
          return Total;
-      elsif X < -Real (Real'Machine_Emax) then
-         return -One;
-      elsif not Is_Finite (X) then
-         return Nan;
       end if;
-      return Fn.Exp (X) - One;
+      return
+        (if X < -Real (Real'Machine_Emax)
+         then -One
+         elsif not Is_Finite (X)
+         then Nan
+         else Fn.Exp (X) - One);
    end Exp_M1;
    Overflow_Text : constant String :=
      "a ratio of the inputs is outside the range of the float type";

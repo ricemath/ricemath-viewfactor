@@ -190,74 +190,63 @@ package body View_Tests is
       Check_Double ("tests/data/element_disk_offset.tsv", 86);
       Check_Single ("tests/data/element_disk_offset_f32.tsv", 86);
    end Fixtures;
+   package V renames D;
+   subtype Number is Long_Float;
+   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Number);
+   package P is new V.Rectangle_Pairs;
+   package O is new V.Offset_Rectangles;
+   function Par (A, B, C : Number) return Number
+   is (P.Parallel_Rectangles (A, B, C).Value);
+   function Perp (A, B, C : Number) return Number
+   is (P.Perpendicular_Rectangles (A, B, C).Value);
+   function Off (A, B : V.Rect; Z : Number := 1.0) return Number
+   is (O.Parallel_Rectangles_Offset (A, B, Z).Value);
+   function Bend (A, B : V.Rect) return Number
+   is (O.Perpendicular_Rectangles_Offset (A, B).Value);
+   type Grid is array (Positive range <>) of Number;
+   procedure Near (X, Y : Number; T : Long_Float := 1.0E-14);
+   procedure Near (X, Y : Number; T : Long_Float := 1.0E-14) is
+   begin
+      Assert (abs (X - Y) <= T, "rectangle property");
+   end Near;
+   procedure Check_Tuple (X, Y, Z : Number);
+   procedure Check_Tuple (X, Y, Z : Number) is
+   begin
+      Near (Par (X, Y, Z) + 2.0 * Perp (Y, Z, X) + 2.0 * Perp (X, Z, Y), 1.0);
+      Near (Par (X, Y, Z), Par (Y, X, Z));
+      Near (X * Perp (X, Y, Z), Y * Perp (Y, X, Z));
+      if X in 0.1 .. 4.0 then
+         Near
+           (Off ((0.0, X, 0.0, Y), (0.0, X, 0.0, Y), Z),
+            Par (X, Y, Z),
+            1.0E-12);
+         Near
+           (Bend ((0.0, X, 0.0, Z), (0.0, Y, 0.0, Z)),
+            Perp (X, Y, Z),
+            2.0E-14);
+      end if;
+   end Check_Tuple;
    procedure Rectangles;
    procedure Rectangles is
-      package V renames D;
-      subtype Number is Long_Float;
-      package Fn is new Ada.Numerics.Generic_Elementary_Functions (Number);
-      package P is new V.Rectangle_Pairs;
-      package O is new V.Offset_Rectangles;
-      function Par (A, B, C : Number) return Number
-      is (P.Parallel_Rectangles (A, B, C).Value);
-      function Perp (A, B, C : Number) return Number
-      is (P.Perpendicular_Rectangles (A, B, C).Value);
-      function Off (A, B : V.Rect; Z : Number := 1.0) return Number
-      is (O.Parallel_Rectangles_Offset (A, B, Z).Value);
-      function Bend (A, B : V.Rect) return Number
-      is (O.Perpendicular_Rectangles_Offset (A, B).Value);
-      type Grid is array (Positive range <>) of Number;
-      procedure Near (X, Y : Number; T : Long_Float := 1.0E-14);
-      procedure Near (X, Y : Number; T : Long_Float := 1.0E-14) is
-      begin
-         Assert
-           (abs (X - Y) <= Number (T),
-            "rectangle property " & X'Image & Y'Image & T'Image);
-      end Near;
       A : constant V.Rect := (0.0, 1.0, 0.0, 2.0);
       B : constant V.Rect := (0.5, 2.5, -1.0, 1.0);
       C : constant V.Rect := (0.25, 2.0, -1.0, 2.0);
       E : constant V.Rect := (0.5, 1.5, -0.5, 1.0);
-      type Triples is array (Positive range <>) of Grid (1 .. 3);
    begin
       for X of Grid'[1.0E-20, 1.0, 3.0E20] loop
          Near (Par (X, X, X) + 4.0 * Perp (X, X, X), 1.0);
       end loop;
-      for T of
-        Triples'
-          [[1.0, 2.0, 3.0],
-           [0.01, 5.0, 0.2],
-           [40.0, 0.5, 7.0],
-           [1.0, 2.0, 0.5],
-           [1.0E-3, 4.0, 2.0],
-           [300.0, 0.7, 1.0],
-           [1.0, 1.0, 1.0],
-           [2.0, 3.0, 1.0],
-           [0.5, 1.5, 2.0],
-           [0.1, 2.0, 3.0],
-           [4.0, 0.2, 1.5]]
-      loop
-         declare
-            X : constant Number := T (1);
-            Y : constant Number := T (2);
-            Z : constant Number := T (3);
-         begin
-            Near
-              (Par (X, Y, Z) + 2.0 * Perp (Y, Z, X) + 2.0 * Perp (X, Z, Y),
-               1.0);
-            Near (Par (X, Y, Z), Par (Y, X, Z));
-            Near (X * Perp (X, Y, Z), Y * Perp (Y, X, Z));
-            if X <= 4.0 and then X >= 0.1 then
-               Near
-                 (Off ((0.0, X, 0.0, Y), (0.0, X, 0.0, Y), Z),
-                  Par (X, Y, Z),
-                  1.0E-12);
-               Near
-                 (Bend ((0.0, X, 0.0, Z), (0.0, Y, 0.0, Z)),
-                  Perp (X, Y, Z),
-                  2.0E-14);
-            end if;
-         end;
-      end loop;
+      Check_Tuple (1.0, 2.0, 3.0);
+      Check_Tuple (0.01, 5.0, 0.2);
+      Check_Tuple (40.0, 0.5, 7.0);
+      Check_Tuple (1.0, 2.0, 0.5);
+      Check_Tuple (1.0E-3, 4.0, 2.0);
+      Check_Tuple (300.0, 0.7, 1.0);
+      Check_Tuple (1.0, 1.0, 1.0);
+      Check_Tuple (2.0, 3.0, 1.0);
+      Check_Tuple (0.5, 1.5, 2.0);
+      Check_Tuple (0.1, 2.0, 3.0);
+      Check_Tuple (4.0, 0.2, 1.5);
       Near
         (Par (1.0E-5, 2.0E-5, 1.0),
          2.0E-10 / V.Pi,
