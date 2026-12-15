@@ -1,6 +1,7 @@
 with Ada.Command_Line;
 with AUnit.Reporter.Text, AUnit.Run, AUnit.Test_Caller, AUnit.Test_Suites;
 with Foundation_Tests, Fixture_Tests, Cylinder_Tests, View_Tests;
+with Relation_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
@@ -10,6 +11,7 @@ procedure Run_Tests is
    package FC is new AUnit.Test_Caller (Fixture_Tests.Test);
    package CC is new AUnit.Test_Caller (Cylinder_Tests.Test);
    package VC is new AUnit.Test_Caller (View_Tests.Test);
+   package RC is new AUnit.Test_Caller (Relation_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -49,6 +51,10 @@ procedure Run_Tests is
       Result.Add_Test
         (VC.Create
            ("disk and element properties", View_Tests.Properties'Access));
+      Result.Add_Test
+        (RC.Create ("relations fixtures", Relation_Tests.Fixtures'Access));
+      Result.Add_Test
+        (RC.Create ("relations properties", Relation_Tests.Properties'Access));
       return Result;
    end Suite;
 
