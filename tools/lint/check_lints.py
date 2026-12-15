@@ -250,27 +250,31 @@ UNSAFE_LINES = (
     '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
 )
 SIMD_MOD = re.compile(
-    r'#\[cfg\(feature = "simd"\)\]\s*#\[cfg_attr\([^\]]*?\bexpect\(unsafe_code,[^\]]*\]\s*mod simd;'
+    r'#\[cfg\(feature = "simd"\)\]\s*#\[cfg_attr\('
+    r"[^\]]*?\bexpect\(\s*unsafe_code,[^\]]*\]\s*mod simd;"
 )
 
 
 def unsafe_policy(root: pathlib.Path) -> list[str]:
-    """The two unsafe_code lines of src/lib.rs, and the one expect on `mod simd;`."""
+    """Check the two unsafe_code lines of src/lib.rs and the one expect on `mod simd;`."""
     faults = []
     lib = root / "src" / "lib.rs"
     text = lib.read_text(encoding="utf-8") if lib.is_file() else ""
     lines = [line.strip() for line in text.splitlines()]
-    for want in UNSAFE_LINES:
-        if want not in lines:
-            faults.append(f"src/lib.rs: needs the line {want}")
+    faults.extend(
+        f"src/lib.rs: needs the line {want}" for want in UNSAFE_LINES if want not in lines
+    )
     if len(SIMD_MOD.findall(text)) != 1:
         faults.append(
-            'src/lib.rs: needs one expect(unsafe_code, ...) on "mod simd;" after #[cfg(feature = "simd")]'
+            "src/lib.rs: needs one expect(unsafe_code, ...) on mod simd; "
+            'after #[cfg(feature = "simd")]'
         )
-    for path in files(root / "src", (".rs",)) if (root / "src").is_dir() else []:
-        n = len(re.findall(r"\bexpect\s*\(\s*unsafe_code\b", path.read_text(encoding="utf-8")))
-        if path != lib and n:
-            faults.append(f"{path.relative_to(root).as_posix()}: an expect(unsafe_code) outside src/lib.rs")
+    pattern = re.compile(r"\bexpect\s*\(\s*unsafe_code\b")
+    faults.extend(
+        f"{path.relative_to(root).as_posix()}: an expect(unsafe_code) outside src/lib.rs"
+        for path in files(root / "src", (".rs",))
+        if path != lib and pattern.search(path.read_text(encoding="utf-8"))
+    )
     return faults
 
 
