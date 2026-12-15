@@ -2,7 +2,7 @@ with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with Fixture_Reader, Replay;
 with Ricemath_Viewfactor.Single, Ricemath_Viewfactor.Double;
-with Ricemath_Viewfactor.Single_Cylinder_Enclosure;
+with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
 with Ricemath_Viewfactor.Double_Cylinder_Enclosure;
 
 package body Cylinder_Tests is
@@ -24,55 +24,40 @@ package body Cylinder_Tests is
       Bad   : Unbounded_String;
    end record;
 
-   procedure Fill_Double (Res : D.Result; O : out Outcome) is
-   begin
-      O := (Res.Kind, 0.0, Null_Unbounded_String);
-      if Res.Kind = Success then
-         O.Value := Res.Value;
-      elsif Res.Kind = Invalid_Input then
-         O.Bad := To_Unbounded_String (Res.Failure.Name);
-      end if;
-   end Fill_Double;
+   generic
+      type Number is digits <>;
+      with package Values is new Ricemath_Viewfactor.Generic_Real (Number);
+   procedure Eval (Name : String; A, B : Long_Float; O : out Outcome);
 
-   procedure Fill_Single (Res : S.Result; O : out Outcome) is
-   begin
-      O := (Res.Kind, 0.0, Null_Unbounded_String);
-      if Res.Kind = Success then
-         O.Value := Long_Float (Res.Value);
-      elsif Res.Kind = Invalid_Input then
-         O.Bad := To_Unbounded_String (Res.Failure.Name);
-      end if;
-   end Fill_Single;
-
-   procedure Eval_Double (Name : String; A, B : Long_Float; O : out Outcome) is
-      use Ricemath_Viewfactor.Double_Cylinder_Enclosure;
+   procedure Eval (Name : String; A, B : Long_Float; O : out Outcome) is
+      package Cylinder is new Values.Cylinder_Enclosure;
+      use Cylinder;
+      X : constant Number := Number (A);
+      Y : constant Number := Number (B);
+      procedure Fill (Res : Values.Result);
+      procedure Fill (Res : Values.Result) is
+      begin
+         O := (Res.Kind, 0.0, Null_Unbounded_String);
+         if Res.Kind = Success then
+            O.Value := Long_Float (Res.Value);
+         elsif Res.Kind = Invalid_Input then
+            O.Bad := To_Unbounded_String (Res.Failure.Name);
+         end if;
+      end Fill;
    begin
       if Name = "cylinder_end_to_end" then
-         Fill_Double (Cylinder_End_To_End (A, B), O);
+         Fill (Cylinder_End_To_End (X, Y));
       elsif Name = "cylinder_end_to_side" then
-         Fill_Double (Cylinder_End_To_Side (A, B), O);
+         Fill (Cylinder_End_To_Side (X, Y));
       elsif Name = "cylinder_side_to_end" then
-         Fill_Double (Cylinder_Side_To_End (A, B), O);
+         Fill (Cylinder_Side_To_End (X, Y));
       else
-         Fill_Double (Cylinder_Side_To_Self (A, B), O);
+         Fill (Cylinder_Side_To_Self (X, Y));
       end if;
-   end Eval_Double;
+   end Eval;
 
-   procedure Eval_Single (Name : String; A, B : Long_Float; O : out Outcome) is
-      use Ricemath_Viewfactor.Single_Cylinder_Enclosure;
-      X : constant Float := Float (A);
-      Y : constant Float := Float (B);
-   begin
-      if Name = "cylinder_end_to_end" then
-         Fill_Single (Cylinder_End_To_End (X, Y), O);
-      elsif Name = "cylinder_end_to_side" then
-         Fill_Single (Cylinder_End_To_Side (X, Y), O);
-      elsif Name = "cylinder_side_to_end" then
-         Fill_Single (Cylinder_Side_To_End (X, Y), O);
-      else
-         Fill_Single (Cylinder_Side_To_Self (X, Y), O);
-      end if;
-   end Eval_Single;
+   procedure Eval_Double is new Eval (Long_Float, D);
+   procedure Eval_Single is new Eval (Float, S);
 
    generic
       with procedure Eval (Name : String; A, B : Long_Float; O : out Outcome);
