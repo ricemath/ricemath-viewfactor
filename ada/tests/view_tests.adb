@@ -5,6 +5,7 @@ with Ricemath_Viewfactor.Single, Ricemath_Viewfactor.Double;
 with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
 with Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
 with Ricemath_Viewfactor.Generic_Real.Element_Views;
+with Ricemath_Viewfactor.Generic_Real.Sphere_Views;
 
 with Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs;
 with Ricemath_Viewfactor.Generic_Real.Offset_Rectangles;
@@ -20,6 +21,8 @@ package body View_Tests is
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
       use Disks, Elements;
+      package Spheres is new V.Sphere_Views;
+      use Spheres;
       package P is new V.Rectangle_Pairs;
       package O is new V.Offset_Rectangles;
       function Rect (I : Positive) return V.Rect
@@ -74,6 +77,20 @@ package body View_Tests is
            O.Parallel_Rectangles_Offset (Rect (1), Rect (5), Number (A (9)));
       elsif Name = "perpendicular_rectangles_offset" then
          return O.Perpendicular_Rectangles_Offset (Rect (1), Rect (5));
+      elsif Name = "sphere_to_coaxial_disk" then
+         return Sphere_To_Coaxial_Disk (X, Y);
+      elsif Name = "sphere_to_rectangle_corner" then
+         return Sphere_To_Rectangle_Corner (X, Y, Z);
+      elsif Name = "concentric_spheres" then
+         return Concentric_Spheres (X, Y);
+      elsif Name = "sphere_to_parallel_rectangle_offset" then
+         return Sphere_To_Parallel_Rectangle_Offset (X, Y, Z, W, Q);
+      elsif Name = "sphere_to_coaxial_annulus" then
+         return Sphere_To_Coaxial_Annulus (X, Y, Z);
+      elsif Name = "sphere_to_triangle" then
+         return Sphere_To_Triangle
+           ([X, Y, Z], [W, Q, Number (A (6))],
+            [Number (A (7)), Number (A (8)), Number (A (9))]);
       else
          raise Program_Error with "unknown view " & Name;
       end if;
@@ -82,9 +99,11 @@ package body View_Tests is
       type Number is digits <>;
       with package V is new Ricemath_Viewfactor.Generic_Real (Number);
    procedure Check_File
-     (Path : String; Expected : Natural; Cylinder : Boolean := False);
+     (Path : String; Expected : Natural; Cylinder : Boolean := False;
+      Sphere : Boolean := False);
    procedure Check_File
-     (Path : String; Expected : Natural; Cylinder : Boolean := False)
+     (Path : String; Expected : Natural; Cylinder : Boolean := False;
+      Sphere : Boolean := False)
    is
       T    : constant Rd.Table := Rd.Read (Path);
       Fc   : constant Natural := Rd.Col (T, "function");
@@ -103,7 +122,10 @@ package body View_Tests is
             Name : constant String := Row (Fc);
             A    : Arguments (1 .. 9) := [others => 1.0];
          begin
-            if (if Cylinder
+            if (if Sphere
+                then Name = "concentric_spheres"
+                  or else (Name'Length > 7 and then Name (1 .. 7) = "sphere_")
+                elsif Cylinder
                 then Name'Length > 9 and then Name (1 .. 9) = "cylinder_"
                 else
                   Name
@@ -172,6 +194,16 @@ package body View_Tests is
          Check_Double ("tests/fixtures/values.tsv", 84, True);
       end if;
    end Cylinder_Fixtures;
+   procedure Sphere_Fixtures (Single : Boolean) is
+   begin
+      if Single then
+         Check_Single ("tests/fixtures/values_f32.tsv", 105, Sphere => True);
+         Check_Single ("tests/data/sphere_offset_f32.tsv", 24, Sphere => True);
+      else
+         Check_Double ("tests/fixtures/values.tsv", 105, Sphere => True);
+         Check_Double ("tests/data/sphere_offset.tsv", 24, Sphere => True);
+      end if;
+   end Sphere_Fixtures;
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
@@ -274,6 +306,8 @@ package body View_Tests is
       package Disks is new V.Disk_Pairs;
       package Elements is new V.Element_Views;
       use Disks, Elements;
+      package Spheres is new V.Sphere_Views;
+      use Spheres;
       type Grid is array (Positive range <>) of Number;
       procedure Near (Differences : Grid);
       procedure Near (Differences : Grid) is
