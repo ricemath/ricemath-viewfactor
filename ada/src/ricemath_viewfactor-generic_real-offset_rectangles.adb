@@ -18,6 +18,7 @@ is
              (R.X0 < R.X1 and R.Y0 < R.Y1,
               Name,
               "x0 must be less than x1 and y0 less than y1"));
+   function Corner (X, Y : Real) return Real;
    function Corner (X, Y : Real) return Real is
       Hy : constant Real := Hypot (Y, One);
       Hx : constant Real := Hypot (X, One);
@@ -26,6 +27,7 @@ is
         (X * Hy * Fn.Arctan (X / Hy) + Y * Hx * Fn.Arctan (Y / Hx))
         - Half * Stable.Log_1p (X * X + Y * Y);
    end Corner;
+   function Perpendicular_Corner (X, Z, D : Real) return Real;
    function Perpendicular_Corner (X, Z, D : Real) return Real is
       R     : constant Real := Hypot (X, Z);
       Q     : constant Real := R * R + D * D;
@@ -39,6 +41,7 @@ is
       end if;
       return Real (Quarter_64) * (D * D - R * R) * Fn.Log (Q) + Angle;
    end Perpendicular_Corner;
+   function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real;
    function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real
    is
       type Ends is array (0 .. 1) of Real;

@@ -11,6 +11,7 @@ is
    use Stable;
    Quarter_64 : constant Long_Float := 0.25;
    Quarter    : constant Real := Real (Quarter_64);
+   function D_Term (X, P, Q : Real) return Real;
    function D_Term (X, P, Q : Real) return Real is
       Lq, Pw, Sign, Total, S, U, W, Z, At_Ratio : Real;
    begin
@@ -35,6 +36,7 @@ is
       At_Ratio := (if Z > Zero then Fn.Arctan (Z) / Z else One);
       return U * (Fn.Arctan (X / S) - W * At_Ratio);
    end D_Term;
+   function Log_Part (U, V, R, R2 : Real) return Real;
    function Log_Part (U, V, R, R2 : Real) return Real is
       X : constant Real := -(V * V) / ((One + U * U) * R2);
    begin

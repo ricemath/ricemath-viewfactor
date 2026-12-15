@@ -101,6 +101,7 @@ package body View_Tests is
       A1   : constant Natural := Rd.Col (T, "a1");
       Seen : Natural := 0;
       function Call is new Eval (Number, V);
+      function Wide is new Eval (Long_Float, D);
    begin
       for Row of T.Rows loop
          declare
@@ -125,7 +126,8 @@ package body View_Tests is
                Seen := Seen + 1;
                for I in A'Range loop
                   if A1 + I - 1 < Ec and then Row (A1 + I - 1) /= "-" then
-                     A (I) := Rd.Number (Row (A1 + I - 1));
+                     A (I) :=
+                       Long_Float (Number (Rd.Number (Row (A1 + I - 1))));
                   end if;
                end loop;
                declare
@@ -153,6 +155,19 @@ package body View_Tests is
                                     not Rd.Is_Absent (Row (Xc)),
                                     N (Kc) * Long_Float (V.Epsilon) * N (Sc))),
                      Name & " " & Long_Float'Image (A (1)));
+                  if Rectangle
+                    and then Number'Machine_Mantissa = 24
+                    and then R.Kind = Success
+                  then
+                     Assert
+                       (Replay.Within_Bound
+                          (Long_Float (R.Value),
+                           Wide (Name, A).Value,
+                           0.0,
+                           False,
+                           2.0 * N (Kc) * Long_Float (V.Epsilon) * N (Sc)),
+                        Name & " precision");
+                  end if;
                end;
             end if;
          end;
@@ -161,13 +176,6 @@ package body View_Tests is
    end Check_File;
    procedure Check_Double is new Check_File (Long_Float, D);
    procedure Check_Single is new Check_File (Float, S);
-   procedure Rectangle_Fixtures is
-   begin
-      Check_Double ("tests/fixtures/values.tsv", 182, Rectangle => True);
-      Check_Single ("tests/fixtures/values_f32.tsv", 182, Rectangle => True);
-      Check_Double ("tests/data/perp_offset.tsv", 26, Rectangle => True);
-      Check_Single ("tests/data/perp_offset_f32.tsv", 26, Rectangle => True);
-   end Rectangle_Fixtures;
    procedure Cylinder_Fixtures (Single : Boolean) is
    begin
       if Single then
@@ -179,7 +187,10 @@ package body View_Tests is
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
    begin
-      Rectangle_Fixtures;
+      Check_Double ("tests/fixtures/values.tsv", 182, Rectangle => True);
+      Check_Single ("tests/fixtures/values_f32.tsv", 182, Rectangle => True);
+      Check_Double ("tests/data/perp_offset.tsv", 26, Rectangle => True);
+      Check_Single ("tests/data/perp_offset_f32.tsv", 26, Rectangle => True);
       Check_Double ("tests/fixtures/values.tsv", 256);
       Check_Single ("tests/fixtures/values_f32.tsv", 256);
       Check_Double ("tests/data/annulus_pairs.tsv", 24);
