@@ -1,7 +1,29 @@
 name = "ricemath_viewfactor"
-version = "0.1.2"
-description = "Radiation view factors for Float and Long_Float"
+version = "0.1.1"
+description = "Radiation view factors for surfaces, strips, tubes and spheres"
+long-description = """
+Radiation view factors for heat transfer calculations. A view factor is the
+share of the radiation that leaves one surface and lands on another surface.
+The library gives closed-form view factors for rectangles, disks, rings,
+cylinders, spheres, strips and tubes. It also gives the relations that use
+them: reciprocity, the summation remainder and the exchange between two
+surfaces.
+
+Every function works for Float and for Long_Float. Each call returns a result
+that holds a value or an error. No call raises an exception for a bad input.
+
+Main functions: Parallel_Rectangles, Perpendicular_Rectangles,
+Coaxial_Disks, Cylinder_End_To_End, Concentric_Spheres, Parallel_Strips,
+Parallel_Cylinders, Reciprocity and Two_Surface_Exchange.
+
+The page https://ricemath.com/viewfactor has the user guide.
+"""
+website = "https://ricemath.com/viewfactor"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
 licenses = "MIT OR Apache-2.0"
+tags = ["radiation", "view-factor", "heat-transfer", "thermal", "physics"]
 project-files = ["ricemath_viewfactor.gpr"]
 
 [[actions]]

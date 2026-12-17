@@ -1,0 +1,102 @@
+--  Copyright (c) 2026 Kevin J. Rice
+--  SPARK is off because these formulas use floating-point arithmetic.
+
+package body Ricemath_Viewfactor.Generic_Real.Offset_Rectangles
+  with SPARK_Mode => Off
+is
+   use Fn;
+   function Check_Rect (Name : String; R : Rect) return Result
+   is (Check_Finite (Name, R.X0)
+       and Check_Finite (Name, R.X1)
+       and Check_Finite (Name, R.Y0)
+       and Check_Finite (Name, R.Y1)
+       and Require
+             (R.X0 < R.X1 and R.Y0 < R.Y1,
+              Name,
+              "x0 must be less than x1 and y0 less than y1"));
+   function Corner (X, Y : Real) return Real;
+   function Corner (X, Y : Real) return Real is
+      Hy : constant Real := Hypot (Y, One);
+      Hx : constant Real := Hypot (X, One);
+   begin
+      return
+        (X * Hy * Arctan (X / Hy) + Y * Hx * Arctan (Y / Hx))
+        - Half * Log_1p (X * X + Y * Y);
+   end Corner;
+   function Perp_Corner (X, Z, D : Real) return Real;
+   function Perp_Corner (X, Z, D : Real) return Real is
+      R     : constant Real := Hypot (X, Z);
+      Q     : constant Real := R * R + D * D;
+      Value : Real;
+   begin
+      if Q = Zero then
+         return Zero;
+      end if;
+      Value := (if R = Zero then Zero else R * D * Arctan (D / R));
+      return Quarter * (D * D - R * R) * Log (Q) + Value;
+   end Perp_Corner;
+   function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real;
+   function Corner_Sum (R1, R2 : Rect; Scale : Real; P : Boolean) return Real
+   is
+      type Ends is array (0 .. 1) of Real;
+      X           : constant Ends := [R1.X0, R1.X1];
+      Y           : constant Ends := [R1.Y0, R1.Y1];
+      U           : constant Ends := [R2.X0, R2.X1];
+      V           : constant Ends := [R2.Y0, R2.Y1];
+      Total, Term : Real := Zero;
+   begin
+      --  Decode corners in i/j/k/m order.
+      for N in 0 .. 15 loop
+         Term :=
+           (if P
+            then
+              Perp_Corner
+                (X (N / 8) / Scale,
+                 U ((N / 2) mod 2) / Scale,
+                 (V (N mod 2) - Y ((N / 4) mod 2)) / Scale)
+            else
+              Corner
+                ((U ((N / 2) mod 2) - X (N / 8)) / Scale,
+                 (V (N mod 2) - Y ((N / 4) mod 2)) / Scale));
+         Total :=
+           (if (N / 8 + N / 4 + N / 2 + N) mod 2 = 0
+            then Total + Term
+            else Total - Term);
+      end loop;
+      return Total;
+   end Corner_Sum;
+   function View (R1, R2 : Rect; Z : Real; P : Boolean) return Result;
+   function View (R1, R2 : Rect; Z : Real; P : Boolean) return Result is
+      Checks      : constant Result :=
+        Check_Rect ("r1", R1)
+        and Check_Rect ("r2", R2)
+        and (if P
+             then
+               Require (R1.X0 >= Zero, "r1", "x0 must be at least 0")
+               and Require (R2.X0 >= Zero, "r2", "x0 must be at least 0")
+             else Check_Positive ("z", Z));
+      Scale       : Real := Z;
+      Total, Area : Real;
+   begin
+      if Checks.Kind /= Success then
+         return Checks;
+      end if;
+      if P then
+         Scale := Real'Max (R1.X1, R2.X1);
+         Scale := Real'Max (Scale, R1.Y1 - R1.Y0);
+         Scale := Real'Max (Scale, R2.Y1 - R2.Y0);
+         Scale := Real'Max (Scale, abs (R2.Y1 - R1.Y0));
+         Scale := Real'Max (Scale, abs (R2.Y0 - R1.Y1));
+      end if;
+      Total := Corner_Sum (R1, R2, Scale, P);
+      Area := ((R1.X1 - R1.X0) / Scale) * ((R1.Y1 - R1.Y0) / Scale);
+      return Finite_Value (Total / ((Two * Pi) * Area));
+   exception
+      when Constraint_Error | Ada.Numerics.Argument_Error =>
+         return Finite_Value (Nan);
+   end View;
+   function Parallel_Rectangles_Offset (R1, R2 : Rect; Z : Real) return Result
+   is (View (R1, R2, Z, False));
+   function Perpendicular_Rectangles_Offset (R1, R2 : Rect) return Result
+   is (View (R1, R2, One, True));
+end Ricemath_Viewfactor.Generic_Real.Offset_Rectangles;
