@@ -2,6 +2,15 @@
 
 use std::process::Command;
 
+/// The tests of the repository tools need `bash`. Without it they skip and say why.
+fn tool_missing(tool: &str) -> bool {
+    let missing = Command::new(tool).arg("--version").output().is_err();
+    if missing {
+        eprintln!("SKIPPED: {tool} is not installed");
+    }
+    missing
+}
+
 fn javascript_step(setup: &str) -> std::process::Output {
     let gate = include_str!("../tools/gate.sh");
     let section = gate
@@ -19,6 +28,9 @@ fn javascript_step(setup: &str) -> std::process::Output {
 
 #[test]
 fn javascript_lint_reports_absent_files() {
+    if tool_missing("bash") {
+        return;
+    }
     // Given no JavaScript files, when the gate step runs, then it explains the skip.
     let output = javascript_step("find() { return 0; }");
     assert!(output.status.success(), "{output:?}");
@@ -27,6 +39,9 @@ fn javascript_lint_reports_absent_files() {
 
 #[test]
 fn javascript_lint_requires_node() {
+    if tool_missing("bash") {
+        return;
+    }
     // Given a JavaScript file without Node, when lint runs, then the step fails.
     let output = javascript_step(
         "find() { case \"$*\" in wasm\\ js\\ tools*) echo probe.js;; esac; }\n\
@@ -65,6 +80,9 @@ fn python_version_step(name: &str, python_version: &str) -> std::process::Output
 
 #[test]
 fn python_version_check_accepts_the_crate_version() {
+    if tool_missing("bash") {
+        return;
+    }
     // Given equal versions, when the gate step runs, then it passes.
     let output = python_version_step("equal", "1.2.3");
     assert!(output.status.success(), "{output:?}");
@@ -72,6 +90,9 @@ fn python_version_check_accepts_the_crate_version() {
 
 #[test]
 fn python_version_check_rejects_another_version() {
+    if tool_missing("bash") {
+        return;
+    }
     // Given a Python version unlike the crate version, when the gate step runs, then it fails.
     let output = python_version_step("differs", "1.2.4");
     assert_eq!(output.status.code(), Some(1), "{output:?}");
