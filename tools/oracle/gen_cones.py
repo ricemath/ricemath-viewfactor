@@ -3,6 +3,7 @@ import argparse
 import pathlib
 import platform
 import runpy
+from typing import Any
 from importlib import import_module
 
 mp = import_module("mpmath")
@@ -10,7 +11,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 DISKS = runpy.run_path(str(HERE / "formulas.py"))["o_coaxial_disks"]
 
 
-def frustum(r1: mp.mpf, r2: mp.mpf, h: mp.mpf) -> list[tuple[str, mp.mpf]]:
+def frustum(r1: Any, r2: Any, h: Any) -> list[tuple[str, Any]]:
     """Interior frustum factors from the disk form and the enclosure rules."""
     s = mp.sqrt(h * h + (r1 - r2) ** 2)
     lateral = mp.pi * (r1 + r2) * s
