@@ -1,0 +1,13 @@
+name = "ricemath_viewfactor"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Radiation view factors: Fortran binding to the C library."
+
+[build]
+link = ["ricemath_viewfactor_capi"]
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
