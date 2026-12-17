@@ -54,8 +54,14 @@ package body Cone_Tests is
    --  Cone rows have one argument; "-" marks the two that are absent.
    function Argument (T : Rd.Table; Row, Index : Positive) return Long_Float;
    function Argument (T : Rd.Table; Row, Index : Positive) return Long_Float is
-      Text : constant String := Cell
-          (T, Row, (case Index is when 1 => "a1", when 2 => "a2", when others => "a3"));
+      Text : constant String :=
+        Cell
+          (T,
+           Row,
+           (case Index is
+              when 1      => "a1",
+              when 2      => "a2",
+              when others => "a3"));
    begin
       return (if Rd.Is_Absent (Text) then 0.0 else Rd.Number (Text));
    end Argument;
