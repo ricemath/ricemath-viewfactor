@@ -7,3 +7,4 @@
 - 2026-12-17T05:14:19Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-07fbc6d37bf04ff7bd27ed4d51e04abf.md, tests/lint_baseline.rs.
 - 2026-12-17T05:15:21Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/worker-notes/demand-07fbc6d37bf04ff7bd27ed4d51e04abf.md, tests/lint_baseline.rs.
 - 2026-12-17T05:16:21Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/worker-notes/demand-07fbc6d37bf04ff7bd27ed4d51e04abf.md, tests/lint_baseline.rs.
+- Done: added tests/lint_baseline.rs. First gate run failed: the quoted attribute in the test counted as an exception, so the opener was removed from the string. Second run: GATE GREEN. float.rs, tools/ and fixtures are unchanged from b38027fe.
