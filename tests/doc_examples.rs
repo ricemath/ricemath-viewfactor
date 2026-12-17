@@ -165,7 +165,7 @@ fn readme_has_a_full_section_for_each_root_function() {
             if name.is_empty() || name == "Rect" {
                 continue;
             }
-            let prefix = format!("| [`{name}`](#{name}) |");
+            let prefix = format!("- [`{name}`](#{name}):");
             let rows: Vec<_> = readme.lines().filter(|l| l.starts_with(&prefix)).collect();
             assert_eq!(rows.len(), 1, "index row for {name}");
             assert!(rows.iter().all(|row| row.contains("dimensionless")));
@@ -177,7 +177,8 @@ fn readme_has_a_full_section_for_each_root_function() {
             for label in [
                 "- **In plain words:** ",
                 "- **Call:**",
-                "- **Inputs:**\n\n  - `",
+                "- **Inputs:**",
+                "- `",
                 "- **Result:** ",
                 "- **Errors:**",
                 "- **Example:**",
@@ -196,13 +197,18 @@ fn readme_has_a_full_section_for_each_root_function() {
 
 // BEGIN GENERATED README EXAMPLES: a verbatim copy of each README example
 
+#[rustfmt::skip]
 fn example_0() -> String {
-    use ricemath_viewfactor::{parallel_rectangles, reciprocity, summation_remainder};
+    use ricemath_viewfactor::{
+        parallel_rectangles, reciprocity, summation_remainder,
+    };
 
     fn main() {
-        // Two directly opposed squares. Each side is 1 m. They are 1 m apart.
+        // Two directly opposed squares. Each side is 1 m.
+        // They are 1 m apart.
         let f12 = parallel_rectangles(1.0_f64, 1.0, 1.0).unwrap();
-        // The two squares are equal, so the view factor is the same in both directions.
+        // The two squares are equal, so the view factor is the
+        // same in both directions.
         let f21 = reciprocity(f12, 1.0, 1.0).unwrap();
         // In a cube, the four side faces share what is left.
         let side = summation_remainder(&[f12]).unwrap() / 4.0;
@@ -214,6 +220,7 @@ fn example_0() -> String {
     take_output()
 }
 
+#[rustfmt::skip]
 fn example_1() -> String {
     use ricemath_viewfactor::{Error, parallel_rectangles};
 
@@ -221,7 +228,9 @@ fn example_1() -> String {
         // A negative side is not a length, so the call gives an error.
         match parallel_rectangles(-1.0_f64, 1.0, 1.0) {
             Ok(f12) => println!("F12 = {f12:.6}"),
-            Err(error @ Error::InvalidInput { .. }) => println!("bad input: {error}"),
+            Err(error @ Error::InvalidInput { .. }) => {
+                println!("bad input: {error}");
+            }
             Err(error) => println!("no value: {error}"),
         }
     }

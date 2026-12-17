@@ -1,6 +1,6 @@
 # ricemath-viewfactor
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-viewfactor/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-viewfactor/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-viewfactor/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-viewfactor/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-viewfactor/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-viewfactor/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-viewfactor/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-viewfactor/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#vb)
 
 When two surfaces are at different temperatures, heat travels between them as radiation. A view factor tells you how much of the radiation that leaves one surface lands on the other. It is a number from 0 (the surfaces cannot see each other) to 1 (the first surface sees only the second one). This library gives that number for many common shapes, such as plates, pipes, balls and boxes. Engineers use it to design ovens, furnaces, boilers, heaters, lamps and spacecraft. Scientists and students use it to check their own work. For example, you have two square walls, each 1 metre by 1 metre, that face each other 1 metre apart. You call `parallel_rectangles` with 1, 1 and 1. The answer is about 0.2. This means that one fifth of the radiation that leaves one wall lands on the other wall. You can use any length unit, but you must use the same unit for all lengths in one call.
 
@@ -8,7 +8,7 @@ The crate has these features:
 
 - `no_std`: the crate works without the standard library.
 - No allocation: the crate allocates no memory.
-- No unsafe code.
+- No unsafe code with the default features.
 - Generic over `f32` and `f64`: one function works for both number types.
 - All transcendental math (logarithms, arctangents and the like) goes through the `libm` crate.
 - Every function returns `Result<T, Error>`.
@@ -39,6 +39,23 @@ Import the functions that you need from the crate root:
 use ricemath_viewfactor::{parallel_rectangles, reciprocity, Error};
 ```
 
+### SIMD batches
+
+The `simd` feature is off by default. Enable it in your dependency:
+
+```toml
+ricemath-viewfactor = { version = "0.1", features = ["simd"] }
+```
+
+It adds AVX2 kernels on x86-64 and NEON kernels on AArch64 for
+`concentric_spheres_batch`, `reciprocity_batch`, and `two_surface_exchange_batch`.
+With `std`, x86-64 checks for AVX2 at run time. Other targets use the scalar kernel.
+On x86-64 without `std`, the batch kernel is scalar.
+Each result has the same bits as the scalar call for that element.
+Invalid inputs give the same errors. This feature permits unsafe code in the SIMD module.
+Use `batch_kernel()` to check which kernel runs.
+See [the measurements and repeat command](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/benchmarks.md) for costs and limits.
+
 ### Use the library from another language
 
 The same functions exist for other languages. Only some are in a package registry.
@@ -55,12 +72,16 @@ This program gets a result. It finds the view factor between two equal squares t
 Then it reverses the direction and completes a cube.
 
 ```rust
-use ricemath_viewfactor::{parallel_rectangles, reciprocity, summation_remainder};
+use ricemath_viewfactor::{
+    parallel_rectangles, reciprocity, summation_remainder,
+};
 
 fn main() {
-    // Two directly opposed squares. Each side is 1 m. They are 1 m apart.
+    // Two directly opposed squares. Each side is 1 m.
+    // They are 1 m apart.
     let f12 = parallel_rectangles(1.0_f64, 1.0, 1.0).unwrap();
-    // The two squares are equal, so the view factor is the same in both directions.
+    // The two squares are equal, so the view factor is the
+    // same in both directions.
     let f21 = reciprocity(f12, 1.0, 1.0).unwrap();
     // In a cube, the four side faces share what is left.
     let side = summation_remainder(&[f12]).unwrap() / 4.0;
@@ -87,7 +108,9 @@ fn main() {
     // A negative side is not a length, so the call gives an error.
     match parallel_rectangles(-1.0_f64, 1.0, 1.0) {
         Ok(f12) => println!("F12 = {f12:.6}"),
-        Err(error @ Error::InvalidInput { .. }) => println!("bad input: {error}"),
+        Err(error @ Error::InvalidInput { .. }) => {
+            println!("bad input: {error}");
+        }
         Err(error) => println!("no value: {error}"),
     }
 }
@@ -110,34 +133,32 @@ The module rustdoc gives the geometry, the formula, the operation order and the 
 
 Each function name in this table links to its section.
 
-| Function | Returns (units) | Main inputs (units) | Geometry or rule |
-|---|---|---|---|
-| [`reciprocity`](#reciprocity) | F21 (dimensionless) | `f12` (dimensionless), `a1`, `a2` (L²; L for 2D) | Reverse direction with A1 F12 = A2 F21. |
-| [`summation_remainder`](#summation_remainder) | Remaining F (dimensionless) | `known` view factors (dimensionless) | Subtract their sum from one; empty input returns one. |
-| [`parallel_rectangles`](#parallel_rectangles) | F12 (dimensionless) | Sides `a`, `b`, separation `c` (L) | Equal rectangles, directly opposed. |
-| [`perpendicular_rectangles`](#perpendicular_rectangles) | F12 (dimensionless) | Source width `w`, target width `h`, common edge `l` (L) | Rectangles in perpendicular planes. |
-| [`coaxial_disks`](#coaxial_disks) | F12 (dimensionless) | Source radius `r1`, target radius `r2`, separation `h` (L) | Parallel disks on one axis. |
-| [`disk_to_coaxial_annulus`](#disk_to_coaxial_annulus) | F12 (dimensionless) | `r1`, `r_inner`, `r_outer`, separation `h` (L) | Disk to ring; inner radius may be zero. |
-| [`cylinder_end_to_end`](#cylinder_end_to_end) | End to opposite end F (dimensionless) | Radius `r`, height `h` (L) | Closed right circular cylinder. |
-| [`cylinder_end_to_side`](#cylinder_end_to_side) | End to side F (dimensionless) | Radius `r`, height `h` (L) | One end disk to the entire side. |
-| [`cylinder_side_to_end`](#cylinder_side_to_end) | Side to one end F (dimensionless) | Radius `r`, height `h` (L) | Reciprocity of end to side. |
-| [`cylinder_side_to_self`](#cylinder_side_to_self) | Side to itself F (dimensionless) | Radius `r`, height `h` (L) | Concave side of the closed cylinder. |
-| [`sphere_to_coaxial_disk`](#sphere_to_coaxial_disk) | Sphere to disk F (dimensionless) | Disk radius `r`, center-to-plane distance `h` (L) | Sphere must not cut the disk plane; sphere radius is not an input. |
-| [`sphere_to_rectangle_corner`](#sphere_to_rectangle_corner) | Sphere to rectangle F (dimensionless) | Sides `a`, `b`, center-to-plane distance `h` (L) | Sphere center on the normal through a corner. |
-| [`concentric_spheres`](#concentric_spheres) | Outer to inner F (dimensionless) | `r_inner`, `r_outer` (L) | Inner to outer is one. |
-| [`crossed_strings`](#crossed_strings) | F12 (dimensionless) | Crossed and uncrossed string sums, source width `w1` (L) | Hottel's crossed-strings rule for 2D enclosures. |
-| [`parallel_strips`](#parallel_strips) | F12 (dimensionless) | Width `w`, separation `h` (L) | Equal, directly opposed, infinitely long strips. |
-| [`strips_common_edge`](#strips_common_edge) | F12 (dimensionless) | Widths `w1`, `w2` (L), `angle` (rad) | Infinitely long strips sharing an edge. |
-| [`parallel_strips_offset`](#parallel_strips_offset) | F12 (dimensionless) | Widths `w1`, `w2`, signed start offset `s`, separation `h` (L) | Source interval starts at zero. |
-| [`parallel_cylinders`](#parallel_cylinders) | F12 (dimensionless) | Radius `r`, axis distance `d` (L) | Equal, infinitely long cylinders; touching is allowed. |
-| [`concentric_cylinders`](#concentric_cylinders) | Outer to inner F (dimensionless) | `r_inner`, `r_outer` (L) | Infinitely long cylinders; inner to outer is one. |
-| [`plane_to_tube_row`](#plane_to_tube_row) | Plane to row F (dimensionless) | Tube diameter `d`, pitch `s` (L) | One pitch of an infinitely long tube row. |
-| [`strip_to_cylinder`](#strip_to_cylinder) | Strip to cylinder F (dimensionless) | Radius `r`, strip bounds `b1`, `b2`, axis-to-plane distance `c` (L) | Axis above x = 0; cylinder must not meet the plane. |
-| [`element_to_parallel_rectangle`](#element_to_parallel_rectangle) | Element to rectangle F (dimensionless) | Sides `a`, `b`, separation `c` (L) | Element normal passes through a corner. |
-| [`element_to_perpendicular_rectangle`](#element_to_perpendicular_rectangle) | Element to rectangle F (dimensionless) | Extents `a`, `b`, plane distance `c` (L) | Element at origin, normal +z; target at y = c, x in [0,a], z in [0,b]. |
-| [`element_to_coaxial_disk`](#element_to_coaxial_disk) | Element to disk F (dimensionless) | Radius `r`, axial distance `h` (L) | Disk parallel to the element. |
-| [`element_to_sphere`](#element_to_sphere) | Element to sphere F (dimensionless) | Radius `r`, center distance `d` (L) | Center on element normal; d > r. |
-| [`parallel_rectangles_offset`](#parallel_rectangles_offset) | F12 (dimensionless) | `r1`, `r2` corners and plane separation `z` (L) | Axis-parallel edges; evaluates the corner-function sum. |
+- [`reciprocity`](#reciprocity): returns F21 (dimensionless); inputs `f12` (dimensionless), `a1`, `a2` (L²; L for 2D). Reverse direction with A1 F12 = A2 F21.
+- [`summation_remainder`](#summation_remainder): returns Remaining F (dimensionless); inputs `known` view factors (dimensionless). Subtract their sum from one; empty input returns one.
+- [`parallel_rectangles`](#parallel_rectangles): returns F12 (dimensionless); inputs Sides `a`, `b`, separation `c` (L). Equal rectangles, directly opposed.
+- [`perpendicular_rectangles`](#perpendicular_rectangles): returns F12 (dimensionless); inputs Source width `w`, target width `h`, common edge `l` (L). Rectangles in perpendicular planes.
+- [`coaxial_disks`](#coaxial_disks): returns F12 (dimensionless); inputs Source radius `r1`, target radius `r2`, separation `h` (L). Parallel disks on one axis.
+- [`disk_to_coaxial_annulus`](#disk_to_coaxial_annulus): returns F12 (dimensionless); inputs `r1`, `r_inner`, `r_outer`, separation `h` (L). Disk to ring; inner radius may be zero.
+- [`cylinder_end_to_end`](#cylinder_end_to_end): returns End to opposite end F (dimensionless); inputs Radius `r`, height `h` (L). Closed right circular cylinder.
+- [`cylinder_end_to_side`](#cylinder_end_to_side): returns End to side F (dimensionless); inputs Radius `r`, height `h` (L). One end disk to the entire side.
+- [`cylinder_side_to_end`](#cylinder_side_to_end): returns Side to one end F (dimensionless); inputs Radius `r`, height `h` (L). Reciprocity of end to side.
+- [`cylinder_side_to_self`](#cylinder_side_to_self): returns Side to itself F (dimensionless); inputs Radius `r`, height `h` (L). Concave side of the closed cylinder.
+- [`sphere_to_coaxial_disk`](#sphere_to_coaxial_disk): returns Sphere to disk F (dimensionless); inputs Disk radius `r`, center-to-plane distance `h` (L). Sphere must not cut the disk plane; sphere radius is not an input.
+- [`sphere_to_rectangle_corner`](#sphere_to_rectangle_corner): returns Sphere to rectangle F (dimensionless); inputs Sides `a`, `b`, center-to-plane distance `h` (L). Sphere center on the normal through a corner.
+- [`concentric_spheres`](#concentric_spheres): returns Outer to inner F (dimensionless); inputs `r_inner`, `r_outer` (L). Inner to outer is one.
+- [`crossed_strings`](#crossed_strings): returns F12 (dimensionless); inputs Crossed and uncrossed string sums, source width `w1` (L). Hottel's crossed-strings rule for 2D enclosures.
+- [`parallel_strips`](#parallel_strips): returns F12 (dimensionless); inputs Width `w`, separation `h` (L). Equal, directly opposed, infinitely long strips.
+- [`strips_common_edge`](#strips_common_edge): returns F12 (dimensionless); inputs Widths `w1`, `w2` (L), `angle` (rad). Infinitely long strips sharing an edge.
+- [`parallel_strips_offset`](#parallel_strips_offset): returns F12 (dimensionless); inputs Widths `w1`, `w2`, signed start offset `s`, separation `h` (L). Source interval starts at zero.
+- [`parallel_cylinders`](#parallel_cylinders): returns F12 (dimensionless); inputs Radius `r`, axis distance `d` (L). Equal, infinitely long cylinders; touching is allowed.
+- [`concentric_cylinders`](#concentric_cylinders): returns Outer to inner F (dimensionless); inputs `r_inner`, `r_outer` (L). Infinitely long cylinders; inner to outer is one.
+- [`plane_to_tube_row`](#plane_to_tube_row): returns Plane to row F (dimensionless); inputs Tube diameter `d`, pitch `s` (L). One pitch of an infinitely long tube row.
+- [`strip_to_cylinder`](#strip_to_cylinder): returns Strip to cylinder F (dimensionless); inputs Radius `r`, strip bounds `b1`, `b2`, axis-to-plane distance `c` (L). Axis above x = 0; cylinder must not meet the plane.
+- [`element_to_parallel_rectangle`](#element_to_parallel_rectangle): returns Element to rectangle F (dimensionless); inputs Sides `a`, `b`, separation `c` (L). Element normal passes through a corner.
+- [`element_to_perpendicular_rectangle`](#element_to_perpendicular_rectangle): returns Element to rectangle F (dimensionless); inputs Extents `a`, `b`, plane distance `c` (L). Element at origin, normal +z; target at y = c, x in [0,a], z in [0,b].
+- [`element_to_coaxial_disk`](#element_to_coaxial_disk): returns Element to disk F (dimensionless); inputs Radius `r`, axial distance `h` (L). Disk parallel to the element.
+- [`element_to_sphere`](#element_to_sphere): returns Element to sphere F (dimensionless); inputs Radius `r`, center distance `d` (L). Center on element normal; d > r.
+- [`parallel_rectangles_offset`](#parallel_rectangles_offset): returns F12 (dimensionless); inputs `r1`, `r2` corners and plane separation `z` (L). Axis-parallel edges; evaluates the corner-function sum.
 
 ### `reciprocity`
 

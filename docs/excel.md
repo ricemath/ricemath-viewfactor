@@ -1,6 +1,6 @@
 # VIEWFACTOR, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-viewfactor/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-viewfactor/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-viewfactor/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-viewfactor/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-viewfactor/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-viewfactor/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-viewfactor/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-viewfactor/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/under-construction.md#vb)
 
 `VIEWFACTOR` is the set of Excel worksheet functions of the library `ricemath-viewfactor`. When two surfaces are at different temperatures, heat travels between them as radiation. A view factor tells you how much of the radiation that leaves one surface lands on the other. It is a number from 0 (the surfaces cannot see each other) to 1 (the first surface sees only the second one). This library gives that number for many common shapes, such as plates, pipes, balls and boxes. Engineers use it to design ovens, furnaces, boilers, heaters, lamps and spacecraft. Scientists and students use it to check their own work. For example, you have two square walls, each 1 metre by 1 metre, that face each other 1 metre apart. You call `parallel_rectangles` with 1, 1 and 1. The answer is about 0.2. This means that one fifth of the radiation that leaves one wall lands on the other wall. You can use any length unit, but you must use the same unit for all lengths in one call.
 
@@ -154,6 +154,11 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
 | `VIEWFACTOR.PLANE_TO_TUBE_ROW` | [PLANE_TO_TUBE_ROW](#viewfactorplane_to_tube_row) |
 | `VIEWFACTOR.STRIP_TO_CYLINDER` | [STRIP_TO_CYLINDER](#viewfactorstrip_to_cylinder) |
 | `VIEWFACTOR.PARALLEL_CYLINDERS_UNEQUAL` | [PARALLEL_CYLINDERS_UNEQUAL](#viewfactorparallel_cylinders_unequal) |
+| `VIEWFACTOR.CONE_LATERAL_TO_BASE` | [CONE_LATERAL_TO_BASE](#viewfactorcone_lateral_to_base) |
+| `VIEWFACTOR.CONE_LATERAL_TO_LATERAL` | [CONE_LATERAL_TO_LATERAL](#viewfactorcone_lateral_to_lateral) |
+| `VIEWFACTOR.FRUSTUM_END_TO_LATERAL` | [FRUSTUM_END_TO_LATERAL](#viewfactorfrustum_end_to_lateral) |
+| `VIEWFACTOR.FRUSTUM_LATERAL_TO_END` | [FRUSTUM_LATERAL_TO_END](#viewfactorfrustum_lateral_to_end) |
+| `VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL` | [FRUSTUM_LATERAL_TO_LATERAL](#viewfactorfrustum_lateral_to_lateral) |
 
 ### `VIEWFACTOR.CYLINDER_END_TO_END`
 
@@ -1206,6 +1211,117 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
   ```
 
 - **Method:** It uses the closed form for this shape from the radiation textbooks.
+
+### `VIEWFACTOR.CONE_LATERAL_TO_BASE`
+
+- **In plain words:** How much of the radiation that leaves the inside wall of a closed cone lands on its base?
+- **Call:** `=VIEWFACTOR.CONE_LATERAL_TO_BASE(half_angle)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `half_angle` | number or cell | radian | Half angle of the cone | strictly between 0 and pi/2 |
+
+- **Result:** number, unit: none. The view factor: a number from 0 to 1.
+- **Errors:** `#NUM!`: the input is not finite or breaks the limit in the table; correct the argument.
+- **Example:**
+
+  ```text
+  =VIEWFACTOR.CONE_LATERAL_TO_BASE(0.5)
+  0.479425538604
+  ```
+
+- **Method:** It uses reciprocity and summation. The result is the sine of the half angle.
+
+### `VIEWFACTOR.CONE_LATERAL_TO_LATERAL`
+
+- **In plain words:** How much of the radiation that leaves the inside wall of a closed cone lands on the same wall?
+- **Call:** `=VIEWFACTOR.CONE_LATERAL_TO_LATERAL(half_angle)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `half_angle` | number or cell | radian | Half angle of the cone | strictly between 0 and pi/2 |
+
+- **Result:** number, unit: none. The view factor: a number from 0 to 1.
+- **Errors:** `#NUM!`: the input is not finite or breaks the limit in the table; correct the argument.
+- **Example:**
+
+  ```text
+  =VIEWFACTOR.CONE_LATERAL_TO_LATERAL(0.5)
+  0.520574461396
+  ```
+
+- **Method:** It uses summation. The result is one minus the sine of the half angle.
+
+### `VIEWFACTOR.FRUSTUM_END_TO_LATERAL`
+
+- **In plain words:** How much of the radiation that leaves one end of a closed cut cone lands on its inside wall?
+- **Call:** `=VIEWFACTOR.FRUSTUM_END_TO_LATERAL(r_end, r_other, h)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `r_end` | number or cell | L | Radius of the source end | finite and positive |
+  | `r_other` | number or cell | L | Radius of the other end | finite and positive |
+  | `h` | number or cell | L | Distance between the ends | finite and positive |
+
+- **Result:** number, unit: none. The view factor: a number from 0 to 1.
+- **Errors:** `#NUM!`: an input is not finite or breaks a limit in the table; correct the argument.
+- **Example:**
+
+  ```text
+  =VIEWFACTOR.FRUSTUM_END_TO_LATERAL(1,2,1)
+  0.2360679775
+  ```
+
+- **Method:** It subtracts the view factor between the two end disks from one.
+
+### `VIEWFACTOR.FRUSTUM_LATERAL_TO_END`
+
+- **In plain words:** How much of the radiation that leaves the inside wall of a closed cut cone lands on one end?
+- **Call:** `=VIEWFACTOR.FRUSTUM_LATERAL_TO_END(r_end, r_other, h)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `r_end` | number or cell | L | Radius of the target end | finite and positive |
+  | `r_other` | number or cell | L | Radius of the other end | finite and positive |
+  | `h` | number or cell | L | Distance between the ends | finite and positive |
+
+- **Result:** number, unit: none. The view factor: a number from 0 to 1.
+- **Errors:** `#NUM!`: an input is not finite or breaks a limit in the table; correct the argument.
+- **Example:**
+
+  ```text
+  =VIEWFACTOR.FRUSTUM_LATERAL_TO_END(1,2,1)
+  0.0556417559037
+  ```
+
+- **Method:** It uses reciprocity on the view factor from the end to the wall.
+
+### `VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL`
+
+- **In plain words:** How much of the radiation that leaves the inside wall of a closed cut cone lands on the same wall?
+- **Call:** `=VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL(r1, r2, h)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `r1` | number or cell | L | Radius of one end | finite and positive |
+  | `r2` | number or cell | L | Radius of the other end | finite and positive |
+  | `h` | number or cell | L | Distance between the ends | finite and positive |
+
+- **Result:** number, unit: none. The view factor: a number from 0 to 1.
+- **Errors:** `#NUM!`: an input is not finite or breaks a limit in the table; correct the argument.
+- **Example:**
+
+  ```text
+  =VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL(1,2,1)
+  0.181609707006
+  ```
+
+- **Method:** It uses summation: one minus the view factors to the two ends.
 
 ## Errors
 

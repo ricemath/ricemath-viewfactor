@@ -8,6 +8,9 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 - Rust: new batch functions `concentric_spheres_batch`, `reciprocity_batch` and `two_surface_exchange_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
 - Rust: if a slice has the wrong length, a batch call gives `BatchError`. `batch_kernel` gives the name of the code that the batch functions use.
 - No change to the other functions or their results. The Python package has no change to its functions or their results.
+- New cargo feature `simd` (off by default): AVX2 kernels for the batch functions on x86-64. The processor is checked at run time. Each result has the bits of the scalar function. The feature needs Rust 1.87. `batch::force_scalar_kernel` forces the scalar kernel.
+
+- No change for users after the last release.
 
 ## JavaScript and TypeScript 0.1.1 (2026-12-12)
 

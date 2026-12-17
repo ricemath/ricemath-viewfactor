@@ -7,8 +7,17 @@ use Test2::V0;
 use FindBin                    qw($Bin);
 use Math::RiceMath::Viewfactor ();
 
-plan( skip_all => 'repository checkout required' )
-    if !defined $ENV{RICEMATH_VIEWFACTOR_RESULTS} && !-e "$Bin/../../.git";
+sub native_skip_reason {
+    return 'RICEMATH_VIEWFACTOR_RESULTS is not set: native results file absent'
+        if !defined $ENV{RICEMATH_VIEWFACTOR_RESULTS};
+    require Math::RiceMath::Viewfactor::FFI;
+    return 'FFI::Platypus is not installed'
+        if !Math::RiceMath::Viewfactor::FFI::available();
+    return if eval { Math::RiceMath::Viewfactor::FFI::library(); 1 };
+    return 'C library not found: set RICEMATH_VIEWFACTOR_LIB';
+}
+my $skip = native_skip_reason();
+plan( skip_all => $skip ) if defined $skip;
 
 my @names = qw(
     cylinder_end_to_end cylinder_end_to_side cylinder_side_to_end cylinder_side_to_self

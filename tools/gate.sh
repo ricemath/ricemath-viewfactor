@@ -385,6 +385,24 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document: table coverage and README feature contract"
+cargo test --offline --locked $J --bench batch
+
+step "cargo test --features simd (AVX2 kernels, equal bits to the scalar kernels)"
+cargo test --offline --locked $J --features simd --test batch
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+
+step "ARM64 NEON kernels (clippy, and the batch tests under qemu-aarch64)"
+if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1 \
+  && [ -d "$(rustc --print target-libdir --target aarch64-unknown-linux-gnu 2>/dev/null)" ]; then
+  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+  cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch \
+    --config 'target.aarch64-unknown-linux-gnu.linker="aarch64-linux-gnu-gcc"' \
+    --config 'target.aarch64-unknown-linux-gnu.runner="qemu-aarch64 -L /usr/aarch64-linux-gnu"'
+else
+  echo "SKIPPED: ARM64 step needs qemu-aarch64, aarch64-linux-gnu-gcc and the aarch64-unknown-linux-gnu target"
+fi
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
@@ -442,6 +460,19 @@ node --test wasm/tests/readme.mjs
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
+# A factory home can leave ~/.cache/go-build present but not writable.
+if [ -z "${GOCACHE:-}" ]; then
+  _gocache="$HOME/.cache/go-build"
+  if [ -e "$_gocache" ] && [ ! -w "$_gocache" ]; then
+    export GOCACHE="${TMPDIR:-/tmp}/ricemath-go-build"
+  elif [ ! -e "$_gocache" ] && ! mkdir -p "$_gocache" 2>/dev/null; then
+    export GOCACHE="${TMPDIR:-/tmp}/ricemath-go-build"
+  fi
+  unset _gocache
+fi
+if [ -n "${GOCACHE:-}" ]; then
+  mkdir -p "$GOCACHE"
+fi
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
@@ -460,7 +491,7 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
-(cd go && golangci-lint run --build-tags ricemath_capi ./...)
+(cd go && GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-${TMPDIR:-/tmp}/golangci-lint-cache}" golangci-lint run --build-tags ricemath_capi ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
@@ -475,7 +506,8 @@ step "Go: the module alone (a copy of go/ outside the repository)"
 (
   tmp=$(mktemp -d)
   trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  git archive --format=tar HEAD go > "$tmp/go.tar"
+  tar -xf "$tmp/go.tar" -C "$tmp"
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
   export CGO_ENABLED=0

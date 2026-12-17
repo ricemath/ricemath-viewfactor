@@ -78,9 +78,8 @@ sub read_table {
         croak "bad native result line $line_number"
             if defined $end || @fields != 8 || $fields[0] ne 'R';
         croak "bad native precision at $line_number" if $fields[1] !~ /\Af(?:32|64)\z/msx;
-        croak "bad native function at $line_number"
-            if $fields[2] !~ /\A[0-9]+\z/msx || $fields[2] >= @table;
-        croak "bad native status at $line_number" if $fields[6] !~ /\A[0-9]+\z/msx;
+        croak "bad native function at $line_number"  if $fields[2] !~ /\A[0-9]+\z/msx;
+        croak "bad native status at $line_number"    if $fields[6] !~ /\A[0-9]+\z/msx;
         push @rows, \@fields;
     }
     croak 'native results have no END' if !defined $end;
@@ -167,6 +166,9 @@ sub compare_rows {
     $failures = 0;
     for my $row ( @{$rows} ) {
         my ( $precision, $number, $case ) = @{$row}[ 1 .. 3 ];
+
+        # Cone and frustum numbers are C and wasm bindings; this package does not export them.
+        next if $number >= @table;
         my $name = $table[$number][0];
         $seen{"$precision:$name"}++;
         my @got  = outcome($row);

@@ -1334,6 +1334,127 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "CONE_LATERAL_TO_BASE",
+      "name": "CONE_LATERAL_TO_BASE",
+      "description": "View factor from the inner lateral surface of a cone to its base.",
+      "parameters": [
+        {
+          "name": "half_angle",
+          "description": "Half angle in radians; finite and strictly between 0 and pi/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONE_LATERAL_TO_LATERAL",
+      "name": "CONE_LATERAL_TO_LATERAL",
+      "description": "View factor from the inner lateral surface of a cone to itself.",
+      "parameters": [
+        {
+          "name": "half_angle",
+          "description": "Half angle in radians; finite and strictly between 0 and pi/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRUSTUM_END_TO_LATERAL",
+      "name": "FRUSTUM_END_TO_LATERAL",
+      "description": "View factor from one end disk of a frustum to its inner lateral surface.",
+      "parameters": [
+        {
+          "name": "r_end",
+          "description": "Radius of the source end in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_other",
+          "description": "Radius of the other end in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Distance between the ends in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRUSTUM_LATERAL_TO_END",
+      "name": "FRUSTUM_LATERAL_TO_END",
+      "description": "View factor from the inner lateral surface of a frustum to one end disk.",
+      "parameters": [
+        {
+          "name": "r_end",
+          "description": "Radius of the target end in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_other",
+          "description": "Radius of the other end in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Distance between the ends in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRUSTUM_LATERAL_TO_LATERAL",
+      "name": "FRUSTUM_LATERAL_TO_LATERAL",
+      "description": "View factor from the inner lateral surface of a frustum to itself.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Radius of one end in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2",
+          "description": "Radius of the other end in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Distance between the ends in the shared length unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

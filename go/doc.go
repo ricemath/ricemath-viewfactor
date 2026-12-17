@@ -2,7 +2,7 @@
 //
 // A view factor is the share of the radiation that leaves one surface and lands on another surface.
 // It is a number from 0 to 1 with no unit. The package also gives enclosure and exchange relations
-// for grey surfaces. It ports the Rust crate ricemath-viewfactor of this repository: behaviour comes
+// for grey surfaces. It ports the Rust crate ricemath-viewfactor of this repository: behavior comes
 // from the Rust crate and spec/.
 //
 // The package is pure Go. It uses only the standard library. It needs no cgo and no other module.

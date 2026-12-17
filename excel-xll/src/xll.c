@@ -45,10 +45,12 @@ static int slice(const XLOPER12 *source, Slice *out) {
 static int whole(double value, uint32_t maximum) {
     return value >= 0 && value <= (double)maximum && (double)(uint32_t)value == value;
 }
+#define PARAM_B double a
 #define PARAM_BB double a, double b
 #define PARAM_BBB PARAM_BB, double c
 #define PARAM_BBBB PARAM_BBB, double d
 #define PARAM_BBBBB PARAM_BBBB, double e
+#define CALL_B a
 #define CALL_BB a,b
 #define CALL_BBB CALL_BB,c
 #define CALL_BBBB CALL_BBB,d
@@ -57,6 +59,7 @@ static int whole(double value, uint32_t maximum) {
     __declspec(dllexport) XLOPER12 *__stdcall xll_##name(PARAM_##shape); \
     XLOPER12 *__stdcall xll_##name(PARAM_##shape) { double value = 0; \
         const int32_t code = rm_viewfactor_##name(CALL_##shape, &value, NULL); return finish(code, value); }
+#define SHAPE_B(name) SCALAR(name, B)
 #define SHAPE_BB(name) SCALAR(name, BB)
 #define SHAPE_BBB(name) SCALAR(name, BBB)
 #define SHAPE_BBBB(name) SCALAR(name, BBBB)

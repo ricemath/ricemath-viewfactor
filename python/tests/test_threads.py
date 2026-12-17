@@ -30,7 +30,10 @@ def call(parts: list[str]) -> tuple:
 
 def test_threads_equal_serial() -> None:
     """Given 8 threads running every line 4 times, then each outcome equals the serial one."""
-    rows, _ = read_table(results_path())
+    table, _ = read_table(results_path())
+    # Cone and frustum numbers belong to the C and wasm bindings, not this package.
+    rows = [parts for parts in table if int(parts[2]) < len(NAMES)]
+    assert rows
     serial = [call(parts) for parts in rows]
     jobs = [parts for _ in range(REPEATS) for parts in rows]
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:

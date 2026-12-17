@@ -88,6 +88,11 @@ export interface Functions {
   sphereToCoaxialAnnulus(r_inner: Num, r_outer: Num, h: Num): number;
   sphereToTriangle(p0: List, p1: List, p2: List): number;
   parallelCylindersUnequal(r1: Num, r2: Num, d: Num): number;
+  coneLateralToBase(half_angle: Num): number;
+  coneLateralToLateral(half_angle: Num): number;
+  frustumEndToLateral(r_end: Num, r_other: Num, h: Num): number;
+  frustumLateralToEnd(r_end: Num, r_other: Num, h: Num): number;
+  frustumLateralToLateral(r1: Num, r2: Num, h: Num): number;
 }
 
 export interface Module {

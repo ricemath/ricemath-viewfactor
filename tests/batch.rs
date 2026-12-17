@@ -208,5 +208,52 @@ fn length_errors_write_nothing() {
 
 #[test]
 fn kernel_name() {
+    // The forced-scalar test changes the kernel for a moment, so only the set of names is fixed.
+    #[cfg(not(feature = "simd"))]
     assert_eq!(batch_kernel(), "scalar");
+    #[cfg(feature = "simd")]
+    assert!(["scalar", "avx2", "neon"].contains(&batch_kernel()));
+}
+
+/// Edge lanes (zero, one, huge, tiny, NaN, infinity) in each of the three functions.
+fn edge_lanes<T: Float>() {
+    let v: Vec<T> = [0.0, 1.0, 0.5, f64::NAN, f64::INFINITY, 3.0, 1.0 + 2.3e-16]
+        .iter()
+        .map(|x| T::from_f64(*x))
+        .collect();
+    let n = v.len();
+    for s in 0..n {
+        let rot = |k: usize| -> Vec<T> { (0..n).map(|i| v[(i + s * k) % n]).collect() };
+        let (a, b, c, d, e) = (rot(1), rot(2), rot(3), rot(5), rot(7));
+        let mut out = unset::<T>(n);
+        concentric_spheres_batch(&a, &b, &mut out).unwrap();
+        let want: Vec<_> = (0..n).map(|i| concentric_spheres(a[i], b[i])).collect();
+        same(&out, &want);
+        reciprocity_batch(&a, &b, &c, &mut out).unwrap();
+        let want: Vec<_> = (0..n).map(|i| reciprocity(a[i], b[i], c[i])).collect();
+        same(&out, &want);
+        two_surface_exchange_batch([&a, &b, &c, &d, &e], &mut out).unwrap();
+        let want: Vec<_> = (0..n)
+            .map(|i| two_surface_exchange(a[i], b[i], c[i], d[i], e[i]))
+            .collect();
+        same(&out, &want);
+    }
+}
+
+#[test]
+fn edge_lanes_both_types() {
+    edge_lanes::<f64>();
+    edge_lanes::<f32>();
+}
+
+/// With the feature, the forced scalar kernel passes the same cases (other tests use SIMD).
+#[cfg(feature = "simd")]
+#[test]
+fn forced_scalar_kernel() {
+    ricemath_viewfactor::batch::force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    fixture_rows::<f64>();
+    fixture_rows::<f32>();
+    edge_lanes::<f64>();
+    ricemath_viewfactor::batch::force_scalar_kernel(false);
 }
