@@ -38,6 +38,8 @@ const VALUES: [(&str, &str); 2] = [
         include_str!("../../tests/fixtures/values_f32.tsv"),
     ),
 ];
+// cones.tsv has value rows only: no error column and no separate f32 file.
+const CONES: (&str, &str) = ("cones", include_str!("../../tests/fixtures/cones.tsv"));
 
 /// Columns that hold no argument.
 const NOT_ARGS: [&str; 9] = [
@@ -132,6 +134,12 @@ fn row(
             .ok_or_else(|| format!("{at}: no column {name}"))
     };
     let name = get("function")?;
+    // A fixture with no error column (cones.tsv) is a value row.
+    let error = columns
+        .iter()
+        .position(|c| *c == "error")
+        .and_then(|i| fields.get(i).copied())
+        .unwrap_or("-");
     let number = FUNCTION_NAMES
         .iter()
         .position(|n| n.to_str() == Ok(name))
@@ -162,7 +170,6 @@ fn row(
     } else {
         call::<f64>(number, &args, &mut out)
     };
-    let error = get("error")?;
     let (status, detail) = match (&outcome, error) {
         (Ok(()), "-") => (0, "-".to_string()),
         (Err(Fault::Core(f)), e) if e != "-" => {
@@ -203,7 +210,7 @@ fn row(
 
 fn run(c_abi: bool) -> Result<Vec<String>, String> {
     let mut lines = Vec::new();
-    for (file, text) in VALUES.into_iter().chain(DATA) {
+    for (file, text) in VALUES.into_iter().chain(DATA).chain([CONES]) {
         let mut rows = text
             .lines()
             .enumerate()

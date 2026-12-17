@@ -346,6 +346,46 @@ static int32_t call_parallel_cylinders_unequal(const double *x, void *out,
         return rm_viewfactor_parallel_cylinders_unequal((double)x[0], (double)x[1], (double)x[2], (double *)out, detail);
 }
 
+static int32_t call_cone_lateral_to_base(const double *x, void *out,
+    rm_viewfactor_error_detail *detail, int single) {
+    if (single) {
+        return rm_viewfactor_cone_lateral_to_base_f32((float)x[0], (float *)out, detail);
+    }
+        return rm_viewfactor_cone_lateral_to_base((double)x[0], (double *)out, detail);
+}
+
+static int32_t call_cone_lateral_to_lateral(const double *x, void *out,
+    rm_viewfactor_error_detail *detail, int single) {
+    if (single) {
+        return rm_viewfactor_cone_lateral_to_lateral_f32((float)x[0], (float *)out, detail);
+    }
+        return rm_viewfactor_cone_lateral_to_lateral((double)x[0], (double *)out, detail);
+}
+
+static int32_t call_frustum_end_to_lateral(const double *x, void *out,
+    rm_viewfactor_error_detail *detail, int single) {
+    if (single) {
+        return rm_viewfactor_frustum_end_to_lateral_f32((float)x[0], (float)x[1], (float)x[2], (float *)out, detail);
+    }
+        return rm_viewfactor_frustum_end_to_lateral((double)x[0], (double)x[1], (double)x[2], (double *)out, detail);
+}
+
+static int32_t call_frustum_lateral_to_end(const double *x, void *out,
+    rm_viewfactor_error_detail *detail, int single) {
+    if (single) {
+        return rm_viewfactor_frustum_lateral_to_end_f32((float)x[0], (float)x[1], (float)x[2], (float *)out, detail);
+    }
+        return rm_viewfactor_frustum_lateral_to_end((double)x[0], (double)x[1], (double)x[2], (double *)out, detail);
+}
+
+static int32_t call_frustum_lateral_to_lateral(const double *x, void *out,
+    rm_viewfactor_error_detail *detail, int single) {
+    if (single) {
+        return rm_viewfactor_frustum_lateral_to_lateral_f32((float)x[0], (float)x[1], (float)x[2], (float *)out, detail);
+    }
+        return rm_viewfactor_frustum_lateral_to_lateral((double)x[0], (double)x[1], (double)x[2], (double *)out, detail);
+}
+
 static int32_t call_shielded_plates_exchange(const double *x, void *out,
     rm_viewfactor_error_detail *detail, int single) {
     if (single) {
@@ -420,6 +460,11 @@ static const Binding bindings[] = {
     {"sphere_to_parallel_rectangle_offset", call_sphere_to_parallel_rectangle_offset, NULL, 5, 0},
     {"sphere_to_coaxial_annulus", call_sphere_to_coaxial_annulus, NULL, 3, 0},
     {"parallel_cylinders_unequal", call_parallel_cylinders_unequal, NULL, 3, 0},
+    {"cone_lateral_to_base", call_cone_lateral_to_base, NULL, 1, 0},
+    {"cone_lateral_to_lateral", call_cone_lateral_to_lateral, NULL, 1, 0},
+    {"frustum_end_to_lateral", call_frustum_end_to_lateral, NULL, 3, 0},
+    {"frustum_lateral_to_end", call_frustum_lateral_to_end, NULL, 3, 0},
+    {"frustum_lateral_to_lateral", call_frustum_lateral_to_lateral, NULL, 3, 0},
     {"shielded_plates_exchange", call_shielded_plates_exchange, NULL, 4, 0},
     {"sphere_to_triangle", NULL, vector_sphere_to_triangle, 3, 3},
     {"gray_enclosure_heat_flows", NULL, vector_gray_enclosure_heat_flows, 5, 2},

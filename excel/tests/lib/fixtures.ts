@@ -20,10 +20,11 @@ export function fixtures(): Map<string, Record<string, string>> {
     "annulus_pairs coaxial_cylinders element_disk_offset element_offset gray_exchange gray_network perp_offset sphere_offset unequal_tubes".split(
       " ",
     );
-  for (const base of ["values", ...bases]) {
-    for (const suffix of ["", "_f32"]) {
+  for (const base of ["values", "cones", ...bases]) {
+    // cones.tsv has value rows only: no error column and no separate f32 file.
+    for (const suffix of base === "cones" ? [""] : ["", "_f32"]) {
       const file = base + suffix;
-      const folder = base === "values" ? "fixtures" : "data";
+      const folder = base === "values" || base === "cones" ? "fixtures" : "data";
       const lines = readFileSync(
         new URL(`../../../tests/${folder}/${file}.tsv`, import.meta.url),
         "utf8",
@@ -37,7 +38,7 @@ export function fixtures(): Map<string, Record<string, string>> {
           continue;
         }
         const pairs = columns.map((key, i): [string, string] => [key, fields[i] ?? ""]);
-        rows.set(`${file}:${String(index + 1)}`, Object.fromEntries(pairs));
+        rows.set(`${file}:${String(index + 1)}`, { error: "-", ...Object.fromEntries(pairs) });
       }
     }
   }

@@ -53,6 +53,11 @@ export const associations = {
   PLANE_TO_TUBE_ROW: functions.plane_to_tube_row,
   STRIP_TO_CYLINDER: functions.strip_to_cylinder,
   PARALLEL_CYLINDERS_UNEQUAL: functions.parallel_cylinders_unequal,
+  CONE_LATERAL_TO_BASE: functions.cone_lateral_to_base,
+  CONE_LATERAL_TO_LATERAL: functions.cone_lateral_to_lateral,
+  FRUSTUM_END_TO_LATERAL: functions.frustum_end_to_lateral,
+  FRUSTUM_LATERAL_TO_END: functions.frustum_lateral_to_end,
+  FRUSTUM_LATERAL_TO_LATERAL: functions.frustum_lateral_to_lateral,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_viewfactor_wasm.wasm", import.meta.url));

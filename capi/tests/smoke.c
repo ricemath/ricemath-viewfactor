@@ -63,6 +63,11 @@ static int in_range(double value) { return value >= 0 && value <= 1; }
     RUN(sphere_to_parallel_rectangle_offset, 0, 1, 0, 1, 1); \
     RUN(sphere_to_coaxial_annulus, 1, 2, 1); \
     RUN(parallel_cylinders_unequal, 1, 2, 4); \
+    RUN(cone_lateral_to_base, HALF); \
+    RUN(cone_lateral_to_lateral, HALF); \
+    RUN(frustum_end_to_lateral, 1, 2, 1); \
+    RUN(frustum_lateral_to_end, 1, 2, 1); \
+    RUN(frustum_lateral_to_lateral, 1, 2, 1); \
     const T p0[] = {0, 0, 1}; const T p1[] = {1, 0, 1}; const T p2[] = {0, 1, 1}; \
     RUN(sphere_to_triangle, p0, p1, p2); \
     const T matrix[] = {1}; const T area[] = {1}; const T power[] = {10}; T work[2]; T q[1]; \

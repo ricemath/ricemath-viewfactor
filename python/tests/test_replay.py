@@ -148,6 +148,9 @@ def replay(parts: list[str]) -> tuple[int, list[float], str]:
 
 def difference(parts: list[str]) -> str | None:
     """Text of the first difference between a native line and the package, or None."""
+    # Cone and frustum numbers belong to the C and wasm bindings, not this package.
+    if int(parts[2]) >= len(NAMES):
+        return None
     status, values, field = replay(parts)
     # The argument position in the bits above the kind byte depends on the argument order of
     # the caller (the native module and the C library list some arguments differently), so

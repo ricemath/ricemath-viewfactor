@@ -44,7 +44,7 @@ Exports (all names start with `rm_viewfactor_wasm_`):
 | `call_f32(function) -> i32` | Same, but each argument is rounded to f32 first. |
 | `result_ptr() -> u32`, `result_len() -> u32` | Address and length (f64 values) of the result list. |
 | `error_ptr() -> u32` | Address of the detail record of the last call. |
-| `function_count() -> u32` | Number of functions (45). |
+| `function_count() -> u32` | Number of functions (50). |
 | `function_name(function) -> u32` | Address of the NUL-terminated name; 0 for an unknown number. |
 | `status_name(status) -> u32` | Address of the NUL-terminated status name. |
 | `version() -> u32` | Address of the NUL-terminated version text. |
@@ -63,7 +63,7 @@ core error; 100 (`bad_call`) is a wrong argument count, an unknown function numb
 later part adds, or a list above 16777216 values. After a status other than 0 the result list is empty.
 
 Function numbers: 0 to 25 follow the C export order of `capi/src/lib.rs`; 26 to 44 are core functions
-without a C export yet, in module order. All 45 numbers are called. A number above 44 gives status 100.
+without a C export yet, in module order. All 50 numbers are called. A number above 49 gives status 100.
 
 | No. | Function | Arguments | Result |
 | --- | --- | --- | --- |

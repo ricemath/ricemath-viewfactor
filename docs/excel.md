@@ -154,6 +154,11 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
 | `VIEWFACTOR.PLANE_TO_TUBE_ROW` | [PLANE_TO_TUBE_ROW](#viewfactorplane_to_tube_row) |
 | `VIEWFACTOR.STRIP_TO_CYLINDER` | [STRIP_TO_CYLINDER](#viewfactorstrip_to_cylinder) |
 | `VIEWFACTOR.PARALLEL_CYLINDERS_UNEQUAL` | [PARALLEL_CYLINDERS_UNEQUAL](#viewfactorparallel_cylinders_unequal) |
+| `VIEWFACTOR.CONE_LATERAL_TO_BASE` | [CONE_LATERAL_TO_BASE](#viewfactorcone_lateral_to_base) |
+| `VIEWFACTOR.CONE_LATERAL_TO_LATERAL` | [CONE_LATERAL_TO_LATERAL](#viewfactorcone_lateral_to_lateral) |
+| `VIEWFACTOR.FRUSTUM_END_TO_LATERAL` | [FRUSTUM_END_TO_LATERAL](#viewfactorfrustum_end_to_lateral) |
+| `VIEWFACTOR.FRUSTUM_LATERAL_TO_END` | [FRUSTUM_LATERAL_TO_END](#viewfactorfrustum_lateral_to_end) |
+| `VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL` | [FRUSTUM_LATERAL_TO_LATERAL](#viewfactorfrustum_lateral_to_lateral) |
 
 ### `VIEWFACTOR.CYLINDER_END_TO_END`
 
@@ -1206,6 +1211,117 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
   ```
 
 - **Method:** It uses the closed form for this shape from the radiation textbooks.
+
+### `VIEWFACTOR.CONE_LATERAL_TO_BASE`
+
+- **In plain words:** How much of the radiation that leaves the inside wall of a closed cone lands on its base?
+- **Call:** `=VIEWFACTOR.CONE_LATERAL_TO_BASE(half_angle)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `half_angle` | number or cell | radian | Half angle of the cone | strictly between 0 and pi/2 |
+
+- **Result:** number, unit: none. The view factor: a number from 0 to 1.
+- **Errors:** `#NUM!`: the input is not finite or breaks the limit in the table; correct the argument.
+- **Example:**
+
+  ```text
+  =VIEWFACTOR.CONE_LATERAL_TO_BASE(0.5)
+  0.479425538604
+  ```
+
+- **Method:** It uses reciprocity and summation. The result is the sine of the half angle.
+
+### `VIEWFACTOR.CONE_LATERAL_TO_LATERAL`
+
+- **In plain words:** How much of the radiation that leaves the inside wall of a closed cone lands on the same wall?
+- **Call:** `=VIEWFACTOR.CONE_LATERAL_TO_LATERAL(half_angle)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `half_angle` | number or cell | radian | Half angle of the cone | strictly between 0 and pi/2 |
+
+- **Result:** number, unit: none. The view factor: a number from 0 to 1.
+- **Errors:** `#NUM!`: the input is not finite or breaks the limit in the table; correct the argument.
+- **Example:**
+
+  ```text
+  =VIEWFACTOR.CONE_LATERAL_TO_LATERAL(0.5)
+  0.520574461396
+  ```
+
+- **Method:** It uses summation. The result is one minus the sine of the half angle.
+
+### `VIEWFACTOR.FRUSTUM_END_TO_LATERAL`
+
+- **In plain words:** How much of the radiation that leaves one end of a closed cut cone lands on its inside wall?
+- **Call:** `=VIEWFACTOR.FRUSTUM_END_TO_LATERAL(r_end, r_other, h)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `r_end` | number or cell | L | Radius of the source end | finite and positive |
+  | `r_other` | number or cell | L | Radius of the other end | finite and positive |
+  | `h` | number or cell | L | Distance between the ends | finite and positive |
+
+- **Result:** number, unit: none. The view factor: a number from 0 to 1.
+- **Errors:** `#NUM!`: an input is not finite or breaks a limit in the table; correct the argument.
+- **Example:**
+
+  ```text
+  =VIEWFACTOR.FRUSTUM_END_TO_LATERAL(1,2,1)
+  0.2360679775
+  ```
+
+- **Method:** It subtracts the view factor between the two end disks from one.
+
+### `VIEWFACTOR.FRUSTUM_LATERAL_TO_END`
+
+- **In plain words:** How much of the radiation that leaves the inside wall of a closed cut cone lands on one end?
+- **Call:** `=VIEWFACTOR.FRUSTUM_LATERAL_TO_END(r_end, r_other, h)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `r_end` | number or cell | L | Radius of the target end | finite and positive |
+  | `r_other` | number or cell | L | Radius of the other end | finite and positive |
+  | `h` | number or cell | L | Distance between the ends | finite and positive |
+
+- **Result:** number, unit: none. The view factor: a number from 0 to 1.
+- **Errors:** `#NUM!`: an input is not finite or breaks a limit in the table; correct the argument.
+- **Example:**
+
+  ```text
+  =VIEWFACTOR.FRUSTUM_LATERAL_TO_END(1,2,1)
+  0.0556417559037
+  ```
+
+- **Method:** It uses reciprocity on the view factor from the end to the wall.
+
+### `VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL`
+
+- **In plain words:** How much of the radiation that leaves the inside wall of a closed cut cone lands on the same wall?
+- **Call:** `=VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL(r1, r2, h)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `r1` | number or cell | L | Radius of one end | finite and positive |
+  | `r2` | number or cell | L | Radius of the other end | finite and positive |
+  | `h` | number or cell | L | Distance between the ends | finite and positive |
+
+- **Result:** number, unit: none. The view factor: a number from 0 to 1.
+- **Errors:** `#NUM!`: an input is not finite or breaks a limit in the table; correct the argument.
+- **Example:**
+
+  ```text
+  =VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL(1,2,1)
+  0.181609707006
+  ```
+
+- **Method:** It uses summation: one minus the view factors to the two ends.
 
 ## Errors
 

@@ -460,6 +460,19 @@ node --test wasm/tests/readme.mjs
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
+# A factory home can leave ~/.cache/go-build present but not writable.
+if [ -z "${GOCACHE:-}" ]; then
+  _gocache="$HOME/.cache/go-build"
+  if [ -e "$_gocache" ] && [ ! -w "$_gocache" ]; then
+    export GOCACHE="${TMPDIR:-/tmp}/ricemath-go-build"
+  elif [ ! -e "$_gocache" ] && ! mkdir -p "$_gocache" 2>/dev/null; then
+    export GOCACHE="${TMPDIR:-/tmp}/ricemath-go-build"
+  fi
+  unset _gocache
+fi
+if [ -n "${GOCACHE:-}" ]; then
+  mkdir -p "$GOCACHE"
+fi
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
