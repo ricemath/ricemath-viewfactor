@@ -1295,7 +1295,7 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
 
   ```text
   =VIEWFACTOR.FRUSTUM_LATERAL_TO_END(1,2,1)
-  0.055641755904
+  0.0556417559037
   ```
 
 - **Method:** It uses reciprocity on the view factor from the end to the wall.
