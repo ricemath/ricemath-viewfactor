@@ -3,11 +3,13 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Math::RiceMath::Viewfactor      ();
-use Math::RiceMath::Viewfactor::FFI ();
+use FindBin qw($Bin);
+use lib "$Bin/lib";
+use Replay;
 
-my $have_lib = eval { require FFI::Platypus; Math::RiceMath::Viewfactor::FFI::library(); 1 };
-plan( skip_all => 'FFI::Platypus or the C library is not available' ) if !$have_lib;
+my $skip = Replay::library_skip_reason();
+plan( skip_all => $skip ) if defined $skip;
+require Math::RiceMath::Viewfactor;
 
 # Given each cone and frustum sub, then f32 agrees with f64 (10-replay.t checks f64 vs Rust).
 for my $case (

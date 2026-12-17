@@ -651,6 +651,13 @@ cp -R perl/. "$perl_build/"
 (cd "$perl_build" && perl Makefile.PL && make distcheck && make dist)
 tar -xzf "$perl_build/Math-RiceMath-Viewfactor-v0.1.1.tar.gz" -C "$perl_unpack"
 (cd "$perl_unpack/Math-RiceMath-Viewfactor-v0.1.1" && perl Makefile.PL && RICEMATH_VIEWFACTOR_LIB="$perl_lib" make test)
+# Given no library and no variable, when make test runs, then it passes and names the reason.
+(cd "$perl_unpack/Math-RiceMath-Viewfactor-v0.1.1" \
+  && env -u RICEMATH_VIEWFACTOR_LIB -u RICEMATH_VIEWFACTOR_RESULTS -u LD_LIBRARY_PATH make test) \
+  > "$perl_unpack/no-library.log" 2>&1 || { cat "$perl_unpack/no-library.log"; fail "Perl tarball tests fail without the C library"; }
+cat "$perl_unpack/no-library.log"
+grep -q 'skipped: C library not found: set RICEMATH_VIEWFACTOR_LIB' "$perl_unpack/no-library.log" \
+  || fail "Perl tarball tests do not print the library skip reason"
 
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
