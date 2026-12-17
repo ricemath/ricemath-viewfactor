@@ -11,20 +11,21 @@
 #include <stdio.h>
 #include <wchar.h>
 #include <string.h>
+#include "harness.h"
 
-typedef XLOPER12 * (__stdcall *Udf)(double, double);
 typedef int (__stdcall *Lifecycle)(void);
 typedef XLOPER12 * (__stdcall *Info)(const XLOPER12 *);
-static unsigned int failures;
-static const char *const registered_names[] = {
+unsigned int failures;
+const char *const registered_names[] = {
 #define UDF(name, id, shape, help) #name,
 #include "udf_list.h"
 #undef UDF
 };
+const size_t registered_count = sizeof(registered_names)/sizeof(registered_names[0]);
 static unsigned int registrations[sizeof(registered_names)/sizeof(registered_names[0])];
 static int reject_registration;
-static int reject_coercion;
-static void check(int condition, const char *message) {
+int reject_coercion;
+void check(int condition, const char *message) {
     if (condition == 0) { (void)fprintf(stderr, "%s\n", message); ++failures; }
 }
 static int text_is(const XLOPER12 *value, const char *text) {
@@ -75,7 +76,7 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
     result->val.num = 1.0;
     return xlretSuccess;
 }
-static uint64_t bits(double value) {
+uint64_t bits(double value) {
     uint64_t word = 0; (void)memcpy(&word, &value, sizeof(word)); return word;
 }
 static void test_udf(HMODULE library, const char *name,
@@ -95,11 +96,6 @@ static void test_udf(HMODULE library, const char *name,
     value = function(2.0, 0.0);
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum, "invalid height");
 }
-/* The fixed gate builds the harness and its test parts as one translation unit. */
-#define HARNESS_PART(part) #part // NOLINT(bugprone-suspicious-include): The fixed gate builds test parts with the harness in one translation unit.
-#include HARNESS_PART(replay.c)
-#include HARNESS_PART(docs.c)
-#undef HARNESS_PART
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
