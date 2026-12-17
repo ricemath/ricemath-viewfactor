@@ -65,9 +65,10 @@ contains
         eps = epsilon(1.0_c_double)
         if (single) eps = real(epsilon(1.0_c_float), c_double)
         if (cones) then
+          ! The tolerance of tests/cones.rs: 1e-12 absolute.
           read (cols(5), *) want
-          scale = abs(want)
-          k = 16
+          scale = 1.0e-12_c_double / eps
+          k = 1
         else
           read (cols(12), *) want
           read (cols(14), *) scale

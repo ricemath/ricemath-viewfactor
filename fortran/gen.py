@@ -58,7 +58,7 @@ SAMPLES = {
     "frustum_lateral_to_lateral": "1 2 1",
     "shielded_plates_exchange": "0.8 0.6 0.1 2",
     "sphere_to_triangle": "1,0,0 0,1,0 0,0,1",
-    "gray_enclosure_heat_flows": "2 0,1,0.5,0.5 4 1,2 2 0.8,0.6 2 100,50 2 0,0,0,0,0,0,0,0 8 2",
+    "gray_enclosure_heat_flows": "2 0,1,0.5,0.5 4 1,2 2 0.8,0.6 2 100,50 2 0,0,0,0,0,0,0,0 8 0,0 2",
 }
 ARRAYS_OUT = ("work", "q")
 
@@ -73,6 +73,7 @@ def functions():
         parsed = []
         for arg in args.split(", ")[:-1]:
             match = re.fullmatch(r"(?:const )?(\w+) (\*?)(\w+)", arg)
+            assert match, f"{name}: unknown argument {arg}"
             parsed.append((match[1], bool(match[2]), match[3]))
         out.append((name, parsed))
     return out
