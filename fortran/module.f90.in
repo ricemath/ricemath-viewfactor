@@ -1,0 +1,103 @@
+!> Radiation view factors: the Fortran binding to the C library ricemath_viewfactor.
+!> Each function returns a status code (0 is success) and writes its result only on success.
+module ricemath_viewfactor
+  use, intrinsic :: iso_c_binding
+  implicit none
+  private :: c_kind_name, c_version, c_strlen
+
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_OK = 0
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_INVALID_INPUT = 1
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_NO_VALUE = 2
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_NULL_POINTER = 3
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_PANIC = 4
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_UNKNOWN_ERROR = 5
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_DETAIL_EXPECTED = 1
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_DETAIL_FOUND = 2
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_DETAIL_INDEX = 4
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_DETAIL_EXPECTED_VALUE = 8
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_DETAIL_FOUND_VALUE = 16
+
+  type, bind(c) :: rm_viewfactor_error_detail
+    integer(c_int32_t) :: code = 0
+    integer(c_int32_t) :: set = 0
+    integer(c_int64_t) :: expected = 0
+    integer(c_int64_t) :: found = 0
+    integer(c_int64_t) :: index = 0
+    real(c_double) :: expected_value = 0
+    real(c_double) :: found_value = 0
+    character(kind=c_char) :: field(32) = c_null_char
+    character(kind=c_char) :: reason(128) = c_null_char
+  end type rm_viewfactor_error_detail
+
+  type, bind(c) :: rm_viewfactor_rect
+    real(c_double) :: x0, x1, y0, y1
+  end type rm_viewfactor_rect
+
+  type, bind(c) :: rm_viewfactor_rect_f32
+    real(c_float) :: x0, x1, y0, y1
+  end type rm_viewfactor_rect_f32
+
+  interface
+    pure function rm_viewfactor_error_kind(code) bind(c, name='rm_viewfactor_error_kind') &
+        result(kind)
+      import
+      integer(c_int32_t), value, intent(in) :: code
+      integer(c_int32_t) :: kind
+    end function rm_viewfactor_error_kind
+
+    function c_kind_name(code) bind(c, name='rm_viewfactor_error_kind_name') result(name)
+      import
+      integer(c_int32_t), value, intent(in) :: code
+      type(c_ptr) :: name
+    end function c_kind_name
+
+    function c_version() bind(c, name='rm_viewfactor_version') result(name)
+      import
+      type(c_ptr) :: name
+    end function c_version
+
+    pure function c_strlen(string) bind(c, name='strlen') result(length)
+      import
+      type(c_ptr), value, intent(in) :: string
+      integer(c_size_t) :: length
+    end function c_strlen
+
+@INTERFACES@
+  end interface
+
+contains
+
+  !> The name of the error kind of a status code, for example invalid_input.
+  function rm_viewfactor_error_kind_name(code) result(name)
+    integer(c_int32_t), intent(in) :: code
+    character(:), allocatable :: name
+    name = c_text(c_kind_name(code))
+  end function rm_viewfactor_error_kind_name
+
+  !> The version of the C library.
+  function rm_viewfactor_version() result(name)
+    character(:), allocatable :: name
+    name = c_text(c_version())
+  end function rm_viewfactor_version
+
+  !> The text of detail%field or detail%reason as a Fortran string.
+  pure function rm_viewfactor_text(chars) result(text)
+    character(kind=c_char), intent(in) :: chars(:)
+    character(:), allocatable :: text
+    integer :: i
+    text = ''
+    do i = 1, size(chars)
+      if (chars(i) == c_null_char) exit
+      text = text // chars(i)
+    end do
+  end function rm_viewfactor_text
+
+  function c_text(string) result(text)
+    type(c_ptr), intent(in) :: string
+    character(:), allocatable :: text
+    character(kind=c_char), pointer :: chars(:)
+    call c_f_pointer(string, chars, [c_strlen(string)])
+    text = rm_viewfactor_text(chars)
+  end function c_text
+
+end module ricemath_viewfactor
