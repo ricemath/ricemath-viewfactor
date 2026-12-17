@@ -88,6 +88,11 @@ const MEMBERS = [
   ['sphereToCoaxialAnnulus', 'sphere_to_coaxial_annulus', ['r_inner', 'r_outer', 'h']],
   ['sphereToTriangle', 'sphere_to_triangle', ['p0', 'p1', 'p2']],
   ['parallelCylindersUnequal', 'parallel_cylinders_unequal', ['r1', 'r2', 'd']],
+  ['coneLateralToBase', 'cone_lateral_to_base', ['half_angle']],
+  ['coneLateralToLateral', 'cone_lateral_to_lateral', ['half_angle']],
+  ['frustumEndToLateral', 'frustum_end_to_lateral', ['r_end', 'r_other', 'h']],
+  ['frustumLateralToEnd', 'frustum_lateral_to_end', ['r_end', 'r_other', 'h']],
+  ['frustumLateralToLateral', 'frustum_lateral_to_lateral', ['r1', 'r2', 'h']],
 ];
 
 /**

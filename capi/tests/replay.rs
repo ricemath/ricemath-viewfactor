@@ -557,6 +557,11 @@ macro_rules! later_table {
             e5!("sphere_to_parallel_rectangle_offset", c::sphere_views::sphere_to_parallel_rectangle_offset, rm_viewfactor_sphere_to_parallel_rectangle_offset, rm_viewfactor_sphere_to_parallel_rectangle_offset_f32, [x0, x1, y0, y1, h]);
             e!("sphere_to_coaxial_annulus", c::sphere_views::sphere_to_coaxial_annulus, rm_viewfactor_sphere_to_coaxial_annulus, rm_viewfactor_sphere_to_coaxial_annulus_f32, [r_inner, r_outer, h]);
             e!("parallel_cylinders_unequal", c::tubes_2d::parallel_cylinders_unequal, rm_viewfactor_parallel_cylinders_unequal, rm_viewfactor_parallel_cylinders_unequal_f32, [r1, r2, d]);
+            e!("cone_lateral_to_base", c::cones::cone_lateral_to_base, rm_viewfactor_cone_lateral_to_base, rm_viewfactor_cone_lateral_to_base_f32, [half_angle]);
+            e!("cone_lateral_to_lateral", c::cones::cone_lateral_to_lateral, rm_viewfactor_cone_lateral_to_lateral, rm_viewfactor_cone_lateral_to_lateral_f32, [half_angle]);
+            e!("frustum_end_to_lateral", c::cones::frustum_end_to_lateral, rm_viewfactor_frustum_end_to_lateral, rm_viewfactor_frustum_end_to_lateral_f32, [r_end, r_other, h]);
+            e!("frustum_lateral_to_end", c::cones::frustum_lateral_to_end, rm_viewfactor_frustum_lateral_to_end, rm_viewfactor_frustum_lateral_to_end_f32, [r_end, r_other, h]);
+            e!("frustum_lateral_to_lateral", c::cones::frustum_lateral_to_lateral, rm_viewfactor_frustum_lateral_to_lateral, rm_viewfactor_frustum_lateral_to_lateral_f32, [r1, r2, h]);
             if name == "shielded_plates_exchange" {
                 let f = pick!($s, rm_viewfactor_shielded_plates_exchange, rm_viewfactor_shielded_plates_exchange_f32);
                 let shields: u32 = a[3].to_f64().to_string().parse().expect("shield count");

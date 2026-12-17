@@ -439,6 +439,16 @@ vf!("Sphere to parallel rectangle offset.", rm_viewfactor_sphere_to_parallel_rec
 vf!("Sphere to coaxial annulus.", rm_viewfactor_sphere_to_coaxial_annulus, rm_viewfactor_sphere_to_coaxial_annulus_f32, ricemath_viewfactor::sphere_views::sphere_to_coaxial_annulus, r_inner, r_outer, h);
 #[rustfmt::skip]
 vf!("Parallel cylinders unequal.", rm_viewfactor_parallel_cylinders_unequal, rm_viewfactor_parallel_cylinders_unequal_f32, ricemath_viewfactor::tubes_2d::parallel_cylinders_unequal, r1, r2, d);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a cone or frustum. Lengths are in one unit of the caller; angles are in radians.", rm_viewfactor_cone_lateral_to_base, rm_viewfactor_cone_lateral_to_base_f32, ricemath_viewfactor::cones::cone_lateral_to_base, half_angle);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a cone or frustum. Lengths are in one unit of the caller; angles are in radians.", rm_viewfactor_cone_lateral_to_lateral, rm_viewfactor_cone_lateral_to_lateral_f32, ricemath_viewfactor::cones::cone_lateral_to_lateral, half_angle);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a cone or frustum. Lengths are in one unit of the caller; angles are in radians.", rm_viewfactor_frustum_end_to_lateral, rm_viewfactor_frustum_end_to_lateral_f32, ricemath_viewfactor::cones::frustum_end_to_lateral, r_end, r_other, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a cone or frustum. Lengths are in one unit of the caller; angles are in radians.", rm_viewfactor_frustum_lateral_to_end, rm_viewfactor_frustum_lateral_to_end_f32, ricemath_viewfactor::cones::frustum_lateral_to_end, r_end, r_other, h);
+#[rustfmt::skip]
+vf!("View factor (no unit) of a cone or frustum. Lengths are in one unit of the caller; angles are in radians.", rm_viewfactor_frustum_lateral_to_lateral, rm_viewfactor_frustum_lateral_to_lateral_f32, ricemath_viewfactor::cones::frustum_lateral_to_lateral, r1, r2, h);
 #[doc = "Shielded plates exchange.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements). Mutable buffers and optional detail must not overlap any other argument."]
 #[unsafe(no_mangle)]
 #[rustfmt::skip]

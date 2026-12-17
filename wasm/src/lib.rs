@@ -5,7 +5,7 @@ use core::ffi::{CStr, c_char};
 use ricemath_viewfactor::{
     Error, Float, Rect, cylinder_enclosure as cyl, disk_pairs as dp, element_views as ev,
     offset_rectangles as off, rectangle_pairs as rp, relations as rel, sphere_views as sv,
-    strips_2d as st, tubes_2d as tb,
+    strips_2d as st, tubes_2d as tb, cones as cn,
 };
 use ricemath_viewfactor_capi::{RmViewfactorErrorDetail, fault_of};
 
@@ -15,7 +15,7 @@ const MAX_VALUES: usize = 16_777_216;
 
 /// The function names. The index is the function number: the C export order of the C library
 /// first, then the core functions that have no C export yet.
-pub const FUNCTION_NAMES: [&CStr; 45] = [
+pub const FUNCTION_NAMES: [&CStr; 50] = [
     c"reciprocity",
     c"parallel_rectangles",
     c"perpendicular_rectangles",
@@ -61,6 +61,11 @@ pub const FUNCTION_NAMES: [&CStr; 45] = [
     c"sphere_to_coaxial_annulus",
     c"sphere_to_triangle",
     c"parallel_cylinders_unequal",
+    c"cone_lateral_to_base",
+    c"cone_lateral_to_lateral",
+    c"frustum_end_to_lateral",
+    c"frustum_lateral_to_end",
+    c"frustum_lateral_to_lateral",
 ];
 
 /// The reason that a call failed.
@@ -109,6 +114,9 @@ fn arg_names(function: u32) -> Option<&'static [&'static str]> {
         42 => &["r_inner", "r_outer", "h"],
         43 => &["p0", "p0", "p0", "p1", "p1", "p1", "p2", "p2", "p2"],
         44 => &["r1", "r2", "d"],
+        45 | 46 => &["half_angle"],
+        47 | 48 => &["r_end", "r_other", "h"],
+        49 => &["r1", "r2", "h"],
         _ => return None,
     })
 }
@@ -239,6 +247,11 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         34 => ev::element_to_parallel_disk_offset(a(0), a(1), a(2)),
         35 => ev::element_to_parallel_annulus_offset(a(0), a(1), a(2), a(3)),
         36 => off::perpendicular_rectangles_offset(rect(&v, 0), rect(&v, 4)),
+        45 => cn::cone_lateral_to_base(a(0)),
+        46 => cn::cone_lateral_to_lateral(a(0)),
+        47 => cn::frustum_end_to_lateral(a(0), a(1), a(2)),
+        48 => cn::frustum_lateral_to_end(a(0), a(1), a(2)),
+        49 => cn::frustum_lateral_to_lateral(a(0), a(1), a(2)),
         _ => return Err(Fault::BadCall("unknown function number")),
     };
     match r {
@@ -381,7 +394,7 @@ pub extern "C" fn rm_viewfactor_wasm_version() -> u32 {
 mod tests {
     use super::*;
     type Row = (u32, &'static [f64]);
-    const CASES: [Row; 44] = [
+    const CASES: [Row; 49] = [
         (0, &[0.5, 1.0, 2.0]),
         (1, &[1.0, 2.0, 3.0]),
         (2, &[1.0, 2.0, 3.0]),
@@ -404,6 +417,11 @@ mod tests {
         (42, &[0.5, 1.0, 1.0]),
         (43, &[1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0]),
         (44, &[1.0, 2.0, 4.0]),
+        (45, &[0.5]),
+        (46, &[0.5]),
+        (47, &[1.0, 2.0, 1.0]),
+        (48, &[1.0, 2.0, 1.0]),
+        (49, &[1.0, 2.0, 1.0]),
         (5, &[1.0, 2.0]),
         (6, &[1.0, 2.0]),
         (7, &[1.0, 2.0]),
@@ -487,6 +505,11 @@ mod tests {
                 sv::sphere_to_triangle([a(0), a(1), a(2)], [a(3), a(4), a(5)], [a(6), a(7), a(8)])
             }
             44 => tb::parallel_cylinders_unequal(a(0), a(1), a(2)),
+            45 => cn::cone_lateral_to_base(a(0)),
+            46 => cn::cone_lateral_to_lateral(a(0)),
+            47 => cn::frustum_end_to_lateral(a(0), a(1), a(2)),
+            48 => cn::frustum_lateral_to_end(a(0), a(1), a(2)),
+            49 => cn::frustum_lateral_to_lateral(a(0), a(1), a(2)),
             _ => off::perpendicular_rectangles_offset(r(0), r(4)),
         }
     }
@@ -632,7 +655,7 @@ mod tests {
             .count();
         let appended = 0;
         assert_eq!(c_exports + appended, FUNCTION_NAMES.len());
-        assert_eq!(rm_viewfactor_wasm_function_count(), 45);
-        assert_eq!(rm_viewfactor_wasm_function_name(45), 0);
+        assert_eq!(rm_viewfactor_wasm_function_count(), 50);
+        assert_eq!(rm_viewfactor_wasm_function_name(50), 0);
     }
 }
