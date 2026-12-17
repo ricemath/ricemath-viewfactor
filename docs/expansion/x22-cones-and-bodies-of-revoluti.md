@@ -29,3 +29,7 @@ reciprocity and summation algebra, locator `missing`, read `none`. Reference val
 ## Go port
 
 `go/cones.go` ports the five built functions (`ConeLateralToBase`, `ConeLateralToLateral`, `FrustumEndToLateral`, `FrustumLateralToEnd`, `FrustumLateralToLateral`). `go/cones_test.go` checks them against `tests/fixtures/cones.tsv` within 1e-12, the Rust rule.
+
+## MATLAB/Octave and Excel
+
+The five built functions are bound in MATLAB/Octave (`matlab/generated/+ricemath/+viewfactor/`, the MEX table), in Excel Office.js (`excel/src/functions.ts`, `excel/src/register.ts`, `excel/generated/functions.json`) and in the Excel XLL (`excel-xll/src/udf_list.h`). They call the C API and are replayed against the Rust results by `matlab/tests/test_replay.m` and the Excel and XLL replay tests, under the existing rule. Spectral and directional properties are not built, so they have no binding.
