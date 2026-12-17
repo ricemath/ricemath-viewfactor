@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_fixtures.py 1.0 (cones part, written by tools/oracle/gen_cones.py); date 2026-12-16; Python 3.14.4; mpmath 1.3.0
+# generator: tools/oracle/gen_fixtures.py 1.0 (cones, by gen_cones.py); date 2026-12-16; Python 3.14.4; mpmath 1.3.0
 # O: mpmath 50 digits; cone: sin(alpha); frustum: disk form, reciprocity, summation
 function	a1	a2	a3	o	o_dec
 cone_lateral_to_base	0.05	-	-	0.04997916927067833	0.0499791692706783287948650008455
