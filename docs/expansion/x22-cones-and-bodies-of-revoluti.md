@@ -1,0 +1,27 @@
+# X22: cones and bodies of revolution; spectral and directional properties
+
+Search of `src/` on 2026-12-16: no cone, frustum or other body-of-revolution function existed.
+Module `src/cones.rs` (Rust only) is new. All views are from the inside of a closed body; the
+lengths are in one unit, angles are in radians, results are dimensionless. Citation: textbook
+reciprocity and summation algebra, locator `missing`, read `none`. Reference values: mpmath,
+`tools/oracle/gen_cones.py`, `tests/fixtures/cones.tsv`; tests in `tests/cones.rs`.
+
+## Built
+
+- `cone_lateral_to_base<T: Float>(half_angle: T) -> Result<T, Error>`: `sin(alpha)`; `0 < alpha < pi/2`.
+- `cone_lateral_to_lateral<T: Float>(half_angle: T) -> Result<T, Error>`: `1 - sin(alpha)`.
+- `frustum_end_to_lateral<T: Float>(r_end: T, r_other: T, h: T) -> Result<T, Error>`: `1 - F(disk to disk)`.
+- `frustum_lateral_to_end<T: Float>(r_end: T, r_other: T, h: T) -> Result<T, Error>`: by reciprocity.
+- `frustum_lateral_to_lateral<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error>`: by summation.
+
+## Already present
+
+- Cylinder enclosure and coaxial disks: `cylinder_enclosure`, `disk_pairs` (used by the frustum).
+
+## Left out
+
+- Cone base to lateral surface: it is 1 (no function needed).
+- Other bodies of revolution (spheroids, tori, paraboloids): no closed form was read from a source.
+- Spectral and directional properties: no published source was read, no clear-licence data table
+  exists in the repository, and a model of these properties is not a view factor. Not built.
+- Spec file `spec/cones.yaml`: `tools/check_specs.py` lists its modules and is outside this row waiver; a later row adds the spec and the README entry.

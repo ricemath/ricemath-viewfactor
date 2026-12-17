@@ -58,6 +58,7 @@ mod float;
 mod simd;
 
 pub mod batch;
+pub mod cones;
 pub mod cylinder_enclosure;
 pub mod disk_pairs;
 pub mod element_views;
