@@ -528,105 +528,258 @@ macro_rules! table {
     }
 
     #[rustfmt::skip]
-macro_rules! later_table {
+macro_rules! cone_table {
     ($fname:ident, $t:ty, $s:ident) => {
-        #[expect(clippy::too_many_lines, reason = "one flat table of function names, one line each")]
         fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
-            use ricemath_viewfactor as c;
-            macro_rules! e {
-                ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
-                    if name == $f {
-                        let c = pick!($s, $c64, $c32);
-                        return Some(ent!(c, $core, a, $names));
-                    }
-                };
+            if name == "cone_lateral_to_base" {
+                let c = pick!($s, rm_viewfactor_cone_lateral_to_base, rm_viewfactor_cone_lateral_to_base_f32);
+                return Some(ent!(c, c::cones::cone_lateral_to_base, a, [half_angle]));
             }
-            macro_rules! e5 {
-                ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
-                    if name == $f {
-                        let c = pick!($s, $c64, $c32);
-                        return Some(ent5!(c, $core, a, $names));
-                    }
-                };
+            if name == "cone_lateral_to_lateral" {
+                let c = pick!($s, rm_viewfactor_cone_lateral_to_lateral, rm_viewfactor_cone_lateral_to_lateral_f32);
+                return Some(ent!(c, c::cones::cone_lateral_to_lateral, a, [half_angle]));
             }
-            e!("coaxial_cylinders_outer_to_inner", c::cylinder_enclosure::coaxial_cylinders_outer_to_inner, rm_viewfactor_coaxial_cylinders_outer_to_inner, rm_viewfactor_coaxial_cylinders_outer_to_inner_f32, [r_inner, r_outer, l]);
-            e!("coaxial_cylinders_inner_to_outer", c::cylinder_enclosure::coaxial_cylinders_inner_to_outer, rm_viewfactor_coaxial_cylinders_inner_to_outer, rm_viewfactor_coaxial_cylinders_inner_to_outer_f32, [r_inner, r_outer, l]);
-            e!("coaxial_cylinders_outer_to_self", c::cylinder_enclosure::coaxial_cylinders_outer_to_self, rm_viewfactor_coaxial_cylinders_outer_to_self, rm_viewfactor_coaxial_cylinders_outer_to_self_f32, [r_inner, r_outer, l]);
-            e!("coaxial_cylinders_outer_to_end", c::cylinder_enclosure::coaxial_cylinders_outer_to_end, rm_viewfactor_coaxial_cylinders_outer_to_end, rm_viewfactor_coaxial_cylinders_outer_to_end_f32, [r_inner, r_outer, l]);
-            e!("annulus_to_coaxial_disk", c::disk_pairs::annulus_to_coaxial_disk, rm_viewfactor_annulus_to_coaxial_disk, rm_viewfactor_annulus_to_coaxial_disk_f32, [r_inner, r_outer, r2, h]);
-            e5!("annulus_to_coaxial_annulus", c::disk_pairs::annulus_to_coaxial_annulus, rm_viewfactor_annulus_to_coaxial_annulus, rm_viewfactor_annulus_to_coaxial_annulus_f32, [r1_inner, r1_outer, r2_inner, r2_outer, h]);
-            e5!("element_to_parallel_rectangle_offset", c::element_views::element_to_parallel_rectangle_offset, rm_viewfactor_element_to_parallel_rectangle_offset, rm_viewfactor_element_to_parallel_rectangle_offset_f32, [x0, x1, y0, y1, c]);
-            e5!("element_to_perpendicular_rectangle_offset", c::element_views::element_to_perpendicular_rectangle_offset, rm_viewfactor_element_to_perpendicular_rectangle_offset, rm_viewfactor_element_to_perpendicular_rectangle_offset_f32, [d, y0, y1, z0, z1]);
-            e!("element_to_parallel_disk_offset", c::element_views::element_to_parallel_disk_offset, rm_viewfactor_element_to_parallel_disk_offset, rm_viewfactor_element_to_parallel_disk_offset_f32, [r, h, e]);
-            e!("element_to_parallel_annulus_offset", c::element_views::element_to_parallel_annulus_offset, rm_viewfactor_element_to_parallel_annulus_offset, rm_viewfactor_element_to_parallel_annulus_offset_f32, [r_inner, r_outer, h, e]);
-            e5!("two_surface_exchange", c::relations::two_surface_exchange, rm_viewfactor_two_surface_exchange, rm_viewfactor_two_surface_exchange_f32, [e1, e2, a1, a2, f12]);
-            e5!("reradiating_exchange", c::relations::reradiating_exchange, rm_viewfactor_reradiating_exchange, rm_viewfactor_reradiating_exchange_f32, [e1, e2, a1, a2, f12]);
-            e5!("sphere_to_parallel_rectangle_offset", c::sphere_views::sphere_to_parallel_rectangle_offset, rm_viewfactor_sphere_to_parallel_rectangle_offset, rm_viewfactor_sphere_to_parallel_rectangle_offset_f32, [x0, x1, y0, y1, h]);
-            e!("sphere_to_coaxial_annulus", c::sphere_views::sphere_to_coaxial_annulus, rm_viewfactor_sphere_to_coaxial_annulus, rm_viewfactor_sphere_to_coaxial_annulus_f32, [r_inner, r_outer, h]);
-            e!("parallel_cylinders_unequal", c::tubes_2d::parallel_cylinders_unequal, rm_viewfactor_parallel_cylinders_unequal, rm_viewfactor_parallel_cylinders_unequal_f32, [r1, r2, d]);
-            e!("cone_lateral_to_base", c::cones::cone_lateral_to_base, rm_viewfactor_cone_lateral_to_base, rm_viewfactor_cone_lateral_to_base_f32, [half_angle]);
-            e!("cone_lateral_to_lateral", c::cones::cone_lateral_to_lateral, rm_viewfactor_cone_lateral_to_lateral, rm_viewfactor_cone_lateral_to_lateral_f32, [half_angle]);
-            e!("frustum_end_to_lateral", c::cones::frustum_end_to_lateral, rm_viewfactor_frustum_end_to_lateral, rm_viewfactor_frustum_end_to_lateral_f32, [r_end, r_other, h]);
-            e!("frustum_lateral_to_end", c::cones::frustum_lateral_to_end, rm_viewfactor_frustum_lateral_to_end, rm_viewfactor_frustum_lateral_to_end_f32, [r_end, r_other, h]);
-            e!("frustum_lateral_to_lateral", c::cones::frustum_lateral_to_lateral, rm_viewfactor_frustum_lateral_to_lateral, rm_viewfactor_frustum_lateral_to_lateral_f32, [r1, r2, h]);
-            if name == "shielded_plates_exchange" {
-                let f = pick!($s, rm_viewfactor_shielded_plates_exchange, rm_viewfactor_shielded_plates_exchange_f32);
-                let shields: u32 = a[3].to_f64().to_string().parse().expect("shield count");
-                return Some(check(
-                    &["e1", "e2", "e_shield", "shields"],
-                    c::relations::shielded_plates_exchange(a[0], a[1], a[2], shields),
-                    &|out, d| {
-                        // SAFETY: out points to a live value; d is a live detail or null.
-                        unsafe { f(a[0], a[1], a[2], shields, out, d) }
-                    },
-                ));
+            if name == "frustum_end_to_lateral" {
+                let c = pick!($s, rm_viewfactor_frustum_end_to_lateral, rm_viewfactor_frustum_end_to_lateral_f32);
+                return Some(ent!(c, c::cones::frustum_end_to_lateral, a, [r_end, r_other, h]));
             }
-            if name == "perpendicular_rectangles_offset" {
-                let f = pick!($s, rm_viewfactor_perpendicular_rectangles_offset, rm_viewfactor_perpendicular_rectangles_offset_f32);
-                let r = |s: &[$t]| RmViewfactorRect { x0: s[0], x1: s[1], y0: s[2], y1: s[3] };
-                let (r1, r2) = (r(&a[0..4]), r(&a[4..8]));
-                for (k, field) in [(0, "r1"), (1, "r2")] {
-                    check_null::<$t>(k, field, |out, d| {
-                        let p1 = if k == 0 { core::ptr::null() } else { &raw const r1 };
-                        let p2 = if k == 1 { core::ptr::null() } else { &raw const r2 };
-                        // SAFETY: the null rectangle is rejected; other pointers are live or null.
-                        unsafe { f(p1, p2, out, d) }
-                    });
-                }
-                return Some(check(
-                    &["r1", "r2"],
-                    c::offset_rectangles::perpendicular_rectangles_offset(rect_of(&r1), rect_of(&r2)),
-                    &|out, d| {
-                        // SAFETY: r1 and r2 are live; out and d are live or null.
-                        unsafe { f(&r1, &r2, out, d) }
-                    },
-                ));
+            if name == "frustum_lateral_to_end" {
+                let c = pick!($s, rm_viewfactor_frustum_lateral_to_end, rm_viewfactor_frustum_lateral_to_end_f32);
+                return Some(ent!(c, c::cones::frustum_lateral_to_end, a, [r_end, r_other, h]));
             }
-            if name == "sphere_to_triangle" {
-                let f = pick!($s, rm_viewfactor_sphere_to_triangle, rm_viewfactor_sphere_to_triangle_f32);
-                let (p0, p1, p2) = ([a[0], a[1], a[2]], [a[3], a[4], a[5]], [a[6], a[7], a[8]]);
-                for (k, field) in [(0, "p0"), (1, "p1"), (2, "p2")] {
-                    check_null::<$t>(k, field, |out, d| {
-                        let q = |i: usize, p: &[$t; 3]| if i == k { core::ptr::null() } else { p.as_ptr() };
-                        // SAFETY: the null point is rejected; other points have three readable elements.
-                        unsafe { f(q(0, &p0), q(1, &p1), q(2, &p2), out, d) }
-                    });
-                }
-                return Some(check(
-                    &["p0", "p1", "p2"],
-                    c::sphere_views::sphere_to_triangle(p0, p1, p2),
-                    &|out, d| {
-                        // SAFETY: each point has three readable elements; out and d are live or null.
-                        unsafe { f(p0.as_ptr(), p1.as_ptr(), p2.as_ptr(), out, d) }
-                    },
-                ));
+            if name == "frustum_lateral_to_lateral" {
+                let c = pick!($s, rm_viewfactor_frustum_lateral_to_lateral, rm_viewfactor_frustum_lateral_to_lateral_f32);
+                return Some(ent!(c, c::cones::frustum_lateral_to_lateral, a, [r1, r2, h]));
             }
             None
         }
     };
 }
-    later_table!(later64, f64, f64);
-    later_table!(later32, f32, f32);
+    macro_rules! later_table {
+        ($fname:ident, $t:ty, $s:ident) => {
+            fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
+                use ricemath_viewfactor as c;
+                macro_rules! e {
+                    ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
+                        if name == $f {
+                            let c = pick!($s, $c64, $c32);
+                            return Some(ent!(c, $core, a, $names));
+                        }
+                    };
+                }
+                macro_rules! e5 {
+                    ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
+                        if name == $f {
+                            let c = pick!($s, $c64, $c32);
+                            return Some(ent5!(c, $core, a, $names));
+                        }
+                    };
+                }
+                e!(
+                    "coaxial_cylinders_outer_to_inner",
+                    c::cylinder_enclosure::coaxial_cylinders_outer_to_inner,
+                    rm_viewfactor_coaxial_cylinders_outer_to_inner,
+                    rm_viewfactor_coaxial_cylinders_outer_to_inner_f32,
+                    [r_inner, r_outer, l]
+                );
+                e!(
+                    "coaxial_cylinders_inner_to_outer",
+                    c::cylinder_enclosure::coaxial_cylinders_inner_to_outer,
+                    rm_viewfactor_coaxial_cylinders_inner_to_outer,
+                    rm_viewfactor_coaxial_cylinders_inner_to_outer_f32,
+                    [r_inner, r_outer, l]
+                );
+                e!(
+                    "coaxial_cylinders_outer_to_self",
+                    c::cylinder_enclosure::coaxial_cylinders_outer_to_self,
+                    rm_viewfactor_coaxial_cylinders_outer_to_self,
+                    rm_viewfactor_coaxial_cylinders_outer_to_self_f32,
+                    [r_inner, r_outer, l]
+                );
+                e!(
+                    "coaxial_cylinders_outer_to_end",
+                    c::cylinder_enclosure::coaxial_cylinders_outer_to_end,
+                    rm_viewfactor_coaxial_cylinders_outer_to_end,
+                    rm_viewfactor_coaxial_cylinders_outer_to_end_f32,
+                    [r_inner, r_outer, l]
+                );
+                e!(
+                    "annulus_to_coaxial_disk",
+                    c::disk_pairs::annulus_to_coaxial_disk,
+                    rm_viewfactor_annulus_to_coaxial_disk,
+                    rm_viewfactor_annulus_to_coaxial_disk_f32,
+                    [r_inner, r_outer, r2, h]
+                );
+                e5!(
+                    "annulus_to_coaxial_annulus",
+                    c::disk_pairs::annulus_to_coaxial_annulus,
+                    rm_viewfactor_annulus_to_coaxial_annulus,
+                    rm_viewfactor_annulus_to_coaxial_annulus_f32,
+                    [r1_inner, r1_outer, r2_inner, r2_outer, h]
+                );
+                e5!(
+                    "element_to_parallel_rectangle_offset",
+                    c::element_views::element_to_parallel_rectangle_offset,
+                    rm_viewfactor_element_to_parallel_rectangle_offset,
+                    rm_viewfactor_element_to_parallel_rectangle_offset_f32,
+                    [x0, x1, y0, y1, c]
+                );
+                e5!(
+                    "element_to_perpendicular_rectangle_offset",
+                    c::element_views::element_to_perpendicular_rectangle_offset,
+                    rm_viewfactor_element_to_perpendicular_rectangle_offset,
+                    rm_viewfactor_element_to_perpendicular_rectangle_offset_f32,
+                    [d, y0, y1, z0, z1]
+                );
+                e!(
+                    "element_to_parallel_disk_offset",
+                    c::element_views::element_to_parallel_disk_offset,
+                    rm_viewfactor_element_to_parallel_disk_offset,
+                    rm_viewfactor_element_to_parallel_disk_offset_f32,
+                    [r, h, e]
+                );
+                e!(
+                    "element_to_parallel_annulus_offset",
+                    c::element_views::element_to_parallel_annulus_offset,
+                    rm_viewfactor_element_to_parallel_annulus_offset,
+                    rm_viewfactor_element_to_parallel_annulus_offset_f32,
+                    [r_inner, r_outer, h, e]
+                );
+                e5!(
+                    "two_surface_exchange",
+                    c::relations::two_surface_exchange,
+                    rm_viewfactor_two_surface_exchange,
+                    rm_viewfactor_two_surface_exchange_f32,
+                    [e1, e2, a1, a2, f12]
+                );
+                e5!(
+                    "reradiating_exchange",
+                    c::relations::reradiating_exchange,
+                    rm_viewfactor_reradiating_exchange,
+                    rm_viewfactor_reradiating_exchange_f32,
+                    [e1, e2, a1, a2, f12]
+                );
+                e5!(
+                    "sphere_to_parallel_rectangle_offset",
+                    c::sphere_views::sphere_to_parallel_rectangle_offset,
+                    rm_viewfactor_sphere_to_parallel_rectangle_offset,
+                    rm_viewfactor_sphere_to_parallel_rectangle_offset_f32,
+                    [x0, x1, y0, y1, h]
+                );
+                e!(
+                    "sphere_to_coaxial_annulus",
+                    c::sphere_views::sphere_to_coaxial_annulus,
+                    rm_viewfactor_sphere_to_coaxial_annulus,
+                    rm_viewfactor_sphere_to_coaxial_annulus_f32,
+                    [r_inner, r_outer, h]
+                );
+                e!(
+                    "parallel_cylinders_unequal",
+                    c::tubes_2d::parallel_cylinders_unequal,
+                    rm_viewfactor_parallel_cylinders_unequal,
+                    rm_viewfactor_parallel_cylinders_unequal_f32,
+                    [r1, r2, d]
+                );
+                if name == "shielded_plates_exchange" {
+                    let f = pick!(
+                        $s,
+                        rm_viewfactor_shielded_plates_exchange,
+                        rm_viewfactor_shielded_plates_exchange_f32
+                    );
+                    let shields: u32 = a[3].to_f64().to_string().parse().expect("shield count");
+                    return Some(check(
+                        &["e1", "e2", "e_shield", "shields"],
+                        c::relations::shielded_plates_exchange(a[0], a[1], a[2], shields),
+                        &|out, d| {
+                            // SAFETY: out points to a live value; d is a live detail or null.
+                            unsafe { f(a[0], a[1], a[2], shields, out, d) }
+                        },
+                    ));
+                }
+                if name == "perpendicular_rectangles_offset" {
+                    let f = pick!(
+                        $s,
+                        rm_viewfactor_perpendicular_rectangles_offset,
+                        rm_viewfactor_perpendicular_rectangles_offset_f32
+                    );
+                    let r = |s: &[$t]| RmViewfactorRect {
+                        x0: s[0],
+                        x1: s[1],
+                        y0: s[2],
+                        y1: s[3],
+                    };
+                    let (r1, r2) = (r(&a[0..4]), r(&a[4..8]));
+                    for (k, field) in [(0, "r1"), (1, "r2")] {
+                        check_null::<$t>(k, field, |out, d| {
+                            let p1 = if k == 0 {
+                                core::ptr::null()
+                            } else {
+                                &raw const r1
+                            };
+                            let p2 = if k == 1 {
+                                core::ptr::null()
+                            } else {
+                                &raw const r2
+                            };
+                            // SAFETY: the null rectangle is rejected; other pointers are live or null.
+                            unsafe { f(p1, p2, out, d) }
+                        });
+                    }
+                    return Some(check(
+                        &["r1", "r2"],
+                        c::offset_rectangles::perpendicular_rectangles_offset(
+                            rect_of(&r1),
+                            rect_of(&r2),
+                        ),
+                        &|out, d| {
+                            // SAFETY: r1 and r2 are live; out and d are live or null.
+                            unsafe { f(&r1, &r2, out, d) }
+                        },
+                    ));
+                }
+                if name == "sphere_to_triangle" {
+                    let f = pick!(
+                        $s,
+                        rm_viewfactor_sphere_to_triangle,
+                        rm_viewfactor_sphere_to_triangle_f32
+                    );
+                    let (p0, p1, p2) = ([a[0], a[1], a[2]], [a[3], a[4], a[5]], [a[6], a[7], a[8]]);
+                    for (k, field) in [(0, "p0"), (1, "p1"), (2, "p2")] {
+                        check_null::<$t>(k, field, |out, d| {
+                            let q = |i: usize, p: &[$t; 3]| {
+                                if i == k {
+                                    core::ptr::null()
+                                } else {
+                                    p.as_ptr()
+                                }
+                            };
+                            // SAFETY: the null point is rejected; other points have three readable elements.
+                            unsafe { f(q(0, &p0), q(1, &p1), q(2, &p2), out, d) }
+                        });
+                    }
+                    return Some(check(
+                        &["p0", "p1", "p2"],
+                        c::sphere_views::sphere_to_triangle(p0, p1, p2),
+                        &|out, d| {
+                            // SAFETY: each point has three readable elements; out and d are live or null.
+                            unsafe { f(p0.as_ptr(), p1.as_ptr(), p2.as_ptr(), out, d) }
+                        },
+                    ));
+                }
+                None
+            }
+        };
+    }
+    cone_table!(cones64, f64, f64);
+    cone_table!(cones32, f32, f32);
+    later_table!(rest64, f64, f64);
+    later_table!(rest32, f32, f32);
+    fn later64(name: &str, a: &[f64]) -> Option<Outcome> {
+        cones64(name, a).or_else(|| rest64(name, a))
+    }
+    fn later32(name: &str, a: &[f32]) -> Option<Outcome> {
+        cones32(name, a).or_else(|| rest32(name, a))
+    }
 
     /// Replays the rows of one later fixture file; returns the functions seen with their error kinds.
     fn replay_later<T: Bits>(
