@@ -76,6 +76,11 @@ Sphere-to-plane calls omit the sphere radius; the sphere must clear the plane.
 | `VIEWFACTOR.PLANE_TO_TUBE_ROW` | `d`: Tube diameter in L; finite and positive.<br>`s`: Center pitch in L; finite and at least d. | `rm_viewfactor_plane_to_tube_row` |
 | `VIEWFACTOR.STRIP_TO_CYLINDER` | `r`: Radius in L; finite and positive.<br>`b1`: Start coordinate from axis projection in L; finite.<br>`b2`: End coordinate in L; finite and greater than b1.<br>`c`: Axis-to-plane distance in L; finite and greater than r. | `rm_viewfactor_strip_to_cylinder` |
 | `VIEWFACTOR.PARALLEL_CYLINDERS_UNEQUAL` | `r1`: Source radius in L; finite and positive.<br>`r2`: Target radius in L; finite and positive.<br>`d`: Axis separation in L; finite and at least r1+r2. | `rm_viewfactor_parallel_cylinders_unequal` |
+| `VIEWFACTOR.CONE_LATERAL_TO_BASE` | `half_angle`: Half-angle at the apex in radians; finite, greater than 0 and less than pi/2. | `rm_viewfactor_cone_lateral_to_base` |
+| `VIEWFACTOR.CONE_LATERAL_TO_LATERAL` | `half_angle`: Half-angle at the apex in radians; finite, greater than 0 and less than pi/2. | `rm_viewfactor_cone_lateral_to_lateral` |
+| `VIEWFACTOR.FRUSTUM_END_TO_LATERAL` | `r_end`: Source end radius in L; finite and positive.<br>`r_other`: Other end radius in L; finite and positive.<br>`h`: Axial height in L; finite and positive. | `rm_viewfactor_frustum_end_to_lateral` |
+| `VIEWFACTOR.FRUSTUM_LATERAL_TO_END` | `r_end`: Target end radius in L; finite and positive.<br>`r_other`: Other end radius in L; finite and positive.<br>`h`: Axial height in L; finite and positive. | `rm_viewfactor_frustum_lateral_to_end` |
+| `VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL` | `r1`: One end radius in L; finite and positive.<br>`r2`: Other end radius in L; finite and positive.<br>`h`: Axial height in L; finite and positive. | `rm_viewfactor_frustum_lateral_to_lateral` |
 
 Rectangle ranges contain exactly four coordinates `(x0,x1,y0,y1)`. For the
 perpendicular pair, the second rectangle's x coordinates denote z. Triangle
