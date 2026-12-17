@@ -555,8 +555,8 @@ macro_rules! cone_table {
         }
     };
 }
-    macro_rules! later_table {
-        ($fname:ident, $t:ty, $s:ident) => {
+    macro_rules! later_a {
+        ($fname:ident, $t:ty, $s:ident, $next:ident) => {
             fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
                 use ricemath_viewfactor as c;
                 macro_rules! e {
@@ -631,6 +631,30 @@ macro_rules! cone_table {
                     rm_viewfactor_element_to_perpendicular_rectangle_offset_f32,
                     [d, y0, y1, z0, z1]
                 );
+                $next(name, a)
+            }
+        };
+    }
+    macro_rules! later_b {
+        ($fname:ident, $t:ty, $s:ident, $next:ident) => {
+            fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
+                use ricemath_viewfactor as c;
+                macro_rules! e {
+                    ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
+                        if name == $f {
+                            let c = pick!($s, $c64, $c32);
+                            return Some(ent!(c, $core, a, $names));
+                        }
+                    };
+                }
+                macro_rules! e5 {
+                    ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
+                        if name == $f {
+                            let c = pick!($s, $c64, $c32);
+                            return Some(ent5!(c, $core, a, $names));
+                        }
+                    };
+                }
                 e!(
                     "element_to_parallel_disk_offset",
                     c::element_views::element_to_parallel_disk_offset,
@@ -680,6 +704,30 @@ macro_rules! cone_table {
                     rm_viewfactor_parallel_cylinders_unequal_f32,
                     [r1, r2, d]
                 );
+                $next(name, a)
+            }
+        };
+    }
+    macro_rules! later_c {
+        ($fname:ident, $t:ty, $s:ident, $next:ident) => {
+            fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
+                use ricemath_viewfactor as c;
+                macro_rules! e {
+                    ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
+                        if name == $f {
+                            let c = pick!($s, $c64, $c32);
+                            return Some(ent!(c, $core, a, $names));
+                        }
+                    };
+                }
+                macro_rules! e5 {
+                    ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
+                        if name == $f {
+                            let c = pick!($s, $c64, $c32);
+                            return Some(ent5!(c, $core, a, $names));
+                        }
+                    };
+                }
                 if name == "shielded_plates_exchange" {
                     let f = pick!(
                         $s,
@@ -737,6 +785,30 @@ macro_rules! cone_table {
                         },
                     ));
                 }
+                $next(name, a)
+            }
+        };
+    }
+    macro_rules! later_d {
+        ($fname:ident, $t:ty, $s:ident, $next:ident) => {
+            fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
+                use ricemath_viewfactor as c;
+                macro_rules! e {
+                    ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
+                        if name == $f {
+                            let c = pick!($s, $c64, $c32);
+                            return Some(ent!(c, $core, a, $names));
+                        }
+                    };
+                }
+                macro_rules! e5 {
+                    ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
+                        if name == $f {
+                            let c = pick!($s, $c64, $c32);
+                            return Some(ent5!(c, $core, a, $names));
+                        }
+                    };
+                }
                 if name == "sphere_to_triangle" {
                     let f = pick!(
                         $s,
@@ -766,14 +838,26 @@ macro_rules! cone_table {
                         },
                     ));
                 }
-                None
+                $next(name, a)
             }
         };
     }
     cone_table!(cones64, f64, f64);
     cone_table!(cones32, f32, f32);
-    later_table!(rest64, f64, f64);
-    later_table!(rest32, f32, f32);
+    fn none64(_: &str, _: &[f64]) -> Option<Outcome> {
+        None
+    }
+    later_d!(rest64d, f64, f64, none64);
+    later_c!(rest64c, f64, f64, rest64d);
+    later_b!(rest64b, f64, f64, rest64c);
+    later_a!(rest64, f64, f64, rest64b);
+    fn none32(_: &str, _: &[f32]) -> Option<Outcome> {
+        None
+    }
+    later_d!(rest32d, f32, f32, none32);
+    later_c!(rest32c, f32, f32, rest32d);
+    later_b!(rest32b, f32, f32, rest32c);
+    later_a!(rest32, f32, f32, rest32b);
     fn later64(name: &str, a: &[f64]) -> Option<Outcome> {
         cones64(name, a).or_else(|| rest64(name, a))
     }
