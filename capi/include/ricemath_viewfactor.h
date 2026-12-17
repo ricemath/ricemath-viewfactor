@@ -130,12 +130,7 @@ int32_t rm_viewfactor_sphere_to_coaxial_annulus_f32(float r_inner, float r_outer
 /* 2D tubes */
 int32_t rm_viewfactor_parallel_cylinders_unequal(double r1, double r2, double d, double *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_parallel_cylinders_unequal_f32(float r1, float r2, float d, float *out, rm_viewfactor_error_detail *detail);
-int32_t rm_viewfactor_shielded_plates_exchange(double e1, double e2, double e_shield, uint32_t shields, double *out, rm_viewfactor_error_detail *detail);
-int32_t rm_viewfactor_sphere_to_triangle(const double *p0, const double *p1, const double *p2, double *out, rm_viewfactor_error_detail *detail);
-int32_t rm_viewfactor_gray_enclosure_heat_flows(size_t n, const double *f, size_t f_len, const double *area, size_t area_len, const double *emissivity, size_t emissivity_len, const double *eb, size_t eb_len, double *work, size_t work_len, double *q, size_t q_len, rm_viewfactor_error_detail *detail);
-int32_t rm_viewfactor_shielded_plates_exchange_f32(float e1, float e2, float e_shield, uint32_t shields, float *out, rm_viewfactor_error_detail *detail);
-int32_t rm_viewfactor_sphere_to_triangle_f32(const float *p0, const float *p1, const float *p2, float *out, rm_viewfactor_error_detail *detail);
-int32_t rm_viewfactor_gray_enclosure_heat_flows_f32(size_t n, const float *f, size_t f_len, const float *area, size_t area_len, const float *emissivity, size_t emissivity_len, const float *eb, size_t eb_len, float *work, size_t work_len, float *q, size_t q_len, rm_viewfactor_error_detail *detail);
+/* cones */
 int32_t rm_viewfactor_cone_lateral_to_base(double half_angle, double *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_cone_lateral_to_base_f32(float half_angle, float *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_cone_lateral_to_lateral(double half_angle, double *out, rm_viewfactor_error_detail *detail);
@@ -146,6 +141,12 @@ int32_t rm_viewfactor_frustum_lateral_to_end(double r_end, double r_other, doubl
 int32_t rm_viewfactor_frustum_lateral_to_end_f32(float r_end, float r_other, float h, float *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_frustum_lateral_to_lateral(double r1, double r2, double h, double *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_frustum_lateral_to_lateral_f32(float r1, float r2, float h, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_shielded_plates_exchange(double e1, double e2, double e_shield, uint32_t shields, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_sphere_to_triangle(const double *p0, const double *p1, const double *p2, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_gray_enclosure_heat_flows(size_t n, const double *f, size_t f_len, const double *area, size_t area_len, const double *emissivity, size_t emissivity_len, const double *eb, size_t eb_len, double *work, size_t work_len, double *q, size_t q_len, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_shielded_plates_exchange_f32(float e1, float e2, float e_shield, uint32_t shields, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_sphere_to_triangle_f32(const float *p0, const float *p1, const float *p2, float *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_gray_enclosure_heat_flows_f32(size_t n, const float *f, size_t f_len, const float *area, size_t area_len, const float *emissivity, size_t emissivity_len, const float *eb, size_t eb_len, float *work, size_t work_len, float *q, size_t q_len, rm_viewfactor_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
