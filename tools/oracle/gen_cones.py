@@ -1,10 +1,11 @@
 """Generate cone and frustum references with mpmath; never call the Rust implementation."""
+
 import argparse
 import pathlib
 import platform
 import runpy
-from typing import Any
 from importlib import import_module
+from typing import Any
 
 mp = import_module("mpmath")
 HERE = pathlib.Path(__file__).resolve().parent
