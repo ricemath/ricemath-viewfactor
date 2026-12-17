@@ -20,19 +20,19 @@ is
    function Cone_Lateral_To_Base (Half_Angle : Real) return Result is
       Checks : constant Result := Check_Half_Angle (Half_Angle);
    begin
-      if Checks.Kind /= Success then
-         return Checks;
-      end if;
-      return Finite_Value (Fn.Sin (Half_Angle));
+      return
+        (if Checks.Kind = Success
+         then Finite_Value (Fn.Sin (Half_Angle))
+         else Checks);
    end Cone_Lateral_To_Base;
 
    function Cone_Lateral_To_Lateral (Half_Angle : Real) return Result is
       Checks : constant Result := Check_Half_Angle (Half_Angle);
    begin
-      if Checks.Kind /= Success then
-         return Checks;
-      end if;
-      return Finite_Value (One - Fn.Sin (Half_Angle));
+      return
+        (if Checks.Kind = Success
+         then Finite_Value (One - Fn.Sin (Half_Angle))
+         else Checks);
    end Cone_Lateral_To_Lateral;
 
    --  F(end to lateral); the other end is checked by Coaxial_Disks.

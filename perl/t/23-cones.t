@@ -23,7 +23,7 @@ for my $case (
     my $double = Math::RiceMath::Viewfactor->can($name);
     my $single = Math::RiceMath::Viewfactor->can("${name}_f32");
     ok( abs( $double->(@args) - $single->(@args) ) < 1e-6, "$name f32 agrees with f64" );
-    my $error = dies { $double->( (-1) x @args ) };
+    my $error = dies { $single->( (-1) x @args ) };
     isa_ok( $error, ['Math::RiceMath::Viewfactor::Error::InvalidInput'], "$name refuses -1" );
 }
 
