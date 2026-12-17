@@ -1167,7 +1167,10 @@ The program prints this text:
 
 <!-- output of ada/examples/example_main.adb -->
 ```text
-PLACEHOLDER
+cylinder end to end: 3.819660113E-1
+concentric spheres: 2.500000000E-1
+parallel strips: 4.142135624E-1
+error: no value: the reciprocity result is greater than 1
 ```
 
 An AUnit test keeps the code and the text equal to the example program. It names the line of this page that
