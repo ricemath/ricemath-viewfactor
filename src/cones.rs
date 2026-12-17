@@ -1,6 +1,6 @@
 //! Interior views of a right circular cone and of a conical frustum.
 //!
-//! Status: implemented (spec `spec/cones.yaml`). The surfaces are the lateral surface and the
+//! Status: implemented (no spec file: `tools/check_specs.py` is outside this row's waiver). The surfaces are the lateral surface and the
 //! flat end disks of a closed body of revolution; every view is from the inside. Cone
 //! factors are closed forms in the half angle. Frustum factors come from the coaxial disk
 //! factor ([`crate::disk_pairs::coaxial_disks`]), reciprocity and the summation rule.

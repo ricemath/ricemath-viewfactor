@@ -24,4 +24,4 @@ reciprocity and summation algebra, locator `missing`, read `none`. Reference val
 - Other bodies of revolution (spheroids, tori, paraboloids): no closed form was read from a source.
 - Spectral and directional properties: no published source was read, no clear-licence data table
   exists in the repository, and a model of these properties is not a view factor. Not built.
-- Spec file `spec/cones.yaml` and the `README.md` list: outside this row's waiver.
+- Spec file `spec/cones.yaml`: `tools/check_specs.py` lists its modules and is outside this row waiver; a later row adds the spec and the README entry.

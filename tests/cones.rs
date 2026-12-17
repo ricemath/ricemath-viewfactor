@@ -6,7 +6,7 @@ use ricemath_viewfactor::cones::{
 };
 
 #[test]
-fn fixture_rows_match_mpmath() -> Result<(), Box<dyn std::error::Error>> {
+fn fixture_rows_match_mpmath() -> Result<(), Box<dyn core::error::Error>> {
     let text = std::fs::read_to_string("tests/fixtures/cones.tsv")?;
     let mut n = 0;
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
