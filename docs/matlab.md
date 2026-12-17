@@ -1443,6 +1443,8 @@ The gate does not run the MATLAB build, because it needs a MATLAB licence. Runni
 | `rm_viewfactor_coaxial_disks` | `coaxial_disks` | `r1, r2, h` | view factor |
 | `rm_viewfactor_concentric_cylinders` | `concentric_cylinders` | `r_inner, r_outer` | view factor |
 | `rm_viewfactor_concentric_spheres` | `concentric_spheres` | `r_inner, r_outer` | view factor |
+| `rm_viewfactor_cone_lateral_to_base` | `cone_lateral_to_base` | `half_angle` | view factor |
+| `rm_viewfactor_cone_lateral_to_lateral` | `cone_lateral_to_lateral` | `half_angle` | view factor |
 | `rm_viewfactor_crossed_strings` | `crossed_strings` | `crossed, uncrossed, w1` | view factor |
 | `rm_viewfactor_cylinder_end_to_end` | `cylinder_end_to_end` | `r, h` | view factor |
 | `rm_viewfactor_cylinder_end_to_side` | `cylinder_end_to_side` | `r, h` | view factor |
@@ -1457,6 +1459,9 @@ The gate does not run the MATLAB build, because it needs a MATLAB licence. Runni
 | `rm_viewfactor_element_to_perpendicular_rectangle` | `element_to_perpendicular_rectangle` | `a, b, c` | view factor |
 | `rm_viewfactor_element_to_perpendicular_rectangle_offset` | `element_to_perpendicular_rectangle_offset` | `d, y0, y1, z0, z1` | view factor |
 | `rm_viewfactor_element_to_sphere` | `element_to_sphere` | `r, d` | view factor |
+| `rm_viewfactor_frustum_end_to_lateral` | `frustum_end_to_lateral` | `r_end, r_other, h` | view factor |
+| `rm_viewfactor_frustum_lateral_to_end` | `frustum_lateral_to_end` | `r_end, r_other, h` | view factor |
+| `rm_viewfactor_frustum_lateral_to_lateral` | `frustum_lateral_to_lateral` | `r1, r2, h` | view factor |
 | `rm_viewfactor_gray_enclosure_heat_flows` | `gray_enclosure_heat_flows` | `n, f, area, emissivity, eb` | heat flow vector |
 | `rm_viewfactor_parallel_cylinders` | `parallel_cylinders` | `r, d` | view factor |
 | `rm_viewfactor_parallel_cylinders_unequal` | `parallel_cylinders_unequal` | `r1, r2, d` | view factor |
