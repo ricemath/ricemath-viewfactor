@@ -561,3 +561,49 @@ export function strip_to_cylinder(r: number, b1: number, b2: number, c: number):
 export function parallel_cylinders_unequal(r1: number, r2: number, d: number): number {
   return call(() => engine().f64.parallelCylindersUnequal(r1, r2, d));
 }
+/** View factor from the inner lateral surface of a cone to its base.
+ * @customfunction CONE_LATERAL_TO_BASE
+ * @param half_angle Half angle in radians; finite and strictly between 0 and pi/2.
+ * @returns Dimensionless view factor.
+ */
+export function cone_lateral_to_base(half_angle: number): number {
+  return call(() => engine().f64.coneLateralToBase(half_angle));
+}
+/** View factor from the inner lateral surface of a cone to itself.
+ * @customfunction CONE_LATERAL_TO_LATERAL
+ * @param half_angle Half angle in radians; finite and strictly between 0 and pi/2.
+ * @returns Dimensionless view factor.
+ */
+export function cone_lateral_to_lateral(half_angle: number): number {
+  return call(() => engine().f64.coneLateralToLateral(half_angle));
+}
+/** View factor from one end disk of a frustum to its inner lateral surface.
+ * @customfunction FRUSTUM_END_TO_LATERAL
+ * @param r_end Radius of the source end in the shared length unit; finite and positive.
+ * @param r_other Radius of the other end in the shared length unit; finite and positive.
+ * @param h Distance between the ends in the shared length unit; finite and positive.
+ * @returns Dimensionless view factor.
+ */
+export function frustum_end_to_lateral(r_end: number, r_other: number, h: number): number {
+  return call(() => engine().f64.frustumEndToLateral(r_end, r_other, h));
+}
+/** View factor from the inner lateral surface of a frustum to one end disk.
+ * @customfunction FRUSTUM_LATERAL_TO_END
+ * @param r_end Radius of the target end in the shared length unit; finite and positive.
+ * @param r_other Radius of the other end in the shared length unit; finite and positive.
+ * @param h Distance between the ends in the shared length unit; finite and positive.
+ * @returns Dimensionless view factor.
+ */
+export function frustum_lateral_to_end(r_end: number, r_other: number, h: number): number {
+  return call(() => engine().f64.frustumLateralToEnd(r_end, r_other, h));
+}
+/** View factor from the inner lateral surface of a frustum to itself.
+ * @customfunction FRUSTUM_LATERAL_TO_LATERAL
+ * @param r1 Radius of one end in the shared length unit; finite and positive.
+ * @param r2 Radius of the other end in the shared length unit; finite and positive.
+ * @param h Distance between the ends in the shared length unit; finite and positive.
+ * @returns Dimensionless view factor.
+ */
+export function frustum_lateral_to_lateral(r1: number, r2: number, h: number): number {
+  return call(() => engine().f64.frustumLateralToLateral(r1, r2, h));
+}
