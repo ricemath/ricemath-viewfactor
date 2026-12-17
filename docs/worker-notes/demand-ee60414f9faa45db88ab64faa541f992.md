@@ -1,2 +1,3 @@
 Added release-ci.yml, wheels.yml shared call, .gitattributes, bash skip in tests/lint_gate.rs.
 Shared workflow inputs are unknown offline; no macos-13/14 and no i8 in repo.
+- 2026-12-17T16:18:16Z launcher: no commit for 61 s; 155 s elapsed. Files changed so far: .github/workflows/release-ci.yml, .github/workflows/wheels.yml, docs/worker-notes/demand-ee60414f9faa45db88ab64faa541f992.md, tests/lint_gate.rs.
