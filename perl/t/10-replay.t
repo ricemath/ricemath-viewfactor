@@ -26,6 +26,7 @@ is( $failures, 0, 'every R line has equal status kind, result bits and detail fi
 # Given the result file, when counted, then END and every function are covered.
 is( scalar @{$rows}, $end, 'R count equals END' );
 for my $name ( Replay::names() ) {
+
     # cones.tsv has no f32 file; 23-cones.t checks the f32 subs.
     for my $precision ( $name =~ /\A(?:cone|frustum)_/msx ? qw(f64) : qw(f64 f32) ) {
         ok( $seen->{"$precision:$name"}, "$precision $name has an R line" );
