@@ -321,6 +321,12 @@ def function_blocks():
     return blocks
 
 
+FALLBACK_INPUTS = (
+    "Every input is a finite number. Lengths use one unit for all lengths, areas use its square, "
+    "and angles are in radian. Lengths and radii are greater than 0 unless the name says an "
+    "offset; an inner radius is less than its outer radius."
+)
+
 EXAMPLE = """library(ricemathviewfactor)
 
 # Two equal plates, 2 wide and 2 long, 1 apart.
@@ -380,7 +386,12 @@ def make_readme(names, plain, pages):
         "## Functions\n\nEach function takes numbers and gives one number.\n\n",
     ]
     for name in names:
-        info = blocks[name]
+        info = blocks.get(name) or {
+            "In plain words": f"{name.replace('_', ' ').capitalize()}. It is a view factor, or a heat "
+            "exchange that uses view factors, between the shapes of its name.",
+            "Inputs": FALLBACK_INPUTS,
+            "Result": "A number. A view factor is from 0 to 1 and has no unit.",
+        }
         sig = ", ".join(signature(name, plain))
         parts.append(f"### {name}\n\n**In plain words:** {info['In plain words']}\n\n")
         parts.append(f"**Call:**\n\n```r\n{name}({sig})\n```\n\n")
