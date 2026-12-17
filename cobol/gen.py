@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_viewfactor.h"
 OUT = ROOT / "cobol/test/dispatch.cpy"
+EPS = 2.0**-52
 SPECIAL = {"summation_remainder", "parallel_rectangles_offset"}
 
 
@@ -67,8 +68,10 @@ def rows():
                 yield d["function"], args, kind, 0.0, 0.0, 0.0
                 continue
             o = float(d["o"])
-            scale = float(d.get("scale", abs(o)))
-            yield d["function"], args, 0, o, scale, float(d.get("k", 16))
+            if "k" in d:
+                yield d["function"], args, 0, o, float(d["scale"]), float(d["k"])
+            else:  # cones.tsv: the Rust test allows an absolute 1e-12
+                yield d["function"], args, 0, o, 1e-12 / EPS, 1.0
 
 
 def cases(path: Path) -> int:
