@@ -3,3 +3,4 @@
 - Why: retained review findings; earlier C/wasm work is already committed at the head.
 - 2026-12-17T07:48:37Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-df9e8c7c9f0145d881db296a5dbbe540.md, python/tests/test_threads.py.
 - 2026-12-17T07:49:38Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-df9e8c7c9f0145d881db296a5dbbe540.md, python/tests/test_threads.py.
+- 2026-12-17T07:50:39Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-df9e8c7c9f0145d881db296a5dbbe540.md, python/tests/test_threads.py.
