@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 _gate_src=${BASH_SOURCE[0]}
 cd "${_gate_src%/*}/.."
@@ -516,6 +516,36 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go vet ./...
   go test -count=1 ./...
   go mod tidy -diff
+)
+
+step "Fortran: generated sources, fpm tests and the example of fortran/README.md"
+require_tool gfortran
+require_tool fpm
+python3 -I fortran/gen.py --check
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+(
+  tmp=$(mktemp -d)
+  trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
+  cp -r fortran/fpm.toml fortran/src fortran/test fortran/example "$tmp/"
+  lib="$PWD/target/release"
+  export LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  export RICEMATH_FIXTURES="$PWD/tests/fixtures"
+  fortran_flags=(-C "$tmp" --flag "-Wall -Wextra -Wno-compare-reals -Wno-unused-dummy-argument -Werror"
+    --c-flag "-Wall -Wextra -Werror -I$PWD/capi/include" --link-flag "-L$lib")
+  timeout 300 fpm test "${fortran_flags[@]}"
+  timeout 300 fpm run --example quickstart "${fortran_flags[@]}" > "$tmp/quickstart.log"
+  python3 -I - fortran/README.md fortran/example/quickstart.f90 "$tmp/quickstart.log" <<'FORTRAN_EXAMPLE'
+import sys
+from pathlib import Path
+
+page, code, log = (Path(name).read_text(encoding="utf-8") for name in sys.argv[1:4])
+# fpm writes its own progress lines around the output of the program.
+output = "".join(line + "\n" for line in log.splitlines()
+                 if line.startswith(("plate to plate:", "outer sphere", "invalid_input:")))
+if f"```fortran\n{code}```" not in page or not output or f"```text\n{output}```" not in page:
+    print("gate: ERROR: the example of fortran/README.md differs from the program", file=sys.stderr)
+    raise SystemExit(1)
+FORTRAN_EXAMPLE
 )
 
 . ada/gate.sh
