@@ -3,9 +3,9 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_viewfactor::{
-    Error, Float, Rect, cylinder_enclosure as cyl, disk_pairs as dp, element_views as ev,
-    offset_rectangles as off, rectangle_pairs as rp, relations as rel, sphere_views as sv,
-    strips_2d as st, tubes_2d as tb, cones as cn,
+    Error, Float, Rect, cones as cn, cylinder_enclosure as cyl, disk_pairs as dp,
+    element_views as ev, offset_rectangles as off, rectangle_pairs as rp, relations as rel,
+    sphere_views as sv, strips_2d as st, tubes_2d as tb,
 };
 use ricemath_viewfactor_capi::{RmViewfactorErrorDetail, fault_of};
 

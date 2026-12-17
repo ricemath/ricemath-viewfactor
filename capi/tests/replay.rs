@@ -151,14 +151,10 @@ mod replay_tests {
 
     macro_rules! ent {
         ($c:ident, $core:path, $a:ident, [$n0:ident]) => {
-            check(
-                &[stringify!($n0)],
-                $core($a[0]),
-                &|out, d| {
-                    // SAFETY: out points to a live value; d is a live detail or null.
-                    unsafe { $c($a[0], out, d) }
-                },
-            )
+            check(&[stringify!($n0)], $core($a[0]), &|out, d| {
+                // SAFETY: out points to a live value; d is a live detail or null.
+                unsafe { $c($a[0], out, d) }
+            })
         };
         ($c:ident, $core:path, $a:ident, [$n0:ident, $n1:ident]) => {
             check(
