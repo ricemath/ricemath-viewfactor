@@ -49,7 +49,7 @@ my $have_lib = $have_ffi
     && eval { require Math::RiceMath::Viewfactor::FFI; Math::RiceMath::Viewfactor::FFI::library(); 1 };
 
 SKIP: {
-    skip 'FFI::Platypus 2.00 is not installed', scalar @pairs if !$have_ffi;
+    skip 'FFI::Platypus 2.00 is not installed',              scalar @pairs if !$have_ffi;
     skip 'C library not found: set RICEMATH_VIEWFACTOR_LIB', scalar @pairs if !$have_lib;
 
     # Given each example, when it runs, then its output equals the text block after it.
