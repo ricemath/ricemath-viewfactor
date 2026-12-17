@@ -712,22 +712,6 @@ macro_rules! cone_table {
         ($fname:ident, $t:ty, $s:ident, $next:ident) => {
             fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
                 use ricemath_viewfactor as c;
-                macro_rules! e {
-                    ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
-                        if name == $f {
-                            let c = pick!($s, $c64, $c32);
-                            return Some(ent!(c, $core, a, $names));
-                        }
-                    };
-                }
-                macro_rules! e5 {
-                    ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
-                        if name == $f {
-                            let c = pick!($s, $c64, $c32);
-                            return Some(ent5!(c, $core, a, $names));
-                        }
-                    };
-                }
                 if name == "shielded_plates_exchange" {
                     let f = pick!(
                         $s,
@@ -793,22 +777,6 @@ macro_rules! cone_table {
         ($fname:ident, $t:ty, $s:ident, $next:ident) => {
             fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
                 use ricemath_viewfactor as c;
-                macro_rules! e {
-                    ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
-                        if name == $f {
-                            let c = pick!($s, $c64, $c32);
-                            return Some(ent!(c, $core, a, $names));
-                        }
-                    };
-                }
-                macro_rules! e5 {
-                    ($f:literal, $core:path, $c64:ident, $c32:ident, $names:tt) => {
-                        if name == $f {
-                            let c = pick!($s, $c64, $c32);
-                            return Some(ent5!(c, $core, a, $names));
-                        }
-                    };
-                }
                 if name == "sphere_to_triangle" {
                     let f = pick!(
                         $s,
