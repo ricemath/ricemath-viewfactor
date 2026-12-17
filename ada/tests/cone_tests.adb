@@ -45,10 +45,17 @@ package body Cone_Tests is
       end if;
    end Eval_Single;
 
+   function Cell (T : Rd.Table; Row : Positive; Name : String) return String;
+   function Cell (T : Rd.Table; Row : Positive; Name : String) return String is
+   begin
+      return T.Rows (Row) (Rd.Col (T, Name));
+   end Cell;
+
    --  Cone rows have one argument; "-" marks the two that are absent.
    function Argument (T : Rd.Table; Row, Index : Positive) return Long_Float;
    function Argument (T : Rd.Table; Row, Index : Positive) return Long_Float is
-      Text : constant String := Rd.Cell (T, Row, "a" & "123" (Index));
+      Text : constant String := Cell
+          (T, Row, (case Index is when 1 => "a1", when 2 => "a2", when others => "a3"));
    begin
       return (if Rd.Is_Absent (Text) then 0.0 else Rd.Number (Text));
    end Argument;
@@ -60,11 +67,11 @@ package body Cone_Tests is
       Assert (Natural (T.Rows.Length) = 25, "row count");
       for I in 1 .. Natural (T.Rows.Length) loop
          declare
-            Name    : constant String := Rd.Cell (T, I, "function");
+            Name    : constant String := Cell (T, I, "function");
             X       : constant Long_Float := Argument (T, I, 1);
             Y       : constant Long_Float := Argument (T, I, 2);
             Z       : constant Long_Float := Argument (T, I, 3);
-            Want    : constant Long_Float := Rd.Number (Rd.Cell (T, I, "o"));
+            Want    : constant Long_Float := Rd.Number (Cell (T, I, "o"));
             Message : constant String := Name & Positive'Image (I);
          begin
             if Single_Kind then
@@ -108,11 +115,13 @@ package body Cone_Tests is
       Assert (Got.Failure.Name = Name, "field " & Name);
    end Check;
 
+   type Values is array (Positive range <>) of Long_Float;
+
    procedure Errors (Object : in out Test) is
       pragma Unreferenced (Object);
       Nan : constant Long_Float := Rd.Number ("nan");
    begin
-      for Bad of Rd.Numbers'[0.0, -1.0, Nan, 2.0] loop
+      for Bad of Values'[0.0, -1.0, Nan, 2.0] loop
          Check (D.Cone_Lateral_To_Base (Bad), "half_angle");
          Check (D.Cone_Lateral_To_Lateral (Bad), "half_angle");
       end loop;
