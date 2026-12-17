@@ -233,7 +233,7 @@ package body Doc_Tests is
          Count := Count + 1;
       end loop;
       Ada.Directories.End_Search (Search);
-      Assert (Count = 9, "expected 9 generic function packages");
+      Assert (Count = 10, "expected 10 generic function packages");
    end Every_Function_Has_A_Section;
 
    procedure Alire_Fields (Object : in out Test) is

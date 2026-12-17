@@ -2,6 +2,7 @@ with Ada.Command_Line;
 with AUnit.Reporter.Text, AUnit.Run, AUnit.Test_Caller, AUnit.Test_Suites;
 with Foundation_Tests, Fixture_Tests, Cylinder_Tests, View_Tests;
 with Relation_Tests, Sphere_Tests, Two_D_Tests, Doc_Tests;
+with Cone_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
@@ -13,6 +14,7 @@ procedure Run_Tests is
    package SC is new AUnit.Test_Caller (Sphere_Tests.Test);
    package TC is new AUnit.Test_Caller (Two_D_Tests.Test);
    package DC is new AUnit.Test_Caller (Doc_Tests.Test);
+   package KC is new AUnit.Test_Caller (Cone_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -81,6 +83,10 @@ procedure Run_Tests is
            ("doc functions", Doc_Tests.Every_Function_Has_A_Section'Access));
       Result.Add_Test
         (DC.Create ("alire fields", Doc_Tests.Alire_Fields'Access));
+      Result.Add_Test (KC.Create ("cone f64", Cone_Tests.Fixtures'Access));
+      Result.Add_Test
+        (KC.Create ("cone f32", Cone_Tests.Single_Precision'Access));
+      Result.Add_Test (KC.Create ("cone errors", Cone_Tests.Errors'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

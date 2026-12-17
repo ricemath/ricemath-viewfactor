@@ -62,6 +62,11 @@ my @functions = (
     [ 'plane_to_tube_row',                         'd s' ],
     [ 'strip_to_cylinder',                         'r b1 b2 c' ],
     [ 'parallel_cylinders_unequal',                'r1 r2 d' ],
+    [ 'cone_lateral_to_base',                      'half_angle' ],
+    [ 'cone_lateral_to_lateral',                   'half_angle' ],
+    [ 'frustum_end_to_lateral',                    'r_end r_other h' ],
+    [ 'frustum_lateral_to_end',                    'r_end r_other h' ],
+    [ 'frustum_lateral_to_lateral',                'r1 r2 h' ],
 );
 
 for my $row (@functions) {
@@ -183,7 +188,7 @@ Version v0.1.1.
 
 =head1 DESCRIPTION
 
-A view factor is the share of radiation that leaves one surface and lands on another. This module calculates view factors, exchange factors and enclosure heat flows. It calls the verified Rust core through the C<ricemath-viewfactor-capi> C shared library via L<FFI::Platypus>. It provides 45 functions in double and single precision. Use one length unit in each call. Areas use its square. Angles are in radians. View factors and exchange factors have no unit.
+A view factor is the share of radiation that leaves one surface and lands on another. This module calculates view factors, exchange factors and enclosure heat flows. It calls the verified Rust core through the C<ricemath-viewfactor-capi> C shared library via L<FFI::Platypus>. It provides 50 functions in double and single precision. Use one length unit in each call. Areas use its square. Angles are in radians. View factors and exchange factors have no unit.
 
 =head1 INSTALLATION
 
@@ -556,6 +561,46 @@ Two long parallel round rods have different radii. How much of the radiation tha
 =head2 parallel_cylinders_unequal_f32
 
 C<< parallel_cylinders_unequal_f32($r1, $r2, $d) >>. Single precision: use the inputs, limits, return type and errors of L</parallel_cylinders_unequal>. In that example, replace C<parallel_cylinders_unequal> with C<parallel_cylinders_unequal_f32>.
+
+=head2 cone_lateral_to_base
+
+From the side wall of a closed cone to its base disk. Call: C<< cone_lateral_to_base($half_angle) >>. C<< half_angle >> is the half angle at the apex in radians, above 0 and below pi/2. Result: the view factor, with no unit. Errors: C<< Math::RiceMath::Viewfactor::Error::InvalidInput >> (its C<< field >> gives the first bad input) and C<< Math::RiceMath::Viewfactor::Error::NoValue >>. Example: C<< printf "f64: %.6f\n", cone_lateral_to_base(0.5); >>.
+
+=head2 cone_lateral_to_base_f32
+
+C<< cone_lateral_to_base_f32($half_angle) >>. Single precision: use the inputs, limits, return type and errors of L</cone_lateral_to_base>.
+
+=head2 cone_lateral_to_lateral
+
+From the side wall of a closed cone to itself. Call: C<< cone_lateral_to_lateral($half_angle) >>. C<< half_angle >> is the half angle at the apex in radians, above 0 and below pi/2. Result: the view factor, with no unit. Errors: C<< Math::RiceMath::Viewfactor::Error::InvalidInput >> (its C<< field >> gives the first bad input) and C<< Math::RiceMath::Viewfactor::Error::NoValue >>. Example: C<< printf "f64: %.6f\n", cone_lateral_to_lateral(0.5); >>.
+
+=head2 cone_lateral_to_lateral_f32
+
+C<< cone_lateral_to_lateral_f32($half_angle) >>. Single precision: use the inputs, limits, return type and errors of L</cone_lateral_to_lateral>.
+
+=head2 frustum_end_to_lateral
+
+From one end disk of a closed frustum to its side wall. Call: C<< frustum_end_to_lateral($r_end, $r_other, $h) >>. The radii and the axial height are lengths in one unit, finite and above 0. Result: the view factor, with no unit. Errors: C<< Math::RiceMath::Viewfactor::Error::InvalidInput >> (its C<< field >> gives the first bad input) and C<< Math::RiceMath::Viewfactor::Error::NoValue >>. Example: C<< printf "f64: %.6f\n", frustum_end_to_lateral(1, 2, 1); >>.
+
+=head2 frustum_end_to_lateral_f32
+
+C<< frustum_end_to_lateral_f32($r_end, $r_other, $h) >>. Single precision: use the inputs, limits, return type and errors of L</frustum_end_to_lateral>.
+
+=head2 frustum_lateral_to_end
+
+From the side wall of a closed frustum to one end disk. Call: C<< frustum_lateral_to_end($r_end, $r_other, $h) >>. The radii and the axial height are lengths in one unit, finite and above 0. Result: the view factor, with no unit. Errors: C<< Math::RiceMath::Viewfactor::Error::InvalidInput >> (its C<< field >> gives the first bad input) and C<< Math::RiceMath::Viewfactor::Error::NoValue >>. Example: C<< printf "f64: %.6f\n", frustum_lateral_to_end(1, 2, 1); >>.
+
+=head2 frustum_lateral_to_end_f32
+
+C<< frustum_lateral_to_end_f32($r_end, $r_other, $h) >>. Single precision: use the inputs, limits, return type and errors of L</frustum_lateral_to_end>.
+
+=head2 frustum_lateral_to_lateral
+
+From the side wall of a closed frustum to itself. Call: C<< frustum_lateral_to_lateral($r1, $r2, $h) >>. The radii and the axial height are lengths in one unit, finite and above 0. Result: the view factor, with no unit. Errors: C<< Math::RiceMath::Viewfactor::Error::InvalidInput >> (its C<< field >> gives the first bad input) and C<< Math::RiceMath::Viewfactor::Error::NoValue >>. Example: C<< printf "f64: %.6f\n", frustum_lateral_to_lateral(1, 2, 1); >>.
+
+=head2 frustum_lateral_to_lateral_f32
+
+C<< frustum_lateral_to_lateral_f32($r1, $r2, $h) >>. Single precision: use the inputs, limits, return type and errors of L</frustum_lateral_to_lateral>.
 
 =head1 ERRORS
 

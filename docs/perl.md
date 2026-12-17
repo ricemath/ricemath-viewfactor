@@ -1516,6 +1516,16 @@ f32: 0.1694
 
 - **Method:** It uses a closed form for two cylinders of different radius.
 
+### Cones and frusta
+
+Views from the inside of a closed cone or conical frustum. The half angle is in radians, above 0 and below pi/2; the radii and height are above 0 in one length unit.
+
+- `cone_lateral_to_base` / `cone_lateral_to_base_f32` `($half_angle)`: From the side wall of a closed cone to its base disk.
+- `cone_lateral_to_lateral` / `cone_lateral_to_lateral_f32` `($half_angle)`: From the side wall of a closed cone to itself.
+- `frustum_end_to_lateral` / `frustum_end_to_lateral_f32` `($r_end, $r_other, $h)`: From one end disk of a closed frustum to its side wall.
+- `frustum_lateral_to_end` / `frustum_lateral_to_end_f32` `($r_end, $r_other, $h)`: From the side wall of a closed frustum to one end disk.
+- `frustum_lateral_to_lateral` / `frustum_lateral_to_lateral_f32` `($r1, $r2, $h)`: From the side wall of a closed frustum to itself.
+
 ## Errors
 
 A call that fails throws an exception. Catch it with `eval`, save `$@` at once, and use `->isa` to find the kind:
