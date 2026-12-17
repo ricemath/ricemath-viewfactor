@@ -33,6 +33,14 @@ fn check_half_angle<T: Float>(alpha: T) -> Result<(), Error> {
 ///
 /// [`Error::InvalidInput`] for `half_angle` not finite, not above 0, or not below `pi/2`.
 ///
+/// # Usage
+///
+/// Use for the inside of a closed cone or frustum with flat ends.
+///
+/// # See also
+///
+/// [`crate::disk_pairs::coaxial_disks`] gives the end-to-end disk factor.
+///
 /// # Examples
 ///
 /// ```
@@ -49,6 +57,18 @@ pub fn cone_lateral_to_base<T: Float>(half_angle: T) -> Result<T, Error> {
 ///
 /// `F = 1 - sin(alpha)` by the summation rule. Domain, units and errors as for
 /// [`cone_lateral_to_base`].
+///
+/// # Usage
+///
+/// Use for the inside of a closed cone or frustum with flat ends.
+///
+/// # See also
+///
+/// [`crate::disk_pairs::coaxial_disks`] gives the end-to-end disk factor.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an input outside the domain; [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Examples
 ///
@@ -86,6 +106,14 @@ fn frustum_parts<T: Float>(r_end: T, r_other: T, h: T) -> Result<(T, T), Error> 
 /// [`Error::InvalidInput`] naming `r_end`, `r_other` or `h` (checked in this order);
 /// [`Error::NoValue`] for a nonfinite result.
 ///
+/// # Usage
+///
+/// Use for the inside of a closed cone or frustum with flat ends.
+///
+/// # See also
+///
+/// [`crate::disk_pairs::coaxial_disks`] gives the end-to-end disk factor.
+///
 /// # Examples
 ///
 /// ```
@@ -105,6 +133,18 @@ pub fn frustum_end_to_lateral<T: Float>(r_end: T, r_other: T, h: T) -> Result<T,
 /// `s = sqrt(h^2 + (r_end - r_other)^2)`. Domain, units and errors as for
 /// [`frustum_end_to_lateral`].
 ///
+/// # Usage
+///
+/// Use for the inside of a closed cone or frustum with flat ends.
+///
+/// # See also
+///
+/// [`crate::disk_pairs::coaxial_disks`] gives the end-to-end disk factor.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an input outside the domain; [`Error::NoValue`] for a nonfinite result.
+///
 /// # Examples
 ///
 /// ```
@@ -122,6 +162,18 @@ pub fn frustum_lateral_to_end<T: Float>(r_end: T, r_other: T, h: T) -> Result<T,
 ///
 /// `F = 1 - F(lateral to end 1) - F(lateral to end 2)` (summation rule). Domain, units and
 /// errors as for [`frustum_end_to_lateral`] (`r1`, `r2` in place of `r_end`, `r_other`).
+///
+/// # Usage
+///
+/// Use for the inside of a closed cone or frustum with flat ends.
+///
+/// # See also
+///
+/// [`crate::disk_pairs::coaxial_disks`] gives the end-to-end disk factor.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an input outside the domain; [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Examples
 ///
