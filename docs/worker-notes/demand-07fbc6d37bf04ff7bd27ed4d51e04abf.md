@@ -4,3 +4,4 @@
 - pytest-bdd does not apply (project rules), so prove the criteria with a small Rust test in tests/.
 - Why: clippy, check_lints.py and tools/gate.sh must pass unchanged.
 - 2026-12-17T05:13:19Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-07fbc6d37bf04ff7bd27ed4d51e04abf.md, tests/lint_baseline.rs.
+- 2026-12-17T05:14:19Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-07fbc6d37bf04ff7bd27ed4d51e04abf.md, tests/lint_baseline.rs.
