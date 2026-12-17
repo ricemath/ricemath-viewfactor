@@ -1057,6 +1057,42 @@ R : constant Ricemath_Viewfactor.Double.Result := P.Parallel_Cylinders_Unequal (
 
 Not in this language: gray_enclosure_heat_flows, concentric_spheres_batch, reciprocity_batch, two_surface_exchange_batch, batch_kernel
 
+### Cone_Lateral_To_Base
+The inside of a closed cone: the share from the side wall to the base disk.\
+**Call:** `Cone_Lateral_To_Base (Half_Angle)` from `Ricemath_Viewfactor.Double_Cones` or `Single_Cones`.\
+**Units:** The half angle at the apex is in radians, above 0 and below pi/2. The result has no unit.
+
+**Errors:** `Invalid_Input` names the first bad input. `No_Value` marks a result that is not finite.\
+**Example:** `Ricemath_Viewfactor.Double_Cones.Cone_Lateral_To_Base (0.5)`
+### Cone_Lateral_To_Lateral
+The inside of a closed cone: the share from the side wall to itself.\
+**Call:** `Cone_Lateral_To_Lateral (Half_Angle)` from `Ricemath_Viewfactor.Double_Cones` or `Single_Cones`.\
+**Units:** The half angle at the apex is in radians, above 0 and below pi/2. The result has no unit.
+
+**Errors:** `Invalid_Input` names the first bad input. `No_Value` marks a result that is not finite.\
+**Example:** `Ricemath_Viewfactor.Double_Cones.Cone_Lateral_To_Lateral (0.5)`
+### Frustum_End_To_Lateral
+The inside of a closed frustum: the share from one end disk to the side wall.\
+**Call:** `Frustum_End_To_Lateral (R_End, R_Other, H)` from `Ricemath_Viewfactor.Double_Cones` or `Single_Cones`.\
+**Units:** The radii and the axial height use one length unit and are above 0. The result has no unit.
+
+**Errors:** `Invalid_Input` names the first bad input. `No_Value` marks a result that is not finite.\
+**Example:** `Ricemath_Viewfactor.Double_Cones.Frustum_End_To_Lateral (1.0, 2.0, 1.0)`
+### Frustum_Lateral_To_End
+The inside of a closed frustum: the share from the side wall to one end disk.\
+**Call:** `Frustum_Lateral_To_End (R_End, R_Other, H)` from `Ricemath_Viewfactor.Double_Cones` or `Single_Cones`.\
+**Units:** The radii and the axial height use one length unit and are above 0. The result has no unit.
+
+**Errors:** `Invalid_Input` names the first bad input. `No_Value` marks a result that is not finite.\
+**Example:** `Ricemath_Viewfactor.Double_Cones.Frustum_Lateral_To_End (1.0, 2.0, 1.0)`
+### Frustum_Lateral_To_Lateral
+The inside of a closed frustum: the share from the side wall to itself.\
+**Call:** `Frustum_Lateral_To_Lateral (R1, R2, H)` from `Ricemath_Viewfactor.Double_Cones` or `Single_Cones`.\
+**Units:** The radii and the axial height use one length unit and are above 0. The result has no unit.
+
+**Errors:** `Invalid_Input` names the first bad input. `No_Value` marks a result that is not finite.\
+**Example:** `Ricemath_Viewfactor.Double_Cones.Frustum_Lateral_To_Lateral (1.0, 2.0, 1.0)`
+
 ## Errors
 
 A `Result` of kind `Invalid_Input` reports an input outside its domain, including NaN and infinity. Checks follow
@@ -1107,7 +1143,10 @@ The program prints this text:
 
 <!-- output of ada/examples/example_main.adb -->
 ```text
-PLACEHOLDER
+cylinder end to end: 3.819660113E-1
+concentric spheres: 2.500000000E-1
+parallel strips: 4.142135624E-1
+error: no value: the reciprocity result is greater than 1
 ```
 
 An AUnit test keeps the code and the text equal to the example program. It names the line of this page that
