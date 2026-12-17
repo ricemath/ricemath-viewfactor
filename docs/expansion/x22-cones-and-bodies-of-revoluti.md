@@ -25,3 +25,7 @@ reciprocity and summation algebra, locator `missing`, read `none`. Reference val
 - Spectral and directional properties: no published source was read, no clear-licence data table
   exists in the repository, and a model of these properties is not a view factor. Not built.
 - Spec file `spec/cones.yaml`: `tools/check_specs.py` lists its modules and is outside this row waiver; a later row adds the spec and the README entry.
+
+## Go port
+
+`go/cones.go` ports the five built functions (`ConeLateralToBase`, `ConeLateralToLateral`, `FrustumEndToLateral`, `FrustumLateralToEnd`, `FrustumLateralToLateral`). `go/cones_test.go` checks them against `tests/fixtures/cones.tsv` within 1e-12, the Rust rule.
