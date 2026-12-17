@@ -78,8 +78,8 @@ sub read_table {
         croak "bad native result line $line_number"
             if defined $end || @fields != 8 || $fields[0] ne 'R';
         croak "bad native precision at $line_number" if $fields[1] !~ /\Af(?:32|64)\z/msx;
-        croak "bad native function at $line_number" if $fields[2] !~ /\A[0-9]+\z/msx;
-        croak "bad native status at $line_number" if $fields[6] !~ /\A[0-9]+\z/msx;
+        croak "bad native function at $line_number"  if $fields[2] !~ /\A[0-9]+\z/msx;
+        croak "bad native status at $line_number"    if $fields[6] !~ /\A[0-9]+\z/msx;
         push @rows, \@fields;
     }
     croak 'native results have no END' if !defined $end;
