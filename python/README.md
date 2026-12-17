@@ -153,6 +153,14 @@ The `_f32` form in each section has the same input limits and result meaning.
 - [`plane_to_tube_row`](#plane_to_tube_row): plane to a row of tubes.
 - [`strip_to_cylinder`](#strip_to_cylinder): strip to a cylinder.
 
+**Cones and frusta**
+
+- [`cone_lateral_to_base`](#cone_lateral_to_base): cone side to its base.
+- [`cone_lateral_to_lateral`](#cone_lateral_to_lateral): cone side to itself.
+- [`frustum_end_to_lateral`](#frustum_end_to_lateral): frustum end to its side.
+- [`frustum_lateral_to_end`](#frustum_lateral_to_end): frustum side to an end.
+- [`frustum_lateral_to_lateral`](#frustum_lateral_to_lateral): frustum side to itself.
+
 **Enclosure rules and gray surface exchange**
 
 - [`reciprocity`](#reciprocity): the view factor in the reverse direction.
@@ -1555,6 +1563,202 @@ Output:
 ```
 
 **Method:** It uses Hottel's crossed strings with lengths of open and crossed belts around the cylinders.
+
+### cone_lateral_to_base
+
+**In plain words:** How much of the radiation that leaves the inside of a closed cone's sloping side lands on its flat base?
+
+**Call:**
+
+`cone_lateral_to_base(half_angle: float) -> float`
+
+`cone_lateral_to_base_f32(half_angle: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `half_angle` | `float` | radian | Half angle at the apex of the cone. | Finite, greater than 0 and less than `pi / 2`. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit. The view is from the inside of a closed body.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres and the angle is in radians.
+
+```python
+import math
+
+import pyrmathviewfactor as vf
+
+print(f"{vf.cone_lateral_to_base(math.pi / 6):.6f}")
+```
+
+Output:
+
+```text
+0.500000
+```
+
+**Method:** It uses the closed form `sin(half_angle)`, from reciprocity and the summation rule.
+
+### cone_lateral_to_lateral
+
+**In plain words:** How much of the radiation that leaves the inside of a closed cone's sloping side lands on the sloping side again?
+
+**Call:**
+
+`cone_lateral_to_lateral(half_angle: float) -> float`
+
+`cone_lateral_to_lateral_f32(half_angle: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `half_angle` | `float` | radian | Half angle at the apex of the cone. | Finite, greater than 0 and less than `pi / 2`. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit. The view is from the inside of a closed body.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres and the angle is in radians.
+
+```python
+import math
+
+import pyrmathviewfactor as vf
+
+print(f"{vf.cone_lateral_to_lateral(math.pi / 6):.6f}")
+```
+
+Output:
+
+```text
+0.500000
+```
+
+**Method:** It uses `1 - sin(half_angle)`, from the summation rule.
+
+### frustum_end_to_lateral
+
+**In plain words:** How much of the radiation that leaves one flat end of a closed truncated cone lands on its sloping side?
+
+**Call:**
+
+`frustum_end_to_lateral(r_end: float, r_other: float, h: float) -> float`
+
+`frustum_end_to_lateral_f32(r_end: float, r_other: float, h: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r_end` | `float` | length | Radius of the end disk that is the source. | Finite and greater than 0. |
+| `r_other` | `float` | length | Radius of the other end disk. | Finite and greater than 0. |
+| `h` | `float` | length | Height of the frustum along its axis. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit. The view is from the inside of a closed body.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres and the angle is in radians.
+
+```python
+import math
+
+import pyrmathviewfactor as vf
+
+print(f"{vf.frustum_end_to_lateral(0.2, 0.1, 0.3):.6f}")
+```
+
+Output:
+
+```text
+0.927051
+```
+
+**Method:** It subtracts the coaxial disk view factor from 1 (summation rule).
+
+### frustum_lateral_to_end
+
+**In plain words:** How much of the radiation that leaves the sloping side of a closed truncated cone lands on one flat end?
+
+**Call:**
+
+`frustum_lateral_to_end(r_end: float, r_other: float, h: float) -> float`
+
+`frustum_lateral_to_end_f32(r_end: float, r_other: float, h: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r_end` | `float` | length | Radius of the end disk that is the source. | Finite and greater than 0. |
+| `r_other` | `float` | length | Radius of the other end disk. | Finite and greater than 0. |
+| `h` | `float` | length | Height of the frustum along its axis. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit. The view is from the inside of a closed body.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres and the angle is in radians.
+
+```python
+import math
+
+import pyrmathviewfactor as vf
+
+print(f"{vf.frustum_lateral_to_end(0.2, 0.1, 0.3):.6f}")
+```
+
+Output:
+
+```text
+0.390879
+```
+
+**Method:** It applies reciprocity to the end-to-side factor, with the area ratio of the surfaces.
+
+### frustum_lateral_to_lateral
+
+**In plain words:** How much of the radiation that leaves the sloping side of a closed truncated cone lands on the sloping side again?
+
+**Call:**
+
+`frustum_lateral_to_lateral(r1: float, r2: float, h: float) -> float`
+
+`frustum_lateral_to_lateral_f32(r1: float, r2: float, h: float) -> float`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r1` | `float` | length | Radius of one end disk. | Finite and greater than 0. |
+| `r2` | `float` | length | Radius of the other end disk. | Finite and greater than 0. |
+| `h` | `float` | length | Height of the frustum along its axis. | Finite and greater than 0. |
+
+**Result:** `float`. The view factor: a number from 0 to 1 with no unit. The view is from the inside of a closed body.
+
+**Errors:** `InvalidInputError` (`ValueError`) (with the name of the first bad input) when an input is not a finite number or is outside the range above. `NoValueError` (`ArithmeticError`) when the numbers are valid but the result is not a finite number. Correct the named input to meet the table limits. If valid dimensions cause an arithmetic failure, reduce extreme size ratios. For a 32-bit call, try the 64-bit form. The [number conversion rules](#number-types) and [general exceptions](#errors) also apply.
+
+**Example:** Lengths below are in metres and the angle is in radians.
+
+```python
+import math
+
+import pyrmathviewfactor as vf
+
+print(f"{vf.frustum_lateral_to_lateral(0.2, 0.1, 0.3):.6f}")
+```
+
+Output:
+
+```text
+0.534470
+```
+
+**Method:** It uses the summation rule: 1 minus the factors to both end disks.
 
 ### concentric_cylinders
 
