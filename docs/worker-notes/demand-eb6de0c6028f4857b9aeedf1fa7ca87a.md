@@ -1,0 +1,1 @@
+- Plan: make perl/ tests skip cleanly without C lib/results files; Makefile.PL NAME/VERSION_FROM; verify tarball build; keep gate green.
