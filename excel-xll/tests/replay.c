@@ -1,5 +1,7 @@
 /* Fixture replay, edge cases and C header coverage of the XLL harness. */
 #include "harness.h"
+#include "xll_abi.h"
+#include <minwindef.h>
 #include "ricemath_viewfactor.h"
 #include <libloaderapi.h>
 #include <limits.h>

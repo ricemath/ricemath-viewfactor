@@ -1,5 +1,7 @@
 /* Checks of the documented XLL interface and example. */
 #include "harness.h"
+#include "xll_abi.h"
+#include <minwindef.h>
 #include <libloaderapi.h>
 #include <stdio.h>
 #include <string.h>
