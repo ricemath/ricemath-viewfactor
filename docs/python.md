@@ -111,6 +111,11 @@ The `_f32` form calls the C f32 function. `parallel_rectangles_offset` and
 | `plane_to_tube_row`, `plane_to_tube_row_f32` | `rm_viewfactor_plane_to_tube_row`, `rm_viewfactor_plane_to_tube_row_f32` |
 | `strip_to_cylinder`, `strip_to_cylinder_f32` | `rm_viewfactor_strip_to_cylinder`, `rm_viewfactor_strip_to_cylinder_f32` |
 | `parallel_cylinders_unequal`, `parallel_cylinders_unequal_f32` | `rm_viewfactor_parallel_cylinders_unequal`, `rm_viewfactor_parallel_cylinders_unequal_f32` |
+| `cone_lateral_to_base`, `cone_lateral_to_base_f32` | `rm_viewfactor_cone_lateral_to_base`, `rm_viewfactor_cone_lateral_to_base_f32` |
+| `cone_lateral_to_lateral`, `cone_lateral_to_lateral_f32` | `rm_viewfactor_cone_lateral_to_lateral`, `rm_viewfactor_cone_lateral_to_lateral_f32` |
+| `frustum_end_to_lateral`, `frustum_end_to_lateral_f32` | `rm_viewfactor_frustum_end_to_lateral`, `rm_viewfactor_frustum_end_to_lateral_f32` |
+| `frustum_lateral_to_end`, `frustum_lateral_to_end_f32` | `rm_viewfactor_frustum_lateral_to_end`, `rm_viewfactor_frustum_lateral_to_end_f32` |
+| `frustum_lateral_to_lateral`, `frustum_lateral_to_lateral_f32` | `rm_viewfactor_frustum_lateral_to_lateral`, `rm_viewfactor_frustum_lateral_to_lateral_f32` |
 | `summation_remainder`, `summation_remainder_f32` | `rm_viewfactor_summation_remainder`, `rm_viewfactor_summation_remainder_f32` |
 | `shielded_plates_exchange`, `shielded_plates_exchange_f32` | `rm_viewfactor_shielded_plates_exchange`, `rm_viewfactor_shielded_plates_exchange_f32` |
 | `sphere_to_triangle`, `sphere_to_triangle_f32` | `rm_viewfactor_sphere_to_triangle`, `rm_viewfactor_sphere_to_triangle_f32` |

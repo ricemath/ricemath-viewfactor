@@ -7,7 +7,8 @@ use File::Find;
 use File::Temp qw(tempfile);
 use FindBin    qw($Bin);
 use Pod::Checker;
-use lib "$Bin/../lib";
+use lib "$Bin/../lib", "$Bin/lib";
+use Replay;
 use Math::RiceMath::Viewfactor::FFI;
 
 sub read_text {
@@ -63,7 +64,7 @@ unlike( $code, qr/\$[\w:]*VERSION\b/msx, 'SYNOPSIS calculates results' );
 
 # Given a native library, when executing the extracted code, then it prints results.
 SKIP: {
-    skip 'no native library: SYNOPSIS execution', 2 if !$native;
+    skip Replay::library_skip_reason(), 2 if !$native;
     my ( $fh, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$fh} $code or croak "SYNOPSIS: $!";
     close $fh         or croak "SYNOPSIS: $!";

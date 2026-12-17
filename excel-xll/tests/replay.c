@@ -1,7 +1,13 @@
-/* Included by the harness so the fixed gate builds the replay in the same translation unit. */
-#include <stdlib.h>
-#include <inttypes.h>
+/* Fixture replay, edge cases and C header coverage of the XLL harness. */
+#include "harness.h"
+#include "xll_abi.h"
+#include <minwindef.h>
+#include "ricemath_viewfactor.h"
 #include <limits.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #define PARAM_B double
 #define PARAM_BB double, double
 #define PARAM_BBB PARAM_BB, double
@@ -152,7 +158,7 @@ static unsigned int replay_line(HMODULE library, char **f, unsigned int *skipped
     if (status == 0) { ++valid[number]; }
     return same_result(got, want, outputs, status) ? 0U : 1U;
 }
-static void replay(HMODULE library, const char *path) {
+void replay(HMODULE library, const char *path) {
     FILE *input = fopen(path, "r"); check(input != NULL, "missing results file");
     if (input == NULL) { return; }
     char line[131072]; unsigned int rows = 0; unsigned int total = 0; unsigned int skipped = 0;
@@ -177,7 +183,7 @@ static void replay(HMODULE library, const char *path) {
     }
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences\n", rows, skipped, differences);
 }
-static void coverage(void) {
+void coverage(void) {
     FILE *header = fopen("capi/include/ricemath_viewfactor.h","r");
     check(header != NULL,"C header coverage"); if (header == NULL) { return; }
     char line[2048];
@@ -188,12 +194,12 @@ static void coverage(void) {
         if (end == NULL) { continue; } *end = 0;
         if (strstr(name,"_f32") != NULL || strcmp(name,"error_kind") == 0) { continue; }
         size_t i = 0;
-        while (i < sizeof(registered_names)/sizeof(registered_names[0]) && strcmp(name,registered_names[i]) != 0) { ++i; }
-        if (i == sizeof(registered_names)/sizeof(registered_names[0])) { (void)fprintf(stderr,"missing row: rm_viewfactor_%s\n",name); ++failures; }
+        while (i < registered_count && strcmp(name,registered_names[i]) != 0) { ++i; }
+        if (i == registered_count) { (void)fprintf(stderr,"missing row: rm_viewfactor_%s\n",name); ++failures; }
     }
     check(ferror(header) == 0,"header read"); check(fclose(header) == 0,"header close");
 }
-static void edge_cases(HMODULE library) {
+void edge_cases(HMODULE library) {
     double a[9] = {0.5,0.5,0.5,0}; XLOPER12 v[6] = {0}; XLOPER12 cells[4];
     const double invalid[] = {-1,0.5,4294967296.0};
     for (size_t i = 0; i < 3; ++i) { a[3] = invalid[i]; check(same_result(invoke(library,"shielded_plates_exchange",a,v),a,0,1),"checked shield integer"); }

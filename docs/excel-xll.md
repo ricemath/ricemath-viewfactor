@@ -189,9 +189,9 @@ installed with `--platform=win64 --enable=warning,style,performance,portability
 reason: `// NOLINT(<check>): <reason>` or
 `// cppcheck-suppress <id> ; <reason>`. This row adds no lint configuration.
 
-The fixed gate builds a single harness translation unit. `harness.c` includes
-`replay.c` and `docs.c`, so the document check runs with the existing harness
-without a separate link command. It checks every registered Excel id in the
+The gate compiles `harness.c`, `replay.c` and `docs.c` as separate translation
+units and links them into one harness. `harness.h` declares what they share.
+The harness checks every registered Excel id in the
 function table and compares this example's lines with exported UDF results.
 It prints the first differing line and exits with a failure on mismatch,
 missing document, missing marker, or missing function row.

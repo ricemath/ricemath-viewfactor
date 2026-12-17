@@ -11,6 +11,8 @@ use Symbol     qw(gensym);
 use lib "$Bin/lib";
 use Replay;
 
+my $skip = Replay::library_skip_reason();
+plan( skip_all => $skip ) if defined $skip;
 plan( skip_all => 'RICEMATH_VIEWFACTOR_RESULTS is not set: native results file absent' )
     if !defined $ENV{RICEMATH_VIEWFACTOR_RESULTS};
 my $path = $ENV{RICEMATH_VIEWFACTOR_RESULTS}

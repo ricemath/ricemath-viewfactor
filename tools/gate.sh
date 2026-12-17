@@ -651,6 +651,13 @@ cp -R perl/. "$perl_build/"
 (cd "$perl_build" && perl Makefile.PL && make distcheck && make dist)
 tar -xzf "$perl_build/Math-RiceMath-Viewfactor-v0.1.1.tar.gz" -C "$perl_unpack"
 (cd "$perl_unpack/Math-RiceMath-Viewfactor-v0.1.1" && perl Makefile.PL && RICEMATH_VIEWFACTOR_LIB="$perl_lib" make test)
+# Given no library and no variable, when make test runs, then it passes and names the reason.
+(cd "$perl_unpack/Math-RiceMath-Viewfactor-v0.1.1" \
+  && env -u RICEMATH_VIEWFACTOR_LIB -u RICEMATH_VIEWFACTOR_RESULTS -u LD_LIBRARY_PATH make test) \
+  > "$perl_unpack/no-library.log" 2>&1 || { cat "$perl_unpack/no-library.log"; fail "Perl tarball tests fail without the C library"; }
+cat "$perl_unpack/no-library.log"
+grep -q 'skipped: C library not found: set RICEMATH_VIEWFACTOR_LIB' "$perl_unpack/no-library.log" \
+  || fail "Perl tarball tests do not print the library skip reason"
 
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
@@ -791,12 +798,12 @@ EOF
 "$XLL_CC" -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -c -o target/xll/synch_compat.o target/xll/synch_compat.c
 # Keep the XLL and harness independent of a separate MinGW GCC runtime DLL.
 $XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" target/xll/synch_compat.o $NATIVE -o target/xll/ricemath_viewfactor.xll
-$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" target/xll/synch_compat.o $NATIVE -o target/xll/harness.exe
+$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c "$XLL_LIB" target/xll/synch_compat.o $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
 XLL_INCLUDE="$(dirname "$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")")/include"
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- \
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c -- \
   --target=x86_64-w64-mingw32 -std=c11 -idirafter "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
-cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/docs.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_viewfactor.xll target/xll/fixture_results.tsv tests/fixtures

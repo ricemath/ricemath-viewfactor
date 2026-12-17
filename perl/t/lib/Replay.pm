@@ -59,6 +59,16 @@ my @table = (
     [ 'frustum_lateral_to_lateral',                [] ],
 );
 
+# Why a test that needs the C library must skip, or nothing when it can run.
+sub library_skip_reason {
+    require Math::RiceMath::Viewfactor::FFI;
+    return 'FFI::Platypus is not installed'
+        if !Math::RiceMath::Viewfactor::FFI::available();
+    return if eval { Math::RiceMath::Viewfactor::FFI::library(); 1 };
+    return 'C library not found: set RICEMATH_VIEWFACTOR_LIB; get the library from '
+        . 'https://github.com/ricemath/ricemath-viewfactor/releases';
+}
+
 sub names {
     return map { $_->[0] } @table;
 }

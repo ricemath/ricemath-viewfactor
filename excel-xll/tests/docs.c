@@ -1,4 +1,10 @@
-/* Included by the harness to check the documented XLL interface and example. */
+/* Checks of the documented XLL interface and example. */
+#include "harness.h"
+#include "xll_abi.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stdio.h>
+#include <string.h>
 static const char *const documented_ids[] = {
 #define UDF(name, id, shape, help) "| `VIEWFACTOR." #id "` |",
 #include "udf_list.h"
@@ -27,7 +33,8 @@ static int example_line(HMODULE library, const char *procedure, const char *form
 }
 static int read_doc_line(FILE *document, char *line, size_t capacity) {
     if (fgets(line, (int)capacity, document) == NULL) { return 0; }
-    line[strcspn(line, "\r\n")] = '\0';
+    char *end = strpbrk(line, "\r\n");
+    if (end != NULL) { *end = '\0'; }
     return 1;
 }
 static int compare_doc_line(FILE *document, const char *expected, size_t number) {
@@ -76,7 +83,7 @@ static void check_doc_contents(FILE *document, char example[4][256]) {
         }
     }
 }
-static void test_docs(HMODULE library) {
+void test_docs(HMODULE library) {
     char example[4][256] = {{0}};
     int valid = example_line(library, "xll_cylinder_end_to_end", "VIEWFACTOR.CYLINDER_END_TO_END(2,3)",
                              2.0, 3.0, 1, example[0], sizeof(example[0]));

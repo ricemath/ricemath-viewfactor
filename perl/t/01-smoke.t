@@ -3,6 +3,9 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use FindBin qw($Bin);
+use lib "$Bin/lib";
+use Replay;
 use Math::RiceMath::Viewfactor::FFI;
 
 # Given each platform name, when listing library files, then the extension matches.
@@ -31,7 +34,8 @@ is( [ Math::RiceMath::Viewfactor::FFI::library_names('linux') ],
     local $ENV{RICEMATH_VIEWFACTOR_LIB} = '/nonexistent/ricemath/library.so';
     my $error = dies { Math::RiceMath::Viewfactor::FFI::library() };
     isa_ok( $error, ['Math::RiceMath::Viewfactor::Error::LibraryNotFound'], 'error class' );
-    like( "$error", qr/RICEMATH_VIEWFACTOR_LIB/msx, 'message names the variable' );
+    like( "$error", qr/RICEMATH_VIEWFACTOR_LIB/msx,            'message names the variable' );
+    like( "$error", qr{/nonexistent/ricemath/library[.]so}msx, 'message names the missing path' );
 }
 
 # Given no library anywhere, when loading, then the message names the release page.
@@ -54,7 +58,7 @@ my $live = Math::RiceMath::Viewfactor::FFI::available() && eval {
     1;
 };
 if ( !$live ) {
-    diag 'FFI::Platypus or the native library is missing: live FFI calls skipped';
+    diag 'live FFI calls skipped: ' . ( Replay::library_skip_reason() // 'library did not load' );
 }
 else {
     require Math::RiceMath::Viewfactor;
