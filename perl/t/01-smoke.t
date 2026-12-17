@@ -34,7 +34,7 @@ is( [ Math::RiceMath::Viewfactor::FFI::library_names('linux') ],
     local $ENV{RICEMATH_VIEWFACTOR_LIB} = '/nonexistent/ricemath/library.so';
     my $error = dies { Math::RiceMath::Viewfactor::FFI::library() };
     isa_ok( $error, ['Math::RiceMath::Viewfactor::Error::LibraryNotFound'], 'error class' );
-    like( "$error", qr/RICEMATH_VIEWFACTOR_LIB/msx, 'message names the variable' );
+    like( "$error", qr/RICEMATH_VIEWFACTOR_LIB/msx,            'message names the variable' );
     like( "$error", qr{/nonexistent/ricemath/library[.]so}msx, 'message names the missing path' );
 }
 
