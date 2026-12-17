@@ -280,6 +280,11 @@ scalars!(
     (plane_to_tube_row, plane_to_tube_row_f32, ricemath_viewfactor::tubes_2d::plane_to_tube_row, d, s);
     (strip_to_cylinder, strip_to_cylinder_f32, ricemath_viewfactor::tubes_2d::strip_to_cylinder, r, b1, b2, c);
     (parallel_cylinders_unequal, parallel_cylinders_unequal_f32, ricemath_viewfactor::tubes_2d::parallel_cylinders_unequal, r1, r2, d);
+    (cone_lateral_to_base, cone_lateral_to_base_f32, ricemath_viewfactor::cones::cone_lateral_to_base, half_angle);
+    (cone_lateral_to_lateral, cone_lateral_to_lateral_f32, ricemath_viewfactor::cones::cone_lateral_to_lateral, half_angle);
+    (frustum_end_to_lateral, frustum_end_to_lateral_f32, ricemath_viewfactor::cones::frustum_end_to_lateral, r_end, r_other, h);
+    (frustum_lateral_to_end, frustum_lateral_to_end_f32, ricemath_viewfactor::cones::frustum_lateral_to_end, r_end, r_other, h);
+    (frustum_lateral_to_lateral, frustum_lateral_to_lateral_f32, ricemath_viewfactor::cones::frustum_lateral_to_lateral, r1, r2, h);
 );
 
 /// The forms with rectangles, slices, points or a count, in one float type.
