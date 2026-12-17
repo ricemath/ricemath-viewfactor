@@ -48,10 +48,10 @@ is
       declare
          To_Other : constant Result := Disks.Coaxial_Disks (R_End, R_Other, H);
       begin
-         if To_Other.Kind /= Success then
-            return To_Other;
-         end if;
-         return Finite_Value (One - To_Other.Value);
+         return
+           (if To_Other.Kind = Success
+            then Finite_Value (One - To_Other.Value)
+            else To_Other);
       end;
    end Frustum_End_To_Lateral;
 
@@ -62,12 +62,12 @@ is
    function Frustum_Lateral_To_End (R_End, R_Other, H : Real) return Result is
       E : constant Result := Frustum_End_To_Lateral (R_End, R_Other, H);
    begin
-      if E.Kind /= Success then
-         return E;
-      end if;
       return
-        Finite_Value
-          (R_End * R_End * E.Value / Lateral_Sum (R_End, R_Other, H));
+        (if E.Kind = Success
+         then
+           Finite_Value
+             (R_End * R_End * E.Value / Lateral_Sum (R_End, R_Other, H))
+         else E);
    end Frustum_Lateral_To_End;
 
    function Frustum_Lateral_To_Lateral (R1, R2, H : Real) return Result is

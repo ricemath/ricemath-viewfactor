@@ -9,8 +9,7 @@ use Math::RiceMath::Viewfactor::FFI ();
 my $have_lib = eval { require FFI::Platypus; Math::RiceMath::Viewfactor::FFI::library(); 1 };
 plan( skip_all => 'FFI::Platypus or the C library is not available' ) if !$have_lib;
 
-# Given each cone and frustum sub, when called, then f32 agrees with f64 (which 10-replay.t
-# compares with the Rust results).
+# Given each cone and frustum sub, then f32 agrees with f64 (10-replay.t checks f64 vs Rust).
 for my $case (
     [ 'cone_lateral_to_base',       0.5 ],
     [ 'cone_lateral_to_lateral',    0.5 ],

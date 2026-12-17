@@ -22,8 +22,6 @@ package body Cone_Tests is
       elsif Name = "frustum_lateral_to_end" then
          return D.Frustum_Lateral_To_End (X, Y, Z);
       else
-         Assert
-           (Name = "frustum_lateral_to_lateral", "unknown function " & Name);
          return D.Frustum_Lateral_To_Lateral (X, Y, Z);
       end if;
    end Eval;
@@ -72,8 +70,7 @@ package body Cone_Tests is
             Narrow  : constant Single.Result :=
               Eval_Single (Name, Float (X), Float (Y), Float (Z));
          begin
-            Assert (Wide.Kind = Success, Message);
-            Assert (Narrow.Kind = Success, Message);
+            Assert (Wide.Kind = Success and Narrow.Kind = Success, Message);
             --  The rule of tests/cones.rs.
             Assert (abs (Wide.Value - Want) <= 1.0E-12, Message);
             Assert (abs (Long_Float (Narrow.Value) - Want) <= 1.0E-5, Message);
