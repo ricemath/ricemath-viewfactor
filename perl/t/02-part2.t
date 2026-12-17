@@ -53,10 +53,15 @@ is( [ sort @Math::RiceMath::Viewfactor::EXPORT_OK ],
                 plane_to_tube_row
                 strip_to_cylinder
                 parallel_cylinders_unequal
+                cone_lateral_to_base
+                cone_lateral_to_lateral
+                frustum_end_to_lateral
+                frustum_lateral_to_end
+                frustum_lateral_to_lateral
             )
         )
     ],
-    'all 90 names are exportable'
+    'all 100 names are exportable'
 );
 
 # Given fixture inputs, when called through Perl, then bits match one native Rust run

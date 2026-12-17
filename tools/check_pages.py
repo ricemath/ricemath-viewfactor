@@ -15,7 +15,7 @@ LANGS = [
         f"R (under construction)|{U}r;Perl|docs/perl.md;Java (under construction)|{U}java;"
         "Ada|docs/ada.md;"
         f"Kotlin (under construction)|{U}kotlin;"
-        f"Fortran (under construction)|{U}fortran;MATLAB and Octave|docs/matlab.md;"
+        "Fortran|fortran/README.md;MATLAB and Octave|docs/matlab.md;"
         f"C# and .NET (under construction)|{U}csharp;Excel|docs/excel.md;"
         f"PHP (under construction)|{U}php;Swift (under construction)|{U}swift;"
         f"Visual Basic (under construction)|{U}vb"

@@ -52,6 +52,11 @@ my @table = (
     [ 'sphere_to_coaxial_annulus',                 [] ],
     [ 'sphere_to_triangle',                        [] ],
     [ 'parallel_cylinders_unequal',                [] ],
+    [ 'cone_lateral_to_base',                      [] ],
+    [ 'cone_lateral_to_lateral',                   [] ],
+    [ 'frustum_end_to_lateral',                    [] ],
+    [ 'frustum_lateral_to_end',                    [] ],
+    [ 'frustum_lateral_to_lateral',                [] ],
 );
 
 # Why a test that needs the C library must skip, or nothing when it can run.
@@ -176,9 +181,6 @@ sub compare_rows {
     $failures = 0;
     for my $row ( @{$rows} ) {
         my ( $precision, $number, $case ) = @{$row}[ 1 .. 3 ];
-
-        # Cone and frustum numbers are C and wasm bindings; this package does not export them.
-        next if $number >= @table;
         my $name = $table[$number][0];
         $seen{"$precision:$name"}++;
         my @got  = outcome($row);
