@@ -196,6 +196,7 @@ mod replay_tests {
     #[rustfmt::skip]
 macro_rules! table {
     ($fname:ident, $t:ty, $s:ident) => {
+        #[expect(clippy::too_many_lines, reason = "one flat table of function names, one line each")]
         fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
             use ricemath_viewfactor as c;
             macro_rules! e {
