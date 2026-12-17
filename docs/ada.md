@@ -1064,7 +1064,6 @@ The inside of a closed cone: the share from the side wall to the base disk.\
 
 **Errors:** `Invalid_Input` names the first bad input. `No_Value` marks a result that is not finite.\
 **Example:** `Ricemath_Viewfactor.Double_Cones.Cone_Lateral_To_Base (0.5)`
-
 ### Cone_Lateral_To_Lateral
 The inside of a closed cone: the share from the side wall to itself.\
 **Call:** `Cone_Lateral_To_Lateral (Half_Angle)` from `Ricemath_Viewfactor.Double_Cones` or `Single_Cones`.\
@@ -1072,7 +1071,6 @@ The inside of a closed cone: the share from the side wall to itself.\
 
 **Errors:** `Invalid_Input` names the first bad input. `No_Value` marks a result that is not finite.\
 **Example:** `Ricemath_Viewfactor.Double_Cones.Cone_Lateral_To_Lateral (0.5)`
-
 ### Frustum_End_To_Lateral
 The inside of a closed frustum: the share from one end disk to the side wall.\
 **Call:** `Frustum_End_To_Lateral (R_End, R_Other, H)` from `Ricemath_Viewfactor.Double_Cones` or `Single_Cones`.\
@@ -1080,7 +1078,6 @@ The inside of a closed frustum: the share from one end disk to the side wall.\
 
 **Errors:** `Invalid_Input` names the first bad input. `No_Value` marks a result that is not finite.\
 **Example:** `Ricemath_Viewfactor.Double_Cones.Frustum_End_To_Lateral (1.0, 2.0, 1.0)`
-
 ### Frustum_Lateral_To_End
 The inside of a closed frustum: the share from the side wall to one end disk.\
 **Call:** `Frustum_Lateral_To_End (R_End, R_Other, H)` from `Ricemath_Viewfactor.Double_Cones` or `Single_Cones`.\
@@ -1088,7 +1085,6 @@ The inside of a closed frustum: the share from the side wall to one end disk.\
 
 **Errors:** `Invalid_Input` names the first bad input. `No_Value` marks a result that is not finite.\
 **Example:** `Ricemath_Viewfactor.Double_Cones.Frustum_Lateral_To_End (1.0, 2.0, 1.0)`
-
 ### Frustum_Lateral_To_Lateral
 The inside of a closed frustum: the share from the side wall to itself.\
 **Call:** `Frustum_Lateral_To_Lateral (R1, R2, H)` from `Ricemath_Viewfactor.Double_Cones` or `Single_Cones`.\
