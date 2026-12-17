@@ -9,6 +9,8 @@ use File::Find;
 use version ();
 use File::Spec;
 use FindBin qw($Bin);
+use lib "$Bin/lib";
+use Replay;
 
 my $root = File::Spec->catdir( $Bin, File::Spec->updir );
 
@@ -94,7 +96,14 @@ elsif ( -e File::Spec->catfile( $root, File::Spec->updir, '.git' ) ) {
     fail('CPAN workflow exists');
 }
 
-ok( lives { require Math::RiceMath::Viewfactor; 1 },          'Math::RiceMath::Viewfactor loads' );
+# Without the C library the module loads with its functions stubbed, so VERSION is still checked.
+{
+    no warnings 'redefine';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- Test stub.
+    my $native = !defined Replay::library_skip_reason();
+    local *Math::RiceMath::Viewfactor::FFI::available
+        = $native ? \&Math::RiceMath::Viewfactor::FFI::available : sub { return 0; };
+    ok( lives { require Math::RiceMath::Viewfactor; 1 }, 'Math::RiceMath::Viewfactor loads' );
+}
 ok( version::is_strict($Math::RiceMath::Viewfactor::VERSION), 'VERSION is strict' );
 is( $Math::RiceMath::Viewfactor::VERSION, "v$version", 'VERSION equals Cargo.toml' )
     if defined $version;

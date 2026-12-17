@@ -5,11 +5,15 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use File::Spec;
-use FindBin                    qw($Bin);
-use Math::RiceMath::Viewfactor ();
+use FindBin qw($Bin);
+use lib "$Bin/lib";
+use Replay;
 
 plan( skip_all => 'repository checkout required' )
     if !-e File::Spec->catfile( $Bin, File::Spec->updir, File::Spec->updir, '.git' );
+my $skip = Replay::library_skip_reason();
+plan( skip_all => $skip ) if defined $skip;
+require Math::RiceMath::Viewfactor;
 
 sub read_text {
     my ($path) = @_;

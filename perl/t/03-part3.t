@@ -4,20 +4,15 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use FindBin                    qw($Bin);
-use Math::RiceMath::Viewfactor ();
+use FindBin qw($Bin);
+use lib "$Bin/lib";
+use Replay;
 
-sub native_skip_reason {
-    return 'RICEMATH_VIEWFACTOR_RESULTS is not set: native results file absent'
-        if !defined $ENV{RICEMATH_VIEWFACTOR_RESULTS};
-    require Math::RiceMath::Viewfactor::FFI;
-    return 'FFI::Platypus is not installed'
-        if !Math::RiceMath::Viewfactor::FFI::available();
-    return if eval { Math::RiceMath::Viewfactor::FFI::library(); 1 };
-    return 'C library not found: set RICEMATH_VIEWFACTOR_LIB';
-}
-my $skip = native_skip_reason();
+my $skip = Replay::library_skip_reason();
+$skip //= 'RICEMATH_VIEWFACTOR_RESULTS is not set: native results file absent'
+    if !defined $ENV{RICEMATH_VIEWFACTOR_RESULTS};
 plan( skip_all => $skip ) if defined $skip;
+require Math::RiceMath::Viewfactor;
 
 my @names = qw(
     reciprocity parallel_rectangles perpendicular_rectangles
