@@ -82,7 +82,7 @@ const RECT_PAIR: [&str; 8] = ["x0", "x1", "y0", "y1", "x0", "x1", "y0", "y1"];
 // Argument names of the functions that this part calls; `None` is a number of a later part.
 fn arg_names(function: u32) -> Option<&'static [&'static str]> {
     Some(match function {
-        3 => &["r1", "r2", "h"],
+        3 | 49 => &["r1", "r2", "h"],
         4 => &["r1", "r_inner", "r_outer", "h"],
         5..=9 | 22 => &["r", "h"],
         1 | 20 | 21 => &["a", "b", "c"],
@@ -116,7 +116,6 @@ fn arg_names(function: u32) -> Option<&'static [&'static str]> {
         44 => &["r1", "r2", "d"],
         45 | 46 => &["half_angle"],
         47 | 48 => &["r_end", "r_other", "h"],
-        49 => &["r1", "r2", "h"],
         _ => return None,
     })
 }
