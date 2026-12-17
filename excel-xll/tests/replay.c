@@ -3,7 +3,6 @@
 #include "xll_abi.h"
 #include <minwindef.h>
 #include "ricemath_viewfactor.h"
-#include <libloaderapi.h>
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>

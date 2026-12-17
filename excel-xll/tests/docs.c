@@ -33,7 +33,8 @@ static int example_line(HMODULE library, const char *procedure, const char *form
 }
 static int read_doc_line(FILE *document, char *line, size_t capacity) {
     if (fgets(line, (int)capacity, document) == NULL) { return 0; }
-    line[strcspn(line, "\r\n")] = '\0';
+    char *end = strpbrk(line, "\r\n");
+    if (end != NULL) { *end = '\0'; }
     return 1;
 }
 static int compare_doc_line(FILE *document, const char *expected, size_t number) {
