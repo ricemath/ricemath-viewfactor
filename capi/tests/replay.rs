@@ -557,6 +557,7 @@ macro_rules! cone_table {
 }
     macro_rules! later_table {
         ($fname:ident, $t:ty, $s:ident) => {
+            #[expect(clippy::too_many_lines, reason = "one flat name-to-function dispatch table")]
             fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
                 use ricemath_viewfactor as c;
                 macro_rules! e {
