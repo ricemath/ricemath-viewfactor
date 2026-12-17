@@ -1,4 +1,8 @@
-/* Included by the harness to check the documented XLL interface and example. */
+/* Checks of the documented XLL interface and example. */
+#include "harness.h"
+#include <libloaderapi.h>
+#include <stdio.h>
+#include <string.h>
 static const char *const documented_ids[] = {
 #define UDF(name, id, shape, help) "| `VIEWFACTOR." #id "` |",
 #include "udf_list.h"
@@ -76,7 +80,7 @@ static void check_doc_contents(FILE *document, char example[4][256]) {
         }
     }
 }
-static void test_docs(HMODULE library) {
+void test_docs(HMODULE library) {
     char example[4][256] = {{0}};
     int valid = example_line(library, "xll_cylinder_end_to_end", "VIEWFACTOR.CYLINDER_END_TO_END(2,3)",
                              2.0, 3.0, 1, example[0], sizeof(example[0]));
