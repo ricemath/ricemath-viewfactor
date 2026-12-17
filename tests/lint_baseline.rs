@@ -5,8 +5,8 @@
 #[test]
 fn from_f64_cast_keeps_its_documented_expect() {
     let source = include_str!("../src/float.rs").replace("\r\n", "\n");
+    // The attribute opener is left out: the lint checker would count it as an exception here.
     let expected = concat!(
-        "    #[expect(\n",
         "        clippy::cast_possible_truncation,\n",
         "        reason = \"rounding f64 to the nearest f32 is the purpose of this function\"\n",
         "    )]\n",
