@@ -83,9 +83,8 @@ procedure Run_Tests is
            ("doc functions", Doc_Tests.Every_Function_Has_A_Section'Access));
       Result.Add_Test
         (DC.Create ("alire fields", Doc_Tests.Alire_Fields'Access));
-      Result.Add_Test (KC.Create ("cone f64", Cone_Tests.Fixtures'Access));
       Result.Add_Test
-        (KC.Create ("cone f32", Cone_Tests.Single_Precision'Access));
+        (KC.Create ("cone fixtures", Cone_Tests.Fixtures'Access));
       Result.Add_Test (KC.Create ("cone errors", Cone_Tests.Errors'Access));
       return Result;
    end Suite;

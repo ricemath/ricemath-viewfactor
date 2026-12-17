@@ -45,74 +45,41 @@ package body Cone_Tests is
       end if;
    end Eval_Single;
 
-   function Cell (T : Rd.Table; Row : Positive; Name : String) return String;
-   function Cell (T : Rd.Table; Row : Positive; Name : String) return String is
-   begin
-      return T.Rows (Row) (Rd.Col (T, Name));
-   end Cell;
+   function Field (T : Rd.Table; Row : Positive; Name : String) return String
+   is (T.Rows (Row) (Rd.Col (T, Name)));
 
    --  Cone rows have one argument; "-" marks the two that are absent.
-   function Argument (T : Rd.Table; Row, Index : Positive) return Long_Float;
-   function Argument (T : Rd.Table; Row, Index : Positive) return Long_Float is
-      Text : constant String :=
-        Cell
-          (T,
-           Row,
-           (case Index is
-              when 1      => "a1",
-              when 2      => "a2",
-              when others => "a3"));
-   begin
-      return (if Rd.Is_Absent (Text) then 0.0 else Rd.Number (Text));
-   end Argument;
+   function Number
+     (T : Rd.Table; Row : Positive; Name : String) return Long_Float
+   is (if Rd.Is_Absent (Field (T, Row, Name))
+       then 0.0
+       else Rd.Number (Field (T, Row, Name)));
 
-   procedure Replay_Rows (Single_Kind : Boolean);
-   procedure Replay_Rows (Single_Kind : Boolean) is
+   procedure Fixtures (Object : in out Test) is
+      pragma Unreferenced (Object);
       T : constant Rd.Table := Rd.Read (Path);
    begin
       Assert (Natural (T.Rows.Length) = 25, "row count");
       for I in 1 .. Natural (T.Rows.Length) loop
          declare
-            Name    : constant String := Cell (T, I, "function");
-            X       : constant Long_Float := Argument (T, I, 1);
-            Y       : constant Long_Float := Argument (T, I, 2);
-            Z       : constant Long_Float := Argument (T, I, 3);
-            Want    : constant Long_Float := Rd.Number (Cell (T, I, "o"));
+            Name    : constant String := Field (T, I, "function");
+            X       : constant Long_Float := Number (T, I, "a1");
+            Y       : constant Long_Float := Number (T, I, "a2");
+            Z       : constant Long_Float := Number (T, I, "a3");
+            Want    : constant Long_Float := Number (T, I, "o");
             Message : constant String := Name & Positive'Image (I);
+            Wide    : constant Double.Result := Eval (Name, X, Y, Z);
+            Narrow  : constant Single.Result :=
+              Eval_Single (Name, Float (X), Float (Y), Float (Z));
          begin
-            if Single_Kind then
-               declare
-                  Got : constant Single.Result :=
-                    Eval_Single (Name, Float (X), Float (Y), Float (Z));
-               begin
-                  Assert (Got.Kind = Success, Message);
-                  Assert
-                    (abs (Long_Float (Got.Value) - Want) <= 1.0E-5, Message);
-               end;
-            else
-               declare
-                  Got : constant Double.Result := Eval (Name, X, Y, Z);
-               begin
-                  Assert (Got.Kind = Success, Message);
-                  --  The rule of tests/cones.rs.
-                  Assert (abs (Got.Value - Want) <= 1.0E-12, Message);
-               end;
-            end if;
+            Assert (Wide.Kind = Success, Message);
+            Assert (Narrow.Kind = Success, Message);
+            --  The rule of tests/cones.rs.
+            Assert (abs (Wide.Value - Want) <= 1.0E-12, Message);
+            Assert (abs (Long_Float (Narrow.Value) - Want) <= 1.0E-5, Message);
          end;
       end loop;
-   end Replay_Rows;
-
-   procedure Fixtures (Object : in out Test) is
-      pragma Unreferenced (Object);
-   begin
-      Replay_Rows (False);
    end Fixtures;
-
-   procedure Single_Precision (Object : in out Test) is
-      pragma Unreferenced (Object);
-   begin
-      Replay_Rows (True);
-   end Single_Precision;
 
    procedure Check (Got : Double.Result; Name : String);
    procedure Check (Got : Double.Result; Name : String) is

@@ -3,14 +3,10 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Math::RiceMath::Viewfactor ();
+use Math::RiceMath::Viewfactor      ();
+use Math::RiceMath::Viewfactor::FFI ();
 
-my $have_lib = eval {
-    require FFI::Platypus;
-    require Math::RiceMath::Viewfactor::FFI;
-    Math::RiceMath::Viewfactor::FFI::library();
-    1;
-};
+my $have_lib = eval { require FFI::Platypus; Math::RiceMath::Viewfactor::FFI::library(); 1 };
 plan( skip_all => 'FFI::Platypus or the C library is not available' ) if !$have_lib;
 
 # Given each cone and frustum sub, when called, then f32 agrees with f64 (which 10-replay.t

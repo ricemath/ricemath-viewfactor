@@ -15,7 +15,6 @@ package body Doc_Tests is
 
    Page : constant String := "docs/ada.md";
 
-   function Read (Path : String) return Lines;
    function Read (Path : String) return Lines is
       File   : Ada.Text_IO.File_Type;
       Result : Lines;
@@ -28,7 +27,6 @@ package body Doc_Tests is
       return Result;
    end Read;
 
-   function Split (Text : String) return Lines;
    function Split (Text : String) return Lines is
       Result : Lines;
       First  : Positive := Text'First;
@@ -45,8 +43,6 @@ package body Doc_Tests is
       return Result;
    end Split;
 
-   function Block
-     (Doc : Lines; Marker : String; First : out Positive) return Lines;
    --  Return the lines after Marker and the next fence, up to the closing
    --  fence. First is set to the page line number of the first of them.
    function Block
@@ -68,8 +64,6 @@ package body Doc_Tests is
       return Result;
    end Block;
 
-   function Difference
-     (Have : Lines; First : Positive; Want : Lines) return Natural;
    --  Return the page line number of the first line of Want that the block
    --  does not hold, or 0 when the block equals Want.
    function Difference
@@ -92,7 +86,6 @@ package body Doc_Tests is
    function Message (Line : Positive) return String
    is (Page & ": output line" & Positive'Image (Line) & " differs");
 
-   function Marked_Code return Lines;
    function Marked_Code return Lines is
       Source : constant Lines := Read ("ada/examples/doc_example.adb");
       Result : Lines;
@@ -159,7 +152,7 @@ package body Doc_Tests is
           (Doc, "<!-- output of ada/examples/example_main.adb -->", Out_First);
       Bad       : Natural;
    begin
-      Output.Replace_Element (1, Output.Element (1) & " x");
+      Output.Replace_Element (1, Output (1) & " x");
       Bad := Difference (Output, Out_First, Split (Doc_Example.Output));
       Assert (Bad = Out_First, "a changed line is not found");
       Assert
@@ -171,7 +164,6 @@ package body Doc_Tests is
    is (Line'Length >= Label'Length
        and then Line (Line'First .. Line'First + Label'Length - 1) = Label);
 
-   function Has (Section : Lines; Label : String) return Boolean;
    function Has (Section : Lines; Label : String) return Boolean is
    begin
       for Line of Section loop
@@ -182,7 +174,6 @@ package body Doc_Tests is
       return False;
    end Has;
 
-   function Section (Doc : Lines; Name : String) return Lines;
    --  Return the lines of the "### Name" section of the page.
    function Section (Doc : Lines; Name : String) return Lines is
       Result : Lines;
@@ -203,7 +194,6 @@ package body Doc_Tests is
       return Result;
    end Section;
 
-   procedure Check_Spec (Doc : Lines; Path : String);
    procedure Check_Spec (Doc : Lines; Path : String) is
       Spec : constant Lines := Read (Path);
    begin
