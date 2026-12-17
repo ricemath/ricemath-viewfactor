@@ -1272,7 +1272,7 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
 
   ```text
   =VIEWFACTOR.FRUSTUM_END_TO_LATERAL(1,2,1)
-  0.236067977500
+  0.2360679775
   ```
 
 - **Method:** It subtracts the view factor between the two end disks from one.
