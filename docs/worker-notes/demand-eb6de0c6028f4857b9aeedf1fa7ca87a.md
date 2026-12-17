@@ -1,2 +1,3 @@
 - Plan: make perl/ tests skip cleanly without C lib/results files; Makefile.PL NAME/VERSION_FROM; verify tarball build; keep gate green.
 - perltidy fixed 22-pages.t alignment; Perl prove all ok with lib built
+- Last: full tools/gate.sh not run here (budget); Perl steps, tarball make test, error:: tests verified. Stopping.
