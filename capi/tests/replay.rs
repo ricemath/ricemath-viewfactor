@@ -533,23 +533,23 @@ macro_rules! cone_table {
         fn $fname(name: &str, a: &[$t]) -> Option<Outcome> {
             if name == "cone_lateral_to_base" {
                 let c = pick!($s, rm_viewfactor_cone_lateral_to_base, rm_viewfactor_cone_lateral_to_base_f32);
-                return Some(ent!(c, c::cones::cone_lateral_to_base, a, [half_angle]));
+                return Some(ent!(c, ricemath_viewfactor::cones::cone_lateral_to_base, a, [half_angle]));
             }
             if name == "cone_lateral_to_lateral" {
                 let c = pick!($s, rm_viewfactor_cone_lateral_to_lateral, rm_viewfactor_cone_lateral_to_lateral_f32);
-                return Some(ent!(c, c::cones::cone_lateral_to_lateral, a, [half_angle]));
+                return Some(ent!(c, ricemath_viewfactor::cones::cone_lateral_to_lateral, a, [half_angle]));
             }
             if name == "frustum_end_to_lateral" {
                 let c = pick!($s, rm_viewfactor_frustum_end_to_lateral, rm_viewfactor_frustum_end_to_lateral_f32);
-                return Some(ent!(c, c::cones::frustum_end_to_lateral, a, [r_end, r_other, h]));
+                return Some(ent!(c, ricemath_viewfactor::cones::frustum_end_to_lateral, a, [r_end, r_other, h]));
             }
             if name == "frustum_lateral_to_end" {
                 let c = pick!($s, rm_viewfactor_frustum_lateral_to_end, rm_viewfactor_frustum_lateral_to_end_f32);
-                return Some(ent!(c, c::cones::frustum_lateral_to_end, a, [r_end, r_other, h]));
+                return Some(ent!(c, ricemath_viewfactor::cones::frustum_lateral_to_end, a, [r_end, r_other, h]));
             }
             if name == "frustum_lateral_to_lateral" {
                 let c = pick!($s, rm_viewfactor_frustum_lateral_to_lateral, rm_viewfactor_frustum_lateral_to_lateral_f32);
-                return Some(ent!(c, c::cones::frustum_lateral_to_lateral, a, [r1, r2, h]));
+                return Some(ent!(c, ricemath_viewfactor::cones::frustum_lateral_to_lateral, a, [r1, r2, h]));
             }
             None
         }
