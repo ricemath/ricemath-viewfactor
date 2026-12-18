@@ -10,6 +10,7 @@ error kind (int64: 0 none, 1 InvalidInput, 2 NoValue), 9 doubles, expected value
 import re
 import struct
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,9 +28,9 @@ def scalar_functions() -> list[tuple[str, int]]:
         if name.endswith("_f32") or name in SPECIAL or name.startswith("error_kind"):
             continue
         args = [p.strip() for p in params.split(",")]
-        if len(args) > 2 and all(a.startswith("double ") for a in args[:-2]):
-            if args[-2].startswith("double *"):
-                found.append((name, len(args) - 2))
+        if (len(args) > 2 and all(a.startswith("double ") for a in args[:-2])
+                and args[-2].startswith("double *")):
+            found.append((name, len(args) - 2))
     return found
 
 
@@ -46,7 +47,7 @@ def dispatch() -> str:
     return "\n".join(lines) + "\n"
 
 
-def rows():
+def rows() -> Iterator[tuple[str, list[float], int, float, float, float]]:
     """Yield (name, args, kind, expected, scale, k) from the fixtures."""
     known = {n for n, _ in scalar_functions()} | SPECIAL
     for fixture in ("values", "cones"):
@@ -80,7 +81,8 @@ def cases(path: Path) -> int:
     with path.open("wb") as out:
         for name, args, kind, o, scale, k in rows():
             pad = args + [0.0] * (9 - len(args))
-            rec = struct.pack("<40sqq9d3d", name.encode().ljust(40), len(args), kind, *pad, o, scale, k)
+            rec = struct.pack(
+                "<40sqq9d3d", name.encode().ljust(40), len(args), kind, *pad, o, scale, k)
             out.write(rec)
             n += 1
     return n
