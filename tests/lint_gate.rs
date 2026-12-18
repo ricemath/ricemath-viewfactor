@@ -37,6 +37,18 @@ fn javascript_lint_requires_node() {
     assert!(!String::from_utf8_lossy(&output.stdout).contains("SKIPPED"));
 }
 
+/// True when `python3` runs. The tests of the gate tools skip with a reason when it does not.
+fn python_available() -> bool {
+    let found = Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success());
+    if !found {
+        eprintln!("SKIPPED: python3 is not available");
+    }
+    found
+}
+
 fn python_version_step(name: &str, python_version: &str) -> std::process::Output {
     let gate = include_str!("../tools/gate.sh");
     let section = gate
@@ -66,6 +78,9 @@ fn python_version_step(name: &str, python_version: &str) -> std::process::Output
 #[test]
 fn python_version_check_accepts_the_crate_version() {
     // Given equal versions, when the gate step runs, then it passes.
+    if !python_available() {
+        return;
+    }
     let output = python_version_step("equal", "1.2.3");
     assert!(output.status.success(), "{output:?}");
 }
