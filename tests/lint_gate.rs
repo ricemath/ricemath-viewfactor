@@ -88,6 +88,9 @@ fn python_version_check_accepts_the_crate_version() {
 #[test]
 fn python_version_check_rejects_another_version() {
     // Given a Python version unlike the crate version, when the gate step runs, then it fails.
+    if !python_available() {
+        return;
+    }
     let output = python_version_step("differs", "1.2.4");
     assert_eq!(output.status.code(), Some(1), "{output:?}");
     assert!(String::from_utf8_lossy(&output.stderr).contains("version 1.2.4 differs"));

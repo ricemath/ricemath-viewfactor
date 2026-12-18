@@ -15,7 +15,7 @@ jobs:
   wheels:
     permissions:
       contents: read
-    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # shared-workflow
     with:
       python-package: pyrmathviewfactor
       c-library-package: ricemath-viewfactor-capi
