@@ -144,12 +144,6 @@ def literal(value: str, ctype: str) -> str:
     return f"real({value}d0, {kind})"
 
 
-def c_literal(value: str, ctype: str) -> str:
-    """Return a C literal; an inexact single-precision one gets an explicit cast."""
-    single = ctype in ("float", "rm_viewfactor_rect_f32")
-    return f"(float){value}" if single and "." in value else value
-
-
 def parity() -> tuple[str, str]:
     """Return the C reference file and the Fortran test that compares against it."""
     c = [f"/* {NOTE} */", '#include "ricemath_viewfactor.h"', ""]
@@ -174,9 +168,11 @@ def parity() -> tuple[str, str]:
                 bad.append("out")
                 continue
             items = next(values).split(",")
+            cast = "(float)" if ctype in ("float", "rm_viewfactor_rect_f32") else ""
+            cv = [cast + v if "." in v else v for v in items]
             if "rect" in ctype:
                 cdecl.append(
-                    f"  {ctype} {arg} = {{{', '.join(c_literal(v, ctype) for v in items)}}};")
+                    f"  {ctype} {arg} = {{{', '.join(cv)}}};")
                 cargs.append(f"&{arg}")
                 fdecl.append(f"    type({ctype}) :: {arg}")
                 fset.append(f"    {arg} = {ctype}(" + ", ".join(literal(v, ctype) for v in items)
@@ -185,14 +181,14 @@ def parity() -> tuple[str, str]:
                 bad.append(f"{ctype}(nan, nan, nan, nan)")
             elif pointer:
                 cdecl.append(
-                    f"  {ctype} {arg}[] = {{{', '.join(c_literal(v, ctype) for v in items)}}};")
+                    f"  {ctype} {arg}[] = {{{', '.join(cv)}}};")
                 cargs.append(arg)
                 fdecl.append(f"    {KINDS[ctype]} :: {arg}({len(items)})")
                 fset.append(f"    {arg} = [" + ", ".join(literal(v, ctype) for v in items) + "]")
                 fargs.append(arg)
                 bad.append(arg if arg == "work" else f"spread(nan, 1, {len(items)})")
             else:
-                cargs.append(c_literal(items[0], ctype))
+                cargs.append(cv[0])
                 fargs.append(literal(items[0], ctype))
                 bad.append("nan" if ctype in ("double", "float") else literal(items[0], ctype))
         c += [f"int32_t ref_{short}({real} *out);", f"int32_t ref_{short}({real} *out) {{",
