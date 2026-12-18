@@ -1,0 +1,6 @@
+VIEWF-PLATFORM-1: call the shared platform workflows
+
+Add release-ci.yml, call the shared wheel workflow from wheels.yml (publish job kept),
+add .gitattributes, and skip the gate-tool tests without python3.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
