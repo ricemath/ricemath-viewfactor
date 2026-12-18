@@ -5,3 +5,4 @@ all files fixed; running gate
 - 2026-12-18T06:20:27Z launcher: no commit for 60 s; 313 s elapsed. Files changed so far: cobol/gen.py, docs/worker-notes/demand-4f64ca640a2346a681e918ffa3c7afad.md, fortran/gen.py, fortran/test/c_reference.c, go/cones.go, r/gen.py.
 - 2026-12-18T06:21:32Z launcher: no commit for 60 s; 378 s elapsed. Files changed so far: cobol/gen.py, docs/worker-notes/demand-4f64ca640a2346a681e918ffa3c7afad.md, fortran/gen.py, fortran/test/c_reference.c, go/cones.go, r/gen.py.
 - 2026-12-18T06:22:33Z launcher: no commit for 60 s; 439 s elapsed. Files changed so far: cobol/gen.py, docs/worker-notes/demand-4f64ca640a2346a681e918ffa3c7afad.md, fortran/gen.py, fortran/test/c_reference.c, go/cones.go, r/gen.py.
+- 2026-12-18T06:23:34Z launcher: no commit for 60 s; 500 s elapsed. Files changed so far: cobol/gen.py, docs/worker-notes/demand-4f64ca640a2346a681e918ffa3c7afad.md, fortran/gen.py, fortran/test/c_reference.c, go/cones.go, r/gen.py.
