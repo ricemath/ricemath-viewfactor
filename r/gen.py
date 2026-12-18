@@ -414,8 +414,10 @@ def make_readme(
             "Result": "A number. A view factor is from 0 to 1 and has no unit.",
         }
         sig = ", ".join(signature(name, plain))
-        parts.append(f"### {name}\n\n**In plain words:** {info['In plain words']}\n\n")
-        parts.append(f"**Call:**\n\n```r\n{name}({sig})\n```\n\n")
+        parts.extend((
+            f"### {name}\n\n**In plain words:** {info['In plain words']}\n\n",
+            f"**Call:**\n\n```r\n{name}({sig})\n```\n\n",
+        ))
         if name in SPECIAL_NOTE:
             parts.append(f"{SPECIAL_NOTE[name]}\n\n")
         if info["Inputs"]:
