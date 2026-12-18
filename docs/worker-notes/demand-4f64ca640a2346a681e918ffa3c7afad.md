@@ -1,1 +1,0 @@
-- bloat fix: inlined c_literal in fortran/gen.py (only new function); generator output byte-identical, ruff clean.
