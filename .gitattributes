@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+*.pdf binary
+*.xlsx binary
+*.xll binary
+*.zip binary
+*.wasm binary
+*.a binary
+*.so binary
+*.dll binary
+*.dylib binary
