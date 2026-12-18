@@ -30,9 +30,10 @@ func ConeLateralToLateral[T Float](halfAngle T) (T, error) {
 
 // frustumParts gives the end-to-lateral factor and (rEnd+rOther)*slant.
 func frustumParts[T Float](rEnd, rOther, h T) (endFactor, slantArea T, err error) {
-	if err := firstInputError(
+	err = firstInputError(
 		checkPositive("r_end", rEnd), checkPositive("r_other", rOther), checkPositive("h", h),
-	); err != nil {
+	)
+	if err != nil {
 		return 0, 0, err
 	}
 	toOther, err := CoaxialDisks(rEnd, rOther, h)
