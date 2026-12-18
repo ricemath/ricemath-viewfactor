@@ -63,7 +63,7 @@ SAMPLES = {
 ARRAYS_OUT = ("work", "q")
 
 
-def functions():
+def functions() -> list[tuple[str, list[tuple[str, bool, str]]]]:
     """Return (name, [(ctype, pointer, argument)]) for each computing function of the header."""
     out = []
     for name, args in re.findall(r"^int32_t (rm_viewfactor_\w+)\((.*)\);$",
@@ -79,7 +79,8 @@ def functions():
     return out
 
 
-def base(name):
+def base(name: str) -> str:
+    """Return the function name without the prefix and the f32 suffix."""
     return name.removeprefix("rm_viewfactor_").removesuffix("_f32")
 
 
@@ -88,11 +89,12 @@ KINDS = {"double": "real(c_double)", "float": "real(c_float)", "uint32_t": "inte
          "rm_viewfactor_rect_f32": "type(rm_viewfactor_rect_f32)"}
 
 
-def is_array(ctype, pointer, arg):
+def is_array(ctype: str, arg: str, *, pointer: bool) -> bool:
+    """Tell whether an argument is an input array."""
     return pointer and arg != "out" and "rect" not in ctype
 
 
-def wrap(line):
+def wrap(line: str) -> list[str]:
     """Break a long free-form line at commas."""
     out = []
     indent = " " * (len(line) - len(line.lstrip()))
@@ -105,11 +107,13 @@ def wrap(line):
     return [*out, line]
 
 
-def text(lines):
+def text(lines: list[str]) -> str:
+    """Join the lines, wrapped, into one text."""
     return "\n".join(part for line in lines for part in wrap(line)) + "\n"
 
 
-def module():
+def module() -> str:
+    """Return the Fortran module source."""
     lines = []
     for name, args in functions():
         names = ", ".join([a[2] for a in args] + ["detail"])
@@ -122,7 +126,7 @@ def module():
                 shape = "(*)" if arg in ARRAYS_OUT else ""
                 lines.append(f"      {KINDS[ctype]}, intent(inout) :: {arg}{shape}")
             else:
-                shape = "(*)" if is_array(ctype, pointer, arg) else ""
+                shape = "(*)" if is_array(ctype, arg, pointer=pointer) else ""
                 lines.append(f"      {KINDS[ctype]}, intent(in) :: {arg}{shape}")
         lines += ["      type(rm_viewfactor_error_detail), intent(inout), optional :: detail",
                   "      integer(c_int32_t) :: code",
@@ -131,7 +135,8 @@ def module():
     return f"! {NOTE}\n" + template.replace("@INTERFACES@\n", text(lines))
 
 
-def literal(value, ctype):
+def literal(value: str, ctype: str) -> str:
+    """Return a Fortran literal of the kind of the C type."""
     if ctype in ("uint32_t", "size_t"):
         kind = "c_int32_t" if ctype == "uint32_t" else "c_size_t"
         return f"{value}_{kind}"
@@ -139,7 +144,13 @@ def literal(value, ctype):
     return f"real({value}d0, {kind})"
 
 
-def parity():
+def c_literal(value: str, ctype: str) -> str:
+    """Return a C literal; an inexact single-precision one gets an explicit cast."""
+    single = ctype in ("float", "rm_viewfactor_rect_f32")
+    return f"(float){value}" if single and "." in value else value
+
+
+def parity() -> tuple[str, str]:
     """Return the C reference file and the Fortran test that compares against it."""
     c = [f"/* {NOTE} */", '#include "ricemath_viewfactor.h"', ""]
     calls, checks = [], []
@@ -164,7 +175,8 @@ def parity():
                 continue
             items = next(values).split(",")
             if "rect" in ctype:
-                cdecl.append(f"  {ctype} {arg} = {{{', '.join(items)}}};")
+                cdecl.append(
+                    f"  {ctype} {arg} = {{{', '.join(c_literal(v, ctype) for v in items)}}};")
                 cargs.append(f"&{arg}")
                 fdecl.append(f"    type({ctype}) :: {arg}")
                 fset.append(f"    {arg} = {ctype}(" + ", ".join(literal(v, ctype) for v in items)
@@ -172,14 +184,15 @@ def parity():
                 fargs.append(arg)
                 bad.append(f"{ctype}(nan, nan, nan, nan)")
             elif pointer:
-                cdecl.append(f"  {ctype} {arg}[] = {{{', '.join(items)}}};")
+                cdecl.append(
+                    f"  {ctype} {arg}[] = {{{', '.join(c_literal(v, ctype) for v in items)}}};")
                 cargs.append(arg)
                 fdecl.append(f"    {KINDS[ctype]} :: {arg}({len(items)})")
                 fset.append(f"    {arg} = [" + ", ".join(literal(v, ctype) for v in items) + "]")
                 fargs.append(arg)
                 bad.append(arg if arg == "work" else f"spread(nan, 1, {len(items)})")
             else:
-                cargs.append(items[0])
+                cargs.append(c_literal(items[0], ctype))
                 fargs.append(literal(items[0], ctype))
                 bad.append("nan" if ctype in ("double", "float") else literal(items[0], ctype))
         c += [f"int32_t ref_{short}({real} *out);", f"int32_t ref_{short}({real} *out) {{",
@@ -225,7 +238,7 @@ def parity():
     return "\n".join(c), text(f)
 
 
-def dispatch():
+def dispatch() -> str:
     """Return the select-case include that calls one fixture function by name."""
     lines = [f"! {NOTE}"]
     for suffix, arr, res in (("", "a", "y"), ("_f32", "s", "z")):
@@ -267,7 +280,8 @@ def dispatch():
     return text(lines)
 
 
-def main():
+def main() -> int:
+    """Write or check the generated files; return the exit code."""
     c, f = parity()
     outputs = {"src/ricemath_viewfactor.f90": module(), "test/c_reference.c": c,
                "test/test_c_parity.f90": f, "test/dispatch.inc": dispatch()}

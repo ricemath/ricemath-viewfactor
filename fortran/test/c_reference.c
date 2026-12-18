@@ -8,7 +8,7 @@ int32_t ref_reciprocity(double *out) {
 
 int32_t ref_reciprocity_f32(float *out);
 int32_t ref_reciprocity_f32(float *out) {
-  return rm_viewfactor_reciprocity_f32(0.4, 1, 2, out, NULL);
+  return rm_viewfactor_reciprocity_f32((float)0.4, 1, 2, out, NULL);
 }
 
 int32_t ref_parallel_rectangles(double *out);
@@ -48,7 +48,7 @@ int32_t ref_disk_to_coaxial_annulus(double *out) {
 
 int32_t ref_disk_to_coaxial_annulus_f32(float *out);
 int32_t ref_disk_to_coaxial_annulus_f32(float *out) {
-  return rm_viewfactor_disk_to_coaxial_annulus_f32(1, 0.5, 2, 1.5, out, NULL);
+  return rm_viewfactor_disk_to_coaxial_annulus_f32(1, (float)0.5, 2, (float)1.5, out, NULL);
 }
 
 int32_t ref_cylinder_end_to_end(double *out);
@@ -158,7 +158,7 @@ int32_t ref_parallel_strips_offset(double *out) {
 
 int32_t ref_parallel_strips_offset_f32(float *out);
 int32_t ref_parallel_strips_offset_f32(float *out) {
-  return rm_viewfactor_parallel_strips_offset_f32(1, 2, 0.5, 1.5, out, NULL);
+  return rm_viewfactor_parallel_strips_offset_f32(1, 2, (float)0.5, (float)1.5, out, NULL);
 }
 
 int32_t ref_parallel_cylinders(double *out);
@@ -198,7 +198,7 @@ int32_t ref_strip_to_cylinder(double *out) {
 
 int32_t ref_strip_to_cylinder_f32(float *out);
 int32_t ref_strip_to_cylinder_f32(float *out) {
-  return rm_viewfactor_strip_to_cylinder_f32(0.1, -1, 1, 1, out, NULL);
+  return rm_viewfactor_strip_to_cylinder_f32((float)0.1, -1, 1, 1, out, NULL);
 }
 
 int32_t ref_element_to_parallel_rectangle(double *out);
@@ -257,13 +257,13 @@ int32_t ref_summation_remainder(double *out) {
 int32_t ref_parallel_rectangles_offset_f32(float *out);
 int32_t ref_parallel_rectangles_offset_f32(float *out) {
   rm_viewfactor_rect_f32 r1 = {0, 1, 0, 1};
-  rm_viewfactor_rect_f32 r2 = {0.5, 2, 0, 1};
+  rm_viewfactor_rect_f32 r2 = {(float)0.5, 2, 0, 1};
   return rm_viewfactor_parallel_rectangles_offset_f32(&r1, &r2, 1, out, NULL);
 }
 
 int32_t ref_summation_remainder_f32(float *out);
 int32_t ref_summation_remainder_f32(float *out) {
-  float known[] = {0.25, 0.5};
+  float known[] = {(float)0.25, (float)0.5};
   return rm_viewfactor_summation_remainder_f32(known, 2, out, NULL);
 }
 
@@ -314,7 +314,7 @@ int32_t ref_annulus_to_coaxial_disk(double *out) {
 
 int32_t ref_annulus_to_coaxial_disk_f32(float *out);
 int32_t ref_annulus_to_coaxial_disk_f32(float *out) {
-  return rm_viewfactor_annulus_to_coaxial_disk_f32(0.5, 1, 2, 1.5, out, NULL);
+  return rm_viewfactor_annulus_to_coaxial_disk_f32((float)0.5, 1, 2, (float)1.5, out, NULL);
 }
 
 int32_t ref_annulus_to_coaxial_annulus(double *out);
@@ -324,7 +324,7 @@ int32_t ref_annulus_to_coaxial_annulus(double *out) {
 
 int32_t ref_annulus_to_coaxial_annulus_f32(float *out);
 int32_t ref_annulus_to_coaxial_annulus_f32(float *out) {
-  return rm_viewfactor_annulus_to_coaxial_annulus_f32(0.5, 1, 1, 2, 1.5, out, NULL);
+  return rm_viewfactor_annulus_to_coaxial_annulus_f32((float)0.5, 1, 1, 2, (float)1.5, out, NULL);
 }
 
 int32_t ref_element_to_parallel_rectangle_offset(double *out);
@@ -334,7 +334,7 @@ int32_t ref_element_to_parallel_rectangle_offset(double *out) {
 
 int32_t ref_element_to_parallel_rectangle_offset_f32(float *out);
 int32_t ref_element_to_parallel_rectangle_offset_f32(float *out) {
-  return rm_viewfactor_element_to_parallel_rectangle_offset_f32(0, 1, 0, 2, 1.5, out, NULL);
+  return rm_viewfactor_element_to_parallel_rectangle_offset_f32(0, 1, 0, 2, (float)1.5, out, NULL);
 }
 
 int32_t ref_element_to_perpendicular_rectangle_offset(double *out);
@@ -344,7 +344,7 @@ int32_t ref_element_to_perpendicular_rectangle_offset(double *out) {
 
 int32_t ref_element_to_perpendicular_rectangle_offset_f32(float *out);
 int32_t ref_element_to_perpendicular_rectangle_offset_f32(float *out) {
-  return rm_viewfactor_element_to_perpendicular_rectangle_offset_f32(1, 0, 1, 0.5, 2, out, NULL);
+  return rm_viewfactor_element_to_perpendicular_rectangle_offset_f32(1, 0, 1, (float)0.5, 2, out, NULL);
 }
 
 int32_t ref_element_to_parallel_disk_offset(double *out);
@@ -354,7 +354,7 @@ int32_t ref_element_to_parallel_disk_offset(double *out) {
 
 int32_t ref_element_to_parallel_disk_offset_f32(float *out);
 int32_t ref_element_to_parallel_disk_offset_f32(float *out) {
-  return rm_viewfactor_element_to_parallel_disk_offset_f32(1, 2, 0.5, out, NULL);
+  return rm_viewfactor_element_to_parallel_disk_offset_f32(1, 2, (float)0.5, out, NULL);
 }
 
 int32_t ref_element_to_parallel_annulus_offset(double *out);
@@ -364,7 +364,7 @@ int32_t ref_element_to_parallel_annulus_offset(double *out) {
 
 int32_t ref_element_to_parallel_annulus_offset_f32(float *out);
 int32_t ref_element_to_parallel_annulus_offset_f32(float *out) {
-  return rm_viewfactor_element_to_parallel_annulus_offset_f32(0.5, 1, 2, 0.5, out, NULL);
+  return rm_viewfactor_element_to_parallel_annulus_offset_f32((float)0.5, 1, 2, (float)0.5, out, NULL);
 }
 
 int32_t ref_perpendicular_rectangles_offset(double *out);
@@ -376,8 +376,8 @@ int32_t ref_perpendicular_rectangles_offset(double *out) {
 
 int32_t ref_perpendicular_rectangles_offset_f32(float *out);
 int32_t ref_perpendicular_rectangles_offset_f32(float *out) {
-  rm_viewfactor_rect_f32 r1 = {0, 1, 0.5, 1.5};
-  rm_viewfactor_rect_f32 r2 = {0, 2, 0.5, 1};
+  rm_viewfactor_rect_f32 r1 = {0, 1, (float)0.5, (float)1.5};
+  rm_viewfactor_rect_f32 r2 = {0, 2, (float)0.5, 1};
   return rm_viewfactor_perpendicular_rectangles_offset_f32(&r1, &r2, out, NULL);
 }
 
@@ -388,7 +388,7 @@ int32_t ref_two_surface_exchange(double *out) {
 
 int32_t ref_two_surface_exchange_f32(float *out);
 int32_t ref_two_surface_exchange_f32(float *out) {
-  return rm_viewfactor_two_surface_exchange_f32(0.8, 0.6, 1, 2, 0.5, out, NULL);
+  return rm_viewfactor_two_surface_exchange_f32((float)0.8, (float)0.6, 1, 2, (float)0.5, out, NULL);
 }
 
 int32_t ref_reradiating_exchange(double *out);
@@ -398,7 +398,7 @@ int32_t ref_reradiating_exchange(double *out) {
 
 int32_t ref_reradiating_exchange_f32(float *out);
 int32_t ref_reradiating_exchange_f32(float *out) {
-  return rm_viewfactor_reradiating_exchange_f32(0.8, 0.6, 1, 2, 0.5, out, NULL);
+  return rm_viewfactor_reradiating_exchange_f32((float)0.8, (float)0.6, 1, 2, (float)0.5, out, NULL);
 }
 
 int32_t ref_sphere_to_parallel_rectangle_offset(double *out);
@@ -408,7 +408,7 @@ int32_t ref_sphere_to_parallel_rectangle_offset(double *out) {
 
 int32_t ref_sphere_to_parallel_rectangle_offset_f32(float *out);
 int32_t ref_sphere_to_parallel_rectangle_offset_f32(float *out) {
-  return rm_viewfactor_sphere_to_parallel_rectangle_offset_f32(0, 1, 0, 2, 1.5, out, NULL);
+  return rm_viewfactor_sphere_to_parallel_rectangle_offset_f32(0, 1, 0, 2, (float)1.5, out, NULL);
 }
 
 int32_t ref_sphere_to_coaxial_annulus(double *out);
@@ -418,7 +418,7 @@ int32_t ref_sphere_to_coaxial_annulus(double *out) {
 
 int32_t ref_sphere_to_coaxial_annulus_f32(float *out);
 int32_t ref_sphere_to_coaxial_annulus_f32(float *out) {
-  return rm_viewfactor_sphere_to_coaxial_annulus_f32(0.5, 1, 2, out, NULL);
+  return rm_viewfactor_sphere_to_coaxial_annulus_f32((float)0.5, 1, 2, out, NULL);
 }
 
 int32_t ref_parallel_cylinders_unequal(double *out);
@@ -428,7 +428,7 @@ int32_t ref_parallel_cylinders_unequal(double *out) {
 
 int32_t ref_parallel_cylinders_unequal_f32(float *out);
 int32_t ref_parallel_cylinders_unequal_f32(float *out) {
-  return rm_viewfactor_parallel_cylinders_unequal_f32(1, 0.5, 3, out, NULL);
+  return rm_viewfactor_parallel_cylinders_unequal_f32(1, (float)0.5, 3, out, NULL);
 }
 
 int32_t ref_cone_lateral_to_base(double *out);
@@ -438,7 +438,7 @@ int32_t ref_cone_lateral_to_base(double *out) {
 
 int32_t ref_cone_lateral_to_base_f32(float *out);
 int32_t ref_cone_lateral_to_base_f32(float *out) {
-  return rm_viewfactor_cone_lateral_to_base_f32(0.3, out, NULL);
+  return rm_viewfactor_cone_lateral_to_base_f32((float)0.3, out, NULL);
 }
 
 int32_t ref_cone_lateral_to_lateral(double *out);
@@ -448,7 +448,7 @@ int32_t ref_cone_lateral_to_lateral(double *out) {
 
 int32_t ref_cone_lateral_to_lateral_f32(float *out);
 int32_t ref_cone_lateral_to_lateral_f32(float *out) {
-  return rm_viewfactor_cone_lateral_to_lateral_f32(0.3, out, NULL);
+  return rm_viewfactor_cone_lateral_to_lateral_f32((float)0.3, out, NULL);
 }
 
 int32_t ref_frustum_end_to_lateral(double *out);
@@ -506,7 +506,7 @@ int32_t ref_gray_enclosure_heat_flows(double *out) {
 
 int32_t ref_shielded_plates_exchange_f32(float *out);
 int32_t ref_shielded_plates_exchange_f32(float *out) {
-  return rm_viewfactor_shielded_plates_exchange_f32(0.8, 0.6, 0.1, 2, out, NULL);
+  return rm_viewfactor_shielded_plates_exchange_f32((float)0.8, (float)0.6, (float)0.1, 2, out, NULL);
 }
 
 int32_t ref_sphere_to_triangle_f32(float *out);
@@ -519,9 +519,9 @@ int32_t ref_sphere_to_triangle_f32(float *out) {
 
 int32_t ref_gray_enclosure_heat_flows_f32(float *out);
 int32_t ref_gray_enclosure_heat_flows_f32(float *out) {
-  float f[] = {0, 1, 0.5, 0.5};
+  float f[] = {0, 1, (float)0.5, (float)0.5};
   float area[] = {1, 2};
-  float emissivity[] = {0.8, 0.6};
+  float emissivity[] = {(float)0.8, (float)0.6};
   float eb[] = {100, 50};
   float work[] = {0, 0, 0, 0, 0, 0, 0, 0};
   return rm_viewfactor_gray_enclosure_heat_flows_f32(2, f, 4, area, 2, emissivity, 2, eb, 2, work, 8, out, 2, NULL);
