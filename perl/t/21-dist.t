@@ -50,7 +50,7 @@ is( system( $^X,         'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
 is( system( $executable, 'distcheck' ),   0, 'make distcheck succeeds' );
 is( system( $executable, 'dist' ),        0, 'make dist succeeds' );
 my @archives = glob '*.tar.gz';
-is( \@archives, ['Math-RiceMath-Viewfactor-v0.1.1.tar.gz'], 'one distribution tarball' );
+is( \@archives, ['Math-RiceMath-Viewfactor-v0.1.2.tar.gz'], 'one distribution tarball' );
 
 if (@archives) {
     my $archive  = Archive::Tar->new( $archives[0], 1 );

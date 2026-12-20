@@ -582,8 +582,8 @@ step "Python: wheel build (maturin, pyo3 abi3), install and replay through the p
 {
   rm -rf target/wheels target/wheel-venv target/wheel-run
   (cd python && maturin build --quiet --release --offline --locked $J -o ../target/wheels)
-  wheels=(target/wheels/pyrmathviewfactor-0.1.1-cp311-abi3-*.whl)
-  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathviewfactor-0.1.1-cp311-abi3-*.whl in target/wheels"
+  wheels=(target/wheels/pyrmathviewfactor-0.1.2-cp311-abi3-*.whl)
+  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathviewfactor-0.1.2-cp311-abi3-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
   wheel_files=$(python3 -m zipfile -l "${wheels[0]}")
   grep -q '^pyrmathviewfactor/_native_pyo3\.abi3\.so ' <<<"$wheel_files" ||

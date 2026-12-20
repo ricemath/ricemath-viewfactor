@@ -5,7 +5,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathviewfactor"
-version = "0.1.1"
+version = "0.1.2"
 description = "Find how much heat radiation travels between plates, pipes, balls and other shapes."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

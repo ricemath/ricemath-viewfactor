@@ -28,7 +28,7 @@ Or add this line to the `[dependencies]` table of your `Cargo.toml`:
 ricemath-viewfactor = "0.1"
 ```
 
-- Releases on crates.io: 0.1.0 and 0.1.1 (both on 2026-12-08).
+- Releases on crates.io: 0.1.0 and 0.1.1 (both on 2026-12-08), and 0.1.2 (2026-12-14).
 - Rust version: 1.85 or newer (Rust 2024 edition).
 - Platforms: any platform that Rust supports. The crate has no system dependency.
 - For `no_std`, use `ricemath-viewfactor = { version = "0.1", default-features = false }`.
@@ -60,7 +60,7 @@ See [the measurements and repeat command](https://github.com/ricemath/ricemath-v
 
 The same functions exist for other languages. Only some are in a package registry.
 
-- Python: `pip install pyrmathviewfactor` (release 0.1.1, 2026-12-11). See [the Python page](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/python.md).
+- Python: `pip install pyrmathviewfactor` (release 0.1.2, 2026-12-14). See [the Python page](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/python.md).
 - JavaScript and TypeScript: `npm install @ricemath/viewfactor` (release 0.1.1, 2026-12-12). See [the WebAssembly page](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/wasm.md).
 - Go: install with `go get ricemath.com/viewfactor@latest`. The page is [pkg.go.dev/ricemath.com/viewfactor](https://pkg.go.dev/ricemath.com/viewfactor). See [the Go page](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/go.md).
 - C: in this repository only. Build from a checkout with `cargo build --release -p ricemath-viewfactor-capi`. See [the C page](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/c-api.md).

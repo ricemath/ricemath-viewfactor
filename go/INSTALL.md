@@ -16,7 +16,7 @@ go get ricemath.com/viewfactor@latest
 Get a fixed version:
 
 ```sh
-go get ricemath.com/viewfactor@v0.1.1
+go get ricemath.com/viewfactor@v0.1.2
 ```
 
 Import the package:

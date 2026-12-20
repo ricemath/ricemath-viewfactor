@@ -1553,7 +1553,7 @@ The [validation report](https://github.com/ricemath/ricemath-viewfactor/blob/mai
 ## Release notes
 
 - Perl is not released, and the module is not on CPAN. Build from a copy of the repository.
-- Version 0.1.1 of `Math::RiceMath::Viewfactor` gives all 45 functions for `f64` and `f32`. It calls the Rust core through the C library.
+- Version 0.1.2 of `Math::RiceMath::Viewfactor` gives all 45 functions for `f64` and `f32`. It calls the Rust core through the C library.
 - The Rust crate `ricemath-viewfactor` is on crates.io (0.1.0 and 0.1.1, both 2026-12-08). The Perl module follows its functions.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).
@@ -1579,7 +1579,7 @@ These notes are for people who work on the binding.
 
 ### Status
 
-`Math::RiceMath::Viewfactor` version 0.1.1 is in `perl/`. It is not on CPAN.
+`Math::RiceMath::Viewfactor` version 0.1.2 is in `perl/`. It is not on CPAN.
 The distribution is licensed MIT OR Apache-2.0. Build and use a local checkout;
 the distribution tarball contains Perl sources and requires a separately built C library.
 
