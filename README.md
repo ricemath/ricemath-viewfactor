@@ -1300,6 +1300,7 @@ Each closed form was checked against an independent numerical integral of its de
 
 Newest first. Only changes that a Rust user can see are here. See the [full CHANGELOG.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).
 
+- **0.1.2** (2026-12-14): new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. The functions are the same as in 0.1.1.
 - **0.1.1** (2026-12-08): the README now explains the library for a user, with examples. The functions are the same as in 0.1.0.
 - **0.1.0** (2026-12-08): first release of the crate on crates.io. It works for `f32` and `f64`, needs no allocation and can run without the standard library.
   - Relations: reciprocity and the enclosure summation rule.
