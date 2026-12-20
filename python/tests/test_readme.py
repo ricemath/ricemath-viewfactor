@@ -138,6 +138,7 @@ def test_sections_are_in_order() -> None:
     ]
     assert "pip install pyrmathviewfactor" in README
     assert len(BLOCKS) >= len(SECTIONS) + 3
+    assert "0.1.2 (2026-12-14)" in README
     assert "0.1.1 (2026-12-11)" in README
 
 

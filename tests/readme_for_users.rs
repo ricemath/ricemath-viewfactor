@@ -113,6 +113,8 @@ fn sources_section_claims_no_reading() {
 #[test]
 fn release_notes_have_dates_and_a_changelog_link() {
     let text = section("## Release notes");
+    assert!(text.contains("**0.1.2** (2026-12-14)"), "{text}");
+    assert!(text.find("0.1.2").unwrap() < text.find("0.1.1").unwrap());
     assert!(text.contains("**0.1.1** (2026-12-08)"), "{text}");
     assert!(text.contains("**0.1.0** (2026-12-08)"), "{text}");
     assert!(text.find("0.1.1").unwrap() < text.find("0.1.0").unwrap());

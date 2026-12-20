@@ -7,7 +7,7 @@ use Exporter 'import';
 use Carp qw(croak);
 use Math::RiceMath::Viewfactor::FFI;
 
-our $VERSION   = 'v0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = ();
 
 # Without FFI::Platypus the module still compiles; each function then croaks when called.
@@ -174,7 +174,7 @@ Math::RiceMath::Viewfactor - radiation view factors and heat exchange between su
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

@@ -582,8 +582,8 @@ step "Python: wheel build (maturin, pyo3 abi3), install and replay through the p
 {
   rm -rf target/wheels target/wheel-venv target/wheel-run
   (cd python && maturin build --quiet --release --offline --locked $J -o ../target/wheels)
-  wheels=(target/wheels/pyrmathviewfactor-0.1.1-cp311-abi3-*.whl)
-  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathviewfactor-0.1.1-cp311-abi3-*.whl in target/wheels"
+  wheels=(target/wheels/pyrmathviewfactor-0.1.2-cp311-abi3-*.whl)
+  [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathviewfactor-0.1.2-cp311-abi3-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
   wheel_files=$(python3 -m zipfile -l "${wheels[0]}")
   grep -q '^pyrmathviewfactor/_native_pyo3\.abi3\.so ' <<<"$wheel_files" ||
@@ -649,10 +649,10 @@ perl_build=$(mktemp -d)
 perl_unpack=$(mktemp -d)
 cp -R perl/. "$perl_build/"
 (cd "$perl_build" && perl Makefile.PL && make distcheck && make dist)
-tar -xzf "$perl_build/Math-RiceMath-Viewfactor-v0.1.1.tar.gz" -C "$perl_unpack"
-(cd "$perl_unpack/Math-RiceMath-Viewfactor-v0.1.1" && perl Makefile.PL && RICEMATH_VIEWFACTOR_LIB="$perl_lib" make test)
+tar -xzf "$perl_build/Math-RiceMath-Viewfactor-v0.1.2.tar.gz" -C "$perl_unpack"
+(cd "$perl_unpack/Math-RiceMath-Viewfactor-v0.1.2" && perl Makefile.PL && RICEMATH_VIEWFACTOR_LIB="$perl_lib" make test)
 # Given no library and no variable, when make test runs, then it passes and names the reason.
-(cd "$perl_unpack/Math-RiceMath-Viewfactor-v0.1.1" \
+(cd "$perl_unpack/Math-RiceMath-Viewfactor-v0.1.2" \
   && env -u RICEMATH_VIEWFACTOR_LIB -u RICEMATH_VIEWFACTOR_RESULTS -u LD_LIBRARY_PATH make test) \
   > "$perl_unpack/no-library.log" 2>&1 || { cat "$perl_unpack/no-library.log"; fail "Perl tarball tests fail without the C library"; }
 cat "$perl_unpack/no-library.log"

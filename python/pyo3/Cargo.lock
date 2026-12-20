@@ -100,7 +100,7 @@ dependencies = [
 
 [[package]]
 name = "pyrmathviewfactor-pyo3"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-viewfactor",
@@ -118,14 +118,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-viewfactor"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "ricemath-viewfactor-capi"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ricemath-viewfactor",
 ]
