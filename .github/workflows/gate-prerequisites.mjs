@@ -536,9 +536,9 @@ test('ci workflow runs the gate on push and pull request with pinned actions', (
   for (const line of uses) {
     assert.match(line, /uses:\s*[\w.-]+(?:\/[\w.-]+)+@[0-9a-f]{40} # \S+\s*$/);
   }
-  assert.match(text, /actions\/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4\.2\.2/);
-  assert.match(text, /actions\/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4\.4\.0/);
-  assert.match(text, /actions\/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5\.0\.2/);
+  assert.match(text, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1/);
+  assert.match(text, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7\.2\.0/);
+  assert.match(text, /actions\/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7\.1\.0/);
 });
 
 test('gate setup installs prerequisite tools outside tools/gate.sh', () => {
