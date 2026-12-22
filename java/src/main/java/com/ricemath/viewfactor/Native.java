@@ -55,6 +55,46 @@ final class Native {
         return "libricemath_viewfactor_capi.so";
     }
 
+    /** The platform name os-arch; the property ricemath.viewfactor.platform replaces it (for tests). */
+    static String platform() {
+        String forced = System.getProperty("ricemath.viewfactor.platform");
+        if (forced != null && !forced.isEmpty()) {
+            return forced;
+        }
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        String osName = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        String archName = arch.equals("aarch64") || arch.equals("arm64") ? "aarch64"
+                : arch.equals("amd64") || arch.equals("x86_64") ? "x86_64" : arch;
+        return osName + "-" + archName;
+    }
+
+    /** Copies native/os-arch/file from the jar to a private temporary folder and loads it. */
+    private static SymbolLookup fromJar(String name, List<String> tried) {
+        String platform = platform();
+        try (InputStream in = Native.class.getResourceAsStream("/native/" + platform + "/" + name)) {
+            if (in == null) {
+                tried.add("the jar holds no library for the platform " + platform);
+                return null;
+            }
+            Path folder = Files.createTempDirectory("ricemath-viewfactor-");
+            Path file = folder.resolve(name);
+            Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try {
+                    Files.deleteIfExists(file);
+                    Files.deleteIfExists(folder);
+                } catch (IOException e) {
+                    // The operating system removes the temporary folder later.
+                }
+            }));
+            return tryPath(file.toString(), name, tried);
+        } catch (IOException e) {
+            tried.add("the library packed in the jar (" + e.getMessage() + ")");
+            return null;
+        }
+    }
+
     private static SymbolLookup tryPath(String text, String name, List<String> tried) {
         Path path = Path.of(text);
         if (Files.isDirectory(path)) {
@@ -81,16 +121,7 @@ final class Native {
             found = tryPath(variable, name, tried);
         }
         if (found == null) {
-            try (InputStream in = Native.class.getResourceAsStream("/native/" + name)) {
-                if (in != null) {
-                    Path temporary = Files.createTempFile("ricemath-viewfactor-", "-" + name);
-                    temporary.toFile().deleteOnExit();
-                    Files.copy(in, temporary, StandardCopyOption.REPLACE_EXISTING);
-                    found = tryPath(temporary.toString(), name, tried);
-                }
-            } catch (IOException e) {
-                tried.add("the library packed in the jar (" + e.getMessage() + ")");
-            }
+            found = fromJar(name, tried);
         }
         if (found == null) {
             try {
@@ -101,7 +132,7 @@ final class Native {
         }
         if (found == null) {
             throw new UnsatisfiedLinkError("Cannot load the library file " + name
-                    + ". Set the system property " + PROPERTY + " or the environment variable "
+                    + " for the platform " + platform() + ". Set the system property " + PROPERTY + " or the environment variable "
                     + ENVIRONMENT + " to the path of the file " + name + ". Tried: " + String.join("; ", tried));
         }
         return found;
