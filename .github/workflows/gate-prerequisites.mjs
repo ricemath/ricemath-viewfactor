@@ -12,7 +12,7 @@ const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const TOOLS = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt',
-  'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile',
+  'goimports', 'golangci-lint', 'java', 'javac', 'javadoc', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile',
   'maturin', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove',
   'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
 ];
@@ -552,6 +552,7 @@ test('gate setup installs prerequisite tools outside tools/gate.sh', () => {
     'gcc-mingw-w64-x86-64',
     'libffi-platypus-perl',
     'octave-dev',
+    'openjdk-22-jdk-headless',
     'libperl-critic-perl',
     'libtest2-suite-perl',
     'octave',
@@ -581,6 +582,7 @@ test('gate setup installs prerequisite tools outside tools/gate.sh', () => {
   // Every tool that gate.sh requires must be in the setup, or be part of the runner image.
   const runner = new Set(['c++', 'cc', 'g++', 'gcc', 'cargo', 'rustup', 'go', 'node', 'perl', 'python3', 'podchecker', 'prove']);
   const alias = {
+    java: 'openjdk-22-jdk-headless', javac: 'openjdk-22-jdk-headless', javadoc: 'openjdk-22-jdk-headless',
     mkoctfile: 'octave-dev', tsc: 'typescript', mh_lint: 'miss_hit', mh_metric: 'miss_hit',
     mh_style: 'miss_hit', perlcritic: 'libperl-critic-perl',
     'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',

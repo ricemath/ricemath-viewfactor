@@ -51,7 +51,7 @@ check_workflow_actions_pinned() {
 
 for _tool in \
   c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \
+  java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \
   maturin podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
 do
   require_tool "$_tool"
@@ -441,6 +441,18 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "Java: javac -Xlint:all -Werror, replay and coverage tests with the C library, javadoc -Xdoclint:all"
+mkdir -p target/java/classes target/java/test target/java/doc
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/viewfactor/*.java
+javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/test java/src/test/java/*.java
+for _jt in CoverageTest ReplayTest ErrorTest ThreadTest; do
+  java --enable-native-access=ALL-UNNAMED \
+    -Dricemath.viewfactor.lib="$PWD/target/release/libricemath_viewfactor_capi.so" \
+    -cp target/java/classes:target/java/test "$_jt"
+done
+unset _jt
+javadoc -Xdoclint:all -Werror -quiet --release 22 -d target/java/doc -sourcepath java/src/main/java com.ricemath.viewfactor
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm
