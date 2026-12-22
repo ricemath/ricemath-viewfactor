@@ -69,7 +69,7 @@ fn tag_builds_have_pinned_actions_targets_and_checksums() -> Result<(), Box<dyn 
     for required in [
         "SHA256SUMS.txt",
         "sha256sum -c",
-        "sha256sum --",
+        "sha256sum *.tar.gz *.zip",
         "gh release view",
         "gh release create",
         "gh release upload",
