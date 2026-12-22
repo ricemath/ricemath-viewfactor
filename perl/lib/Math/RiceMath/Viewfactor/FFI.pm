@@ -3,7 +3,7 @@ package Math::RiceMath::Viewfactor::FFI;
 ## no critic (Modules::ProhibitMultiplePackages) -- ABI record classes belong with the internal loader.
 use strict;
 use warnings;
-use File::Basename qw(dirname);
+use File::Basename qw(basename dirname);
 use File::Spec;
 use Math::RiceMath::Viewfactor::Error;
 
@@ -31,7 +31,13 @@ sub alien_path {
     my ($names) = @_;
     return eval {
         require Alien::RiceMath;
-        first_file( $names, Alien::RiceMath->rpath() );
+        my @paths
+            = Alien::RiceMath->can('library_for')
+            ? ( Alien::RiceMath->library_for('ricemath_viewfactor_capi') )
+            : Alien::RiceMath->dynamic_libs();
+        my %accepted = map { $_ => 1 } @{$names};
+        my ($path) = grep { defined && $accepted{ basename($_) } && -f $_ } @paths;
+        $path;
     };
 }
 

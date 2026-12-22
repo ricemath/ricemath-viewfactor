@@ -6,7 +6,7 @@ use Carp qw(croak);
 use Test2::V0;
 use Archive::Tar;
 use Config;
-use JSON::PP qw(decode_json);
+use JSON::PP           qw(decode_json);
 use Cwd                qw(getcwd);
 use ExtUtils::Manifest qw(manicheck filecheck);
 use File::Copy         qw(copy);
@@ -55,8 +55,8 @@ is( system( $executable, 'dist' ),        0, 'make dist succeeds' );
 open my $metadata, '<', 'META.json' or croak "META.json: $!";
 my $meta = decode_json( do { local $/ = undef; <$metadata> } );
 close $metadata or croak "META.json: $!";
-is( $meta->{prereqs}{runtime}{requires}{'Alien::RiceMath'}, 0,
-    'Alien::RiceMath is a runtime prerequisite' );
+is( $meta->{prereqs}{runtime}{requires}{'Alien::RiceMath'},
+    0, 'Alien::RiceMath is a runtime prerequisite' );
 
 my @archives = glob '*.tar.gz';
 is( \@archives, ['Math-RiceMath-Viewfactor-v0.1.2.tar.gz'], 'one distribution tarball' );
