@@ -9,7 +9,7 @@ WriteMakefile(
     ABSTRACT_FROM    => 'lib/Math/RiceMath/Viewfactor.pm',
     AUTHOR           => 'Kevin J. Rice <info@ricemath.com>',
     MIN_PERL_VERSION => '5.020',
-    PREREQ_PM        => { 'FFI::Platypus' => '2.00' },
+    PREREQ_PM        => { 'FFI::Platypus' => '2.00', 'Alien::RiceMath' => 0 },
     TEST_REQUIRES    => { 'Test2::V0'     => 0 },
     LICENSE          => 'mit',
     META_MERGE       => {

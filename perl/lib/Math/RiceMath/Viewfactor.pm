@@ -192,7 +192,7 @@ A view factor is the share of radiation that leaves one surface and lands on ano
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or newer and L<FFI::Platypus> 2.00 or newer. Install the prebuilt C<ricemath-viewfactor-capi> shared library from L<https://github.com/ricemath/ricemath-viewfactor/releases>. Set C<RICEMATH_VIEWFACTOR_LIB> to its absolute path before loading this module, or put it where the loader can find it. Then run C<cpanm Math::RiceMath::Viewfactor>. A source installation uses C<perl Makefile.PL>, C<make> and C<make install>. These commands do not build or copy the C library.
+Use Perl 5.20 or newer and L<FFI::Platypus> 2.00 or newer. Run C<cpanm Math::RiceMath::Viewfactor> to install the module and its runtime prerequisite L<Alien::RiceMath>, which installs the C library. To use your own C<ricemath-viewfactor-capi> shared library, set C<RICEMATH_VIEWFACTOR_LIB> to its absolute path before loading the module. Without that variable, the loader checks Alien::RiceMath, shared distribution files, FFI::CheckLib, system paths and the repository release library, in that order.
 
 =head1 EXPORTS
 

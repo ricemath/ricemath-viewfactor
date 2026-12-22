@@ -8,7 +8,7 @@ The Perl module is `Math::RiceMath::Viewfactor`. It calls the Rust core through 
 
 ## Install
 
-Download the prebuilt C library from [the release page](https://github.com/ricemath/ricemath-viewfactor/releases). Set `RICEMATH_VIEWFACTOR_LIB` to its full path. You can also install the C library on your system and make it available to the Perl loader.
+`cpanm` installs the C library through Alien::RiceMath, a runtime prerequisite of the Perl module. You can use your own C library by setting `RICEMATH_VIEWFACTOR_LIB` to its full path.
 
 Install the Perl module from CPAN:
 
@@ -18,7 +18,7 @@ cpanm Math::RiceMath::Viewfactor
 
 See the [module page on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Viewfactor).
 
-Use Perl 5.20 or newer on Linux or macOS. The module needs FFI::Platypus 2.00 or newer.
+Use Perl 5.20 or newer on Linux or macOS. The module needs FFI::Platypus 2.00 or newer and Alien::RiceMath.
 
 To build from source, clone the repository and run these commands from its root on Linux:
 
@@ -31,7 +31,7 @@ perl -Iperl/lib perl/examples/example.pl
 ```
 
 - On macOS, use `target/release/libricemath_viewfactor_capi.dylib` instead.
-- Set `RICEMATH_VIEWFACTOR_LIB` to an absolute path before you load the module. Without it, the loader looks for the release library next to the source tree.
+- Set `RICEMATH_VIEWFACTOR_LIB` to an absolute path before you load the module. Without it, the loader checks Alien::RiceMath, shared distribution files, FFI::CheckLib, system paths and the release library next to the source tree, in that order.
 - A wrong path raises `Math::RiceMath::Viewfactor::Error::LibraryNotFound`. Its text gives the path that you chose and the default path.
 - To install the Perl files, run `perl Makefile.PL`, `make` and `make install` in the `perl/` folder. These commands do not build or copy the C library.
 
