@@ -13,6 +13,7 @@ sudo apt-get install -y \
   gcc-mingw-w64-x86-64 \
   libffi-platypus-perl \
   octave-dev \
+  openjdk-22-jdk-headless \
   libperl-critic-perl \
   libtest2-suite-perl \
   octave \
