@@ -52,9 +52,9 @@ is( system( $executable, 'distcheck' ),   0, 'make distcheck succeeds' );
 is( system( $executable, 'dist' ),        0, 'make dist succeeds' );
 
 # Given generated metadata, when read, then Alien is a runtime prerequisite.
-open my $metadata, '<', 'META.json' or croak "META.json: $!";
+open my $metadata, '<', 'MYMETA.json' or croak "MYMETA.json: $!";
 my $meta = decode_json( do { local $/ = undef; <$metadata> } );
-close $metadata or croak "META.json: $!";
+close $metadata or croak "MYMETA.json: $!";
 is( $meta->{prereqs}{runtime}{requires}{'Alien::RiceMath'},
     0, 'Alien::RiceMath is a runtime prerequisite' );
 
