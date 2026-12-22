@@ -70,6 +70,19 @@ All lengths use one unit of your choice. Angles are in radian. A result of a vie
 
 Not in this language: concentric_spheres_batch, reciprocity_batch, two_surface_exchange_batch, batch_kernel. The C library has no entry for them: they are batch functions of the Rust crate that work on whole lists, and a Java program can call the single-value method in a loop.
 
+Functions of the C library without a Java method:
+
+- `rm_viewfactor_error_kind`: it works on a status code, and a status code never goes back to a Java caller. Read `ViewFactorException.kind()` instead.
+- `rm_viewfactor_error_kind_name`: it names a status code, and the package gives the kind as the `ErrorKind` enum instead.
+
+### version
+
+**In plain words:** Gives the version text of the C library.
+
+**Inputs:** none.  
+**Result:** The version text.  
+**It fails when:** it does not fail.
+
 ### cylinderEndToEnd
 
 **In plain words:** How much of the radiation that leaves one flat end of a can lands on the other flat end? Use it for a can-shaped oven, tank or cavity.
