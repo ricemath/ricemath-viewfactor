@@ -11,9 +11,13 @@ import java.util.OptionalLong;
 public final class ViewFactorException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
+    /** The error kind. */
     private final ErrorKind kind;
+    /** The position of the bad input. */
     private final int position;
+    /** The name of the bad input. */
     private final String field;
+    /** The reason text. */
     private final String reason;
     private final transient OptionalLong expected;
     private final transient OptionalLong found;
