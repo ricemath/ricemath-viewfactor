@@ -8,7 +8,27 @@ The Java package is `com.ricemath.viewfactor`. Its class `ViewFactor` has 50 sta
 
 ## Install
 
-You need Java 22 or later and the C library. Build the C library with `cargo build --release -p ricemath-viewfactor-capi`. This gives the file `libricemath_viewfactor_capi.so` (`.dylib` on macOS, `ricemath_viewfactor_capi.dll` on Windows).
+You need Java 22 or later. The jar holds the C library for each platform, so you install no library.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-viewfactor</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```text
+implementation("com.ricemath:ricemath-viewfactor:0.1.2")
+```
+
+Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.viewfactor.lib`.
+
+To build the C library yourself, run `cargo build --release -p ricemath-viewfactor-capi`. This gives the file `libricemath_viewfactor_capi.so` (`.dylib` on macOS, `ricemath_viewfactor_capi.dll` on Windows).
 
 Compile and run with the classes of the package on the class path and with native access on:
 
@@ -21,7 +41,7 @@ The package looks for the C library in this order:
 
 1. The file named by the system property `ricemath.viewfactor.lib`.
 2. The file named by the environment variable `RICEMATH_VIEWFACTOR_LIB`.
-3. A library packed in the jar.
+3. The library packed in the jar, under `native/<os>-<arch>/`. It is copied to a private temporary folder, which is removed at the end.
 4. The system library path.
 
 When none works, the error message names the property and the expected file name.

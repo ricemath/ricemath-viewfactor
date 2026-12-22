@@ -88,6 +88,10 @@ fi
 step "npm.yml: publish only on npm-v tags from environment npm, dry run on manual runs (standard-library check)"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+grep -q "tags: \['v\*'\]" .github/workflows/maven.yml
+grep -q 'environment: maven-central' .github/workflows/maven.yml
+! grep -E 'uses:[[:space:]]*ricemath/' .github/workflows/maven.yml
+test "$(grep -c 'if: github.event_name == .push. && startsWith(github.ref, .refs/tags/v.)' .github/workflows/maven.yml)" -eq 1
 
 step "wheels.yml: PyPI publish job on py-v tags (plain text check)"
 python3 -I - .github/workflows/wheels.yml <<'PUBLISH_JOB'
@@ -453,6 +457,35 @@ for _jt in CoverageTest ReplayTest ErrorTest ThreadTest; do
 done
 unset _jt
 javadoc -Xdoclint:all -Werror -quiet --release 22 -d target/java/doc -sourcepath java/src/main/java com.ricemath.viewfactor
+
+step "Java: jar with the C library, replay from the jar with no library property, pom.xml"
+_jv=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+_jp=$(uname -s | tr '[:upper:]' '[:lower:]' | sed 's/darwin/macos/')-$(uname -m | sed 's/arm64/aarch64/')
+python3 - "$_jv" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+def need(tag):
+    node = root.find("m:" + tag, ns)
+    assert node is not None and (node.text or node.findall("*")), "pom.xml lacks " + tag
+    return node
+for tag in ("groupId", "artifactId", "version", "name", "description", "url", "licenses", "developers", "scm"):
+    need(tag)
+assert need("version").text == sys.argv[1], "pom.xml version differs from Cargo.toml"
+assert len(root.findall("m:licenses/m:license", ns)) == 2, "pom.xml needs two licences"
+assert root.find("m:dependencies", ns) is None, "pom.xml has a dependency"
+PY
+rm -rf target/java/jar target/java/jartest
+mkdir -p "target/java/jar/native/$_jp" target/java/jartest
+cp target/release/libricemath_viewfactor_capi.so "target/java/jar/native/$_jp/"
+jar --create --file target/java/ricemath-viewfactor.jar -C target/java/classes . -C target/java/jar native
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-viewfactor.jar -d target/java/jartest java/src/test/java/*.java
+for _jt in CoverageTest ReplayTest ErrorTest ThreadTest PlatformTest; do
+  env -u RICEMATH_VIEWFACTOR_LIB LD_LIBRARY_PATH= java --enable-native-access=ALL-UNNAMED \
+    -cp target/java/ricemath-viewfactor.jar:target/java/jartest "$_jt"
+done
+unset _jt _jv _jp
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm
