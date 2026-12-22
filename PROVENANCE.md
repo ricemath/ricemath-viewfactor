@@ -44,3 +44,4 @@ means that no source text was read. The locator is `missing` where no one read a
 | H. C. Hottel and A. F. Sarofim, Radiative Transfer | the crossed-strings method | missing | none |
 | mpmath 1.4.1 | routes O and S of the oracle | routes O and S in the oracle | none |
 | scipy 1.18.1 | route X quadrature; its source was not read | route X in the oracle | none |
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
