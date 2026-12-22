@@ -88,6 +88,10 @@ fi
 step "npm.yml: publish only on npm-v tags from environment npm, dry run on manual runs (standard-library check)"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+grep -q "tags: \['v\*'\]" .github/workflows/maven.yml
+grep -q 'environment: maven-central' .github/workflows/maven.yml
+! grep -E 'uses:[[:space:]]*ricemath/' .github/workflows/maven.yml
+test "$(grep -c 'if: github.event_name == .push. && startsWith(github.ref, .refs/tags/v.)' .github/workflows/maven.yml)" -eq 1
 
 step "wheels.yml: PyPI publish job on py-v tags (plain text check)"
 python3 -I - .github/workflows/wheels.yml <<'PUBLISH_JOB'
