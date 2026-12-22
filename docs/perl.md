@@ -8,7 +8,7 @@ The Perl module is `Math::RiceMath::Viewfactor`. It calls the Rust core through 
 
 ## Install
 
-Download the prebuilt C library from [the release page](https://github.com/ricemath/ricemath-viewfactor/releases). Set `RICEMATH_VIEWFACTOR_LIB` to its full path. You can also install the C library on your system and make it available to the Perl loader.
+`cpanm` installs the C library through Alien::RiceMath, a runtime prerequisite of the Perl module. You can use your own C library by setting `RICEMATH_VIEWFACTOR_LIB` to its full path.
 
 Install the Perl module from CPAN:
 
