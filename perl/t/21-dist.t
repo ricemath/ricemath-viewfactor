@@ -6,6 +6,7 @@ use Carp qw(croak);
 use Test2::V0;
 use Archive::Tar;
 use Config;
+use JSON::PP           qw(decode_json);
 use Cwd                qw(getcwd);
 use ExtUtils::Manifest qw(manicheck filecheck);
 use File::Copy         qw(copy);
@@ -49,6 +50,14 @@ ok( -f 'examples/example.pl', 'distribution includes the checked example' );
 is( system( $^X,         'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
 is( system( $executable, 'distcheck' ),   0, 'make distcheck succeeds' );
 is( system( $executable, 'dist' ),        0, 'make dist succeeds' );
+
+# Given generated metadata, when read, then Alien is a runtime prerequisite.
+open my $metadata, '<', 'MYMETA.json' or croak "MYMETA.json: $!";
+my $meta = decode_json( do { local $/ = undef; <$metadata> } );
+close $metadata or croak "MYMETA.json: $!";
+is( $meta->{prereqs}{runtime}{requires}{'Alien::RiceMath'},
+    0, 'Alien::RiceMath is a runtime prerequisite' );
+
 my @archives = glob '*.tar.gz';
 is( \@archives, ['Math-RiceMath-Viewfactor-v0.1.2.tar.gz'], 'one distribution tarball' );
 
