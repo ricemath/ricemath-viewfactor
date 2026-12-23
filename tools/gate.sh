@@ -50,7 +50,7 @@ check_workflow_actions_pinned() {
 }
 
 for _tool in \
-  c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+  c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint \
   java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \
   maturin podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
 do
@@ -486,6 +486,13 @@ for _jt in CoverageTest ReplayTest ErrorTest ThreadTest PlatformTest; do
     -cp target/java/ricemath-viewfactor.jar:target/java/jartest "$_jt"
 done
 unset _jt _jv _jp
+
+step "C#: dotnet build with no package source, dotnet format, replay and coverage tests with the C library"
+dotnet restore csharp/tests/RiceMath.Viewfactor.Tests.csproj --source "" >/dev/null
+dotnet build csharp/tests/RiceMath.Viewfactor.Tests.csproj -c Release --no-restore -warnaserror
+dotnet format csharp/tests/RiceMath.Viewfactor.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" \
+  dotnet target/csharp/bin/RiceMath.Viewfactor.Tests/Release/net10.0/RiceMath.Viewfactor.Tests.dll
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm
