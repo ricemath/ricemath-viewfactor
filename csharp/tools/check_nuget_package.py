@@ -26,7 +26,8 @@ def main(argv: list[str]) -> int:
         spec = archive.read(spec_names[0]).decode("utf-8") if spec_names else ""
     checks = {
         "id": "<id>RiceMath.Viewfactor</id>" in spec,
-        "version equal to Cargo.toml": version != "" and f"<version>{version}</version>" in spec,
+        "version equal to Cargo.toml": version != ""
+        and f"<version>{version}</version>" in spec,
         "licence": '<license type="expression">MIT OR Apache-2.0</license>' in spec,
         "readme": "<readme>README.md</readme>" in spec and "README.md" in names,
         "repository": 'url="https://github.com/ricemath/ricemath-viewfactor"' in spec,
@@ -34,10 +35,13 @@ def main(argv: list[str]) -> int:
         "no dependency": "<dependency " not in spec,
         "documentation": "lib/net10.0/RiceMath.Viewfactor.xml" in names,
         "native library": any(
-            n.startswith(f"runtimes/{rid}/native/") and not n.endswith("/") for n in names
+            n.startswith(f"runtimes/{rid}/native/") and not n.endswith("/")
+            for n in names
         ),
     }
-    errors = [f"{package}: missing or wrong: {key}" for key, ok in checks.items() if not ok]
+    errors = [
+        f"{package}: missing or wrong: {key}" for key, ok in checks.items() if not ok
+    ]
     for error in errors:
         print(error, file=sys.stderr)
     return 1 if errors else 0

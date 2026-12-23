@@ -33,8 +33,12 @@ def push_errors(name: str, lines: list[str], starts: list[int]) -> list[str]:
         end = min((s for s in starts if s > start), default=len(lines))
         job = lines[start:end]
         if not any(re.match(r"^    environment:\s*nuget\s*$", t) for t in job):
-            errors.append(f"{name}:{index + 1}: the publish job has no environment: nuget")
-        if not any(re.match(r"^    if:", t) and "github.ref_type == 'tag'" in t for t in job):
+            errors.append(
+                f"{name}:{index + 1}: the publish job has no environment: nuget"
+            )
+        if not any(
+            re.match(r"^    if:", t) and "github.ref_type == 'tag'" in t for t in job
+        ):
             errors.append(f"{name}:{index + 1}: the publish job can run without a tag")
     return errors
 
@@ -65,7 +69,9 @@ def check_text(name: str, text: str) -> list[str]:
     if not tag_lines:
         errors.append(f"{name}: no tags: pattern; the pattern must be v*")
     errors.extend(
-        f"{name}:{i + 1}: tag pattern is not v*" for i in tag_lines if not TAG_LINE.match(lines[i])
+        f"{name}:{i + 1}: tag pattern is not v*"
+        for i in tag_lines
+        if not TAG_LINE.match(lines[i])
     )
     starts = [i for i, line in enumerate(lines) if JOB.match(line)]
     return errors + push_errors(name, lines, starts) + use_errors(name, lines)
@@ -97,8 +103,16 @@ def self_test() -> int:
     cases = [
         ("good file", GOOD, None),
         ("tag pattern", GOOD.replace("'v*'", "'*'"), "tag pattern is not v*"),
-        ("environment", GOOD.replace("environment: nuget", "environment: x"), "no environment"),
-        ("tag gate", GOOD.replace("if: github.ref_type == 'tag'", "if: true"), "without a tag"),
+        (
+            "environment",
+            GOOD.replace("environment: nuget", "environment: x"),
+            "no environment",
+        ),
+        (
+            "tag gate",
+            GOOD.replace("if: github.ref_type == 'tag'", "if: true"),
+            "without a tag",
+        ),
         ("pin", GOOD.replace(sha, "v7"), "not pinned by a full sha"),
         (
             "own workflow",
@@ -120,7 +134,9 @@ def self_test() -> int:
 
 def main(argv: list[str]) -> int:
     """Run the shared driver of tools/check_npm_workflow.py with the NuGet rules."""
-    shared_path = pathlib.Path(__file__).resolve().parents[2] / "tools" / "check_npm_workflow.py"
+    shared_path = (
+        pathlib.Path(__file__).resolve().parents[2] / "tools" / "check_npm_workflow.py"
+    )
     spec = importlib.util.spec_from_file_location("check_npm_workflow", shared_path)
     shared = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(shared)
