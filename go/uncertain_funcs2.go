@@ -275,8 +275,13 @@ func parallelRectanglesOffsetPlain[T Float](x []T) (T, error) {
 	return ParallelRectanglesOffset(Rect[T]{x[0], x[1], x[2], x[3]}, Rect[T]{x[4], x[5], x[6], x[7]}, x[8])
 }
 
+// MeasuredRect is a Rect whose bounds are measured numbers.
+type MeasuredRect[T Float] struct {
+	X0, X1, Y0, Y1 Measured[T]
+}
+
 // ParallelRectanglesOffsetU is ParallelRectanglesOffset with measured bounds and z.
-func ParallelRectanglesOffsetU[T Float](r1, r2 Rect[Measured[T]], z Measured[T]) (Result[T], error) {
+func ParallelRectanglesOffsetU[T Float](r1, r2 MeasuredRect[T], z Measured[T]) (Result[T], error) {
 	return uncertainU(kParallelRectanglesOffset, parallelRectanglesOffsetPlain[T],
 		r1.X0, r1.X1, r1.Y0, r1.Y1, r2.X0, r2.X1, r2.Y0, r2.Y1, z)
 }

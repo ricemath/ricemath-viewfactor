@@ -62,6 +62,36 @@ var uncertainEntries = map[string]entry{
 	"plane_to_tube_row":          e2(PlaneToTubeRow[float64], PlaneToTubeRowPropagate[float64], PlaneToTubeRowU[float64]),
 	"strip_to_cylinder":          e4(StripToCylinder[float64], StripToCylinderPropagate[float64], StripToCylinderU[float64]),
 	"parallel_cylinders_unequal": e3(ParallelCylindersUnequal[float64], ParallelCylindersUnequalPropagate[float64], ParallelCylindersUnequalU[float64]),
+	"cylinder_end_to_end":        e2(CylinderEndToEnd[float64], CylinderEndToEndPropagate[float64], CylinderEndToEndU[float64]),
+	"cylinder_end_to_side":       e2(CylinderEndToSide[float64], CylinderEndToSidePropagate[float64], CylinderEndToSideU[float64]),
+	"cylinder_side_to_end":       e2(CylinderSideToEnd[float64], CylinderSideToEndPropagate[float64], CylinderSideToEndU[float64]),
+	"cylinder_side_to_self":      e2(CylinderSideToSelf[float64], CylinderSideToSelfPropagate[float64], CylinderSideToSelfU[float64]),
+	"element_to_parallel_rectangle": e3(ElementToParallelRectangle[float64], ElementToParallelRectanglePropagate[float64],
+		ElementToParallelRectangleU[float64]),
+	"element_to_perpendicular_rectangle": e3(ElementToPerpendicularRectangle[float64], ElementToPerpendicularRectanglePropagate[float64],
+		ElementToPerpendicularRectangleU[float64]),
+	"element_to_coaxial_disk": e2(ElementToCoaxialDisk[float64], ElementToCoaxialDiskPropagate[float64], ElementToCoaxialDiskU[float64]),
+	"element_to_sphere":       e2(ElementToSphere[float64], ElementToSpherePropagate[float64], ElementToSphereU[float64]),
+	"sphere_to_coaxial_disk":  e2(SphereToCoaxialDisk[float64], SphereToCoaxialDiskPropagate[float64], SphereToCoaxialDiskU[float64]),
+	"sphere_to_rectangle_corner": e3(SphereToRectangleCorner[float64], SphereToRectangleCornerPropagate[float64],
+		SphereToRectangleCornerU[float64]),
+	"concentric_spheres": e2(ConcentricSpheres[float64], ConcentricSpheresPropagate[float64], ConcentricSpheresU[float64]),
+	"sphere_to_parallel_rectangle_offset": {
+		plain: func(x []float64) (float64, error) {
+			return SphereToParallelRectangleOffset(x[0], x[1], x[2], x[3], x[4])
+		},
+		prop: SphereToParallelRectangleOffsetPropagate[float64],
+		u: func(m []meas) (res, error) {
+			return SphereToParallelRectangleOffsetU(m[0], m[1], m[2], m[3], m[4])
+		},
+	},
+	"parallel_rectangles_offset": {
+		plain: parallelRectanglesOffsetPlain[float64],
+		prop:  ParallelRectanglesOffsetPropagate[float64],
+		u: func(m []meas) (res, error) {
+			return ParallelRectanglesOffsetU(MeasuredRect[float64]{m[0], m[1], m[2], m[3]}, MeasuredRect[float64]{m[4], m[5], m[6], m[7]}, m[8])
+		},
+	},
 }
 
 type refRow struct {
