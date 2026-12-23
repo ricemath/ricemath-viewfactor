@@ -421,6 +421,15 @@ impl<const N: usize> D<N> {
         self.chain(libm::sin(self.v), libm::cos(self.v))
     }
 
+    pub(crate) fn cos(self) -> Self {
+        self.chain(libm::cos(self.v), -libm::sin(self.v))
+    }
+
+    /// `sqrt(self^2 + o^2)`.
+    pub(crate) fn hypot(self, o: Self) -> Self {
+        (self * self + o * o).sqrt()
+    }
+
     /// `atan2(self, x)`.
     pub(crate) fn atan2(self, x: Self) -> Self {
         let den = self.v * self.v + x.v * x.v;
@@ -498,6 +507,15 @@ macro_rules! uncertain_fn {
         ) -> Result<$crate::uncertain::Uncertain<T>, $crate::uncertain::UncertainError> {
             let x = [$($arg.value()),+];
             let u = [$($arg.std_dev()),+];
+            if u.iter().all(|s| *s == T::ZERO) {
+                // All inputs exact: the plain value with std_dev 0, whatever the slope is.
+                let [$($arg),+] = x;
+                return Ok($crate::uncertain::Uncertain {
+                    value: $plain($($arg),+)?,
+                    std_dev: T::ZERO,
+                    warning: None,
+                });
+            }
             Ok($p(x, u, None)?.output)
         }
 

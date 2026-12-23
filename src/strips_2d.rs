@@ -276,3 +276,167 @@ pub fn parallel_strips_offset<T: Float>(w1: T, w2: T, s: T, h: T) -> Result<T, E
     let uncross = s.hypot(h) + ((s + w2) - w1).hypot(h);
     finite_value((cross - uncross) / (T::TWO * w1))
 }
+
+// Forms with an uncertainty (`_u`, `_propagate`): exact derivatives, see `crate::uncertain`.
+// There is no seam and no jump; a warning `near_limit` marks the edge of a range.
+
+use crate::uncertain::{D, uncertain_fn};
+
+fn grad_crossed_strings(x: &[f64; 3]) -> [f64; 3] {
+    let crossed = D::<3>::var(x[0], 0);
+    let uncrossed = D::<3>::var(x[1], 1);
+    let w1 = D::<3>::var(x[2], 2);
+    let f = (crossed - uncrossed) / (D::c(2.0) * w1);
+    f.g
+}
+
+fn limits_crossed_strings(x: &[f64; 3]) -> [(f64, f64); 3] {
+    let _ = x;
+    [(0.0, f64::INFINITY); 3]
+}
+
+uncertain_fn! {
+    /// [`crossed_strings`] with 3 uncertain inputs (`crossed, uncrossed, w1`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. A result outside [0, 1] is an error, as in the plain call.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::strips_2d::{crossed_strings, crossed_strings_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = crossed_strings_u(m(3.0), m(2.0), m(1.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = crossed_strings(3.0, 2.0, 1.0).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    crossed_strings_u, crossed_strings_propagate, 3,
+    crossed_strings, grad_crossed_strings, limits_crossed_strings, [crossed, uncrossed, w1]
+}
+
+fn grad_parallel_strips(x: &[f64; 2]) -> [f64; 2] {
+    let w = D::<2>::var(x[0], 0);
+    let h = D::<2>::var(x[1], 1);
+    let f = {
+        let x = h / w;
+        D::c(1.0) / (D::c(1.0).hypot(x) + x)
+    };
+    f.g
+}
+
+fn limits_parallel_strips(x: &[f64; 2]) -> [(f64, f64); 2] {
+    let _ = x;
+    [(0.0, f64::INFINITY); 2]
+}
+
+uncertain_fn! {
+    /// [`parallel_strips`] with 2 uncertain inputs (`w, h`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. There is no seam and no jump.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::strips_2d::{parallel_strips, parallel_strips_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = parallel_strips_u(m(1.0), m(1.5)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = parallel_strips(1.0, 1.5).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    parallel_strips_u, parallel_strips_propagate, 2,
+    parallel_strips, grad_parallel_strips, limits_parallel_strips, [w, h]
+}
+
+fn grad_strips_common_edge(x: &[f64; 3]) -> [f64; 3] {
+    let w1 = D::<3>::var(x[0], 0);
+    let w2 = D::<3>::var(x[1], 1);
+    let angle = D::<3>::var(x[2], 2);
+    let f = {
+        let v = w2 / w1;
+        let half = angle * D::c(0.5);
+        let (cs, sn) = (half.cos(), half.sin());
+        let dv = D::c(1.0) - v;
+        let cc = (dv * dv + D::c(4.0) * v * (sn * sn)).sqrt();
+        D::c(2.0) * v * (cs * cs) / ((D::c(1.0) + v) + cc)
+    };
+    f.g
+}
+
+fn limits_strips_common_edge(x: &[f64; 3]) -> [(f64, f64); 3] {
+    let _ = x;
+    [
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        (0.0, core::f64::consts::PI),
+    ]
+}
+
+uncertain_fn! {
+    /// [`strips_common_edge`] with 3 uncertain inputs (`w1, w2, angle`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. There is no seam and no jump.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::strips_2d::{strips_common_edge, strips_common_edge_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = strips_common_edge_u(m(1.0), m(2.0), m(1.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = strips_common_edge(1.0, 2.0, 1.0).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    strips_common_edge_u, strips_common_edge_propagate, 3,
+    strips_common_edge, grad_strips_common_edge, limits_strips_common_edge, [w1, w2, angle]
+}
+
+fn grad_parallel_strips_offset(x: &[f64; 4]) -> [f64; 4] {
+    let w1 = D::<4>::var(x[0], 0);
+    let w2 = D::<4>::var(x[1], 1);
+    let s = D::<4>::var(x[2], 2);
+    let h = D::<4>::var(x[3], 3);
+    let f = {
+        let cross = (s + w2).hypot(h) + (s - w1).hypot(h);
+        let uncross = s.hypot(h) + ((s + w2) - w1).hypot(h);
+        (cross - uncross) / (D::c(2.0) * w1)
+    };
+    f.g
+}
+
+fn limits_parallel_strips_offset(x: &[f64; 4]) -> [(f64, f64); 4] {
+    let _ = x;
+    [
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        (-f64::INFINITY, f64::INFINITY),
+        (0.0, f64::INFINITY),
+    ]
+}
+
+uncertain_fn! {
+    /// [`parallel_strips_offset`] with 4 uncertain inputs (`w1, w2, s, h`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. There is no seam and no jump.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::strips_2d::{parallel_strips_offset, parallel_strips_offset_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = parallel_strips_offset_u(m(1.0), m(2.0), m(0.5), m(1.5)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = parallel_strips_offset(1.0, 2.0, 0.5, 1.5).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    parallel_strips_offset_u, parallel_strips_offset_propagate, 4,
+    parallel_strips_offset, grad_parallel_strips_offset, limits_parallel_strips_offset, [w1, w2, s, h]
+}

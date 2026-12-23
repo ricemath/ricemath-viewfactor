@@ -341,3 +341,207 @@ pub fn parallel_cylinders_unequal<T: Float>(r1: T, r2: T, d: T) -> Result<T, Err
     let l_open = T::TWO * dw + r1 * (T::PI - T::TWO * phi) + r2 * (T::PI + T::TWO * phi);
     finite_value((l_crossed - l_open) / (T::TWO * T::TWO * T::PI * r1))
 }
+
+// Forms with an uncertainty (`_u`, `_propagate`): exact derivatives, see `crate::uncertain`.
+// There is no seam and no jump; a warning `near_limit` marks the edge of a range.
+
+use crate::uncertain::{D, uncertain_fn};
+
+fn grad_parallel_cylinders(x: &[f64; 2]) -> [f64; 2] {
+    let r = D::<2>::var(x[0], 0);
+    let d = D::<2>::var(x[1], 1);
+    let f = {
+        let x = d / (D::c(2.0) * r);
+        let q = ((x - D::c(1.0)) * (x + D::c(1.0))).sqrt();
+        (D::c(1.0).atan2(q) - D::c(1.0) / (x + q)) / D::c(core::f64::consts::PI)
+    };
+    f.g
+}
+
+fn limits_parallel_cylinders(x: &[f64; 2]) -> [(f64, f64); 2] {
+    let _ = x;
+    [(0.0, x[1] / 2.0), (2.0 * x[0], f64::INFINITY)]
+}
+
+uncertain_fn! {
+    /// [`parallel_cylinders`] with 2 uncertain inputs (`r, d`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. The slope is infinite at `d = 2 r`: there the full gradient is unavailable; a nominal point inside the range near that edge gives the normal result with `near_limit`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::tubes_2d::{parallel_cylinders, parallel_cylinders_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = parallel_cylinders_u(m(1.0), m(3.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = parallel_cylinders(1.0, 3.0).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    parallel_cylinders_u, parallel_cylinders_propagate, 2,
+    parallel_cylinders, grad_parallel_cylinders, limits_parallel_cylinders, [r, d]
+}
+
+fn grad_concentric_cylinders(x: &[f64; 2]) -> [f64; 2] {
+    let r_inner = D::<2>::var(x[0], 0);
+    let r_outer = D::<2>::var(x[1], 1);
+    let f = r_inner / r_outer;
+    f.g
+}
+
+fn limits_concentric_cylinders(x: &[f64; 2]) -> [(f64, f64); 2] {
+    let _ = x;
+    [(0.0, x[1]), (x[0], f64::INFINITY)]
+}
+
+uncertain_fn! {
+    /// [`concentric_cylinders`] with 2 uncertain inputs (`r_inner, r_outer`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. There is no seam and no jump.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::tubes_2d::{concentric_cylinders, concentric_cylinders_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = concentric_cylinders_u(m(1.0), m(2.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = concentric_cylinders(1.0, 2.0).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    concentric_cylinders_u, concentric_cylinders_propagate, 2,
+    concentric_cylinders, grad_concentric_cylinders, limits_concentric_cylinders, [r_inner, r_outer]
+}
+
+fn grad_plane_to_tube_row(x: &[f64; 2]) -> [f64; 2] {
+    let d = D::<2>::var(x[0], 0);
+    let s = D::<2>::var(x[1], 1);
+    let f = {
+        let x = d / s;
+        let q = ((D::c(1.0) - x) * (D::c(1.0) + x)).sqrt();
+        x * x / (D::c(1.0) + q) + x * q.atan2(x)
+    };
+    f.g
+}
+
+fn limits_plane_to_tube_row(x: &[f64; 2]) -> [(f64, f64); 2] {
+    let _ = x;
+    [(0.0, x[1]), (x[0], f64::INFINITY)]
+}
+
+uncertain_fn! {
+    /// [`plane_to_tube_row`] with 2 uncertain inputs (`d, s`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. The slope is infinite at `s = d`: there the full gradient is unavailable; a nominal point inside the range near that edge gives the normal result with `near_limit`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::tubes_2d::{plane_to_tube_row, plane_to_tube_row_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = plane_to_tube_row_u(m(1.0), m(2.5)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = plane_to_tube_row(1.0, 2.5).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    plane_to_tube_row_u, plane_to_tube_row_propagate, 2,
+    plane_to_tube_row, grad_plane_to_tube_row, limits_plane_to_tube_row, [d, s]
+}
+
+fn grad_strip_to_cylinder(x: &[f64; 4]) -> [f64; 4] {
+    let r = D::<4>::var(x[0], 0);
+    let b1 = D::<4>::var(x[1], 1);
+    let b2 = D::<4>::var(x[2], 2);
+    let c = D::<4>::var(x[3], 3);
+    let f = {
+        let (rho, p1, p2) = (r / c, b1 / c, b2 / c);
+        let dp = p2 - p1;
+        rho * dp.atan2(D::c(1.0) + p1 * p2) / dp
+    };
+    f.g
+}
+
+fn limits_strip_to_cylinder(x: &[f64; 4]) -> [(f64, f64); 4] {
+    let _ = x;
+    [
+        (0.0, x[3]),
+        (-f64::INFINITY, x[2]),
+        (x[1], f64::INFINITY),
+        (x[0], f64::INFINITY),
+    ]
+}
+
+uncertain_fn! {
+    /// [`strip_to_cylinder`] with 4 uncertain inputs (`r, b1, b2, c`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. There is no seam and no jump.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::tubes_2d::{strip_to_cylinder, strip_to_cylinder_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = strip_to_cylinder_u(m(1.0), m(-1.0), m(2.0), m(3.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = strip_to_cylinder(1.0, -1.0, 2.0, 3.0).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    strip_to_cylinder_u, strip_to_cylinder_propagate, 4,
+    strip_to_cylinder, grad_strip_to_cylinder, limits_strip_to_cylinder, [r, b1, b2, c]
+}
+
+fn grad_parallel_cylinders_unequal(x: &[f64; 3]) -> [f64; 3] {
+    let r1 = D::<3>::var(x[0], 0);
+    let r2 = D::<3>::var(x[1], 1);
+    let d = D::<3>::var(x[2], 2);
+    let f = {
+        let s = r1 + r2;
+        let w = r2 - r1;
+        let ds = ((d - s) * (d + s)).sqrt();
+        let dw = ((d - w) * (d + w)).sqrt();
+        let phi = w.atan2(dw);
+        let pi = D::c(core::f64::consts::PI);
+        let l_crossed = D::c(2.0) * ds + s * (pi + D::c(2.0) * s.atan2(ds));
+        let l_open = D::c(2.0) * dw + r1 * (pi - D::c(2.0) * phi) + r2 * (pi + D::c(2.0) * phi);
+        (l_crossed - l_open) / (D::c(4.0) * pi * r1)
+    };
+    f.g
+}
+
+fn limits_parallel_cylinders_unequal(x: &[f64; 3]) -> [(f64, f64); 3] {
+    let _ = x;
+    [
+        (0.0, x[2] - x[1]),
+        (0.0, x[2] - x[0]),
+        (x[0] + x[1], f64::INFINITY),
+    ]
+}
+
+uncertain_fn! {
+    /// [`parallel_cylinders_unequal`] with 3 uncertain inputs (`r1, r2, d`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. The slope is infinite at `d = r1 + r2`: there the full gradient is unavailable; a nominal point inside the range near that edge gives the normal result with `near_limit`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::tubes_2d::{parallel_cylinders_unequal, parallel_cylinders_unequal_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = parallel_cylinders_unequal_u(m(1.0), m(2.0), m(4.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = parallel_cylinders_unequal(1.0, 2.0, 4.0).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    parallel_cylinders_unequal_u, parallel_cylinders_unequal_propagate, 3,
+    parallel_cylinders_unequal, grad_parallel_cylinders_unequal, limits_parallel_cylinders_unequal, [r1, r2, d]
+}

@@ -314,3 +314,205 @@ pub fn sphere_to_triangle<T: Float>(p0: [T; 3], p1: [T; 3], p2: [T; 3]) -> Resul
             / (T::TWO * T::PI),
     )
 }
+
+// Forms with an uncertainty (`_u`, `_propagate`): exact derivatives, see `crate::uncertain`.
+// There is no seam and no jump; a warning `near_limit` marks the edge of a range.
+
+use crate::uncertain::{D, uncertain_fn};
+
+fn grad_sphere_to_coaxial_disk(x: &[f64; 2]) -> [f64; 2] {
+    let r = D::<2>::var(x[0], 0);
+    let h = D::<2>::var(x[1], 1);
+    let f = {
+        let q = r / h;
+        let s = (D::c(1.0) + q * q).sqrt();
+        q * q / (s * (D::c(1.0) + s)) * D::c(0.5)
+    };
+    f.g
+}
+
+fn limits_sphere_to_coaxial_disk(x: &[f64; 2]) -> [(f64, f64); 2] {
+    let _ = x;
+    [(0.0, f64::INFINITY), (0.0, f64::INFINITY)]
+}
+
+uncertain_fn! {
+    /// [`sphere_to_coaxial_disk`] with 2 uncertain inputs (`r, h`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. There is no seam and no jump.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::sphere_views::{sphere_to_coaxial_disk, sphere_to_coaxial_disk_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = sphere_to_coaxial_disk_u(m(1.0), m(1.5)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = sphere_to_coaxial_disk(1.0, 1.5).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    sphere_to_coaxial_disk_u, sphere_to_coaxial_disk_propagate, 2,
+    sphere_to_coaxial_disk, grad_sphere_to_coaxial_disk, limits_sphere_to_coaxial_disk, [r, h]
+}
+
+fn grad_sphere_to_rectangle_corner(x: &[f64; 3]) -> [f64; 3] {
+    let a = D::<3>::var(x[0], 0);
+    let b = D::<3>::var(x[1], 1);
+    let h = D::<3>::var(x[2], 2);
+    let f = {
+        let (x, y) = (a / h, b / h);
+        let s = ((D::c(1.0) + x * x) + y * y).sqrt();
+        (x * y / s).atan() / D::c(4.0 * core::f64::consts::PI)
+    };
+    f.g
+}
+
+fn limits_sphere_to_rectangle_corner(x: &[f64; 3]) -> [(f64, f64); 3] {
+    let _ = x;
+    [(0.0, f64::INFINITY); 3]
+}
+
+uncertain_fn! {
+    /// [`sphere_to_rectangle_corner`] with 3 uncertain inputs (`a, b, h`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. There is no seam and no jump.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::sphere_views::{sphere_to_rectangle_corner, sphere_to_rectangle_corner_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = sphere_to_rectangle_corner_u(m(1.0), m(2.0), m(1.5)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = sphere_to_rectangle_corner(1.0, 2.0, 1.5).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    sphere_to_rectangle_corner_u, sphere_to_rectangle_corner_propagate, 3,
+    sphere_to_rectangle_corner, grad_sphere_to_rectangle_corner, limits_sphere_to_rectangle_corner, [a, b, h]
+}
+
+fn grad_concentric_spheres(x: &[f64; 2]) -> [f64; 2] {
+    let r_inner = D::<2>::var(x[0], 0);
+    let r_outer = D::<2>::var(x[1], 1);
+    let f = {
+        let t = r_inner / r_outer;
+        t * t
+    };
+    f.g
+}
+
+fn limits_concentric_spheres(x: &[f64; 2]) -> [(f64, f64); 2] {
+    let _ = x;
+    [(0.0, x[1]), (x[0], f64::INFINITY)]
+}
+
+uncertain_fn! {
+    /// [`concentric_spheres`] with 2 uncertain inputs (`r_inner, r_outer`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. There is no seam and no jump.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::sphere_views::{concentric_spheres, concentric_spheres_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = concentric_spheres_u(m(1.0), m(2.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = concentric_spheres(1.0, 2.0).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    concentric_spheres_u, concentric_spheres_propagate, 2,
+    concentric_spheres, grad_concentric_spheres, limits_concentric_spheres, [r_inner, r_outer]
+}
+
+fn grad_sphere_to_parallel_rectangle_offset(x: &[f64; 5]) -> [f64; 5] {
+    let x0 = D::<5>::var(x[0], 0);
+    let x1 = D::<5>::var(x[1], 1);
+    let y0 = D::<5>::var(x[2], 2);
+    let y1 = D::<5>::var(x[3], 3);
+    let h = D::<5>::var(x[4], 4);
+    let f = {
+        let corner = |x: D<5>, y: D<5>| {
+            let (x, y) = (x / h, y / h);
+            (x * y / ((D::c(1.0) + x * x) + y * y).sqrt()).atan()
+                / D::c(4.0 * core::f64::consts::PI)
+        };
+        corner(x1, y1) - corner(x0, y1) - corner(x1, y0) + corner(x0, y0)
+    };
+    f.g
+}
+
+fn limits_sphere_to_parallel_rectangle_offset(x: &[f64; 5]) -> [(f64, f64); 5] {
+    let _ = x;
+    [
+        (-f64::INFINITY, x[1]),
+        (x[0], f64::INFINITY),
+        (-f64::INFINITY, x[3]),
+        (x[2], f64::INFINITY),
+        (0.0, f64::INFINITY),
+    ]
+}
+
+uncertain_fn! {
+    /// [`sphere_to_parallel_rectangle_offset`] with 5 uncertain inputs (`x0, x1, y0, y1, h`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. There is no seam and no jump.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::sphere_views::{sphere_to_parallel_rectangle_offset, sphere_to_parallel_rectangle_offset_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = sphere_to_parallel_rectangle_offset_u(m(-1.0), m(2.0), m(-0.5), m(1.5), m(1.2)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = sphere_to_parallel_rectangle_offset(-1.0, 2.0, -0.5, 1.5, 1.2).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    sphere_to_parallel_rectangle_offset_u, sphere_to_parallel_rectangle_offset_propagate, 5,
+    sphere_to_parallel_rectangle_offset, grad_sphere_to_parallel_rectangle_offset, limits_sphere_to_parallel_rectangle_offset, [x0, x1, y0, y1, h]
+}
+
+fn grad_sphere_to_coaxial_annulus(x: &[f64; 3]) -> [f64; 3] {
+    let r_inner = D::<3>::var(x[0], 0);
+    let r_outer = D::<3>::var(x[1], 1);
+    let h = D::<3>::var(x[2], 2);
+    let f = {
+        let (si, so) = (h.hypot(r_inner), h.hypot(r_outer));
+        h * (r_outer - r_inner) * (r_outer + r_inner) / (D::c(2.0) * si * so * (si + so))
+    };
+    f.g
+}
+
+fn limits_sphere_to_coaxial_annulus(x: &[f64; 3]) -> [(f64, f64); 3] {
+    let _ = x;
+    [(0.0, x[1]), (x[0], f64::INFINITY), (0.0, f64::INFINITY)]
+}
+
+uncertain_fn! {
+    /// [`sphere_to_coaxial_annulus`] with 3 uncertain inputs (`r_inner, r_outer, h`), one [`Measured`](crate::uncertain::Measured) for each, in the order of the plain call.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the input
+    /// when it plus or minus 2 standard deviations leaves its range. The tie `h = r_outer` of the plain scale is not a seam: the scale cancels.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::sphere_views::{sphere_to_coaxial_annulus, sphere_to_coaxial_annulus_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
+    /// let f = sphere_to_coaxial_annulus_u(m(0.5), m(1.0), m(1.5)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
+    /// let g = sphere_to_coaxial_annulus(0.5, 1.0, 1.5).unwrap();
+    /// assert_eq!(f.value.to_bits(), g.to_bits());
+    /// ```
+    sphere_to_coaxial_annulus_u, sphere_to_coaxial_annulus_propagate, 3,
+    sphere_to_coaxial_annulus, grad_sphere_to_coaxial_annulus, limits_sphere_to_coaxial_annulus, [r_inner, r_outer, h]
+}
