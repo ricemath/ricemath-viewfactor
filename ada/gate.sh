@@ -4,7 +4,8 @@
 ada_build="$PWD/target/ada"
 export RICEMATH_ADA_BUILD="$ada_build"
 # The AUnit project and the GNAT project folders. The defaults are kept; the system folders are added.
-export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
+# RICEMATH_GPR_DEFAULT_DIRS replaces the default folders only in the gate's own regression test.
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}${RICEMATH_GPR_DEFAULT_DIRS:-/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr}"
 
 step "Ada: build with warnings as errors"
 command -v gprbuild >/dev/null 2>&1 || fail "required tool gprbuild is missing (Ada build and AUnit tests)"

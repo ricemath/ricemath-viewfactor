@@ -29,8 +29,9 @@ test('without gprbuild the Ada step fails and names the tool', () => {
 
 test('without AUnit the AUnit step fails and names AUnit', () => {
   const result = run(`
+export RICEMATH_GPR_DEFAULT_DIRS=/nonexistent-gpr
 gprbuild() { return 0; }
-gprls() { return 1; }
+gprls() { return 0; }
 `);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /AUnit/);
