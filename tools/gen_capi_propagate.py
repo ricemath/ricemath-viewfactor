@@ -32,16 +32,17 @@ POSTAMBLE = """#ifdef __cplusplus
 
 
 def declarations(text: str) -> list[str]:
-    """One declaration for each exported name, in source order."""
+    """Return one declaration for each exported name, in source order."""
     result = []
-    for match in re.finditer(r"^prop!\(\s*(?:@one\s+(\w+),\s*(f32|f64)|(\w+),\s*(\w+),)", text, re.M):
+    pattern = r"^prop!\(\s*(?:@one\s+(\w+),\s*(f32|f64)|(\w+),\s*(\w+),)"
+    for match in re.finditer(pattern, text, re.MULTILINE):
         if match.group(1):
             names = [(match.group(1), match.group(2))]
         else:
             names = [(match.group(3), "f64"), (match.group(4), "f32")]
         for name, kind in names:
             result.append(signature(name, "double" if kind == "f64" else "float", ""))
-    for name, kind in re.findall(r"^prop_shielded!\((\w+), (f32|f64)\);", text, re.M):
+    for name, kind in re.findall(r"^prop_shielded!\((\w+), (f32|f64)\);", text, re.MULTILINE):
         result.append(signature(name, "double" if kind == "f64" else "float", "uint32_t shields, "))
     return result
 
