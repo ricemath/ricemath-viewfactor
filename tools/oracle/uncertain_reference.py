@@ -132,7 +132,7 @@ def fmt(v: Num) -> str:
 @mp.workdps(50)
 def generate() -> str:
     """Return the text of the table."""
-    rows = ["# name\tinputs\tstd_devs\tgradient\tstd_dev"]
+    rows = ["function\tinputs\tstd_devs\tgradient\tstd_dev"]
     for name, fn, points in CASES:
         for point in points:
             x = [mp.mpf(float(v)) for v in point]

@@ -376,7 +376,7 @@ fn replay_mpmath_reference() {
     let mut rows = 0;
     for line in text
         .lines()
-        .filter(|l| !l.starts_with('#') && !l.is_empty())
+        .filter(|l| !l.starts_with('#') && !l.is_empty() && !l.starts_with("function\t"))
     {
         let f: Vec<&str> = line.split('\t').collect();
         let (x, u, g) = (list(f[1]), list(f[2]), list(f[3]));
