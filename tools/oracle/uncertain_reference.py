@@ -75,6 +75,121 @@ def ann_ann(a_i: Num, a_o: Num, b_i: Num, b_o: Num, h: Num) -> Num:
     return (a_o * a_o * annulus(a_o, b_i, b_o, h) - inner) / (a_o * a_o - a_i * a_i)
 
 
+def sgn(v: Num) -> Num:
+    """Sign with sgn(0) = 1 (the corner function is odd and smooth, so the value at 0 is 0)."""
+    return -1 if v < 0 else 1
+
+
+def el_par(a: Num, b: Num, c: Num) -> Num:
+    """Differential element to the parallel rectangle at a corner (a, b) at height c."""
+    x, y = a / c, b / c
+    sx, sy = mp.sqrt(1 + x * x), mp.sqrt(1 + y * y)
+    return (x / sx * mp.atan(y / sx) + y / sy * mp.atan(x / sy)) / (2 * mp.pi)
+
+
+def el_perp(a: Num, b: Num, c: Num) -> Num:
+    """Differential element to the perpendicular rectangle at a corner (a, b), distance c."""
+    x, y = a / c, b / c
+    s = mp.sqrt(1 + y * y)
+    u = s - 1
+    return (mp.atan(x * u / (s + x * x)) + mp.atan(x / s) * u / s) / (2 * mp.pi)
+
+
+def el_par_off(x0: Num, x1: Num, y0: Num, y1: Num, c: Num) -> Num:
+    """Signed sum of the parallel corners."""
+
+    def k(a: Num, b: Num) -> Num:
+        return sgn(a) * sgn(b) * el_par(abs(a), abs(b), c)
+
+    return k(x1, y1) - k(x0, y1) - k(x1, y0) + k(x0, y0)
+
+
+def el_perp_off(d: Num, y0: Num, y1: Num, z0: Num, z1: Num) -> Num:
+    """Signed sum of the perpendicular corners."""
+
+    def k(a: Num, b: Num) -> Num:
+        return sgn(a) * el_perp(abs(a), b, d)
+
+    return k(y1, z1) - k(y0, z1) - k(y1, z0) + k(y0, z0)
+
+
+def disk_off(r: Num, h: Num, e: Num) -> Num:
+    """Element to a parallel disk with offset e: (1 - (h^2 + e^2 - r^2) / s) / 2."""
+    s = mp.sqrt((h * h + (r - e) ** 2) * (h * h + (r + e) ** 2))
+    return (1 - (h * h + e * e - r * r) / s) / 2
+
+
+def par_rect(a: Num, b: Num, c: Num) -> Num:
+    """Equal opposed rectangles, catalogue form."""
+    x, y = a / c, b / c
+    sx, sy = mp.sqrt(1 + x * x), mp.sqrt(1 + y * y)
+    bracket = (
+        mp.log(mp.sqrt((1 + x * x) * (1 + y * y) / (1 + x * x + y * y)))
+        + x * sy * mp.atan(x / sy)
+        + y * sx * mp.atan(y / sx)
+        - x * mp.atan(x)
+        - y * mp.atan(y)
+    )
+    return 2 / (mp.pi * x * y) * bracket
+
+
+def perp_rect(w: Num, h: Num, ell: Num) -> Num:
+    """Rectangles with a common edge, catalogue form."""
+    x, y = w / ell, h / ell
+    r = mp.sqrt(x * x + y * y)
+    a = (1 + x * x) * (1 + y * y) / (1 + x * x + y * y)
+    b = x * x * (1 + x * x + y * y) / ((1 + x * x) * r * r)
+    c = y * y * (1 + x * x + y * y) / ((1 + y * y) * r * r)
+    bracket = (
+        x * mp.atan(1 / x)
+        + y * mp.atan(1 / y)
+        - r * mp.atan(1 / r)
+        + (mp.log(a) + x * x * mp.log(b) + y * y * mp.log(c)) / 4
+    )
+    return bracket / (mp.pi * x)
+
+
+def par_off(*v: Num) -> Num:
+    """Parallel rectangles, catalogue sum over the 16 corners; inputs r1 (x0 x1 y0 y1), r2, z."""
+    z = v[8]
+
+    def g(x: Num, y: Num) -> Num:
+        sy, sx = mp.sqrt(y * y + z * z), mp.sqrt(x * x + z * z)
+        return (
+            x * sy * mp.atan(x / sy)
+            + y * sx * mp.atan(y / sx)
+            - z * z / 2 * mp.log(x * x + y * y + z * z)
+        )
+
+    total = 0
+    for i, xi in enumerate(v[0:2]):
+        for j, yj in enumerate(v[2:4]):
+            for k, uk in enumerate(v[4:6]):
+                for m, vm in enumerate(v[6:8]):
+                    total += (-1) ** (i + j + k + m) * g(uk - xi, vm - yj)
+    return total / (2 * mp.pi) / ((v[1] - v[0]) * (v[3] - v[2]))
+
+
+def rerad(e1: Num, e2: Num, a1: Num, a2: Num, f12: Num) -> Num:
+    """Gray exchange with one re-radiating surface (space conductance, normalized by a1)."""
+    f21 = f12 * a1 / a2
+    space = f12 + 1 / (1 / (1 - f12) + a1 / (a2 * (1 - f21)))
+    return 1 / ((1 - e1) / e1 + 1 / space + (1 - e2) / e2 * a1 / a2)
+
+
+def two_surf(e1: Num, e2: Num, a1: Num, a2: Num, f12: Num) -> Num:
+    """Gray exchange of two surfaces."""
+    return 1 / ((1 - e1) / e1 + 1 / f12 + (1 - e2) / e2 * a1 / a2)
+
+
+def lateral(r1: Num, r2: Num, h: Num) -> Num:
+    """Frustum lateral to lateral, summation rule."""
+    e1, _ = frustum(r1, r2, h)
+    e2, _ = frustum(r2, r1, h)
+    area = (r1 + r2) * mp.sqrt(h * h + (r1 - r2) ** 2)
+    return 1 - (r1 * r1 * e1 + r2 * r2 * e2) / area
+
+
 # name, function, points
 CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
     ("cone_lateral_to_base", mp.sin, [[0.5], [1.2]]),
@@ -121,6 +236,42 @@ CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
         ann_ann,
         [[0.5, 1, 0.4, 2, 1.2], [0.25, 0.75, 1, 1.5, 2]],
     ),
+    ("frustum_lateral_to_lateral", lateral, [[1, 2, 1.5], [2, 0.5, 3]]),
+    ("element_to_parallel_rectangle", el_par, [[1, 2, 1.5], [0.4, 3, 0.7]]),
+    ("element_to_perpendicular_rectangle", el_perp, [[1, 2, 1.5], [0.4, 3, 0.7]]),
+    ("element_to_coaxial_disk", lambda r, h: r * r / (r * r + h * h), [[1, 1.5], [3, 0.4]]),
+    ("element_to_sphere", lambda r, d: (r / d) ** 2, [[1, 2.5], [0.4, 0.9]]),
+    (
+        "element_to_parallel_rectangle_offset",
+        el_par_off,
+        [[-1, 2, -0.5, 1.5, 1.2], [0.5, 2, 1, 3, 0.8], [0, 1, -1, 0, 1]],
+    ),
+    (
+        "element_to_perpendicular_rectangle_offset",
+        el_perp_off,
+        [[1, -1, 2, 0.5, 1.5], [0.7, 0.5, 2, 0, 1]],
+    ),
+    ("element_to_parallel_disk_offset", disk_off, [[1, 1.5, 0.5], [1, 0.5, 2], [1, 1, 0.7]]),
+    (
+        "element_to_parallel_annulus_offset",
+        lambda ri, ro, h, e: disk_off(ro, h, e) - disk_off(ri, h, e),
+        [[0.5, 1, 1.5, 0.5], [0.4, 1, 0.5, 2]],
+    ),
+    ("parallel_rectangles", par_rect, [[1, 2, 1.5], [0.4, 3, 0.7]]),
+    ("perpendicular_rectangles", perp_rect, [[1, 2, 1.5], [0.4, 3, 0.7]]),
+    (
+        "parallel_rectangles_offset",
+        par_off,
+        [[0, 1, 0, 1, 0.5, 1.5, -0.5, 1, 1], [-1, 1, 0, 2, 0.5, 2, 0.5, 1.5, 1.3]],
+    ),
+    ("reciprocity", lambda f, a, b: f * a / b, [[0.3, 1, 2], [0.5, 2, 3]]),
+    ("two_surface_exchange", two_surf, [[0.8, 0.6, 1, 2, 0.4], [0.5, 0.9, 2, 3, 0.7]]),
+    ("reradiating_exchange", rerad, [[0.8, 0.6, 1, 2, 0.4], [0.5, 0.9, 2, 3, 0.7]]),
+    (
+        "shielded_plates_exchange",
+        lambda e1, e2, es: 1 / (1 / e1 + 1 / e2 - 1 + 2 * (2 / es - 1)),
+        [[0.8, 0.6, 0.3], [0.5, 0.9, 0.7]],
+    ),
 ]
 
 
@@ -136,7 +287,7 @@ def generate() -> str:
     for name, fn, points in CASES:
         for point in points:
             x = [mp.mpf(v) for v in point]
-            u = [v / 100 for v in x]
+            u = [abs(v) / 100 for v in x]
             grad = []
             for i in range(len(x)):
 

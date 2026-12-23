@@ -15,6 +15,10 @@
 use ricemath_viewfactor::cones::*;
 use ricemath_viewfactor::cylinder_enclosure::*;
 use ricemath_viewfactor::disk_pairs::*;
+use ricemath_viewfactor::element_views::*;
+use ricemath_viewfactor::offset_rectangles::*;
+use ricemath_viewfactor::rectangle_pairs::*;
+use ricemath_viewfactor::relations::*;
 use ricemath_viewfactor::uncertain::{Measured, UncertainError, WarningKind};
 
 /// One case: the plain function, the `_propagate` form and a nominal point.
@@ -363,6 +367,27 @@ fn replay_row(name: &str, x: &[f64], u: &[f64]) -> (Vec<f64>, f64) {
         "disk_to_coaxial_annulus" => go!(disk_to_coaxial_annulus_propagate, 4),
         "annulus_to_coaxial_disk" => go!(annulus_to_coaxial_disk_propagate, 4),
         "annulus_to_coaxial_annulus" => go!(annulus_to_coaxial_annulus_propagate, 5),
+        "frustum_lateral_to_lateral" => go!(frustum_lateral_to_lateral_propagate, 3),
+        "element_to_parallel_rectangle" => go!(element_to_parallel_rectangle_propagate, 3),
+        "element_to_perpendicular_rectangle" => go!(element_to_perpendicular_rectangle_propagate, 3),
+        "element_to_coaxial_disk" => go!(element_to_coaxial_disk_propagate, 2),
+        "element_to_sphere" => go!(element_to_sphere_propagate, 2),
+        "element_to_parallel_rectangle_offset" => go!(element_to_parallel_rectangle_offset_propagate, 5),
+        "element_to_perpendicular_rectangle_offset" => go!(element_to_perpendicular_rectangle_offset_propagate, 5),
+        "element_to_parallel_disk_offset" => go!(element_to_parallel_disk_offset_propagate, 3),
+        "element_to_parallel_annulus_offset" => go!(element_to_parallel_annulus_offset_propagate, 4),
+        "parallel_rectangles" => go!(parallel_rectangles_propagate, 3),
+        "perpendicular_rectangles" => go!(perpendicular_rectangles_propagate, 3),
+        "parallel_rectangles_offset" => go!(parallel_rectangles_offset_propagate, 9),
+        "reciprocity" => go!(reciprocity_propagate, 3),
+        "two_surface_exchange" => go!(two_surface_exchange_propagate, 5),
+        "reradiating_exchange" => go!(reradiating_exchange_propagate, 5),
+        "shielded_plates_exchange" => {
+            let xa: [f64; 3] = x.try_into().unwrap();
+            let ua: [f64; 3] = u.try_into().unwrap();
+            let r = shielded_plates_exchange_propagate(xa, ua, None, 2).unwrap();
+            (r.gradient.to_vec(), r.output.std_dev)
+        }
         _ => panic!("unknown function {name}"),
     }
 }
@@ -388,5 +413,5 @@ fn replay_mpmath_reference() {
         assert!(near(std, s), "{}: std_dev {std} reference {s}", f[0]);
         rows += 1;
     }
-    assert_eq!(rows, 32);
+    assert_eq!(rows, 66);
 }
