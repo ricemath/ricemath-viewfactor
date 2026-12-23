@@ -32,11 +32,15 @@ fn check<const N: usize>(
     assert_eq!(p.output.std_dev, 0.0, "{name}");
     assert!(p.output.warning.is_none(), "{name}");
     for i in 0..N {
-        let step = 1e-6 * x[i].abs().max(1e-3);
-        let (mut a, mut b) = (x, x);
-        a[i] += step;
-        b[i] -= step;
-        let fd = (plain(&a) - plain(&b)) / (2.0 * step);
+        // Fourth-order central difference: the corner sums cancel, so a small step is noisy.
+        let step = 1e-3 * x[i].abs().max(1e-2);
+        let at = |d: f64| {
+            let mut a = x;
+            a[i] += d;
+            plain(&a)
+        };
+        let fd = (8.0 * (at(step) - at(-step)) - (at(2.0 * step) - at(-2.0 * step)))
+            / (12.0 * step);
         assert!(
             (p.gradient[i] - fd).abs() <= 1e-6 * fd.abs().max(1e-3),
             "{name} input {i}: {} against {fd}",
