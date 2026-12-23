@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"math"
 	"os"
-	"sort"
 	"strconv"
 	"strings"
 	"testing"
