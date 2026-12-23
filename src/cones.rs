@@ -236,7 +236,7 @@ uncertain_fn! {
     ///
     /// # Errors
     ///
-    /// [`UncertainError::Plain`] for a half angle that the plain call refuses.
+    /// [`crate::uncertain::UncertainError::Plain`] for a half angle that the plain call refuses.
     ///
     /// # Examples
     ///
@@ -280,7 +280,7 @@ uncertain_fn! {
     ///
     /// # Errors
     ///
-    /// [`UncertainError::Plain`] for a length that the plain call refuses.
+    /// [`crate::uncertain::UncertainError::Plain`] for a length that the plain call refuses.
     ///
     /// # Examples
     ///

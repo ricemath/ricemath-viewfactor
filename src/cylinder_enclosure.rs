@@ -366,3 +366,250 @@ pub fn coaxial_cylinders_outer_to_end<T: Float>(r_inner: T, r_outer: T, l: T) ->
     let (_, f21, f22) = coaxial_parts(r_inner, r_outer, l)?;
     finite_value((T::ONE - f21 - f22) * T::HALF)
 }
+
+// Forms with an uncertainty (`_u`, `_propagate`): exact derivatives, see `crate::uncertain`.
+
+use crate::uncertain::{D, uncertain_fn};
+
+/// `(x, s, den)` of `common_parts` with derivatives.
+fn common_d(x: &[f64; 2]) -> (D<2>, D<2>, D<2>) {
+    let (r, h) = (D::var(x[0], 0), D::var(x[1], 1));
+    let one = D::c(1.0);
+    let two = D::c(2.0);
+    let x = r / h;
+    let tr = two * x;
+    let s = (one + tr * tr).sqrt();
+    let den = (one + two * x * x) + s;
+    (x, s, den)
+}
+
+fn grad_end_to_end(x: &[f64; 2]) -> [f64; 2] {
+    let (x, _, den) = common_d(x);
+    (D::c(2.0) * x * x / den).g
+}
+
+fn grad_end_to_side(x: &[f64; 2]) -> [f64; 2] {
+    let (_, s, den) = common_d(x);
+    ((D::c(1.0) + s) / den).g
+}
+
+fn grad_side_to_end(x: &[f64; 2]) -> [f64; 2] {
+    let (x, s, den) = common_d(x);
+    ((x * D::c(0.5)) * ((D::c(1.0) + s) / den)).g
+}
+
+fn grad_side_to_self(x: &[f64; 2]) -> [f64; 2] {
+    let (x, s, den) = common_d(x);
+    let one = D::c(1.0);
+    let delta = one / (s + D::c(2.0) * x);
+    (((one + x) + delta * (one - x)) / den).g
+}
+
+fn limits_rh(_x: &[f64; 2]) -> [(f64, f64); 2] {
+    [(0.0, f64::INFINITY); 2]
+}
+
+/// `(r, f21, f22)` of `coaxial_parts` with derivatives, for the inputs `(r_inner, r_outer, l)`.
+fn coaxial_d(x: &[f64; 3]) -> (D<3>, D<3>, D<3>) {
+    let (ri, ro, l0) = (D::<3>::var(x[0], 0), D::<3>::var(x[1], 1), D::<3>::var(x[2], 2));
+    let one = D::c(1.0);
+    let two = D::c(2.0);
+    let half = D::c(0.5);
+    let pi = D::c(core::f64::consts::PI);
+    let r = ro / ri;
+    let l = l0 / ri;
+    let gap = (r - one) * (r + one);
+    let a = l * l + gap;
+    let b = l * l - gap;
+    let d = ((l * l + (r - one) * (r - one)) * (l * l + (r + one) * (r + one))).sqrt();
+    let w = gap.sqrt();
+    let f21 = one / r
+        - ((two * l * w).atan2(b)
+            - (d * (w * d).atan2(b) + b * (one / r).asin() - pi * a * half) / (two * l))
+            / (pi * r);
+    let h = l / (two * r);
+    let q = (one + h * h).sqrt();
+    let f22 = two / pi
+        * (pi * half * (one + h - q) - (h * r).atan2(w) / r - h * (one / r).asin()
+            + q * h.atan2(q * w));
+    (r, f21, f22)
+}
+
+fn grad_outer_to_inner(x: &[f64; 3]) -> [f64; 3] {
+    coaxial_d(x).1.g
+}
+
+fn grad_inner_to_outer(x: &[f64; 3]) -> [f64; 3] {
+    let (r, f21, _) = coaxial_d(x);
+    (r * f21).g
+}
+
+fn grad_outer_to_self(x: &[f64; 3]) -> [f64; 3] {
+    coaxial_d(x).2.g
+}
+
+fn grad_outer_to_end(x: &[f64; 3]) -> [f64; 3] {
+    let (_, f21, f22) = coaxial_d(x);
+    ((D::c(1.0) - f21 - f22) * D::c(0.5)).g
+}
+
+fn limits_coaxial(x: &[f64; 3]) -> [(f64, f64); 3] {
+    [
+        (0.0, x[1]),
+        (x[0], f64::INFINITY),
+        (0.0, f64::INFINITY),
+    ]
+}
+
+uncertain_fn! {
+    /// [`cylinder_end_to_end`] with uncertain `r` and `h`.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the first
+    /// input that, plus or minus 2 standard deviations, reaches 0. There is no seam and no
+    /// jump.
+    ///
+    /// # Errors
+    ///
+    /// [`crate::uncertain::UncertainError::Plain`] for an input that the plain call refuses.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cylinder_enclosure::{cylinder_end_to_end, cylinder_end_to_end_u};
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = cylinder_end_to_end_u(m(1.0_f64), m(2.0)).unwrap();
+    /// assert_eq!(f.value.to_bits(), cylinder_end_to_end(1.0_f64, 2.0).unwrap().to_bits());
+    /// ```
+    cylinder_end_to_end_u, cylinder_end_to_end_propagate, 2,
+    cylinder_end_to_end, grad_end_to_end, limits_rh, [r, h]
+}
+
+uncertain_fn! {
+    /// [`cylinder_end_to_side`] with uncertain `r` and `h`. Limits as for [`cylinder_end_to_end_u`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_side_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = cylinder_end_to_side_u(m(1.0_f64), m(2.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.warning.is_none());
+    /// ```
+    cylinder_end_to_side_u, cylinder_end_to_side_propagate, 2,
+    cylinder_end_to_side, grad_end_to_side, limits_rh, [r, h]
+}
+
+uncertain_fn! {
+    /// [`cylinder_side_to_end`] with uncertain `r` and `h`. Limits as for [`cylinder_end_to_end_u`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_end_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = cylinder_side_to_end_u(m(1.0_f64), m(2.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.warning.is_none());
+    /// ```
+    cylinder_side_to_end_u, cylinder_side_to_end_propagate, 2,
+    cylinder_side_to_end, grad_side_to_end, limits_rh, [r, h]
+}
+
+uncertain_fn! {
+    /// [`cylinder_side_to_self`] with uncertain `r` and `h`. Limits as for [`cylinder_end_to_end_u`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_self_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = cylinder_side_to_self_u(m(1.0_f64), m(2.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.warning.is_none());
+    /// ```
+    cylinder_side_to_self_u, cylinder_side_to_self_propagate, 2,
+    cylinder_side_to_self, grad_side_to_self, limits_rh, [r, h]
+}
+
+uncertain_fn! {
+    /// [`coaxial_cylinders_outer_to_inner`] with uncertain `r_inner`, `r_outer`, `l`.
+    ///
+    /// A warning `near_limit` names the first input whose nominal value plus or minus 2
+    /// standard deviations leaves its range (`r_inner` below `r_outer`, `r_outer` above
+    /// `r_inner`, `l` above 0). Near `r_outer = r_inner` the slope is large but finite; the
+    /// warning marks that edge. The atan2 terms are continuous at their `b = 0` line, so there
+    /// is no seam.
+    ///
+    /// # Errors
+    ///
+    /// [`crate::uncertain::UncertainError::Plain`] for an input that the plain call refuses.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_inner_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.001).unwrap();
+    /// let f = coaxial_cylinders_outer_to_inner_u(m(1.0_f64), m(2.0), m(3.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.warning.is_none());
+    /// ```
+    coaxial_cylinders_outer_to_inner_u, coaxial_cylinders_outer_to_inner_propagate, 3,
+    coaxial_cylinders_outer_to_inner, grad_outer_to_inner, limits_coaxial,
+    [r_inner, r_outer, l]
+}
+
+uncertain_fn! {
+    /// [`coaxial_cylinders_inner_to_outer`] with uncertain `r_inner`, `r_outer`, `l`.
+    /// Limits as for [`coaxial_cylinders_outer_to_inner_u`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_inner_to_outer_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.001).unwrap();
+    /// let f = coaxial_cylinders_inner_to_outer_u(m(1.0_f64), m(2.0), m(3.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.warning.is_none());
+    /// ```
+    coaxial_cylinders_inner_to_outer_u, coaxial_cylinders_inner_to_outer_propagate, 3,
+    coaxial_cylinders_inner_to_outer, grad_inner_to_outer, limits_coaxial,
+    [r_inner, r_outer, l]
+}
+
+uncertain_fn! {
+    /// [`coaxial_cylinders_outer_to_self`] with uncertain `r_inner`, `r_outer`, `l`.
+    /// Limits as for [`coaxial_cylinders_outer_to_inner_u`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_self_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.001).unwrap();
+    /// let f = coaxial_cylinders_outer_to_self_u(m(1.0_f64), m(2.0), m(3.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.warning.is_none());
+    /// ```
+    coaxial_cylinders_outer_to_self_u, coaxial_cylinders_outer_to_self_propagate, 3,
+    coaxial_cylinders_outer_to_self, grad_outer_to_self, limits_coaxial,
+    [r_inner, r_outer, l]
+}
+
+uncertain_fn! {
+    /// [`coaxial_cylinders_outer_to_end`] with uncertain `r_inner`, `r_outer`, `l`.
+    /// Limits as for [`coaxial_cylinders_outer_to_inner_u`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_end_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.001).unwrap();
+    /// let f = coaxial_cylinders_outer_to_end_u(m(1.0_f64), m(2.0), m(3.0)).unwrap();
+    /// assert!(f.std_dev > 0.0 && f.warning.is_none());
+    /// ```
+    coaxial_cylinders_outer_to_end_u, coaxial_cylinders_outer_to_end_propagate, 3,
+    coaxial_cylinders_outer_to_end, grad_outer_to_end, limits_coaxial,
+    [r_inner, r_outer, l]
+}

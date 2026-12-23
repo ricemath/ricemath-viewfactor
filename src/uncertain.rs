@@ -418,8 +418,8 @@ macro_rules! uncertain_fn {
             "The lower-level form of [`", stringify!($u), "`]: arrays of values and of ",
             "standard deviations, an optional correlation matrix, and the full gradient ",
             "(also for an exact input).\n\n",
-            "# Errors\n\n[`UncertainError::Plain`] for a nominal value that the plain call ",
-            "refuses; [`UncertainError::BadStdDev`]; [`UncertainError::BadCorrelation`]."
+            "# Errors\n\n[`crate::uncertain::UncertainError::Plain`] for a nominal value that the plain call ",
+            "refuses; [`crate::uncertain::UncertainError::BadStdDev`]; [`crate::uncertain::UncertainError::BadCorrelation`]."
         )]
         pub fn $p<T: $crate::float::Float>(
             x: [T; $n],
