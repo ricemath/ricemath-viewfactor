@@ -1,8 +1,8 @@
 //! Plain API compatibility contract. Regenerate explicitly with:
 //! `python3 -I tools/oracle/gen_plain_api.py --write`
 //! The normal tests only read data; new functions may be added without removing old pins.
-use std::{collections::BTreeMap, fs, path::Path};
 use ricemath_viewfactor::{Error, Float, Rect};
+use std::{collections::BTreeMap, fs, path::Path};
 
 type Fallible<T> = Result<T, Box<dyn core::error::Error>>;
 
@@ -14,27 +14,48 @@ fn signatures(root: &Path) -> Fallible<BTreeMap<String, String>> {
     let mut out = BTreeMap::new();
     for entry in fs::read_dir(root.join("src"))? {
         let path = entry?.path();
-        if path.extension().is_none_or(|s| s != "rs") { continue; }
+        if path.extension().is_none_or(|s| s != "rs") {
+            continue;
+        }
         let module = path.file_stem().ok_or("no module")?.to_string_lossy();
         let source = fs::read_to_string(&path)?;
         // Float's required methods are public through its sealed public trait.
         let public = if module == "float" {
-            source.split("impl Float").next().ok_or("no trait source")?.to_string()
-        } else { source.clone() };
+            source
+                .split("impl Float")
+                .next()
+                .ok_or("no trait source")?
+                .to_string()
+        } else {
+            source.clone()
+        };
         for (prefix, text) in [("pub fn ", source.as_str()), ("    fn ", public.as_str())] {
-            if prefix == "    fn " && module != "float" { continue; }
+            if prefix == "    fn " && module != "float" {
+                continue;
+            }
             for rest in text.split(prefix).skip(1) {
                 let end = rest.find(['{', ';']).ok_or("unterminated signature")?;
                 let declaration = rest.get(..end).ok_or("bad signature")?;
                 let name = declaration.split(['<', '(']).next().ok_or("no name")?;
-                out.insert(format!("rust|{module}::{name}"), compact(&format!("fn {declaration}")));
+                out.insert(
+                    format!("rust|{module}::{name}"),
+                    compact(&format!("fn {declaration}")),
+                );
             }
         }
     }
     let header = fs::read_to_string(root.join("capi/include/ricemath_viewfactor.h"))?;
-    for line in header.lines().filter(|s| s.contains("rm_viewfactor_") && s.ends_with(");")) {
+    for line in header
+        .lines()
+        .filter(|s| s.contains("rm_viewfactor_") && s.ends_with(");"))
+    {
         let start = line.find("rm_viewfactor_").ok_or("no C name")?;
-        let name = line.get(start..).ok_or("bad C name")?.split('(').next().ok_or("no C name")?;
+        let name = line
+            .get(start..)
+            .ok_or("bad C name")?
+            .split('(')
+            .next()
+            .ok_or("no C name")?;
         out.insert(format!("c|{name}"), compact(line));
     }
     Ok(out)
@@ -42,14 +63,19 @@ fn signatures(root: &Path) -> Fallible<BTreeMap<String, String>> {
 
 fn check_pins(data: &str, current: &BTreeMap<String, String>) -> Fallible<()> {
     let mut pins = 0;
-    for line in data.lines().filter(|s| s.starts_with("rust|") || s.starts_with("c|")) {
+    for line in data
+        .lines()
+        .filter(|s| s.starts_with("rust|") || s.starts_with("c|"))
+    {
         let (key, signature) = line.rsplit_once('|').ok_or("bad signature pin")?;
         if current.get(key).map(String::as_str) != Some(signature) {
             return Err(format!("{key}: pinned signature changed or missing").into());
         }
         pins += 1;
     }
-    if pins == 0 { return Err("no signature pins".into()); }
+    if pins == 0 {
+        return Err("no signature pins".into());
+    }
     Ok(())
 }
 
@@ -67,8 +93,13 @@ fn signature_checker_rejects_changes_and_removal() -> Fallible<()> {
     let current = BTreeMap::from([("rust|example::plain".into(), "fnplain(x:f64)->f64".into())]);
     let pin = "rust|example::plain|fnplain(x:f64)->f64";
     check_pins(pin, &current)?;
-    for changed in [BTreeMap::new(), BTreeMap::from([("rust|example::plain".into(), "fnplain(x:f32)->f32".into())])] {
-        let err = check_pins(pin, &changed).err().ok_or("accepted changed signature")?;
+    for changed in [
+        BTreeMap::new(),
+        BTreeMap::from([("rust|example::plain".into(), "fnplain(x:f32)->f32".into())]),
+    ] {
+        let err = check_pins(pin, &changed)
+            .err()
+            .ok_or("accepted changed signature")?;
         assert!(err.to_string().contains("example::plain"));
     }
     Ok(())
@@ -79,10 +110,18 @@ fn scope_covers_public_functions() -> Fallible<()> {
     // Given the scope document, when compared to src, then every function has a decision.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let doc = fs::read_to_string(root.join("docs/uncertainty-scope.md"))?;
-    for name in signatures(root)?.keys().filter_map(|s| s.strip_prefix("rust|")) {
-        let row = doc.lines().find(|line| line.starts_with(&format!("| `{name}` |")))
+    for name in signatures(root)?
+        .keys()
+        .filter_map(|s| s.strip_prefix("rust|"))
+    {
+        let row = doc
+            .lines()
+            .find(|line| line.starts_with(&format!("| `{name}` |")))
             .ok_or_else(|| format!("{name}: missing uncertainty scope row"))?;
-        assert!(row.contains("| in scope |") || row.contains("| not in scope:"), "{name}: no decision");
+        assert!(
+            row.contains("| in scope |") || row.contains("| not in scope:"),
+            "{name}: no decision"
+        );
     }
     Ok(())
 }
@@ -95,29 +134,55 @@ fn replay_bits(data: &str) -> Fallible<()> {
         let kind = fields.next().ok_or("missing type")?;
         let inputs = fields.next().ok_or("missing inputs")?;
         let expected = fields.next().ok_or("missing result")?;
-        let values: Vec<f64> = inputs.split(',').map(str::parse).collect::<Result<_, _>>()?;
+        let values: Vec<f64> = inputs
+            .split(',')
+            .map(str::parse)
+            .collect::<Result<_, _>>()?;
         let mut args = [0.0; 9];
-        for (slot, value) in args.iter_mut().zip(&values) { *slot = *value; }
-        let shields = inputs.split(',').nth(3).unwrap_or("0").parse::<u32>().unwrap_or(0);
+        for (slot, value) in args.iter_mut().zip(&values) {
+            *slot = *value;
+        }
+        let shields = inputs
+            .split(',')
+            .nth(3)
+            .unwrap_or("0")
+            .parse::<u32>()
+            .unwrap_or(0);
         let actual = match kind {
             "f64" => format!("{:016x}", call(name, args, shields)?.to_bits()),
-            "f32" => format!("{:08x}", call(name, args.map(f32::from_f64), shields)?.to_bits()),
+            "f32" => format!(
+                "{:08x}",
+                call(name, args.map(f32::from_f64), shields)?.to_bits()
+            ),
             _ => return Err(format!("{name}: unknown type {kind}").into()),
         };
-        if actual != expected { return Err(format!("{name} {kind} ({inputs}): bits {actual}, pinned {expected}").into()); }
+        if actual != expected {
+            return Err(
+                format!("{name} {kind} ({inputs}): bits {actual}, pinned {expected}").into(),
+            );
+        }
         *count.entry((name, kind)).or_default() += 1;
     }
-    if count.is_empty() { return Err("no result pins".into()); }
-    for ((name, kind), count) in count { assert!(count >= 3, "{name} {kind}: fewer than three points"); }
+    if count.is_empty() {
+        return Err("no result pins".into());
+    }
+    for ((name, kind), count) in count {
+        assert!(count >= 3, "{name} {kind}: fewer than three points");
+    }
     Ok(())
 }
 
 #[test]
 fn result_checker_names_changed_function() -> Fallible<()> {
     let data = fs::read_to_string("tests/data/plain_api.txt")?;
-    let line = data.lines().find(|s| s.starts_with("bits|")).ok_or("no result pins")?;
+    let line = data
+        .lines()
+        .find(|s| s.starts_with("bits|"))
+        .ok_or("no result pins")?;
     let (prefix, _) = line.rsplit_once('|').ok_or("no bits")?;
-    let err = replay_bits(&format!("{prefix}|invalid")).err().ok_or("accepted wrong bits")?;
+    let err = replay_bits(&format!("{prefix}|invalid"))
+        .err()
+        .ok_or("accepted wrong bits")?;
     let name = line.split('|').nth(1).ok_or("no name")?;
     assert!(err.to_string().contains(name));
     Ok(())
