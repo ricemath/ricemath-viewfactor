@@ -158,9 +158,9 @@ def probes() -> Iterator[Probe]:
     )
     yield (
         "R1",
-        "a1=a2=1; vary f12 through computed r=1",
-        mp.mpf(1),
-        lambda t: t,
+        "a1=2,a2=1; vary f12 through 1/2 (computed r=1)",
+        mp.mpf(".5"),
+        lambda t: 2 * t,
         lambda _t: mp.mpf(1),
     )
     for label, perp in (("E1", False), ("E2", True)):

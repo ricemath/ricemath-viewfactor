@@ -113,7 +113,7 @@ with the infinite series. Other equivalent expressions agree to working precisio
 | P2 | w=l=1,h=2; vary w | 0 | -0.124017143491 | -0.124017143491 | corner |
 | P3 | w=1/2,h=sqrt(5/12),l=1; vary w | 0 | -0.277843001672 | -0.277843001672 | corner |
 | P4 | w=h=2,l=1; vary w | 0 | -0.0558718252936 | -0.0558718252936 | corner |
-| R1 | a1=a2=1; vary f12 through computed r=1 | 0 | 1.0 | 0 | corner |
+| R1 | a1=2,a2=1; vary f12 through 1/2 (computed r=1) | 0 | 2.0 | 0 | corner |
 | E1 | lower x/y corner=0, other endpoints=1; vary lower corner | 0 | -0.204577471546 | -0.204577471546 | corner |
 | E2 | lower x/y corner=0, other endpoints=1; vary lower corner | 0 | -0.0795774715459 | -0.0795774715459 | corner |
 | E3 | r=h=1,e=1/2; vary r across max tie | 0 | 0.549569285564 | 0.549569285564 | corner |
