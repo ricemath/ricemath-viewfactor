@@ -135,7 +135,7 @@ def generate() -> str:
     rows = ["function\tinputs\tstd_devs\tgradient\tstd_dev"]
     for name, fn, points in CASES:
         for point in points:
-            x = [mp.mpf(float(v)) for v in point]
+            x = [mp.mpf(v) for v in point]
             u = [v / 100 for v in x]
             grad = []
             for i in range(len(x)):
@@ -143,7 +143,7 @@ def generate() -> str:
                 def one(
                     t: Num, i: int = i, x: list = x, fn: Callable[..., Num] = fn
                 ) -> Num:
-                    y = list(x)
+                    y = x.copy()
                     y[i] = t
                     return fn(*y)
 
