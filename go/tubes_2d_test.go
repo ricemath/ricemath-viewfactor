@@ -45,6 +45,26 @@ func TestParallelCylindersUnequalEqualRadiiAndReciprocity(t *testing.T) {
 }
 
 // Given public Rust modules, when their top-level functions are read, then the Go map has exactly the same 45 names.
+// pendingGo lists the Rust functions with no Go function yet. The Go row for uncertain numbers
+// empties this list. A name in it must have no Go function and must still be in Rust.
+var pendingGo = []string{
+	"parallel_rectangles_offset_u",
+	"parallel_rectangles_offset_propagate",
+	"shielded_plates_exchange_u",
+	"shielded_plates_exchange_propagate",
+}
+
+func pendingMap(t *testing.T, ports map[string]any) map[string]bool {
+	t.Helper()
+	pending := map[string]bool{}
+	for _, name := range pendingGo {
+		_, hasGo := ports[name]
+		check(t, !hasGo, "pendingGo name has a Go function: "+name)
+		pending[name] = false
+	}
+	return pending
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"cylinder_end_to_end":                       CylinderEndToEnd[float64],
@@ -94,6 +114,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"parallel_cylinders_unequal":                ParallelCylindersUnequal[float64],
 	}
 	check(t, len(ports) == 45, len(ports))
+	pending := pendingMap(t, ports)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`)
 	for _, module := range []string{"cylinder_enclosure", "disk_pairs", "element_views", "offset_rectangles", "rectangle_pairs", "relations", "sphere_views", "strips_2d", "tubes_2d"} {
 		data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
@@ -103,10 +124,17 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
+			if _, listed := pending[name]; listed {
+				pending[name] = true
+				continue
+			}
 			port, ok := ports[name]
 			check(t, ok && port != nil, "missing or duplicate Go port: "+name)
 			delete(ports, name)
 		}
 	}
 	check(t, len(ports) == 0, ports)
+	for name, seen := range pending {
+		check(t, seen, "pendingGo name is no longer in Rust: "+name)
+	}
 }

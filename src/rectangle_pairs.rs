@@ -205,6 +205,84 @@ pub fn perpendicular_rectangles<T: Float>(w: T, h: T, l: T) -> Result<T, Error> 
     finite_value((j + T::from_f64(0.25) * lsum) / (T::PI * x))
 }
 
+// Forms with an uncertainty (`_u`, `_propagate`): exact derivatives, see `crate::uncertain`.
+// The derivatives use the catalogue closed forms with a value-with-derivatives type; the
+// stable forms of the plain code (series, the choice by the smaller of `W` and `H`) are
+// algebraic forms of the same function, so they are no seams.
+
+use crate::uncertain::{D, uncertain_fn};
+
+fn all_positive<const N: usize>(_x: &[f64; N]) -> [(f64, f64); N] {
+    [(0.0, f64::INFINITY); N]
+}
+
+fn grad_parallel_rectangles(x: &[f64; 3]) -> [f64; 3] {
+    let one = D::<3>::c(1.0);
+    let (a, b, c) = (D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2));
+    let (x, y) = (a / c, b / c);
+    let (p, q) = (x * x, y * y);
+    let sx = (one + p).sqrt();
+    let sy = (one + q).sqrt();
+    let log = D::c(0.5) * (((one + p) * (one + q)) / (one + p + q)).ln();
+    let t2 = x * (sy * (x / sy).atan() - x.atan());
+    let t3 = y * (sx * (y / sx).atan() - y.atan());
+    ((log + t2 + t3) / (x * y) * D::c(2.0 / core::f64::consts::PI)).g
+}
+
+fn grad_perpendicular_rectangles(x: &[f64; 3]) -> [f64; 3] {
+    let one = D::<3>::c(1.0);
+    let (w, h, l) = (D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2));
+    let (x, y) = (w / l, h / l);
+    let (xx, yy) = (x * x, y * y);
+    let r2 = xx + yy;
+    let r = r2.sqrt();
+    let j = (x * (one / x).atan() + y * (one / y).atan()) - r * (one / r).atan();
+    let s = one + xx + yy;
+    let ln_a = (((one + xx) * (one + yy)) / s).ln();
+    let ln_b = ((xx * s) / ((one + xx) * r2)).ln();
+    let ln_c = ((yy * s) / ((one + yy) * r2)).ln();
+    let lsum = ln_a + xx * ln_b + yy * ln_c;
+    ((j + D::c(0.25) * lsum) / (D::c(core::f64::consts::PI) * x)).g
+}
+
+uncertain_fn! {
+    /// [`parallel_rectangles`] with uncertain `a`, `b`, `c`.
+    ///
+    /// A warning `near_limit` names the first length that, plus or minus 2 standard deviations,
+    /// reaches 0. There is no seam and no jump.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::rectangle_pairs::parallel_rectangles_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = parallel_rectangles_u(m(1.0_f64), m(1.0), m(1.0)).unwrap();
+    /// assert!((f.value - 0.199_824_895_698_387).abs() < 1e-14);
+    /// assert!(f.std_dev > 0.0);
+    /// ```
+    parallel_rectangles_u, parallel_rectangles_propagate, 3,
+    parallel_rectangles, grad_parallel_rectangles, all_positive, [a, b, c]
+}
+
+uncertain_fn! {
+    /// [`perpendicular_rectangles`] with uncertain `w`, `h`, `l`. Limits as for
+    /// [`parallel_rectangles_u`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::rectangle_pairs::perpendicular_rectangles_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = perpendicular_rectangles_u(m(1.0_f64), m(1.0), m(1.0)).unwrap();
+    /// assert!((f.value - 0.200_043_776_075_403).abs() < 1e-14);
+    /// assert!(f.std_dev > 0.0);
+    /// ```
+    perpendicular_rectangles_u, perpendicular_rectangles_propagate, 3,
+    perpendicular_rectangles, grad_perpendicular_rectangles, all_positive, [w, h, l]
+}
+
 #[cfg(test)]
 mod tests {
     use super::d_term;

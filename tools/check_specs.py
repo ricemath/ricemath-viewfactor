@@ -66,6 +66,13 @@ def module_functions() -> tuple[dict[str, str], list[str]]:
             continue
         for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
             fns[name] = mod
+    # `<name>_u`, `<name>_u_f32` and `<name>_propagate` take the spec of the plain `<name>`;
+    # a new name with no plain function stays in the list and fails the check.
+    for name in list(fns):
+        for suffix in ("_u_f32", "_u", "_propagate"):
+            if name.endswith(suffix) and name[: -len(suffix)] in fns:
+                del fns[name]
+                break
     return fns, errors
 
 

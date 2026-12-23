@@ -44,7 +44,8 @@ fn signatures(root: &Path) -> Fallible<BTreeMap<String, String>> {
                     .ok_or("unterminated signature")?;
                 let declaration = rest.get(..end).ok_or("bad signature")?;
                 let name = declaration.split(['<', '(']).next().ok_or("no name")?;
-                if name.starts_with('$') {
+                // Uncertain forms written by hand are pinned by tests/uncertain_u.rs.
+                if name.starts_with('$') || name.ends_with("_u") || name.ends_with("_propagate") {
                     continue;
                 }
                 out.insert(

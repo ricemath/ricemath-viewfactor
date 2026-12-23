@@ -431,6 +431,293 @@ pub fn element_to_parallel_annulus_offset<T: Float>(
     })
 }
 
+// Forms with an uncertainty (`_u`, `_propagate`): exact derivatives, see `crate::uncertain`.
+// The derivatives use the closed forms of the plain functions with a value-with-derivatives
+// type. A branch of the plain code that only chooses a numerically stable form of one
+// analytic function (`h > e`, `a >= 0`, the ties of the scale) changes no derivative, so it
+// is not a seam. The corners `x = 0` or `y = 0` of the offset forms are continuous (the
+// corner function is odd and smooth), so they are not seams either.
+
+use crate::uncertain::{D, uncertain_fn};
+
+fn all_positive<const N: usize>(_x: &[f64; N]) -> [(f64, f64); N] {
+    [(0.0, f64::INFINITY); N]
+}
+
+fn rect_parallel_d<const N: usize>(a: D<N>, b: D<N>, c: D<N>) -> D<N> {
+    let one = D::c(1.0);
+    let (x, y) = (a / c, b / c);
+    let sx = (one + x * x).sqrt();
+    let sy = (one + y * y).sqrt();
+    let term_x = (x / sx) * (y / sx).atan();
+    let term_y = (y / sy) * (x / sy).atan();
+    (term_x + term_y) / D::c(2.0 * core::f64::consts::PI)
+}
+
+fn rect_perpendicular_d<const N: usize>(a: D<N>, b: D<N>, c: D<N>) -> D<N> {
+    let one = D::c(1.0);
+    let (x, y) = (a / c, b / c);
+    let s = (one + y * y).sqrt();
+    let u = (y * y) / (one + s);
+    let term_u = ((x * u) / (s + x * x)).atan();
+    let term_s = (x / s).atan() * (u / s);
+    (term_u + term_s) / D::c(2.0 * core::f64::consts::PI)
+}
+
+/// The signed corner function with derivatives; at `a = 0` or `b = 0` the one-sided
+/// derivative of the odd, smooth corner function.
+fn signed_corner_d<const N: usize>(a: D<N>, b: D<N>, c: D<N>, perpendicular: bool) -> D<N> {
+    let sa = if a.v < 0.0 { -1.0 } else { 1.0 };
+    let sb = if b.v < 0.0 { -1.0 } else { 1.0 };
+    let fa = D::c(sa) * a;
+    if perpendicular {
+        rect_perpendicular_d(fa, b, c) * D::c(sa)
+    } else {
+        rect_parallel_d(fa, D::c(sb) * b, c) * D::c(sa * sb)
+    }
+}
+
+fn grad_parallel_rectangle(x: &[f64; 3]) -> [f64; 3] {
+    rect_parallel_d(D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2)).g
+}
+
+fn grad_perpendicular_rectangle(x: &[f64; 3]) -> [f64; 3] {
+    rect_perpendicular_d(D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2)).g
+}
+
+fn grad_coaxial_disk(x: &[f64; 2]) -> [f64; 2] {
+    let q = D::<2>::var(x[0], 0) / D::var(x[1], 1);
+    let t = q * q;
+    (t / (D::c(1.0) + t)).g
+}
+
+fn grad_sphere(x: &[f64; 2]) -> [f64; 2] {
+    let q = D::<2>::var(x[0], 0) / D::var(x[1], 1);
+    (q * q).g
+}
+
+fn sphere_limits(x: &[f64; 2]) -> [(f64, f64); 2] {
+    [(0.0, x[1]), (x[0], f64::INFINITY)]
+}
+
+fn grad_parallel_rectangle_offset(x: &[f64; 5]) -> [f64; 5] {
+    let [a0, a1, a2, a3, a4] = *x;
+    let (x0, x1, y0, y1, c) = (
+        D::<5>::var(a0, 0),
+        D::var(a1, 1),
+        D::var(a2, 2),
+        D::var(a3, 3),
+        D::var(a4, 4),
+    );
+    let k = |a, b| signed_corner_d(a, b, c, false);
+    (k(x1, y1) - k(x0, y1) - k(x1, y0) + k(x0, y0)).g
+}
+
+fn parallel_rectangle_offset_limits(x: &[f64; 5]) -> [(f64, f64); 5] {
+    let n = f64::NEG_INFINITY;
+    let p = f64::INFINITY;
+    [(n, x[1]), (x[0], p), (n, x[3]), (x[2], p), (0.0, p)]
+}
+
+fn grad_perpendicular_rectangle_offset(x: &[f64; 5]) -> [f64; 5] {
+    let [a0, a1, a2, a3, a4] = *x;
+    let (d, y0, y1, z0, z1) = (
+        D::<5>::var(a0, 0),
+        D::var(a1, 1),
+        D::var(a2, 2),
+        D::var(a3, 3),
+        D::var(a4, 4),
+    );
+    let k = |a, b| signed_corner_d(a, b, d, true);
+    (k(y1, z1) - k(y0, z1) - k(y1, z0) + k(y0, z0)).g
+}
+
+fn perpendicular_rectangle_offset_limits(x: &[f64; 5]) -> [(f64, f64); 5] {
+    let n = f64::NEG_INFINITY;
+    let p = f64::INFINITY;
+    [(0.0, p), (n, x[2]), (x[1], p), (0.0, x[4]), (x[3], p)]
+}
+
+/// The disk-offset factor with derivatives (the analytic function; no scaling).
+fn disk_offset_d<const N: usize>(r: D<N>, h: D<N>, e: D<N>) -> D<N> {
+    let q = h * h + e * e;
+    let a = q - r * r;
+    let dm = r - e;
+    let sp = r + e;
+    let s = (h * h + dm * dm).sqrt() * (h * h + sp * sp).sqrt();
+    if a.v >= 0.0 {
+        (D::c(2.0) * r * r * h * h) / (s * (s + a))
+    } else {
+        (D::c(1.0) - a / s) * D::c(0.5)
+    }
+}
+
+fn grad_parallel_disk_offset(x: &[f64; 3]) -> [f64; 3] {
+    disk_offset_d(D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2)).g
+}
+
+fn grad_parallel_annulus_offset(x: &[f64; 4]) -> [f64; 4] {
+    let (ri, ro) = (D::var(x[0], 0), D::var(x[1], 1));
+    let (h, e) = (D::var(x[2], 2), D::var(x[3], 3));
+    (disk_offset_d(ro, h, e) - disk_offset_d(ri, h, e)).g
+}
+
+fn annulus_limits(x: &[f64; 4]) -> [(f64, f64); 4] {
+    let p = f64::INFINITY;
+    [(0.0, x[1]), (x[0], p), (0.0, p), (0.0, p)]
+}
+
+uncertain_fn! {
+    /// [`element_to_parallel_rectangle`] with uncertain `a`, `b`, `c`.
+    ///
+    /// A warning `near_limit` names the first length that, plus or minus 2 standard deviations,
+    /// reaches 0. There is no seam and no jump.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::element_views::element_to_parallel_rectangle_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = element_to_parallel_rectangle_u(m(1.0_f64), m(1.0), m(1.0)).unwrap();
+    /// assert!(f.std_dev > 0.0);
+    /// ```
+    element_to_parallel_rectangle_u, element_to_parallel_rectangle_propagate, 3,
+    element_to_parallel_rectangle, grad_parallel_rectangle, all_positive, [a, b, c]
+}
+
+uncertain_fn! {
+    /// [`element_to_perpendicular_rectangle`] with uncertain `a`, `b`, `c`. Limits as for
+    /// [`element_to_parallel_rectangle_u`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = element_to_perpendicular_rectangle_u(m(1.0_f64), m(1.0), m(1.0)).unwrap();
+    /// assert!(f.std_dev > 0.0);
+    /// ```
+    element_to_perpendicular_rectangle_u, element_to_perpendicular_rectangle_propagate, 3,
+    element_to_perpendicular_rectangle, grad_perpendicular_rectangle, all_positive, [a, b, c]
+}
+
+uncertain_fn! {
+    /// [`element_to_coaxial_disk`] with uncertain `r` and `h`. `F = r^2 / (r^2 + h^2)`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::element_views::element_to_coaxial_disk_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = element_to_coaxial_disk_u(m(1.0_f64), m(1.0)).unwrap();
+    /// assert!((f.value - 0.5).abs() < 1e-15);
+    /// // dF/dr = 1/2 and dF/dh = -1/2 at r = h = 1
+    /// assert!((f.std_dev - 0.01 * 0.5 * 2.0_f64.sqrt()).abs() < 1e-12);
+    /// ```
+    element_to_coaxial_disk_u, element_to_coaxial_disk_propagate, 2,
+    element_to_coaxial_disk, grad_coaxial_disk, all_positive, [r, h]
+}
+
+uncertain_fn! {
+    /// [`element_to_sphere`] with uncertain `r` and `d`. A warning `near_limit` names `d`
+    /// when `d` minus 2 standard deviations reaches `r`, and `r` when `r` plus 2 standard
+    /// deviations reaches `d`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::element_views::element_to_sphere_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let r = Measured::new(1.0_f64, 0.01).unwrap();
+    /// let f = element_to_sphere_u(r, Measured::exact(2.0)).unwrap();
+    /// assert!((f.value - 0.25).abs() < 1e-15);
+    /// assert!((f.std_dev - 0.01 * 0.5).abs() < 1e-12);
+    /// ```
+    element_to_sphere_u, element_to_sphere_propagate, 2,
+    element_to_sphere, grad_sphere, sphere_limits, [r, d]
+}
+
+uncertain_fn! {
+    /// [`element_to_parallel_rectangle_offset`] with uncertain `x0`, `x1`, `y0`, `y1`, `c`.
+    ///
+    /// The corner at `x = 0` or `y = 0` is continuous with continuous slope, so it is no
+    /// seam. A warning `near_limit` names a bound that reaches its partner or `c` that
+    /// reaches 0.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = element_to_parallel_rectangle_offset_u(m(-1.0_f64), m(1.0), m(-1.0), m(1.0), m(1.0)).unwrap();
+    /// assert!(f.std_dev > 0.0);
+    /// ```
+    element_to_parallel_rectangle_offset_u, element_to_parallel_rectangle_offset_propagate, 5,
+    element_to_parallel_rectangle_offset, grad_parallel_rectangle_offset,
+    parallel_rectangle_offset_limits, [x0, x1, y0, y1, c]
+}
+
+uncertain_fn! {
+    /// [`element_to_perpendicular_rectangle_offset`] with uncertain `d`, `y0`, `y1`, `z0`, `z1`.
+    ///
+    /// `z0 = 0` is a domain boundary: the slope there is the one-sided slope, with the
+    /// warning `near_limit`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = element_to_perpendicular_rectangle_offset_u(m(1.0_f64), m(-1.0), m(1.0), m(0.5), m(1.0)).unwrap();
+    /// assert!(f.std_dev > 0.0);
+    /// ```
+    element_to_perpendicular_rectangle_offset_u, element_to_perpendicular_rectangle_offset_propagate, 5,
+    element_to_perpendicular_rectangle_offset, grad_perpendicular_rectangle_offset,
+    perpendicular_rectangle_offset_limits, [d, y0, y1, z0, z1]
+}
+
+uncertain_fn! {
+    /// [`element_to_parallel_disk_offset`] with uncertain `r`, `h`, `e`.
+    ///
+    /// The branches `h > e` and `a >= 0` of the plain code are algebraic forms of one
+    /// function, so they are no seams. A warning `near_limit` names an input that reaches 0
+    /// (`e` is allowed to be 0).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::element_views::element_to_parallel_disk_offset_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = element_to_parallel_disk_offset_u(m(1.0_f64), m(1.0), m(0.5)).unwrap();
+    /// assert!(f.std_dev > 0.0);
+    /// ```
+    element_to_parallel_disk_offset_u, element_to_parallel_disk_offset_propagate, 3,
+    element_to_parallel_disk_offset, grad_parallel_disk_offset, all_positive, [r, h, e]
+}
+
+uncertain_fn! {
+    /// [`element_to_parallel_annulus_offset`] with uncertain `r_inner`, `r_outer`, `h`, `e`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::element_views::element_to_parallel_annulus_offset_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = element_to_parallel_annulus_offset_u(m(0.5_f64), m(1.0), m(1.0), m(0.0)).unwrap();
+    /// assert!((f.value - 0.3).abs() < 1e-14);
+    /// ```
+    element_to_parallel_annulus_offset_u, element_to_parallel_annulus_offset_propagate, 4,
+    element_to_parallel_annulus_offset, grad_parallel_annulus_offset, annulus_limits,
+    [r_inner, r_outer, h, e]
+}
+
 #[cfg(test)]
 mod mutation_tests {
     use super::offset_parts;
