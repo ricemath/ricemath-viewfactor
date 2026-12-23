@@ -37,8 +37,14 @@ fi
 
 step "Ada: AUnit tests for Float and Long_Float"
 command -v gprls >/dev/null 2>&1 || fail "required tool gprls is missing (GNAT tools for the AUnit tests)"
-gprls -P ada/tests/tests.gpr -s >/dev/null 2>&1 ||
-  fail "required tool AUnit is missing: gprls cannot find aunit.gpr on GPR_PROJECT_PATH=$GPR_PROJECT_PATH"
+# gprls -s needs built ALI files, so the probe looks for the AUnit project file on GPR_PROJECT_PATH.
+aunit_found=0
+IFS=: read -r -a _gpr_dirs <<<"$GPR_PROJECT_PATH"
+for _gpr_dir in "${_gpr_dirs[@]}"; do
+  if [ -n "$_gpr_dir" ] && [ -f "$_gpr_dir/aunit.gpr" ]; then aunit_found=1; break; fi
+done
+[ "$aunit_found" -eq 1 ] ||
+  fail "required tool AUnit is missing: no aunit.gpr on GPR_PROJECT_PATH=$GPR_PROJECT_PATH"
 # A clean build folder for the tests: gprbuild does not build again when only a switch changes.
 rm -rf "$ada_build/tests" "$ada_build/bin"
 nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
