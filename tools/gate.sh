@@ -494,6 +494,30 @@ dotnet format csharp/tests/RiceMath.Viewfactor.Tests.csproj --verify-no-changes 
 RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" \
   dotnet target/csharp/bin/RiceMath.Viewfactor.Tests/Release/net10.0/RiceMath.Viewfactor.Tests.dll
 
+step "C#: NuGet package for this platform, replay against the package from target/nuget only"
+_cv=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+_nr=$(dotnet --info | sed -n 's/^ *RID: *//p' | head -n 1)
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) _nr=linux-x64 ;;
+  Linux-aarch64) _nr=linux-arm64 ;;
+  Darwin-x86_64) _nr=osx-x64 ;;
+  Darwin-arm64) _nr=osx-arm64 ;;
+esac
+test -n "$_nr"
+rm -rf target/nuget target/nuget-native target/nuget-cache target/csharp/obj/RiceMath.Viewfactor.PackageTests target/csharp/bin/RiceMath.Viewfactor.PackageTests
+mkdir -p "target/nuget-native/$_nr" target/nuget
+cp target/release/libricemath_viewfactor_capi.so "target/nuget-native/$_nr/"
+dotnet pack csharp/src/RiceMath.Viewfactor.csproj -c Release -warnaserror -o target/nuget
+test -f "target/nuget/RiceMath.Viewfactor.$_cv.nupkg"
+python3 -I tools/check_nuget_package.py "target/nuget/RiceMath.Viewfactor.$_cv.nupkg" Cargo.toml "$_nr"
+dotnet restore csharp/package-tests/RiceMath.Viewfactor.PackageTests.csproj --source "$PWD/target/nuget" --packages "$PWD/target/nuget-cache" -p:PackageUnderTest="$_cv" >/dev/null
+dotnet build csharp/package-tests/RiceMath.Viewfactor.PackageTests.csproj -c Release --no-restore -warnaserror -p:PackageUnderTest="$_cv"
+env -u RICEMATH_VIEWFACTOR_LIB LD_LIBRARY_PATH= \
+  dotnet target/csharp/bin/RiceMath.Viewfactor.PackageTests/Release/net10.0/RiceMath.Viewfactor.PackageTests.dll
+python3 -I tools/check_nuget_workflow.py --self-test
+python3 -I tools/check_nuget_workflow.py .github/workflows/nuget.yml
+unset _cv _nr
+
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm
 mkdir -p target/wasm-example
