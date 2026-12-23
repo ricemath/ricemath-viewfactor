@@ -9,8 +9,7 @@
 //! reference is replayed by `tests/uncertain_u.rs`.
 #![expect(
     clippy::cast_precision_loss,
-    clippy::too_many_lines,
-    reason = "the generator maps 53 bits to a unit float, and one table test lists every function"
+    reason = "the generator maps 53 bits to a unit float"
 )]
 
 use ricemath_viewfactor::sphere_views::*;
