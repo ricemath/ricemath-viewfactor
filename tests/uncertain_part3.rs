@@ -25,7 +25,7 @@ fn m(v: f64, u: f64) -> Measured<f64> {
 #[test]
 fn value_bits_and_exact_inputs() {
     let e = Measured::exact;
-    let cases = [
+    let cases: [(Uncertain<f64>, f64); 14] = [
         (
             sphere_to_coaxial_disk_u(e(1.0), e(1.5)).unwrap(),
             sphere_to_coaxial_disk(1.0, 1.5).unwrap(),
@@ -108,7 +108,7 @@ fn near_limit_names_the_input() {
         "r_outer"
     );
     assert_eq!(
-        warned(concentric_spheres_u(m(1.0, 0.06), m(3.0, 0.0))),
+        warned(concentric_spheres_u(m(0.1, 0.06), m(3.0, 0.0))),
         "r_inner"
     );
     assert_eq!(warned(parallel_strips_u(m(0.1, 0.06), m(1.0, 0.0))), "w");
@@ -138,10 +138,10 @@ fn near_limit_names_the_input() {
 #[test]
 fn infinite_slope_at_the_edge_of_the_range() {
     // d = 2 r: the slope of the square root is infinite.
-    let exact = parallel_cylinders_u(Measured::exact(1.0), Measured::exact(2.0)).unwrap();
+    let exact = parallel_cylinders_u(Measured::<f64>::exact(1.0), Measured::exact(2.0)).unwrap();
     assert_eq!(
         exact.value.to_bits(),
-        parallel_cylinders(1.0, 2.0).unwrap().to_bits()
+        parallel_cylinders::<f64>(1.0, 2.0).unwrap().to_bits()
     );
     assert_eq!(exact.std_dev, 0.0);
     assert!(matches!(
