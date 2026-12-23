@@ -198,6 +198,38 @@ pub extern "C" fn rm_viewfactor_error_kind_name(code: i32) -> *const c_char {
     }
     .as_ptr()
 }
+/// Return static text for a result note: 0 nothing to report, else kind + 256 * (position + 1).
+/// Kind 1 is `near_limit` and kind 2 is unavailable. Declared in the optional uncertainty header.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_note_text(note: i32) -> *const c_char {
+    let kind = note & 255;
+    let position = note >> 8;
+    match (note, kind, position) {
+        (0, _, _) => c"no warning",
+        (_, 1, 0) => c"near_limit",
+        (_, 2, 0) => c"unavailable",
+        (_, 1, 1) => c"near_limit: input 0",
+        (_, 1, 2) => c"near_limit: input 1",
+        (_, 1, 3) => c"near_limit: input 2",
+        (_, 1, 4) => c"near_limit: input 3",
+        (_, 1, 5) => c"near_limit: input 4",
+        (_, 1, 6) => c"near_limit: input 5",
+        (_, 1, 7) => c"near_limit: input 6",
+        (_, 1, 8) => c"near_limit: input 7",
+        (_, 1, _) => c"near_limit: input beyond 7",
+        (_, 2, 1) => c"unavailable: input 0",
+        (_, 2, 2) => c"unavailable: input 1",
+        (_, 2, 3) => c"unavailable: input 2",
+        (_, 2, 4) => c"unavailable: input 3",
+        (_, 2, 5) => c"unavailable: input 4",
+        (_, 2, 6) => c"unavailable: input 5",
+        (_, 2, 7) => c"unavailable: input 6",
+        (_, 2, 8) => c"unavailable: input 7",
+        (_, 2, _) => c"unavailable: input beyond 7",
+        _ => c"unknown note",
+    }
+    .as_ptr()
+}
 /// Return the static NUL-terminated core version.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_viewfactor_version() -> *const c_char {
