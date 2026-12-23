@@ -19,7 +19,7 @@ fn signatures(root: &Path) -> Fallible<BTreeMap<String, String>> {
         let source = fs::read_to_string(&path)?;
         // Float's required methods are public through its sealed public trait.
         let public = if module == "float" {
-            source.split("mod sealed").next().ok_or("no trait source")?.to_string()
+            source.split("impl Float").next().ok_or("no trait source")?.to_string()
         } else { source.clone() };
         for (prefix, text) in [("pub fn ", source.as_str()), ("    fn ", public.as_str())] {
             if prefix == "    fn " && module != "float" { continue; }

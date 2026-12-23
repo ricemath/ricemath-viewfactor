@@ -43,8 +43,12 @@ def points():
         for row in rows:
             if row.get("error", "-") != "-" or "function" not in row:
                 continue
-            args = [row[key] for key in row if re.fullmatch(r"a\d", key)
-                    and row[key] != "-"]
+            keys = [key for key in row if re.fullmatch(r"a\d", key)]
+            if not keys:
+                if not row["function"].startswith("coaxial_cylinders_"):
+                    continue
+                keys = ["r_inner", "r_outer", "l"]
+            args = [row[key] for key in keys if row[key] != "-"]
             if not args or any(not 1e-3 <= abs(float(a)) <= 1e3 for a in args if float(a)):
                 continue
             bucket = found[row["function"]]
