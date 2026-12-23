@@ -72,9 +72,12 @@ internal static unsafe partial class Native
         }
 
         string rid = RuntimeInformation.RuntimeIdentifier;
+        string basic = (OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux")
+            + "-" + RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
         string[] candidates =
         [
             Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native", FileName),
+            Path.Combine(AppContext.BaseDirectory, "runtimes", basic, "native", FileName),
             Path.Combine(AppContext.BaseDirectory, FileName),
         ];
         foreach (string candidate in candidates)

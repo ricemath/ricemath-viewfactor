@@ -8,9 +8,15 @@ The assembly is `RiceMath.Viewfactor` (namespace `RiceMath.Viewfactor`, target `
 
 ## Install
 
-You need .NET 10 or later and the C library file: `libricemath_viewfactor_capi.so` on Linux, `libricemath_viewfactor_capi.dylib` on macOS, `ricemath_viewfactor_capi.dll` on Windows.
+You need .NET 10 or later. Add the package. It holds the C library, so you install nothing else:
 
-Add a reference to `RiceMath.Viewfactor.dll` in your project:
+```text
+dotnet add package RiceMath.Viewfactor
+```
+
+The package has the C library for these platforms (in `runtimes/<platform>/native/`): `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`. Every one of these platforms is built by the workflow `.github/workflows/nuget.yml` on a real runner and tested there. No platform is left out. On another platform (for example `linux-musl-x64`), build the C library yourself and set `RICEMATH_VIEWFACTOR_LIB`.
+
+To use the source and your own C library instead of the package, add a reference to the project, and make the C library file available: `libricemath_viewfactor_capi.so` on Linux, `libricemath_viewfactor_capi.dylib` on macOS, `ricemath_viewfactor_capi.dll` on Windows.
 
 ```text
 dotnet add reference path/to/RiceMath.Viewfactor.csproj
