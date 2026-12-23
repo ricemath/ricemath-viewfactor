@@ -460,12 +460,12 @@ These functions take slices and write one result for each element. Each result h
 
 ### batch_kernel
 
-**In plain words:** It tells you which code runs the batch functions. Today the answer is `scalar`.
+**In plain words:** It tells you which code runs the batch functions. The answer is `scalar`, `avx2`, or `neon`.
 
 **Inputs:** None.  
-**Result:** The text `scalar`.  
+**Result:** One of three texts. The text `scalar` when the `simd` feature is off. With the `simd` feature on, the text `avx2` on x86-64 when the processor has AVX2 and the `std` feature is on, the text `neon` on AArch64, and the text `scalar` otherwise (for example on x86-64 without `std`, or after `batch::force_scalar_kernel(true)`).  
 **It fails when:** It does not fail.  
-**Method:** It returns a fixed name.  
+**Method:** It returns a name chosen at run time. Without the `simd` feature the name is always `scalar`. With it, the name is `scalar` when `batch::force_scalar_kernel(true)` is set, and otherwise it follows the processor as above.  
 **More detail:** The batch functions run their lanes with a small piece of code called a kernel. This function gives its name: `scalar`, `avx2` or `neon`. The names `avx2` and `neon` need the cargo feature `simd` and a processor that has the matching [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) instructions. Without the feature `simd`, the answer is `scalar`. Each lane has the same bits as the single-call function, whatever the kernel is.  
 **How it fits:** Call it to see which code runs [concentric_spheres_batch](#concentric_spheres_batch), [reciprocity_batch](#reciprocity_batch) and [two_surface_exchange_batch](#two_surface_exchange_batch).
 

@@ -2136,7 +2136,7 @@ This function is in the Rust library only.
 
 ### batch_kernel (Rust only)
 
-**In plain words:** It tells you which code runs the batch functions. Today the answer is `scalar`.
+**In plain words:** It tells you which code runs the batch functions. The answer is `scalar`, `avx2`, or `neon`.
 
 This function is in the Rust library only.
 
