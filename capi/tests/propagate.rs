@@ -20,17 +20,15 @@ fn propagate_header_is_current() -> Fallible {
 
 #[test]
 fn c99_propagation_replay_covariance_errors_and_threads() -> Fallible {
-    // The static library sits next to the test executable's `deps` folder once cargo built the package.
-    let exe = std::env::current_exe()?;
-    let profile = exe.parent().and_then(Path::parent).ok_or("no profile folder")?;
+    // A separate target folder keeps the static library at a known place.
+    let target = std::env::temp_dir().join(format!("rm_propagate_target_{}", std::process::id()));
     let build = Command::new(env!("CARGO"))
-        .args(["build", "--offline", "-p", "ricemath-viewfactor-capi"])
-        .arg("--target-dir")
-        .arg(profile.parent().ok_or("no target folder")?)
+        .args(["build", "--offline", "-p", "ricemath-viewfactor-capi", "--target-dir"])
+        .arg(&target)
         .current_dir(root())
         .status()?;
     assert!(build.success(), "cargo build failed");
-    let library = profile.join("libricemath_viewfactor_capi.a");
+    let library = target.join("debug/libricemath_viewfactor_capi.a");
     let program = std::env::temp_dir().join(format!("rm_propagate_{}", std::process::id()));
     let r = root();
     let compile = Command::new("cc")

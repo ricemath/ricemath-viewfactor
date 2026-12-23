@@ -418,6 +418,8 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: header is generated (tools/gen_capi.py --check)"
 python3 -I tools/gen_capi.py --check
+step "C library: propagate header is generated (tools/gen_capi_propagate.py --check)"
+python3 -I tools/gen_capi_propagate.py --check
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-viewfactor-capi

@@ -178,9 +178,9 @@ static void errors(void) {
 #define UNTOUCHED() (same_bits(v, marker) && same_bits(s, marker) && note == 99 && same_bits(g[0], marker) && same_bits(g[1], marker))
   memset(&d, 0xAB, sizeof d);
   code = rm_viewfactor_cylinder_end_to_end_propagate(NULL, u, NULL, &v, &s, &note, g, &d);
-  CHECK(code == 3 && d.code == 3 && UNTOUCHED(), "NULL value: %d", code);
+  CHECK(code == 3 + 256 && d.code == 3 + 256 && UNTOUCHED(), "NULL value: %d", code);
   code = rm_viewfactor_cylinder_end_to_end_propagate(x, NULL, NULL, &v, &s, &note, g, &d);
-  CHECK(code == 3 + 256 && UNTOUCHED(), "NULL std_dev: %d", code);
+  CHECK(code == 3 + 256 * 2 && UNTOUCHED(), "NULL std_dev: %d", code);
   code = rm_viewfactor_cylinder_end_to_end_propagate(x, u, NULL, NULL, &s, &note, g, &d);
   CHECK(code == 3 + 256 * 4 && UNTOUCHED(), "NULL out_value: %d", code);
   code = rm_viewfactor_cylinder_end_to_end_propagate(x, u, NULL, &v, NULL, &note, g, &d);
