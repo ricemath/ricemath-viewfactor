@@ -19,6 +19,9 @@ use ricemath_viewfactor::element_views::*;
 use ricemath_viewfactor::offset_rectangles::*;
 use ricemath_viewfactor::rectangle_pairs::*;
 use ricemath_viewfactor::relations::*;
+use ricemath_viewfactor::sphere_views::*;
+use ricemath_viewfactor::strips_2d::*;
+use ricemath_viewfactor::tubes_2d::*;
 use ricemath_viewfactor::uncertain::{Measured, UncertainError, WarningKind};
 
 /// One case: the plain function, the `_propagate` form and a nominal point.
@@ -396,6 +399,20 @@ fn replay_row(name: &str, x: &[f64], u: &[f64]) -> (Vec<f64>, f64) {
             let r = shielded_plates_exchange_propagate(xa, ua, None, 2).unwrap();
             (r.gradient.to_vec(), r.output.std_dev)
         }
+        "sphere_to_coaxial_disk" => go!(sphere_to_coaxial_disk_propagate, 2),
+        "sphere_to_rectangle_corner" => go!(sphere_to_rectangle_corner_propagate, 3),
+        "concentric_spheres" => go!(concentric_spheres_propagate, 2),
+        "sphere_to_parallel_rectangle_offset" => go!(sphere_to_parallel_rectangle_offset_propagate, 5),
+        "sphere_to_coaxial_annulus" => go!(sphere_to_coaxial_annulus_propagate, 3),
+        "crossed_strings" => go!(crossed_strings_propagate, 3),
+        "parallel_strips" => go!(parallel_strips_propagate, 2),
+        "strips_common_edge" => go!(strips_common_edge_propagate, 3),
+        "parallel_strips_offset" => go!(parallel_strips_offset_propagate, 4),
+        "parallel_cylinders" => go!(parallel_cylinders_propagate, 2),
+        "concentric_cylinders" => go!(concentric_cylinders_propagate, 2),
+        "plane_to_tube_row" => go!(plane_to_tube_row_propagate, 2),
+        "strip_to_cylinder" => go!(strip_to_cylinder_propagate, 4),
+        "parallel_cylinders_unequal" => go!(parallel_cylinders_unequal_propagate, 3),
         _ => panic!("unknown function {name}"),
     }
 }
@@ -421,5 +438,5 @@ fn replay_mpmath_reference() {
         assert!(near(std, s), "{}: std_dev {std} reference {s}", f[0]);
         rows += 1;
     }
-    assert_eq!(rows, 66);
+    assert_eq!(rows, 94);
 }

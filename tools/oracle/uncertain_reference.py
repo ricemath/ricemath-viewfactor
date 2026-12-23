@@ -272,6 +272,36 @@ CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
         lambda e1, e2, es: 1 / (1 / e1 + 1 / e2 - 1 + 2 * (2 / es - 1)),
         [[0.8, 0.6, 0.3], [0.5, 0.9, 0.7]],
     ),
+    ("sphere_to_coaxial_disk", lambda r, h: (1 - h / mp.sqrt(h * h + r * r)) / 2, [[1, 1.5], [3, 0.4]]),
+    ("sphere_to_rectangle_corner", corner_s, [[1, 2, 1.5], [0.4, 3, 0.7]]),
+    ("concentric_spheres", lambda ri, ro: (ri / ro) ** 2, [[1, 2], [0.4, 0.9]]),
+    (
+        "sphere_to_parallel_rectangle_offset",
+        sph_off,
+        [[-1, 2, -0.5, 1.5, 1.2], [0.5, 2, 1, 3, 0.8]],
+    ),
+    (
+        "sphere_to_coaxial_annulus",
+        lambda ri, ro, h: (h / mp.sqrt(h * h + ri * ri) - h / mp.sqrt(h * h + ro * ro)) / 2,
+        [[0.5, 1, 1.5], [0.25, 2, 0.5]],
+    ),
+    ("crossed_strings", lambda c, u, w: (c - u) / (2 * w), [[3, 2, 1], [2.5, 1.5, 0.9]]),
+    ("parallel_strips", lambda w, h: (mp.sqrt(h * h + w * w) - h) / w, [[1, 1.5], [3, 0.4]]),
+    ("strips_common_edge", common_edge, [[1, 2, 1], [0.5, 0.75, 2.5]]),
+    ("parallel_strips_offset", strips_off, [[1, 2, 0.5, 1.5], [0.7, 0.4, -1, 2]]),
+    (
+        "parallel_cylinders",
+        lambda r, d: (mp.sqrt((d / (2 * r)) ** 2 - 1) + mp.asin(2 * r / d) - d / (2 * r)) / mp.pi,
+        [[1, 3], [0.5, 4]],
+    ),
+    ("concentric_cylinders", lambda ri, ro: ri / ro, [[1, 2], [0.4, 0.9]]),
+    ("plane_to_tube_row", tube_row, [[1, 2.5], [0.3, 0.8]]),
+    (
+        "strip_to_cylinder",
+        lambda r, b1, b2, c: r / (b2 - b1) * (mp.atan(b2 / c) - mp.atan(b1 / c)),
+        [[1, -1, 2, 3], [0.5, 0.25, 1.5, 2]],
+    ),
+    ("parallel_cylinders_unequal", cyl_unequal, [[1, 2, 4], [0.5, 1.5, 3]]),
 ]
 
 
