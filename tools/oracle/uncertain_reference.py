@@ -198,7 +198,12 @@ def corner_s(a: Num, b: Num, h: Num) -> Num:
 
 def sph_off(x0: Num, x1: Num, y0: Num, y1: Num, h: Num) -> Num:
     """Sphere to an offset rectangle: signed sum of corner terms."""
-    return corner_s(x1, y1, h) - corner_s(x0, y1, h) - corner_s(x1, y0, h) + corner_s(x0, y0, h)
+    return (
+        corner_s(x1, y1, h)
+        - corner_s(x0, y1, h)
+        - corner_s(x1, y0, h)
+        + corner_s(x0, y0, h)
+    )
 
 
 def common_edge(w1: Num, w2: Num, alpha: Num) -> Num:
@@ -284,7 +289,11 @@ CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
     ("frustum_lateral_to_lateral", lateral, [[1, 2, 1.5], [2, 0.5, 3]]),
     ("element_to_parallel_rectangle", el_par, [[1, 2, 1.5], [0.4, 3, 0.7]]),
     ("element_to_perpendicular_rectangle", el_perp, [[1, 2, 1.5], [0.4, 3, 0.7]]),
-    ("element_to_coaxial_disk", lambda r, h: r * r / (r * r + h * h), [[1, 1.5], [3, 0.4]]),
+    (
+        "element_to_coaxial_disk",
+        lambda r, h: r * r / (r * r + h * h),
+        [[1, 1.5], [3, 0.4]],
+    ),
     ("element_to_sphere", lambda r, d: (r / d) ** 2, [[1, 2.5], [0.4, 0.9]]),
     (
         "element_to_parallel_rectangle_offset",
@@ -296,7 +305,11 @@ CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
         el_perp_off,
         [[1, -1, 2, 0.5, 1.5], [0.7, 0.5, 2, 0, 1]],
     ),
-    ("element_to_parallel_disk_offset", disk_off, [[1, 1.5, 0.5], [1, 0.5, 2], [1, 1, 0.7]]),
+    (
+        "element_to_parallel_disk_offset",
+        disk_off,
+        [[1, 1.5, 0.5], [1, 0.5, 2], [1, 1, 0.7]],
+    ),
     (
         "element_to_parallel_annulus_offset",
         lambda ri, ro, h, e: disk_off(ro, h, e) - disk_off(ri, h, e),
@@ -317,7 +330,11 @@ CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
         lambda e1, e2, es: 1 / (1 / e1 + 1 / e2 - 1 + 2 * (2 / es - 1)),
         [[0.8, 0.6, 0.3], [0.5, 0.9, 0.7]],
     ),
-    ("sphere_to_coaxial_disk", lambda r, h: (1 - h / mp.sqrt(h * h + r * r)) / 2, [[1, 1.5], [3, 0.4]]),
+    (
+        "sphere_to_coaxial_disk",
+        lambda r, h: (1 - h / mp.sqrt(h * h + r * r)) / 2,
+        [[1, 1.5], [3, 0.4]],
+    ),
     ("sphere_to_rectangle_corner", corner_s, [[1, 2, 1.5], [0.4, 3, 0.7]]),
     ("concentric_spheres", lambda ri, ro: (ri / ro) ** 2, [[1, 2], [0.4, 0.9]]),
     (
@@ -327,16 +344,28 @@ CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
     ),
     (
         "sphere_to_coaxial_annulus",
-        lambda ri, ro, h: (h / mp.sqrt(h * h + ri * ri) - h / mp.sqrt(h * h + ro * ro)) / 2,
+        lambda ri, ro, h: (
+            (h / mp.sqrt(h * h + ri * ri) - h / mp.sqrt(h * h + ro * ro)) / 2
+        ),
         [[0.5, 1, 1.5], [0.25, 2, 0.5]],
     ),
-    ("crossed_strings", lambda c, u, w: (c - u) / (2 * w), [[3, 2, 1], [2.5, 1.5, 0.9]]),
-    ("parallel_strips", lambda w, h: (mp.sqrt(h * h + w * w) - h) / w, [[1, 1.5], [3, 0.4]]),
+    (
+        "crossed_strings",
+        lambda c, u, w: (c - u) / (2 * w),
+        [[3, 2, 1], [2.5, 1.5, 0.9]],
+    ),
+    (
+        "parallel_strips",
+        lambda w, h: (mp.sqrt(h * h + w * w) - h) / w,
+        [[1, 1.5], [3, 0.4]],
+    ),
     ("strips_common_edge", common_edge, [[1, 2, 1], [0.5, 0.75, 2.5]]),
     ("parallel_strips_offset", strips_off, [[1, 2, 0.5, 1.5], [0.7, 0.4, -1, 2]]),
     (
         "parallel_cylinders",
-        lambda r, d: (mp.sqrt((d / (2 * r)) ** 2 - 1) + mp.asin(2 * r / d) - d / (2 * r)) / mp.pi,
+        lambda r, d: (
+            (mp.sqrt((d / (2 * r)) ** 2 - 1) + mp.asin(2 * r / d) - d / (2 * r)) / mp.pi
+        ),
         [[1, 3], [0.5, 4]],
     ),
     ("concentric_cylinders", lambda ri, ro: ri / ro, [[1, 2], [0.4, 0.9]]),
