@@ -20,7 +20,7 @@ struct Case<const N: usize> {
 }
 
 macro_rules! case {
-    ($name:ident, $prop:ident, $n:literal, $x:expr) => {
+    ($name:ident, $prop:ident, $n:tt, $x:expr) => {
         Case::<$n> {
             name: stringify!($name),
             plain: |x| call!($name, x, $n),
@@ -105,7 +105,7 @@ fn inner_radius_zero_has_derivative_zero() {
 #[test]
 fn near_limit_names_the_input() {
     let m = |v, u| Measured::new(v, u).unwrap();
-    let f = cylinder_end_to_end_u(m(1.0_f64, 0.01), m(2.0, 0.9)).unwrap();
+    let f = cylinder_end_to_end_u(m(1.0_f64, 0.01), m(2.0, 1.1)).unwrap();
     let w = f.warning.unwrap();
     assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "h"));
     assert_eq!(w.to_string(), "near_limit: h");
@@ -204,23 +204,6 @@ fn monte_carlo<const N: usize>(c: &Case<N>, u: [f64; N], rho: f64) -> f64 {
     (s2 / n as f64 - mean * mean).sqrt()
 }
 
-fn mc_agrees<const N: usize>(c: &Case<N>, u: [f64; N], rho: f64) {
-    let mut r = [[0.0; N]; N];
-    for (i, row) in r.iter_mut().enumerate() {
-        row[i] = 1.0;
-    }
-    if N > 1 {
-        r[0][1] = rho;
-        r[1][0] = rho;
-    }
-    let p = match (c.prop)(c.x, u) {
-        // Independent inputs: the `_propagate` form with no matrix.
-        p if rho == 0.0 => p,
-        _ => unreachable!(),
-    };
-    let _ = (p, r);
-}
-
 #[test]
 fn monte_carlo_independent_and_correlated() {
     let u = 0.01;
@@ -242,5 +225,4 @@ fn monte_carlo_independent_and_correlated() {
     let r = [[1.0, 0.9], [0.9, 1.0]];
     let p = cylinder_end_to_side_propagate(c.x, [u; 2], Some(&r)).unwrap();
     assert!(rel(p.output.std_dev, monte_carlo(&c, [u; 2], 0.9)) < 0.05);
-    mc_agrees(&c, [u; 2], 0.0);
 }
