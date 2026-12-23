@@ -159,7 +159,8 @@ var (
 		func(x []float64) [][2]float64 {
 			inf := math.Inf(1)
 			return [][2]float64{{0, x[1]}, {x[0], inf}, {-inf, x[3]}, {x[2], inf}, {0, x[5]}, {x[4], inf}, {-inf, x[7]}, {x[6], inf}}
-		}}
+		},
+	}
 	kShielded = kernel{[]string{"e1", "e2", "e_shield"}, nil, func([]float64) [][2]float64 {
 		return [][2]float64{{0, 1}, {0, 1}, {0, 1}}
 	}}
