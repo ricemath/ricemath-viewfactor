@@ -1,5 +1,5 @@
 name = "ricemath_viewfactor"
-version = "0.1.1"
+version = "0.1.2"
 description = "Radiation view factors for surfaces, strips, tubes and spheres"
 long-description = """
 Radiation view factors for heat transfer calculations. A view factor is the
