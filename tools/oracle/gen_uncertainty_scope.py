@@ -30,10 +30,14 @@ SEAMS = {
     "disk_to_coaxial_annulus": "D1: r_inner=0 omitted disk, domain boundary",
     "annulus_to_coaxial_disk": "D2: r_inner=0 omitted source, domain boundary",
     "annulus_to_coaxial_annulus": "D1/D2: either inner radius=0, domain boundaries",
-    "element_to_parallel_rectangle_offset": "E1: each corner x=0 or y=0 uses zero; otherwise signed absolute coordinates",
+    "element_to_parallel_rectangle_offset": (
+        "E1: each corner x=0 or y=0 uses zero; otherwise signed absolute coordinates"
+    ),
     "element_to_perpendicular_rectangle_offset": "E2: y corner=0; z0=0 is a domain boundary",
     "element_to_parallel_disk_offset": "E3: max(r,h,e) ties; E4: h=e in offset_parts; E5: h*h+e*e-r*r=0",
-    "element_to_parallel_annulus_offset": "E3: max(r_outer,h,e) ties; E4: h=e; E6/E7: ai=0 or ao=0 selects straddling branch",
+    "element_to_parallel_annulus_offset": (
+        "E3: max(r_outer,h,e) ties; E4: h=e; E6/E7: ai=0 or ao=0 selects straddling branch"
+    ),
     "perpendicular_rectangles_offset": "O1: max extent ties; O2: corner r=0 or q=0, removable singularities",
     "sphere_to_coaxial_annulus": "S1: h=r_outer scale tie",
 }
@@ -74,7 +78,7 @@ def perpendicular(x: Num, y: Num, *, small: bool = False, logarithm: bool | None
     else:
         j = x * mp.atan(1 / x) + y * mp.atan(1 / y) - r * mp.atan(1 / r)
 
-    def logpart(u: Num, v: Num, forced: bool | None) -> Num:
+    def logpart(u: Num, v: Num, *, forced: bool | None) -> Num:
         z = -v * v / ((1 + u * u) * r * r)
         if forced is True or (forced is None and z >= -mp.mpf(".5")):
             return mp.log1p(z)
@@ -82,8 +86,8 @@ def perpendicular(x: Num, y: Num, *, small: bool = False, logarithm: bool | None
 
     logs = (
         mp.log1p(x * x * y * y / (1 + x * x + y * y))
-        + x * x * logpart(x, y, logarithm)
-        + y * y * logpart(y, x, None)
+        + x * x * logpart(x, y, forced=logarithm)
+        + y * y * logpart(y, x, forced=None)
     )
     return (j + logs / 4) / (mp.pi * x)
 
