@@ -132,18 +132,20 @@ def self_test() -> int:
     return 1 if failed else 0
 
 
-def main(argv: list[str]) -> int:
+def run_shared_driver(argv: list[str]) -> int:
     """Run the shared driver of tools/check_npm_workflow.py with the NuGet rules."""
     shared_path = (
         pathlib.Path(__file__).resolve().parents[2] / "tools" / "check_npm_workflow.py"
     )
     spec = importlib.util.spec_from_file_location("check_npm_workflow", shared_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {shared_path}")
     shared = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(shared)
-    shared.check_text = check_text
-    shared.self_test = self_test
-    return shared.main(argv)
+    setattr(shared, "check_text", check_text)
+    setattr(shared, "self_test", self_test)
+    return int(getattr(shared, "main")(argv))
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(run_shared_driver(sys.argv[1:]))
