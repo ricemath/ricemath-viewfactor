@@ -39,8 +39,8 @@ fn check<const N: usize>(
             a[i] += d;
             plain(&a)
         };
-        let fd = (8.0 * (at(step) - at(-step)) - (at(2.0 * step) - at(-2.0 * step)))
-            / (12.0 * step);
+        let fd =
+            (8.0 * (at(step) - at(-step)) - (at(2.0 * step) - at(-2.0 * step))) / (12.0 * step);
         assert!(
             (p.gradient[i] - fd).abs() <= 1e-6 * fd.abs().max(1e-3),
             "{name} input {i}: {} against {fd}",
