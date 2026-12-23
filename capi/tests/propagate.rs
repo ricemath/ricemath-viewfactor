@@ -14,7 +14,10 @@ fn propagate_header_is_current() -> Fallible {
         .args(["-I", "tools/gen_capi_propagate.py", "--check"])
         .current_dir(root())
         .status()?;
-    assert!(status.success(), "capi/include/ricemath_viewfactor_propagate.h is stale");
+    assert!(
+        status.success(),
+        "capi/include/ricemath_viewfactor_propagate.h is stale"
+    );
     Ok(())
 }
 
@@ -23,7 +26,13 @@ fn c99_propagation_replay_covariance_errors_and_threads() -> Fallible {
     // A separate target folder keeps the static library at a known place.
     let target = std::env::temp_dir().join(format!("rm_propagate_target_{}", std::process::id()));
     let build = Command::new(env!("CARGO"))
-        .args(["build", "--offline", "-p", "ricemath-viewfactor-capi", "--target-dir"])
+        .args([
+            "build",
+            "--offline",
+            "-p",
+            "ricemath-viewfactor-capi",
+            "--target-dir",
+        ])
         .arg(&target)
         .current_dir(root())
         .status()?;
@@ -32,7 +41,14 @@ fn c99_propagation_replay_covariance_errors_and_threads() -> Fallible {
     let program = std::env::temp_dir().join(format!("rm_propagate_{}", std::process::id()));
     let r = root();
     let compile = Command::new("cc")
-        .args(["-std=c99", "-D_POSIX_C_SOURCE=200112L", "-Wall", "-Wextra", "-Werror", "-pedantic"])
+        .args([
+            "-std=c99",
+            "-D_POSIX_C_SOURCE=200112L",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+        ])
         .arg("-I")
         .arg(r.join("capi/include"))
         .arg(r.join("capi/tests/propagate.c"))
