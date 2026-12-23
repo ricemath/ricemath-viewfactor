@@ -122,7 +122,7 @@ def dispatch(
     """Generate typed dispatch from the current scalar signatures; unknown names fail."""
     groups = defaultdict(list)
     for module, name, signature in items:
-        if "Result<T, Error>" not in signature:
+        if not signature.strip().endswith("-> Result<T, Error>"):
             continue
         args, index = arguments(signature)
         groups[module].append((name, args, index))

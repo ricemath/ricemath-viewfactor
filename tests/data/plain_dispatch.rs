@@ -183,6 +183,9 @@ fn call_relations<T: Float>(name: &str, args: [T; 9], shields: u32) -> Result<T,
     let [a0, a1, a2, a3, a4, _, _, _, _] = args;
     match name {
         "relations::reciprocity" => ricemath_viewfactor::relations::reciprocity(a0, a1, a2),
+        "relations::summation_remainder" => {
+            ricemath_viewfactor::relations::summation_remainder(&[a0, a1, a2])
+        }
         "relations::two_surface_exchange" => {
             ricemath_viewfactor::relations::two_surface_exchange(a0, a1, a2, a3, a4)
         }
