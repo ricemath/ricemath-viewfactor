@@ -17,10 +17,13 @@ zero is compared with an absolute tolerance of 1e-12).
 from __future__ import annotations
 
 import argparse
-from collections.abc import Callable
 from importlib import import_module
 from pathlib import Path
 from runpy import run_path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 mp = import_module("mpmath")
 Num = mp.mpf
@@ -74,22 +77,50 @@ def ann_ann(a_i: Num, a_o: Num, b_i: Num, b_o: Num, h: Num) -> Num:
 
 # name, function, points
 CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
-    ("cone_lateral_to_base", lambda a: mp.sin(a), [[0.5], [1.2]]),
+    ("cone_lateral_to_base", mp.sin, [[0.5], [1.2]]),
     ("cone_lateral_to_lateral", lambda a: 1 - mp.sin(a), [[0.5], [1.2]]),
-    ("frustum_end_to_lateral", lambda a, b, c: frustum(a, b, c)[0], [[1, 2, 1.5], [2, 0.5, 3]]),
-    ("frustum_lateral_to_end", lambda a, b, c: frustum(a, b, c)[1], [[1, 2, 1.5], [2, 0.5, 3]]),
+    (
+        "frustum_end_to_lateral",
+        lambda a, b, c: frustum(a, b, c)[0],
+        [[1, 2, 1.5], [2, 0.5, 3]],
+    ),
+    (
+        "frustum_lateral_to_end",
+        lambda a, b, c: frustum(a, b, c)[1],
+        [[1, 2, 1.5], [2, 0.5, 3]],
+    ),
     ("cylinder_end_to_end", lambda r, h: cyl(r, h)[0], [[1, 2.5], [3, 0.4]]),
     ("cylinder_end_to_side", lambda r, h: cyl(r, h)[1], [[1, 2.5], [3, 0.4]]),
     ("cylinder_side_to_end", lambda r, h: cyl(r, h)[2], [[1, 2.5], [3, 0.4]]),
     ("cylinder_side_to_self", lambda r, h: cyl(r, h)[3], [[1, 2.5], [3, 0.4]]),
-    ("coaxial_cylinders_outer_to_inner", lambda a, b, c: coax(a, b, c)[0], [[1, 2, 3], [1, 1.5, 0.5]]),
-    ("coaxial_cylinders_inner_to_outer", lambda a, b, c: coax(a, b, c)[1], [[1, 2, 3], [1, 1.5, 0.5]]),
-    ("coaxial_cylinders_outer_to_self", lambda a, b, c: coax(a, b, c)[2], [[1, 2, 3], [1, 1.5, 0.5]]),
-    ("coaxial_cylinders_outer_to_end", lambda a, b, c: coax(a, b, c)[3], [[1, 2, 3], [1, 1.5, 0.5]]),
+    (
+        "coaxial_cylinders_outer_to_inner",
+        lambda a, b, c: coax(a, b, c)[0],
+        [[1, 2, 3], [1, 1.5, 0.5]],
+    ),
+    (
+        "coaxial_cylinders_inner_to_outer",
+        lambda a, b, c: coax(a, b, c)[1],
+        [[1, 2, 3], [1, 1.5, 0.5]],
+    ),
+    (
+        "coaxial_cylinders_outer_to_self",
+        lambda a, b, c: coax(a, b, c)[2],
+        [[1, 2, 3], [1, 1.5, 0.5]],
+    ),
+    (
+        "coaxial_cylinders_outer_to_end",
+        lambda a, b, c: coax(a, b, c)[3],
+        [[1, 2, 3], [1, 1.5, 0.5]],
+    ),
     ("coaxial_disks", disk, [[1, 0.7, 1.2], [2, 3, 0.5]]),
     ("disk_to_coaxial_annulus", annulus, [[1, 0.5, 2, 1.2], [1, 0.25, 0.75, 2]]),
     ("annulus_to_coaxial_disk", ann_disk, [[0.5, 2, 1, 1.2], [0.25, 0.75, 1, 2]]),
-    ("annulus_to_coaxial_annulus", ann_ann, [[0.5, 1, 0.4, 2, 1.2], [0.25, 0.75, 1, 1.5, 2]]),
+    (
+        "annulus_to_coaxial_annulus",
+        ann_ann,
+        [[0.5, 1, 0.4, 2, 1.2], [0.25, 0.75, 1, 1.5, 2]],
+    ),
 ]
 
 
@@ -109,7 +140,9 @@ def generate() -> str:
             grad = []
             for i in range(len(x)):
 
-                def one(t: Num, i: int = i) -> Num:
+                def one(
+                    t: Num, i: int = i, x: list = x, fn: Callable[..., Num] = fn
+                ) -> Num:
                     y = list(x)
                     y[i] = t
                     return fn(*y)
