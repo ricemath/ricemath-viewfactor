@@ -226,3 +226,54 @@ fn monte_carlo_independent_and_correlated() {
     let p = cylinder_end_to_side_propagate(c.x, [u; 2], Some(&r)).unwrap();
     assert!(rel(p.output.std_dev, monte_carlo(&c, [u; 2], 0.9)) < 0.05);
 }
+
+fn replay_row(name: &str, x: &[f64], u: &[f64]) -> (Vec<f64>, f64) {
+    macro_rules! go {
+        ($p:ident, $n:literal) => {{
+            let xa: [f64; $n] = x.try_into().unwrap();
+            let ua: [f64; $n] = u.try_into().unwrap();
+            let r = $p(xa, ua, None).unwrap();
+            (r.gradient.to_vec(), r.output.std_dev)
+        }};
+    }
+    match name {
+        "cone_lateral_to_base" => go!(cone_lateral_to_base_propagate, 1),
+        "cone_lateral_to_lateral" => go!(cone_lateral_to_lateral_propagate, 1),
+        "frustum_end_to_lateral" => go!(frustum_end_to_lateral_propagate, 3),
+        "frustum_lateral_to_end" => go!(frustum_lateral_to_end_propagate, 3),
+        "cylinder_end_to_end" => go!(cylinder_end_to_end_propagate, 2),
+        "cylinder_end_to_side" => go!(cylinder_end_to_side_propagate, 2),
+        "cylinder_side_to_end" => go!(cylinder_side_to_end_propagate, 2),
+        "cylinder_side_to_self" => go!(cylinder_side_to_self_propagate, 2),
+        "coaxial_cylinders_outer_to_inner" => go!(coaxial_cylinders_outer_to_inner_propagate, 3),
+        "coaxial_cylinders_inner_to_outer" => go!(coaxial_cylinders_inner_to_outer_propagate, 3),
+        "coaxial_cylinders_outer_to_self" => go!(coaxial_cylinders_outer_to_self_propagate, 3),
+        "coaxial_cylinders_outer_to_end" => go!(coaxial_cylinders_outer_to_end_propagate, 3),
+        "coaxial_disks" => go!(coaxial_disks_propagate, 3),
+        "disk_to_coaxial_annulus" => go!(disk_to_coaxial_annulus_propagate, 4),
+        "annulus_to_coaxial_disk" => go!(annulus_to_coaxial_disk_propagate, 4),
+        "annulus_to_coaxial_annulus" => go!(annulus_to_coaxial_annulus_propagate, 5),
+        _ => panic!("unknown function {name}"),
+    }
+}
+
+#[test]
+fn replay_mpmath_reference() {
+    let text = include_str!("data/uncertain_reference.tsv");
+    let list = |s: &str| -> Vec<f64> { s.split(',').map(|v| v.parse().unwrap()).collect() };
+    // Relative 1e-9; the absolute part only covers a derivative that is exactly zero.
+    let near = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs() + 1e-14;
+    let mut rows = 0;
+    for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+        let f: Vec<&str> = line.split('\t').collect();
+        let (x, u, g) = (list(f[1]), list(f[2]), list(f[3]));
+        let (grad, std) = replay_row(f[0], &x, &u);
+        for (a, b) in grad.iter().zip(&g) {
+            assert!(near(*a, *b), "{}: gradient {a} reference {b}", f[0]);
+        }
+        let s: f64 = f[4].parse().unwrap();
+        assert!(near(std, s), "{}: std_dev {std} reference {s}", f[0]);
+        rows += 1;
+    }
+    assert_eq!(rows, 32);
+}
