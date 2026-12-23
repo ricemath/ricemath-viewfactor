@@ -2,9 +2,9 @@
 //! `rectangle_pairs` and `relations`.
 //!
 //! Given a test point, the value of a `_propagate` form has the bits of the plain result, all
-//! inputs exact give std_dev 0, and the gradient agrees with a central difference. A nominal
+//! inputs exact give `std_dev` 0, and the gradient agrees with a central difference. A nominal
 //! value within 2 standard deviations of a range limit gives `near_limit`. A fixed-seed Monte
-//! Carlo run of the plain call agrees with the std_dev (five functions, one with linked inputs).
+//! Carlo run of the plain call agrees with the `std_dev` (five functions, one with linked inputs).
 //! None of these forms has a seam that is a corner or a jump: the branches of the plain code are
 //! algebraic forms of one function (see docs/uncertainty-scope.md). The 50-digit reference
 //! `tests/data/uncertain_reference.tsv` is replayed by `tests/uncertain_u.rs`.
@@ -250,15 +250,15 @@ impl Rng {
     }
 }
 
-/// Monte Carlo std_dev of `plain` and the std_dev of `prop`, with correlation `rho` between the
+/// A `_propagate` function.
+type PropFn<const N: usize> =
+    fn([f64; N], [f64; N], Option<&[[f64; N]; N]>) -> Result<Propagated<f64, N>, UncertainError>;
+
+/// Monte Carlo `std_dev` of `plain` and the `std_dev` of `prop`, with correlation `rho` between the
 /// first two inputs.
 fn monte_carlo<const N: usize>(
     plain: fn(&[f64; N]) -> f64,
-    prop: fn(
-        [f64; N],
-        [f64; N],
-        Option<&[[f64; N]; N]>,
-    ) -> Result<Propagated<f64, N>, UncertainError>,
+    prop: PropFn<N>,
     x: [f64; N],
     rho: f64,
 ) -> (f64, f64) {
