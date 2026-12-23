@@ -47,6 +47,12 @@ use crate::float::Float;
 /// assert!((f - 0.138_531_605_994_893).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`parallel_rectangles`](crate::parallel_rectangles) when the source is a whole
+/// rectangle. Use [`element_to_perpendicular_rectangle`] for a target at a right angle.
+/// Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
+///
 /// # See also
 ///
 /// [`element_to_perpendicular_rectangle`] rotates the target plane.
@@ -65,6 +71,7 @@ pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Er
 }
 
 /// The view factor from a differential plane element to a perpendicular rectangle.
+/// Use it for a small spot on a floor and a wall.
 ///
 /// The element is at the origin with its normal on +z. The rectangle lies in the plane
 /// `y = c` with `0 <= x <= a` and `0 <= z <= b`: one edge of length `a` lies in the plane
@@ -108,6 +115,13 @@ pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Er
 /// assert!((f - 0.055_734_197_002_553_5).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`element_to_parallel_rectangle`] for a target that is parallel to the patch. Use
+/// [`perpendicular_rectangles`](crate::perpendicular_rectangles) when the source is a rectangle
+/// that shares an edge with the target. Background: [view
+/// factor](https://en.wikipedia.org/wiki/View_factor).
+///
 /// # See also
 ///
 /// [`element_to_parallel_rectangle`] uses a parallel target plane.
@@ -127,6 +141,7 @@ pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<
 
 /// The view factor from a differential plane element to a parallel disk of radius `r`
 /// whose axis goes through the element, at the distance `h`.
+/// Use it for a small sensor under a round lamp or window.
 ///
 /// With `R = r / h`, `F = R^2 / (1 + R^2)`. The two lengths are in one unit; only their
 /// ratio counts. `r` and `h` must each be finite and greater than 0.
@@ -155,6 +170,12 @@ pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<
 /// let f = element_to_coaxial_disk(1.0_f64, 1.0).unwrap();
 /// assert!((f - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`coaxial_disks`](crate::coaxial_disks) when the source is a whole disk. Use
+/// [`sphere_to_coaxial_disk`](crate::sphere_to_coaxial_disk) when the source is a ball.
+/// Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
 ///
 /// # See also
 ///
@@ -198,6 +219,12 @@ pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// let f = element_to_sphere(1.0_f64, 2.0).unwrap();
 /// assert!((f - 0.25).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`element_to_coaxial_disk`] for a flat round target. Use
+/// [`concentric_spheres`](crate::concentric_spheres) for a ball inside a ball. Background:
+/// [sphere](https://en.wikipedia.org/wiki/Sphere).
 ///
 /// # See also
 ///

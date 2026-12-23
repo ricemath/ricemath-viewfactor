@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320" role="img">
+<title>The two rectangle layouts: parallel and perpendicular</title>
+<desc>Left: two equal rectangles a by b in parallel planes, a distance c apart, directly facing each other. Right: two rectangles that share an edge of length l and meet at a right angle. Rectangle 1 has width w and rectangle 2 has height h. Illustration, not to scale.</desc>
+<g font-family="sans-serif" font-size="14" fill="#6d7785" stroke="none">
+<g stroke-width="2" stroke-linejoin="round">
+<path d="M40 250 L190 250 L230 220 L80 220 Z" fill="#3b82c4" fill-opacity="0.35" stroke="#3b82c4"/>
+<path d="M40 130 L190 130 L230 100 L80 100 Z" fill="#d9822b" fill-opacity="0.35" stroke="#d9822b"/>
+<path d="M60 235 L60 115" stroke="#6d7785" stroke-dasharray="6 5" fill="none"/>
+<path d="M350 250 L500 250 L540 220 L390 220 Z" fill="#3b82c4" fill-opacity="0.35" stroke="#3b82c4"/>
+<path d="M390 220 L540 220 L540 100 L390 100 Z" fill="#d9822b" fill-opacity="0.35" stroke="#d9822b"/>
+</g>
+<text x="105" y="272">a</text>
+<text x="212" y="250">b</text>
+<text x="30" y="180">c</text>
+<text x="40" y="60" font-weight="bold">parallel_rectangles</text>
+<text x="40" y="80">equal a by b, distance c</text>
+<text x="430" y="212">l</text>
+<text x="515" y="250">w</text>
+<text x="548" y="165">h</text>
+<text x="350" y="60" font-weight="bold">perpendicular_rectangles</text>
+<text x="350" y="80">common edge l, right angle</text>
+<text x="40" y="305" font-size="13">Illustration, not to scale.</text>
+<text x="350" y="290" font-size="13">l is the shared edge. w and h are the other sides.</text>
+</g>
+</svg>

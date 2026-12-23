@@ -42,6 +42,7 @@ fn corner<T: Float>(x: T, y: T) -> T {
 }
 
 /// The view factor from rectangle `r1` to rectangle `r2`.
+/// Use it for any two parallel rectangles.
 ///
 /// The two rectangles lie in parallel planes a distance `z` apart, and every edge is
 /// parallel to the x or the y axis. `r1` is in the plane `z = 0` and `r2` is in the
@@ -99,6 +100,13 @@ fn corner<T: Float>(x: T, y: T) -> T {
 /// // Two unit squares at distance 1: F = 0.19982..., within 1e-12.
 /// assert!((f - 0.199_824_895_698_387).abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`parallel_rectangles`](crate::parallel_rectangles) for equal rectangles that face each
+/// other straight on. Use [`perpendicular_rectangles`](crate::perpendicular_rectangles) when
+/// the planes meet at a right angle. Background: [view
+/// factor](https://en.wikipedia.org/wiki/View_factor).
 ///
 /// # See also
 ///

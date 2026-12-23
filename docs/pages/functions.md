@@ -6,30 +6,106 @@ Radiation view factors for a person who needs the number and not the theory. Eac
 
 ## In plain words
 
-When two surfaces are at different temperatures, heat travels between them as radiation. A view factor tells you how much of the radiation that leaves one surface lands on the other. It is a number from 0 (the surfaces cannot see each other) to 1 (the first surface sees only the second one). This library gives that number for many common shapes, such as plates, pipes, balls and boxes. Engineers use it to design ovens, furnaces, boilers, heaters, lamps and spacecraft. Scientists and students use it to check their own work. For example, you have two square walls, each 1 metre by 1 metre, that face each other 1 metre apart. You call `parallel_rectangles` with 1, 1 and 1. The answer is about 0.2. This means that one fifth of the radiation that leaves one wall lands on the other wall. You can use any length unit, but you must use the same unit for all lengths in one call.
+When two surfaces have different temperatures, they swap heat as [thermal radiation](https://en.wikipedia.org/wiki/Thermal_radiation). This library gives the share of the radiation that leaves one surface and lands on another. Engineers call this share the [view factor](https://en.wikipedia.org/wiki/View_factor).
+
+![Surface 1 sends radiation in many directions. The solid rays reach surface 2. The dashed rays miss it. The view factor is the share that reaches surface 2.](../images/view-factor-idea.svg)
+
+A view factor is a number from 0 (the surfaces cannot see each other) to 1 (the first surface sees only the second one). You need no theory: you give sizes and distances, and you get the number.
+
+**What you can do with it:**
+
+- Find how much radiation reaches a wall from an equal wall that faces it: [parallel_rectangles](#parallel_rectangles). Use [parallel_rectangles_offset](#parallel_rectangles_offset) when the walls differ in size or sit side by side.
+- Find the exchange between a floor and a wall, or two sides of a box: [perpendicular_rectangles](#perpendicular_rectangles).
+- Find how the two ends and the side of a can-shaped oven, tank or cavity see each other: [cylinder_end_to_end](#cylinder_end_to_end), [cylinder_end_to_side](#cylinder_end_to_side), [cylinder_side_to_end](#cylinder_side_to_end) and [cylinder_side_to_self](#cylinder_side_to_self).
+- Find the exchange between round plates and rings that share one axis: [coaxial_disks](#coaxial_disks) and [disk_to_coaxial_annulus](#disk_to_coaxial_annulus).
+- Find how much of a lamp or a hot ball reaches a target: [sphere_to_coaxial_disk](#sphere_to_coaxial_disk), [sphere_to_rectangle_corner](#sphere_to_rectangle_corner) and [concentric_spheres](#concentric_spheres).
+- Treat long pipes, plates and tube rows as flat <abbr title="two-dimensional: the shape is the same along its whole length, so a flat drawing shows it">2D</abbr> pictures: [parallel_strips](#parallel_strips), [parallel_cylinders](#parallel_cylinders), [plane_to_tube_row](#plane_to_tube_row) and [crossed_strings](#crossed_strings).
+- Find what a small sensor or a person sees: [element_to_parallel_rectangle](#element_to_parallel_rectangle), [element_to_coaxial_disk](#element_to_coaxial_disk) and [element_to_sphere](#element_to_sphere).
+- Complete an <abbr title="a closed space whose walls all see each other">enclosure</abbr>: get the reverse direction with [reciprocity](#reciprocity), and the last share with [summation_remainder](#summation_remainder). Run many cases at once with [concentric_spheres_batch](#concentric_spheres_batch) and the other batch functions (Rust only).
+
+**Who uses it:**
+
+- Furnace and oven designers. They need to know how much of the hot wall radiation reaches the load.
+- Boiler and [heat exchanger](https://en.wikipedia.org/wiki/Heat_exchanger) engineers. They need the share of a wall that a row of tubes sees ([plane_to_tube_row](#plane_to_tube_row)).
+- Spacecraft engineers. A satellite panel loses or gains heat mostly by radiation, so the shapes in view decide the temperature.
+- Safety and sensor engineers. They find how much heat from a hot wall or a lamp reaches a small sensor or a person ([element_to_parallel_rectangle](#element_to_parallel_rectangle)).
+- Students and scientists. They check their own work with known closed forms.
+
+**Main topics:**
+
+- [Thermal radiation](https://en.wikipedia.org/wiki/Thermal_radiation): heat that travels as light does, with no air or contact needed.
+- [View factor](https://en.wikipedia.org/wiki/View_factor): the share of the radiation of one surface that lands on another. It is also called configuration factor or shape factor.
+- [Reciprocity and the summation rule](https://en.wikipedia.org/wiki/View_factor): two rules that give the missing view factors of a closed space ([reciprocity](#reciprocity), [summation_remainder](#summation_remainder)).
+- [Cylinder](https://en.wikipedia.org/wiki/Cylinder), [disk](https://en.wikipedia.org/wiki/Disk_%28mathematics%29), [annulus](https://en.wikipedia.org/wiki/Annulus_%28mathematics%29), [rectangle](https://en.wikipedia.org/wiki/Rectangle) and [sphere](https://en.wikipedia.org/wiki/Sphere): the shapes for which the library has a closed form.
+- [Hottel's crossed strings](https://en.wikipedia.org/wiki/Hoyt_C._Hottel): a way to find a view factor in a flat 2D picture from four string lengths ([crossed_strings](#crossed_strings)).
+- [Closed-form expressions](https://en.wikipedia.org/wiki/Closed-form_expression): each answer comes from one formula, with no repeat loop.
+- [Avoiding cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation): the code writes each formula so that it keeps its digits for very small and very large shapes.
+
+**A small example.** Two square walls, each 1 metre by 1 metre, face each other 1 metre apart:
+
+```rust
+use ricemath_viewfactor::parallel_rectangles;
+
+let f = parallel_rectangles(1.0_f64, 1.0, 1.0).unwrap();
+// f is 0.199824895698387 (within 1e-14): about one fifth.
+```
+
+About one fifth of the radiation that leaves one wall lands on the other wall. A cube has six such squares. By symmetry and the summation rule, each of the four side faces of a cube gets (1 - 0.19982...) / 4 = 0.200043776075403 of what the top face sends out.
+
+Use any length unit, but use the same unit for all lengths in one call: a view factor depends only on ratios of lengths.
 
 ## Words to know
 
-- **Radiation:** Heat that travels as light does, with no air or contact needed. A hot oven wall warms a pot this way.
+- **[Radiation](https://en.wikipedia.org/wiki/Thermal_radiation):** Heat that travels as light does, with no air or contact needed. A hot oven wall warms a pot this way.
 - **Surface:** One part of the boundary of a space, such as a wall, a plate or a pipe.
-- **View factor:** The share of the radiation that leaves one surface and lands straight on another surface. It is a number from 0 to 1. Other names are configuration factor and shape factor.
+- **[View factor](https://en.wikipedia.org/wiki/View_factor):** The share of the radiation that leaves one surface and lands straight on another surface. It is a number from 0 to 1. Other names are configuration factor and shape factor.
 - **Enclosure:** A closed space whose walls all see each other. The view factors from one wall to all walls add up to 1.
-- **Summation rule:** The rule that all view factors from one surface of an enclosure add up to 1.
-- **Reciprocity:** The rule that links the two directions between two surfaces: area 1 times F12 equals area 2 times F21.
+- **[Summation rule](https://en.wikipedia.org/wiki/View_factor):** The rule that all view factors from one surface of an enclosure add up to 1.
+- **[Reciprocity](https://en.wikipedia.org/wiki/View_factor):** The rule that links the two directions between two surfaces: area 1 times F12 equals area 2 times F21.
 - **Differential element:** A very small flat patch of a surface, so small that you can treat it as a point.
 - **Coaxial:** Having the same centre line (axis).
-- **Disk:** A flat round plate.
-- **Annulus:** A flat ring: a disk with a round hole in the middle.
-- **Cylinder:** A round tube or can. A closed cylinder has a flat end at each side.
-- **Concentric:** Having the same centre.
+- **[Disk](https://en.wikipedia.org/wiki/Disk_%28mathematics%29):** A flat round plate.
+- **[Annulus](https://en.wikipedia.org/wiki/Annulus_%28mathematics%29):** A flat ring: a disk with a round hole in the middle.
+- **[Cylinder](https://en.wikipedia.org/wiki/Cylinder):** A round tube or can. A closed cylinder has a flat end at each side.
+- **[Sphere](https://en.wikipedia.org/wiki/Sphere):** A ball. Every point of its surface has the same distance from its centre.
+- **[Concentric](https://en.wikipedia.org/wiki/Concentric_objects):** Having the same centre.
 - **Strip:** A flat surface that is very long in one direction, so its ends do not matter.
 - **2D (two-dimensional):** A shape that has the same cross-section along its whole length, so you can draw it as a flat picture.
-- **Crossed strings:** A method of Hottel. You stretch strings between the ends of two strips and use their lengths to find the view factor.
+- **[Crossed strings](https://en.wikipedia.org/wiki/Hoyt_C._Hottel):** A method of Hottel. You stretch strings between the ends of two strips and use their lengths to find the view factor.
 - **Pitch:** The distance between the centres of two next tubes in a row.
-- **Radian:** A unit of angle. A half turn is about 3.14159 radian (pi).
-- **Closed form:** A formula that gives the answer in one step, with no repeat loop.
+- **[Radian](https://en.wikipedia.org/wiki/Radian):** A unit of angle. A half turn is about 3.14159 radian (pi).
+- **[Closed form](https://en.wikipedia.org/wiki/Closed-form_expression):** A formula that gives the answer in one step, with no repeat loop.
+- **[Solid angle](https://en.wikipedia.org/wiki/Solid_angle):** How large a surface looks from one point, as a share of the whole sphere of directions around that point.
+- **[Arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions):** The inverse of the tangent: it turns a ratio back into an angle (`atan`).
+- **[Cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation):** The loss of digits when you subtract two nearly equal numbers.
+- **[Emissivity](https://en.wikipedia.org/wiki/Emissivity):** How well a surface radiates, compared with a perfect radiator. It is a number from 0 to 1.
+- **[Gray surface](https://en.wikipedia.org/wiki/Gray_body):** A surface whose emissivity is the same for all wavelengths.
+- **Slice:** In Rust, a view of a list of numbers in memory. The batch functions take slices.
+- **Lane:** One place in the slices of a batch function: one element, with its own result or error.
+- **Kernel:** The small piece of code that runs the lanes of a batch function. It can use [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) instructions to do several lanes at once.
 
-Every function works for `f32` and for `f64` numbers. Angles are in radian.
+Every function works for `f32` and for `f64` numbers (single and double precision [floating-point numbers](https://en.wikipedia.org/wiki/Double-precision_floating-point_format)). Angles are in radian.
+
+## How the parts fit together
+
+![Two equal rectangles that face each other, and two rectangles that share an edge at a right angle, with the sides named as in the functions.](../images/rectangle-layouts.svg)
+
+- **Pick the group that matches your shapes.** The sections below are in these groups: closed cylinder, disks, rectangles, spheres, strips and tubes (2D), differential elements, relations and batch functions.
+- **Rectangles:** [parallel_rectangles](#parallel_rectangles) is the special case of [parallel_rectangles_offset](#parallel_rectangles_offset) for equal rectangles that face each other. [perpendicular_rectangles](#perpendicular_rectangles) is for rectangles that share an edge.
+- **Disks:** [disk_to_coaxial_annulus](#disk_to_coaxial_annulus) is a difference of two [coaxial_disks](#coaxial_disks) values. [cylinder_end_to_end](#cylinder_end_to_end) is [coaxial_disks](#coaxial_disks) with equal radii.
+- **Closed cylinder:** the four functions are linked by the two rules. From one end, [cylinder_end_to_end](#cylinder_end_to_end) plus [cylinder_end_to_side](#cylinder_end_to_side) is 1. [cylinder_side_to_end](#cylinder_side_to_end) comes from reciprocity. [cylinder_side_to_self](#cylinder_side_to_self) is 1 minus two times that value.
+
+![A closed can with its two ends and its side, and the four view factors for radius equal to height.](../images/cylinder-can-view-factors.svg)
+
+- **Spheres:** [sphere_to_rectangle_corner](#sphere_to_rectangle_corner) and [sphere_to_coaxial_disk](#sphere_to_coaxial_disk) are for a target that the ball sees. [concentric_spheres](#concentric_spheres) is for a ball inside a ball.
+- **2D (long shapes):** [crossed_strings](#crossed_strings) is the general rule. [parallel_strips_offset](#parallel_strips_offset) applies it to strips, and [parallel_strips](#parallel_strips) is its case for equal strips. [strips_common_edge](#strips_common_edge) is for strips that meet at an angle. [parallel_cylinders](#parallel_cylinders), [concentric_cylinders](#concentric_cylinders), [plane_to_tube_row](#plane_to_tube_row) and [strip_to_cylinder](#strip_to_cylinder) are for pipes and tube rows.
+
+![Strip 1 and strip 2 with the two crossed strings and the two uncrossed strings that Hottel's rule uses.](../images/crossed-strings.svg)
+
+- **Differential elements:** the four `element_to_...` functions give the view factor from a tiny patch. They are the small-source versions of the rectangle, disk and sphere functions.
+- **Relations:** [reciprocity](#reciprocity) gives the reverse direction of any result. [summation_remainder](#summation_remainder) gives the last unknown share of an enclosure.
+- **Batch functions:** each one repeats a single-call function over many inputs ([concentric_spheres_batch](#concentric_spheres_batch), [reciprocity_batch](#reciprocity_batch), [two_surface_exchange_batch](#two_surface_exchange_batch)). [batch_kernel](#batch_kernel) tells you which code runs them.
+- **The usual order of calls:** (1) choose the function for your shapes; (2) give all lengths in one unit; (3) call it and check for `Error::InvalidInput` or `Error::NoValue`; (4) use [reciprocity](#reciprocity) for the other direction and [summation_remainder](#summation_remainder) for the last share; (5) for many cases, use a batch function.
 
 ## Closed cylinder
 
@@ -42,7 +118,9 @@ A closed can: a side wall and two flat ends.
 **Inputs:** `r` (length, one unit for all lengths): Radius of the cylinder. Finite and greater than 0. `h` (length, one unit for all lengths): Height of the cylinder (distance between the two end disks). Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form for two coaxial disks of the same radius.
+**Method:** It uses the closed form for two coaxial disks of the same radius.  
+**More detail:** The two flat ends of the can are two equal disks on one axis. Only the ratio r/h counts. With x = r/h, the code finds s = sqrt(1 + (2x)^2) and den = (1 + 2x^2) + s, and then F = 2x^2 / den. A tall thin can (small x) gives a value near 0, because the ends see mostly the side wall. A flat can (large x) gives a value near 1. For r = h = 1 the result is 0.381966011250105.  
+**How it fits:** Call [cylinder_end_to_side](#cylinder_end_to_side) for the rest of the end's view: the two results add up to 1. Use [coaxial_disks](#coaxial_disks) when the two disks have different radii.
 
 ### cylinder_end_to_side
 
@@ -51,7 +129,9 @@ A closed can: a side wall and two flat ends.
 **Inputs:** `r` (length, one unit for all lengths): Radius of the cylinder. Finite and greater than 0. `h` (length, one unit for all lengths): Height of the cylinder (distance between the two end disks). Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the summation rule: what does not reach the other end reaches the side.
+**Method:** It uses the summation rule: what does not reach the other end reaches the side.  
+**More detail:** Radiation that leaves one end lands on the other end or on the side wall, so the two shares add up to 1 (the [summation rule](https://en.wikipedia.org/wiki/View_factor)). The code does not subtract. It uses the same x, s and den as [cylinder_end_to_end](#cylinder_end_to_end) and gives F = (1 + s) / den. This keeps the digits for a long can (the result is near 1) and for a flat can (the result is small and positive). For r = h = 1 the result is 0.618033988749895.  
+**How it fits:** Add [cylinder_end_to_end](#cylinder_end_to_end) to get 1. Use [cylinder_side_to_end](#cylinder_side_to_end) for the reverse direction.
 
 ### cylinder_side_to_end
 
@@ -60,7 +140,9 @@ A closed can: a side wall and two flat ends.
 **Inputs:** `r` (length, one unit for all lengths): Radius of the cylinder. Finite and greater than 0. `h` (length, one unit for all lengths): Height of the cylinder (distance between the two end disks). Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses reciprocity with the area of the side and the area of the end.
+**Method:** It uses reciprocity with the area of the side and the area of the end.  
+**More detail:** This is the reverse of [cylinder_end_to_side](#cylinder_end_to_side). The side wall has more area than one end, so each end gets a smaller share. The code uses [reciprocity](https://en.wikipedia.org/wiki/View_factor) with the end area pi r^2 and the side area 2 pi r h. This gives F = (r/h / 2) times the end-to-side value. For r = h = 1 the result is 0.309016994374947.  
+**How it fits:** Start from [cylinder_end_to_side](#cylinder_end_to_side). Use [cylinder_side_to_self](#cylinder_side_to_self) for the rest of the side's view, and [reciprocity](#reciprocity) for the general rule.
 
 ### cylinder_side_to_self
 
@@ -69,7 +151,9 @@ A closed can: a side wall and two flat ends.
 **Inputs:** `r` (length, one unit for all lengths): Radius of the cylinder. Finite and greater than 0. `h` (length, one unit for all lengths): Height of the cylinder (distance between the two end disks). Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the summation rule: the side sees itself and the two ends.
+**Method:** It uses the summation rule: the side sees itself and the two ends.  
+**More detail:** The side wall curves, so part of what it sends out lands on the side wall again. Everything else lands on one of the two ends. The [summation rule](https://en.wikipedia.org/wiki/View_factor) says F = 1 - 2 times [cylinder_side_to_end](#cylinder_side_to_end). That subtraction loses digits for a flat can, so the code uses the equal form delta = 1 / (s + 2x) with delta = s - 2x. For r = h = 1 the result is 0.381966011250105.  
+**How it fits:** Compare it with [cylinder_side_to_end](#cylinder_side_to_end), which it uses in the sum. [summation_remainder](#summation_remainder) does the same sum for any enclosure.
 
 ## Disks
 
@@ -82,7 +166,9 @@ Round flat surfaces that share one axis.
 **Inputs:** `r1` (length, one unit for all lengths): Radius of the first disk. Finite and greater than 0. `r2` (length, one unit for all lengths): Radius of the second disk. Finite and greater than 0. `h` (length, one unit for all lengths): Distance between the two disks. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form for two coaxial disks.
+**Method:** It uses the closed form for two coaxial disks.  
+**More detail:** The two disks are parallel and share one axis. Let R1 = r1/h and R2 = r2/h. The result is F = 2 R2^2 / (1 + R1^2 + R2^2 + sqrt(1 + (R1 - R2)^2) sqrt(1 + (R1 + R2)^2)). The usual textbook form of this [closed form](https://en.wikipedia.org/wiki/Closed-form_expression) loses digits when the target disk is small. The code uses the rearranged form above, so a small target keeps its digits. For two disks of radius 1 at distance 1 the result is (3 - sqrt(5)) / 2, about 0.381966.  
+**How it fits:** Use [disk_to_coaxial_annulus](#disk_to_coaxial_annulus) when the target has a hole. [cylinder_end_to_end](#cylinder_end_to_end) is the case of equal radii. Use [element_to_coaxial_disk](#element_to_coaxial_disk) when the source is a small patch.
 
 ### disk_to_coaxial_annulus
 
@@ -91,7 +177,9 @@ Round flat surfaces that share one axis.
 **Inputs:** `r1` (length, one unit for all lengths): Radius of the disk. Finite and greater than 0. `r_inner` (length, same unit): Inner radius of the ring. Finite and at least 0. `r_outer` (length, one unit for all lengths): Outer radius of the ring. Finite, greater than 0 and greater than `r_inner`. `h` (length, one unit for all lengths): Distance between the disk and the ring. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It takes the view factor of the disk to a disk of the outer radius and removes the part for a disk of the inner radius.
+**Method:** It takes the view factor of the disk to a disk of the outer radius and removes the part for a disk of the inner radius.  
+**More detail:** An [annulus](https://en.wikipedia.org/wiki/Annulus_%28mathematics%29) is an outer disk with an inner disk taken away. So the result is [coaxial_disks](#coaxial_disks) from the source to the outer radius, minus [coaxial_disks](#coaxial_disks) from the source to the inner radius. An inner radius of 0 gives the full disk. A thin ring is a small difference of two close values, so it loses some digits: prefer `f64` for thin rings. For a disk of radius 1, an inner radius 0, an outer radius 1 and a distance 1, the result is (3 - sqrt(5)) / 2.  
+**How it fits:** It calls the same maths as [coaxial_disks](#coaxial_disks). Use [coaxial_disks](#coaxial_disks) directly when the target has no hole.
 
 ## Rectangles
 
@@ -104,7 +192,9 @@ Flat four-sided surfaces.
 **Inputs:** `a` (length, one unit for all lengths): First side of both rectangles. Finite and greater than 0. `b` (length, one unit for all lengths): Second side of both rectangles. Finite and greater than 0. `c` (length, one unit for all lengths): Distance between the two rectangles. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form for equal, directly opposed rectangles, written so that it stays accurate for small and large rectangles.
+**Method:** It uses the closed form for equal, directly opposed rectangles, written so that it stays accurate for small and large rectangles.  
+**More detail:** Both rectangles are a by b, and each corner of one lies on the normal through a corner of the other. Let X = a/c and Y = b/c. The catalogue formula has a logarithm and two [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) terms. The code sums three positive terms, and it uses a series when X or Y is below 1/4, so it avoids [cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation). The result is accurate for small rectangles and for rectangles far apart, where F is close to X Y / pi. Two unit squares at distance 1 give 0.199824895698387.  
+**How it fits:** Use [parallel_rectangles_offset](#parallel_rectangles_offset) for different sizes or a sideways shift. Use [perpendicular_rectangles](#perpendicular_rectangles) when the rectangles share an edge. Use [element_to_parallel_rectangle](#element_to_parallel_rectangle) when the source is a small patch.
 
 ### parallel_rectangles_offset
 
@@ -113,7 +203,9 @@ Flat four-sided surfaces.
 **Inputs:** `r1` (`Rect`, lengths in one unit): First rectangle, given by the corners `x0`, `x1`, `y0`, `y1`. All four are finite, with `x0 < x1` and `y0 < y1`. `r2` (`Rect`): Second rectangle, with the same rules as `r1`. It lies in a plane parallel to the first. `z` (length, one unit for all lengths): Distance between the two planes. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It adds and subtracts the closed form for corner pieces of the two rectangles.
+**Method:** It adds and subtracts the closed form for corner pieces of the two rectangles.  
+**More detail:** Each rectangle is a `Rect` with its corners. The code divides all lengths by z and adds or subtracts 16 corner terms, each with an [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) and a logarithm. A term is added when i + j + k + m is even and subtracted when it is odd. Two equal unit squares at distance 1 give 0.199824895698387, the same as [parallel_rectangles](#parallel_rectangles). The sum can lose digits when the rectangles are small or far apart, so prefer `f64` in that case.  
+**How it fits:** Use [parallel_rectangles](#parallel_rectangles) for equal rectangles that face each other straight on. Use [perpendicular_rectangles](#perpendicular_rectangles) when the planes meet at a right angle.
 
 ### perpendicular_rectangles
 
@@ -122,7 +214,9 @@ Flat four-sided surfaces.
 **Inputs:** `w` (length, one unit for all lengths): Width of the first rectangle, across the shared edge. Finite and greater than 0. `h` (length, one unit for all lengths): Height of the second rectangle, away from the shared edge. Finite and greater than 0. `l` (length, one unit for all lengths): Length of the shared edge. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form for two rectangles with a common edge at a right angle.
+**Method:** It uses the closed form for two rectangles with a common edge at a right angle.  
+**More detail:** Rectangle 1 is w by l and rectangle 2 is h by l, and they share the edge of length l at a right angle. With W = w/l and H = h/l, the formula has [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) terms and a logarithm. The code writes them in forms that avoid [cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation). For a long common edge (small W and H) the result tends to the 2D value (w + h - sqrt(w^2 + h^2)) / (2 w), which [strips_common_edge](#strips_common_edge) gives at a right angle. Two unit squares give 0.200043776075403. If you swap w and h you get the reverse direction.  
+**How it fits:** Use [parallel_rectangles](#parallel_rectangles) for rectangles in parallel planes. Use [reciprocity](#reciprocity) with the areas w l and h l to get the other direction. Use [element_to_perpendicular_rectangle](#element_to_perpendicular_rectangle) for a small patch.
 
 ## Spheres
 
@@ -135,7 +229,9 @@ Balls, and a ball that sits inside a larger ball.
 **Inputs:** `r` (length, one unit for all lengths): Radius of the disk. Finite and greater than 0. `h` (length, one unit for all lengths): Distance from the centre of the sphere to the plane of the disk. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form for a sphere and a coaxial disk.
+**Method:** It uses the closed form for a sphere and a coaxial disk.  
+**More detail:** A sphere sees a surface with the fraction of the [solid angle](https://en.wikipedia.org/wiki/Solid_angle) that the surface fills at the sphere centre, divided by 4 pi. The radius of the sphere does not count, but the sphere must not cut the plane of the disk. With R = r/h, the result is (1 - 1 / sqrt(1 + R^2)) / 2. The code writes the same value as x^2 / (s (1 + s)) / 2 with s = sqrt(1 + x^2), so a small disk keeps its digits (F is then close to R^2 / 4). A disk of radius 1 at distance 1 gives 0.146446609406726.  
+**How it fits:** Use [element_to_coaxial_disk](#element_to_coaxial_disk) when the source is a small flat patch. Use [sphere_to_rectangle_corner](#sphere_to_rectangle_corner) when the target is a rectangle.
 
 ### sphere_to_rectangle_corner
 
@@ -144,7 +240,9 @@ Balls, and a ball that sits inside a larger ball.
 **Inputs:** `a` (length, one unit for all lengths): First side of the rectangle. Finite and greater than 0. `b` (length, one unit for all lengths): Second side of the rectangle. Finite and greater than 0. `h` (length, one unit for all lengths): Distance from the centre of the sphere to the plane of the rectangle. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form with an arc tangent for a sphere and a rectangle.
+**Method:** It uses the closed form with an arc tangent for a sphere and a rectangle.  
+**More detail:** The rule is the same as for [sphere_to_coaxial_disk](#sphere_to_coaxial_disk): the [solid angle](https://en.wikipedia.org/wiki/Solid_angle) of the rectangle at the sphere centre, divided by 4 pi. With X = a/h and Y = b/h, the result is atan(X Y / sqrt(1 + X^2 + Y^2)) / (4 pi), with an [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions). A unit square at distance 1 gives exactly 1/24. Four such squares around the foot of the normal make a 2 by 2 square under the sphere centre, with 4/24 = 1/6.  
+**How it fits:** Use [sphere_to_coaxial_disk](#sphere_to_coaxial_disk) for a round target. Use [element_to_parallel_rectangle](#element_to_parallel_rectangle) for a small patch instead of a sphere.
 
 ### concentric_spheres
 
@@ -153,7 +251,9 @@ Balls, and a ball that sits inside a larger ball.
 **Inputs:** `r_inner` (length, one unit for all lengths): Radius of the inner sphere. Finite and greater than 0. `r_outer` (length, one unit for all lengths): Radius of the outer sphere. Finite, greater than 0 and greater than `r_inner`.  
 **Result:** The view factor: a number from 0 to 1 with no unit. It is the share of the outer sphere that the inner sphere takes.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It is the ratio of the two areas: the square of the inner radius over the square of the outer radius.
+**Method:** It is the ratio of the two areas: the square of the inner radius over the square of the outer radius.  
+**More detail:** The inner sphere sees only the outer sphere, so its view factor to the outer sphere is 1. [reciprocity](https://en.wikipedia.org/wiki/View_factor) with the sphere areas then gives F = (r_inner / r_outer)^2 for the other direction. The code computes t = r_inner / r_outer and then t * t. The rest of the outer sphere's view, 1 - F, lands on the outer sphere itself. Radii 1 and 2 give 0.25.  
+**How it fits:** Use [reciprocity](#reciprocity) for other area pairs and [summation_remainder](#summation_remainder) for the share that is left. Use [concentric_cylinders](#concentric_cylinders) for long pipes.
 
 ## Strips and tubes (2D)
 
@@ -166,7 +266,9 @@ Shapes that are very long and have the same cross-section along their length, so
 **Inputs:** `crossed` (length, one unit for all lengths): Sum of the lengths of the two crossed strings. Finite and greater than 0. `uncrossed` (length, one unit for all lengths): Sum of the lengths of the two uncrossed strings. Finite and greater than 0. `w1` (length, one unit for all lengths): Width of the first strip. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` when an input is not a finite number greater than 0. `Error::NoValue` when the result is outside the range 0 to 1 (the lengths do not fit one real shape), or is not finite.  
-**Method:** It uses the crossed-strings rule of Hottel: crossed minus uncrossed, divided by two times the width.
+**Method:** It uses the crossed-strings rule of Hottel: crossed minus uncrossed, divided by two times the width.  
+**More detail:** Imagine strings pulled tight between the ends of the two strips. Two of them cross and two do not. The rule of [Hottel](https://en.wikipedia.org/wiki/Hoyt_C._Hottel) says F = (crossed - uncrossed) / (2 w1), where `crossed` and `uncrossed` are the sums of the two lengths in each pair. The strips are very long, so the picture is flat (2D). A crossed length of 2, an uncrossed length of 1 and a width of 1 give 0.5.  
+**How it fits:** [parallel_strips_offset](#parallel_strips_offset) applies this rule to strips that you describe by size and position. [parallel_strips](#parallel_strips) is the case of equal strips that face each other.
 
 ### parallel_strips
 
@@ -175,7 +277,9 @@ Shapes that are very long and have the same cross-section along their length, so
 **Inputs:** `w` (length, one unit for all lengths): Width of both strips. Finite and greater than 0. `h` (length, one unit for all lengths): Distance between the strips. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form for two equal, directly opposed strips.
+**Method:** It uses the closed form for two equal, directly opposed strips.  
+**More detail:** Both strips have width w, they are very long and they face each other at distance h. Let H = h/w. The textbook form is sqrt(1 + H^2) - H, which loses digits for small H. The code uses the equal form 1 / (hypot(1, H) + H). When the distance equals the width, the result is sqrt(2) - 1, about 0.41421356237. A smaller gap gives a larger share.  
+**How it fits:** Use [parallel_strips_offset](#parallel_strips_offset) for different widths or a sideways shift. Use [strips_common_edge](#strips_common_edge) for strips that meet at an angle.
 
 ### strips_common_edge
 
@@ -184,7 +288,9 @@ Shapes that are very long and have the same cross-section along their length, so
 **Inputs:** `w1` (length, one unit for all lengths): Width of the first strip. Finite and greater than 0. `w2` (length, one unit for all lengths): Width of the second strip. Finite and greater than 0. `angle` (radian): Angle between the two strips. Finite, greater than 0 and less than pi.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form for two strips with a common edge.
+**Method:** It uses the closed form for two strips with a common edge.  
+**More detail:** The two strips are very long and share one long edge. The angle between them is in radian. The textbook form is (w1 + w2 - sqrt(w1^2 + w2^2 - 2 w1 w2 cos angle)) / (2 w1). The code uses a rearranged form with half angles that avoids [cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation). Two equal strips at a right angle give 1 - sqrt(2)/2, about 0.29289321881. If you swap two unequal widths, you get the reverse direction.  
+**How it fits:** Use [parallel_strips](#parallel_strips) for strips that face each other. Use [crossed_strings](#crossed_strings) when you know the string lengths of any 2D enclosure.
 
 ### parallel_strips_offset
 
@@ -193,7 +299,9 @@ Shapes that are very long and have the same cross-section along their length, so
 **Inputs:** `w1` (length, one unit for all lengths): Width of the first strip. Finite and greater than 0. `w2` (length, one unit for all lengths): Width of the second strip. Finite and greater than 0. `s` (length, same unit as the other lengths): Sideways shift of the start of the second strip; it can be negative. Finite number, any sign. `h` (length, one unit for all lengths): Distance between the strips. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the crossed-strings rule on the four distances between the strip ends.
+**Method:** It uses the crossed-strings rule on the four distances between the strip ends.  
+**More detail:** Strip 1 covers 0 <= x <= w1. Strip 2 covers s <= x <= s + w2 and lies at distance h. The code finds the two crossed and the two uncrossed string lengths with `hypot`, then applies the crossed-strings rule of [Hottel](https://en.wikipedia.org/wiki/Hoyt_C._Hottel): F = (cross - uncross) / (2 w1). The shift s is measured between the starts of the strips, not their centres, and it may be negative. With equal widths 1, s = 0 and h = 1, the result is sqrt(2) - 1, the same as [parallel_strips](#parallel_strips).  
+**How it fits:** It applies the rule of [crossed_strings](#crossed_strings) to four distances. Use [parallel_strips](#parallel_strips) when the strips are equal and face each other.
 
 ### parallel_cylinders
 
@@ -202,7 +310,9 @@ Shapes that are very long and have the same cross-section along their length, so
 **Inputs:** `r` (length, one unit for all lengths): Radius of both cylinders. Finite and greater than 0. `d` (length, one unit for all lengths): Distance between the two axes. Finite and at least `2 r` (the pipes may touch, but not overlap).  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form for two equal cylinders.
+**Method:** It uses the closed form for two equal cylinders.  
+**More detail:** The two cylinders are very long, equal and parallel. Let X = d / (2 r). The result is F = (atan2(1, q) - 1 / (X + q)) / pi with q = sqrt((X - 1)(X + 1)). This equals the textbook form (sqrt(X^2 - 1) + asin(1/X) - X) / pi, but it keeps its digits when the cylinders nearly touch. The cylinders touch at d = 2 r, and then F = 1/2 - 1/pi.  
+**How it fits:** Use [concentric_cylinders](#concentric_cylinders) for a pipe inside a pipe. Use [plane_to_tube_row](#plane_to_tube_row) for a wall in front of a row of tubes.
 
 ### concentric_cylinders
 
@@ -211,7 +321,9 @@ Shapes that are very long and have the same cross-section along their length, so
 **Inputs:** `r_inner` (length, one unit for all lengths): Radius of the inner cylinder. Finite and greater than 0. `r_outer` (length, one unit for all lengths): Radius of the outer cylinder. Finite, greater than 0 and greater than `r_inner`.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It is the ratio of the two radii.
+**Method:** It is the ratio of the two radii.  
+**More detail:** The inner pipe sees only the outer pipe. [reciprocity](https://en.wikipedia.org/wiki/View_factor) then gives F = r_inner / r_outer for the view from the outer pipe to the inner pipe. The rest of the outer pipe's view lands on the outer pipe itself. An outer radius that is twice the inner radius gives exactly 0.5.  
+**How it fits:** [concentric_spheres](#concentric_spheres) is the same idea for balls, with the ratio squared. Use [parallel_cylinders](#parallel_cylinders) for two pipes side by side.
 
 ### plane_to_tube_row
 
@@ -220,7 +332,9 @@ Shapes that are very long and have the same cross-section along their length, so
 **Inputs:** `d` (length, one unit for all lengths): Outer diameter of one tube. Finite and greater than 0. `s` (length, one unit for all lengths): Distance between the centres of two next tubes (the pitch). Finite and at least `d`.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form for one pitch of a tube row.
+**Method:** It uses the closed form for one pitch of a tube row.  
+**More detail:** The plane is very large and the row of tubes is parallel to it. Let x = d / s and q = sqrt((1 - x)(1 + x)). The result is F = x^2 / (1 + q) + x atan2(q, x), with an [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions). The code writes 1 - q as x^2 / (1 + q), so it keeps its digits when the tubes nearly touch. Touching tubes (s = d) give exactly 1. Tubes far apart give about (pi/2)(d/s).  
+**How it fits:** Use [strip_to_cylinder](#strip_to_cylinder) for a strip of the wall and one tube. Use [parallel_cylinders](#parallel_cylinders) for two tubes without a wall.
 
 ### strip_to_cylinder
 
@@ -229,7 +343,9 @@ Shapes that are very long and have the same cross-section along their length, so
 **Inputs:** `r` (length, one unit for all lengths): Radius of the cylinder. Finite and greater than 0. `b1` (length, same unit as the other lengths): Start of the strip, measured on the plane from the foot of the pipe axis. Finite number, any sign. `b2` (length, same unit as the other lengths): End of the strip. Finite and greater than `b1`. `c` (length, one unit for all lengths): Distance from the pipe axis to the plane. Finite and greater than `r`.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the difference of two arc tangents, divided by the width of the strip.
+**Method:** It uses the difference of two arc tangents, divided by the width of the strip.  
+**More detail:** The strip covers b1 <= x <= b2 on the plane. The pipe axis is at distance c above x = 0. With rho = r/c, p1 = b1/c and p2 = b2/c, the result is F = rho atan2(p2 - p1, 1 + p1 p2) / (p2 - p1). This is r / (b2 - b1) times the difference of two [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) values, and it also works for a wide strip. A strip from 0 to 1, a radius 1 and an axis distance 2 give atan(1/2), about 0.4636.  
+**How it fits:** Use [plane_to_tube_row](#plane_to_tube_row) for a whole wall and a row of tubes. Use [parallel_strips_offset](#parallel_strips_offset) when the target is a strip.
 
 ## Differential elements
 
@@ -242,7 +358,9 @@ A differential element is a very small flat patch. The functions give the view f
 **Inputs:** `a` (length, one unit for all lengths): First side of the rectangle. Finite and greater than 0. `b` (length, one unit for all lengths): Second side of the rectangle. Finite and greater than 0. `c` (length, one unit for all lengths): Distance from the patch to the plane of the rectangle. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form for a small element and a parallel rectangle.
+**Method:** It uses the closed form for a small element and a parallel rectangle.  
+**More detail:** A differential element is a tiny flat patch. Its normal goes through one corner of the rectangle. With X = a/c and Y = b/c, the result is the sum of two [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) terms divided by 2 pi. A unit square at distance 1 gives 0.138531605994893. Four such rectangles around the foot of the normal give a rectangle that is centred over the patch.  
+**How it fits:** Use [parallel_rectangles](#parallel_rectangles) when the source is a whole rectangle. Use [element_to_perpendicular_rectangle](#element_to_perpendicular_rectangle) for a target at a right angle.
 
 ### element_to_perpendicular_rectangle
 
@@ -251,7 +369,9 @@ A differential element is a very small flat patch. The functions give the view f
 **Inputs:** `a` (length, one unit for all lengths): Length of the rectangle side that lies in the plane of the patch. Finite and greater than 0. `b` (length, one unit for all lengths): Height of the rectangle, away from the plane of the patch. Finite and greater than 0. `c` (length, one unit for all lengths): Distance from the patch to the plane of the rectangle. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses a closed form with two positive terms, so it stays accurate for a low rectangle.
+**Method:** It uses a closed form with two positive terms, so it stays accurate for a low rectangle.  
+**More detail:** The patch is at the origin and its normal points along +z. The rectangle lies in the plane y = c, with one edge of length a in the plane of the patch. The textbook form loses digits when the rectangle is low (small b). The code sums two positive terms with [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions), so it stays accurate. A unit square whose near edge is 1 from the patch gives 0.0557341970025535.  
+**How it fits:** Use [element_to_parallel_rectangle](#element_to_parallel_rectangle) for a target that is parallel to the patch. Use [perpendicular_rectangles](#perpendicular_rectangles) when the source is a rectangle that shares an edge with the target.
 
 ### element_to_coaxial_disk
 
@@ -260,7 +380,9 @@ A differential element is a very small flat patch. The functions give the view f
 **Inputs:** `r` (length, one unit for all lengths): Radius of the disk. Finite and greater than 0. `h` (length, one unit for all lengths): Distance from the patch to the disk. Finite and greater than 0.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form: the square of the ratio r over h, divided by one plus that square.
+**Method:** It uses the closed form: the square of the ratio r over h, divided by one plus that square.  
+**More detail:** The patch faces a disk whose axis goes through the patch. With R = r/h, the result is F = R^2 / (1 + R^2). A disk that is much wider than its distance (large R) gives a value near 1. A disk with r = h gives exactly 1/2.  
+**How it fits:** Use [coaxial_disks](#coaxial_disks) when the source is a whole disk. Use [sphere_to_coaxial_disk](#sphere_to_coaxial_disk) when the source is a ball.
 
 ### element_to_sphere
 
@@ -269,7 +391,9 @@ A differential element is a very small flat patch. The functions give the view f
 **Inputs:** `r` (length, one unit for all lengths): Radius of the sphere. Finite and greater than 0. `d` (length, one unit for all lengths): Distance from the patch to the centre of the sphere. Finite and greater than `r` (the patch is outside the ball).  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
-**Method:** It uses the closed form: the square of the ratio r over d.
+**Method:** It uses the closed form: the square of the ratio r over d.  
+**More detail:** The patch faces the centre of the ball. The result is F = (r/d)^2: the square of the radius over the distance to the centre. The patch must be outside the ball (d > r). A ball of radius 1 with its centre 2 away gives 1/4.  
+**How it fits:** Use [element_to_coaxial_disk](#element_to_coaxial_disk) for a flat round target. Use [concentric_spheres](#concentric_spheres) for a ball inside a ball.
 
 ## Relations
 
@@ -282,7 +406,9 @@ Rules that link the view factors of one closed space. They help when you know so
 **Inputs:** `f12` (no unit): View factor from surface 1 to surface 2. Finite number from 0 to 1. `a1` (area, any unit; same unit as `a2`): Area of surface 1. Finite and greater than 0. `a2` (area): Area of surface 2. Finite and greater than 0.  
 **Result:** The view factor from surface 2 to surface 1: a number from 0 to 1 with no unit.  
 **It fails when:** `Error::InvalidInput` when an input is outside the range above. `Error::NoValue` when the result is greater than 1, because the three inputs do not fit one real shape.  
-**Method:** It uses reciprocity: F21 equals F12 times A1 over A2.
+**Method:** It uses reciprocity: F21 equals F12 times A1 over A2.  
+**More detail:** The rule is A1 F12 = A2 F21, so F21 = F12 A1 / A2. Use the same area unit for both surfaces. In a 2D case, use the widths of the cross sections instead of areas. If F12 is 0, the result is 0. A result above 1 by no more than rounding error is set to exactly 1. A small sphere of area 1 inside a large one of area 4 (F12 = 1) gives F21 = 0.25.  
+**How it fits:** Call it after any function that gives F12 to get the other direction. Use [summation_remainder](#summation_remainder) when you need the last share of an enclosure instead.
 
 ### summation_remainder
 
@@ -291,7 +417,9 @@ Rules that link the view factors of one closed space. They help when you know so
 **Inputs:** `known` (list of numbers, no unit): View factors from one surface to the other surfaces, one for each surface that you know. Each is finite and from 0 to 1. The list can be empty.  
 **Result:** The view factor that is left: one minus the sum of the list, as a number from 0 to 1. A sum that is above 1 only by rounding gives 0.  
 **It fails when:** `Error::InvalidInput` when a value in the list is outside 0 to 1. `Error::NoValue` when the sum is clearly greater than 1.  
-**Method:** It uses the summation rule: all view factors from one surface in a closed space add up to 1.
+**Method:** It uses the summation rule: all view factors from one surface in a closed space add up to 1.  
+**More detail:** All the view factors from one surface of a closed space add up to 1. This function adds the known values and returns 1 minus that sum. Include the surface itself when it is curved inward. An empty list gives 1. A result that is below 0 by no more than rounding error is set to exactly 0. The list [0.5, 0.25] gives 0.25.  
+**How it fits:** Use it after you have found all but one view factor of a surface. Use [reciprocity](#reciprocity) when you know the reverse direction instead.
 
 ## Batch functions
 
@@ -304,7 +432,9 @@ These functions take slices and write one result for each element. Each result h
 **Inputs:** `r_inner` and `r_outer`: slices of radii, and `out`: a slice of results. The three slices have the same length.  
 **Result:** One result for each element: the view factor or the error of the single-call function.  
 **It fails when:** `BatchError::LengthMismatch` when the slice lengths differ. Nothing is written then.  
-**Method:** Each element runs the single-call function, in chunks of at most 64 elements.
+**Method:** Each element runs the single-call function, in chunks of at most 64 elements.  
+**More detail:** Each place in the slices is one "lane". Each lane gives the same bits, or the same error, as [concentric_spheres](#concentric_spheres) for that element. The code works in chunks of at most 64 lanes and allocates no memory. If a slice has the wrong length, the function returns a `BatchError` and writes nothing to `out`. Radii (1, 2) and (1, 4) give 0.25 and 0.0625.  
+**How it fits:** It repeats [concentric_spheres](#concentric_spheres). [reciprocity_batch](#reciprocity_batch) and [two_surface_exchange_batch](#two_surface_exchange_batch) work in the same way.
 
 ### reciprocity_batch
 
@@ -313,7 +443,9 @@ These functions take slices and write one result for each element. Each result h
 **Inputs:** `f12`, `a1` and `a2`: slices of values, and `out`: a slice of results. The four slices have the same length.  
 **Result:** One result for each element: the reverse view factor or the error of the single-call function.  
 **It fails when:** `BatchError::LengthMismatch` when the slice lengths differ. Nothing is written then.  
-**Method:** Each element runs the single-call function, in chunks of at most 64 elements.
+**Method:** Each element runs the single-call function, in chunks of at most 64 elements.  
+**More detail:** Each lane gives the same bits, or the same error, as [reciprocity](#reciprocity) for that element. The code works in chunks of at most 64 lanes and allocates no memory. If a slice has the wrong length, the function returns a `BatchError` and writes nothing to `out`. The values f12 = 1, a1 = 1 and a2 = 4 give 0.25.  
+**How it fits:** It repeats [reciprocity](#reciprocity). [concentric_spheres_batch](#concentric_spheres_batch) works in the same way.
 
 ### two_surface_exchange_batch
 
@@ -322,16 +454,20 @@ These functions take slices and write one result for each element. Each result h
 **Inputs:** An array of five slices (`e1`, `e2`, `a1`, `a2`, `f12`), and `out`: a slice of results. All slices have the same length.  
 **Result:** One result for each element: the exchange factor or the error of the single-call function.  
 **It fails when:** `BatchError::LengthMismatch` when the slice lengths differ. Nothing is written then.  
-**Method:** Each element runs the single-call function, in chunks of at most 64 elements.
+**Method:** Each element runs the single-call function, in chunks of at most 64 elements.  
+**More detail:** The single-call function gives the exchange factor of two gray diffuse surfaces in a closed space: 1 / ((1 - e1)/e1 + 1/f12 + (1 - e2)/e2 * (a1/a2)). Here e1 and e2 are the [emissivities](https://en.wikipedia.org/wiki/Emissivity) and a1 and a2 are the areas. Multiply the result by sigma * a1 * (T1^4 - T2^4) to get the heat transfer (the [Stefan-Boltzmann law](https://en.wikipedia.org/wiki/Stefan%E2%80%93Boltzmann_law)). This batch function gives one factor for each lane, with the same bits or the same error. The values (1, 1, 1, 2, 0.5) give 0.5.  
+**How it fits:** It repeats `two_surface_exchange`, which takes its f12 from a function such as [parallel_rectangles](#parallel_rectangles). [reciprocity_batch](#reciprocity_batch) works in the same way.
 
 ### batch_kernel
 
 **In plain words:** It tells you which code runs the batch functions. The answer is `scalar`, `avx2`, or `neon`.
 
 **Inputs:** None.  
-**Result:** The text `scalar` when the `simd` feature is off. With the `simd` feature on, the text `avx2` on x86-64 when the processor has AVX2, the text `neon` on AArch64, and the text `scalar` otherwise.  
+**Result:** One of three texts. The text `scalar` when the `simd` feature is off. With the `simd` feature on, the text `avx2` on x86-64 when the processor has AVX2 and the `std` feature is on, the text `neon` on AArch64, and the text `scalar` otherwise (for example on x86-64 without `std`, or after `batch::force_scalar_kernel(true)`).  
 **It fails when:** It does not fail.  
-**Method:** It returns a name chosen at run time. Without the `simd` feature the name is always `scalar`. With it, the name is `scalar` when `batch::force_scalar_kernel(true)` is set, and otherwise it follows the processor as above.
+**Method:** It returns a name chosen at run time. Without the `simd` feature the name is always `scalar`. With it, the name is `scalar` when `batch::force_scalar_kernel(true)` is set, and otherwise it follows the processor as above.  
+**More detail:** The batch functions run their lanes with a small piece of code called a kernel. This function gives its name: `scalar`, `avx2` or `neon`. The names `avx2` and `neon` need the cargo feature `simd` and a processor that has the matching [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) instructions. Without the feature `simd`, the answer is `scalar`. Each lane has the same bits as the single-call function, whatever the kernel is.  
+**How it fits:** Call it to see which code runs [concentric_spheres_batch](#concentric_spheres_batch), [reciprocity_batch](#reciprocity_batch) and [two_surface_exchange_batch](#two_surface_exchange_batch).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
