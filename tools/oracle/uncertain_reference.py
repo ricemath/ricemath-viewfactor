@@ -76,7 +76,7 @@ def ann_ann(a_i: Num, a_o: Num, b_i: Num, b_o: Num, h: Num) -> Num:
 
 
 def sgn(v: Num) -> Num:
-    """Sign with sgn(0) = 1 (the corner function is odd and smooth, so the value at 0 is 0)."""
+    """Sign, with 1 at zero (the corner function is odd and smooth, so its value at 0 is 0)."""
     return -1 if v < 0 else 1
 
 
