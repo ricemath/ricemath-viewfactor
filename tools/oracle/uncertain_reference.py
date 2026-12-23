@@ -191,6 +191,51 @@ def lateral(r1: Num, r2: Num, h: Num) -> Num:
 
 
 # name, function, points
+def corner_s(a: Num, b: Num, h: Num) -> Num:
+    """Sphere to a rectangle corner: solid angle over 4 pi."""
+    return mp.atan(a * b / (h * mp.sqrt(h * h + a * a + b * b))) / (4 * mp.pi)
+
+
+def sph_off(x0: Num, x1: Num, y0: Num, y1: Num, h: Num) -> Num:
+    """Sphere to an offset rectangle: signed sum of corner terms."""
+    return corner_s(x1, y1, h) - corner_s(x0, y1, h) - corner_s(x1, y0, h) + corner_s(x0, y0, h)
+
+
+def common_edge(w1: Num, w2: Num, alpha: Num) -> Num:
+    """Hottel: two strips with a common edge, by the third side of the triangle."""
+    w3 = mp.sqrt(w1 * w1 + w2 * w2 - 2 * w1 * w2 * mp.cos(alpha))
+    return (w1 + w2 - w3) / (2 * w1)
+
+
+def strips_off(w1: Num, w2: Num, s: Num, h: Num) -> Num:
+    """Hottel crossed strings for two parallel offset strips."""
+
+    def dist(a: Num, b: Num) -> Num:
+        return mp.sqrt((a - b) ** 2 + h * h)
+
+    a0, a1, b0, b1 = 0, w1, s, s + w2
+    return ((dist(a0, b1) + dist(a1, b0)) - (dist(a0, b0) + dist(a1, b1))) / (2 * w1)
+
+
+def tube_row(d: Num, s: Num) -> Num:
+    """Howell: a plane to a row of tubes."""
+    x = d / s
+    return 1 - mp.sqrt(1 - x * x) + x * mp.atan(mp.sqrt(s * s - d * d) / d)
+
+
+def cyl_unequal(r1: Num, r2: Num, d: Num) -> Num:
+    """Hottel belt lengths, crossed minus open, over twice the belt of cylinder 1."""
+    s = r1 + r2
+    w = r2 - r1
+    crossed = 2 * mp.sqrt(d * d - s * s) + s * (mp.pi + 2 * mp.asin(s / d))
+    opened = (
+        2 * mp.sqrt(d * d - w * w)
+        + r1 * (mp.pi - 2 * mp.asin(w / d))
+        + r2 * (mp.pi + 2 * mp.asin(w / d))
+    )
+    return (crossed - opened) / (4 * mp.pi * r1)
+
+
 CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
     ("cone_lateral_to_base", mp.sin, [[0.5], [1.2]]),
     ("cone_lateral_to_lateral", lambda a: 1 - mp.sin(a), [[0.5], [1.2]]),
