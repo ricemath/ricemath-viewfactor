@@ -17,6 +17,7 @@ zero is compared with an absolute tolerance of 1e-12).
 from __future__ import annotations
 
 import argparse
+import operator
 from importlib import import_module
 from pathlib import Path
 from runpy import run_path
@@ -30,6 +31,7 @@ Num = mp.mpf
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "data" / "uncertain_reference.tsv"
 cox = run_path(str(Path(__file__).with_name("gen_coaxial_cylinders.py")))["forms"]
+common_edge = run_path(str(Path(__file__).with_name("formulas.py")))["o_strips_common_edge"]
 
 
 def disk(r1: Num, r2: Num, h: Num) -> Num:
@@ -206,12 +208,6 @@ def sph_off(x0: Num, x1: Num, y0: Num, y1: Num, h: Num) -> Num:
     )
 
 
-def common_edge(w1: Num, w2: Num, alpha: Num) -> Num:
-    """Hottel: two strips with a common edge, by the third side of the triangle."""
-    w3 = mp.sqrt(w1 * w1 + w2 * w2 - 2 * w1 * w2 * mp.cos(alpha))
-    return (w1 + w2 - w3) / (2 * w1)
-
-
 def strips_off(w1: Num, w2: Num, s: Num, h: Num) -> Num:
     """Hottel crossed strings for two parallel offset strips."""
 
@@ -368,7 +364,7 @@ CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
         ),
         [[1, 3], [0.5, 4]],
     ),
-    ("concentric_cylinders", lambda ri, ro: ri / ro, [[1, 2], [0.4, 0.9]]),
+    ("concentric_cylinders", operator.truediv, [[1, 2], [0.4, 0.9]]),
     ("plane_to_tube_row", tube_row, [[1, 2.5], [0.3, 0.8]]),
     (
         "strip_to_cylinder",
