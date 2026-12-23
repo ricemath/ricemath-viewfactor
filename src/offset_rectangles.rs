@@ -215,3 +215,119 @@ pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Re
     let area = ((r1.x1 - r1.x0) / scale) * ((r1.y1 - r1.y0) / scale);
     finite_value(total / ((T::TWO * T::PI) * area))
 }
+
+// Forms with an uncertainty (`_u`, `_propagate`): exact derivatives, see `crate::uncertain`.
+// The corner function `g` is smooth everywhere, so there is no seam and no jump.
+
+use crate::uncertain::{D, Measured, Propagated, Uncertain, UncertainError, assemble};
+
+fn corner_d(x: D<9>, y: D<9>) -> D<9> {
+    let one = D::c(1.0);
+    let hy = (y * y + one).sqrt();
+    let hx = (x * x + one).sqrt();
+    (x * hy * (x / hy).atan() + y * hx * (y / hx).atan()) - D::c(0.5) * (one + x * x + y * y).ln()
+}
+
+fn grad_parallel_rectangles_offset(x: &[f64; 9]) -> [f64; 9] {
+    let v = |i: usize| D::<9>::var(x[i], i);
+    let z = v(8);
+    let mut total = D::c(0.0);
+    let (r1x, r1y, r2x, r2y) = ([v(0), v(1)], [v(2), v(3)], [v(4), v(5)], [v(6), v(7)]);
+    for (i, xi) in r1x.into_iter().enumerate() {
+        for (j, yj) in r1y.into_iter().enumerate() {
+            for (k, uk) in r2x.into_iter().enumerate() {
+                for (m, vm) in r2y.into_iter().enumerate() {
+                    let g = corner_d((uk - xi) / z, (vm - yj) / z);
+                    total = if (i + j + k + m) % 2 == 0 {
+                        total + g
+                    } else {
+                        total - g
+                    };
+                }
+            }
+        }
+    }
+    let area = ((r1x[1] - r1x[0]) / z) * ((r1y[1] - r1y[0]) / z);
+    (total / (D::c(2.0 * core::f64::consts::PI) * area)).g
+}
+
+fn rect_limits(x: &[f64; 9]) -> [(f64, f64); 9] {
+    let n = f64::NEG_INFINITY;
+    let p = f64::INFINITY;
+    [
+        (n, x[1]),
+        (x[0], p),
+        (n, x[3]),
+        (x[2], p),
+        (n, x[5]),
+        (x[4], p),
+        (n, x[7]),
+        (x[6], p),
+        (0.0, p),
+    ]
+}
+
+/// [`parallel_rectangles_offset`] with uncertain coordinates and `z`.
+///
+/// The coordinates of each [`Rect`] are [`Measured`] numbers. The `_propagate` form takes the
+/// nine inputs in the order `r1.x0, r1.x1, r1.y0, r1.y1, r2.x0, r2.x1, r2.y0, r2.y1, z`. A
+/// warning `near_limit` names a bound that, plus or minus 2 standard deviations, reaches its
+/// partner (`x0` with `x1`, `y0` with `y1`) or `z` that reaches 0. There is no seam and no jump.
+///
+/// # Errors
+///
+/// [`UncertainError`]: a nominal value that the plain call refuses, or a bad standard deviation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_viewfactor::offset_rectangles::{Rect, parallel_rectangles_offset_u};
+/// use ricemath_viewfactor::uncertain::Measured;
+/// let m = |v| Measured::new(v, 0.01).unwrap();
+/// let r = Rect { x0: m(0.0_f64), x1: m(1.0), y0: m(0.0), y1: m(1.0) };
+/// let f = parallel_rectangles_offset_u(r, r, m(1.0)).unwrap();
+/// assert!((f.value - 0.199_824_895_698_387).abs() < 1e-12);
+/// assert!(f.std_dev > 0.0);
+/// ```
+pub fn parallel_rectangles_offset_u<T: Float>(
+    r1: Rect<Measured<T>>,
+    r2: Rect<Measured<T>>,
+    z: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let a = [
+        r1.x0, r1.x1, r1.y0, r1.y1, r2.x0, r2.x1, r2.y0, r2.y1, z,
+    ];
+    Ok(parallel_rectangles_offset_propagate(a.map(|m| m.value()), a.map(|m| m.std_dev()), None)?.output)
+}
+
+/// The lower-level form of [`parallel_rectangles_offset_u`]: arrays of values and standard
+/// deviations in the order `r1.x0, r1.x1, r1.y0, r1.y1, r2.x0, r2.x1, r2.y0, r2.y1, z`, an
+/// optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a nominal value that the plain call refuses;
+/// [`UncertainError::BadStdDev`]; [`UncertainError::BadCorrelation`].
+pub fn parallel_rectangles_offset_propagate<T: Float>(
+    x: [T; 9],
+    u: [T; 9],
+    corr: Option<&[[T; 9]; 9]>,
+) -> Result<Propagated<T, 9>, UncertainError> {
+    let rect = |i: usize| Rect {
+        x0: x[i],
+        x1: x[i + 1],
+        y0: x[i + 2],
+        y1: x[i + 3],
+    };
+    let v = parallel_rectangles_offset(rect(0), rect(4), x[8])?;
+    let xf = x.map(|e| e.to_f64());
+    assemble(
+        v,
+        grad_parallel_rectangles_offset(&xf),
+        x,
+        u,
+        corr,
+        ["r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1", "z"],
+        rect_limits(&xf),
+    )
+}

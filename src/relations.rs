@@ -374,6 +374,181 @@ fn cell<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
     })
 }
 
+// Forms with an uncertainty (`_u`, `_propagate`): exact derivatives, see `crate::uncertain`.
+// The ranges of the exchange forms include the rule `f12 a1 / a2 <= 1` that the plain call
+// enforces: it is a domain boundary (an error in the plain call), reported as `near_limit`.
+// In `reradiating_exchange` the plain code uses `space = f12` at the edge of that domain; the
+// derivative here is that of the analytic form inside the domain, which is the limit from the
+// side where the plain call is defined.
+
+use crate::uncertain::{D, Measured, Propagated, Uncertain, UncertainError, assemble, uncertain_fn};
+
+fn reciprocity_limits(x: &[f64; 3]) -> [(f64, f64); 3] {
+    let p = f64::INFINITY;
+    [
+        (0.0, (x[2] / x[1]).min(1.0)),
+        (0.0, if x[0] > 0.0 { x[2] / x[0] } else { p }),
+        (x[1] * x[0], p),
+    ]
+}
+
+fn grad_reciprocity(x: &[f64; 3]) -> [f64; 3] {
+    let (f12, a1, a2) = (D::<3>::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2));
+    (f12 * (a1 / a2)).g
+}
+
+/// Ranges of `e1, e2, a1, a2, f12`.
+fn exchange_limits(x: &[f64; 5]) -> [(f64, f64); 5] {
+    let p = f64::INFINITY;
+    [
+        (0.0, 1.0),
+        (0.0, 1.0),
+        (0.0, x[3] / x[4]),
+        (x[2] * x[4], p),
+        (0.0, (x[3] / x[2]).min(1.0)),
+    ]
+}
+
+fn grad_two_surface(x: &[f64; 5]) -> [f64; 5] {
+    let one = D::<5>::c(1.0);
+    let (e1, e2) = (D::var(x[0], 0), D::var(x[1], 1));
+    let (a1, a2, f12) = (D::var(x[2], 2), D::var(x[3], 3), D::var(x[4], 4));
+    (one / ((one - e1) / e1 + one / f12 + (one - e2) / e2 * (a1 / a2))).g
+}
+
+fn grad_reradiating(x: &[f64; 5]) -> [f64; 5] {
+    let one = D::<5>::c(1.0);
+    let (e1, e2) = (D::var(x[0], 0), D::var(x[1], 1));
+    let (a1, a2, f12) = (D::var(x[2], 2), D::var(x[3], 3), D::var(x[4], 4));
+    let ratio = a1 / a2;
+    let left = one - f12;
+    let right = one - f12 * ratio;
+    let den = left * ratio + right;
+    let space = if den.v > 0.0 {
+        f12 + left * right / den
+    } else {
+        f12
+    };
+    (one / ((one - e1) / e1 + one / space + (one - e2) / e2 * ratio)).g
+}
+
+uncertain_fn! {
+    /// [`reciprocity`] with uncertain `f12`, `a1`, `a2`. A warning `near_limit` names an input
+    /// when it, plus or minus 2 standard deviations, leaves the range in which the result is
+    /// in `[0, 1]`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::relations::reciprocity_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = reciprocity_u(m(0.5_f64), m(1.0), m(4.0)).unwrap();
+    /// assert!((f.value - 0.125).abs() < 1e-15);
+    /// ```
+    reciprocity_u, reciprocity_propagate, 3,
+    reciprocity, grad_reciprocity, reciprocity_limits, [f12, a1, a2]
+}
+
+uncertain_fn! {
+    /// [`two_surface_exchange`] with uncertain `e1`, `e2`, `a1`, `a2`, `f12`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::relations::two_surface_exchange_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = two_surface_exchange_u(m(0.8_f64), m(0.7), m(1.0), m(2.0), m(0.5)).unwrap();
+    /// assert!(f.std_dev > 0.0);
+    /// ```
+    two_surface_exchange_u, two_surface_exchange_propagate, 5,
+    two_surface_exchange, grad_two_surface, exchange_limits, [e1, e2, a1, a2, f12]
+}
+
+uncertain_fn! {
+    /// [`reradiating_exchange`] with uncertain `e1`, `e2`, `a1`, `a2`, `f12`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::relations::reradiating_exchange_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = reradiating_exchange_u(m(0.8_f64), m(0.7), m(1.0), m(2.0), m(0.5)).unwrap();
+    /// assert!(f.std_dev > 0.0);
+    /// ```
+    reradiating_exchange_u, reradiating_exchange_propagate, 5,
+    reradiating_exchange, grad_reradiating, exchange_limits, [e1, e2, a1, a2, f12]
+}
+
+fn grad_shielded(x: &[f64; 3], shields: u32) -> [f64; 3] {
+    let one = D::<3>::c(1.0);
+    let (e1, e2, es) = (D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2));
+    let extra = D::c(f64::from(shields)) * (D::c(2.0) / es - one);
+    (one / (one / e1 + one / e2 - one + extra)).g
+}
+
+/// [`shielded_plates_exchange`] with uncertain `e1`, `e2`, `e_shield`; the shield count stays
+/// an integer. A warning `near_limit` names an emissivity that, plus or minus 2 standard
+/// deviations, leaves `(0, 1]`.
+///
+/// # Errors
+///
+/// [`UncertainError`]: a nominal value that the plain call refuses, or a bad standard deviation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_viewfactor::relations::shielded_plates_exchange_u;
+/// use ricemath_viewfactor::uncertain::Measured;
+/// let m = |v| Measured::new(v, 0.01).unwrap();
+/// let f = shielded_plates_exchange_u(m(0.8_f32), m(0.8), m(0.1), 2).unwrap();
+/// assert!(f.std_dev > 0.0);
+/// ```
+pub fn shielded_plates_exchange_u<T: Float>(
+    e1: Measured<T>,
+    e2: Measured<T>,
+    e_shield: Measured<T>,
+    shields: u32,
+) -> Result<Uncertain<T>, UncertainError> {
+    let a = [e1, e2, e_shield];
+    Ok(shielded_plates_exchange_propagate(
+        a.map(|m| m.value()),
+        a.map(|m| m.std_dev()),
+        None,
+        shields,
+    )?
+    .output)
+}
+
+/// The lower-level form of [`shielded_plates_exchange_u`]: arrays of values and standard
+/// deviations of `e1, e2, e_shield`, an optional correlation matrix, the shield count, and the
+/// full gradient (also for an exact input).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a nominal value that the plain call refuses;
+/// [`UncertainError::BadStdDev`]; [`UncertainError::BadCorrelation`].
+pub fn shielded_plates_exchange_propagate<T: Float>(
+    x: [T; 3],
+    u: [T; 3],
+    corr: Option<&[[T; 3]; 3]>,
+    shields: u32,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let v = shielded_plates_exchange(x[0], x[1], x[2], shields)?;
+    let xf = x.map(|e| e.to_f64());
+    assemble(
+        v,
+        grad_shielded(&xf, shields),
+        x,
+        u,
+        corr,
+        ["e1", "e2", "e_shield"],
+        [(0.0, 1.0); 3],
+    )
+}
+
 #[cfg(test)]
 mod mutation_tests {
     use super::solve_radiosity;
