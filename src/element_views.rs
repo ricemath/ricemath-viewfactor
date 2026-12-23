@@ -706,7 +706,6 @@ uncertain_fn! {
     [r_inner, r_outer, h, e]
 }
 
-
 #[cfg(test)]
 mod mutation_tests {
     use super::offset_parts;

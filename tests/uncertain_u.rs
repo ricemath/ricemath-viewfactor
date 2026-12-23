@@ -369,13 +369,21 @@ fn replay_row(name: &str, x: &[f64], u: &[f64]) -> (Vec<f64>, f64) {
         "annulus_to_coaxial_annulus" => go!(annulus_to_coaxial_annulus_propagate, 5),
         "frustum_lateral_to_lateral" => go!(frustum_lateral_to_lateral_propagate, 3),
         "element_to_parallel_rectangle" => go!(element_to_parallel_rectangle_propagate, 3),
-        "element_to_perpendicular_rectangle" => go!(element_to_perpendicular_rectangle_propagate, 3),
+        "element_to_perpendicular_rectangle" => {
+            go!(element_to_perpendicular_rectangle_propagate, 3)
+        }
         "element_to_coaxial_disk" => go!(element_to_coaxial_disk_propagate, 2),
         "element_to_sphere" => go!(element_to_sphere_propagate, 2),
-        "element_to_parallel_rectangle_offset" => go!(element_to_parallel_rectangle_offset_propagate, 5),
-        "element_to_perpendicular_rectangle_offset" => go!(element_to_perpendicular_rectangle_offset_propagate, 5),
+        "element_to_parallel_rectangle_offset" => {
+            go!(element_to_parallel_rectangle_offset_propagate, 5)
+        }
+        "element_to_perpendicular_rectangle_offset" => {
+            go!(element_to_perpendicular_rectangle_offset_propagate, 5)
+        }
         "element_to_parallel_disk_offset" => go!(element_to_parallel_disk_offset_propagate, 3),
-        "element_to_parallel_annulus_offset" => go!(element_to_parallel_annulus_offset_propagate, 4),
+        "element_to_parallel_annulus_offset" => {
+            go!(element_to_parallel_annulus_offset_propagate, 4)
+        }
         "parallel_rectangles" => go!(parallel_rectangles_propagate, 3),
         "perpendicular_rectangles" => go!(perpendicular_rectangles_propagate, 3),
         "parallel_rectangles_offset" => go!(parallel_rectangles_offset_propagate, 9),

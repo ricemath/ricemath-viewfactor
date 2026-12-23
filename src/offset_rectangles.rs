@@ -278,6 +278,14 @@ fn rect_limits(x: &[f64; 9]) -> [(f64, f64); 9] {
 ///
 /// [`UncertainError`]: a nominal value that the plain call refuses, or a bad standard deviation.
 ///
+/// # Usage
+///
+/// Give each coordinate of both rectangles and the plane distance as a measured number.
+///
+/// # See also
+///
+/// [`parallel_rectangles_offset`] is the plain call.
+///
 /// # Examples
 ///
 /// ```
@@ -294,10 +302,11 @@ pub fn parallel_rectangles_offset_u<T: Float>(
     r2: Rect<Measured<T>>,
     z: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let a = [
-        r1.x0, r1.x1, r1.y0, r1.y1, r2.x0, r2.x1, r2.y0, r2.y1, z,
-    ];
-    Ok(parallel_rectangles_offset_propagate(a.map(|m| m.value()), a.map(|m| m.std_dev()), None)?.output)
+    let a = [r1.x0, r1.x1, r1.y0, r1.y1, r2.x0, r2.x1, r2.y0, r2.y1, z];
+    Ok(
+        parallel_rectangles_offset_propagate(a.map(|m| m.value()), a.map(|m| m.std_dev()), None)?
+            .output,
+    )
 }
 
 /// The lower-level form of [`parallel_rectangles_offset_u`]: arrays of values and standard
@@ -308,6 +317,23 @@ pub fn parallel_rectangles_offset_u<T: Float>(
 ///
 /// [`UncertainError::Plain`] for a nominal value that the plain call refuses;
 /// [`UncertainError::BadStdDev`]; [`UncertainError::BadCorrelation`].
+///
+/// # Usage
+///
+/// Use it for a gradient or a correlation matrix; `None` means no correlation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_viewfactor::offset_rectangles::parallel_rectangles_offset_propagate;
+/// let x = [0.0_f64, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0];
+/// let p = parallel_rectangles_offset_propagate(x, [0.0; 9], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`parallel_rectangles_offset_u`] takes measured numbers.
 pub fn parallel_rectangles_offset_propagate<T: Float>(
     x: [T; 9],
     u: [T; 9],
@@ -327,7 +353,9 @@ pub fn parallel_rectangles_offset_propagate<T: Float>(
         x,
         u,
         corr,
-        ["r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1", "z"],
+        [
+            "r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1", "z",
+        ],
         rect_limits(&xf),
     )
 }

@@ -381,7 +381,9 @@ fn cell<T>(values: &mut [T], index: usize) -> Result<&mut T, Error> {
 // derivative here is that of the analytic form inside the domain, which is the limit from the
 // side where the plain call is defined.
 
-use crate::uncertain::{D, Measured, Propagated, Uncertain, UncertainError, assemble, uncertain_fn};
+use crate::uncertain::{
+    D, Measured, Propagated, Uncertain, UncertainError, assemble, uncertain_fn,
+};
 
 fn reciprocity_limits(x: &[f64; 3]) -> [(f64, f64); 3] {
     let p = f64::INFINITY;
@@ -497,6 +499,14 @@ fn grad_shielded(x: &[f64; 3], shields: u32) -> [f64; 3] {
 ///
 /// [`UncertainError`]: a nominal value that the plain call refuses, or a bad standard deviation.
 ///
+/// # Usage
+///
+/// Give each emissivity as a measured number; the shield count stays an integer.
+///
+/// # See also
+///
+/// [`shielded_plates_exchange`] is the plain call.
+///
 /// # Examples
 ///
 /// ```
@@ -530,6 +540,22 @@ pub fn shielded_plates_exchange_u<T: Float>(
 ///
 /// [`UncertainError::Plain`] for a nominal value that the plain call refuses;
 /// [`UncertainError::BadStdDev`]; [`UncertainError::BadCorrelation`].
+///
+/// # Usage
+///
+/// Use it for the gradient or a correlation matrix; `None` means no correlation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_viewfactor::relations::shielded_plates_exchange_propagate;
+/// let p = shielded_plates_exchange_propagate([1.0_f64, 1.0, 1.0], [0.0; 3], None, 1).unwrap();
+/// assert_eq!(p.output.value, 0.5);
+/// ```
+///
+/// # See also
+///
+/// [`shielded_plates_exchange_u`] takes measured numbers.
 pub fn shielded_plates_exchange_propagate<T: Float>(
     x: [T; 3],
     u: [T; 3],
