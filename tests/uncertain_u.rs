@@ -402,7 +402,9 @@ fn replay_row(name: &str, x: &[f64], u: &[f64]) -> (Vec<f64>, f64) {
         "sphere_to_coaxial_disk" => go!(sphere_to_coaxial_disk_propagate, 2),
         "sphere_to_rectangle_corner" => go!(sphere_to_rectangle_corner_propagate, 3),
         "concentric_spheres" => go!(concentric_spheres_propagate, 2),
-        "sphere_to_parallel_rectangle_offset" => go!(sphere_to_parallel_rectangle_offset_propagate, 5),
+        "sphere_to_parallel_rectangle_offset" => {
+            go!(sphere_to_parallel_rectangle_offset_propagate, 5)
+        }
         "sphere_to_coaxial_annulus" => go!(sphere_to_coaxial_annulus_propagate, 3),
         "crossed_strings" => go!(crossed_strings_propagate, 3),
         "parallel_strips" => go!(parallel_strips_propagate, 2),
