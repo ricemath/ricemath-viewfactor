@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img">
+<title>View factors inside a closed can with radius equal to height</title>
+<desc>A closed can has two flat ends and a curved side. For radius equal to height, from the doc tests: one end to the other end 0.381966, one end to the side 0.618034, the side to one end 0.309017, the side to itself 0.381966. Illustration, not to scale.</desc>
+<g font-family="sans-serif" font-size="14" fill="#6d7785" stroke="none">
+<path d="M60 70 L60 210 A70 22 0 0 0 200 210 L200 70 Z" fill="#3b82c4" fill-opacity="0.25" stroke="none"/>
+<g stroke="#3b82c4" stroke-width="2" fill="none">
+<path d="M60 70 L60 210 A70 22 0 0 0 200 210 L200 70"/>
+<ellipse cx="130" cy="70" rx="70" ry="22" fill="#3b82c4" fill-opacity="0.45"/>
+</g>
+<text x="95" y="75">end A</text>
+<text x="95" y="250">end B</text>
+<text x="100" y="150">side</text>
+<text x="40" y="285" font-size="13">r = h = 1. Values from the doc tests. Not to scale.</text>
+<text x="290" y="60" font-weight="bold">View factors for r = h = 1</text>
+<g font-size="14">
+<text x="290" y="100">end A to end B</text><text x="540" y="100" font-weight="bold">0.381966</text>
+<text x="290" y="140">end A to the side</text><text x="540" y="140" font-weight="bold">0.618034</text>
+<text x="290" y="180">side to one end</text><text x="540" y="180" font-weight="bold">0.309017</text>
+<text x="290" y="220">side to itself</text><text x="540" y="220" font-weight="bold">0.381966</text>
+</g>
+<text x="290" y="255" font-size="13">From one end: 0.381966 + 0.618034 = 1.</text>
+</g>
+</svg>

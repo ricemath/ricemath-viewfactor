@@ -37,6 +37,7 @@ fn common_parts<T: Float>(r: T, h: T) -> Result<(T, T, T), Error> {
 }
 
 /// The view factor from one end disk of a closed right circular cylinder to the other.
+/// Use it for a can-shaped oven, tank or cavity.
 ///
 /// Radius `r` and height `h` (`R = r / h`). This is the equal coaxial disks,
 /// `F = 2 R^2 / ((1 + 2 R^2) + sqrt(1 + 4 R^2))`, evaluated as `2 x^2 / den` with
@@ -68,6 +69,12 @@ fn common_parts<T: Float>(r: T, h: T) -> Result<(T, T, T), Error> {
 /// assert!((f - 0.381_966_011_250_105).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`cylinder_end_to_side`] for the rest of the end's view: the two results add up to 1.
+/// Use [`coaxial_disks`](crate::coaxial_disks) when the two disks have different radii.
+/// Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
+///
 /// # See also
 ///
 /// [`cylinder_end_to_side`] gives the rest of an end's view.
@@ -78,6 +85,7 @@ pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 }
 
 /// The view factor from one end disk of a closed right circular cylinder to its side.
+/// Use it when you need the share of an end that reaches the wall.
 ///
 /// Radius `r` and height `h`. With the common parts of [`cylinder_end_to_end`],
 /// `F = (1 + s) / den`, which is `1` minus end-to-end without a subtraction: a long
@@ -110,6 +118,11 @@ pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// assert!((f - 0.618_033_988_749_895).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// Add [`cylinder_end_to_end`] to get 1. Use [`cylinder_side_to_end`] for the reverse
+/// direction. Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
+///
 /// # See also
 ///
 /// [`cylinder_end_to_end`] gives the other part of an end's view.
@@ -120,6 +133,7 @@ pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
 }
 
 /// The view factor from the side of a closed right circular cylinder to one end disk.
+/// Use it when you know the end-to-side value and need the reverse direction.
 ///
 /// Radius `r` and height `h` (`R = r / h`). Reciprocity with the end area `pi r^2` and
 /// the side area `2 pi r h` gives `F = (R / 2)` times [`cylinder_end_to_side`], evaluated
@@ -150,6 +164,12 @@ pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// let f = cylinder_side_to_end(1.0_f64, 1.0).unwrap();
 /// assert!((f - 0.309_016_994_374_947).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// Start from [`cylinder_end_to_side`]. Use [`cylinder_side_to_self`] for the rest of the
+/// side's view, and [`reciprocity`](crate::reciprocity) for the general rule. Background: [view
+/// factor](https://en.wikipedia.org/wiki/View_factor).
 ///
 /// # See also
 ///
@@ -192,6 +212,12 @@ pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// let f = cylinder_side_to_self(1.0_f64, 1.0).unwrap();
 /// assert!((f - 0.381_966_011_250_105).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// Compare it with [`cylinder_side_to_end`], which it uses in the sum.
+/// [`summation_remainder`](crate::summation_remainder) does the same sum for any enclosure.
+/// Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
 ///
 /// # See also
 ///

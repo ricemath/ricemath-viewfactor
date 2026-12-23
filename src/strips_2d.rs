@@ -10,6 +10,7 @@ use crate::error::{Error, check_finite, check_positive, finite_value, require};
 use crate::float::Float;
 
 /// The view factor from Hottel's crossed-strings rule for a two-dimensional enclosure.
+/// Use it for any long enclosure with flat sides.
 ///
 /// `crossed` is the sum of the lengths of the two strings that join the ends of the two
 /// surfaces and cross, `uncrossed` the sum of the two strings that do not cross, and
@@ -51,6 +52,12 @@ use crate::float::Float;
 /// assert_eq!(f, 0.5);
 /// ```
 ///
+/// # How it fits
+///
+/// [`parallel_strips_offset`] applies this rule to strips that you describe by size and
+/// position. [`parallel_strips`] is the case of equal strips that face each other. Background:
+/// [Hoyt C. Hottel](https://en.wikipedia.org/wiki/Hoyt_C._Hottel).
+///
 /// # See also
 ///
 /// [`parallel_strips`] takes equal strip dimensions; [`parallel_strips_offset`]
@@ -70,6 +77,7 @@ pub fn crossed_strings<T: Float>(crossed: T, uncrossed: T, w1: T) -> Result<T, E
 
 /// The view factor between two equal, directly opposed strips of width `w` at the
 /// distance `h` (infinitely long).
+/// Use it for two long walls or plates of the same width.
 ///
 /// With `H = h / w` the catalogue form is `sqrt(1 + H^2) - H`. The function evaluates
 /// the same value without that cancellation. The two lengths are in one unit; only
@@ -107,6 +115,12 @@ pub fn crossed_strings<T: Float>(crossed: T, uncrossed: T, w1: T) -> Result<T, E
 /// assert!((f - (2.0_f64.sqrt() - 1.0)).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`parallel_strips_offset`] for different widths or a sideways shift. Use
+/// [`strips_common_edge`] for strips that meet at an angle. Background: [view
+/// factor](https://en.wikipedia.org/wiki/View_factor).
+///
 /// # See also
 ///
 /// [`parallel_strips_offset`] allows unequal widths and offsets;
@@ -120,6 +134,7 @@ pub fn parallel_strips<T: Float>(w: T, h: T) -> Result<T, Error> {
 
 /// The view factor from a strip of width `w1` to a strip of width `w2` that shares one
 /// edge. `angle` is the angle between the strips, in radians.
+/// Use it for two walls of a long duct or a roof.
 ///
 /// The catalogue form is
 /// `(w1 + w2 - sqrt(w1^2 + w2^2 - 2 w1 w2 cos angle)) / (2 w1)`.
@@ -170,6 +185,12 @@ pub fn parallel_strips<T: Float>(w: T, h: T) -> Result<T, Error> {
 /// assert!((f - (1.0 - 2.0_f64.sqrt() / 2.0)).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`parallel_strips`] for strips that face each other. Use [`crossed_strings`] when you
+/// know the string lengths of any 2D enclosure. Background: [view
+/// factor](https://en.wikipedia.org/wiki/View_factor).
+///
 /// # See also
 ///
 /// [`parallel_strips`] handles opposed strips; [`crossed_strings`] accepts
@@ -195,6 +216,7 @@ pub fn strips_common_edge<T: Float>(w1: T, w2: T, angle: T) -> Result<T, Error> 
 
 /// The view factor from the strip `0 <= x <= w1` to the parallel strip
 /// `s <= x <= s + w2` at the distance `h` (infinitely long).
+/// Use it for any two parallel strips.
 ///
 /// `s` is the offset of the start of the second strip and may be negative. The function
 /// applies Hottel's crossed strings to the four distances between the ends. The lengths
@@ -234,6 +256,12 @@ pub fn strips_common_edge<T: Float>(w1: T, w2: T, angle: T) -> Result<T, Error> 
 /// let f = parallel_strips_offset(1.0_f64, 1.0, 0.0, 1.0).unwrap();
 /// assert!((f - (2.0_f64.sqrt() - 1.0)).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// It applies the rule of [`crossed_strings`] to four distances. Use [`parallel_strips`] when
+/// the strips are equal and face each other. Background: [Hoyt C.
+/// Hottel](https://en.wikipedia.org/wiki/Hoyt_C._Hottel).
 ///
 /// # See also
 ///
