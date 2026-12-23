@@ -199,7 +199,7 @@ pub extern "C" fn rm_viewfactor_error_kind_name(code: i32) -> *const c_char {
     .as_ptr()
 }
 /// Return static text for a result note: 0 nothing to report, else kind + 256 * (position + 1).
-/// Kind 1 is near_limit and kind 2 is unavailable. Declared in the optional uncertainty header.
+/// Kind 1 is `near_limit` and kind 2 is unavailable. Declared in the optional uncertainty header.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_viewfactor_note_text(note: i32) -> *const c_char {
     let kind = note & 255;
