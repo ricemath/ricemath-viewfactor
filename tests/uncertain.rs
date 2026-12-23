@@ -193,7 +193,7 @@ fn value_bits_zero_std_dev_and_gradient() {
 fn near_limit_names_the_input() {
     let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
     // A length within 2 standard deviations of 0.
-    let f = element_to_coaxial_disk_u(m(1.0, 0.0), m(1.0, 0.45)).unwrap();
+    let f = element_to_coaxial_disk_u(m(1.0, 0.0), m(1.0, 0.6)).unwrap();
     assert_eq!(f.warning.unwrap().input, "h");
     assert_eq!(f.warning.unwrap().kind, WarningKind::NearLimit);
     // `d` within 2 standard deviations of `r`.
