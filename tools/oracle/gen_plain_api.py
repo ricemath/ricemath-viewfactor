@@ -56,6 +56,8 @@ def points() -> dict[str, list[list[str]]]:
                     continue
                 keys = ["r_inner", "r_outer", "l"]
             args = [row[key] for key in keys if row[key] != "-"]
+            if row["function"] == "summation_remainder" and len(args) != 3:
+                continue
             if not args or any(not 1e-3 <= abs(float(a)) <= 1e3 for a in args if float(a)):
                 continue
             bucket = found[row["function"]]
@@ -82,6 +84,10 @@ def arguments(signature: str) -> tuple[list[str], int]:
             index += 4
         elif typ == "u32":
             args.append("shields")
+        elif typ in ("[T; 3]", "&[T]"):
+            array = "[" + ", ".join(f"a{i}" for i in range(index, index + 3)) + "]"
+            args.append(("&" if typ == "&[T]" else "") + array)
+            index += 3
         else:
             raise ValueError((signature, typ))
     return args, index
@@ -116,7 +122,7 @@ def dispatch(
     """Generate typed dispatch from the current scalar signatures; unknown names fail."""
     groups = defaultdict(list)
     for module, name, signature in items:
-        if "Result<T, Error>" not in signature or "&" in signature or "[" in signature:
+        if "Result<T, Error>" not in signature:
             continue
         args, index = arguments(signature)
         groups[module].append((name, args, index))

@@ -177,7 +177,7 @@ fn replay_bits(data: &str) -> Fallible<()> {
         let mut parts = line.split('|').skip(1);
         let name = parts.next().ok_or("no pinned function")?;
         let signature = parts.next().ok_or("no pinned signature")?;
-        if signature.contains("Result<T,Error>") && !signature.contains(['&', '[']) {
+        if signature.contains("Result<T,Error>") {
             for kind in ["f64", "f32"] {
                 if count.get(&(name, kind)).copied().unwrap_or(0) < 3 {
                     return Err(format!("{name} {kind}: fewer than three result points").into());
