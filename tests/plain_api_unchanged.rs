@@ -34,7 +34,9 @@ fn signatures(root: &Path) -> Fallible<BTreeMap<String, String>> {
                 continue;
             }
             for rest in text.split(prefix).skip(1) {
-                let end = rest.find(['{', ';']).ok_or("unterminated signature")?;
+                let end = rest
+                    .find(if prefix == "pub fn " { '{' } else { ';' })
+                    .ok_or("unterminated signature")?;
                 let declaration = rest.get(..end).ok_or("bad signature")?;
                 let name = declaration.split(['<', '(']).next().ok_or("no name")?;
                 out.insert(

@@ -25,7 +25,7 @@ def functions() -> list[tuple[str, str, str]]:
         source = path.read_text()
         found.extend(
             (path.stem, m[1], "fn " + m[1] + m[2])
-            for m in re.finditer(r"pub fn (\w+)([^{;]*)", source)
+            for m in re.finditer(r"pub fn (\w+)([^{]*)", source)
         )
         if path.stem == "float":
             trait = source.split("impl Float", 1)[0]

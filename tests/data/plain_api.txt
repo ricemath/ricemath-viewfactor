@@ -4,7 +4,7 @@ rust|batch::batch_kernel|fnbatch_kernel()->&'staticstr
 rust|batch::force_scalar_kernel|fnforce_scalar_kernel(on:bool)
 rust|batch::concentric_spheres_batch|fnconcentric_spheres_batch<T:Float>(r_inner:&[T],r_outer:&[T],out:&mut[Result<T,Error>],)->Result<(),BatchError>
 rust|batch::reciprocity_batch|fnreciprocity_batch<T:Float>(f12:&[T],a1:&[T],a2:&[T],out:&mut[Result<T,Error>],)->Result<(),BatchError>
-rust|batch::two_surface_exchange_batch|fntwo_surface_exchange_batch<T:Float>(inputs:[&[T]
+rust|batch::two_surface_exchange_batch|fntwo_surface_exchange_batch<T:Float>(inputs:[&[T];5],out:&mut[Result<T,Error>],)->Result<(),BatchError>
 rust|cones::cone_lateral_to_base|fncone_lateral_to_base<T:Float>(half_angle:T)->Result<T,Error>
 rust|cones::cone_lateral_to_lateral|fncone_lateral_to_lateral<T:Float>(half_angle:T)->Result<T,Error>
 rust|cones::frustum_end_to_lateral|fnfrustum_end_to_lateral<T:Float>(r_end:T,r_other:T,h:T)->Result<T,Error>
@@ -60,7 +60,7 @@ rust|sphere_views::sphere_to_rectangle_corner|fnsphere_to_rectangle_corner<T:Flo
 rust|sphere_views::concentric_spheres|fnconcentric_spheres<T:Float>(r_inner:T,r_outer:T)->Result<T,Error>
 rust|sphere_views::sphere_to_parallel_rectangle_offset|fnsphere_to_parallel_rectangle_offset<T:Float>(x0:T,x1:T,y0:T,y1:T,h:T,)->Result<T,Error>
 rust|sphere_views::sphere_to_coaxial_annulus|fnsphere_to_coaxial_annulus<T:Float>(r_inner:T,r_outer:T,h:T)->Result<T,Error>
-rust|sphere_views::sphere_to_triangle|fnsphere_to_triangle<T:Float>(p0:[T
+rust|sphere_views::sphere_to_triangle|fnsphere_to_triangle<T:Float>(p0:[T;3],p1:[T;3],p2:[T;3])->Result<T,Error>
 rust|strips_2d::crossed_strings|fncrossed_strings<T:Float>(crossed:T,uncrossed:T,w1:T)->Result<T,Error>
 rust|strips_2d::parallel_strips|fnparallel_strips<T:Float>(w:T,h:T)->Result<T,Error>
 rust|strips_2d::strips_common_edge|fnstrips_common_edge<T:Float>(w1:T,w2:T,angle:T)->Result<T,Error>
@@ -407,6 +407,12 @@ bits|sphere_views::sphere_to_coaxial_annulus|f64|1.0,2.0,1.0|3fc0a217073e89c0
 bits|sphere_views::sphere_to_coaxial_annulus|f32|1.0,2.0,1.0|3e0510b9
 bits|sphere_views::sphere_to_coaxial_annulus|f64|1.0,1.000001,1.0|3e87b9ffddfbcf41
 bits|sphere_views::sphere_to_coaxial_annulus|f32|1.0,1.000001,1.0|343504ef
+bits|sphere_views::sphere_to_triangle|f64|1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0|3fc0000000000000
+bits|sphere_views::sphere_to_triangle|f32|1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0|3e000000
+bits|sphere_views::sphere_to_triangle|f64|-1.0,-2.0,1.0,2.0,-2.0,1.0,2.0,3.0,1.0|3fbfa2a585d64773
+bits|sphere_views::sphere_to_triangle|f32|-1.0,-2.0,1.0,2.0,-2.0,1.0,2.0,3.0,1.0|3dfd152d
+bits|sphere_views::sphere_to_triangle|f64|-2.0,-1.0,0.1,2.0,-1.0,0.1,0.0,2.0,0.1|3fdd893303e78f02
+bits|sphere_views::sphere_to_triangle|f32|-2.0,-1.0,0.1,2.0,-1.0,0.1,0.0,2.0,0.1|3eec4997
 bits|strips_2d::crossed_strings|f64|2.0,1.0,1.0|3fe0000000000000
 bits|strips_2d::crossed_strings|f32|2.0,1.0,1.0|3f000000
 bits|strips_2d::crossed_strings|f64|3.0,1.0,1.0|3ff0000000000000

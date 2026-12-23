@@ -201,7 +201,7 @@ fn call_relations<T: Float>(name: &str, args: [T; 9], shields: u32) -> Result<T,
     }
 }
 fn call_sphere_views<T: Float>(name: &str, args: [T; 9]) -> Result<T, Error> {
-    let [a0, a1, a2, a3, a4, _, _, _, _] = args;
+    let [a0, a1, a2, a3, a4, a5, a6, a7, a8] = args;
     match name {
         "sphere_views::sphere_to_coaxial_disk" => {
             ricemath_viewfactor::sphere_views::sphere_to_coaxial_disk(a0, a1)
@@ -219,6 +219,13 @@ fn call_sphere_views<T: Float>(name: &str, args: [T; 9]) -> Result<T, Error> {
         }
         "sphere_views::sphere_to_coaxial_annulus" => {
             ricemath_viewfactor::sphere_views::sphere_to_coaxial_annulus(a0, a1, a2)
+        }
+        "sphere_views::sphere_to_triangle" => {
+            ricemath_viewfactor::sphere_views::sphere_to_triangle(
+                [a0, a1, a2],
+                [a3, a4, a5],
+                [a6, a7, a8],
+            )
         }
         _ => Err(Error::NoValue {
             reason: "unknown pinned function",
