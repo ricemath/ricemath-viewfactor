@@ -19,16 +19,16 @@ mathematical free functions in this version.
 
 | Function | Decision | Input limits and units | Seams |
 |---|---|---|---|
-| `batch::batch_kernel` | not in scope: batch arrays | see batch input slices | batch dispatch |
+| `batch::batch_kernel` | not in scope: batch/SIMD helper | see batch input slices | batch dispatch |
 | `batch::force_scalar_kernel` | not in scope: batch/SIMD helper | see batch input slices | batch dispatch |
 | `batch::concentric_spheres_batch` | not in scope: batch arrays | see batch input slices | batch dispatch |
 | `batch::reciprocity_batch` | not in scope: batch arrays | see batch input slices | batch dispatch |
 | `batch::two_surface_exchange_batch` | not in scope: batch arrays | see batch input slices | batch dispatch |
-| `cones::cone_lateral_to_base` | in scope | finite positive geometry; see source checks | none in the interior; domain/error boundaries below |
-| `cones::cone_lateral_to_lateral` | in scope | finite positive geometry; see source checks | none in the interior; domain/error boundaries below |
-| `cones::frustum_end_to_lateral` | in scope | finite positive geometry; see source checks | none in the interior; domain/error boundaries below |
-| `cones::frustum_lateral_to_end` | in scope | finite positive geometry; see source checks | none in the interior; domain/error boundaries below |
-| `cones::frustum_lateral_to_lateral` | in scope | finite positive geometry; see source checks | none in the interior; domain/error boundaries below |
+| `cones::cone_lateral_to_base` | in scope | half_angle finite in (0, pi/2), radians; dimensionless factor | none in the interior; domain/error boundaries below |
+| `cones::cone_lateral_to_lateral` | in scope | half_angle finite in (0, pi/2), radians; dimensionless factor | none in the interior; domain/error boundaries below |
+| `cones::frustum_end_to_lateral` | in scope | all radii and h finite and > 0, in one length unit; dimensionless factor | none in the interior; domain/error boundaries below |
+| `cones::frustum_lateral_to_end` | in scope | all radii and h finite and > 0, in one length unit; dimensionless factor | none in the interior; domain/error boundaries below |
+| `cones::frustum_lateral_to_lateral` | in scope | all radii and h finite and > 0, in one length unit; dimensionless factor | none in the interior; domain/error boundaries below |
 | `cylinder_enclosure::cylinder_end_to_end` | in scope | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below |
 | `cylinder_enclosure::cylinder_end_to_side` | in scope | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below |
 | `cylinder_enclosure::cylinder_side_to_end` | in scope | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below |
@@ -70,8 +70,8 @@ mathematical free functions in this version.
 | `rectangle_pairs::perpendicular_rectangles` | in scope | `w`, `h`, `l` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | P2: min(w/l,h/l)=1; P3: log argument=-1/2; P4: w=h ordering |
 | `relations::reciprocity` | in scope | `f12` finite in `[0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless view factor. | R1: r=f12*a1/a2=1 clamp; R2: r=1+2*eps error boundary; f12=0 boundary |
 | `relations::summation_remainder` | not in scope: array or slice input | see source contract | array API |
-| `relations::two_surface_exchange` | in scope | `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless exchange factor. | R2: f12*a1/a2=1 is an error boundary; no numeric branch inside |
-| `relations::reradiating_exchange` | in scope | `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless exchange factor. | R3: f12=1 or f12*a1/a2=1, missing indirect path (domain boundary) |
+| `relations::two_surface_exchange` | in scope | `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless exchange factor. Requires f12*a1/a2 <= 1. | R2: f12*a1/a2=1 is an error boundary; no numeric branch inside |
+| `relations::reradiating_exchange` | in scope | `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless exchange factor. Requires f12*a1/a2 <= 1. | R3: f12=1 or f12*a1/a2=1, missing indirect path (domain boundary) |
 | `relations::shielded_plates_exchange` | in scope | `e1`, `e2`, `e_shield` in `(0, 1]` (dimensionless); `shields` is a count. The result is a dimensionless exchange factor. | R4: shields=0 versus positive count; discrete parameter |
 | `relations::gray_enclosure_heat_flows` | not in scope: array or slice input | see source contract | array API |
 | `sphere_views::sphere_to_coaxial_disk` | in scope | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below |

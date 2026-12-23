@@ -26,7 +26,7 @@ def functions():
             found.append((path.stem, match[1], "fn " + match[1] + match[2]))
         if path.stem == "float":
             trait = source.split("impl Float", 1)[0]
-            for match in re.finditer(r"^    fn (\w+)([^;]*);", trait, re.M):
+            for match in re.finditer(r"^    fn (\w+)([^;]*);", trait, re.MULTILINE):
                 found.append(("float", match[1], "fn " + match[1] + match[2]))
     return found
 
@@ -148,7 +148,9 @@ def generate():
                         "--extern", f"ricemath_viewfactor={library}",
                         "-o", str(binary)], check=True)
         bits = subprocess.run([str(binary)], capture_output=True, text=True, check=True).stdout
-    (ROOT / "tests/data/plain_dispatch.rs").write_text(code)
+    dispatch_path = ROOT / "tests/data/plain_dispatch.rs"
+    dispatch_path.write_text(code)
+    subprocess.run(["rustfmt", "--edition=2024", str(dispatch_path)], check=True)
     (ROOT / "tests/data/plain_api.txt").write_text("\n".join(pins) + "\n" + bits)
 
 

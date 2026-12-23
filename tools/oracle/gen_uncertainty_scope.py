@@ -121,13 +121,19 @@ def decision(module, name, signature):
     if module == "float":
         return "not in scope: primitive/conversion helper", "primitive Float domain", "helper"
     if module == "batch":
-        return "not in scope: batch/SIMD helper" if "batch" not in name else "not in scope: batch arrays", "see batch input slices", "batch dispatch"
+        return "not in scope: batch/SIMD helper" if not name.endswith("_batch") else "not in scope: batch arrays", "see batch input slices", "batch dispatch"
     if "&" in signature or "[" in signature:
         return "not in scope: array or slice input", "see source contract", "array API"
     source = (ROOT / "src" / f"{module}.rs").read_text()
     before = source.split(f"pub fn {name}", 1)[0]
     domains = re.findall(r"/// Domain and units: (.*)", before)
     limits = domains[-1] if domains else "finite positive geometry; see source checks"
+    if name.startswith("cone_lateral_"):
+        limits = "half_angle finite in (0, pi/2), radians; dimensionless factor"
+    elif name.startswith("frustum_"):
+        limits = "all radii and h finite and > 0, in one length unit; dimensionless factor"
+    if name in ("two_surface_exchange", "reradiating_exchange"):
+        limits += " Requires f12*a1/a2 <= 1."
     seams = SEAMS.get(name, "none in the interior; domain/error boundaries below")
     if name.startswith("coaxial_cylinders_"):
         seams += "; f32/f64 type dispatch, fixed for a call; atan2 b=0 is continuous"
