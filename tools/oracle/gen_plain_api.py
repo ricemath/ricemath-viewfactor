@@ -26,6 +26,8 @@ def functions() -> list[tuple[str, str, str]]:
         found.extend(
             (path.stem, m[1], "fn " + m[1] + m[2])
             for m in re.finditer(r"pub fn (\w+)([^{]*)", source)
+            # Uncertain forms written by hand are pinned by tests/uncertain_u.rs.
+            if not m[1].endswith(("_u", "_propagate"))
         )
         if path.stem == "float":
             trait = source.split("impl Float", 1)[0]
