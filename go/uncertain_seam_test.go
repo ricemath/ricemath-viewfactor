@@ -147,6 +147,28 @@ func TestSeamCombinations(t *testing.T) {
 	}
 }
 
+// TestPerpendicularOffsetGradient compares the gradient of PerpendicularRectanglesOffset
+// (no row in the reference table) with a central difference of the plain function.
+func TestPerpendicularOffsetGradient(t *testing.T) {
+	x := []float64{0.3, 1.1, -0.2, 0.9, 0.2, 0.8, 0.4, 1.3}
+	u := make([]float64, len(x))
+	p, err := PerpendicularRectanglesOffsetPropagate(x, u, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range x {
+		h := 1e-6
+		a, b := append([]float64(nil), x...), append([]float64(nil), x...)
+		a[i] += h
+		b[i] -= h
+		fa, _ := perpendicularOffsetPlain(a)
+		fb, _ := perpendicularOffsetPlain(b)
+		if d := (fa - fb) / (2 * h); math.Abs(d-p.Gradient[i]) > 1e-6 {
+			t.Errorf("gradient[%d] %v, central difference %v", i, p.Gradient[i], d)
+		}
+	}
+}
+
 // TestNoLibraryFunctionHasASeam checks the statement of docs/uncertainty-scope.md: every
 // real seam of the scope has a step of 0 and equal slopes, so no kernel has a seam set.
 func TestNoLibraryFunctionHasASeam(t *testing.T) {
