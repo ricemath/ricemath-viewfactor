@@ -187,3 +187,144 @@ pub fn frustum_lateral_to_lateral<T: Float>(r1: T, r2: T, h: T) -> Result<T, Err
     let (e2, _) = frustum_parts(r2, r1, h)?;
     finite_value(T::ONE - (r1 * r1 * e1 + r2 * r2 * e2) / lateral)
 }
+
+// Forms with an uncertainty (`_u`, `_propagate`): exact derivatives, see `crate::uncertain`.
+
+use crate::disk_pairs::disk_d;
+use crate::uncertain::{D, uncertain_fn};
+
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "the uncertain_fn macro passes every input array by reference"
+)]
+fn half_angle_limits(_x: &[f64; 1]) -> [(f64, f64); 1] {
+    [(0.0, core::f64::consts::FRAC_PI_2)]
+}
+
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "the uncertain_fn macro passes every input array by reference"
+)]
+fn grad_base(x: &[f64; 1]) -> [f64; 1] {
+    D::<1>::var(x[0], 0).sin().g
+}
+
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "the uncertain_fn macro passes every input array by reference"
+)]
+fn grad_lateral(x: &[f64; 1]) -> [f64; 1] {
+    (D::<1>::c(1.0) - D::<1>::var(x[0], 0).sin()).g
+}
+
+/// `(F(end to lateral), (r_end + r_other) * slant)` with derivatives.
+fn frustum_parts_d(x: &[f64; 3]) -> (D<3>, D<3>) {
+    let (r_end, r_other, h) = (D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2));
+    let dr = r_end - r_other;
+    let slant = (h * h + dr * dr).sqrt();
+    (
+        D::c(1.0) - disk_d(r_end, r_other, h),
+        (r_end + r_other) * slant,
+    )
+}
+
+fn grad_end_to_lateral(x: &[f64; 3]) -> [f64; 3] {
+    frustum_parts_d(x).0.g
+}
+
+fn grad_lateral_to_end(x: &[f64; 3]) -> [f64; 3] {
+    let (e, lateral) = frustum_parts_d(x);
+    let r_end = D::<3>::var(x[0], 0);
+    (r_end * r_end * e / lateral).g
+}
+
+fn frustum_limits(_x: &[f64; 3]) -> [(f64, f64); 3] {
+    [(0.0, f64::INFINITY); 3]
+}
+
+uncertain_fn! {
+    /// [`cone_lateral_to_base`] with an uncertain half angle (radians).
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names `half_angle`
+    /// when the half angle plus or minus 2 standard deviations leaves `(0, pi/2)`. There is no
+    /// seam and no jump.
+    ///
+    /// # Errors
+    ///
+    /// [`crate::uncertain::UncertainError::Plain`] for a half angle that the plain call refuses.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cones::cone_lateral_to_base_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let a = Measured::new(core::f64::consts::FRAC_PI_6, 0.01).unwrap();
+    /// let f = cone_lateral_to_base_u(a).unwrap();
+    /// assert!((f.value - 0.5).abs() < 1e-15);
+    /// // d sin(a) / da = cos(a)
+    /// assert!((f.std_dev - 0.01 * 3.0_f64.sqrt() / 2.0).abs() < 1e-12);
+    /// ```
+    cone_lateral_to_base_u, cone_lateral_to_base_propagate, 1,
+    cone_lateral_to_base, grad_base, half_angle_limits, [half_angle]
+}
+
+uncertain_fn! {
+    /// [`cone_lateral_to_lateral`] with an uncertain half angle (radians).
+    ///
+    /// Limits and errors as for [`cone_lateral_to_base_u`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cones::cone_lateral_to_lateral_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let a = Measured::new(core::f64::consts::FRAC_PI_6, 0.01).unwrap();
+    /// let f = cone_lateral_to_lateral_u(a).unwrap();
+    /// assert!((f.value - 0.5).abs() < 1e-15);
+    /// assert!(f.warning.is_none());
+    /// ```
+    cone_lateral_to_lateral_u, cone_lateral_to_lateral_propagate, 1,
+    cone_lateral_to_lateral, grad_lateral, half_angle_limits, [half_angle]
+}
+
+uncertain_fn! {
+    /// [`frustum_end_to_lateral`] with uncertain lengths `r_end`, `r_other`, `h`.
+    ///
+    /// A warning `near_limit` names the first length that, plus or minus 2 standard
+    /// deviations, reaches 0. There is no seam and no jump.
+    ///
+    /// # Errors
+    ///
+    /// [`crate::uncertain::UncertainError::Plain`] for a length that the plain call refuses.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cones::frustum_end_to_lateral_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = frustum_end_to_lateral_u(m(1.0_f64), m(1.0), m(1.0)).unwrap();
+    /// assert!((f.value - (5.0_f64.sqrt() - 1.0) / 2.0).abs() < 1e-14);
+    /// assert!(f.std_dev > 0.0);
+    /// ```
+    frustum_end_to_lateral_u, frustum_end_to_lateral_propagate, 3,
+    frustum_end_to_lateral, grad_end_to_lateral, frustum_limits, [r_end, r_other, h]
+}
+
+uncertain_fn! {
+    /// [`frustum_lateral_to_end`] with uncertain lengths `r_end`, `r_other`, `h`.
+    ///
+    /// Limits and errors as for [`frustum_end_to_lateral_u`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cones::frustum_lateral_to_end_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = Measured::exact;
+    /// let f = frustum_lateral_to_end_u(m(1.0_f64), m(1.0), m(1.0)).unwrap();
+    /// assert_eq!(f.std_dev, 0.0);
+    /// ```
+    frustum_lateral_to_end_u, frustum_lateral_to_end_propagate, 3,
+    frustum_lateral_to_end, grad_lateral_to_end, frustum_limits, [r_end, r_other, h]
+}

@@ -68,6 +68,7 @@ pub mod relations;
 pub mod sphere_views;
 pub mod strips_2d;
 pub mod tubes_2d;
+pub mod uncertain;
 
 pub use batch::BatchError;
 pub use batch::batch_kernel;

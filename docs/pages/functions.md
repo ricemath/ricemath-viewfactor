@@ -475,3 +475,18 @@ These functions take slices and write one result for each element. Each result h
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Uncertain numbers (Rust)
+
+In Rust, each function of `cylinder_enclosure`, `disk_pairs` and `cones` that is listed below has a form with the ending `_u`. It takes one `Measured` (value and standard deviation) for each real input, in the order of the plain function, and gives a value, a standard deviation and an optional warning. The value has the bits of the plain result. The ending `_propagate` gives the same with arrays, an optional correlation matrix and the full gradient. The plain functions do not change.
+
+The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range: a length reaches 0, a half angle reaches 0 or pi/2, `r_inner` reaches `r_outer` or the other way round (`r_inner` may be 0). The result is complete. None of these functions has a jump or a seam, so no output is unavailable.
+
+- `cylinder_end_to_end_u`, `cylinder_end_to_side_u`, `cylinder_side_to_end_u`, `cylinder_side_to_self_u`: inputs `r`, `h`.
+- `coaxial_cylinders_outer_to_inner_u`, `coaxial_cylinders_inner_to_outer_u`, `coaxial_cylinders_outer_to_self_u`, `coaxial_cylinders_outer_to_end_u`: inputs `r_inner`, `r_outer`, `l`.
+- `coaxial_disks_u`: inputs `r1`, `r2`, `h`.
+- `disk_to_coaxial_annulus_u`: inputs `r1`, `r_inner`, `r_outer`, `h`.
+- `annulus_to_coaxial_disk_u`: inputs `r_inner`, `r_outer`, `r2`, `h`.
+- `annulus_to_coaxial_annulus_u`: inputs `r1_inner`, `r1_outer`, `r2_inner`, `r2_outer`, `h`.
+- `cone_lateral_to_base_u`, `cone_lateral_to_lateral_u`: input `half_angle`.
+- `frustum_end_to_lateral_u`, `frustum_lateral_to_end_u`: inputs `r_end`, `r_other`, `h`.
