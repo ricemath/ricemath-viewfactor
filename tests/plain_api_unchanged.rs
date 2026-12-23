@@ -18,6 +18,11 @@ fn signatures(root: &Path) -> Fallible<BTreeMap<String, String>> {
             continue;
         }
         let module = path.file_stem().ok_or("no module")?.to_string_lossy();
+        // The uncertain forms are new items, not plain functions: they are pinned by
+        // tests/uncertain_u.rs.
+        if module == "uncertain" {
+            continue;
+        }
         let source = fs::read_to_string(&path)?;
         // Float's required methods are public through its sealed public trait.
         let public = if module == "float" {
@@ -39,6 +44,9 @@ fn signatures(root: &Path) -> Fallible<BTreeMap<String, String>> {
                     .ok_or("unterminated signature")?;
                 let declaration = rest.get(..end).ok_or("bad signature")?;
                 let name = declaration.split(['<', '(']).next().ok_or("no name")?;
+                if name.starts_with('$') {
+                    continue;
+                }
                 out.insert(
                     format!("rust|{module}::{name}"),
                     compact(&format!("fn {declaration}")),
