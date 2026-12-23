@@ -147,6 +147,26 @@ small or distant targets and thin annuli can lose precision through cancellation
 Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product and
 prevents an architecture from fusing the operations into a fused multiply-add (FMA).
 
+## Uncertainty
+
+A plain call is unchanged. To add an uncertainty to an input, give the `U` form a `Measured{Value, StdDev}`
+for each input, in the order of the plain function: `FU(Measured{a, ua}, Measured{b, ub})` for `F(a, b)`. The
+`Propagate` form takes slices of values and standard deviations and an optional correlation matrix (nil is the
+identity). Both return a `Result` with `Value`, `StdDev`, `Gradient`, `Warning` and `Err`. `Value` has the bits
+of the plain result. `StdDev` 0 is an exact input; all inputs exact give `StdDev` 0.
+
+The output variance is the sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]`. A nominal value outside the
+range is an error, as in the plain call. When the nominal value plus or minus 2 standard deviations leaves the
+range of an input, the call returns the full result with a nil error and `Warning` set to
+`near_limit: <input>`; `String` shows it. `errors.As` reads `*BadStdDevError`, `*BadCorrelationError` and
+`*UnavailableError`; the causes and input names are those of `src/uncertain.rs`.
+
+This release has the forms for the functions of `docs/uncertainty-scope.md` that have no seam: the cones and
+frusta, `CoaxialDisks`, the cylinder enclosure views `CylinderEndToEnd` to `CylinderSideToSelf`, the element
+views to a rectangle, a coaxial disk and a sphere, `ParallelRectanglesOffset`, `ParallelRectangles`,
+`PerpendicularRectangles`, the sphere views (not the annulus), the strips and the tubes.
+`ParallelRectanglesOffsetU` takes `MeasuredRect` bounds. The other functions follow in later tasks.
+
 ## Tests
 
 Run `tools/gate.sh` from the repository root. Go tests replay `tests/fixtures/values.tsv` and
