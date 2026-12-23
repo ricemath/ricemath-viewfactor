@@ -30,7 +30,7 @@ def main(argv: list[str]) -> int:
         "licence": '<license type="expression">MIT OR Apache-2.0</license>' in spec,
         "readme": "<readme>README.md</readme>" in spec and "README.md" in names,
         "repository": 'url="https://github.com/ricemath/ricemath-viewfactor"' in spec,
-        "project url": "<projectUrl>https://ricemath.com</projectUrl>" in spec,
+        "project url": "<projectUrl>https://ricemath.com/</projectUrl>" in spec,
         "no dependency": "<dependency " not in spec,
         "documentation": "lib/net10.0/RiceMath.Viewfactor.xml" in names,
         "native library": any(
