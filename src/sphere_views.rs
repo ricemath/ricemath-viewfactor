@@ -350,7 +350,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = sphere_to_coaxial_disk_u(m(1.0), m(1.5)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = sphere_to_coaxial_disk(1.0, 1.5).unwrap();
+    /// let g = sphere_to_coaxial_disk::<f64>(1.0, 1.5).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     sphere_to_coaxial_disk_u, sphere_to_coaxial_disk_propagate, 2,
@@ -388,7 +388,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = sphere_to_rectangle_corner_u(m(1.0), m(2.0), m(1.5)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = sphere_to_rectangle_corner(1.0, 2.0, 1.5).unwrap();
+    /// let g = sphere_to_rectangle_corner::<f64>(1.0, 2.0, 1.5).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     sphere_to_rectangle_corner_u, sphere_to_rectangle_corner_propagate, 3,
@@ -424,7 +424,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = concentric_spheres_u(m(1.0), m(2.0)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = concentric_spheres(1.0, 2.0).unwrap();
+    /// let g = concentric_spheres::<f64>(1.0, 2.0).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     concentric_spheres_u, concentric_spheres_propagate, 2,
@@ -473,7 +473,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = sphere_to_parallel_rectangle_offset_u(m(-1.0), m(2.0), m(-0.5), m(1.5), m(1.2)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = sphere_to_parallel_rectangle_offset(-1.0, 2.0, -0.5, 1.5, 1.2).unwrap();
+    /// let g = sphere_to_parallel_rectangle_offset::<f64>(-1.0, 2.0, -0.5, 1.5, 1.2).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     sphere_to_parallel_rectangle_offset_u, sphere_to_parallel_rectangle_offset_propagate, 5,
@@ -510,7 +510,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = sphere_to_coaxial_annulus_u(m(0.5), m(1.0), m(1.5)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = sphere_to_coaxial_annulus(0.5, 1.0, 1.5).unwrap();
+    /// let g = sphere_to_coaxial_annulus::<f64>(0.5, 1.0, 1.5).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     sphere_to_coaxial_annulus_u, sphere_to_coaxial_annulus_propagate, 3,

@@ -309,7 +309,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = crossed_strings_u(m(3.0), m(2.0), m(1.0)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = crossed_strings(3.0, 2.0, 1.0).unwrap();
+    /// let g = crossed_strings::<f64>(3.0, 2.0, 1.0).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     crossed_strings_u, crossed_strings_propagate, 3,
@@ -345,7 +345,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = parallel_strips_u(m(1.0), m(1.5)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = parallel_strips(1.0, 1.5).unwrap();
+    /// let g = parallel_strips::<f64>(1.0, 1.5).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     parallel_strips_u, parallel_strips_propagate, 2,
@@ -390,7 +390,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = strips_common_edge_u(m(1.0), m(2.0), m(1.0)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = strips_common_edge(1.0, 2.0, 1.0).unwrap();
+    /// let g = strips_common_edge::<f64>(1.0, 2.0, 1.0).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     strips_common_edge_u, strips_common_edge_propagate, 3,
@@ -434,7 +434,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = parallel_strips_offset_u(m(1.0), m(2.0), m(0.5), m(1.5)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = parallel_strips_offset(1.0, 2.0, 0.5, 1.5).unwrap();
+    /// let g = parallel_strips_offset::<f64>(1.0, 2.0, 0.5, 1.5).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     parallel_strips_offset_u, parallel_strips_offset_propagate, 4,

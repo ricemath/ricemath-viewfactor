@@ -377,7 +377,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = parallel_cylinders_u(m(1.0), m(3.0)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = parallel_cylinders(1.0, 3.0).unwrap();
+    /// let g = parallel_cylinders::<f64>(1.0, 3.0).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     parallel_cylinders_u, parallel_cylinders_propagate, 2,
@@ -410,7 +410,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = concentric_cylinders_u(m(1.0), m(2.0)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = concentric_cylinders(1.0, 2.0).unwrap();
+    /// let g = concentric_cylinders::<f64>(1.0, 2.0).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     concentric_cylinders_u, concentric_cylinders_propagate, 2,
@@ -447,7 +447,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = plane_to_tube_row_u(m(1.0), m(2.5)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = plane_to_tube_row(1.0, 2.5).unwrap();
+    /// let g = plane_to_tube_row::<f64>(1.0, 2.5).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     plane_to_tube_row_u, plane_to_tube_row_propagate, 2,
@@ -491,7 +491,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = strip_to_cylinder_u(m(1.0), m(-1.0), m(2.0), m(3.0)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = strip_to_cylinder(1.0, -1.0, 2.0, 3.0).unwrap();
+    /// let g = strip_to_cylinder::<f64>(1.0, -1.0, 2.0, 3.0).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     strip_to_cylinder_u, strip_to_cylinder_propagate, 4,
@@ -539,7 +539,7 @@ uncertain_fn! {
     /// let m = |v: f64| Measured::new(v, 0.001 * v.abs()).unwrap();
     /// let f = parallel_cylinders_unequal_u(m(1.0), m(2.0), m(4.0)).unwrap();
     /// assert!(f.std_dev > 0.0 && f.std_dev.is_finite());
-    /// let g = parallel_cylinders_unequal(1.0, 2.0, 4.0).unwrap();
+    /// let g = parallel_cylinders_unequal::<f64>(1.0, 2.0, 4.0).unwrap();
     /// assert_eq!(f.value.to_bits(), g.to_bits());
     /// ```
     parallel_cylinders_unequal_u, parallel_cylinders_unequal_propagate, 3,
