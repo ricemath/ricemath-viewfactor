@@ -176,12 +176,14 @@ static void replay(const char *path) {
   }
   if (fgets(line, sizeof line, f) == NULL) {
     CHECK(0, "reference file is not empty");
+    (void)fclose(f);
+    return;
   }
   while (fgets(line, sizeof line, f) != NULL) {
     char *field[5];
-    double x[MAXN];
-    double u[MAXN];
-    double g[MAXN];
+    double x[MAXN] = {0};
+    double u[MAXN] = {0};
+    double g[MAXN] = {0};
     if (split_row(line, field) < 4) {
       continue;
     }
