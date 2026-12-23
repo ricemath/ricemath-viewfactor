@@ -12,6 +12,7 @@ Usage:
   python3 -I csharp/tools/check_nuget_workflow.py --self-test
 """
 
+import importlib.util
 import pathlib
 import re
 import sys
@@ -118,17 +119,14 @@ def self_test() -> int:
 
 
 def main(argv: list[str]) -> int:
-    """Check one file, or run the self-test."""
-    if argv == ["--self-test"]:
-        return self_test()
-    if len(argv) != 1:
-        print("usage: check_nuget_workflow.py FILE | --self-test", file=sys.stderr)
-        return 2
-    path = pathlib.Path(argv[0])
-    errors = check_text(str(path), path.read_text(encoding="utf-8"))
-    for error in errors:
-        print(error, file=sys.stderr)
-    return 1 if errors else 0
+    """Run the shared driver of tools/check_npm_workflow.py with the NuGet rules."""
+    shared_path = pathlib.Path(__file__).resolve().parents[2] / "tools" / "check_npm_workflow.py"
+    spec = importlib.util.spec_from_file_location("check_npm_workflow", shared_path)
+    shared = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(shared)
+    shared.check_text = check_text
+    shared.self_test = self_test
+    return shared.main(argv)
 
 
 if __name__ == "__main__":
