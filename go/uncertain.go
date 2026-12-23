@@ -73,6 +73,11 @@ type kernel struct {
 	names  []string
 	grad   func(x []float64) []float64
 	limits func(x []float64) [][2]float64
+	// seams lists the places where the formula changes; side gives the gradient of the
+	// formula with the chosen side of each seam (see uncertain_seam.go). No function of the
+	// library has a seam that is a corner or a jump, so both are nil for them.
+	seams []seamSpec
+	side  func(x []float64, choice []int) []float64
 }
 
 func checkCorr(r [][]float64, n int) error {
@@ -278,6 +283,7 @@ func (a dual) sqrt() dual {
 	return a.chain(s, 0.5/s)
 }
 func (a dual) atan() dual { return a.chain(math.Atan(a.v), 1/(1+a.v*a.v)) }
+func (a dual) asin() dual { return a.chain(math.Asin(a.v), 1/math.Sqrt(1-a.v*a.v)) }
 func (a dual) ln() dual   { return a.chain(math.Log(a.v), 1/a.v) }
 func (a dual) sin() dual  { return a.chain(math.Sin(a.v), math.Cos(a.v)) }
 func (a dual) cos() dual  { return a.chain(math.Cos(a.v), -math.Sin(a.v)) }
