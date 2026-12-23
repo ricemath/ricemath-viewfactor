@@ -123,12 +123,9 @@ unsafe fn go<T: Float, const N: usize>(
         }
     }
     // SAFETY: value and std_dev are non-null and valid for N elements.
-    let (x, u) = unsafe {
-        (
-            io.value.cast::<[T; N]>().read(),
-            io.std_dev.cast::<[T; N]>().read(),
-        )
-    };
+    let x = unsafe { io.value.cast::<[T; N]>().read() };
+    // SAFETY: std_dev is non-null and valid for N elements.
+    let u = unsafe { io.std_dev.cast::<[T; N]>().read() };
     let matrix = if io.corr.is_null() {
         None
     } else {
@@ -155,14 +152,15 @@ unsafe fn go<T: Float, const N: usize>(
         Err(e) => write_detail(error_detail(&e, names, plain), io.detail),
         Ok(p) => {
             let note = note_of(&p, names);
-            // SAFETY: the outputs were checked non-null; out_grad is null or valid for N elements.
-            unsafe {
-                io.out_value.write(p.output.value);
-                io.out_std_dev.write(p.output.std_dev);
-                io.out_note.write(note);
-                if !io.out_grad.is_null() {
-                    io.out_grad.cast::<[T; N]>().write(p.gradient);
-                }
+            // SAFETY: out_value was checked non-null; the caller guarantees one aligned write.
+            unsafe { io.out_value.write(p.output.value) };
+            // SAFETY: out_std_dev was checked non-null; the caller guarantees one aligned write.
+            unsafe { io.out_std_dev.write(p.output.std_dev) };
+            // SAFETY: out_note was checked non-null; the caller guarantees one aligned write.
+            unsafe { io.out_note.write(note) };
+            if !io.out_grad.is_null() {
+                // SAFETY: out_grad is non-null and valid for N elements.
+                unsafe { io.out_grad.cast::<[T; N]>().write(p.gradient) };
             }
             write_detail(crate::EMPTY_DETAIL, io.detail)
         }
