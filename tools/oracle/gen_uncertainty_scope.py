@@ -34,11 +34,11 @@ SEAMS = {
         "E1: each corner x=0 or y=0 uses zero; otherwise signed absolute coordinates"
     ),
     "element_to_perpendicular_rectangle_offset": "E2: y corner=0; z0=0 is a domain boundary",
-    "element_to_parallel_disk_offset": "E3: max(r,h,e) ties; E4: h=e in offset_parts; E5: h*h+e*e-r*r=0",
+    "element_to_parallel_disk_offset": ("E3: max(r,h,e) ties; E4: h=e; E5: h*h+e*e-r*r=0"),
     "element_to_parallel_annulus_offset": (
         "E3: max(r_outer,h,e) ties; E4: h=e; E6/E7: ai=0 or ao=0 selects straddling branch"
     ),
-    "perpendicular_rectangles_offset": "O1: max extent ties; O2: corner r=0 or q=0, removable singularities",
+    "perpendicular_rectangles_offset": "O1: max ties; O2: corner r=0 or q=0",
     "sphere_to_coaxial_annulus": "S1: h=r_outer scale tie",
 }
 

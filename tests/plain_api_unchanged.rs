@@ -149,10 +149,17 @@ fn replay_bits(data: &str) -> Fallible<()> {
             .parse::<u32>()
             .unwrap_or(0);
         let actual = match kind {
-            "f64" => format!("{:016x}", call(name, args, shields)?.to_bits()),
+            "f64" => format!(
+                "{:016x}",
+                call(name, args, shields)
+                    .map_err(|e| format!("{name}: {e}"))?
+                    .to_bits()
+            ),
             "f32" => format!(
                 "{:08x}",
-                call(name, args.map(f32::from_f64), shields)?.to_bits()
+                call(name, args.map(f32::from_f64), shields)
+                    .map_err(|e| format!("{name}: {e}"))?
+                    .to_bits()
             ),
             _ => return Err(format!("{name}: unknown type {kind}").into()),
         };
@@ -166,8 +173,17 @@ fn replay_bits(data: &str) -> Fallible<()> {
     if count.is_empty() {
         return Err("no result pins".into());
     }
-    for ((name, kind), count) in count {
-        assert!(count >= 3, "{name} {kind}: fewer than three points");
+    for line in data.lines().filter(|s| s.starts_with("rust|")) {
+        let mut parts = line.split('|').skip(1);
+        let name = parts.next().ok_or("no pinned function")?;
+        let signature = parts.next().ok_or("no pinned signature")?;
+        if signature.contains("Result<T,Error>") && !signature.contains(['&', '[']) {
+            for kind in ["f64", "f32"] {
+                if count.get(&(name, kind)).copied().unwrap_or(0) < 3 {
+                    return Err(format!("{name} {kind}: fewer than three result points").into());
+                }
+            }
+        }
     }
     Ok(())
 }
@@ -189,3 +205,22 @@ fn result_checker_names_changed_function() -> Fallible<()> {
 }
 
 include!("data/plain_dispatch.rs");
+
+#[test]
+fn missing_result_pins_name_function() -> Fallible<()> {
+    let data = fs::read_to_string("tests/data/plain_api.txt")?;
+    let prefix = "bits|rectangle_pairs::parallel_rectangles|f32|";
+    let missing = data
+        .lines()
+        .filter(|s| !s.starts_with(prefix))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let err = replay_bits(&missing)
+        .err()
+        .ok_or("accepted missing results")?;
+    assert!(
+        err.to_string()
+            .contains("rectangle_pairs::parallel_rectangles")
+    );
+    Ok(())
+}
