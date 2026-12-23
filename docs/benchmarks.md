@@ -63,3 +63,34 @@ These measurements do not cover invalid inputs or their scalar fallback cost.
 The gate runs the two document tests in `benches/batch.rs`.
 They check the table header, all 18 rows, three positive times in each row,
 the repeat command, and the README feature switch and bit guarantee.
+
+## Plain scalar calls
+
+Baseline source head: `73255ff996a7b40b7e1d048b6b91997a7e5a49f2`.
+Measured 2026-12-23 with rustc 1.100.1, default release optimization,
+using `benches/plain_calls.rs`. These three representative common operations cover
+opposed rectangles, opposed disks, and reversal by reciprocity. The repository
+has no call-frequency telemetry, so this selection is not a measured usage ranking.
+No uncertainty interface is present at this head.
+
+| Plain function | f64 ns/call | f32 ns/call |
+|---|---:|---:|
+| parallel_rectangles | 128.017 | 89.477 |
+| coaxial_disks | 22.211 | 19.098 |
+| reciprocity | 15.674 | 14.409 |
+
+Repeat with:
+
+```sh
+nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls -- --test --ignored --nocapture
+```
+
+Each function and type gets a warm-up call and seven samples of 100000 calls.
+The table reports the median elapsed sample time divided by the call count.
+Every argument and result passes through `black_box` on every call. The timed
+region includes validation, the Result success check, loop and black_box overhead;
+it excludes setup, allocation, sorting and output. Rectangles and disks use
+lengths `(1, 2, 1)`; reciprocity uses `(f12, a1, a2) = (0.5, 1, 2)`.
+The same inputs repeat within a sample. System load and clock changes affect
+the result; these numbers are a baseline, not a speed guarantee. Normal tests
+skip the timing test.
