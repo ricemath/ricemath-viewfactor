@@ -1,3 +1,0 @@
-VIEWF-UNCERTAIN-07-GO-2: lint fixes, gate green
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
