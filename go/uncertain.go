@@ -145,6 +145,13 @@ func toF64[T Float](v []T) []float64 {
 // propagate is the core: value from the plain call, gradient from the kernel,
 // variance sum g[i] g[j] u[i] u[j] r[i][j] (r is the identity when corr is nil).
 func propagate[T Float](k kernel, plain func() (T, error), x, u []T, corr [][]T) (Result[T], error) {
+	return propagateSeams(k, nil, plain, x, u, corr)
+}
+
+// propagateSeams is propagate with the seam rules of ss (nil: no seam). No function of the
+// library has a seam that is a corner or a jump: the docs/uncertainty-scope.md table lists
+// only seams with a step of 0 and equal slopes.
+func propagateSeams[T Float](k kernel, ss *seamSet, plain func() (T, error), x, u []T, corr [][]T) (Result[T], error) {
 	fail := func(err error) (Result[T], error) { return Result[T]{Err: err}, err }
 	n := len(k.names)
 	if len(x) != n || len(u) != n {
@@ -182,11 +189,19 @@ func propagate[T Float](k kernel, plain func() (T, error), x, u []T, corr [][]T)
 	if math.IsNaN(std) || math.IsInf(std, 0) {
 		return fail(&UnavailableError{"the standard deviation is not finite"})
 	}
+	warning := nearLimit(k, xf, uf)
+	if ss != nil {
+		var err error
+		if g, std, warning, err = ss.finish(xf, uf, r, g, std, warning); err != nil {
+			nan := T(math.NaN())
+			return Result[T]{Value: nan, StdDev: nan, Err: err}, err
+		}
+	}
 	res := Result[T]{Value: v, StdDev: T(std), Gradient: make([]T, n)}
 	for i := range n {
 		res.Gradient[i] = T(g[i])
 	}
-	res.Warning = nearLimit(k, xf, uf)
+	res.Warning = warning
 	return res, nil
 }
 
@@ -278,6 +293,7 @@ func (a dual) sqrt() dual {
 	return a.chain(s, 0.5/s)
 }
 func (a dual) atan() dual { return a.chain(math.Atan(a.v), 1/(1+a.v*a.v)) }
+func (a dual) asin() dual { return a.chain(math.Asin(a.v), 1/math.Sqrt(1-a.v*a.v)) }
 func (a dual) ln() dual   { return a.chain(math.Log(a.v), 1/a.v) }
 func (a dual) sin() dual  { return a.chain(math.Sin(a.v), math.Cos(a.v)) }
 func (a dual) cos() dual  { return a.chain(math.Cos(a.v), -math.Sin(a.v)) }

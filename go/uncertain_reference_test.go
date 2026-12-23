@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"math"
 	"os"
-	"sort"
 	"strconv"
 	"strings"
 	"testing"
@@ -100,6 +99,44 @@ var uncertainEntries = map[string]entry{
 			return ParallelRectanglesOffsetU(MeasuredRect[float64]{m[0], m[1], m[2], m[3]}, MeasuredRect[float64]{m[4], m[5], m[6], m[7]}, m[8])
 		},
 	},
+	"disk_to_coaxial_annulus": e4(DiskToCoaxialAnnulus[float64], DiskToCoaxialAnnulusPropagate[float64], DiskToCoaxialAnnulusU[float64]),
+	"annulus_to_coaxial_disk": e4(AnnulusToCoaxialDisk[float64], AnnulusToCoaxialDiskPropagate[float64], AnnulusToCoaxialDiskU[float64]),
+	"annulus_to_coaxial_annulus": e5(AnnulusToCoaxialAnnulus[float64], AnnulusToCoaxialAnnulusPropagate[float64],
+		AnnulusToCoaxialAnnulusU[float64]),
+	"element_to_parallel_rectangle_offset": e5(ElementToParallelRectangleOffset[float64], ElementToParallelRectangleOffsetPropagate[float64],
+		ElementToParallelRectangleOffsetU[float64]),
+	"element_to_perpendicular_rectangle_offset": e5(ElementToPerpendicularRectangleOffset[float64],
+		ElementToPerpendicularRectangleOffsetPropagate[float64], ElementToPerpendicularRectangleOffsetU[float64]),
+	"element_to_parallel_disk_offset": e3(ElementToParallelDiskOffset[float64], ElementToParallelDiskOffsetPropagate[float64],
+		ElementToParallelDiskOffsetU[float64]),
+	"element_to_parallel_annulus_offset": e4(ElementToParallelAnnulusOffset[float64], ElementToParallelAnnulusOffsetPropagate[float64],
+		ElementToParallelAnnulusOffsetU[float64]),
+	"coaxial_cylinders_outer_to_inner": e3(CoaxialCylindersOuterToInner[float64], CoaxialCylindersOuterToInnerPropagate[float64],
+		CoaxialCylindersOuterToInnerU[float64]),
+	"coaxial_cylinders_inner_to_outer": e3(CoaxialCylindersInnerToOuter[float64], CoaxialCylindersInnerToOuterPropagate[float64],
+		CoaxialCylindersInnerToOuterU[float64]),
+	"coaxial_cylinders_outer_to_self": e3(CoaxialCylindersOuterToSelf[float64], CoaxialCylindersOuterToSelfPropagate[float64],
+		CoaxialCylindersOuterToSelfU[float64]),
+	"coaxial_cylinders_outer_to_end": e3(CoaxialCylindersOuterToEnd[float64], CoaxialCylindersOuterToEndPropagate[float64],
+		CoaxialCylindersOuterToEndU[float64]),
+	"sphere_to_coaxial_annulus": e3(SphereToCoaxialAnnulus[float64], SphereToCoaxialAnnulusPropagate[float64], SphereToCoaxialAnnulusU[float64]),
+	"reciprocity":               e3(Reciprocity[float64], ReciprocityPropagate[float64], ReciprocityU[float64]),
+	"two_surface_exchange":      e5(TwoSurfaceExchange[float64], TwoSurfaceExchangePropagate[float64], TwoSurfaceExchangeU[float64]),
+	"reradiating_exchange":      e5(ReradiatingExchange[float64], ReradiatingExchangePropagate[float64], ReradiatingExchangeU[float64]),
+	"shielded_plates_exchange": {
+		plain: func(x []float64) (float64, error) { return ShieldedPlatesExchange(x[0], x[1], x[2], 2) },
+		prop: func(x, u []float64, c [][]float64) (res, error) {
+			return ShieldedPlatesExchangePropagate(x, u, c, 2)
+		},
+		u: func(m []meas) (res, error) { return ShieldedPlatesExchangeU(m[0], m[1], m[2], 2) },
+	},
+}
+
+func e5(p func(a, b, c, d, e float64) (float64, error), pr propFn, f func(a, b, c, d, e meas) (res, error)) entry {
+	return entry{
+		func(x []float64) (float64, error) { return p(x[0], x[1], x[2], x[3], x[4]) }, pr,
+		func(m []meas) (res, error) { return f(m[0], m[1], m[2], m[3], m[4]) },
+	}
 }
 
 type refRow struct {
@@ -144,13 +181,12 @@ func referenceTable(t *testing.T) []refRow {
 
 func near(a, b float64) bool { return math.Abs(a-b) <= 1e-9*math.Abs(b)+1e-14 }
 
-func TestUncertainReferenceSmooth(t *testing.T) {
-	missing := map[string]bool{}
+func TestUncertainReferenceAll(t *testing.T) {
 	checked := 0
 	for _, r := range referenceTable(t) {
 		e, ok := uncertainEntries[r.name]
 		if !ok {
-			missing[r.name] = true
+			t.Errorf("%s: no Go form: every row of the table must be replayed", r.name)
 			continue
 		}
 		got, err := e.prop(r.x, r.u, nil)
@@ -167,15 +203,8 @@ func TestUncertainReferenceSmooth(t *testing.T) {
 		}
 		checked++
 	}
-	names := make([]string, 0, len(missing))
-	for n := range missing {
-		names = append(names, n)
-	}
-	sort.Strings(names)
-	t.Logf("rows checked: %d; functions of the table with no Go form yet (task 2 of 3 removes this allowance): %s",
-		checked, strings.Join(names, " "))
-	if checked == 0 {
-		t.Fatal("no row replayed")
+	if checked != len(referenceTable(t)) {
+		t.Fatalf("%d rows replayed of %d", checked, len(referenceTable(t)))
 	}
 }
 
