@@ -7,6 +7,7 @@ Normal tests never invoke this generator or write the data.
 
 import argparse
 import csv
+import json
 import re
 import subprocess
 import tempfile
@@ -131,14 +132,20 @@ def generate():
                     prefix = f'bits|{module}::{name}|{kind}|{",".join(args)}|'
                     driver.append(f'println!("{prefix}{{:{fmt}}}", call("{module}::{name}", [{", ".join(floats)}], {shields})?.to_bits());')
     driver += ["Ok(())", "}"]
-    subprocess.run(["nice", "-n", "10", "cargo", "build", "--offline", "--locked", "-j", "2"],
-                   cwd=ROOT, check=True)
+    build = subprocess.run(["nice", "-n", "10", "cargo", "build", "--offline", "--locked",
+                            "-j", "2", "--message-format=json"], cwd=ROOT, check=True,
+                           capture_output=True, text=True)
+    artifacts = [json.loads(line) for line in build.stdout.splitlines() if line.startswith("{")]
+    libraries = [Path(file) for item in artifacts if item.get("reason") == "compiler-artifact"
+                 for file in item["filenames"] if file.endswith(".rlib")]
+    library = next(path for path in libraries if path.name.startswith("libricemath_viewfactor"))
+    search = [arg for path in sorted({p.parent for p in libraries}) for arg in ("-L", str(path))]
     with tempfile.TemporaryDirectory() as tmp:
         source = Path(tmp) / "plain.rs"
         binary = Path(tmp) / "plain"
         source.write_text("\n".join(driver))
-        subprocess.run(["rustc", "--edition=2024", str(source), "-L", str(ROOT / "target/debug/deps"),
-                        "--extern", f"ricemath_viewfactor={ROOT}/target/debug/libricemath_viewfactor.rlib",
+        subprocess.run(["rustc", "--edition=2024", str(source), *search,
+                        "--extern", f"ricemath_viewfactor={library}",
                         "-o", str(binary)], check=True)
         bits = subprocess.run([str(binary)], capture_output=True, text=True, check=True).stdout
     (ROOT / "tests/data/plain_dispatch.rs").write_text(code)
