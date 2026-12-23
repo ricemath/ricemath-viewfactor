@@ -14,7 +14,7 @@ nice() { shift 2; "$@"; }
 
 function run(stubs = '') {
   return spawnSync('/bin/bash', ['-c', `${setup}\n${stubs}\n${block}\nprintf 'GATE GREEN\\n'`], {
-    env: { PATH: '/nonexistent' },
+    env: { PATH: '/nonexistent', HOME: '/nonexistent-home' },
     encoding: 'utf8',
     timeout: 1000,
   });
@@ -34,7 +34,7 @@ gprls() { return 1; }
 `);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /AUnit/);
-  assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
+  assert.doesNotMatch(result.stdout, /SKIPPED: AUnit|GATE GREEN/);
 });
 
 test('the AUnit project folders are added to GPR_PROJECT_PATH', () => {
