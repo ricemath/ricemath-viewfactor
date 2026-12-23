@@ -219,7 +219,10 @@ fn grad_lateral(x: &[f64; 1]) -> [f64; 1] {
 
 /// `(F(end to lateral), (r_end + r_other) * slant)` with derivatives.
 fn frustum_parts_d(x: &[f64; 3]) -> (D<3>, D<3>) {
-    let (r_end, r_other, h) = (D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2));
+    frustum_parts_of(D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2))
+}
+
+fn frustum_parts_of(r_end: D<3>, r_other: D<3>, h: D<3>) -> (D<3>, D<3>) {
     let dr = r_end - r_other;
     let slant = (h * h + dr * dr).sqrt();
     (
@@ -236,6 +239,13 @@ fn grad_lateral_to_end(x: &[f64; 3]) -> [f64; 3] {
     let (e, lateral) = frustum_parts_d(x);
     let r_end = D::<3>::var(x[0], 0);
     (r_end * r_end * e / lateral).g
+}
+
+fn grad_lateral_to_lateral(x: &[f64; 3]) -> [f64; 3] {
+    let (r1, r2, h) = (D::<3>::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2));
+    let (e1, lateral) = frustum_parts_of(r1, r2, h);
+    let (e2, _) = frustum_parts_of(r2, r1, h);
+    (D::c(1.0) - (r1 * r1 * e1 + r2 * r2 * e2) / lateral).g
 }
 
 fn frustum_limits(_x: &[f64; 3]) -> [(f64, f64); 3] {
@@ -327,4 +337,23 @@ uncertain_fn! {
     /// ```
     frustum_lateral_to_end_u, frustum_lateral_to_end_propagate, 3,
     frustum_lateral_to_end, grad_lateral_to_end, frustum_limits, [r_end, r_other, h]
+}
+
+uncertain_fn! {
+    /// [`frustum_lateral_to_lateral`] with uncertain lengths `r1`, `r2`, `h`.
+    ///
+    /// Limits and errors as for [`frustum_end_to_lateral_u`]. There is no seam and no jump.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::cones::frustum_lateral_to_lateral_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = frustum_lateral_to_lateral_u(m(1.0_f64), m(1.0), m(1.0)).unwrap();
+    /// assert!((f.value - (1.0 - (5.0_f64.sqrt() - 1.0) / 2.0)).abs() < 1e-14);
+    /// assert!(f.std_dev > 0.0);
+    /// ```
+    frustum_lateral_to_lateral_u, frustum_lateral_to_lateral_propagate, 3,
+    frustum_lateral_to_lateral, grad_lateral_to_lateral, frustum_limits, [r1, r2, h]
 }

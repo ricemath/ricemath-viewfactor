@@ -409,6 +409,14 @@ impl<const N: usize> D<N> {
         self.chain(libm::asin(self.v), 1.0 / libm::sqrt(1.0 - self.v * self.v))
     }
 
+    pub(crate) fn atan(self) -> Self {
+        self.chain(libm::atan(self.v), 1.0 / (1.0 + self.v * self.v))
+    }
+
+    pub(crate) fn ln(self) -> Self {
+        self.chain(libm::log(self.v), 1.0 / self.v)
+    }
+
     pub(crate) fn sin(self) -> Self {
         self.chain(libm::sin(self.v), libm::cos(self.v))
     }
