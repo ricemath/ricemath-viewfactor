@@ -191,14 +191,10 @@ func propagateSeams[T Float](k kernel, ss *seamSet, plain func() (T, error), x, 
 	}
 	warning := nearLimit(k, xf, uf)
 	if ss != nil {
-		sg, sstd, sw, err := ss.apply(xf, uf, r, g, std)
-		if err != nil {
+		var err error
+		if g, std, warning, err = ss.finish(xf, uf, r, g, std, warning); err != nil {
 			nan := T(math.NaN())
 			return Result[T]{Value: nan, StdDev: nan, Err: err}, err
-		}
-		g, std = sg, sstd
-		if sw != "" {
-			warning = sw
 		}
 	}
 	res := Result[T]{Value: v, StdDev: T(std), Gradient: make([]T, n)}

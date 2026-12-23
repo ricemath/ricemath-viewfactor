@@ -91,6 +91,18 @@ func (ss *seamSet) apply(x, u []float64, r [][]float64, g []float64, std float64
 	return out, bestStd + step, "near_limit: " + name, nil
 }
 
+// finish applies the seam rules and keeps the input warning when no seam is near.
+func (ss *seamSet) finish(x, u []float64, r [][]float64, g []float64, std float64, warning string) ([]float64, float64, string, error) {
+	sg, sstd, sw, err := ss.apply(x, u, r, g, std)
+	if err != nil {
+		return nil, 0, "", err
+	}
+	if sw == "" {
+		sw = warning
+	}
+	return sg, sstd, sw, nil
+}
+
 // propagateOutputs runs a function with more than one output. An output with a jump has NaN
 // in Value and StdDev and its Err; the other outputs are normal. The call returns an error
 // when there is one output only, or when no output is left.
