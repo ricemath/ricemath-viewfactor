@@ -490,3 +490,9 @@ The warning `near_limit` names the first input whose value, plus or minus 2 stan
 - `annulus_to_coaxial_annulus_u`: inputs `r1_inner`, `r1_outer`, `r2_inner`, `r2_outer`, `h`.
 - `cone_lateral_to_base_u`, `cone_lateral_to_lateral_u`: input `half_angle`.
 - `frustum_end_to_lateral_u`, `frustum_lateral_to_end_u`: inputs `r_end`, `r_other`, `h`.
+
+The functions of `sphere_views`, `strips_2d` and `tubes_2d` have the same forms. None of them has a seam or a jump. Where the slope is infinite at the edge of a range (`d = 2 r`, `s = d`, `d = r1 + r2`), a nominal point inside the range near that edge gives the normal result with `near_limit`; at the edge itself the output is unavailable when an input has a standard deviation above 0.
+
+- `sphere_to_coaxial_disk_u`: inputs `r`, `h`. `sphere_to_rectangle_corner_u`: inputs `a`, `b`, `h`. `concentric_spheres_u`: inputs `r_inner`, `r_outer`. `sphere_to_parallel_rectangle_offset_u`: inputs `x0`, `x1`, `y0`, `y1`, `h`. `sphere_to_coaxial_annulus_u`: inputs `r_inner`, `r_outer`, `h`.
+- `crossed_strings_u`: inputs `crossed`, `uncrossed`, `w1`. `parallel_strips_u`: inputs `w`, `h`. `strips_common_edge_u`: inputs `w1`, `w2`, `angle`. `parallel_strips_offset_u`: inputs `w1`, `w2`, `s`, `h`.
+- `parallel_cylinders_u`: inputs `r`, `d`. `concentric_cylinders_u`: inputs `r_inner`, `r_outer`. `plane_to_tube_row_u`: inputs `d`, `s`. `strip_to_cylinder_u`: inputs `r`, `b1`, `b2`, `c`. `parallel_cylinders_unequal_u`: inputs `r1`, `r2`, `d`.
