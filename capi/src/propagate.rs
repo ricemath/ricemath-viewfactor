@@ -5,7 +5,7 @@
 //! (N values, null skips it), optional `detail`. Results are staged: an output is written only on code 0.
 use crate::{
     Fault, RM_VIEWFACTOR_DETAIL_INDEX, RM_VIEWFACTOR_INVALID_INPUT, RM_VIEWFACTOR_NO_VALUE,
-    RM_VIEWFACTOR_PANIC, RM_VIEWFACTOR_UNKNOWN_ERROR, RmViewfactorErrorDetail, fault_of, null_code,
+    RM_VIEWFACTOR_UNKNOWN_ERROR, RmViewfactorErrorDetail, fault_of, null_code,
 };
 use ricemath_viewfactor::Float;
 use ricemath_viewfactor::uncertain::{Propagated, UncertainError, WarningKind};
@@ -138,7 +138,7 @@ unsafe fn go<T: Float, const N: usize>(
     else {
         return write_detail(
             fail(
-                RM_VIEWFACTOR_PANIC,
+                crate::RM_VIEWFACTOR_PANIC,
                 "",
                 "the library had an internal error",
                 None,
