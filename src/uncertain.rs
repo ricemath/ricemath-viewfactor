@@ -33,6 +33,24 @@ impl<T: Float> Measured<T> {
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN. The value
     /// is not checked here: the function that receives it checks its range.
+    ///
+    /// # Usage
+    ///
+    /// Give the nominal value and its standard deviation in the same unit.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let length = Measured::new(2.0_f64, 0.01).unwrap();
+    /// assert_eq!(length.value(), 2.0);
+    /// assert_eq!(length.std_dev(), 0.01);
+    /// assert!(Measured::new(2.0_f64, -0.01).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::exact`] constructs an input with zero standard deviation.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if !std_dev.is_finite() || std_dev < T::ZERO {
             return Err(UncertainError::BadStdDev { input: "" });
@@ -41,6 +59,24 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact value (standard deviation 0).
+    ///
+    /// # Usage
+    ///
+    /// Use for an input whose uncertainty does not contribute to the output variance.
+    /// The receiving function checks the nominal value's range.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let length = Measured::exact(2.0_f32);
+    /// assert_eq!(length.value(), 2.0);
+    /// assert_eq!(length.std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::new`] constructs an input with a checked standard deviation.
     pub fn exact(value: T) -> Self {
         Self {
             value,
@@ -49,11 +85,43 @@ impl<T: Float> Measured<T> {
     }
 
     /// The nominal value.
+    ///
+    /// # Usage
+    ///
+    /// Read the nominal value supplied to [`Self::new`] or [`Self::exact`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let length = Measured::new(2.0_f64, 0.01).unwrap();
+    /// assert_eq!(length.value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::std_dev`] reads the standard deviation.
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Read the standard deviation in the same unit as [`Self::value`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let length = Measured::new(2.0_f64, 0.01).unwrap();
+    /// assert_eq!(length.std_dev(), 0.01);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::exact`] constructs an input whose standard deviation is zero.
     pub fn std_dev(&self) -> T {
         self.std_dev
     }
