@@ -24,6 +24,7 @@ fn disk<T: Float>(r1: T, r2: T, h: T) -> T {
 }
 
 /// The view factor from a disk of radius `r1` to a coaxial parallel disk of radius `r2`.
+/// Use it for two round plates in a furnace, or a lamp and a round target.
 ///
 /// The disks are parallel, on one axis, at the distance `h`. With `R1 = r1 / h` and
 /// `R2 = r2 / h`, the catalogue form is
@@ -68,6 +69,13 @@ fn disk<T: Float>(r1: T, r2: T, h: T) -> T {
 /// assert!((f - expect).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`disk_to_coaxial_annulus`] when the target has a hole.
+/// [`cylinder_end_to_end`](crate::cylinder_end_to_end) is the case of equal radii. Use
+/// [`element_to_coaxial_disk`](crate::element_to_coaxial_disk) when the source is a small
+/// patch. Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
+///
 /// # See also
 ///
 /// [`disk_to_coaxial_annulus`] removes a central disk from the target.
@@ -81,6 +89,7 @@ pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
 }
 
 /// The view factor from a disk of radius `r1` to a coaxial parallel annulus.
+/// Use it when the target has a hole in the middle.
 ///
 /// The annulus is the ring `r_inner <= rho <= r_outer` in a plane parallel to the source
 /// disk, on the same axis, at the distance `h`. It is the difference of two disks,
@@ -122,6 +131,11 @@ pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
 /// let expect = (3.0 - 5.0_f64.sqrt()) / 2.0;
 /// assert!((f - expect).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// It calls the same maths as [`coaxial_disks`]. Use [`coaxial_disks`] directly when the target
+/// has no hole. Background: [annulus](https://en.wikipedia.org/wiki/Annulus_%28mathematics%29).
 ///
 /// # See also
 ///

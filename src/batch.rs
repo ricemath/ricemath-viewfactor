@@ -51,6 +51,12 @@ impl core::error::Error for BatchError {}
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_viewfactor::batch_kernel()));
 /// ```
 ///
+/// # How it fits
+///
+/// Call it to see which code runs [`concentric_spheres_batch`], [`reciprocity_batch`] and
+/// [`two_surface_exchange_batch`]. Background:
+/// [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
 /// # See also
 /// [`concentric_spheres_batch`], [`reciprocity_batch`], [`two_surface_exchange_batch`].
 #[must_use]
@@ -109,6 +115,12 @@ fn check<const N: usize>(lens: [(&'static str, usize); N]) -> Result<(), BatchEr
 /// assert_eq!(out, [Ok(0.25), Ok(0.0625)]);
 /// ```
 ///
+/// # How it fits
+///
+/// It repeats [`concentric_spheres`]. [`reciprocity_batch`] and
+/// [`two_surface_exchange_batch`] work in the same way. Background: [view
+/// factor](https://en.wikipedia.org/wiki/View_factor).
+///
 /// # See also
 /// [`concentric_spheres`], [`reciprocity_batch`].
 pub fn concentric_spheres_batch<T: Float>(
@@ -141,6 +153,11 @@ pub fn concentric_spheres_batch<T: Float>(
 /// reciprocity_batch(&[1.0_f64], &[1.0], &[4.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(0.25)]);
 /// ```
+///
+/// # How it fits
+///
+/// It repeats [`reciprocity`]. [`concentric_spheres_batch`] works in the
+/// same way. Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
 ///
 /// # See also
 /// [`reciprocity`], [`concentric_spheres_batch`].
@@ -176,6 +193,13 @@ pub fn reciprocity_batch<T: Float>(
 /// two_surface_exchange_batch([&[1.0_f64], &[1.0], &[1.0], &[2.0], &[0.5]], &mut out).unwrap();
 /// assert_eq!(out, [Ok(0.5)]);
 /// ```
+///
+/// # How it fits
+///
+/// It repeats [`two_surface_exchange`], which takes its
+/// f12 from a function such as [`parallel_rectangles`](crate::parallel_rectangles).
+/// [`reciprocity_batch`] works in the same way. Background: [gray
+/// body](https://en.wikipedia.org/wiki/Gray_body).
 ///
 /// # See also
 /// [`two_surface_exchange`], [`reciprocity_batch`].

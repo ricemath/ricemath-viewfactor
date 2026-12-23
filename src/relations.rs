@@ -46,6 +46,12 @@ use crate::float::Float;
 /// assert_eq!(reciprocity(1.0_f64, 1.0, 4.0), Ok(0.25));
 /// ```
 ///
+/// # How it fits
+///
+/// Call it after any function that gives F12 to get the other direction. Use
+/// [`summation_remainder`] when you need the last share of an enclosure instead. Background:
+/// [view factor](https://en.wikipedia.org/wiki/View_factor).
+///
 /// # See also
 ///
 /// [`summation_remainder`] fills a missing contribution from one surface.
@@ -103,6 +109,12 @@ pub fn reciprocity<T: Float>(f12: T, a1: T, a2: T) -> Result<T, Error> {
 /// assert_eq!(summation_remainder(&[0.5_f64, 0.25]), Ok(0.25));
 /// assert_eq!(summation_remainder::<f32>(&[]), Ok(1.0));
 /// ```
+///
+/// # How it fits
+///
+/// Use it after you have found all but one view factor of a surface. Use [`reciprocity`] when
+/// you know the reverse direction instead. Background: [view
+/// factor](https://en.wikipedia.org/wiki/View_factor).
 ///
 /// # See also
 ///

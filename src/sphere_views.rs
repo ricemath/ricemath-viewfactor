@@ -11,6 +11,7 @@ use crate::error::{
 use crate::float::Float;
 
 /// The view factor from a sphere to a coaxial disk of radius `r`.
+/// Use it for a lamp or a heat source and a round target.
 ///
 /// The axis of the disk goes through the center of the sphere. `h` is the distance from
 /// the center to the plane of the disk. The radius of the sphere does not count, and the
@@ -54,6 +55,12 @@ use crate::float::Float;
 /// let f = sphere_to_coaxial_disk(1.0_f64, 1.0).unwrap();
 /// assert!((f - 0.146_446_609_406_726_24).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`element_to_coaxial_disk`](crate::element_to_coaxial_disk) when the source is a small
+/// flat patch. Use [`sphere_to_rectangle_corner`] when the target is a rectangle. Background:
+/// [solid angle](https://en.wikipedia.org/wiki/Solid_angle).
 ///
 /// # See also
 ///
@@ -111,6 +118,12 @@ pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// assert!((f - 1.0 / 24.0).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`sphere_to_coaxial_disk`] for a round target. Use
+/// [`element_to_parallel_rectangle`](crate::element_to_parallel_rectangle) for a small patch
+/// instead of a sphere. Background: [solid angle](https://en.wikipedia.org/wiki/Solid_angle).
+///
 /// # See also
 ///
 /// [`sphere_to_coaxial_disk`] uses a coaxial disk target.
@@ -127,6 +140,7 @@ pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error
 
 /// The view factor from an outer sphere of radius `r_outer` to a concentric inner sphere
 /// of radius `r_inner`.
+/// Use it for a hot ball in a spherical shell.
 ///
 /// The inner sphere sees the outer sphere with view factor 1, so reciprocity gives
 /// `(r_inner / r_outer)^2`. The function evaluates that square in this order:
@@ -163,6 +177,13 @@ pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error
 /// let f = concentric_spheres(1.0_f64, 2.0).unwrap();
 /// assert!((f - 0.25).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`reciprocity`](crate::reciprocity) for other area pairs and
+/// [`summation_remainder`](crate::summation_remainder) for the share that is left. Use
+/// [`concentric_cylinders`](crate::concentric_cylinders) for long pipes. Background:
+/// [sphere](https://en.wikipedia.org/wiki/Sphere).
 ///
 /// # See also
 ///

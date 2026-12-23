@@ -44,6 +44,7 @@ fn d_term<T: Float>(x: T, p: T, q: T) -> T {
 
 /// The view factor between two equal, parallel rectangles `a` by `b` that are directly
 /// opposed (each corner on the normal through a corner of the other) at the distance `c`.
+/// Use it for two walls, panels or plates of the same size that face each other.
 ///
 /// With `X = a / c` and `Y = b / c`, the catalogue form is
 ///
@@ -87,6 +88,13 @@ fn d_term<T: Float>(x: T, p: T, q: T) -> T {
 /// assert!((f - 0.199_824_895_698_387).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`parallel_rectangles_offset`](crate::parallel_rectangles_offset) for different sizes or
+/// a sideways shift. Use [`perpendicular_rectangles`] when the rectangles share an edge. Use
+/// [`element_to_parallel_rectangle`](crate::element_to_parallel_rectangle) when the source is a
+/// small patch. Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
+///
 /// # See also
 ///
 /// [`crate::parallel_rectangles_offset`] accepts arbitrary parallel rectangle positions.
@@ -121,6 +129,7 @@ fn log_part<T: Float>(u: T, v: T, r: T, r2: T) -> T {
 
 /// The view factor from rectangle 1 (`w` by `l`) to rectangle 2 (`h` by `l`): two
 /// rectangles in perpendicular planes with the common edge `l`.
+/// Use it for a floor and a wall, or two sides of a box.
 ///
 /// With `W = w / l`, `H = h / l` and `R = sqrt(W^2 + H^2)`, the catalogue form is
 /// `F = 1 / (pi W) [W atan(1/W) + H atan(1/H) - R atan(1/R) + 1/4 ln(A B^(W^2) C^(H^2))]`,
@@ -160,6 +169,13 @@ fn log_part<T: Float>(u: T, v: T, r: T, r2: T) -> T {
 /// let f = perpendicular_rectangles(1.0_f64, 1.0, 1.0).unwrap();
 /// assert!((f - 0.200_043_776_075_403).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`parallel_rectangles`] for rectangles in parallel planes. Use
+/// [`reciprocity`](crate::reciprocity) with the areas w l and h l to get the other direction.
+/// Use [`element_to_perpendicular_rectangle`](crate::element_to_perpendicular_rectangle) for a
+/// small patch. Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
 ///
 /// # See also
 ///

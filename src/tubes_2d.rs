@@ -12,6 +12,7 @@ use crate::float::Float;
 
 /// The view factor between two equal, infinitely long parallel cylinders of radius `r`
 /// whose axes are the distance `d` apart.
+/// Use it for two pipes or wires that run side by side.
 ///
 /// With `X = d / (2 r)` and `q = sqrt((X - 1) (X + 1))`,
 ///
@@ -57,6 +58,12 @@ use crate::float::Float;
 /// assert!((f - expect).abs() <= 4.0 * f64::EPSILON * expect);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`concentric_cylinders`] for a pipe inside a pipe. Use [`plane_to_tube_row`] for a wall
+/// in front of a row of tubes. Background: [view
+/// factor](https://en.wikipedia.org/wiki/View_factor).
+///
 /// # See also
 ///
 /// [`concentric_cylinders`] handles nested cylinders; [`plane_to_tube_row`]
@@ -73,6 +80,7 @@ pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error> {
 
 /// The view factor from an outer infinitely long cylinder of radius `r_outer` to a
 /// concentric inner cylinder of radius `r_inner`.
+/// Use it for a pipe in a pipe.
 ///
 /// ```text
 /// F = r_inner / r_outer
@@ -110,6 +118,12 @@ pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error> {
 /// assert_eq!(f, 0.5);
 /// ```
 ///
+/// # How it fits
+///
+/// [`concentric_spheres`](crate::concentric_spheres) is the same idea for balls, with the ratio
+/// squared. Use [`parallel_cylinders`] for two pipes side by side. Background:
+/// [cylinder](https://en.wikipedia.org/wiki/Cylinder).
+///
 /// # See also
 ///
 /// [`parallel_cylinders`] handles separate equal cylinders;
@@ -122,6 +136,7 @@ pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error
 }
 
 /// The view factor from an infinite plane to one pitch of a parallel row of tubes.
+/// Use it for a boiler wall with a row of tubes, or a heat exchanger.
 ///
 /// The tubes have diameter `d` and center-to-center pitch `s`, and the row is parallel to
 /// the plane. With `x = d / s` and `q = sqrt((1 - x) (1 + x))`,
@@ -166,6 +181,12 @@ pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error
 /// assert_eq!(f, 1.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`strip_to_cylinder`] for a strip of the wall and one tube. Use [`parallel_cylinders`]
+/// for two tubes without a wall. Background: [heat
+/// exchanger](https://en.wikipedia.org/wiki/Heat_exchanger).
+///
 /// # See also
 ///
 /// [`strip_to_cylinder`] handles a strip facing one cylinder;
@@ -182,6 +203,7 @@ pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error> {
 
 /// The view factor from a strip of a plane to an infinitely long cylinder parallel to the
 /// strip.
+/// Use it to find how much of a wall a pipe sees.
 ///
 /// The strip is `b1 <= x <= b2` on the plane. The cylinder has radius `r` and its axis is
 /// at the distance `c` from the plane, above `x = 0`. With `rho = r / c`, `p1 = b1 / c`,
@@ -229,6 +251,12 @@ pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error> {
 /// let expect = 0.5_f64.atan();
 /// assert!((f - expect).abs() <= 4.0 * f64::EPSILON * expect);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`plane_to_tube_row`] for a whole wall and a row of tubes. Use
+/// [`parallel_strips_offset`](crate::parallel_strips_offset) when the target is a strip.
+/// Background: [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions).
 ///
 /// # See also
 ///
