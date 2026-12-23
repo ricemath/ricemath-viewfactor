@@ -10,6 +10,7 @@ sudo apt-get install -y \
   build-essential \
   clang-tidy \
   cppcheck \
+  dotnet-sdk-10.0 \
   gcc-mingw-w64-x86-64 \
   libffi-platypus-perl \
   octave-dev \
