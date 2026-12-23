@@ -509,13 +509,13 @@ mkdir -p "target/nuget-native/$_nr" target/nuget
 cp target/release/libricemath_viewfactor_capi.so "target/nuget-native/$_nr/"
 dotnet pack csharp/src/RiceMath.Viewfactor.csproj -c Release -warnaserror -o target/nuget
 test -f "target/nuget/RiceMath.Viewfactor.$_cv.nupkg"
-python3 -I tools/check_nuget_package.py "target/nuget/RiceMath.Viewfactor.$_cv.nupkg" Cargo.toml "$_nr"
+python3 -I csharp/tools/check_nuget_package.py "target/nuget/RiceMath.Viewfactor.$_cv.nupkg" Cargo.toml "$_nr"
 dotnet restore csharp/package-tests/RiceMath.Viewfactor.PackageTests.csproj --source "$PWD/target/nuget" --packages "$PWD/target/nuget-cache" -p:PackageUnderTest="$_cv" >/dev/null
 dotnet build csharp/package-tests/RiceMath.Viewfactor.PackageTests.csproj -c Release --no-restore -warnaserror -p:PackageUnderTest="$_cv"
 env -u RICEMATH_VIEWFACTOR_LIB LD_LIBRARY_PATH= \
   dotnet target/csharp/bin/RiceMath.Viewfactor.PackageTests/Release/net10.0/RiceMath.Viewfactor.PackageTests.dll
-python3 -I tools/check_nuget_workflow.py --self-test
-python3 -I tools/check_nuget_workflow.py .github/workflows/nuget.yml
+python3 -I csharp/tools/check_nuget_workflow.py --self-test
+python3 -I csharp/tools/check_nuget_workflow.py .github/workflows/nuget.yml
 unset _cv _nr
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
