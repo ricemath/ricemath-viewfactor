@@ -17,6 +17,7 @@ zero is compared with an absolute tolerance of 1e-12).
 from __future__ import annotations
 
 import argparse
+import operator
 from importlib import import_module
 from pathlib import Path
 from runpy import run_path
@@ -30,6 +31,7 @@ Num = mp.mpf
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "data" / "uncertain_reference.tsv"
 cox = run_path(str(Path(__file__).with_name("gen_coaxial_cylinders.py")))["forms"]
+common_edge = run_path(str(Path(__file__).with_name("formulas.py")))["o_strips_common_edge"]
 
 
 def disk(r1: Num, r2: Num, h: Num) -> Num:
@@ -191,6 +193,50 @@ def lateral(r1: Num, r2: Num, h: Num) -> Num:
 
 
 # name, function, points
+def corner_s(a: Num, b: Num, h: Num) -> Num:
+    """Sphere to a rectangle corner: solid angle over 4 pi."""
+    return mp.atan(a * b / (h * mp.sqrt(h * h + a * a + b * b))) / (4 * mp.pi)
+
+
+def sph_off(x0: Num, x1: Num, y0: Num, y1: Num, h: Num) -> Num:
+    """Sphere to an offset rectangle: signed sum of corner terms."""
+    return (
+        corner_s(x1, y1, h)
+        - corner_s(x0, y1, h)
+        - corner_s(x1, y0, h)
+        + corner_s(x0, y0, h)
+    )
+
+
+def strips_off(w1: Num, w2: Num, s: Num, h: Num) -> Num:
+    """Hottel crossed strings for two parallel offset strips."""
+
+    def dist(a: Num, b: Num) -> Num:
+        return mp.sqrt((a - b) ** 2 + h * h)
+
+    a0, a1, b0, b1 = 0, w1, s, s + w2
+    return ((dist(a0, b1) + dist(a1, b0)) - (dist(a0, b0) + dist(a1, b1))) / (2 * w1)
+
+
+def tube_row(d: Num, s: Num) -> Num:
+    """Howell: a plane to a row of tubes."""
+    x = d / s
+    return 1 - mp.sqrt(1 - x * x) + x * mp.atan(mp.sqrt(s * s - d * d) / d)
+
+
+def cyl_unequal(r1: Num, r2: Num, d: Num) -> Num:
+    """Hottel belt lengths, crossed minus open, over twice the belt of cylinder 1."""
+    s = r1 + r2
+    w = r2 - r1
+    crossed = 2 * mp.sqrt(d * d - s * s) + s * (mp.pi + 2 * mp.asin(s / d))
+    opened = (
+        2 * mp.sqrt(d * d - w * w)
+        + r1 * (mp.pi - 2 * mp.asin(w / d))
+        + r2 * (mp.pi + 2 * mp.asin(w / d))
+    )
+    return (crossed - opened) / (4 * mp.pi * r1)
+
+
 CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
     ("cone_lateral_to_base", mp.sin, [[0.5], [1.2]]),
     ("cone_lateral_to_lateral", lambda a: 1 - mp.sin(a), [[0.5], [1.2]]),
@@ -239,7 +285,11 @@ CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
     ("frustum_lateral_to_lateral", lateral, [[1, 2, 1.5], [2, 0.5, 3]]),
     ("element_to_parallel_rectangle", el_par, [[1, 2, 1.5], [0.4, 3, 0.7]]),
     ("element_to_perpendicular_rectangle", el_perp, [[1, 2, 1.5], [0.4, 3, 0.7]]),
-    ("element_to_coaxial_disk", lambda r, h: r * r / (r * r + h * h), [[1, 1.5], [3, 0.4]]),
+    (
+        "element_to_coaxial_disk",
+        lambda r, h: r * r / (r * r + h * h),
+        [[1, 1.5], [3, 0.4]],
+    ),
     ("element_to_sphere", lambda r, d: (r / d) ** 2, [[1, 2.5], [0.4, 0.9]]),
     (
         "element_to_parallel_rectangle_offset",
@@ -251,7 +301,11 @@ CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
         el_perp_off,
         [[1, -1, 2, 0.5, 1.5], [0.7, 0.5, 2, 0, 1]],
     ),
-    ("element_to_parallel_disk_offset", disk_off, [[1, 1.5, 0.5], [1, 0.5, 2], [1, 1, 0.7]]),
+    (
+        "element_to_parallel_disk_offset",
+        disk_off,
+        [[1, 1.5, 0.5], [1, 0.5, 2], [1, 1, 0.7]],
+    ),
     (
         "element_to_parallel_annulus_offset",
         lambda ri, ro, h, e: disk_off(ro, h, e) - disk_off(ri, h, e),
@@ -272,6 +326,52 @@ CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
         lambda e1, e2, es: 1 / (1 / e1 + 1 / e2 - 1 + 2 * (2 / es - 1)),
         [[0.8, 0.6, 0.3], [0.5, 0.9, 0.7]],
     ),
+    (
+        "sphere_to_coaxial_disk",
+        lambda r, h: (1 - h / mp.sqrt(h * h + r * r)) / 2,
+        [[1, 1.5], [3, 0.4]],
+    ),
+    ("sphere_to_rectangle_corner", corner_s, [[1, 2, 1.5], [0.4, 3, 0.7]]),
+    ("concentric_spheres", lambda ri, ro: (ri / ro) ** 2, [[1, 2], [0.4, 0.9]]),
+    (
+        "sphere_to_parallel_rectangle_offset",
+        sph_off,
+        [[-1, 2, -0.5, 1.5, 1.2], [0.5, 2, 1, 3, 0.8]],
+    ),
+    (
+        "sphere_to_coaxial_annulus",
+        lambda ri, ro, h: (
+            (h / mp.sqrt(h * h + ri * ri) - h / mp.sqrt(h * h + ro * ro)) / 2
+        ),
+        [[0.5, 1, 1.5], [0.25, 2, 0.5]],
+    ),
+    (
+        "crossed_strings",
+        lambda c, u, w: (c - u) / (2 * w),
+        [[3, 2, 1], [2.5, 1.5, 0.9]],
+    ),
+    (
+        "parallel_strips",
+        lambda w, h: (mp.sqrt(h * h + w * w) - h) / w,
+        [[1, 1.5], [3, 0.4]],
+    ),
+    ("strips_common_edge", common_edge, [[1, 2, 1], [0.5, 0.75, 2.5]]),
+    ("parallel_strips_offset", strips_off, [[1, 2, 0.5, 1.5], [0.7, 0.4, -1, 2]]),
+    (
+        "parallel_cylinders",
+        lambda r, d: (
+            (mp.sqrt((d / (2 * r)) ** 2 - 1) + mp.asin(2 * r / d) - d / (2 * r)) / mp.pi
+        ),
+        [[1, 3], [0.5, 4]],
+    ),
+    ("concentric_cylinders", operator.truediv, [[1, 2], [0.4, 0.9]]),
+    ("plane_to_tube_row", tube_row, [[1, 2.5], [0.3, 0.8]]),
+    (
+        "strip_to_cylinder",
+        lambda r, b1, b2, c: r / (b2 - b1) * (mp.atan(b2 / c) - mp.atan(b1 / c)),
+        [[1, -1, 2, 3], [0.5, 0.25, 1.5, 2]],
+    ),
+    ("parallel_cylinders_unequal", cyl_unequal, [[1, 2, 4], [0.5, 1.5, 3]]),
 ]
 
 
