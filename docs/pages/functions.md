@@ -326,12 +326,12 @@ These functions take slices and write one result for each element. Each result h
 
 ### batch_kernel
 
-**In plain words:** It tells you which code runs the batch functions. Today the answer is `scalar`.
+**In plain words:** It tells you which code runs the batch functions. The answer is `scalar`, `avx2`, or `neon`.
 
 **Inputs:** None.  
-**Result:** The text `scalar`.  
+**Result:** The text `scalar` when the `simd` feature is off. With the `simd` feature on, the text `avx2` on x86-64 when the processor has AVX2, the text `neon` on AArch64, and the text `scalar` otherwise.  
 **It fails when:** It does not fail.  
-**Method:** It returns a fixed name.
+**Method:** It returns a name chosen at run time. Without the `simd` feature the name is always `scalar`. With it, the name is `scalar` when `batch::force_scalar_kernel(true)` is set, and otherwise it follows the processor as above.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
