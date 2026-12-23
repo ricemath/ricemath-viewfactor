@@ -11,12 +11,15 @@ import "math"
 func in1[T Float](f func(a T) (T, error)) func(x []T) (T, error) {
 	return func(x []T) (T, error) { return f(x[0]) }
 }
+
 func in2[T Float](f func(a, b T) (T, error)) func(x []T) (T, error) {
 	return func(x []T) (T, error) { return f(x[0], x[1]) }
 }
+
 func in3[T Float](f func(a, b, c T) (T, error)) func(x []T) (T, error) {
 	return func(x []T) (T, error) { return f(x[0], x[1], x[2]) }
 }
+
 func in4[T Float](f func(a, b, c, d T) (T, error)) func(x []T) (T, error) {
 	return func(x []T) (T, error) { return f(x[0], x[1], x[2], x[3]) }
 }

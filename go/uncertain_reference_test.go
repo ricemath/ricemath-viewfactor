@@ -24,23 +24,31 @@ type (
 )
 
 func e1(p func(a float64) (float64, error), pr propFn, f func(a meas) (res, error)) entry {
-	return entry{func(x []float64) (float64, error) { return p(x[0]) }, pr,
-		func(m []meas) (res, error) { return f(m[0]) }}
+	return entry{
+		func(x []float64) (float64, error) { return p(x[0]) }, pr,
+		func(m []meas) (res, error) { return f(m[0]) },
+	}
 }
 
 func e2(p func(a, b float64) (float64, error), pr propFn, f func(a, b meas) (res, error)) entry {
-	return entry{func(x []float64) (float64, error) { return p(x[0], x[1]) }, pr,
-		func(m []meas) (res, error) { return f(m[0], m[1]) }}
+	return entry{
+		func(x []float64) (float64, error) { return p(x[0], x[1]) }, pr,
+		func(m []meas) (res, error) { return f(m[0], m[1]) },
+	}
 }
 
 func e3(p func(a, b, c float64) (float64, error), pr propFn, f func(a, b, c meas) (res, error)) entry {
-	return entry{func(x []float64) (float64, error) { return p(x[0], x[1], x[2]) }, pr,
-		func(m []meas) (res, error) { return f(m[0], m[1], m[2]) }}
+	return entry{
+		func(x []float64) (float64, error) { return p(x[0], x[1], x[2]) }, pr,
+		func(m []meas) (res, error) { return f(m[0], m[1], m[2]) },
+	}
 }
 
 func e4(p func(a, b, c, d float64) (float64, error), pr propFn, f func(a, b, c, d meas) (res, error)) entry {
-	return entry{func(x []float64) (float64, error) { return p(x[0], x[1], x[2], x[3]) }, pr,
-		func(m []meas) (res, error) { return f(m[0], m[1], m[2], m[3]) }}
+	return entry{
+		func(x []float64) (float64, error) { return p(x[0], x[1], x[2], x[3]) }, pr,
+		func(m []meas) (res, error) { return f(m[0], m[1], m[2], m[3]) },
+	}
 }
 
 // uncertainEntries maps the names of the reference table to the Go forms.

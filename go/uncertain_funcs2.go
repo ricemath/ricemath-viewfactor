@@ -144,9 +144,19 @@ var (
 			return total.quo(n.c(2 * math.Pi).mul(area)).g
 		}, func(x []float64) [][2]float64 {
 			inf := math.Inf(1)
-			return [][2]float64{{-inf, x[1]}, {x[0], inf}, {-inf, x[3]}, {x[2], inf},
-				{-inf, x[5]}, {x[4], inf}, {-inf, x[7]}, {x[6], inf}, {0, inf}}
-		}}
+			return [][2]float64{
+				{-inf, x[1]},
+				{x[0], inf},
+				{-inf, x[3]},
+				{x[2], inf},
+				{-inf, x[5]},
+				{x[4], inf},
+				{-inf, x[7]},
+				{x[6], inf},
+				{0, inf},
+			}
+		},
+	}
 )
 
 // CylinderEndToEndU is CylinderEndToEnd with uncertain inputs.
