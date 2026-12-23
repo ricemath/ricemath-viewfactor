@@ -4,7 +4,13 @@
 //! of the `_propagate` form agrees with a central difference of the plain call (a sanity
 //! check; the 50-digit reference is `tests/data/uncertain_reference.tsv`); a nominal value
 //! within 2 standard deviations of a range limit gives `near_limit`; a fixed-seed Monte Carlo
-//! run of the plain call agrees with the std_dev for small standard deviations.
+//! run of the plain call agrees with the `std_dev` for small standard deviations.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::too_many_lines,
+    reason = "the f32 comparison rounds on purpose, the generator maps 53 bits to a unit float, and one table test lists every function"
+)]
 
 use ricemath_viewfactor::cones::*;
 use ricemath_viewfactor::cylinder_enclosure::*;
@@ -263,7 +269,7 @@ impl Rng {
     }
 }
 
-/// The std_dev of 20000 draws of the plain call with correlation `rho` between inputs 0 and 1.
+/// The `std_dev` of 20000 draws of the plain call with correlation `rho` between inputs 0 and 1.
 fn monte_carlo<const N: usize>(c: &Case<N>, u: [f64; N], rho: f64) -> f64 {
     let mut rng = Rng(12345);
     let (mut s, mut s2) = (0.0, 0.0);
@@ -284,8 +290,8 @@ fn monte_carlo<const N: usize>(c: &Case<N>, u: [f64; N], rho: f64) -> f64 {
         s += v;
         s2 += v * v;
     }
-    let mean = s / n as f64;
-    (s2 / n as f64 - mean * mean).sqrt()
+    let mean = s / f64::from(n);
+    (s2 / f64::from(n) - mean * mean).sqrt()
 }
 
 #[test]
