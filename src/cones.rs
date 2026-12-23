@@ -193,14 +193,26 @@ pub fn frustum_lateral_to_lateral<T: Float>(r1: T, r2: T, h: T) -> Result<T, Err
 use crate::disk_pairs::disk_d;
 use crate::uncertain::{D, uncertain_fn};
 
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "the uncertain_fn macro passes every input array by reference"
+)]
 fn half_angle_limits(_x: &[f64; 1]) -> [(f64, f64); 1] {
     [(0.0, core::f64::consts::FRAC_PI_2)]
 }
 
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "the uncertain_fn macro passes every input array by reference"
+)]
 fn grad_base(x: &[f64; 1]) -> [f64; 1] {
     D::<1>::var(x[0], 0).sin().g
 }
 
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "the uncertain_fn macro passes every input array by reference"
+)]
 fn grad_lateral(x: &[f64; 1]) -> [f64; 1] {
     (D::<1>::c(1.0) - D::<1>::var(x[0], 0).sin()).g
 }

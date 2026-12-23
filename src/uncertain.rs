@@ -13,6 +13,13 @@
 //! A warning `near_limit` says that the nominal value of an input plus or minus two standard
 //! deviations leaves the range of that input. The result is complete in that case.
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::float_cmp,
+    clippy::needless_range_loop,
+    reason = "fixed-size derivative arrays and matrices are indexed by loop bounds that equal their length; exact float comparison checks the stated unit diagonal and symmetry"
+)]
+
 use core::fmt;
 use core::ops::{Add, Div, Mul, Sub};
 
@@ -214,7 +221,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -474,6 +481,10 @@ macro_rules! uncertain_fn {
         $u:ident, $p:ident, $n:literal, $plain:path, $grad:path, $limits:path, [$($arg:ident),+]
     ) => {
         $(#[$m])*
+        #[doc = concat!(
+            "\n\n# Errors\n\n[`crate::uncertain::UncertainError`]: a nominal value that the plain call ",
+            "refuses, or a bad standard deviation; see [`", stringify!($p), "`]."
+        )]
         pub fn $u<T: $crate::float::Float>(
             $($arg: $crate::uncertain::Measured<T>),+
         ) -> Result<$crate::uncertain::Uncertain<T>, $crate::uncertain::UncertainError> {
