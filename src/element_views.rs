@@ -501,8 +501,14 @@ fn sphere_limits(x: &[f64; 2]) -> [(f64, f64); 2] {
 }
 
 fn grad_parallel_rectangle_offset(x: &[f64; 5]) -> [f64; 5] {
-    let v = |i: usize| D::<5>::var(x[i], i);
-    let (x0, x1, y0, y1, c) = (v(0), v(1), v(2), v(3), v(4));
+    let [a0, a1, a2, a3, a4] = *x;
+    let (x0, x1, y0, y1, c) = (
+        D::<5>::var(a0, 0),
+        D::var(a1, 1),
+        D::var(a2, 2),
+        D::var(a3, 3),
+        D::var(a4, 4),
+    );
     let k = |a, b| signed_corner_d(a, b, c, false);
     (k(x1, y1) - k(x0, y1) - k(x1, y0) + k(x0, y0)).g
 }
@@ -514,8 +520,14 @@ fn parallel_rectangle_offset_limits(x: &[f64; 5]) -> [(f64, f64); 5] {
 }
 
 fn grad_perpendicular_rectangle_offset(x: &[f64; 5]) -> [f64; 5] {
-    let v = |i: usize| D::<5>::var(x[i], i);
-    let (d, y0, y1, z0, z1) = (v(0), v(1), v(2), v(3), v(4));
+    let [a0, a1, a2, a3, a4] = *x;
+    let (d, y0, y1, z0, z1) = (
+        D::<5>::var(a0, 0),
+        D::var(a1, 1),
+        D::var(a2, 2),
+        D::var(a3, 3),
+        D::var(a4, 4),
+    );
     let k = |a, b| signed_corner_d(a, b, d, true);
     (k(y1, z1) - k(y0, z1) - k(y1, z0) + k(y0, z0)).g
 }

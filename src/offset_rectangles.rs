@@ -229,10 +229,12 @@ fn corner_d(x: D<9>, y: D<9>) -> D<9> {
 }
 
 fn grad_parallel_rectangles_offset(x: &[f64; 9]) -> [f64; 9] {
-    let v = |i: usize| D::<9>::var(x[i], i);
-    let z = v(8);
+    let [a0, a1, a2, a3, a4, a5, a6, a7, a8] = *x;
+    let v = |i: usize, value: f64| D::<9>::var(value, i);
+    let z = v(8, a8);
     let mut total = D::c(0.0);
-    let (r1x, r1y, r2x, r2y) = ([v(0), v(1)], [v(2), v(3)], [v(4), v(5)], [v(6), v(7)]);
+    let (r1x, r1y) = ([v(0, a0), v(1, a1)], [v(2, a2), v(3, a3)]);
+    let (r2x, r2y) = ([v(4, a4), v(5, a5)], [v(6, a6), v(7, a7)]);
     for (i, xi) in r1x.into_iter().enumerate() {
         for (j, yj) in r1y.into_iter().enumerate() {
             for (k, uk) in r2x.into_iter().enumerate() {
@@ -339,14 +341,21 @@ pub fn parallel_rectangles_offset_propagate<T: Float>(
     u: [T; 9],
     corr: Option<&[[T; 9]; 9]>,
 ) -> Result<Propagated<T, 9>, UncertainError> {
-    let rect = |i: usize| Rect {
-        x0: x[i],
-        x1: x[i + 1],
-        y0: x[i + 2],
-        y1: x[i + 3],
+    let [a0, a1, a2, a3, a4, a5, a6, a7, z] = x;
+    let r1 = Rect {
+        x0: a0,
+        x1: a1,
+        y0: a2,
+        y1: a3,
     };
-    let v = parallel_rectangles_offset(rect(0), rect(4), x[8])?;
-    let xf = x.map(|e| e.to_f64());
+    let r2 = Rect {
+        x0: a4,
+        x1: a5,
+        y0: a6,
+        y1: a7,
+    };
+    let v = parallel_rectangles_offset(r1, r2, z)?;
+    let xf = x.map(Float::to_f64);
     assemble(
         v,
         grad_parallel_rectangles_offset(&xf),

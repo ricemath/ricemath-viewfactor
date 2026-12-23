@@ -563,7 +563,7 @@ pub fn shielded_plates_exchange_propagate<T: Float>(
     shields: u32,
 ) -> Result<Propagated<T, 3>, UncertainError> {
     let v = shielded_plates_exchange(x[0], x[1], x[2], shields)?;
-    let xf = x.map(|e| e.to_f64());
+    let xf = x.map(Float::to_f64);
     assemble(
         v,
         grad_shielded(&xf, shields),
