@@ -179,7 +179,10 @@ def generate() -> None:
     header = (ROOT / "capi/include/ricemath_viewfactor.h").read_text()
     for line in header.splitlines():
         if "rm_viewfactor_" in line and line.endswith(");"):
-            name = re.search(r"rm_viewfactor_\w+", line)[0]
+            match = re.search(r"rm_viewfactor_\w+", line)
+            if match is None:
+                raise ValueError(f"missing C function name: {line}")
+            name = match[0]
             pins.append(f"c|{name}|{''.join(line.split())}")
     driver = [
         "use ricemath_viewfactor::{Error, Float, Rect};",

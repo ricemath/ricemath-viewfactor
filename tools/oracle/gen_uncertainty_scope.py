@@ -281,9 +281,9 @@ def decision(module: str, name: str, signature: str) -> tuple[str, str, str]:
     return "in scope", limits.replace("|", "/"), seams
 
 
+@mp.workdps(50)
 def generate() -> None:
     """Write a complete public function inventory and reproducible numerical evidence."""
-    mp.mp.dps = 50
     lines = [
         "# Uncertainty scope",
         "",
