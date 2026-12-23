@@ -253,3 +253,180 @@ pub fn annulus_to_coaxial_annulus<T: Float>(
             / ((r1_outer - r1_inner) * (r1_outer + r1_inner)),
     )
 }
+
+// Forms with an uncertainty (`_u`, `_propagate`): exact derivatives, see `crate::uncertain`.
+
+use crate::uncertain::{D, uncertain_fn};
+
+/// The disk factor of `disk` with derivatives.
+pub(crate) fn disk_d<const N: usize>(r1: D<N>, r2: D<N>, h: D<N>) -> D<N> {
+    let one = D::c(1.0);
+    let x1 = r1 / h;
+    let x2 = r2 / h;
+    let dm = x1 - x2;
+    let sp = x1 + x2;
+    let root = (one + dm * dm).sqrt() * (one + sp * sp).sqrt();
+    (D::c(2.0) * x2 * x2) / (((one + x1 * x1) + x2 * x2) + root)
+}
+
+/// Disk `r1` to the annulus `(r_inner, r_outer)`, with derivatives (no inner disk at 0).
+fn annulus_d<const N: usize>(r1: D<N>, r_inner: D<N>, r_outer: D<N>, h: D<N>) -> D<N> {
+    let inner = if r_inner.v > 0.0 {
+        disk_d(r1, r_inner, h)
+    } else {
+        D::c(0.0)
+    };
+    disk_d(r1, r_outer, h) - inner
+}
+
+fn all_positive<const N: usize>(_x: &[f64; N]) -> [(f64, f64); N] {
+    [(0.0, f64::INFINITY); N]
+}
+
+fn grad_coaxial_disks(x: &[f64; 3]) -> [f64; 3] {
+    disk_d(D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2)).g
+}
+
+fn grad_disk_annulus(x: &[f64; 4]) -> [f64; 4] {
+    annulus_d(D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2), D::var(x[3], 3)).g
+}
+
+fn limits_disk_annulus(x: &[f64; 4]) -> [(f64, f64); 4] {
+    [
+        (0.0, f64::INFINITY),
+        (0.0, x[2]),
+        (x[1], f64::INFINITY),
+        (0.0, f64::INFINITY),
+    ]
+}
+
+fn grad_annulus_disk(x: &[f64; 4]) -> [f64; 4] {
+    let (ri, ro, r2, h) = (D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2), D::var(x[3], 3));
+    let inner = if ri.v > 0.0 {
+        ri * ri * disk_d(ri, r2, h)
+    } else {
+        D::c(0.0)
+    };
+    ((ro * ro * disk_d(ro, r2, h) - inner) / ((ro - ri) * (ro + ri))).g
+}
+
+fn limits_annulus_disk(x: &[f64; 4]) -> [(f64, f64); 4] {
+    [
+        (0.0, x[1]),
+        (x[0], f64::INFINITY),
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+    ]
+}
+
+fn grad_annulus_annulus(x: &[f64; 5]) -> [f64; 5] {
+    let a_i = D::<5>::var(x[0], 0);
+    let a_o = D::<5>::var(x[1], 1);
+    let (b_i, b_o, h) = (D::var(x[2], 2), D::var(x[3], 3), D::var(x[4], 4));
+    let inner = if a_i.v > 0.0 {
+        a_i * a_i * annulus_d(a_i, b_i, b_o, h)
+    } else {
+        D::c(0.0)
+    };
+    ((a_o * a_o * annulus_d(a_o, b_i, b_o, h) - inner) / ((a_o - a_i) * (a_o + a_i))).g
+}
+
+fn limits_annulus_annulus(x: &[f64; 5]) -> [(f64, f64); 5] {
+    [
+        (0.0, x[1]),
+        (x[0], f64::INFINITY),
+        (0.0, x[3]),
+        (x[2], f64::INFINITY),
+        (0.0, f64::INFINITY),
+    ]
+}
+
+uncertain_fn! {
+    /// [`coaxial_disks`] with uncertain `r1`, `r2`, `h`.
+    ///
+    /// The value has the bits of the plain result. A warning `near_limit` names the first
+    /// length that, plus or minus 2 standard deviations, reaches 0. There is no seam and no
+    /// jump.
+    ///
+    /// # Errors
+    ///
+    /// [`crate::uncertain::UncertainError::Plain`] for a length that the plain call refuses.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::coaxial_disks;
+    /// use ricemath_viewfactor::disk_pairs::coaxial_disks_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.01).unwrap();
+    /// let f = coaxial_disks_u(m(1.0_f64), m(1.0), m(1.0)).unwrap();
+    /// assert_eq!(f.value.to_bits(), coaxial_disks(1.0_f64, 1.0, 1.0).unwrap().to_bits());
+    /// ```
+    coaxial_disks_u, coaxial_disks_propagate, 3,
+    coaxial_disks, grad_coaxial_disks, all_positive, [r1, r2, h]
+}
+
+uncertain_fn! {
+    /// [`disk_to_coaxial_annulus`] with uncertain `r1`, `r_inner`, `r_outer`, `h`.
+    ///
+    /// A warning `near_limit` names the first input whose nominal value plus or minus 2
+    /// standard deviations leaves its range (`r_inner` in `[0, r_outer)`, `r_outer` above
+    /// `r_inner`, the others above 0). At `r_inner = 0` the inner term is absent and has the
+    /// derivative 0.
+    ///
+    /// # Errors
+    ///
+    /// [`crate::uncertain::UncertainError::Plain`] for an input that the plain call refuses.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::disk_pairs::disk_to_coaxial_annulus_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.001).unwrap();
+    /// let f = disk_to_coaxial_annulus_u(m(1.0_f64), m(0.5), m(2.0), m(1.0)).unwrap();
+    /// assert!(f.warning.is_none() && f.std_dev > 0.0);
+    /// ```
+    disk_to_coaxial_annulus_u, disk_to_coaxial_annulus_propagate, 4,
+    disk_to_coaxial_annulus, grad_disk_annulus, limits_disk_annulus,
+    [r1, r_inner, r_outer, h]
+}
+
+uncertain_fn! {
+    /// [`annulus_to_coaxial_disk`] with uncertain `r_inner`, `r_outer`, `r2`, `h`.
+    ///
+    /// Limits and errors as for [`disk_to_coaxial_annulus_u`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::disk_pairs::annulus_to_coaxial_disk_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.001).unwrap();
+    /// let f = annulus_to_coaxial_disk_u(m(0.5_f64), m(2.0), m(1.0), m(1.0)).unwrap();
+    /// assert!(f.warning.is_none() && f.std_dev > 0.0);
+    /// ```
+    annulus_to_coaxial_disk_u, annulus_to_coaxial_disk_propagate, 4,
+    annulus_to_coaxial_disk, grad_annulus_disk, limits_annulus_disk,
+    [r_inner, r_outer, r2, h]
+}
+
+uncertain_fn! {
+    /// [`annulus_to_coaxial_annulus`] with uncertain `r1_inner`, `r1_outer`, `r2_inner`,
+    /// `r2_outer`, `h`.
+    ///
+    /// Limits and errors as for [`disk_to_coaxial_annulus_u`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::disk_pairs::annulus_to_coaxial_annulus_u;
+    /// use ricemath_viewfactor::uncertain::Measured;
+    /// let m = |v| Measured::new(v, 0.001).unwrap();
+    /// let f = annulus_to_coaxial_annulus_u(m(0.5_f64), m(1.0), m(0.5), m(2.0), m(1.0)).unwrap();
+    /// assert!(f.warning.is_none() && f.std_dev > 0.0);
+    /// ```
+    annulus_to_coaxial_annulus_u, annulus_to_coaxial_annulus_propagate, 5,
+    annulus_to_coaxial_annulus, grad_annulus_annulus, limits_annulus_annulus,
+    [r1_inner, r1_outer, r2_inner, r2_outer, h]
+}
