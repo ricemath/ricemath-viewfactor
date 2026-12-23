@@ -177,19 +177,7 @@ func propagate[T Float](k kernel, plain func() (T, error), x, u []T, corr [][]T)
 			return fail(&UnavailableError{"the slope of the output is not finite at this point"})
 		}
 	}
-	variance := 0.0
-	for i := range n {
-		for j := range n {
-			rij := 0.0
-			switch {
-			case r != nil:
-				rij = r[i][j]
-			case i == j:
-				rij = 1
-			}
-			variance += g[i] * g[j] * uf[i] * uf[j] * rij
-		}
-	}
+	variance := quadForm(g, uf, r)
 	std := math.Sqrt(math.Max(variance, 0))
 	if math.IsNaN(std) || math.IsInf(std, 0) {
 		return fail(&UnavailableError{"the standard deviation is not finite"})
@@ -198,13 +186,7 @@ func propagate[T Float](k kernel, plain func() (T, error), x, u []T, corr [][]T)
 	for i := range n {
 		res.Gradient[i] = T(g[i])
 	}
-	lim := k.limits(xf)
-	for i := range n {
-		if uf[i] > 0 && (xf[i]-2*uf[i] <= lim[i][0] || xf[i]+2*uf[i] >= lim[i][1]) {
-			res.Warning = "near_limit: " + k.names[i]
-			break
-		}
-	}
+	res.Warning = nearLimit(k, xf, uf)
 	return res, nil
 }
 
@@ -321,4 +303,33 @@ func positiveLimits(n int) func([]float64) [][2]float64 {
 		}
 		return l
 	}
+}
+
+// quadForm is the sum over i and j of g[i] g[j] u[i] u[j] r[i][j]; r nil is the identity.
+func quadForm(g, u []float64, r [][]float64) float64 {
+	variance := 0.0
+	for i := range g {
+		for j := range g {
+			rij := 0.0
+			switch {
+			case r != nil:
+				rij = r[i][j]
+			case i == j:
+				rij = 1
+			}
+			variance += g[i] * g[j] * u[i] * u[j] * rij
+		}
+	}
+	return variance
+}
+
+// nearLimit names the first input whose nominal +/- 2 standard deviations leaves its range.
+func nearLimit(k kernel, x, u []float64) string {
+	lim := k.limits(x)
+	for i := range x {
+		if u[i] > 0 && (x[i]-2*u[i] <= lim[i][0] || x[i]+2*u[i] >= lim[i][1]) {
+			return "near_limit: " + k.names[i]
+		}
+	}
+	return ""
 }

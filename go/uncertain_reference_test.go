@@ -109,8 +109,9 @@ type refRow struct {
 }
 
 func floats(t *testing.T, s string) []float64 {
-	var o []float64
-	for _, f := range strings.Split(s, ",") {
+	parts := strings.Split(s, ",")
+	o := make([]float64, 0, len(parts))
+	for _, f := range parts {
 		v, err := strconv.ParseFloat(f, 64)
 		if err != nil {
 			t.Fatal(err)
@@ -166,7 +167,7 @@ func TestUncertainReferenceSmooth(t *testing.T) {
 		}
 		checked++
 	}
-	var names []string
+	names := make([]string, 0, len(missing))
 	for n := range missing {
 		names = append(names, n)
 	}

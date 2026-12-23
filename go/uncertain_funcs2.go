@@ -38,7 +38,8 @@ func rectPerpendicularDual(a, b, c dual) dual {
 	return tu.add(ts).quo(n.c(2 * math.Pi))
 }
 
-func cornerAtan(n dualSpace, x, y, h dual) dual {
+func cornerAtan(x, y, h dual) dual {
+	n := dualSpace(len(x.g))
 	px, py := x.quo(h), y.quo(h)
 	return px.mul(py).quo(n.c(1).add(px.mul(px)).add(py.mul(py)).sqrt()).atan().quo(n.c(4 * math.Pi))
 }
@@ -112,7 +113,7 @@ var (
 	kSphereParallelRectangleOffset = kernel{[]string{"x0", "x1", "y0", "y1", "h"}, func(x []float64) []float64 {
 		n := dualSpace(5)
 		x0, x1, y0, y1, h := n.x(x[0], 0), n.x(x[1], 1), n.x(x[2], 2), n.x(x[3], 3), n.x(x[4], 4)
-		return cornerAtan(n, x1, y1, h).sub(cornerAtan(n, x0, y1, h)).sub(cornerAtan(n, x1, y0, h)).add(cornerAtan(n, x0, y0, h)).g
+		return cornerAtan(x1, y1, h).sub(cornerAtan(x0, y1, h)).sub(cornerAtan(x1, y0, h)).add(cornerAtan(x0, y0, h)).g
 	}, func(x []float64) [][2]float64 {
 		inf := math.Inf(1)
 		return [][2]float64{{-inf, x[1]}, {x[0], inf}, {-inf, x[3]}, {x[2], inf}, {0, inf}}
