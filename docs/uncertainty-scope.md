@@ -33,10 +33,10 @@ mathematical free functions in this version.
 | `cylinder_enclosure::cylinder_end_to_side` | in scope | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below |
 | `cylinder_enclosure::cylinder_side_to_end` | in scope | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below |
 | `cylinder_enclosure::cylinder_side_to_self` | in scope | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below |
-| `cylinder_enclosure::coaxial_cylinders_outer_to_inner` | in scope | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below; f32/f64 type dispatch, fixed for a call; atan2 b=0 is continuous |
-| `cylinder_enclosure::coaxial_cylinders_inner_to_outer` | in scope | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below; f32/f64 type dispatch, fixed for a call; atan2 b=0 is continuous |
-| `cylinder_enclosure::coaxial_cylinders_outer_to_self` | in scope | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below; f32/f64 type dispatch, fixed for a call; atan2 b=0 is continuous |
-| `cylinder_enclosure::coaxial_cylinders_outer_to_end` | in scope | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below; f32/f64 type dispatch, fixed for a call; atan2 b=0 is continuous |
+| `cylinder_enclosure::coaxial_cylinders_outer_to_inner` | in scope | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below; f32/f64 type dispatch, fixed for a call; C1: atan2 b=0 is continuous |
+| `cylinder_enclosure::coaxial_cylinders_inner_to_outer` | in scope | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below; f32/f64 type dispatch, fixed for a call; C1: atan2 b=0 is continuous |
+| `cylinder_enclosure::coaxial_cylinders_outer_to_self` | in scope | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below; f32/f64 type dispatch, fixed for a call; C1: atan2 b=0 is continuous |
+| `cylinder_enclosure::coaxial_cylinders_outer_to_end` | in scope | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below; f32/f64 type dispatch, fixed for a call; C1: atan2 b=0 is continuous |
 | `disk_pairs::coaxial_disks` | in scope | `r1`, `r2`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below |
 | `disk_pairs::disk_to_coaxial_annulus` | in scope | `r1`, `h` finite and > 0, finite `0 <= r_inner < r_outer`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | D1: r_inner=0 omitted disk, domain boundary |
 | `disk_pairs::annulus_to_coaxial_disk` | in scope | finite `0 <= r_inner < r_outer`, `r2`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | D2: r_inner=0 omitted source, domain boundary |
@@ -117,6 +117,12 @@ with the infinite series. Other equivalent expressions agree to working precisio
 | E1 | lower x/y corner=0, other endpoints=1; vary lower corner | 0 | -0.204577471546 | -0.204577471546 | corner |
 | E2 | lower x/y corner=0, other endpoints=1; vary lower corner | 0 | -0.0795774715459 | -0.0795774715459 | corner |
 | E3 | r=h=1,e=1/2; vary r across max tie | 0 | 0.549569285564 | 0.549569285564 | corner |
+| C1 outer_to_inner | ri=1,ro=2,l=sqrt(3); vary l | 0 | 0.0833333333333 | 0.0833333333333 | corner |
+| C1 inner_to_outer | ri=1,ro=2,l=sqrt(3); vary l | 0 | 0.166666666667 | 0.166666666667 | corner |
+| C1 outer_to_self | ri=1,ro=2,l=sqrt(3); vary l | 0 | 0.0815886049343 | 0.0815886049343 | corner |
+| C1 outer_to_end | ri=1,ro=2,l=sqrt(3); vary l | 0 | -0.0824609691338 | -0.0824609691338 | corner |
+| D1 | r1=h=1,ro=2,ri=0; radius continuation | 0 | 0 | 0 | corner |
+| D2 | ro=2,r2=h=1,ri=0; radius continuation | 0 | 0 | 0 | corner |
 | E4 | r=1/2,h=e=1; vary h | 0 | -0.0152658134879 | -0.0152658134879 | corner |
 | E5 | r=sqrt(2),h=e=1; vary r | 0 | 0.5 | 0.5 | corner |
 | E6 | ri=sqrt(2),ro=2,h=e=1; vary ri | 0 | -0.5 | -0.5 | corner |
@@ -126,6 +132,8 @@ with the infinite series. Other equivalent expressions agree to working precisio
 
 ## Boundaries and shared seams
 
+- C1 probes each full finite coaxial-cylinder result at b=0. D1/D2 show
+  analytic radius continuations only; negative radii remain outside the API domain.
 - R1's right slope is the clamp continuation, valid only within 2*eps above 1.
   Its width is 4.440892098500626e-16 for f64 and 2.384185791015625e-7 for f32.
   At f12=0 only the nonnegative side is valid, with value 0 and slope a1/a2.

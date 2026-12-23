@@ -18,6 +18,7 @@ Num = mp.mpf
 Probe = tuple[str, str, Num, Callable[[Num], Num], Callable[[Num], Num]]
 ROOT = Path(__file__).resolve().parents[2]
 api = run_path(str(Path(__file__).with_name("gen_plain_api.py")))
+coaxial_forms = run_path(str(Path(__file__).with_name("gen_coaxial_cylinders.py")))["forms"]
 
 # Decisions are keyed by public function, not by a stored runtime configuration.
 SEAMS = {
@@ -123,6 +124,12 @@ def element_corner(x: Num, y: Num, *, perpendicular: bool = False) -> Num:
     ) / (2 * mp.pi)
 
 
+def coaxial(r1: Num, r2: Num, h: Num) -> Num:
+    """Stable disk form extended to a zero source or target radius for seam limits."""
+    root = mp.sqrt((h * h + (r1 - r2) ** 2) * (h * h + (r1 + r2) ** 2))
+    return 2 * r2 * r2 / (h * h + r1 * r1 + r2 * r2 + root)
+
+
 def probes() -> Iterator[Probe]:
     """Return seam, parameter point, left and right continuations, and their locator."""
     root2 = mp.sqrt(2)
@@ -174,6 +181,30 @@ def probes() -> Iterator[Probe]:
         mp.mpf(1),
         lambda t: disk(t, 1, mp.mpf(".5")),
         lambda t: disk(t, 1, mp.mpf(".5")),
+    )
+    for index, suffix in enumerate(
+        ("outer_to_inner", "inner_to_outer", "outer_to_self", "outer_to_end")
+    ):
+        yield (
+            "C1 " + suffix,
+            "ri=1,ro=2,l=sqrt(3); vary l",
+            mp.sqrt(3),
+            lambda t, i=index: coaxial_forms(mp.mpf(2), t, mp)[i],
+            lambda t, i=index: coaxial_forms(mp.mpf(2), t, mp)[i],
+        )
+    yield (
+        "D1",
+        "r1=h=1,ro=2,ri=0; radius continuation",
+        mp.mpf(0),
+        lambda t: coaxial(1, 2, 1) - coaxial(1, t, 1),
+        lambda t: coaxial(1, 2, 1) - coaxial(1, t, 1),
+    )
+    yield (
+        "D2",
+        "ro=2,r2=h=1,ri=0; radius continuation",
+        mp.mpf(0),
+        lambda t: (4 * coaxial(2, 1, 1) - t * t * coaxial(t, 1, 1)) / (4 - t * t),
+        lambda t: (4 * coaxial(2, 1, 1) - t * t * coaxial(t, 1, 1)) / (4 - t * t),
     )
     # h=e branch only changes how a is factored, not the represented expression.
     yield (
@@ -246,7 +277,7 @@ def decision(module: str, name: str, signature: str) -> tuple[str, str, str]:
         limits += " Requires f12*a1/a2 <= 1."
     seams = SEAMS.get(name, "none in the interior; domain/error boundaries below")
     if name.startswith("coaxial_cylinders_"):
-        seams += "; f32/f64 type dispatch, fixed for a call; atan2 b=0 is continuous"
+        seams += "; f32/f64 type dispatch, fixed for a call; C1: atan2 b=0 is continuous"
     return "in scope", limits.replace("|", "/"), seams
 
 
@@ -316,6 +347,8 @@ def generate() -> None:
         "",
         "## Boundaries and shared seams",
         "",
+        "- C1 probes each full finite coaxial-cylinder result at b=0. D1/D2 show",
+        "  analytic radius continuations only; negative radii remain outside the API domain.",
         "- R1's right slope is the clamp continuation, valid only within 2*eps above 1.",
         "  Its width is 4.440892098500626e-16 for f64 and 2.384185791015625e-7 for f32.",
         "  At f12=0 only the nonnegative side is valid, with value 0 and slope a1/a2.",
