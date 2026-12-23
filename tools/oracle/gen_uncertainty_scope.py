@@ -4,13 +4,18 @@ python3 -I tools/oracle/gen_uncertainty_scope.py --write
 No external mathematical source or library implementation is read.
 """
 
+from __future__ import annotations
+
 import argparse
 import re
+from collections.abc import Callable, Iterator
 from importlib import import_module
 from pathlib import Path
 from runpy import run_path
 
 mp = import_module("mpmath")
+Num = mp.mpf
+Probe = tuple[str, str, Num, Callable[[Num], Num], Callable[[Num], Num]]
 ROOT = Path(__file__).resolve().parents[2]
 api = run_path(str(Path(__file__).with_name("gen_plain_api.py")))
 
@@ -34,94 +39,195 @@ SEAMS = {
 }
 
 
-def dterm(x, q, series=False):
+def dterm(x: Num, q: Num, *, series: bool = False) -> Num:
     """Evaluate either side of the rectangle series switch."""
     if series:
-        return mp.fsum((-1)**(k+1)*x**(2*k+1)/(2*k+1)*(1-(1+q)**(-k))
-                       for k in range(1, 25))
-    s = mp.sqrt(1+q)
-    return s*mp.atan(x/s)-mp.atan(x)
+        return mp.fsum(
+            (-1) ** (k + 1) * x ** (2 * k + 1) / (2 * k + 1) * (1 - (1 + q) ** (-k))
+            for k in range(1, 25)
+        )
+    s = mp.sqrt(1 + q)
+    return s * mp.atan(x / s) - mp.atan(x)
 
 
-def parallel(x, series=False):
+def parallel(x: Num, *, series: bool = False) -> Num:
     """Full rectangle value, y=c=1, with the x branch selected explicitly."""
-    return 2/(mp.pi*x)*(mp.log1p(x*x/(2+x*x))/2+x*dterm(x, 1, series)+dterm(1, x*x))
+    return (
+        2
+        / (mp.pi * x)
+        * (mp.log1p(x * x / (2 + x * x)) / 2 + x * dterm(x, 1, series=series) + dterm(1, x * x))
+    )
 
 
-def perpendicular(x, y, small=False, logarithm=None):
+def perpendicular(x: Num, y: Num, *, small: bool = False, logarithm: bool | None = None) -> Num:
     """Full perpendicular value with independent evaluation orders at each seam."""
     r = mp.hypot(x, y)
     if small:
         big, little = max(x, y), min(x, y)
-        dr = little*little/(big+r)
-        j = mp.pi*big*little/(big+little+r)-little*mp.atan(little)+dr*mp.atan(r)+big*mp.atan(dr/(1+r*big))
+        dr = little * little / (big + r)
+        j = (
+            mp.pi * big * little / (big + little + r)
+            - little * mp.atan(little)
+            + dr * mp.atan(r)
+            + big * mp.atan(dr / (1 + r * big))
+        )
     else:
-        j = x*mp.atan(1/x)+y*mp.atan(1/y)-r*mp.atan(1/r)
-    def logpart(u, v, forced):
-        z = -v*v/((1+u*u)*r*r)
-        if forced is True or (forced is None and z >= -mp.mpf('.5')):
+        j = x * mp.atan(1 / x) + y * mp.atan(1 / y) - r * mp.atan(1 / r)
+
+    def logpart(u: Num, v: Num, forced: bool | None) -> Num:
+        z = -v * v / ((1 + u * u) * r * r)
+        if forced is True or (forced is None and z >= -mp.mpf(".5")):
             return mp.log1p(z)
-        return 2*mp.log(u/r)+mp.log1p(v*v/(1+u*u))
-    logs = mp.log1p(x*x*y*y/(1+x*x+y*y))+x*x*logpart(x,y,logarithm)+y*y*logpart(y,x,None)
-    return (j+logs/4)/(mp.pi*x)
+        return 2 * mp.log(u / r) + mp.log1p(v * v / (1 + u * u))
+
+    logs = (
+        mp.log1p(x * x * y * y / (1 + x * x + y * y))
+        + x * x * logpart(x, y, logarithm)
+        + y * y * logpart(y, x, None)
+    )
+    return (j + logs / 4) / (mp.pi * x)
 
 
-def disk(r, h, e, rational=False):
+def disk(r: Num, h: Num, e: Num, *, rational: bool = False) -> Num:
     """Offset differential disk, both equivalent expressions at a=0."""
-    a = h*h+e*e-r*r
-    s = mp.hypot(h,r-e)*mp.hypot(h,r+e)
-    return 2*r*r*h*h/(s*(s+a)) if rational else (1-a/s)/2
+    a = h * h + e * e - r * r
+    s = mp.hypot(h, r - e) * mp.hypot(h, r + e)
+    return 2 * r * r * h * h / (s * (s + a)) if rational else (1 - a / s) / 2
 
 
-def annulus(ri, ro, h, e, straddling=False):
+def annulus(ri: Num, ro: Num, h: Num, e: Num, *, straddling: bool = False) -> Num:
     """Offset annulus, the two source branches in 50-digit arithmetic."""
-    q = h*h+e*e
-    ai, ao = q-ri*ri, q-ro*ro
-    si = mp.hypot(h,ri-e)*mp.hypot(h,ri+e)
-    so = mp.hypot(h,ro-e)*mp.hypot(h,ro+e)
-    d = (ro-ri)*(ro+ri)
+    q = h * h + e * e
+    ai, ao = q - ri * ri, q - ro * ro
+    si = mp.hypot(h, ri - e) * mp.hypot(h, ri + e)
+    so = mp.hypot(h, ro - e) * mp.hypot(h, ro + e)
+    d = (ro - ri) * (ro + ri)
     if straddling:
-        return (d/(si+so))*(1-ai/si*ao/so+4*h*h*(q/si)/so)/2
-    return 2*h*h*(d/si)*((ai*q+ri*ri*ao)/(ai*so+ao*si))/so
+        return (d / (si + so)) * (1 - ai / si * ao / so + 4 * h * h * (q / si) / so) / 2
+    return 2 * h * h * (d / si) * ((ai * q + ri * ri * ao) / (ai * so + ao * si)) / so
 
 
-def element_corner(x, y, perpendicular=False):
+def element_corner(x: Num, y: Num, *, perpendicular: bool = False) -> Num:
     """Signed element corner with its continuous extension at zero."""
     if not x or not y:
         return mp.mpf(0)
     if perpendicular:
-        return (mp.atan(x)-mp.atan(x/mp.sqrt(1+y*y))/mp.sqrt(1+y*y))/(2*mp.pi)
-    return (x/mp.sqrt(1+x*x)*mp.atan(y/mp.sqrt(1+x*x))+
-            y/mp.sqrt(1+y*y)*mp.atan(x/mp.sqrt(1+y*y)))/(2*mp.pi)
+        return (mp.atan(x) - mp.atan(x / mp.sqrt(1 + y * y)) / mp.sqrt(1 + y * y)) / (2 * mp.pi)
+    return (
+        x / mp.sqrt(1 + x * x) * mp.atan(y / mp.sqrt(1 + x * x))
+        + y / mp.sqrt(1 + y * y) * mp.atan(x / mp.sqrt(1 + y * y))
+    ) / (2 * mp.pi)
 
 
-def probes():
+def probes() -> Iterator[Probe]:
     """Return seam, parameter point, left and right continuations, and their locator."""
     root2 = mp.sqrt(2)
-    yield "P1", "a=1/4,b=c=1; vary a", mp.mpf('.25'), lambda t: parallel(t, True), parallel
-    yield "P2", "w=l=1,h=2; vary w", mp.mpf(1), lambda t: perpendicular(t, 2, True), lambda t: perpendicular(t, 2)
-    y = mp.sqrt(mp.mpf(5)/12)
-    yield "P3", "w=1/2,h=sqrt(5/12),l=1; vary w", mp.mpf('.5'), lambda t: perpendicular(t,y,logarithm=False), lambda t: perpendicular(t,y,logarithm=True)
-    yield "P4", "w=h=2,l=1; vary w", mp.mpf(2), lambda t: perpendicular(t,2), lambda t: perpendicular(t,2)
-    yield "R1", "a1=a2=1; vary f12 through computed r=1", mp.mpf(1), lambda t: t, lambda t: mp.mpf(1)
+    yield "P1", "a=1/4,b=c=1; vary a", mp.mpf(".25"), lambda t: parallel(t, series=True), parallel
+    yield (
+        "P2",
+        "w=l=1,h=2; vary w",
+        mp.mpf(1),
+        lambda t: perpendicular(t, 2, small=True),
+        lambda t: perpendicular(t, 2),
+    )
+    y = mp.sqrt(mp.mpf(5) / 12)
+    yield (
+        "P3",
+        "w=1/2,h=sqrt(5/12),l=1; vary w",
+        mp.mpf(".5"),
+        lambda t: perpendicular(t, y, logarithm=False),
+        lambda t: perpendicular(t, y, logarithm=True),
+    )
+    yield (
+        "P4",
+        "w=h=2,l=1; vary w",
+        mp.mpf(2),
+        lambda t: perpendicular(t, 2),
+        lambda t: perpendicular(t, 2),
+    )
+    yield (
+        "R1",
+        "a1=a2=1; vary f12 through computed r=1",
+        mp.mpf(1),
+        lambda t: t,
+        lambda _t: mp.mpf(1),
+    )
     for label, perp in (("E1", False), ("E2", True)):
-        yield label, "lower x/y corner=0, other endpoints=1; vary lower corner", mp.mpf(0), lambda t,p=perp: element_corner(1,1,p)-element_corner(t,1,p), lambda t,p=perp: element_corner(1,1,p)-element_corner(t,1,p)
-    yield "E3", "r=h=1,e=1/2; vary r across max tie", mp.mpf(1), lambda t: disk(t,1,mp.mpf('.5')), lambda t: disk(t,1,mp.mpf('.5'))
+        yield (
+            label,
+            "lower x/y corner=0, other endpoints=1; vary lower corner",
+            mp.mpf(0),
+            lambda t, p=perp: (
+                element_corner(1, 1, perpendicular=p) - element_corner(t, 1, perpendicular=p)
+            ),
+            lambda t, p=perp: (
+                element_corner(1, 1, perpendicular=p) - element_corner(t, 1, perpendicular=p)
+            ),
+        )
+    yield (
+        "E3",
+        "r=h=1,e=1/2; vary r across max tie",
+        mp.mpf(1),
+        lambda t: disk(t, 1, mp.mpf(".5")),
+        lambda t: disk(t, 1, mp.mpf(".5")),
+    )
     # h=e branch only changes how a is factored, not the represented expression.
-    yield "E4", "r=1/2,h=e=1; vary h", mp.mpf(1), lambda t: disk(mp.mpf('.5'),t,1), lambda t: disk(mp.mpf('.5'),t,1)
-    yield "E5", "r=sqrt(2),h=e=1; vary r", root2, lambda t: disk(t,1,1,True), lambda t: disk(t,1,1)
-    yield "E6", "ri=sqrt(2),ro=2,h=e=1; vary ri", root2, lambda t: annulus(t,2,1,1,True), lambda t: annulus(t,2,1,1)
-    yield "E7", "ri=1,ro=sqrt(2),h=e=1; vary ro", root2, lambda t: annulus(1,t,1,1), lambda t: annulus(1,t,1,1,True)
-    yield "S1", "ri=1/2,ro=h=1; vary h", mp.mpf(1), lambda t: (t/mp.hypot(t,mp.mpf('.5'))-t/mp.hypot(t,1))/2, lambda t: (t/mp.hypot(t,mp.mpf('.5'))-t/mp.hypot(t,1))/2
-    yield "O2", "corner x=z=0; vary d through zero", mp.mpf(0), lambda t: t*t*mp.log(t*t)/4 if t else mp.mpf(0), lambda t: t*t*mp.log(t*t)/4 if t else mp.mpf(0)
+    yield (
+        "E4",
+        "r=1/2,h=e=1; vary h",
+        mp.mpf(1),
+        lambda t: disk(mp.mpf(".5"), t, 1),
+        lambda t: disk(mp.mpf(".5"), t, 1),
+    )
+    yield (
+        "E5",
+        "r=sqrt(2),h=e=1; vary r",
+        root2,
+        lambda t: disk(t, 1, 1, rational=True),
+        lambda t: disk(t, 1, 1),
+    )
+    yield (
+        "E6",
+        "ri=sqrt(2),ro=2,h=e=1; vary ri",
+        root2,
+        lambda t: annulus(t, 2, 1, 1, straddling=True),
+        lambda t: annulus(t, 2, 1, 1),
+    )
+    yield (
+        "E7",
+        "ri=1,ro=sqrt(2),h=e=1; vary ro",
+        root2,
+        lambda t: annulus(1, t, 1, 1),
+        lambda t: annulus(1, t, 1, 1, straddling=True),
+    )
+    yield (
+        "S1",
+        "ri=1/2,ro=h=1; vary h",
+        mp.mpf(1),
+        lambda t: (t / mp.hypot(t, mp.mpf(".5")) - t / mp.hypot(t, 1)) / 2,
+        lambda t: (t / mp.hypot(t, mp.mpf(".5")) - t / mp.hypot(t, 1)) / 2,
+    )
+    yield (
+        "O2",
+        "corner x=z=0; vary d through zero",
+        mp.mpf(0),
+        lambda t: t * t * mp.log(t * t) / 4 if t else mp.mpf(0),
+        lambda t: t * t * mp.log(t * t) / 4 if t else mp.mpf(0),
+    )
 
 
-def decision(module, name, signature):
+def decision(module: str, name: str, signature: str) -> tuple[str, str, str]:
     """Classify the public callable; mathematical closed forms are still in scope."""
     if module == "float":
         return "not in scope: primitive/conversion helper", "primitive Float domain", "helper"
     if module == "batch":
-        return "not in scope: batch/SIMD helper" if not name.endswith("_batch") else "not in scope: batch arrays", "see batch input slices", "batch dispatch"
+        return (
+            "not in scope: batch/SIMD helper"
+            if not name.endswith("_batch")
+            else "not in scope: batch arrays",
+            "see batch input slices",
+            "batch dispatch",
+        )
     if "&" in signature or "[" in signature:
         return "not in scope: array or slice input", "see source contract", "array API"
     source = (ROOT / "src" / f"{module}.rs").read_text()
@@ -140,91 +246,118 @@ def decision(module, name, signature):
     return "in scope", limits.replace("|", "/"), seams
 
 
-def generate():
+def generate() -> None:
     """Write a complete public function inventory and reproducible numerical evidence."""
     mp.mp.dps = 50
-    lines = ["# Uncertainty scope", "", "A caller who uses plain f32 or f64 keeps the existing signatures and result bits.",
-             "This page inventories a future uncertainty interface; it adds no such interface.", "",
-             "All real scalar geometry and exchange functions are in scope, including closed forms",
-             "that are mathematically exact. Exact here does not mean integer-valued. Mixed count",
-             "and real inputs are in scope for their real inputs; counts remain fixed. Arrays,",
-             "slices, batch operations and primitive helpers are outside this first scope.", "",
-             "Regenerate this page: `python3 -I tools/oracle/gen_uncertainty_scope.py --write`.",
-             "Read from src/; no external catalogue, paper or library implementation was used.", "",
-             "## Public functions", "", "Names include the defining module. Root re-exports refer to the same function.",
-             "Float methods are included as helpers. There are no callbacks or integer-only",
-             "mathematical free functions in this version.", "",
-             "| Function | Decision | Input limits and units | Seams |", "|---|---|---|---|"]
+    lines = [
+        "# Uncertainty scope",
+        "",
+        "A caller who uses plain f32 or f64 keeps the existing signatures and result bits.",
+        "This page inventories a future uncertainty interface; it adds no such interface.",
+        "",
+        "All real scalar geometry and exchange functions are in scope, including closed forms",
+        "that are mathematically exact. Exact here does not mean integer-valued. Mixed count",
+        "and real inputs are in scope for their real inputs; counts remain fixed. Arrays,",
+        "slices, batch operations and primitive helpers are outside this first scope.",
+        "",
+        "Regenerate this page: `python3 -I tools/oracle/gen_uncertainty_scope.py --write`.",
+        "Read from src/; no external catalogue, paper or library implementation was used.",
+        "",
+        "## Public functions",
+        "",
+        "Names include the defining module. Root re-exports refer to the same function.",
+        "Float methods are included as helpers. There are no callbacks or integer-only",
+        "mathematical free functions in this version.",
+        "",
+        "| Function | Decision | Input limits and units | Seams |",
+        "|---|---|---|---|",
+    ]
     for module, name, signature in api["functions"]():
         scope, limits, seams = decision(module, name, signature)
         lines.append(f"| `{module}::{name}` | {scope} | {limits} | {seams} |")
-    lines += ["", "## Seam values and slopes", "",
-              "All lengths below use one arbitrary unit; factors are dimensionless. A typical caller",
-              "standard deviation (std_dev) of the returned factor is **0.001**. The classification",
-              "threshold is 1% of that, **0.00001**. A finite step at or below that threshold is",
-              "called a **corner** here, including smooth joins; a larger step is a **jump**.",
-              "This convention does not assert a derivative discontinuity at a smooth join.",
-              "A caller with a much smaller std_dev must compare the step to its own threshold.", "",
-              "The table uses mpmath at 50 decimal digits. Values are the signed right-minus-left",
-              "step at the same point, not a finite-width difference. Slopes use a symmetric",
-              "secant of each analytic continuation with delta=1e-15 (printed to 12 digits).",
-              "This avoids differentiating a branch predicate. O2 has a logarithmic second",
-              "derivative; its displayed first slopes tend to zero. Values below 1e-45 are printed",
-              "as 0. P1 retains the source's finite 24-term series, rather than replacing it",
-              "with the infinite series. Other equivalent expressions agree to working precision.", "",
-              "| Seam | Point and varying input | Value step | Left slope | Right slope | Result |",
-              "|---|---|---:|---:|---:|---|"]
-    delta = mp.mpf('1e-15')
-    def show(value):
-        return "0" if abs(value) < mp.mpf('1e-45') else mp.nstr(value, 12)
+    lines += [
+        "",
+        "## Seam values and slopes",
+        "",
+        "All lengths below use one arbitrary unit; factors are dimensionless. A typical caller",
+        "standard deviation (std_dev) of the returned factor is **0.001**. The classification",
+        "threshold is 1% of that, **0.00001**. A finite step at or below that threshold is",
+        "called a **corner** here, including smooth joins; a larger step is a **jump**.",
+        "This convention does not assert a derivative discontinuity at a smooth join.",
+        "A caller with a much smaller std_dev must compare the step to its own threshold.",
+        "",
+        "The table uses mpmath at 50 decimal digits. Values are the signed right-minus-left",
+        "step at the same point, not a finite-width difference. Slopes use a symmetric",
+        "secant of each analytic continuation with delta=1e-15 (printed to 12 digits).",
+        "This avoids differentiating a branch predicate. O2 has a logarithmic second",
+        "derivative; its displayed first slopes tend to zero. Values below 1e-45 are printed",
+        "as 0. P1 retains the source's finite 24-term series, rather than replacing it",
+        "with the infinite series. Other equivalent expressions agree to working precision.",
+        "",
+        "| Seam | Point and varying input | Value step | Left slope | Right slope | Result |",
+        "|---|---|---:|---:|---:|---|",
+    ]
+    delta = mp.mpf("1e-15")
+
+    def show(value: Num) -> str:
+        return "0" if abs(value) < mp.mpf("1e-45") else mp.nstr(value, 12)
+
     for label, point, x, left, right in probes():
-        step = right(x)-left(x)
-        ls = (left(x+delta)-left(x-delta))/(2*delta)
-        rs = (right(x+delta)-right(x-delta))/(2*delta)
-        result = "corner" if abs(step) <= mp.mpf('1e-5') else "jump"
+        step = right(x) - left(x)
+        ls = (left(x + delta) - left(x - delta)) / (2 * delta)
+        rs = (right(x + delta) - right(x - delta)) / (2 * delta)
+        result = "corner" if abs(step) <= mp.mpf("1e-5") else "jump"
         lines.append(f"| {label} | {point} | {show(step)} | {show(ls)} | {show(rs)} | {result} |")
-    lines += ["", "## Boundaries and shared seams", "",
-              "- R1's right slope is the clamp continuation, valid only within 2*eps above 1.",
-              "  Its width is 4.440892098500626e-16 for f64 and 2.384185791015625e-7 for f32.",
-              "  At f12=0 only the nonnegative side is valid, with value 0 and slope a1/a2.",
-              "- R2 is a transition to an error, not a number: the value step and the slope on",
-              "  the error side are undefined. The two exchange functions reject r>1 immediately;",
-              "  reciprocity rejects r>1+2*eps. This is a domain boundary, not a numeric jump.",
-              "- R3 has only one valid side at f12=1 or r=1. The indirect path tends to zero;",
-              "  there is no finite value jump. At a1=a2=1,e1=e2=1,f12=1 the limiting value is 1,",
-              "  inward slope is 1/2, and the other side is an error (slope undefined).",
-              "- R4 is discrete, so derivatives with respect to shields do not exist. For black",
-              "  plates and shields, count 0 gives 1 and count 1 gives 1/2: a step of -1/2, a jump",
-              "  under the typical std_dev rule. No derivative is assigned to this integer input.",
-              "- D1/D2 omit a zero-radius term. The subtracted term vanishes quadratically:",
-              "  the one-sided radius slope is 0 and step is 0 (corner); negative radius is invalid.",
-              "  This applies separately to either inner radius of an annulus pair.",
-              "- E1 has symmetric x/y zero crossings. E2's lateral coordinate crosses zero;",
-              "  its height coordinate may only approach zero from above, with slope 0 and no step.",
-              "- E3 and O1 are changes in the positive scale used to normalize a homogeneous",
-              "  formula. Every max tie has step 0 and identical slopes in exact arithmetic",
-              "  (corner), including a three-way tie. E3 gives a representative full-value probe;",
-              "  annulus scaling uses the same invariance. E4 changes only the factorization of a.",
-              "- E6/E7 apply separately at each annulus radius. E4 applies at both radii.",
-              "- O2 also has r=0,d!=0: the angular term tends to 0 quadratically and the radial",
-              "  first slope is 0; step 0 (corner). At q=0 the shown continuation has value 0",
-              "  and limiting slope 0. Only nonnegative radial coordinates are valid. O1's",
-              "  candidates are r1.x1,r2.x1, both y widths, and the two cross-endpoint distances.",
-              "- The finite coaxial-cylinder atan2 denominators cross b=l²-(r_outer²-r_inner²)=0",
-              "  with positive numerators: no branch-cut jump, equal slopes on both sides.",
-              "  f32 promotion is a type choice, not an input seam. There are no lookup tables.",
-              "- All other strict positivity/order/angle checks are domain boundaries, with an",
-              "  error on at least one side; no two numeric slopes or corner/jump classification",
-              "  exist across an error. Touching cylinders d=r1+r2 and touching tubes s=d are",
-              "  such boundaries, as are cone angles 0 and pi/2 and strip angles 0 and pi.",
-              "- Every function can fail on nonfinite intermediates at extreme finite ratios.",
-              "  Overflow, underflow, rounding and libm approximations are float effects, not",
-              "  additional real-formula regimes. Limits in the table do not promise that every",
-              "  finite valid geometry has representable intermediates. The API returns NoValue",
-              "  for a nonfinite result. Underflow can also produce a finite zero. The P1 z=0",
-              "  continuation atan(z)/z=1 is smooth with zero first slope; z tends to zero in",
-              "  the exact geometry only at an excluded zero ratio or asymptotic limit.", "",
-              "## Release notes", "", "Added an inventory for planning uncertainty support; plain calls stay unchanged.", ""]
+    lines += [
+        "",
+        "## Boundaries and shared seams",
+        "",
+        "- R1's right slope is the clamp continuation, valid only within 2*eps above 1.",
+        "  Its width is 4.440892098500626e-16 for f64 and 2.384185791015625e-7 for f32.",
+        "  At f12=0 only the nonnegative side is valid, with value 0 and slope a1/a2.",
+        "- R2 is a transition to an error, not a number: the value step and the slope on",
+        "  the error side are undefined. The two exchange functions reject r>1 immediately;",
+        "  reciprocity rejects r>1+2*eps. This is a domain boundary, not a numeric jump.",
+        "- R3 has only one valid side at f12=1 or r=1. The indirect path tends to zero;",
+        "  there is no finite value jump. At a1=a2=1,e1=e2=1,f12=1 the limiting value is 1,",
+        "  inward slope is 1/2, and the other side is an error (slope undefined).",
+        "- R4 is discrete, so derivatives with respect to shields do not exist. For black",
+        "  plates and shields, count 0 gives 1 and count 1 gives 1/2: a step of -1/2, a jump",
+        "  under the typical std_dev rule. No derivative is assigned to this integer input.",
+        "- D1/D2 omit a zero-radius term. The subtracted term vanishes quadratically:",
+        "  the one-sided radius slope is 0 and step is 0 (corner); negative radius is invalid.",
+        "  This applies separately to either inner radius of an annulus pair.",
+        "- E1 has symmetric x/y zero crossings. E2's lateral coordinate crosses zero;",
+        "  its height coordinate may only approach zero from above, with slope 0 and no step.",
+        "- E3 and O1 are changes in the positive scale used to normalize a homogeneous",
+        "  formula. Every max tie has step 0 and identical slopes in exact arithmetic",
+        "  (corner), including a three-way tie. E3 gives a representative full-value probe;",
+        "  annulus scaling uses the same invariance. E4 changes only the factorization of a.",
+        "- E6/E7 apply separately at each annulus radius. E4 applies at both radii.",
+        "- O2 also has r=0,d!=0: the angular term tends to 0 quadratically and the radial",
+        "  first slope is 0; step 0 (corner). At q=0 the shown continuation has value 0",
+        "  and limiting slope 0. Only nonnegative radial coordinates are valid. O1's",
+        "  candidates are r1.x1,r2.x1, both y widths, and the two cross-endpoint distances.",
+        "- The finite coaxial-cylinder atan2 denominators cross b=l²-(r_outer²-r_inner²)=0",
+        "  with positive numerators: no branch-cut jump, equal slopes on both sides.",
+        "  f32 promotion is a type choice, not an input seam. There are no lookup tables.",
+        "- All other strict positivity/order/angle checks are domain boundaries, with an",
+        "  error on at least one side; no two numeric slopes or corner/jump classification",
+        "  exist across an error. Touching cylinders d=r1+r2 and touching tubes s=d are",
+        "  such boundaries, as are cone angles 0 and pi/2 and strip angles 0 and pi.",
+        "- Every function can fail on nonfinite intermediates at extreme finite ratios.",
+        "  Overflow, underflow, rounding and libm approximations are float effects, not",
+        "  additional real-formula regimes. Limits in the table do not promise that every",
+        "  finite valid geometry has representable intermediates. The API returns NoValue",
+        "  for a nonfinite result. Underflow can also produce a finite zero. The P1 z=0",
+        "  continuation atan(z)/z=1 is smooth with zero first slope; z tends to zero in",
+        "  the exact geometry only at an excluded zero ratio or asymptotic limit.",
+        "",
+        "## Release notes",
+        "",
+        "Added an inventory for planning uncertainty support; plain calls stay unchanged.",
+        "",
+    ]
     (ROOT / "docs/uncertainty-scope.md").write_text("\n".join(lines))
 
 
