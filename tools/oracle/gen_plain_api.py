@@ -181,7 +181,8 @@ def generate() -> None:
         if "rm_viewfactor_" in line and line.endswith(");"):
             match = re.search(r"rm_viewfactor_\w+", line)
             if match is None:
-                raise ValueError(f"missing C function name: {line}")
+                message = f"missing C function name: {line}"
+                raise ValueError(message)
             name = match[0]
             pins.append(f"c|{name}|{''.join(line.split())}")
     driver = [
