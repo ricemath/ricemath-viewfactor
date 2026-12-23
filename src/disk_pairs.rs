@@ -288,7 +288,13 @@ fn grad_coaxial_disks(x: &[f64; 3]) -> [f64; 3] {
 }
 
 fn grad_disk_annulus(x: &[f64; 4]) -> [f64; 4] {
-    annulus_d(D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2), D::var(x[3], 3)).g
+    annulus_d(
+        D::var(x[0], 0),
+        D::var(x[1], 1),
+        D::var(x[2], 2),
+        D::var(x[3], 3),
+    )
+    .g
 }
 
 fn limits_disk_annulus(x: &[f64; 4]) -> [(f64, f64); 4] {
@@ -301,7 +307,12 @@ fn limits_disk_annulus(x: &[f64; 4]) -> [(f64, f64); 4] {
 }
 
 fn grad_annulus_disk(x: &[f64; 4]) -> [f64; 4] {
-    let (ri, ro, r2, h) = (D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2), D::var(x[3], 3));
+    let (ri, ro, r2, h) = (
+        D::var(x[0], 0),
+        D::var(x[1], 1),
+        D::var(x[2], 2),
+        D::var(x[3], 3),
+    );
     let inner = if ri.v > 0.0 {
         ri * ri * disk_d(ri, r2, h)
     } else {

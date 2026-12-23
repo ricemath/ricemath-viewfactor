@@ -411,7 +411,11 @@ fn limits_rh(_x: &[f64; 2]) -> [(f64, f64); 2] {
 
 /// `(r, f21, f22)` of `coaxial_parts` with derivatives, for the inputs `(r_inner, r_outer, l)`.
 fn coaxial_d(x: &[f64; 3]) -> (D<3>, D<3>, D<3>) {
-    let (ri, ro, l0) = (D::<3>::var(x[0], 0), D::<3>::var(x[1], 1), D::<3>::var(x[2], 2));
+    let (ri, ro, l0) = (
+        D::<3>::var(x[0], 0),
+        D::<3>::var(x[1], 1),
+        D::<3>::var(x[2], 2),
+    );
     let one = D::c(1.0);
     let two = D::c(2.0);
     let half = D::c(0.5);
@@ -454,11 +458,7 @@ fn grad_outer_to_end(x: &[f64; 3]) -> [f64; 3] {
 }
 
 fn limits_coaxial(x: &[f64; 3]) -> [(f64, f64); 3] {
-    [
-        (0.0, x[1]),
-        (x[0], f64::INFINITY),
-        (0.0, f64::INFINITY),
-    ]
+    [(0.0, x[1]), (x[0], f64::INFINITY), (0.0, f64::INFINITY)]
 }
 
 uncertain_fn! {

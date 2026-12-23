@@ -210,7 +210,10 @@ fn frustum_parts_d(x: &[f64; 3]) -> (D<3>, D<3>) {
     let (r_end, r_other, h) = (D::var(x[0], 0), D::var(x[1], 1), D::var(x[2], 2));
     let dr = r_end - r_other;
     let slant = (h * h + dr * dr).sqrt();
-    (D::c(1.0) - disk_d(r_end, r_other, h), (r_end + r_other) * slant)
+    (
+        D::c(1.0) - disk_d(r_end, r_other, h),
+        (r_end + r_other) * slant,
+    )
 }
 
 fn grad_end_to_lateral(x: &[f64; 3]) -> [f64; 3] {

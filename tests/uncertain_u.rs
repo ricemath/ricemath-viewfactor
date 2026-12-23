@@ -50,7 +50,12 @@ macro_rules! call {
 fn check<const N: usize>(c: &Case<N>) {
     let u = [0.0; N];
     let p = (c.prop)(c.x, u);
-    assert_eq!(p.output.value.to_bits(), (c.plain)(&c.x).to_bits(), "{}", c.name);
+    assert_eq!(
+        p.output.value.to_bits(),
+        (c.plain)(&c.x).to_bits(),
+        "{}",
+        c.name
+    );
     assert_eq!(p.output.std_dev, 0.0, "{}", c.name);
     assert!(p.output.warning.is_none(), "{}", c.name);
     for i in 0..N {
@@ -70,22 +75,97 @@ fn check<const N: usize>(c: &Case<N>) {
 
 #[test]
 fn value_bits_zero_std_dev_and_gradient() {
-    check(&case!(cone_lateral_to_base, cone_lateral_to_base_propagate, 1, [0.5]));
-    check(&case!(cone_lateral_to_lateral, cone_lateral_to_lateral_propagate, 1, [0.7]));
-    check(&case!(frustum_end_to_lateral, frustum_end_to_lateral_propagate, 3, [1.0, 2.0, 1.5]));
-    check(&case!(frustum_lateral_to_end, frustum_lateral_to_end_propagate, 3, [1.0, 2.0, 1.5]));
-    check(&case!(cylinder_end_to_end, cylinder_end_to_end_propagate, 2, [1.0, 2.5]));
-    check(&case!(cylinder_end_to_side, cylinder_end_to_side_propagate, 2, [1.0, 2.5]));
-    check(&case!(cylinder_side_to_end, cylinder_side_to_end_propagate, 2, [1.0, 2.5]));
-    check(&case!(cylinder_side_to_self, cylinder_side_to_self_propagate, 2, [1.0, 2.5]));
+    check(&case!(
+        cone_lateral_to_base,
+        cone_lateral_to_base_propagate,
+        1,
+        [0.5]
+    ));
+    check(&case!(
+        cone_lateral_to_lateral,
+        cone_lateral_to_lateral_propagate,
+        1,
+        [0.7]
+    ));
+    check(&case!(
+        frustum_end_to_lateral,
+        frustum_end_to_lateral_propagate,
+        3,
+        [1.0, 2.0, 1.5]
+    ));
+    check(&case!(
+        frustum_lateral_to_end,
+        frustum_lateral_to_end_propagate,
+        3,
+        [1.0, 2.0, 1.5]
+    ));
+    check(&case!(
+        cylinder_end_to_end,
+        cylinder_end_to_end_propagate,
+        2,
+        [1.0, 2.5]
+    ));
+    check(&case!(
+        cylinder_end_to_side,
+        cylinder_end_to_side_propagate,
+        2,
+        [1.0, 2.5]
+    ));
+    check(&case!(
+        cylinder_side_to_end,
+        cylinder_side_to_end_propagate,
+        2,
+        [1.0, 2.5]
+    ));
+    check(&case!(
+        cylinder_side_to_self,
+        cylinder_side_to_self_propagate,
+        2,
+        [1.0, 2.5]
+    ));
     let co = [1.0, 2.0, 3.0];
-    check(&case!(coaxial_cylinders_outer_to_inner, coaxial_cylinders_outer_to_inner_propagate, 3, co));
-    check(&case!(coaxial_cylinders_inner_to_outer, coaxial_cylinders_inner_to_outer_propagate, 3, co));
-    check(&case!(coaxial_cylinders_outer_to_self, coaxial_cylinders_outer_to_self_propagate, 3, co));
-    check(&case!(coaxial_cylinders_outer_to_end, coaxial_cylinders_outer_to_end_propagate, 3, co));
-    check(&case!(coaxial_disks, coaxial_disks_propagate, 3, [1.0, 0.7, 1.2]));
-    check(&case!(disk_to_coaxial_annulus, disk_to_coaxial_annulus_propagate, 4, [1.0, 0.5, 2.0, 1.2]));
-    check(&case!(annulus_to_coaxial_disk, annulus_to_coaxial_disk_propagate, 4, [0.5, 2.0, 1.0, 1.2]));
+    check(&case!(
+        coaxial_cylinders_outer_to_inner,
+        coaxial_cylinders_outer_to_inner_propagate,
+        3,
+        co
+    ));
+    check(&case!(
+        coaxial_cylinders_inner_to_outer,
+        coaxial_cylinders_inner_to_outer_propagate,
+        3,
+        co
+    ));
+    check(&case!(
+        coaxial_cylinders_outer_to_self,
+        coaxial_cylinders_outer_to_self_propagate,
+        3,
+        co
+    ));
+    check(&case!(
+        coaxial_cylinders_outer_to_end,
+        coaxial_cylinders_outer_to_end_propagate,
+        3,
+        co
+    ));
+    check(&case!(
+        coaxial_disks,
+        coaxial_disks_propagate,
+        3,
+        [1.0, 0.7, 1.2]
+    ));
+    check(&case!(
+        disk_to_coaxial_annulus,
+        disk_to_coaxial_annulus_propagate,
+        4,
+        [1.0, 0.5, 2.0, 1.2]
+    ));
+    check(&case!(
+        annulus_to_coaxial_disk,
+        annulus_to_coaxial_disk_propagate,
+        4,
+        [0.5, 2.0, 1.0, 1.2]
+    ));
     check(&case!(
         annulus_to_coaxial_annulus,
         annulus_to_coaxial_annulus_propagate,
@@ -116,7 +196,8 @@ fn near_limit_names_the_input() {
     let f = coaxial_cylinders_outer_to_self_u(m(1.0_f64, 0.03), m(1.05, 0.0), m(3.0, 0.0)).unwrap();
     assert_eq!(f.warning.unwrap().input, "r_inner");
     // An exact input never warns, also at a limit of its range.
-    let f = disk_to_coaxial_annulus_u(m(1.0_f64, 0.0), m(0.0, 0.0), m(2.0, 0.0), m(1.0, 0.0)).unwrap();
+    let f =
+        disk_to_coaxial_annulus_u(m(1.0_f64, 0.0), m(0.0, 0.0), m(2.0, 0.0), m(1.0, 0.0)).unwrap();
     assert!(f.warning.is_none());
     // Display with and without a warning.
     let s = std::format!("{}", cone_lateral_to_base_u(m(1.5_f64, 0.05)).unwrap());
@@ -126,7 +207,10 @@ fn near_limit_names_the_input() {
 #[test]
 fn errors() {
     let m = Measured::exact;
-    assert!(matches!(Measured::new(1.0_f64, -0.1), Err(UncertainError::BadStdDev { input: "" })));
+    assert!(matches!(
+        Measured::new(1.0_f64, -0.1),
+        Err(UncertainError::BadStdDev { input: "" })
+    ));
     assert!(matches!(
         cylinder_end_to_end_u(m(-1.0_f64), m(1.0)),
         Err(UncertainError::Plain(_))
@@ -208,20 +292,40 @@ fn monte_carlo<const N: usize>(c: &Case<N>, u: [f64; N], rho: f64) -> f64 {
 fn monte_carlo_independent_and_correlated() {
     let u = 0.01;
     let rel = |a: f64, b: f64| (a - b).abs() / b;
-    let c = case!(cylinder_end_to_side, cylinder_end_to_side_propagate, 2, [1.0, 2.5]);
+    let c = case!(
+        cylinder_end_to_side,
+        cylinder_end_to_side_propagate,
+        2,
+        [1.0, 2.5]
+    );
     let p = (c.prop)(c.x, [u; 2]);
     assert!(rel(p.output.std_dev, monte_carlo(&c, [u; 2], 0.0)) < 0.05);
     let c = case!(coaxial_disks, coaxial_disks_propagate, 3, [1.0, 0.7, 1.2]);
     let p = (c.prop)(c.x, [u; 3]);
     assert!(rel(p.output.std_dev, monte_carlo(&c, [u; 3], 0.0)) < 0.05);
-    let c = case!(frustum_end_to_lateral, frustum_end_to_lateral_propagate, 3, [1.0, 2.0, 1.5]);
+    let c = case!(
+        frustum_end_to_lateral,
+        frustum_end_to_lateral_propagate,
+        3,
+        [1.0, 2.0, 1.5]
+    );
     let p = (c.prop)(c.x, [u; 3]);
     assert!(rel(p.output.std_dev, monte_carlo(&c, [u; 3], 0.0)) < 0.05);
-    let c = case!(coaxial_cylinders_outer_to_self, coaxial_cylinders_outer_to_self_propagate, 3, [1.0, 2.0, 3.0]);
+    let c = case!(
+        coaxial_cylinders_outer_to_self,
+        coaxial_cylinders_outer_to_self_propagate,
+        3,
+        [1.0, 2.0, 3.0]
+    );
     let p = (c.prop)(c.x, [u; 3]);
     assert!(rel(p.output.std_dev, monte_carlo(&c, [u; 3], 0.0)) < 0.05);
     // Correlated inputs: r and h of an end-to-side factor move together (rho = 0.9).
-    let c = case!(cylinder_end_to_side, cylinder_end_to_side_propagate, 2, [1.0, 2.5]);
+    let c = case!(
+        cylinder_end_to_side,
+        cylinder_end_to_side_propagate,
+        2,
+        [1.0, 2.5]
+    );
     let r = [[1.0, 0.9], [0.9, 1.0]];
     let p = cylinder_end_to_side_propagate(c.x, [u; 2], Some(&r)).unwrap();
     assert!(rel(p.output.std_dev, monte_carlo(&c, [u; 2], 0.9)) < 0.05);
@@ -264,7 +368,10 @@ fn replay_mpmath_reference() {
     // Relative 1e-9; the absolute part only covers a derivative that is exactly zero.
     let near = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs() + 1e-14;
     let mut rows = 0;
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         let f: Vec<&str> = line.split('\t').collect();
         let (x, u, g) = (list(f[1]), list(f[2]), list(f[3]));
         let (grad, std) = replay_row(f[0], &x, &u);
