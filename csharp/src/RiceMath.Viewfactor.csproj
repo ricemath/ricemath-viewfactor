@@ -12,4 +12,29 @@
     <UseAppHost>false</UseAppHost>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoText), '(?m)^version = "([^"]+)"').Groups[1].Value)</Version>
+    <PackageId>RiceMath.Viewfactor</PackageId>
+    <Authors>RiceMath</Authors>
+    <Description>Radiation view factors (configuration factors) for heat transfer. The package holds the C library for each platform, so no other install is needed.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-viewfactor</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>view-factor;radiation;heat-transfer;configuration-factor</PackageTags>
+    <NativeRoot>$(MSBuildThisFileDirectory)../../target/nuget-native/</NativeRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeRoot)linux-x64/*" Pack="true" PackagePath="runtimes/linux-x64/native/" />
+    <None Include="$(NativeRoot)linux-arm64/*" Pack="true" PackagePath="runtimes/linux-arm64/native/" />
+    <None Include="$(NativeRoot)osx-x64/*" Pack="true" PackagePath="runtimes/osx-x64/native/" />
+    <None Include="$(NativeRoot)osx-arm64/*" Pack="true" PackagePath="runtimes/osx-arm64/native/" />
+    <None Include="$(NativeRoot)win-x64/*" Pack="true" PackagePath="runtimes/win-x64/native/" />
+    <None Include="$(NativeRoot)win-arm64/*" Pack="true" PackagePath="runtimes/win-arm64/native/" />
+  </ItemGroup>
+
 </Project>
