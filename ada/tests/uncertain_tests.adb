@@ -12,6 +12,7 @@ package body Uncertain_Tests is
    Reference : constant String := "tests/data/uncertain_reference.tsv";
    type Numbers is array (1 .. D.Max_Inputs) of Long_Float;
 
+   function Split (Field : String) return Numbers;
    function Split (Field : String) return Numbers is
       Result : Numbers := [others => 0.0];
       First  : Positive := Field'First;
@@ -32,7 +33,7 @@ package body Uncertain_Tests is
 
    function Measure (V, U : Numbers; I : Positive) return D.Measured
    is ((Value => V (I), Std_Dev => U (I)));
-
+   function Run (Name : String; V, U : Numbers) return D.Uncertain_Result;
    function Run (Name : String; V, U : Numbers) return D.Uncertain_Result is
    begin
       if Name = "parallel_cylinders" then
@@ -146,6 +147,7 @@ package body Uncertain_Tests is
       Assert (D.Value (M) = M.Value, "value readable");
    end Near_Limit_Note;
 
+   procedure Names_Std (Item : D.Uncertain_Result);
    procedure Names_Std (Item : D.Uncertain_Result) is
    begin
       Assert
