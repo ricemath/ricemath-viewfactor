@@ -112,7 +112,11 @@ sub finish_call {
     my @shields = @{$shields};
     my $count   = @{ $in{x} };
     my $call    = eval { function_for( $ffi, $name, $suffix, scalar @shields ) }
-        or croak "$name has no uncertain form in the C library";
+        or Math::RiceMath::Viewfactor::Error::LibraryNotFound->throw(
+        {   message => "$name with uncertain inputs is not in the installed C library: the "
+                . 'installed C library is too old, and a newer one is needed'
+        }
+        );
     my ( $value, $std, $note, $detail )
         = ( 0, 0, 0, Math::RiceMath::Viewfactor::FFI::Detail->new() );
     my @gradient = (0) x $count;

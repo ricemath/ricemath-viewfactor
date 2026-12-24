@@ -1518,7 +1518,7 @@ f32: 0.1694
 
 ### Cones and frusta
 
-Views from the inside of a closed cone or conical frustum. The half angle is in radians, above 0 and below pi/2; the radii and height are above 0 in one length unit.
+Views from the inside of a closed cone or conical frustum. The half angle is in radians, above 0 and below pi/2; the radii and height are above 0 in one length unit. These functions need a C library newer than v0.1.2; with an older one they throw `Math::RiceMath::Viewfactor::Error::LibraryNotFound`.
 
 - `cone_lateral_to_base` / `cone_lateral_to_base_f32` `($half_angle)`: From the side wall of a closed cone to its base disk.
 - `cone_lateral_to_lateral` / `cone_lateral_to_lateral_f32` `($half_angle)`: From the side wall of a closed cone to itself.

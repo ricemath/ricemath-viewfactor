@@ -17,6 +17,7 @@ my $ffi
     ? Math::RiceMath::Viewfactor::FFI::create()
     : undef;
 my $kind_name = $ffi && $ffi->function( 'rm_viewfactor_error_kind_name', ['sint32'], 'string' );
+my %available;    # name => true when the installed C library has its function
 my @functions = (
     [ 'cylinder_end_to_end',                       'r h' ],
     [ 'cylinder_end_to_side',                      'r h' ],
@@ -88,13 +89,18 @@ for my $row (@functions) {
         my $type      = $suffix ? 'float' : 'double';
         my @types     = argument_types( $type, $suffix, $rectangle, @args );
         my $enclosure = $args[0] eq 'n';
-        my $call
-            = $ffi->function( "rm_viewfactor_$name",
-            [ @types, ( $enclosure ? () : ("$type*") ), 'detail' ], 'sint32' );
+
+        # An older C library lacks some functions: a missing one must not stop the load.
+        my $call = eval {
+            $ffi->function( "rm_viewfactor_$name",
+                [ @types, ( $enclosure ? () : ("$type*") ), 'detail' ], 'sint32' );
+        };
+        $available{$name} = $call ? 1 : 0;
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined public functions.
         no strict 'refs';
         *{$name} = sub {
             croak "$name expects: $arguments" if @_ != @args;
+            too_old($name)                    if !$call;
             return Math::RiceMath::Viewfactor::Uncertain::call( $ffi, $kind_name,
                 [ $base, $suffix ],
                 \@args, \@_ )
@@ -118,6 +124,22 @@ for my $row (@functions) {
         };
         push @EXPORT_OK, $name;
     }
+}
+
+# The C library lacks the function: throw the error class of a missing library, with the reason.
+sub too_old {
+    my ($name) = @_;
+    return Math::RiceMath::Viewfactor::Error::LibraryNotFound->throw(
+        {   message => "$name is not in the installed C library: the installed C library is too "
+                . "old, and a newer one is needed (functions newer than v0.1.2 are listed in the POD)"
+        }
+    );
+}
+
+# Internal: true when the installed C library has the function. The tests use it to skip.
+sub function_available {
+    my ($name) = @_;
+    return $available{$name} ? 1 : 0;
 }
 
 sub argument_types {
@@ -196,7 +218,7 @@ Version v0.1.2.
 
 =head1 DESCRIPTION
 
-A view factor is the share of radiation that leaves one surface and lands on another. This module calculates view factors, exchange factors and enclosure heat flows. It calls the verified Rust core through the C<ricemath-viewfactor-capi> C shared library via L<FFI::Platypus>. It provides 50 functions in double and single precision. Use one length unit in each call. Areas use its square. Angles are in radians. View factors and exchange factors have no unit.
+A view factor is the share of radiation that leaves one surface and lands on another. This module calculates view factors, exchange factors and enclosure heat flows. It calls the verified Rust core through the C<ricemath-viewfactor-capi> C shared library via L<FFI::Platypus>. It provides 50 functions in double and single precision. Use one length unit in each call. Areas use its square. Angles are in radians. View factors and exchange factors have no unit. The functions C<cone_lateral_to_base>, C<cone_lateral_to_lateral>, C<frustum_end_to_lateral>, C<frustum_lateral_to_end> and C<frustum_lateral_to_lateral>, with their C<_f32> forms, need a C library newer than v0.1.2; with an older one they throw C<Math::RiceMath::Viewfactor::Error::LibraryNotFound>.
 
 =head1 INSTALLATION
 

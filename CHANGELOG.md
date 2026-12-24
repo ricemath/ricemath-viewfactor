@@ -8,6 +8,7 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 ## Perl (unreleased)
 
+- The Perl module loads with a C library that lacks the cone and frustum functions; calling one of them then throws a missing-library error that says a newer library is needed. See [docs/perl.md](docs/perl.md).
 - The Perl functions accept a record `{ value => ..., std_dev => ... }` in place of a number and then return a hash reference with `value`, `std_dev`, `gradient` and `unavailable`. Plain calls do not change. See [docs/perl.md](docs/perl.md).
 
 ## MATLAB (unreleased)

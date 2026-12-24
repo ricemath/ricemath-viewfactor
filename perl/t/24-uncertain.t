@@ -109,15 +109,19 @@ subtest 'unsupported input gives a clear error' => sub {
 };
 
 subtest 'near limit gives a result and a warning' => sub {
-    my $half = 3.14159265358979 / 2 - 0.01;
-    my @warn;
-    my $r;
-    {
-        local $SIG{__WARN__} = sub { push @warn, @_ };
-        $r = Math::RiceMath::Viewfactor::cone_lateral_to_base( rec( $half, 0.01 ) );
+    my $reason = Replay::missing_function_reason('cone_lateral_to_base');
+SKIP: {
+        skip( $reason, 2 ) if defined $reason;
+        my $half = 3.14159265358979 / 2 - 0.01;
+        my @warn;
+        my $r;
+        {
+            local $SIG{__WARN__} = sub { push @warn, @_ };
+            $r = Math::RiceMath::Viewfactor::cone_lateral_to_base( rec( $half, 0.01 ) );
+        }
+        ok( defined $r->{value}, 'full result' );
+        like( $warn[0], qr/near_limit.*half_angle/msx, 'warning names the input' );
     }
-    ok( defined $r->{value}, 'full result' );
-    like( $warn[0], qr/near_limit.*half_angle/msx, 'warning names the input' );
 };
 
 subtest 'no wrong uncertainty at a jump' => sub {
