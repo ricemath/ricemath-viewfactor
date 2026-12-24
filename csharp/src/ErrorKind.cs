@@ -17,4 +17,7 @@ public enum ErrorKind
 
     /// <summary>An error that this package does not know.</summary>
     UnknownError = 5,
+
+    /// <summary>An output of a call with measured inputs is unavailable.</summary>
+    Unavailable = 6,
 }
