@@ -19,8 +19,7 @@ plan( skip_all => 'no C compiler (cc) is installed' ) if !can_run('cc');
 my $dir    = tempdir( CLEANUP => 1 );
 my $source = File::Spec->catfile( $dir, 'older.c' );
 my $so     = File::Spec->catfile( $dir, 'libricemath_viewfactor_capi.so' );
-open my $fh, '>', $source or croak "$source: $!";
-print {$fh} <<'C_SOURCE' or croak "$source: $!";
+my $c_source = <<'C_SOURCE';
 #include <stddef.h>
 #include <stdint.h>
 const char *rm_viewfactor_error_kind_name(int32_t kind) { (void)kind; return "unknown"; }
@@ -30,6 +29,8 @@ int32_t rm_viewfactor_cylinder_end_to_end(double r, double h, double *out, void 
     return 0;
 }
 C_SOURCE
+open my $fh, '>', $source or croak "$source: $!";
+print {$fh} $c_source or croak "$source: $!";
 close $fh or croak "$source: $!";
 system( 'cc', '-shared', '-fPIC', '-o', $so, $source ) == 0 or croak "cc failed: $?";
 

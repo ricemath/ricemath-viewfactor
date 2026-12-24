@@ -136,7 +136,7 @@ sub too_old {
 }
 
 # Internal: true when the installed C library has the function. The tests use it to skip.
-sub _function_available {
+sub function_available {
     my ($name) = @_;
     return $available{$name} ? 1 : 0;
 }
