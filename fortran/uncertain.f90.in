@@ -3,15 +3,13 @@
 !> Give one `measured(value, std_dev)` for each input, in the order of the plain call, and a
 !> `measured_out` for the result; the result has value, std_dev, gradient and note.
 !> The value of the result has the same bits as the plain result.
+!> The module also gives everything that the plain module gives: use only this module.
 module ricemath_viewfactor_uncertain
   use, intrinsic :: iso_c_binding
-  use ricemath_viewfactor
+@USE@
   implicit none
-  private
-  public :: measured, measured_rect, measured_out, rm_viewfactor_note_text
-  public :: RM_VIEWFACTOR_NOTE_NEAR_LIMIT, RM_VIEWFACTOR_NOTE_UNAVAILABLE
-  public :: rm_viewfactor_note_kind, rm_viewfactor_note_input
-@PUBLIC@
+  private :: c_note_text, c_strlen, corr_pointer
+@PRIVATE@
 
   integer(c_int32_t), parameter :: RM_VIEWFACTOR_NOTE_NEAR_LIMIT = 1
   integer(c_int32_t), parameter :: RM_VIEWFACTOR_NOTE_UNAVAILABLE = 2

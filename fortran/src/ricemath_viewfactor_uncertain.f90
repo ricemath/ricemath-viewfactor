@@ -4,60 +4,84 @@
 !> Give one `measured(value, std_dev)` for each input, in the order of the plain call, and a
 !> `measured_out` for the result; the result has value, std_dev, gradient and note.
 !> The value of the result has the same bits as the plain result.
+!> The module also gives everything that the plain module gives: use only this module.
 module ricemath_viewfactor_uncertain
   use, intrinsic :: iso_c_binding
-  use ricemath_viewfactor
+  use ricemath_viewfactor, plain_reciprocity => rm_viewfactor_reciprocity, &
+      plain_parallel_rectangles => rm_viewfactor_parallel_rectangles, &
+      plain_perpendicular_rectangles => rm_viewfactor_perpendicular_rectangles, &
+      plain_coaxial_disks => rm_viewfactor_coaxial_disks, &
+      plain_disk_to_coaxial_annulus => rm_viewfactor_disk_to_coaxial_annulus, &
+      plain_cylinder_end_to_end => rm_viewfactor_cylinder_end_to_end, &
+      plain_cylinder_end_to_side => rm_viewfactor_cylinder_end_to_side, &
+      plain_cylinder_side_to_end => rm_viewfactor_cylinder_side_to_end, &
+      plain_cylinder_side_to_self => rm_viewfactor_cylinder_side_to_self, &
+      plain_sphere_to_coaxial_disk => rm_viewfactor_sphere_to_coaxial_disk, &
+      plain_sphere_to_rectangle_corner => rm_viewfactor_sphere_to_rectangle_corner, &
+      plain_concentric_spheres => rm_viewfactor_concentric_spheres, &
+      plain_crossed_strings => rm_viewfactor_crossed_strings, &
+      plain_parallel_strips => rm_viewfactor_parallel_strips, &
+      plain_strips_common_edge => rm_viewfactor_strips_common_edge, &
+      plain_parallel_strips_offset => rm_viewfactor_parallel_strips_offset, &
+      plain_parallel_cylinders => rm_viewfactor_parallel_cylinders, &
+      plain_concentric_cylinders => rm_viewfactor_concentric_cylinders, &
+      plain_plane_to_tube_row => rm_viewfactor_plane_to_tube_row, &
+      plain_strip_to_cylinder => rm_viewfactor_strip_to_cylinder, &
+      plain_element_to_parallel_rectangle => rm_viewfactor_element_to_parallel_rectangle, &
+      plain_element_to_perpendicular_rectangle => rm_viewfactor_element_to_perpendicular_rectangle, plain_element_to_coaxial_disk => rm_viewfactor_element_to_coaxial_disk, plain_element_to_sphere => rm_viewfactor_element_to_sphere, plain_parallel_rectangles_offset => rm_viewfactor_parallel_rectangles_offset, plain_coaxial_cylinders_outer_to_inner => rm_viewfactor_coaxial_cylinders_outer_to_inner, plain_coaxial_cylinders_inner_to_outer => rm_viewfactor_coaxial_cylinders_inner_to_outer, plain_coaxial_cylinders_outer_to_self => rm_viewfactor_coaxial_cylinders_outer_to_self, plain_coaxial_cylinders_outer_to_end => rm_viewfactor_coaxial_cylinders_outer_to_end, plain_annulus_to_coaxial_disk => rm_viewfactor_annulus_to_coaxial_disk, plain_annulus_to_coaxial_annulus => rm_viewfactor_annulus_to_coaxial_annulus, plain_element_to_parallel_rectangle_offset => rm_viewfactor_element_to_parallel_rectangle_offset, plain_element_to_perpendicular_rectangle_offset => rm_viewfactor_element_to_perpendicular_rectangle_offset, plain_element_to_parallel_disk_offset => rm_viewfactor_element_to_parallel_disk_offset, plain_element_to_parallel_annulus_offset => rm_viewfactor_element_to_parallel_annulus_offset, plain_two_surface_exchange => rm_viewfactor_two_surface_exchange, plain_reradiating_exchange => rm_viewfactor_reradiating_exchange, plain_sphere_to_parallel_rectangle_offset => rm_viewfactor_sphere_to_parallel_rectangle_offset, plain_sphere_to_coaxial_annulus => rm_viewfactor_sphere_to_coaxial_annulus, plain_parallel_cylinders_unequal => rm_viewfactor_parallel_cylinders_unequal, plain_cone_lateral_to_base => rm_viewfactor_cone_lateral_to_base, plain_cone_lateral_to_lateral => rm_viewfactor_cone_lateral_to_lateral, plain_frustum_end_to_lateral => rm_viewfactor_frustum_end_to_lateral, plain_frustum_lateral_to_end => rm_viewfactor_frustum_lateral_to_end, plain_frustum_lateral_to_lateral => rm_viewfactor_frustum_lateral_to_lateral, plain_shielded_plates_exchange => rm_viewfactor_shielded_plates_exchange
   implicit none
-  private
-  public :: measured, measured_rect, measured_out, rm_viewfactor_note_text
-  public :: RM_VIEWFACTOR_NOTE_NEAR_LIMIT, RM_VIEWFACTOR_NOTE_UNAVAILABLE
-  public :: rm_viewfactor_note_kind, rm_viewfactor_note_input
-  public :: rm_viewfactor_reciprocity
-  public :: rm_viewfactor_parallel_rectangles
-  public :: rm_viewfactor_perpendicular_rectangles
-  public :: rm_viewfactor_coaxial_disks
-  public :: rm_viewfactor_disk_to_coaxial_annulus
-  public :: rm_viewfactor_cylinder_end_to_end
-  public :: rm_viewfactor_cylinder_end_to_side
-  public :: rm_viewfactor_cylinder_side_to_end
-  public :: rm_viewfactor_cylinder_side_to_self
-  public :: rm_viewfactor_sphere_to_coaxial_disk
-  public :: rm_viewfactor_sphere_to_rectangle_corner
-  public :: rm_viewfactor_concentric_spheres
-  public :: rm_viewfactor_crossed_strings
-  public :: rm_viewfactor_parallel_strips
-  public :: rm_viewfactor_strips_common_edge
-  public :: rm_viewfactor_parallel_strips_offset
-  public :: rm_viewfactor_parallel_cylinders
-  public :: rm_viewfactor_concentric_cylinders
-  public :: rm_viewfactor_plane_to_tube_row
-  public :: rm_viewfactor_strip_to_cylinder
-  public :: rm_viewfactor_element_to_parallel_rectangle
-  public :: rm_viewfactor_element_to_perpendicular_rectangle
-  public :: rm_viewfactor_element_to_coaxial_disk
-  public :: rm_viewfactor_element_to_sphere
-  public :: rm_viewfactor_parallel_rectangles_offset
-  public :: rm_viewfactor_coaxial_cylinders_outer_to_inner
-  public :: rm_viewfactor_coaxial_cylinders_inner_to_outer
-  public :: rm_viewfactor_coaxial_cylinders_outer_to_self
-  public :: rm_viewfactor_coaxial_cylinders_outer_to_end
-  public :: rm_viewfactor_annulus_to_coaxial_disk
-  public :: rm_viewfactor_annulus_to_coaxial_annulus
-  public :: rm_viewfactor_element_to_parallel_rectangle_offset
-  public :: rm_viewfactor_element_to_perpendicular_rectangle_offset
-  public :: rm_viewfactor_element_to_parallel_disk_offset
-  public :: rm_viewfactor_element_to_parallel_annulus_offset
-  public :: rm_viewfactor_two_surface_exchange
-  public :: rm_viewfactor_reradiating_exchange
-  public :: rm_viewfactor_sphere_to_parallel_rectangle_offset
-  public :: rm_viewfactor_sphere_to_coaxial_annulus
-  public :: rm_viewfactor_parallel_cylinders_unequal
-  public :: rm_viewfactor_cone_lateral_to_base
-  public :: rm_viewfactor_cone_lateral_to_lateral
-  public :: rm_viewfactor_frustum_end_to_lateral
-  public :: rm_viewfactor_frustum_lateral_to_end
-  public :: rm_viewfactor_frustum_lateral_to_lateral
-  public :: rm_viewfactor_shielded_plates_exchange
+  private :: c_note_text, c_strlen, corr_pointer
+  private :: reciprocity_u, c_reciprocity, plain_reciprocity, parallel_rectangles_u, &
+      c_parallel_rectangles, plain_parallel_rectangles, perpendicular_rectangles_u, &
+      c_perpendicular_rectangles, plain_perpendicular_rectangles, coaxial_disks_u, &
+      c_coaxial_disks, plain_coaxial_disks, disk_to_coaxial_annulus_u, c_disk_to_coaxial_annulus, &
+      plain_disk_to_coaxial_annulus, cylinder_end_to_end_u, c_cylinder_end_to_end, &
+      plain_cylinder_end_to_end, cylinder_end_to_side_u, c_cylinder_end_to_side, &
+      plain_cylinder_end_to_side, cylinder_side_to_end_u, c_cylinder_side_to_end, &
+      plain_cylinder_side_to_end, cylinder_side_to_self_u, c_cylinder_side_to_self, &
+      plain_cylinder_side_to_self, sphere_to_coaxial_disk_u, c_sphere_to_coaxial_disk, &
+      plain_sphere_to_coaxial_disk, sphere_to_rectangle_corner_u, c_sphere_to_rectangle_corner, &
+      plain_sphere_to_rectangle_corner, concentric_spheres_u, c_concentric_spheres, &
+      plain_concentric_spheres, crossed_strings_u, c_crossed_strings, plain_crossed_strings, &
+      parallel_strips_u, c_parallel_strips, plain_parallel_strips, strips_common_edge_u, &
+      c_strips_common_edge, plain_strips_common_edge, parallel_strips_offset_u, &
+      c_parallel_strips_offset, plain_parallel_strips_offset, parallel_cylinders_u, &
+      c_parallel_cylinders, plain_parallel_cylinders, concentric_cylinders_u, &
+      c_concentric_cylinders, plain_concentric_cylinders, plane_to_tube_row_u, &
+      c_plane_to_tube_row, plain_plane_to_tube_row, strip_to_cylinder_u, c_strip_to_cylinder, &
+      plain_strip_to_cylinder, element_to_parallel_rectangle_u, c_element_to_parallel_rectangle, &
+      plain_element_to_parallel_rectangle, element_to_perpendicular_rectangle_u, &
+      c_element_to_perpendicular_rectangle, plain_element_to_perpendicular_rectangle, &
+      element_to_coaxial_disk_u, c_element_to_coaxial_disk, plain_element_to_coaxial_disk, &
+      element_to_sphere_u, c_element_to_sphere, plain_element_to_sphere, &
+      parallel_rectangles_offset_u, c_parallel_rectangles_offset, &
+      plain_parallel_rectangles_offset, coaxial_cylinders_outer_to_inner_u, &
+      c_coaxial_cylinders_outer_to_inner, plain_coaxial_cylinders_outer_to_inner, &
+      coaxial_cylinders_inner_to_outer_u, c_coaxial_cylinders_inner_to_outer, &
+      plain_coaxial_cylinders_inner_to_outer, coaxial_cylinders_outer_to_self_u, &
+      c_coaxial_cylinders_outer_to_self, plain_coaxial_cylinders_outer_to_self, &
+      coaxial_cylinders_outer_to_end_u, c_coaxial_cylinders_outer_to_end, &
+      plain_coaxial_cylinders_outer_to_end, annulus_to_coaxial_disk_u, c_annulus_to_coaxial_disk, &
+      plain_annulus_to_coaxial_disk, annulus_to_coaxial_annulus_u, c_annulus_to_coaxial_annulus, &
+      plain_annulus_to_coaxial_annulus, element_to_parallel_rectangle_offset_u, &
+      c_element_to_parallel_rectangle_offset, plain_element_to_parallel_rectangle_offset, &
+      element_to_perpendicular_rectangle_offset_u, c_element_to_perpendicular_rectangle_offset, &
+      plain_element_to_perpendicular_rectangle_offset, element_to_parallel_disk_offset_u, &
+      c_element_to_parallel_disk_offset, plain_element_to_parallel_disk_offset, &
+      element_to_parallel_annulus_offset_u, c_element_to_parallel_annulus_offset, &
+      plain_element_to_parallel_annulus_offset, two_surface_exchange_u, c_two_surface_exchange, &
+      plain_two_surface_exchange, reradiating_exchange_u, c_reradiating_exchange, &
+      plain_reradiating_exchange, sphere_to_parallel_rectangle_offset_u, &
+      c_sphere_to_parallel_rectangle_offset, plain_sphere_to_parallel_rectangle_offset, &
+      sphere_to_coaxial_annulus_u, c_sphere_to_coaxial_annulus, plain_sphere_to_coaxial_annulus, &
+      parallel_cylinders_unequal_u, c_parallel_cylinders_unequal, &
+      plain_parallel_cylinders_unequal, cone_lateral_to_base_u, c_cone_lateral_to_base, &
+      plain_cone_lateral_to_base, cone_lateral_to_lateral_u, c_cone_lateral_to_lateral, &
+      plain_cone_lateral_to_lateral, frustum_end_to_lateral_u, c_frustum_end_to_lateral, &
+      plain_frustum_end_to_lateral, frustum_lateral_to_end_u, c_frustum_lateral_to_end, &
+      plain_frustum_lateral_to_end, frustum_lateral_to_lateral_u, c_frustum_lateral_to_lateral, &
+      plain_frustum_lateral_to_lateral, shielded_plates_exchange_u, c_shielded_plates_exchange, &
+      plain_shielded_plates_exchange
 
   integer(c_int32_t), parameter :: RM_VIEWFACTOR_NOTE_NEAR_LIMIT = 1
   integer(c_int32_t), parameter :: RM_VIEWFACTOR_NOTE_UNAVAILABLE = 2
@@ -609,186 +633,232 @@ module ricemath_viewfactor_uncertain
   end interface
 
   interface rm_viewfactor_reciprocity
+    procedure :: plain_reciprocity
     module procedure reciprocity_u
   end interface rm_viewfactor_reciprocity
 
   interface rm_viewfactor_parallel_rectangles
+    procedure :: plain_parallel_rectangles
     module procedure parallel_rectangles_u
   end interface rm_viewfactor_parallel_rectangles
 
   interface rm_viewfactor_perpendicular_rectangles
+    procedure :: plain_perpendicular_rectangles
     module procedure perpendicular_rectangles_u
   end interface rm_viewfactor_perpendicular_rectangles
 
   interface rm_viewfactor_coaxial_disks
+    procedure :: plain_coaxial_disks
     module procedure coaxial_disks_u
   end interface rm_viewfactor_coaxial_disks
 
   interface rm_viewfactor_disk_to_coaxial_annulus
+    procedure :: plain_disk_to_coaxial_annulus
     module procedure disk_to_coaxial_annulus_u
   end interface rm_viewfactor_disk_to_coaxial_annulus
 
   interface rm_viewfactor_cylinder_end_to_end
+    procedure :: plain_cylinder_end_to_end
     module procedure cylinder_end_to_end_u
   end interface rm_viewfactor_cylinder_end_to_end
 
   interface rm_viewfactor_cylinder_end_to_side
+    procedure :: plain_cylinder_end_to_side
     module procedure cylinder_end_to_side_u
   end interface rm_viewfactor_cylinder_end_to_side
 
   interface rm_viewfactor_cylinder_side_to_end
+    procedure :: plain_cylinder_side_to_end
     module procedure cylinder_side_to_end_u
   end interface rm_viewfactor_cylinder_side_to_end
 
   interface rm_viewfactor_cylinder_side_to_self
+    procedure :: plain_cylinder_side_to_self
     module procedure cylinder_side_to_self_u
   end interface rm_viewfactor_cylinder_side_to_self
 
   interface rm_viewfactor_sphere_to_coaxial_disk
+    procedure :: plain_sphere_to_coaxial_disk
     module procedure sphere_to_coaxial_disk_u
   end interface rm_viewfactor_sphere_to_coaxial_disk
 
   interface rm_viewfactor_sphere_to_rectangle_corner
+    procedure :: plain_sphere_to_rectangle_corner
     module procedure sphere_to_rectangle_corner_u
   end interface rm_viewfactor_sphere_to_rectangle_corner
 
   interface rm_viewfactor_concentric_spheres
+    procedure :: plain_concentric_spheres
     module procedure concentric_spheres_u
   end interface rm_viewfactor_concentric_spheres
 
   interface rm_viewfactor_crossed_strings
+    procedure :: plain_crossed_strings
     module procedure crossed_strings_u
   end interface rm_viewfactor_crossed_strings
 
   interface rm_viewfactor_parallel_strips
+    procedure :: plain_parallel_strips
     module procedure parallel_strips_u
   end interface rm_viewfactor_parallel_strips
 
   interface rm_viewfactor_strips_common_edge
+    procedure :: plain_strips_common_edge
     module procedure strips_common_edge_u
   end interface rm_viewfactor_strips_common_edge
 
   interface rm_viewfactor_parallel_strips_offset
+    procedure :: plain_parallel_strips_offset
     module procedure parallel_strips_offset_u
   end interface rm_viewfactor_parallel_strips_offset
 
   interface rm_viewfactor_parallel_cylinders
+    procedure :: plain_parallel_cylinders
     module procedure parallel_cylinders_u
   end interface rm_viewfactor_parallel_cylinders
 
   interface rm_viewfactor_concentric_cylinders
+    procedure :: plain_concentric_cylinders
     module procedure concentric_cylinders_u
   end interface rm_viewfactor_concentric_cylinders
 
   interface rm_viewfactor_plane_to_tube_row
+    procedure :: plain_plane_to_tube_row
     module procedure plane_to_tube_row_u
   end interface rm_viewfactor_plane_to_tube_row
 
   interface rm_viewfactor_strip_to_cylinder
+    procedure :: plain_strip_to_cylinder
     module procedure strip_to_cylinder_u
   end interface rm_viewfactor_strip_to_cylinder
 
   interface rm_viewfactor_element_to_parallel_rectangle
+    procedure :: plain_element_to_parallel_rectangle
     module procedure element_to_parallel_rectangle_u
   end interface rm_viewfactor_element_to_parallel_rectangle
 
   interface rm_viewfactor_element_to_perpendicular_rectangle
+    procedure :: plain_element_to_perpendicular_rectangle
     module procedure element_to_perpendicular_rectangle_u
   end interface rm_viewfactor_element_to_perpendicular_rectangle
 
   interface rm_viewfactor_element_to_coaxial_disk
+    procedure :: plain_element_to_coaxial_disk
     module procedure element_to_coaxial_disk_u
   end interface rm_viewfactor_element_to_coaxial_disk
 
   interface rm_viewfactor_element_to_sphere
+    procedure :: plain_element_to_sphere
     module procedure element_to_sphere_u
   end interface rm_viewfactor_element_to_sphere
 
   interface rm_viewfactor_parallel_rectangles_offset
+    procedure :: plain_parallel_rectangles_offset
     module procedure parallel_rectangles_offset_u
   end interface rm_viewfactor_parallel_rectangles_offset
 
   interface rm_viewfactor_coaxial_cylinders_outer_to_inner
+    procedure :: plain_coaxial_cylinders_outer_to_inner
     module procedure coaxial_cylinders_outer_to_inner_u
   end interface rm_viewfactor_coaxial_cylinders_outer_to_inner
 
   interface rm_viewfactor_coaxial_cylinders_inner_to_outer
+    procedure :: plain_coaxial_cylinders_inner_to_outer
     module procedure coaxial_cylinders_inner_to_outer_u
   end interface rm_viewfactor_coaxial_cylinders_inner_to_outer
 
   interface rm_viewfactor_coaxial_cylinders_outer_to_self
+    procedure :: plain_coaxial_cylinders_outer_to_self
     module procedure coaxial_cylinders_outer_to_self_u
   end interface rm_viewfactor_coaxial_cylinders_outer_to_self
 
   interface rm_viewfactor_coaxial_cylinders_outer_to_end
+    procedure :: plain_coaxial_cylinders_outer_to_end
     module procedure coaxial_cylinders_outer_to_end_u
   end interface rm_viewfactor_coaxial_cylinders_outer_to_end
 
   interface rm_viewfactor_annulus_to_coaxial_disk
+    procedure :: plain_annulus_to_coaxial_disk
     module procedure annulus_to_coaxial_disk_u
   end interface rm_viewfactor_annulus_to_coaxial_disk
 
   interface rm_viewfactor_annulus_to_coaxial_annulus
+    procedure :: plain_annulus_to_coaxial_annulus
     module procedure annulus_to_coaxial_annulus_u
   end interface rm_viewfactor_annulus_to_coaxial_annulus
 
   interface rm_viewfactor_element_to_parallel_rectangle_offset
+    procedure :: plain_element_to_parallel_rectangle_offset
     module procedure element_to_parallel_rectangle_offset_u
   end interface rm_viewfactor_element_to_parallel_rectangle_offset
 
   interface rm_viewfactor_element_to_perpendicular_rectangle_offset
+    procedure :: plain_element_to_perpendicular_rectangle_offset
     module procedure element_to_perpendicular_rectangle_offset_u
   end interface rm_viewfactor_element_to_perpendicular_rectangle_offset
 
   interface rm_viewfactor_element_to_parallel_disk_offset
+    procedure :: plain_element_to_parallel_disk_offset
     module procedure element_to_parallel_disk_offset_u
   end interface rm_viewfactor_element_to_parallel_disk_offset
 
   interface rm_viewfactor_element_to_parallel_annulus_offset
+    procedure :: plain_element_to_parallel_annulus_offset
     module procedure element_to_parallel_annulus_offset_u
   end interface rm_viewfactor_element_to_parallel_annulus_offset
 
   interface rm_viewfactor_two_surface_exchange
+    procedure :: plain_two_surface_exchange
     module procedure two_surface_exchange_u
   end interface rm_viewfactor_two_surface_exchange
 
   interface rm_viewfactor_reradiating_exchange
+    procedure :: plain_reradiating_exchange
     module procedure reradiating_exchange_u
   end interface rm_viewfactor_reradiating_exchange
 
   interface rm_viewfactor_sphere_to_parallel_rectangle_offset
+    procedure :: plain_sphere_to_parallel_rectangle_offset
     module procedure sphere_to_parallel_rectangle_offset_u
   end interface rm_viewfactor_sphere_to_parallel_rectangle_offset
 
   interface rm_viewfactor_sphere_to_coaxial_annulus
+    procedure :: plain_sphere_to_coaxial_annulus
     module procedure sphere_to_coaxial_annulus_u
   end interface rm_viewfactor_sphere_to_coaxial_annulus
 
   interface rm_viewfactor_parallel_cylinders_unequal
+    procedure :: plain_parallel_cylinders_unequal
     module procedure parallel_cylinders_unequal_u
   end interface rm_viewfactor_parallel_cylinders_unequal
 
   interface rm_viewfactor_cone_lateral_to_base
+    procedure :: plain_cone_lateral_to_base
     module procedure cone_lateral_to_base_u
   end interface rm_viewfactor_cone_lateral_to_base
 
   interface rm_viewfactor_cone_lateral_to_lateral
+    procedure :: plain_cone_lateral_to_lateral
     module procedure cone_lateral_to_lateral_u
   end interface rm_viewfactor_cone_lateral_to_lateral
 
   interface rm_viewfactor_frustum_end_to_lateral
+    procedure :: plain_frustum_end_to_lateral
     module procedure frustum_end_to_lateral_u
   end interface rm_viewfactor_frustum_end_to_lateral
 
   interface rm_viewfactor_frustum_lateral_to_end
+    procedure :: plain_frustum_lateral_to_end
     module procedure frustum_lateral_to_end_u
   end interface rm_viewfactor_frustum_lateral_to_end
 
   interface rm_viewfactor_frustum_lateral_to_lateral
+    procedure :: plain_frustum_lateral_to_lateral
     module procedure frustum_lateral_to_lateral_u
   end interface rm_viewfactor_frustum_lateral_to_lateral
 
   interface rm_viewfactor_shielded_plates_exchange
+    procedure :: plain_shielded_plates_exchange
     module procedure shielded_plates_exchange_u
   end interface rm_viewfactor_shielded_plates_exchange
 

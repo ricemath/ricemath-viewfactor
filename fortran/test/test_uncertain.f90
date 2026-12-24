@@ -3,7 +3,6 @@
 program test_uncertain
   use, intrinsic :: iso_c_binding
   use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_positive_inf
-  use ricemath_viewfactor
   use ricemath_viewfactor_uncertain
   implicit none
   integer :: failures = 0
@@ -121,6 +120,9 @@ contains
   subroutine exact_inputs()
     type(measured_out) :: o
     real(c_double) :: y
+    real(c_float) :: z
+    type(rm_viewfactor_error_detail) :: detail
+    logical :: known
     integer(c_int32_t) :: code
     code = rm_viewfactor_concentric_spheres(measured(1.0_c_double, 0.0_c_double), &
         measured(2.0_c_double, 0.0_c_double), o)
@@ -128,6 +130,9 @@ contains
     code = rm_viewfactor_concentric_spheres(1.0_c_double, 2.0_c_double, y)
     call expect(code == 0 .and. transfer(y, 1_c_int64_t) == transfer(o%value, 1_c_int64_t), &
         'exact: same bits as the plain call')
+    call call_f32('concentric_spheres', [1.0_c_float, 2.0_c_float, 0.0_c_float, 0.0_c_float, &
+        0.0_c_float, 0.0_c_float, 0.0_c_float, 0.0_c_float, 0.0_c_float], 2, z, code, detail, known)
+    call expect(known .and. code == 0 .and. z == 0.25_c_float, 'the plain f32 call is unchanged')
   end subroutine exact_inputs
 
   ! Scenario: Near limit gives a result and a note.

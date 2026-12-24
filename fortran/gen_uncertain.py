@@ -34,7 +34,7 @@ def flat_count(items):
 def module(note, functions, base, text):
     """Return the Fortran module with the measured type and the generic interfaces."""
     template = (HERE / "uncertain.f90.in").read_text(encoding="utf-8")
-    ifaces, generics, procs, publics = [], [], [], []
+    ifaces, generics, procs, privates, renames = [], [], [], [], []
     for name, args in uncertain_functions(functions, base):
         short = base(name)
         items = real_args(args)
@@ -86,11 +86,13 @@ def module(note, functions, base, text):
             "    if (code /= 0) return",
             f"    code = c_{short}({call})",
             "    if (code == 0) out = utmp_", f"  end function {short}_u", ""]
-        publics.append(f"  public :: {name}")
-        generics += [f"  interface {name}", f"    module procedure {short}_u",
-                     f"  end interface {name}", ""]
+        privates += [f"{short}_u", f"c_{short}", f"plain_{short}"]
+        renames.append(f"plain_{short} => {name}")
+        generics += [f"  interface {name}", f"    procedure :: plain_{short}",
+                     f"    module procedure {short}_u", f"  end interface {name}", ""]
     out = template.replace("@C_INTERFACES@\n", text(ifaces))
-    out = out.replace("@PUBLIC@\n", "\n".join(publics) + "\n")
+    out = out.replace("@USE@\n", text(["  use ricemath_viewfactor, " + ", ".join(renames)]))
+    out = out.replace("@PRIVATE@\n", text(["  private :: " + ", ".join(privates)]))
     out = out.replace("@GENERICS@\n", "\n".join(generics) + "\n")
     out = out.replace("@PROCEDURES@\n", text(procs))
     return f"! {note}\n" + out
