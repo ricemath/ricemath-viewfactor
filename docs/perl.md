@@ -1526,6 +1526,27 @@ Views from the inside of a closed cone or conical frustum. The half angle is in 
 - `frustum_lateral_to_end` / `frustum_lateral_to_end_f32` `($r_end, $r_other, $h)`: From the side wall of a closed frustum to one end disk.
 - `frustum_lateral_to_lateral` / `frustum_lateral_to_lateral_f32` `($r1, $r2, $h)`: From the side wall of a closed frustum to itself.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: the same arguments, the same return type, the same result bits and the same errors. Use this section only when you measured an input and want its uncertainty in the result.
+
+To change a plain call into an uncertain call, replace a number with a record `{ value => ..., std_dev => ... }`. Give one record for each measured number, in the order of the plain call. A plain number in the same call counts as exact.
+
+```perl
+use Math::RiceMath::Viewfactor qw(cylinder_end_to_end);
+
+# Plain call: a number.
+my $f = cylinder_end_to_end( 1, 2 );
+
+# Uncertain call: the same call, with a record for each measured number.
+my $r = cylinder_end_to_end( { value => 1, std_dev => 0.01 }, { value => 2, std_dev => 0.02 } );
+printf "%.6f +/- %.6f\n", $r->{value}, $r->{std_dev};
+```
+
+The result is a hash reference with `value` (the bits of the plain result), `std_dev`, `gradient` (the partial derivatives, one for each input in the order of the plain call; a rectangle gives `x0 x1 y0 y1`) and `unavailable` (output name to reason). The inputs count as independent. If they are not, use the gradient: the variance is the sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]`, where `g` is the gradient, `u` the standard deviations and `r` your correlation matrix. For two inputs: `sqrt( ($g->[0]*$u0)**2 + ($g->[1]*$u1)**2 + 2*$rho*$g->[0]*$g->[1]*$u0*$u1 )`.
+
+A `std_dev` that is negative, infinite or NaN dies with an error that names `std_dev`. A nominal value outside the range dies as in the plain call. A call that is within 2 standard deviations of a limit gives the full result and calls `carp` with a message that contains `near_limit` and the name of the input. A point near a jump of the formula makes the output unavailable; every function has one output, so the call dies with the reason. An `Uncertain` object of the RiceMath uncertain library dies with an error, because its correlations would be lost. The function `perpendicular_rectangles_offset` has no uncertain form yet in the C library.
+
 ## Errors
 
 A call that fails throws an exception. Catch it with `eval`, save `$@` at once, and use `->isa` to find the kind:
