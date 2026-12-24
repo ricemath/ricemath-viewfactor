@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python/pyrmathviewfactor"
 ERRORS = ["ViewfactorError", "InvalidInputError", "NoValueError", "NullPointerError"]
 ERRORS += ["PanicError", "UnknownError"]
-EXPECTED = {*ERRORS, "ErrorKind", "Rect", "LibraryNotFoundError"}
+EXPECTED = {*ERRORS, "ErrorKind", "NearLimitWarning", "Rect", "LibraryNotFoundError"}
 EXPECTED |= {n + s for n in _common.FUNCTIONS for s in ("", "_f32")}
 # Run in a fresh interpreter: report the layer in use, the public names, signatures and classes.
 PROBE = """
