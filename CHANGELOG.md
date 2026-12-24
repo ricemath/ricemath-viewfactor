@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## R (unreleased)
+
+- The R functions accept objects of the S3 class `uncertain`, mixed with plain numbers, and give an `uncertain` result with the gradient of the C `_propagate` function. A near-limit input gives a warning of class `viewfactor_near_limit`. Plain R calls do not change.
+
 ## Java (unreleased)
 
 - The Java binding has `Measured`, `MeasuredResult` and overloads that take `Measured` arguments, with `Propagate` methods that take arrays and a correlation matrix, for `reciprocity`, `parallelRectangles` and `perpendicularRectangles`. Plain calls keep their signatures and result bits.

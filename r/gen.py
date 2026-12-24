@@ -663,6 +663,16 @@ def make_readme(
         "library are not in this package.\n"
         "* A rectangle is a vector `c(x0, x1, y0, y1)`. A point is a vector of 3 numbers.\n"
         "* Lengths use one unit. View factors have no unit. Angles are in radian.\n\n"),
+        ("## Numbers with an uncertainty\n\nA function also takes objects of the S3 class "
+        "`uncertain`, mixed with plain numbers. The package knows the class name and three "
+        "accessors only: `nominal(x)`, `std_dev(x)` and, if the class has it, `covariance(x, y)`. "
+        "The result is `value + sum(g[i] * (x[i] - nominal(x[i])))`, made with the operators of "
+        "the class, so the correlation between inputs stays. A nominal value within 2 `std_dev` of "
+        "the range gives the full result and a warning of class `viewfactor_near_limit` that "
+        "names the input (field `input`). A result field that is unavailable is `NA`, and "
+        "`unavailable(result)` gives the reason for each field name. A result with no field left "
+        "is an error. A negative, infinite or NaN `std_dev` is an error that names `std_dev`. An "
+        "array argument takes plain numbers only. The plain call does not change.\n\n"),
         "## Functions\n\nEach function takes numbers and gives one number.\n\n",
     ]
     for name in names:
