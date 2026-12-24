@@ -52,25 +52,25 @@ func TestPlainSignatures(t *testing.T) {
 	sig(v5, viewfactor.ElementToPerpendicularRectangleOffset[float64])
 	sig(v3, viewfactor.ElementToParallelDiskOffset[float64])
 	sig(v4, viewfactor.ElementToParallelAnnulusOffset[float64])
-	sig(func(viewfactor.Rect[float64], viewfactor.Rect[float64], float64) (float64, error)(nil),
+	sig((func(viewfactor.Rect[float64], viewfactor.Rect[float64], float64) (float64, error))(nil),
 		viewfactor.ParallelRectanglesOffset[float64])
-	sig(func(viewfactor.Rect[float64], viewfactor.Rect[float64]) (float64, error)(nil),
+	sig((func(viewfactor.Rect[float64], viewfactor.Rect[float64]) (float64, error))(nil),
 		viewfactor.PerpendicularRectanglesOffset[float64])
 	sig(v3, viewfactor.ParallelRectangles[float64])
 	sig(v3, viewfactor.PerpendicularRectangles[float64])
 	sig(v3, viewfactor.Reciprocity[float64])
-	sig(func([]float64) (float64, error)(nil), viewfactor.SummationRemainder[float64])
+	sig((func([]float64) (float64, error))(nil), viewfactor.SummationRemainder[float64])
 	sig(v5, viewfactor.TwoSurfaceExchange[float64])
 	sig(v5, viewfactor.ReradiatingExchange[float64])
-	sig(func(float64, float64, float64, uint32) (float64, error)(nil), viewfactor.ShieldedPlatesExchange[float64])
-	sig(func(int, []float64, []float64, []float64, []float64, []float64, []float64) error(nil),
+	sig((func(float64, float64, float64, uint32) (float64, error))(nil), viewfactor.ShieldedPlatesExchange[float64])
+	sig((func(int, []float64, []float64, []float64, []float64, []float64, []float64) error)(nil),
 		viewfactor.GrayEnclosureHeatFlows[float64])
 	sig(v2, viewfactor.SphereToCoaxialDisk[float64])
 	sig(v3, viewfactor.SphereToRectangleCorner[float64])
 	sig(v2, viewfactor.ConcentricSpheres[float64])
 	sig(v5, viewfactor.SphereToParallelRectangleOffset[float64])
 	sig(v3, viewfactor.SphereToCoaxialAnnulus[float64])
-	sig(func([3]float64, [3]float64, [3]float64) (float64, error)(nil), viewfactor.SphereToTriangle[float64])
+	sig((func([3]float64, [3]float64, [3]float64) (float64, error))(nil), viewfactor.SphereToTriangle[float64])
 	sig(v3, viewfactor.CrossedStrings[float64])
 	sig(v2, viewfactor.ParallelStrips[float64])
 	sig(v3, viewfactor.StripsCommonEdge[float64])
