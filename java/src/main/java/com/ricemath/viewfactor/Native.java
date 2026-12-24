@@ -325,6 +325,22 @@ final class Native {
      * @return the result, with a warning when the library reports near_limit
      */
     static MeasuredResult propagate(String name, String[] names, double[] value, double[] stdDev, double[] corr) {
+        return propagate(name, names, value, stdDev, corr, -1);
+    }
+
+    /**
+     * Calls one _propagate function that also takes a count of shields after the matrix.
+     *
+     * @param name the C name
+     * @param names the names of the inputs, in order
+     * @param value the nominal values
+     * @param stdDev the standard deviations
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @param shields the count that follows the matrix, or a negative number when the function has none
+     * @return the result, with a warning when the library reports near_limit
+     */
+    static MeasuredResult propagate(String name, String[] names, double[] value, double[] stdDev, double[] corr,
+            int shields) {
         int n = names.length;
         if (value == null || stdDev == null || value.length != n || stdDev.length != n) {
             throw new IllegalArgumentException(name + " needs exactly " + n + " values and std_devs");
@@ -341,13 +357,20 @@ final class Native {
             MemorySegment outNote = arena.allocate(ValueLayout.JAVA_INT);
             MemorySegment grad = room(arena, 8L * n, 8);
             MemorySegment detail = arena.allocate(DETAIL_SIZE, 8);
-            FunctionDescriptor descriptor = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS,
-                    ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS,
-                    ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
+            FunctionDescriptor descriptor = shields < 0
+                    ? FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS,
+                            ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS,
+                            ValueLayout.ADDRESS, ValueLayout.ADDRESS)
+                    : FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS,
+                            ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS,
+                            ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
             int code;
             try {
-                code = (Integer) handle(name, descriptor).invokeWithArguments(v, sd, c, outValue, outStd, outNote,
-                        grad, detail);
+                code = (Integer) (shields < 0
+                        ? handle(name, descriptor).invokeWithArguments(v, sd, c, outValue, outStd, outNote, grad,
+                                detail)
+                        : handle(name, descriptor).invokeWithArguments(v, sd, c, shields, outValue, outStd, outNote,
+                                grad, detail));
             } catch (RuntimeException | Error e) {
                 throw e;
             } catch (Throwable e) {

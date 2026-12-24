@@ -545,7 +545,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Measured inputs
 
-A caller who wants an uncertainty passes `Measured(value, stdDev)` for each input of a function, in the order of the plain method. `Measured.exact(x)` gives an exact input (stdDev 0). The result is a `MeasuredResult` with `value()`, `stdDev()`, `gradient()`, `warnings()` and `isAvailable()`. The value has the same bits as the plain call. When an input is within two standard deviations of its limit, the result has a `near_limit` warning that names the input, and one `System.Logger` WARNING is written. The C library does the calculation. This version covers `reciprocity`, `parallelRectangles` and `perpendicularRectangles`.
+A caller who wants an uncertainty passes `Measured(value, stdDev)` for each input of a function, in the order of the plain method. `Measured.exact(x)` gives an exact input (stdDev 0). The result is a `MeasuredResult` with `value()`, `stdDev()`, `gradient()`, `warnings()` and `isAvailable()`. The value has the same bits as the plain call. When an input is within two standard deviations of its limit, the result has a `near_limit` warning that names the input, and one `System.Logger` WARNING is written. The C library does the calculation. This version covers every in-scope function of `docs/uncertainty-scope.md` that has a C `_propagate` export; `perpendicularRectanglesOffset` has no such export yet.
 
 ### reciprocityPropagate
 
@@ -558,3 +558,175 @@ A caller who wants an uncertainty passes `Measured(value, stdDev)` for each inpu
 ### perpendicularRectanglesPropagate
 
 **In plain words:** The lower-level form of `perpendicularRectangles` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `w`, `h`, `l`) and a row-major correlation matrix, or `null` for the identity.
+
+### coaxialDisksPropagate
+
+**In plain words:** The lower-level form of `coaxialDisks` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r1`, `r2`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### diskToCoaxialAnnulusPropagate
+
+**In plain words:** The lower-level form of `diskToCoaxialAnnulus` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r1`, `r_inner`, `r_outer`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### cylinderEndToEndPropagate
+
+**In plain words:** The lower-level form of `cylinderEndToEnd` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### cylinderEndToSidePropagate
+
+**In plain words:** The lower-level form of `cylinderEndToSide` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### cylinderSideToEndPropagate
+
+**In plain words:** The lower-level form of `cylinderSideToEnd` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### cylinderSideToSelfPropagate
+
+**In plain words:** The lower-level form of `cylinderSideToSelf` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### sphereToCoaxialDiskPropagate
+
+**In plain words:** The lower-level form of `sphereToCoaxialDisk` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### sphereToRectangleCornerPropagate
+
+**In plain words:** The lower-level form of `sphereToRectangleCorner` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `a`, `b`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### concentricSpheresPropagate
+
+**In plain words:** The lower-level form of `concentricSpheres` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r_inner`, `r_outer`) and a row-major correlation matrix, or `null` for the identity.
+
+### crossedStringsPropagate
+
+**In plain words:** The lower-level form of `crossedStrings` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `crossed`, `uncrossed`, `w1`) and a row-major correlation matrix, or `null` for the identity.
+
+### parallelStripsPropagate
+
+**In plain words:** The lower-level form of `parallelStrips` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `w`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### stripsCommonEdgePropagate
+
+**In plain words:** The lower-level form of `stripsCommonEdge` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `w1`, `w2`, `angle`) and a row-major correlation matrix, or `null` for the identity.
+
+### parallelStripsOffsetPropagate
+
+**In plain words:** The lower-level form of `parallelStripsOffset` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `w1`, `w2`, `s`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### parallelCylindersPropagate
+
+**In plain words:** The lower-level form of `parallelCylinders` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r`, `d`) and a row-major correlation matrix, or `null` for the identity.
+
+### concentricCylindersPropagate
+
+**In plain words:** The lower-level form of `concentricCylinders` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r_inner`, `r_outer`) and a row-major correlation matrix, or `null` for the identity.
+
+### planeToTubeRowPropagate
+
+**In plain words:** The lower-level form of `planeToTubeRow` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `d`, `s`) and a row-major correlation matrix, or `null` for the identity.
+
+### stripToCylinderPropagate
+
+**In plain words:** The lower-level form of `stripToCylinder` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r`, `b1`, `b2`, `c`) and a row-major correlation matrix, or `null` for the identity.
+
+### elementToParallelRectanglePropagate
+
+**In plain words:** The lower-level form of `elementToParallelRectangle` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `a`, `b`, `c`) and a row-major correlation matrix, or `null` for the identity.
+
+### elementToPerpendicularRectanglePropagate
+
+**In plain words:** The lower-level form of `elementToPerpendicularRectangle` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `a`, `b`, `c`) and a row-major correlation matrix, or `null` for the identity.
+
+### elementToCoaxialDiskPropagate
+
+**In plain words:** The lower-level form of `elementToCoaxialDisk` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### elementToSpherePropagate
+
+**In plain words:** The lower-level form of `elementToSphere` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r`, `d`) and a row-major correlation matrix, or `null` for the identity.
+
+### coaxialCylindersOuterToInnerPropagate
+
+**In plain words:** The lower-level form of `coaxialCylindersOuterToInner` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r_inner`, `r_outer`, `l`) and a row-major correlation matrix, or `null` for the identity.
+
+### coaxialCylindersInnerToOuterPropagate
+
+**In plain words:** The lower-level form of `coaxialCylindersInnerToOuter` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r_inner`, `r_outer`, `l`) and a row-major correlation matrix, or `null` for the identity.
+
+### coaxialCylindersOuterToSelfPropagate
+
+**In plain words:** The lower-level form of `coaxialCylindersOuterToSelf` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r_inner`, `r_outer`, `l`) and a row-major correlation matrix, or `null` for the identity.
+
+### coaxialCylindersOuterToEndPropagate
+
+**In plain words:** The lower-level form of `coaxialCylindersOuterToEnd` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r_inner`, `r_outer`, `l`) and a row-major correlation matrix, or `null` for the identity.
+
+### annulusToCoaxialDiskPropagate
+
+**In plain words:** The lower-level form of `annulusToCoaxialDisk` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r_inner`, `r_outer`, `r2`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### annulusToCoaxialAnnulusPropagate
+
+**In plain words:** The lower-level form of `annulusToCoaxialAnnulus` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r1_inner`, `r1_outer`, `r2_inner`, `r2_outer`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### elementToParallelRectangleOffsetPropagate
+
+**In plain words:** The lower-level form of `elementToParallelRectangleOffset` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `x0`, `x1`, `y0`, `y1`, `c`) and a row-major correlation matrix, or `null` for the identity.
+
+### elementToPerpendicularRectangleOffsetPropagate
+
+**In plain words:** The lower-level form of `elementToPerpendicularRectangleOffset` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `d`, `y0`, `y1`, `z0`, `z1`) and a row-major correlation matrix, or `null` for the identity.
+
+### elementToParallelDiskOffsetPropagate
+
+**In plain words:** The lower-level form of `elementToParallelDiskOffset` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r`, `h`, `e`) and a row-major correlation matrix, or `null` for the identity.
+
+### elementToParallelAnnulusOffsetPropagate
+
+**In plain words:** The lower-level form of `elementToParallelAnnulusOffset` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r_inner`, `r_outer`, `h`, `e`) and a row-major correlation matrix, or `null` for the identity.
+
+### twoSurfaceExchangePropagate
+
+**In plain words:** The lower-level form of `twoSurfaceExchange` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `e1`, `e2`, `a1`, `a2`, `f12`) and a row-major correlation matrix, or `null` for the identity.
+
+### reradiatingExchangePropagate
+
+**In plain words:** The lower-level form of `reradiatingExchange` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `e1`, `e2`, `a1`, `a2`, `f12`) and a row-major correlation matrix, or `null` for the identity.
+
+### sphereToParallelRectangleOffsetPropagate
+
+**In plain words:** The lower-level form of `sphereToParallelRectangleOffset` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `x0`, `x1`, `y0`, `y1`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### sphereToCoaxialAnnulusPropagate
+
+**In plain words:** The lower-level form of `sphereToCoaxialAnnulus` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r_inner`, `r_outer`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### parallelCylindersUnequalPropagate
+
+**In plain words:** The lower-level form of `parallelCylindersUnequal` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r1`, `r2`, `d`) and a row-major correlation matrix, or `null` for the identity.
+
+### coneLateralToBasePropagate
+
+**In plain words:** The lower-level form of `coneLateralToBase` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `half_angle`) and a row-major correlation matrix, or `null` for the identity.
+
+### coneLateralToLateralPropagate
+
+**In plain words:** The lower-level form of `coneLateralToLateral` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `half_angle`) and a row-major correlation matrix, or `null` for the identity.
+
+### frustumEndToLateralPropagate
+
+**In plain words:** The lower-level form of `frustumEndToLateral` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r_end`, `r_other`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### frustumLateralToEndPropagate
+
+**In plain words:** The lower-level form of `frustumLateralToEnd` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r_end`, `r_other`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### frustumLateralToLateralPropagate
+
+**In plain words:** The lower-level form of `frustumLateralToLateral` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r1`, `r2`, `h`) and a row-major correlation matrix, or `null` for the identity.
+
+### parallelRectanglesOffsetPropagate
+
+**In plain words:** The lower-level form of `parallelRectanglesOffset` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r1_x0`, `r1_x1`, `r1_y0`, `r1_y1`, `r2_x0`, `r2_x1`, `r2_y0`, `r2_y1`, `z`) and a row-major correlation matrix, or `null` for the identity.
+
+### shieldedPlatesExchangePropagate
+
+**In plain words:** The lower-level form of `shieldedPlatesExchange` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `e1`, `e2`, `e_shield`) and a row-major correlation matrix, or `null` for the identity. The count `shields` follows the matrix; it has no uncertainty.

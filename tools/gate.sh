@@ -461,7 +461,7 @@ step "Java: javac -Xlint:all -Werror, replay and coverage tests with the C libra
 mkdir -p target/java/classes target/java/test target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/viewfactor/*.java
 javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/test java/src/test/java/*.java
-for _jt in CoverageTest ReplayTest ErrorTest ThreadTest UncertainCoreTest; do
+for _jt in CoverageTest ReplayTest ErrorTest ThreadTest UncertainCoreTest UncertainAllTest PlainCallsTest; do
   java --enable-native-access=ALL-UNNAMED \
     -Dricemath.viewfactor.lib="$PWD/target/release/libricemath_viewfactor_capi.so" \
     -cp target/java/classes:target/java/test "$_jt"
@@ -826,6 +826,7 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_viewfactor_wasm.wasm target/wasm/
 cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_viewfactor_wasm.wasm target/wasm/fixture_results.tsv
 RICEMATH_VIEWFACTOR_WASM="$PWD/target/wasm/ricemath_viewfactor_wasm.wasm" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
