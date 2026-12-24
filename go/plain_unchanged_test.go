@@ -20,13 +20,19 @@ type (
 // TestPlainSignatures fixes at compile time the signature of each plain function.
 // The signatures are those of the commit before the uncertainty work.
 func TestPlainSignatures(_ *testing.T) {
-	var (
-		v1 f1
-		v2 f2
-		v3 f3
-		v4 f4
-		v5 f5
-	)
+	plainSignaturesA()
+	plainSignaturesB()
+}
+
+var (
+	v1 f1
+	v2 f2
+	v3 f3
+	v4 f4
+	v5 f5
+)
+
+func plainSignaturesA() {
 	sig(v1, viewfactor.ConeLateralToBase[float64])
 	sig(v1, viewfactor.ConeLateralToLateral[float64])
 	sig(v3, viewfactor.FrustumEndToLateral[float64])
@@ -56,6 +62,9 @@ func TestPlainSignatures(_ *testing.T) {
 		viewfactor.ParallelRectanglesOffset[float64])
 	sig((func(viewfactor.Rect[float64], viewfactor.Rect[float64]) (float64, error))(nil),
 		viewfactor.PerpendicularRectanglesOffset[float64])
+}
+
+func plainSignaturesB() {
 	sig(v3, viewfactor.ParallelRectangles[float64])
 	sig(v3, viewfactor.PerpendicularRectangles[float64])
 	sig(v3, viewfactor.Reciprocity[float64])
