@@ -48,15 +48,6 @@ export function deviation(value: number | string | null | undefined): number {
   return value === null || value === undefined || value === "" ? 0 : Number(value);
 }
 
-/** Pair a range of values with a range of standard deviations, row by row. */
-export function measuredList(
-  values: number[][],
-  deviations: number[][],
-): { value: number; stdDev: number }[] {
-  const flat = deviations.flat();
-  return values.flat().map((value, i) => ({ value, stdDev: deviation(flat[i]) }));
-}
-
 /** The row value, std_dev, note of an uncertain result; unavailable gives #N/A and the reason. */
 export function uncertainRow(r: {
   value: number;

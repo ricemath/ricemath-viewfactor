@@ -20,7 +20,7 @@ function metadata() {
     .filter((f) => f.endsWith(".ts"))) {
     const source = read(`excel/src/${file}`);
     for (const match of source.matchAll(
-      /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\s*\(([^)]*)\)\s*:\s*(number(?:\[\]\[\])?|Cells)/g,
+      /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\s*\(([^)]*)\)\s*:\s*(number(?:\[\]\[\])?)/g,
     )) {
       const doc = match[1]
         .split("\n")
@@ -32,7 +32,7 @@ function metadata() {
       const description = doc.split("@")[0].trim().replace(/\s+/g, " ");
       requireThat(description, `${id}: missing description`);
       const shape = (type) => ({
-        type: type === "Cells" ? "any" : "number",
+        type: "number",
         dimensionality: type === "number" ? "scalar" : "matrix",
       });
       const parameters = [...match[3].matchAll(/(\w+)\s*:\s*(number(?:\[\]\[\])?)/g)].map((arg) => {
@@ -44,9 +44,37 @@ function metadata() {
     }
     requireThat(
       (source.match(/@customfunction\b/g) ?? []).length ===
-        functions.filter((f) => new RegExp(`@customfunction ${f.id}\\s`).test(source)).length,
+        functions.filter((f) => source.includes(`@customfunction ${f.id}`)).length,
       `${file}: unsupported custom function declaration`,
     );
+  }
+  // One _U function beside each plain function that has a row in the reference table: the inputs,
+  // then one standard deviation for each measured input; the result is a row of three cells.
+  const reference = new Set(
+    read("tests/data/uncertain_reference.tsv")
+      .trim()
+      .split("\n")
+      .slice(1)
+      .map((line) => line.split("\t")[0]),
+  );
+  for (const f of [...functions]) {
+    if (!reference.has(f.id.toLowerCase())) continue;
+    const measured = f.parameters.filter((p) => p.name !== "shields");
+    functions.push({
+      id: `${f.id}_U`,
+      name: `${f.id}_U`,
+      description: `${f.description} With standard deviations: one row, value, std_dev, note.`,
+      parameters: [
+        ...f.parameters,
+        ...measured.map((p) => ({
+          name: `${p.name}_std_dev`,
+          description: `Standard deviation of ${p.name}, in its unit; empty counts as 0.`,
+          type: "number",
+          dimensionality: p.dimensionality,
+        })),
+      ],
+      result: { type: "any", dimensionality: "matrix" },
+    });
   }
   requireThat(
     new Set(functions.map((f) => f.id)).size === functions.length,

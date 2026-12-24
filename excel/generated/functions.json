@@ -1475,13 +1475,13 @@
         },
         {
           "name": "r_std_dev",
-          "description": "Standard deviation of r, in the unit of r; empty counts as 0.",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1510,13 +1510,13 @@
         },
         {
           "name": "r_std_dev",
-          "description": "Standard deviation of r, in the unit of r; empty counts as 0.",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1545,13 +1545,13 @@
         },
         {
           "name": "r_std_dev",
-          "description": "Standard deviation of r, in the unit of r; empty counts as 0.",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1580,13 +1580,13 @@
         },
         {
           "name": "r_std_dev",
-          "description": "Standard deviation of r, in the unit of r; empty counts as 0.",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1621,19 +1621,19 @@
         },
         {
           "name": "r_inner_std_dev",
-          "description": "Standard deviation of r_inner, in the unit of r_inner; empty counts as 0.",
+          "description": "Standard deviation of r_inner, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_outer_std_dev",
-          "description": "Standard deviation of r_outer, in the unit of r_outer; empty counts as 0.",
+          "description": "Standard deviation of r_outer, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "l_std_dev",
-          "description": "Standard deviation of l, in the unit of l; empty counts as 0.",
+          "description": "Standard deviation of l, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1668,19 +1668,19 @@
         },
         {
           "name": "r_inner_std_dev",
-          "description": "Standard deviation of r_inner, in the unit of r_inner; empty counts as 0.",
+          "description": "Standard deviation of r_inner, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_outer_std_dev",
-          "description": "Standard deviation of r_outer, in the unit of r_outer; empty counts as 0.",
+          "description": "Standard deviation of r_outer, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "l_std_dev",
-          "description": "Standard deviation of l, in the unit of l; empty counts as 0.",
+          "description": "Standard deviation of l, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1715,19 +1715,19 @@
         },
         {
           "name": "r_inner_std_dev",
-          "description": "Standard deviation of r_inner, in the unit of r_inner; empty counts as 0.",
+          "description": "Standard deviation of r_inner, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_outer_std_dev",
-          "description": "Standard deviation of r_outer, in the unit of r_outer; empty counts as 0.",
+          "description": "Standard deviation of r_outer, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "l_std_dev",
-          "description": "Standard deviation of l, in the unit of l; empty counts as 0.",
+          "description": "Standard deviation of l, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1762,19 +1762,19 @@
         },
         {
           "name": "r_inner_std_dev",
-          "description": "Standard deviation of r_inner, in the unit of r_inner; empty counts as 0.",
+          "description": "Standard deviation of r_inner, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_outer_std_dev",
-          "description": "Standard deviation of r_outer, in the unit of r_outer; empty counts as 0.",
+          "description": "Standard deviation of r_outer, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "l_std_dev",
-          "description": "Standard deviation of l, in the unit of l; empty counts as 0.",
+          "description": "Standard deviation of l, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1809,19 +1809,19 @@
         },
         {
           "name": "r1_std_dev",
-          "description": "Standard deviation of r1, in the unit of r1; empty counts as 0.",
+          "description": "Standard deviation of r1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r2_std_dev",
-          "description": "Standard deviation of r2, in the unit of r2; empty counts as 0.",
+          "description": "Standard deviation of r2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1862,25 +1862,25 @@
         },
         {
           "name": "r1_std_dev",
-          "description": "Standard deviation of r1, in the unit of r1; empty counts as 0.",
+          "description": "Standard deviation of r1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_inner_std_dev",
-          "description": "Standard deviation of r_inner, in the unit of r_inner; empty counts as 0.",
+          "description": "Standard deviation of r_inner, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_outer_std_dev",
-          "description": "Standard deviation of r_outer, in the unit of r_outer; empty counts as 0.",
+          "description": "Standard deviation of r_outer, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1921,25 +1921,25 @@
         },
         {
           "name": "r_inner_std_dev",
-          "description": "Standard deviation of r_inner, in the unit of r_inner; empty counts as 0.",
+          "description": "Standard deviation of r_inner, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_outer_std_dev",
-          "description": "Standard deviation of r_outer, in the unit of r_outer; empty counts as 0.",
+          "description": "Standard deviation of r_outer, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r2_std_dev",
-          "description": "Standard deviation of r2, in the unit of r2; empty counts as 0.",
+          "description": "Standard deviation of r2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1986,31 +1986,31 @@
         },
         {
           "name": "r1_inner_std_dev",
-          "description": "Standard deviation of r1_inner, in the unit of r1_inner; empty counts as 0.",
+          "description": "Standard deviation of r1_inner, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r1_outer_std_dev",
-          "description": "Standard deviation of r1_outer, in the unit of r1_outer; empty counts as 0.",
+          "description": "Standard deviation of r1_outer, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r2_inner_std_dev",
-          "description": "Standard deviation of r2_inner, in the unit of r2_inner; empty counts as 0.",
+          "description": "Standard deviation of r2_inner, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r2_outer_std_dev",
-          "description": "Standard deviation of r2_outer, in the unit of r2_outer; empty counts as 0.",
+          "description": "Standard deviation of r2_outer, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2045,19 +2045,19 @@
         },
         {
           "name": "a_std_dev",
-          "description": "Standard deviation of a, in the unit of a; empty counts as 0.",
+          "description": "Standard deviation of a, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "b_std_dev",
-          "description": "Standard deviation of b, in the unit of b; empty counts as 0.",
+          "description": "Standard deviation of b, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "c_std_dev",
-          "description": "Standard deviation of c, in the unit of c; empty counts as 0.",
+          "description": "Standard deviation of c, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2092,19 +2092,19 @@
         },
         {
           "name": "a_std_dev",
-          "description": "Standard deviation of a, in the unit of a; empty counts as 0.",
+          "description": "Standard deviation of a, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "b_std_dev",
-          "description": "Standard deviation of b, in the unit of b; empty counts as 0.",
+          "description": "Standard deviation of b, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "c_std_dev",
-          "description": "Standard deviation of c, in the unit of c; empty counts as 0.",
+          "description": "Standard deviation of c, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2133,13 +2133,13 @@
         },
         {
           "name": "r_std_dev",
-          "description": "Standard deviation of r, in the unit of r; empty counts as 0.",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2168,13 +2168,13 @@
         },
         {
           "name": "r_std_dev",
-          "description": "Standard deviation of r, in the unit of r; empty counts as 0.",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "d_std_dev",
-          "description": "Standard deviation of d, in the unit of d; empty counts as 0.",
+          "description": "Standard deviation of d, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2221,31 +2221,31 @@
         },
         {
           "name": "x0_std_dev",
-          "description": "Standard deviation of x0, in the unit of x0; empty counts as 0.",
+          "description": "Standard deviation of x0, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "x1_std_dev",
-          "description": "Standard deviation of x1, in the unit of x1; empty counts as 0.",
+          "description": "Standard deviation of x1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "y0_std_dev",
-          "description": "Standard deviation of y0, in the unit of y0; empty counts as 0.",
+          "description": "Standard deviation of y0, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "y1_std_dev",
-          "description": "Standard deviation of y1, in the unit of y1; empty counts as 0.",
+          "description": "Standard deviation of y1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "c_std_dev",
-          "description": "Standard deviation of c, in the unit of c; empty counts as 0.",
+          "description": "Standard deviation of c, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2292,31 +2292,31 @@
         },
         {
           "name": "d_std_dev",
-          "description": "Standard deviation of d, in the unit of d; empty counts as 0.",
+          "description": "Standard deviation of d, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "y0_std_dev",
-          "description": "Standard deviation of y0, in the unit of y0; empty counts as 0.",
+          "description": "Standard deviation of y0, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "y1_std_dev",
-          "description": "Standard deviation of y1, in the unit of y1; empty counts as 0.",
+          "description": "Standard deviation of y1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "z0_std_dev",
-          "description": "Standard deviation of z0, in the unit of z0; empty counts as 0.",
+          "description": "Standard deviation of z0, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "z1_std_dev",
-          "description": "Standard deviation of z1, in the unit of z1; empty counts as 0.",
+          "description": "Standard deviation of z1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2351,19 +2351,19 @@
         },
         {
           "name": "r_std_dev",
-          "description": "Standard deviation of r, in the unit of r; empty counts as 0.",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "e_std_dev",
-          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "description": "Standard deviation of e, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2404,25 +2404,25 @@
         },
         {
           "name": "r_inner_std_dev",
-          "description": "Standard deviation of r_inner, in the unit of r_inner; empty counts as 0.",
+          "description": "Standard deviation of r_inner, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_outer_std_dev",
-          "description": "Standard deviation of r_outer, in the unit of r_outer; empty counts as 0.",
+          "description": "Standard deviation of r_outer, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "e_std_dev",
-          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "description": "Standard deviation of e, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2457,19 +2457,19 @@
         },
         {
           "name": "r1_std_dev",
-          "description": "Standard deviation of r1, in the unit of r1; empty counts as 0.",
+          "description": "Standard deviation of r1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "r2_std_dev",
-          "description": "Standard deviation of r2, in the unit of r2; empty counts as 0.",
+          "description": "Standard deviation of r2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "z_std_dev",
-          "description": "Standard deviation of z, in the unit of z; empty counts as 0.",
+          "description": "Standard deviation of z, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2504,19 +2504,19 @@
         },
         {
           "name": "a_std_dev",
-          "description": "Standard deviation of a, in the unit of a; empty counts as 0.",
+          "description": "Standard deviation of a, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "b_std_dev",
-          "description": "Standard deviation of b, in the unit of b; empty counts as 0.",
+          "description": "Standard deviation of b, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "c_std_dev",
-          "description": "Standard deviation of c, in the unit of c; empty counts as 0.",
+          "description": "Standard deviation of c, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2551,19 +2551,19 @@
         },
         {
           "name": "w_std_dev",
-          "description": "Standard deviation of w, in the unit of w; empty counts as 0.",
+          "description": "Standard deviation of w, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "l_std_dev",
-          "description": "Standard deviation of l, in the unit of l; empty counts as 0.",
+          "description": "Standard deviation of l, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2598,19 +2598,19 @@
         },
         {
           "name": "f12_std_dev",
-          "description": "Standard deviation of f12, in the unit of f12; empty counts as 0.",
+          "description": "Standard deviation of f12, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "a1_std_dev",
-          "description": "Standard deviation of a1, in the unit of a1; empty counts as 0.",
+          "description": "Standard deviation of a1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "a2_std_dev",
-          "description": "Standard deviation of a2, in the unit of a2; empty counts as 0.",
+          "description": "Standard deviation of a2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2657,31 +2657,31 @@
         },
         {
           "name": "e1_std_dev",
-          "description": "Standard deviation of e1, in the unit of e1; empty counts as 0.",
+          "description": "Standard deviation of e1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "e2_std_dev",
-          "description": "Standard deviation of e2, in the unit of e2; empty counts as 0.",
+          "description": "Standard deviation of e2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "a1_std_dev",
-          "description": "Standard deviation of a1, in the unit of a1; empty counts as 0.",
+          "description": "Standard deviation of a1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "a2_std_dev",
-          "description": "Standard deviation of a2, in the unit of a2; empty counts as 0.",
+          "description": "Standard deviation of a2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "f12_std_dev",
-          "description": "Standard deviation of f12, in the unit of f12; empty counts as 0.",
+          "description": "Standard deviation of f12, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2728,31 +2728,31 @@
         },
         {
           "name": "e1_std_dev",
-          "description": "Standard deviation of e1, in the unit of e1; empty counts as 0.",
+          "description": "Standard deviation of e1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "e2_std_dev",
-          "description": "Standard deviation of e2, in the unit of e2; empty counts as 0.",
+          "description": "Standard deviation of e2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "a1_std_dev",
-          "description": "Standard deviation of a1, in the unit of a1; empty counts as 0.",
+          "description": "Standard deviation of a1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "a2_std_dev",
-          "description": "Standard deviation of a2, in the unit of a2; empty counts as 0.",
+          "description": "Standard deviation of a2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "f12_std_dev",
-          "description": "Standard deviation of f12, in the unit of f12; empty counts as 0.",
+          "description": "Standard deviation of f12, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2793,19 +2793,19 @@
         },
         {
           "name": "e1_std_dev",
-          "description": "Standard deviation of e1, in the unit of e1; empty counts as 0.",
+          "description": "Standard deviation of e1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "e2_std_dev",
-          "description": "Standard deviation of e2, in the unit of e2; empty counts as 0.",
+          "description": "Standard deviation of e2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "e_shield_std_dev",
-          "description": "Standard deviation of e_shield, in the unit of e_shield; empty counts as 0.",
+          "description": "Standard deviation of e_shield, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2818,7 +2818,7 @@
     {
       "id": "SPHERE_TO_COAXIAL_DISK_U",
       "name": "SPHERE_TO_COAXIAL_DISK_U",
-      "description": "Net outward heat flows; the wrapper owns work and q buffers. With standard deviations: one row, value, std_dev, note.",
+      "description": "View factor from a sphere to a coaxial disk; sphere clear of disk plane. With standard deviations: one row, value, std_dev, note.",
       "parameters": [
         {
           "name": "r",
@@ -2834,13 +2834,13 @@
         },
         {
           "name": "r_std_dev",
-          "description": "Standard deviation of r, in the unit of r; empty counts as 0.",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2875,19 +2875,19 @@
         },
         {
           "name": "a_std_dev",
-          "description": "Standard deviation of a, in the unit of a; empty counts as 0.",
+          "description": "Standard deviation of a, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "b_std_dev",
-          "description": "Standard deviation of b, in the unit of b; empty counts as 0.",
+          "description": "Standard deviation of b, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2916,13 +2916,13 @@
         },
         {
           "name": "r_inner_std_dev",
-          "description": "Standard deviation of r_inner, in the unit of r_inner; empty counts as 0.",
+          "description": "Standard deviation of r_inner, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_outer_std_dev",
-          "description": "Standard deviation of r_outer, in the unit of r_outer; empty counts as 0.",
+          "description": "Standard deviation of r_outer, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2969,31 +2969,31 @@
         },
         {
           "name": "x0_std_dev",
-          "description": "Standard deviation of x0, in the unit of x0; empty counts as 0.",
+          "description": "Standard deviation of x0, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "x1_std_dev",
-          "description": "Standard deviation of x1, in the unit of x1; empty counts as 0.",
+          "description": "Standard deviation of x1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "y0_std_dev",
-          "description": "Standard deviation of y0, in the unit of y0; empty counts as 0.",
+          "description": "Standard deviation of y0, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "y1_std_dev",
-          "description": "Standard deviation of y1, in the unit of y1; empty counts as 0.",
+          "description": "Standard deviation of y1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3028,19 +3028,19 @@
         },
         {
           "name": "r_inner_std_dev",
-          "description": "Standard deviation of r_inner, in the unit of r_inner; empty counts as 0.",
+          "description": "Standard deviation of r_inner, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_outer_std_dev",
-          "description": "Standard deviation of r_outer, in the unit of r_outer; empty counts as 0.",
+          "description": "Standard deviation of r_outer, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3075,19 +3075,19 @@
         },
         {
           "name": "crossed_std_dev",
-          "description": "Standard deviation of crossed, in the unit of crossed; empty counts as 0.",
+          "description": "Standard deviation of crossed, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "uncrossed_std_dev",
-          "description": "Standard deviation of uncrossed, in the unit of uncrossed; empty counts as 0.",
+          "description": "Standard deviation of uncrossed, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "w1_std_dev",
-          "description": "Standard deviation of w1, in the unit of w1; empty counts as 0.",
+          "description": "Standard deviation of w1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3116,13 +3116,13 @@
         },
         {
           "name": "w_std_dev",
-          "description": "Standard deviation of w, in the unit of w; empty counts as 0.",
+          "description": "Standard deviation of w, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3157,19 +3157,19 @@
         },
         {
           "name": "w1_std_dev",
-          "description": "Standard deviation of w1, in the unit of w1; empty counts as 0.",
+          "description": "Standard deviation of w1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "w2_std_dev",
-          "description": "Standard deviation of w2, in the unit of w2; empty counts as 0.",
+          "description": "Standard deviation of w2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "angle_std_dev",
-          "description": "Standard deviation of angle, in the unit of angle; empty counts as 0.",
+          "description": "Standard deviation of angle, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3210,25 +3210,25 @@
         },
         {
           "name": "w1_std_dev",
-          "description": "Standard deviation of w1, in the unit of w1; empty counts as 0.",
+          "description": "Standard deviation of w1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "w2_std_dev",
-          "description": "Standard deviation of w2, in the unit of w2; empty counts as 0.",
+          "description": "Standard deviation of w2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "s_std_dev",
-          "description": "Standard deviation of s, in the unit of s; empty counts as 0.",
+          "description": "Standard deviation of s, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3257,13 +3257,13 @@
         },
         {
           "name": "r_std_dev",
-          "description": "Standard deviation of r, in the unit of r; empty counts as 0.",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "d_std_dev",
-          "description": "Standard deviation of d, in the unit of d; empty counts as 0.",
+          "description": "Standard deviation of d, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3292,13 +3292,13 @@
         },
         {
           "name": "r_inner_std_dev",
-          "description": "Standard deviation of r_inner, in the unit of r_inner; empty counts as 0.",
+          "description": "Standard deviation of r_inner, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_outer_std_dev",
-          "description": "Standard deviation of r_outer, in the unit of r_outer; empty counts as 0.",
+          "description": "Standard deviation of r_outer, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3327,13 +3327,13 @@
         },
         {
           "name": "d_std_dev",
-          "description": "Standard deviation of d, in the unit of d; empty counts as 0.",
+          "description": "Standard deviation of d, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "s_std_dev",
-          "description": "Standard deviation of s, in the unit of s; empty counts as 0.",
+          "description": "Standard deviation of s, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3374,25 +3374,25 @@
         },
         {
           "name": "r_std_dev",
-          "description": "Standard deviation of r, in the unit of r; empty counts as 0.",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "b1_std_dev",
-          "description": "Standard deviation of b1, in the unit of b1; empty counts as 0.",
+          "description": "Standard deviation of b1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "b2_std_dev",
-          "description": "Standard deviation of b2, in the unit of b2; empty counts as 0.",
+          "description": "Standard deviation of b2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "c_std_dev",
-          "description": "Standard deviation of c, in the unit of c; empty counts as 0.",
+          "description": "Standard deviation of c, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3427,19 +3427,19 @@
         },
         {
           "name": "r1_std_dev",
-          "description": "Standard deviation of r1, in the unit of r1; empty counts as 0.",
+          "description": "Standard deviation of r1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r2_std_dev",
-          "description": "Standard deviation of r2, in the unit of r2; empty counts as 0.",
+          "description": "Standard deviation of r2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "d_std_dev",
-          "description": "Standard deviation of d, in the unit of d; empty counts as 0.",
+          "description": "Standard deviation of d, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3462,7 +3462,7 @@
         },
         {
           "name": "half_angle_std_dev",
-          "description": "Standard deviation of half_angle, in the unit of half_angle; empty counts as 0.",
+          "description": "Standard deviation of half_angle, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3485,7 +3485,7 @@
         },
         {
           "name": "half_angle_std_dev",
-          "description": "Standard deviation of half_angle, in the unit of half_angle; empty counts as 0.",
+          "description": "Standard deviation of half_angle, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3520,19 +3520,19 @@
         },
         {
           "name": "r_end_std_dev",
-          "description": "Standard deviation of r_end, in the unit of r_end; empty counts as 0.",
+          "description": "Standard deviation of r_end, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_other_std_dev",
-          "description": "Standard deviation of r_other, in the unit of r_other; empty counts as 0.",
+          "description": "Standard deviation of r_other, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3567,19 +3567,19 @@
         },
         {
           "name": "r_end_std_dev",
-          "description": "Standard deviation of r_end, in the unit of r_end; empty counts as 0.",
+          "description": "Standard deviation of r_end, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r_other_std_dev",
-          "description": "Standard deviation of r_other, in the unit of r_other; empty counts as 0.",
+          "description": "Standard deviation of r_other, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3614,19 +3614,19 @@
         },
         {
           "name": "r1_std_dev",
-          "description": "Standard deviation of r1, in the unit of r1; empty counts as 0.",
+          "description": "Standard deviation of r1, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "r2_std_dev",
-          "description": "Standard deviation of r2, in the unit of r2; empty counts as 0.",
+          "description": "Standard deviation of r2, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "h_std_dev",
-          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "description": "Standard deviation of h, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
