@@ -804,6 +804,22 @@ if [ -f excel/tools/addin.mjs ]; then
 else
   echo "SKIPPED: excel/tools/addin.mjs is not present"
 fi
+step "Excel: generated _U table and XLL list, plain pages first"
+node tools/gen_excel_uncertain.mjs --check
+python3 -I - docs/excel.md docs/excel-xll.md <<'EXCEL_PAGES'
+import sys
+from pathlib import Path
+
+for name in sys.argv[1:]:
+    page = Path(name).read_text(encoding="utf-8")
+    head, _, later = page.partition("\n## Numbers with an uncertainty\n")
+    words = ("uncertain", "std_dev", "standard deviation")
+    ok = bool(later) and not any(w in head.lower() for w in words)
+    ok = ok and "Existing formulas do not change" in later and "_U(" in later
+    if not ok:
+        print(f"gate: ERROR: {name} does not show the plain call first", file=sys.stderr)
+        raise SystemExit(1)
+EXCEL_PAGES
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
 if [ ! -d "$JS_TOOLS/node_modules/@types/node" ]; then
