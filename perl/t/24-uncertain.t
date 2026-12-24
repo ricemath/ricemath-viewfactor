@@ -13,8 +13,8 @@ plan( skip_all => $skip ) if defined $skip;
 require Math::RiceMath::Viewfactor;
 Math::RiceMath::Viewfactor->import;
 
-my $root = "$Bin/../..";
-my $shields = 2;    # the shielded plates rows of the reference use 2 shields
+my $root    = "$Bin/../..";
+my $shields = 2;              # the shielded plates rows of the reference use 2 shields
 
 sub rec {
     my ( $value, $std_dev ) = @_;
@@ -28,9 +28,9 @@ sub close_to {
 
 sub call_args {
     my ( $name, $rec ) = @_;    # $rec: array of [value, std_dev] or plain numbers
-    my @in = map { ref $_ ? rec(@{$_}) : $_ } @{$rec};
+    my @in = map { ref $_ ? rec( @{$_} ) : $_ } @{$rec};
     if ( $name =~ /rectangles_offset\z/msx ) {
-        my @k = qw(x0 x1 y0 y1);
+        my @k  = qw(x0 x1 y0 y1);
         my %r1 = map { ( $k[$_] => $in[$_] ) } 0 .. 3;
         my %r2 = map { ( $k[$_] => $in[ 4 + $_ ] ) } 0 .. 3;
         return ( \%r1, \%r2, $in[8] );
@@ -81,7 +81,7 @@ subtest 'records agree with the reference' => sub {
             local $SIG{__WARN__} = sub { push @warn, @_ };
             $r = uncertain_call( $name, @pairs );
         }
-        ok( close_to( $r->{std_dev}, $s ), "$name std_dev" ) or diag "$r->{std_dev} vs $s";
+        ok( close_to( $r->{std_dev},      $s ), "$name std_dev" ) or diag "$r->{std_dev} vs $s";
         ok( close_to( $r->{gradient}[$_], $g->[$_] ), "$name gradient $_" ) for 0 .. $#{$g};
         is( pack( 'd', $r->{value} ), pack( 'd', plain_call( $name, @{$x} ) ), "$name value bits" );
     }
@@ -89,9 +89,10 @@ subtest 'records agree with the reference' => sub {
 
 subtest 'records mix with plain numbers' => sub {
     my $r = Math::RiceMath::Viewfactor::cylinder_end_to_end( rec( 1, 0.01 ), 2 );
-    is( pack( 'd', $r->{value} ), pack( 'd', Math::RiceMath::Viewfactor::cylinder_end_to_end( 1, 2 ) ), 'bits' );
+    is( pack( 'd', $r->{value} ),
+        pack( 'd', Math::RiceMath::Viewfactor::cylinder_end_to_end( 1, 2 ) ), 'bits' );
     my $exact = Math::RiceMath::Viewfactor::cylinder_end_to_end( rec( 1, 0 ), rec( 2, 0 ) );
-    is( $exact->{std_dev}, 0, 'all inputs exact gives 0' );
+    is( $exact->{std_dev}, 0,  'all inputs exact gives 0' );
     is( $r->{unavailable}, {}, 'no unavailable output' );
 };
 
