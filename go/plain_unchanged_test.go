@@ -7,7 +7,7 @@ import (
 )
 
 // sig compiles only when got has exactly the type of want.
-func sig[F any](want, got F) {}
+func sig[F any](_, _ F) {}
 
 type (
 	f1 = func(float64) (float64, error)
@@ -19,7 +19,7 @@ type (
 
 // TestPlainSignatures fixes at compile time the signature of each plain function.
 // The signatures are those of the commit before the uncertainty work.
-func TestPlainSignatures(t *testing.T) {
+func TestPlainSignatures(_ *testing.T) {
 	var (
 		v1 f1
 		v2 f2
