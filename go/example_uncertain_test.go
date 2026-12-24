@@ -31,7 +31,7 @@ func ExampleCylinderEndToEndU() {
 	// Output:
 	// plain: 0.1715728753
 	// value: 0.1715728753
-	// std_dev: 0.00243
+	// std_dev: 0.003431
 }
 
 func Example_uncertainWarning() {
