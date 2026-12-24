@@ -57,7 +57,8 @@ def propagate_function(name: str, *, single: bool) -> Callable | None:
     head = [pointer, pointer, pointer] + (
         [ct.c_uint32] if name == "shielded_plates_exchange" else []
     )
-    native.restype, native.argtypes = ct.c_int32, head + tail
+    for key, setting in (("restype", ct.c_int32), ("argtypes", head + tail)):
+        setattr(native, key, setting)
     return native
 
 
@@ -84,10 +85,10 @@ def correlation(items: list[tuple[str, Any, float, float]]) -> object | None:
 def call(
     name: str,
     native: Callable,
-    typ: object,
+    typ: Any,
     arguments: dict[str, Any],
     shields: int | None,
-) -> object:
+) -> Any:
     """Run the _propagate function and build the uncertain result from the caller's operators."""
     items: list[tuple[str, Any, float, float]] = []
     for label, value in arguments.items():
