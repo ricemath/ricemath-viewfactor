@@ -18,6 +18,10 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 - The Java binding has `Measured`, `MeasuredResult` and overloads that take `Measured` arguments, with `Propagate` methods that take arrays and a correlation matrix, for every in-scope function that has a C `_propagate` export (all but `perpendicularRectanglesOffset`). Plain calls keep their signatures and result bits.
 
+## Fortran (unreleased)
+
+- The module `ricemath_viewfactor_uncertain` gives generic interfaces with the names of the plain functions that take `measured` arguments and give a `measured_out` with the value, the standard deviation, the gradient and a note. An optional argument takes the correlation matrix. Plain Fortran calls do not change. See the section Uncertain numbers of [fortran/README.md](fortran/README.md).
+
 ## Ada (unreleased)
 
 - The functions of `Tubes_2D` have uncertain forms with the same name that take `Measured` arguments and give an `Uncertain_Result` with the value, the standard deviation, the gradient and a note. Plain Ada calls do not change. See the section Uncertainty of [docs/ada.md](docs/ada.md).

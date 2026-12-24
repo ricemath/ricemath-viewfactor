@@ -800,6 +800,41 @@ code = rm_viewfactor_gray_enclosure_heat_flows(n, f, f_len, area, area_len, emis
 
 Not in this language: batch_kernel, concentric_spheres_batch, reciprocity_batch, two_surface_exchange_batch
 
+## Uncertain numbers
+
+This section is for a caller whose inputs have a standard deviation. The plain calls above do not change: same names, same arguments, same results. To use uncertain numbers, use the module `ricemath_viewfactor_uncertain` in place of `ricemath_viewfactor`. It gives everything of the plain module, and the name of each function (for example `rm_viewfactor_concentric_spheres`) also takes `measured` numbers.
+
+Give one `measured(value, std_dev)` for each input, in the order of the plain call, and a `measured_out` for the result. A `std_dev` of 0 is an exact input.
+
+Plain call and uncertain call, side by side:
+
+```fortran
+program uncertain_example
+  use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
+  use ricemath_viewfactor_uncertain
+  implicit none
+  real(c_double) :: f
+  type(measured_out) :: g
+  integer(c_int32_t) :: code
+  type(rm_viewfactor_error_detail) :: detail
+
+  ! Plain call.
+  code = rm_viewfactor_concentric_spheres(1.0_c_double, 2.0_c_double, f, detail)
+  ! Uncertain call: one measured number for each input.
+  code = rm_viewfactor_concentric_spheres(measured(1.0_c_double, 0.01_c_double), &
+      measured(2.0_c_double, 0.02_c_double), g, detail)
+  if (code == RM_VIEWFACTOR_OK) print '(a, f8.6, a, f8.6)', 'value ', g%value, ' std_dev ', g%std_dev
+end program uncertain_example
+```
+
+The value of `g` has the same bits as `f`. `g%std_dev` is the standard deviation of the result, and `g%gradient` has the partial derivatives, one for each input. An optional last argument `corr` takes the correlation matrix (a square matrix, one row and one column for each input); without it the inputs are independent. A rectangle input is a `measured_rect` with the four `measured` fields `x0`, `x1`, `y0` and `y1`.
+
+How to read the note: `g%note` is 0 when there is nothing to report. The call still gives the status `RM_VIEWFACTOR_OK` when the note is not 0. `rm_viewfactor_note_text(g%note)` gives the text. `near_limit` with the name of an input says that the value plus or minus two standard deviations of this input leaves its range; the result is complete, but treat the standard deviation with care. `unavailable` with a reason says that the value and the standard deviation are not valid because the function has a jump near this point. `rm_viewfactor_note_kind(g%note)` gives `RM_VIEWFACTOR_NOTE_NEAR_LIMIT` or `RM_VIEWFACTOR_NOTE_UNAVAILABLE`.
+
+A `std_dev` that is negative, infinite or not a number gives an error status, and `detail%field` is `std_dev`.
+
+The uncertain forms are for the double precision functions with a real input. Plain calls do not change.
+
 ## Release notes
 
 * 0.1.1: the first release of the Fortran module. It has 50 functions, each for double and single precision.

@@ -620,6 +620,7 @@ cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   lib="$PWD/target/release"
   export LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
   export RICEMATH_FIXTURES="$PWD/tests/fixtures"
+  export RICEMATH_UNCERTAIN_REFERENCE="$PWD/tests/data/uncertain_reference.tsv"
   fortran_flags=(-C "$tmp" --flag "-Wall -Wextra -Wno-compare-reals -Wno-unused-dummy-argument -Werror"
     --c-flag "-Wall -Wextra -Werror -I$PWD/capi/include" --link-flag "-L$lib")
   timeout 300 fpm test "${fortran_flags[@]}"
@@ -636,6 +637,21 @@ if f"```fortran\n{code}```" not in page or not output or f"```text\n{output}```"
     print("gate: ERROR: the example of fortran/README.md differs from the program", file=sys.stderr)
     raise SystemExit(1)
 FORTRAN_EXAMPLE
+  python3 -I - fortran/README.md <<'FORTRAN_PAGE'
+import sys
+from pathlib import Path
+
+page = Path(sys.argv[1]).read_text(encoding="utf-8")
+head, _, later = page.partition("\n## Uncertain numbers\n")
+words = ("uncertain", "std_dev", "standard deviation")
+ok = bool(later) and not any(w in head.lower() for w in words)
+ok = ok and "rm_viewfactor_note_text" in later and "near_limit" in later
+ok = ok and "Plain calls do not change." in later and "! Plain call." in later
+ok = ok and "! Uncertain call" in later
+if not ok:
+    print("gate: ERROR: the Fortran page does not show the plain call first", file=sys.stderr)
+    raise SystemExit(1)
+FORTRAN_PAGE
 )
 
 . ada/gate.sh
