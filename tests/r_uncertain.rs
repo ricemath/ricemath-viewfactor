@@ -21,7 +21,13 @@ fn lib_dir() -> PathBuf {
     let dir = root().join("target/release");
     if !dir.join("libricemath_viewfactor_capi.so").is_file() {
         let status = Command::new("cargo")
-            .args(["build", "--release", "--offline", "--manifest-path", "capi/Cargo.toml"])
+            .args([
+                "build",
+                "--release",
+                "--offline",
+                "--manifest-path",
+                "capi/Cargo.toml",
+            ])
             .current_dir(root())
             .status()
             .expect("cargo runs");
@@ -45,7 +51,10 @@ fn build_shared_object(out: &Path) -> PathBuf {
         .args(["CMD", "SHLIB", "-o"])
         .arg(&so)
         .arg(&source)
-        .env("PKG_CPPFLAGS", format!("-I{}", root().join("capi/include").display()))
+        .env(
+            "PKG_CPPFLAGS",
+            format!("-I{}", root().join("capi/include").display()),
+        )
         .env("PKG_LIBS", libs)
         .current_dir(out)
         .status()
@@ -61,7 +70,10 @@ fn generated_files_match_the_generator() {
         .current_dir(root())
         .status()
         .expect("python3 runs");
-    assert!(status.success(), "r/gen.py --check: a generated file differs");
+    assert!(
+        status.success(),
+        "r/gen.py --check: a generated file differs"
+    );
 }
 
 #[test]
@@ -90,10 +102,16 @@ fn description_has_no_new_import() {
     for file in ["r/R/uncertain.R", "r/R/viewfactor.R"] {
         let text = std::fs::read_to_string(root().join(file)).expect("read");
         assert!(!text.contains("library("), "{file} loads no package");
-        assert!(!text.contains("requireNamespace"), "{file} needs no other package");
+        assert!(
+            !text.contains("requireNamespace"),
+            "{file} needs no other package"
+        );
         assert!(!text.contains("::"), "{file} calls no other package");
     }
-    assert!(!root().join("r/DESCRIPTION").exists() || !std::fs::read_to_string(root().join("r/DESCRIPTION"))
-        .expect("read")
-        .contains("Imports"));
+    assert!(
+        !root().join("r/DESCRIPTION").exists()
+            || !std::fs::read_to_string(root().join("r/DESCRIPTION"))
+                .expect("read")
+                .contains("Imports")
+    );
 }
