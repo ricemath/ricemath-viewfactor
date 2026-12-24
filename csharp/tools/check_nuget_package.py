@@ -9,6 +9,7 @@ of RID is in runtimes/RID/native/.
 import re
 import sys
 import zipfile
+from pathlib import Path
 
 
 def main(argv: list[str]) -> int:
@@ -17,7 +18,7 @@ def main(argv: list[str]) -> int:
         print("usage: check_nuget_package.py PACKAGE CARGO_TOML RID", file=sys.stderr)
         return 2
     package, cargo, rid = argv
-    with open(cargo, encoding="utf-8") as handle:
+    with Path(cargo).open(encoding="utf-8") as handle:
         found = re.search(r'(?m)^version = "([^"]+)"', handle.read())
     version = found.group(1) if found else ""
     with zipfile.ZipFile(package) as archive:
