@@ -1403,6 +1403,8 @@ A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev
 
 An `Uncertain` value of the RiceMath uncertain library is a handle in a plain double in MATLAB. The package cannot recognize it, and does not try to; give a struct with `value` and `std_dev` instead.
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
+
 ## Number types
 
 - Inputs are real dense numeric arrays. Scalars are broadcast against arrays.

@@ -309,6 +309,8 @@ the slope of the output is not finite at this point
 `errors.As` also reads `*BadStdDevError` and `*BadCorrelationError`. The code of these snippets is in
 [go/example_uncertain_test.go](../go/example_uncertain_test.go), which runs it and checks the output.
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
+
 ## cgo package
 
 Import path: `ricemath.com/viewfactor/cgo` (package `viewfactorcgo`). It is

@@ -2155,6 +2155,8 @@ Plain calls do not change: the package does not import an uncertainty library an
 same type and bits as before. An input near a limit gives `NearLimitWarning`. A bad `std_dev`
 raises `InvalidInputError`. See [docs/python.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/python.md) for the rules.
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
+
 ## Errors
 
 `ViewfactorError` is the base class of the calculation errors.

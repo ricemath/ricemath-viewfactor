@@ -508,6 +508,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Uncertain numbers (Rust)
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains the idea with one example in each language.
+
 In Rust, each function of `cylinder_enclosure`, `disk_pairs` and `cones` that is listed below has a form with the ending `_u`. It takes one `Measured` (value and standard deviation) for each real input, in the order of the plain function, and gives a value, a standard deviation and an optional warning. The value has the bits of the plain result. The ending `_propagate` gives the same with arrays, an optional correlation matrix and the full gradient. The plain functions do not change.
 
 The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range: a length reaches 0, a half angle reaches 0 or pi/2, `r_inner` reaches `r_outer` or the other way round (`r_inner` may be 0). The result is complete. None of these functions has a jump or a seam, so no output is unavailable.

@@ -1186,6 +1186,8 @@ A `Std_Dev` that is negative, infinite or NaN gives `Invalid_Input` with the nam
 
 Plain calls do not change.
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
+
 ## Release notes
 
 * Unreleased: the functions of `Tubes_2D` have uncertain forms. See the section Uncertainty.

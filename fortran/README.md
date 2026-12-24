@@ -835,6 +835,8 @@ A `std_dev` that is negative, infinite or not a number gives an error status, an
 
 The uncertain forms are for the double precision functions with a real input. Plain calls do not change.
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
+
 ## Release notes
 
 * 0.1.1: the first release of the Fortran module. It has 50 functions, each for double and single precision.
