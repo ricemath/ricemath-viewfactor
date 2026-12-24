@@ -27,7 +27,7 @@ fn rust_example_output_is_the_page_output() {
     // The Java output on the page is the output of java/README.md, which the gate runs.
     let java = read("java/README.md");
     assert!(java.contains("uncertain: 0.199825 +- 0.001858"));
-    assert!(page.contains("0.001858"));
+    assert!(page.contains("plain: 0.199825\nuncertain: 0.199825 +- 0.001858\n"));
 }
 
 #[test]

@@ -63,7 +63,7 @@ MeasuredResult r = ViewFactor.parallelRectangles(
 
 ```text
 plain: 0.199825
-uncertain: 0.199825 +/- 0.001858
+uncertain: 0.199825 +- 0.001858
 ```
 
 ### JavaScript
