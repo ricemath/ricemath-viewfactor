@@ -3,6 +3,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_viewfactor.h"
+#include "ricemath_viewfactor_measured.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
