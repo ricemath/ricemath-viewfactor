@@ -4,6 +4,7 @@
 #include <libloaderapi.h>
 #include "ricemath_viewfactor.h"
 #include "ricemath_viewfactor_measured.h"
+#include "ricemath_viewfactor_uncertain.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -21,6 +22,10 @@ static XLOPER12 *finish(int32_t code, double value) {
     return &result;
 }
 typedef struct { double *data; size_t count; } Slice;
+static int cell_ok(const XLOPER12 *cell, double *value, int nil_is_zero) {
+    if (cell->xltype == xltypeNum) { *value = cell->val.num; return 1; }
+    return nil_is_zero != 0 && cell->xltype == xltypeNil;
+}
 static int slice_with(const XLOPER12 *source, Slice *out, int nil_is_zero) {
     XLOPER12 coerced = {0}; XLOPER12 type = {.val.num = xltypeMulti, .xltype = xltypeNum};
     XLOPER12 input = {0};
@@ -35,8 +40,7 @@ static int slice_with(const XLOPER12 *source, Slice *out, int nil_is_zero) {
             ok = out->data != NULL && (out->count == 0 || coerced.val.array.lparray != NULL);
             for (size_t i = 0; ok && i < out->count; ++i) {
                 const XLOPER12 *cell = &coerced.val.array.lparray[i];
-                ok = cell->xltype == xltypeNum || (nil_is_zero != 0 && cell->xltype == xltypeNil);
-                if (ok && cell->xltype == xltypeNum) { out->data[i] = cell->val.num; }
+                ok = cell_ok(cell, &out->data[i], nil_is_zero);
             }
         }
     }

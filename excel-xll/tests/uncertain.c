@@ -80,7 +80,7 @@ void test_uncertain(HMODULE library) {
     if (table == NULL) { return; }
     char line[1024];
     unsigned int rows = 0;
-    (void)fgets(line, sizeof(line), table);
+    if (fgets(line, sizeof(line), table) == NULL) { (void)fclose(table); check(0, "reference header"); return; }
     while (fgets(line, sizeof(line), table) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
         run_row(library, line);

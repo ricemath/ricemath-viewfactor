@@ -42,6 +42,15 @@ static int text_is(const XLOPER12 *value, const char *text) {
     }
     return 1;
 }
+static void check_argument_names(const XLOPER12 *operand, const char *shape) {
+    char argument_names[32] = {0};
+    const size_t count = strlen(shape);
+    for (size_t j = 0; j < count; ++j) {
+        argument_names[2 * j] = (char)('a' + (int)j);
+        if (j + 1 < count) { argument_names[2 * j + 1] = ','; }
+    }
+    check(text_is(operand, argument_names), "argument order");
+}
 __declspec(dllexport) int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **args);
 int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **args) {
     static XCHAR module[] = {4, 't', 'e', 's', 't'};
@@ -70,12 +79,7 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
             char signature[16]; (void)snprintf(signature,sizeof(signature),"Q%s$",rows[i].shape);
             for (uint64_t j = 0; signature[j] != 0; ++j) { if (signature[j] == 'I') { signature[j] = 'B'; } }
             check(text_is(args[2], signature), "thread safe type text");
-            char argument_names[32] = {0};
-            for (size_t j = 0; j < strlen(rows[i].shape); ++j) {
-                argument_names[2 * j] = (char)('a' + (int)j);
-                if (j + 1 < strlen(rows[i].shape)) { argument_names[2 * j + 1] = ','; }
-            }
-            check(text_is(args[4], argument_names), "argument order");
+            check_argument_names(args[4], rows[i].shape);
             check(text_is(args[9], rows[i].help), "function help");
         }
     }
