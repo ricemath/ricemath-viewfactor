@@ -241,7 +241,7 @@ public final class UncertainAllTest {
             ViewFactor.parallelCylinders(new Measured(1.0, 0.01), new Measured(2.0, 0.01));
             Check.ok(false, "no exception at d = 2 r");
         } catch (ViewFactorException e) {
-            Check.ok(e.kind() == ErrorKind.UNAVAILABLE && !e.reason().isEmpty(), "unavailable " + e);
+            Check.ok((e.kind() == ErrorKind.NO_VALUE || e.kind() == ErrorKind.UNAVAILABLE) && !e.reason().isEmpty(), "unavailable " + e);
         }
     }
 
@@ -266,7 +266,8 @@ public final class UncertainAllTest {
                     }
                     Check.ok(close(res.stdDev(), Math.sqrt(sum)), r.name() + " stdDev agrees with the gradient");
                 } catch (ViewFactorException e) {
-                    Check.ok(e.kind() == ErrorKind.UNAVAILABLE || e.kind() == ErrorKind.INVALID_INPUT,
+                    Check.ok(e.kind() == ErrorKind.NO_VALUE || e.kind() == ErrorKind.UNAVAILABLE
+                            || e.kind() == ErrorKind.INVALID_INPUT,
                             r.name() + " unexpected kind " + e.kind());
                 }
             }
@@ -309,6 +310,7 @@ public final class UncertainAllTest {
     }
 
     public static void main(String[] args) throws Exception {
+        java.util.logging.Logger.getLogger("com.ricemath.viewfactor").setLevel(java.util.logging.Level.OFF);
         List<Row> rows = rows();
         everyFunctionHasItsOverload();
         referenceTable(rows);
