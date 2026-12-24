@@ -101,6 +101,73 @@ numbers are 0 (`OK`), 1 (`INVALID_INPUT`), 2 (`NO_VALUE`), 3 (`NULL_POINTER`),
 4 (`PANIC`), and 5 (`UNKNOWN_ERROR`). The full C status may also encode an
 argument position; decode it as described in the C API document.
 
+## Numbers with an uncertainty
+
+Use this section only when you measured an input and want its uncertainty in the result. Existing formulas do not change: the name, the arguments and the result of every function above stay as they are.
+
+A cell holds one number, so the same name cannot return a value and a standard deviation. Each function above that has an uncertain form in the C library has a sibling with `_U` at the end. Give the inputs in the same order as the plain function, then one standard deviation for each input in the same order (in the unit of the input). The result is a row of three cells: value, std_dev and note.
+
+| Plain formula | Formula with uncertainty |
+| --- | --- |
+| `=VIEWFACTOR.CYLINDER_END_TO_END(1,2)` | `=VIEWFACTOR.CYLINDER_END_TO_END_U(1,2,0.01,0.02)` |
+
+- The value has the same bits as the plain result.
+- An empty standard deviation cell counts as 0. If all are 0, std_dev is 0.
+- The note cell is empty, or holds the near_limit warning as text. The result is complete.
+- An output that is unavailable has `#N/A` in the first two cells and the reason in the note cell.
+- A refused call, for example a negative, infinite or NaN standard deviation, gives `#NUM!`, as a bad input does in a plain call. An XLL error cell cannot carry text; the reason is in the C error detail.
+- A count (`shields`) has no standard deviation. A range, as in `PARALLEL_RECTANGLES_OFFSET_U`, is followed by a range of standard deviations of the same shape.
+- Not available with uncertainty: `PERPENDICULAR_RECTANGLES_OFFSET`, `SUMMATION_REMAINDER`, `GRAY_ENCLOSURE_HEAT_FLOWS` and `SPHERE_TO_TRIANGLE`.
+
+| Excel name | XLL export | C function |
+| --- | --- | --- |
+| `VIEWFACTOR.CYLINDER_END_TO_END_U` | `xll_cylinder_end_to_end_u` | `rm_viewfactor_cylinder_end_to_end_u` |
+| `VIEWFACTOR.CYLINDER_END_TO_SIDE_U` | `xll_cylinder_end_to_side_u` | `rm_viewfactor_cylinder_end_to_side_u` |
+| `VIEWFACTOR.CYLINDER_SIDE_TO_END_U` | `xll_cylinder_side_to_end_u` | `rm_viewfactor_cylinder_side_to_end_u` |
+| `VIEWFACTOR.CYLINDER_SIDE_TO_SELF_U` | `xll_cylinder_side_to_self_u` | `rm_viewfactor_cylinder_side_to_self_u` |
+| `VIEWFACTOR.COAXIAL_CYLINDERS_OUTER_TO_INNER_U` | `xll_coaxial_cylinders_outer_to_inner_u` | `rm_viewfactor_coaxial_cylinders_outer_to_inner_u` |
+| `VIEWFACTOR.COAXIAL_CYLINDERS_INNER_TO_OUTER_U` | `xll_coaxial_cylinders_inner_to_outer_u` | `rm_viewfactor_coaxial_cylinders_inner_to_outer_u` |
+| `VIEWFACTOR.COAXIAL_CYLINDERS_OUTER_TO_SELF_U` | `xll_coaxial_cylinders_outer_to_self_u` | `rm_viewfactor_coaxial_cylinders_outer_to_self_u` |
+| `VIEWFACTOR.COAXIAL_CYLINDERS_OUTER_TO_END_U` | `xll_coaxial_cylinders_outer_to_end_u` | `rm_viewfactor_coaxial_cylinders_outer_to_end_u` |
+| `VIEWFACTOR.COAXIAL_DISKS_U` | `xll_coaxial_disks_u` | `rm_viewfactor_coaxial_disks_u` |
+| `VIEWFACTOR.DISK_TO_COAXIAL_ANNULUS_U` | `xll_disk_to_coaxial_annulus_u` | `rm_viewfactor_disk_to_coaxial_annulus_u` |
+| `VIEWFACTOR.ANNULUS_TO_COAXIAL_DISK_U` | `xll_annulus_to_coaxial_disk_u` | `rm_viewfactor_annulus_to_coaxial_disk_u` |
+| `VIEWFACTOR.ANNULUS_TO_COAXIAL_ANNULUS_U` | `xll_annulus_to_coaxial_annulus_u` | `rm_viewfactor_annulus_to_coaxial_annulus_u` |
+| `VIEWFACTOR.ELEMENT_TO_PARALLEL_RECTANGLE_U` | `xll_element_to_parallel_rectangle_u` | `rm_viewfactor_element_to_parallel_rectangle_u` |
+| `VIEWFACTOR.ELEMENT_TO_PERPENDICULAR_RECTANGLE_U` | `xll_element_to_perpendicular_rectangle_u` | `rm_viewfactor_element_to_perpendicular_rectangle_u` |
+| `VIEWFACTOR.ELEMENT_TO_COAXIAL_DISK_U` | `xll_element_to_coaxial_disk_u` | `rm_viewfactor_element_to_coaxial_disk_u` |
+| `VIEWFACTOR.ELEMENT_TO_SPHERE_U` | `xll_element_to_sphere_u` | `rm_viewfactor_element_to_sphere_u` |
+| `VIEWFACTOR.ELEMENT_TO_PARALLEL_RECTANGLE_OFFSET_U` | `xll_element_to_parallel_rectangle_offset_u` | `rm_viewfactor_element_to_parallel_rectangle_offset_u` |
+| `VIEWFACTOR.ELEMENT_TO_PERPENDICULAR_RECTANGLE_OFFSET_U` | `xll_element_to_perpendicular_rectangle_offset_u` | `rm_viewfactor_element_to_perpendicular_rectangle_offset_u` |
+| `VIEWFACTOR.ELEMENT_TO_PARALLEL_DISK_OFFSET_U` | `xll_element_to_parallel_disk_offset_u` | `rm_viewfactor_element_to_parallel_disk_offset_u` |
+| `VIEWFACTOR.ELEMENT_TO_PARALLEL_ANNULUS_OFFSET_U` | `xll_element_to_parallel_annulus_offset_u` | `rm_viewfactor_element_to_parallel_annulus_offset_u` |
+| `VIEWFACTOR.PARALLEL_RECTANGLES_OFFSET_U` | `xll_parallel_rectangles_offset_u` | `rm_viewfactor_parallel_rectangles_offset_u` |
+| `VIEWFACTOR.PARALLEL_RECTANGLES_U` | `xll_parallel_rectangles_u` | `rm_viewfactor_parallel_rectangles_u` |
+| `VIEWFACTOR.PERPENDICULAR_RECTANGLES_U` | `xll_perpendicular_rectangles_u` | `rm_viewfactor_perpendicular_rectangles_u` |
+| `VIEWFACTOR.RECIPROCITY_U` | `xll_reciprocity_u` | `rm_viewfactor_reciprocity_u` |
+| `VIEWFACTOR.TWO_SURFACE_EXCHANGE_U` | `xll_two_surface_exchange_u` | `rm_viewfactor_two_surface_exchange_u` |
+| `VIEWFACTOR.RERADIATING_EXCHANGE_U` | `xll_reradiating_exchange_u` | `rm_viewfactor_reradiating_exchange_u` |
+| `VIEWFACTOR.SHIELDED_PLATES_EXCHANGE_U` | `xll_shielded_plates_exchange_u` | `rm_viewfactor_shielded_plates_exchange_u` |
+| `VIEWFACTOR.SPHERE_TO_COAXIAL_DISK_U` | `xll_sphere_to_coaxial_disk_u` | `rm_viewfactor_sphere_to_coaxial_disk_u` |
+| `VIEWFACTOR.SPHERE_TO_RECTANGLE_CORNER_U` | `xll_sphere_to_rectangle_corner_u` | `rm_viewfactor_sphere_to_rectangle_corner_u` |
+| `VIEWFACTOR.CONCENTRIC_SPHERES_U` | `xll_concentric_spheres_u` | `rm_viewfactor_concentric_spheres_u` |
+| `VIEWFACTOR.SPHERE_TO_PARALLEL_RECTANGLE_OFFSET_U` | `xll_sphere_to_parallel_rectangle_offset_u` | `rm_viewfactor_sphere_to_parallel_rectangle_offset_u` |
+| `VIEWFACTOR.SPHERE_TO_COAXIAL_ANNULUS_U` | `xll_sphere_to_coaxial_annulus_u` | `rm_viewfactor_sphere_to_coaxial_annulus_u` |
+| `VIEWFACTOR.CROSSED_STRINGS_U` | `xll_crossed_strings_u` | `rm_viewfactor_crossed_strings_u` |
+| `VIEWFACTOR.PARALLEL_STRIPS_U` | `xll_parallel_strips_u` | `rm_viewfactor_parallel_strips_u` |
+| `VIEWFACTOR.STRIPS_COMMON_EDGE_U` | `xll_strips_common_edge_u` | `rm_viewfactor_strips_common_edge_u` |
+| `VIEWFACTOR.PARALLEL_STRIPS_OFFSET_U` | `xll_parallel_strips_offset_u` | `rm_viewfactor_parallel_strips_offset_u` |
+| `VIEWFACTOR.PARALLEL_CYLINDERS_U` | `xll_parallel_cylinders_u` | `rm_viewfactor_parallel_cylinders_u` |
+| `VIEWFACTOR.CONCENTRIC_CYLINDERS_U` | `xll_concentric_cylinders_u` | `rm_viewfactor_concentric_cylinders_u` |
+| `VIEWFACTOR.PLANE_TO_TUBE_ROW_U` | `xll_plane_to_tube_row_u` | `rm_viewfactor_plane_to_tube_row_u` |
+| `VIEWFACTOR.STRIP_TO_CYLINDER_U` | `xll_strip_to_cylinder_u` | `rm_viewfactor_strip_to_cylinder_u` |
+| `VIEWFACTOR.PARALLEL_CYLINDERS_UNEQUAL_U` | `xll_parallel_cylinders_unequal_u` | `rm_viewfactor_parallel_cylinders_unequal_u` |
+| `VIEWFACTOR.CONE_LATERAL_TO_BASE_U` | `xll_cone_lateral_to_base_u` | `rm_viewfactor_cone_lateral_to_base_u` |
+| `VIEWFACTOR.CONE_LATERAL_TO_LATERAL_U` | `xll_cone_lateral_to_lateral_u` | `rm_viewfactor_cone_lateral_to_lateral_u` |
+| `VIEWFACTOR.FRUSTUM_END_TO_LATERAL_U` | `xll_frustum_end_to_lateral_u` | `rm_viewfactor_frustum_end_to_lateral_u` |
+| `VIEWFACTOR.FRUSTUM_LATERAL_TO_END_U` | `xll_frustum_lateral_to_end_u` | `rm_viewfactor_frustum_lateral_to_end_u` |
+| `VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL_U` | `xll_frustum_lateral_to_lateral_u` | `rm_viewfactor_frustum_lateral_to_lateral_u` |
+
 ## Errors
 
 | Failure | Worksheet result |
