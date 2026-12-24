@@ -4,7 +4,7 @@ python3 -I cobol/gen.py --check          compare cobol/test/dispatch.cpy with th
 python3 -I cobol/gen.py --write          write cobol/test/dispatch.cpy
 python3 -I cobol/gen.py --cases OUT      write the binary case file (fixtures of tests/fixtures)
 python3 -I cobol/gen.py --cases-data OUT write the case file of the three functions of tests/data
-Record of that file (456 bytes, little endian): name 40 bytes, kind (int64: 0 none, 1 InvalidInput,
+Record of that file (376 bytes, little endian): name 40 bytes, kind (int64: 0 none, 1 InvalidInput,
 2 NoValue), n (int64), work_len, q_len, f_len, area_len, emissivity_len, eb_len (int64), f 16
 doubles, area 4, emissivity 4, eb 4, expected q 4, scale, k. A rectangle pair or a triangle uses
 the first 9 doubles of f and the length n for the count of numbers.
