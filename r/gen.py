@@ -119,81 +119,81 @@ static void fail(int32_t status, rm_viewfactor_error_detail *d)
 
 C_SPECIAL = (r"""SEXP rmvf_parallel_rectangles_offset(SEXP r1, SEXP r2, SEXP z)
 {
-    double out = 0.0;
+    double res = 0.0;
     rm_viewfactor_rect a, b;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     rect(r1, "r1", &a);
     rect(r2, "r2", &b);
-    int32_t s = rm_viewfactor_parallel_rectangles_offset(&a, &b, num(z, "z"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_parallel_rectangles_offset(&a, &b, num(z, "z"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_perpendicular_rectangles_offset(SEXP r1, SEXP r2)
 {
-    double out = 0.0;
+    double res = 0.0;
     rm_viewfactor_rect a, b;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     rect(r1, "r1", &a);
     rect(r2, "r2", &b);
-    int32_t s = rm_viewfactor_perpendicular_rectangles_offset(&a, &b, &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_perpendicular_rectangles_offset(&a, &b, &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_summation_remainder(SEXP known)
 {
-    double out = 0.0;
+    double res = 0.0;
     size_t len = 0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     const double *k = vec(known, "known", 0, &len);
-    int32_t s = rm_viewfactor_summation_remainder(k, len, &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_summation_remainder(k, len, &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_shielded_plates_exchange(SEXP e1, SEXP e2, SEXP e_shield, SEXP shields)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_shielded_plates_exchange(num(e1, "e1"), num(e2, "e2"), """
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_shielded_plates_exchange(num(e1, "e1"), num(e2, "e2"), """
 r"""num(e_shield, "e_shield"),
-                                                       whole(shields, "shields"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+                                                       whole(shields, "shields"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_sphere_to_triangle(SEXP p0, SEXP p1, SEXP p2)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     const double *a = vec(p0, "p0", 3, NULL);
     const double *b = vec(p1, "p1", 3, NULL);
     const double *c = vec(p2, "p2", 3, NULL);
-    int32_t s = rm_viewfactor_sphere_to_triangle(a, b, c, &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_sphere_to_triangle(a, b, c, &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_gray_enclosure_heat_flows(SEXP n, SEXP f, SEXP area, SEXP emissivity, SEXP eb)
 {
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     double nn = num(n, "n");
     if (!(nn >= 1.0 && nn <= 65536.0 && nn == floor(nn))) {
         Rf_error("invalid_input: n (must be a whole number of at least 1)");
@@ -207,11 +207,11 @@ SEXP rmvf_gray_enclosure_heat_flows(SEXP n, SEXP f, SEXP area, SEXP emissivity, 
     size_t work_len = count * (count + 1);
     double *work = (double *)R_alloc(work_len, sizeof(double));
     double *q = (double *)R_alloc(count, sizeof(double));
-    int32_t s = rm_viewfactor_gray_enclosure_heat_flows(count, pf, f_len, pa, a_len, pe, """
+    int32_t st = rm_viewfactor_gray_enclosure_heat_flows(count, pf, f_len, pa, a_len, pe, """
 r"""e_len, pb, b_len, work,
-                                                         work_len, q, count, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+                                                         work_len, q, count, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
     SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)count));
     memcpy(REAL(result), q, count * sizeof(double));
@@ -247,14 +247,14 @@ SEXP rmvf_propagate(SEXP fname, SEXP values, SEXP sigmas, SEXP corr, SEXP shield
             Rf_error("corr must have one number for each pair of inputs");
         }
     }
-    double out = 0.0, std = 0.0;
-    int32_t note = 0, s = 0;
+    double res = 0.0, std = 0.0;
+    int32_t note = 0, st = 0;
     double *grad = (double *)R_alloc(n + 1, sizeof(double));
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     if (strcmp(nm, "shielded_plates_exchange") == 0) {
-        s = rm_viewfactor_shielded_plates_exchange_propagate(v, sd, c, whole(shields, "shields"),
-                                                             &out, &std, &note, grad, &d);
+        st = rm_viewfactor_shielded_plates_exchange_propagate(v, sd, c, whole(shields, "shields"),
+                                                             &res, &std, &note, grad, &err);
     } else {
         prop_fn fn = NULL;
         for (size_t i = 0; i < sizeof prop_table / sizeof prop_table[0]; i++) {
@@ -265,22 +265,22 @@ SEXP rmvf_propagate(SEXP fname, SEXP values, SEXP sigmas, SEXP corr, SEXP shield
         if (fn == NULL) {
             Rf_error("%s: no form for numbers with an uncertainty", nm);
         }
-        s = fn(v, sd, c, &out, &std, &note, grad, &d);
+        st = fn(v, sd, c, &res, &std, &note, grad, &err);
     }
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
     const char *text = rm_viewfactor_note_text(note);
-    SEXP res = PROTECT(Rf_allocVector(VECSXP, 5));
-    SET_VECTOR_ELT(res, 0, Rf_ScalarReal(out));
-    SET_VECTOR_ELT(res, 1, Rf_ScalarReal(std));
-    SET_VECTOR_ELT(res, 2, Rf_ScalarInteger(note));
+    SEXP list = PROTECT(Rf_allocVector(VECSXP, 5));
+    SET_VECTOR_ELT(list, 0, Rf_ScalarReal(res));
+    SET_VECTOR_ELT(list, 1, Rf_ScalarReal(std));
+    SET_VECTOR_ELT(list, 2, Rf_ScalarInteger(note));
     SEXP g = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
     memcpy(REAL(g), grad, n * sizeof(double));
-    SET_VECTOR_ELT(res, 3, g);
-    SET_VECTOR_ELT(res, 4, Rf_mkString(text == NULL ? "" : text));
+    SET_VECTOR_ELT(list, 3, g);
+    SET_VECTOR_ELT(list, 4, Rf_mkString(text == NULL ? "" : text));
     UNPROTECT(2);
-    return res;
+    return list;
 }
 
 """
@@ -333,11 +333,11 @@ def make_c(names: list[str], plain: dict[str, list[str]]) -> str:
         params = ", ".join(f"SEXP {a}" for a in args)
         call = ", ".join(f'num({a}, "{a}")' for a in args)
         out.append(
-            f"SEXP rmvf_{name}({params})\n{{\n    double out = 0.0;\n"
-            f"    rm_viewfactor_error_detail d;\n    init_detail(&d);\n"
-            f"    int32_t s = rm_viewfactor_{name}({call}, &out, &d);\n"
-            f"    if (s != RM_VIEWFACTOR_OK) {{\n        fail(s, &d);\n    }}\n"
-            f"    return Rf_ScalarReal(out);\n}}\n\n"
+            f"SEXP rmvf_{name}({params})\n{{\n    double res = 0.0;\n"
+            f"    rm_viewfactor_error_detail err;\n    init_detail(&err);\n"
+            f"    int32_t st = rm_viewfactor_{name}({call}, &res, &err);\n"
+            f"    if (st != RM_VIEWFACTOR_OK) {{\n        fail(st, &err);\n    }}\n"
+            f"    return Rf_ScalarReal(res);\n}}\n\n"
         )
     out.append(C_SPECIAL)
     out.append(C_TYPEDEFS + make_prop_table() + C_PROPAGATE)
