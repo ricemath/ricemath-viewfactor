@@ -255,6 +255,8 @@ def decision(module: str, name: str, signature: str) -> tuple[str, str, str]:
     """Classify the public callable; mathematical closed forms are still in scope."""
     if module == "float":
         return "not in scope: primitive/conversion helper", "primitive Float domain", "helper"
+    if module == "uncertain":
+        return "not in scope: uncertainty type, not a view factor", "the type itself", "helper"
     if module == "batch":
         return (
             "not in scope: batch/SIMD helper"
@@ -288,7 +290,9 @@ def generate() -> None:
         "# Uncertainty scope",
         "",
         "A caller who uses plain f32 or f64 keeps the existing signatures and result bits.",
-        "This page inventories a future uncertainty interface; it adds no such interface.",
+        "This page inventories the functions that take uncertain numbers. The Rust, Go, Ada,",
+        "JavaScript, Python and R functions that have a `_propagate` C form accept them;",
+        "see the sections Uncertain numbers of docs/pages/functions.md. Plain calls do not change.",
         "",
         "All real scalar geometry and exchange functions are in scope, including closed forms",
         "that are mathematically exact. Exact here does not mean integer-valued. Mixed count",

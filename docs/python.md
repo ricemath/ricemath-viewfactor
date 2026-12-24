@@ -131,6 +131,15 @@ fields (`None` when not set).
 
 ## Numbers with an uncertainty
 
+Plain call and uncertain call side by side (`h` has the attributes `nominal` and `std_dev`):
+
+```python
+plain = vf.cylinder_end_to_end(1.0, 2.5)   # a float
+result = vf.cylinder_end_to_end(1.0, h)    # value, std_dev and gradient
+```
+
+Plain calls do not change.
+
 Each function that has a `_propagate` C form (all except `perpendicular_rectangles_offset`,
 `summation_remainder`, `sphere_to_triangle` and `gray_enclosure_heat_flows`) accepts any object
 with the attributes `nominal` and `std_dev`, mixed with plain numbers. The plain call is

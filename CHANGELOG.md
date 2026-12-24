@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Python (unreleased)
+
+- The Python functions accept objects with the attributes `nominal` and `std_dev`, mixed with plain numbers, and give a result with the value, `std_dev` and the gradient of the C `_propagate` function. A near-limit input gives `NearLimitWarning`. The pages [python/README.md](python/README.md) and [docs/python.md](docs/python.md) show the plain call first, and a later section compares it with the uncertain call. Plain Python calls do not change.
+
 ## R (unreleased)
 
 - The R functions accept objects of the S3 class `uncertain`, mixed with plain numbers, and give an `uncertain` result with the gradient of the C `_propagate` function. A near-limit input gives a warning of class `viewfactor_near_limit`. Plain R calls do not change.
