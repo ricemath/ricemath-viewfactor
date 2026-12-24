@@ -8,12 +8,6 @@
 //! None of these forms has a seam that is a corner or a jump: the branches of the plain code are
 //! algebraic forms of one function (see docs/uncertainty-scope.md). The 50-digit reference
 //! `tests/data/uncertain_reference.tsv` is replayed by `tests/uncertain_u.rs`.
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::too_many_lines,
-    reason = "the generator maps 53 bits to a unit float, and one table test lists every function"
-)]
-
 use ricemath_viewfactor::cones::*;
 use ricemath_viewfactor::element_views::*;
 use ricemath_viewfactor::offset_rectangles::*;
@@ -111,6 +105,10 @@ fn value_bits_zero_std_dev_and_gradient() {
         [1.0, -1.0, 2.0, 0.5, 1.5],
         |x| element_to_perpendicular_rectangle_offset(x[0], x[1], x[2], x[3], x[4])
     );
+}
+
+#[test]
+fn value_bits_zero_std_dev_and_gradient_part2() {
     case!(
         element_to_parallel_disk_offset,
         element_to_parallel_disk_offset_propagate,
@@ -246,7 +244,13 @@ impl Rng {
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
         z ^= z >> 31;
-        ((z >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (Self::bits53(z) + 0.5) / 9_007_199_254_740_992.0
+    }
+    /// The top 53 bits of `z` as an exact `f64` (two exact halves, no cast).
+    fn bits53(z: u64) -> f64 {
+        let v = z >> 11;
+        f64::from(u32::try_from(v >> 32).unwrap()) * 4_294_967_296.0
+            + f64::from(u32::try_from(v & 0xFFFF_FFFF).unwrap())
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next(), self.next());
