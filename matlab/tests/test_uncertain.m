@@ -101,3 +101,18 @@ end
 %! assert(~isempty(strfind(id, 'viewfactor')) && ~isempty(strfind(id, 'near_limit')));
 %! assert(~isempty(strfind(msg, 'at input')));
 %! assert(isfinite(r.std_dev));
+
+%!test
+%! % Scenario: page shows the plain call first.
+%! root = fileparts(fileparts(fileparts(which('test_uncertain'))));
+%! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
+%! heading = '## Numbers with an uncertainty';
+%! assert(numel(strfind(doc, heading)), 1);
+%! before = lower(doc(1:strfind(doc, heading) - 1));
+%! assert(isempty(strfind(before, 'uncertain')));
+%! assert(isempty(strfind(before, 'std_dev')));
+%! after = doc(strfind(doc, heading):end);
+%! assert(~isempty(strfind(after, 'side by side')));
+%! assert(~isempty(strfind(after, 'Plain calls do not change')));
+%! assert(~isempty(strfind(after, 'The inputs count as independent')));
+%! assert(~isempty(strfind(after, 'cannot recognize it')));

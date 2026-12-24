@@ -6,6 +6,10 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 - The Perl functions accept a record `{ value => ..., std_dev => ... }` in place of a number and then return a hash reference with `value`, `std_dev`, `gradient` and `unavailable`. Plain calls do not change. See [docs/perl.md](docs/perl.md).
 
+## MATLAB (unreleased)
+
+- The MATLAB and Octave functions accept a scalar struct with the fields `value` and `std_dev` in place of a number and then return a struct with `value`, `std_dev`, `gradient` and `unavailable`. A near-limit input gives a warning with the identifier `ricemath:viewfactor:near_limit`. Plain calls do not change. See [docs/matlab.md](docs/matlab.md).
+
 ## Python (unreleased)
 
 - The Python functions accept objects with the attributes `nominal` and `std_dev`, mixed with plain numbers, and give a result with the value, `std_dev` and the gradient of the C `_propagate` function. A near-limit input gives `NearLimitWarning`. The pages [python/README.md](python/README.md) and [docs/python.md](docs/python.md) show the plain call first, and a later section compares it with the uncertain call. Plain Python calls do not change.
