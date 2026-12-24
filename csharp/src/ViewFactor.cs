@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace RiceMath.Viewfactor;
 
 /// <summary>The view-factor functions of the C library, as static methods.</summary>
-public static unsafe class ViewFactor
+public static unsafe partial class ViewFactor
 {
     /// <summary>Gives the version text of the C library.</summary>
     public static string Version()
