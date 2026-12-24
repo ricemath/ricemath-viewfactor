@@ -546,6 +546,41 @@ Functions of the C library without a C# method:
 **Result:** The result of the function (no unit for a view factor).
 **It fails when:** `ViewFactorException` with `Kind` `InvalidInput` when an input is outside its range. `ViewFactorException` with `Kind` `NoValue` when the numbers are valid but the result is not a finite number.
 
+## Numbers with an uncertainty
+
+You do not need this section for the plain calls above. Read it when your inputs come from measurements and you want to know how much the result can change.
+
+**Plain calls do not change.** A call with `double` or `float` arguments has the same signature and gives the same bits as before. The uncertain call has the same method name. It takes one `Measured(value, stdDev)` for each input, in the order of the plain call, and gives a `MeasuredResult`. The plain call and the uncertain call, side by side:
+
+```csharp
+using System.Globalization;
+using RiceMath.Viewfactor;
+
+double plain = ViewFactor.ParallelRectangles(1.0, 1.0, 1.0);
+MeasuredResult r = ViewFactor.ParallelRectangles(
+    new Measured(1.0, 0.01), new Measured(1.0, 0.01), new Measured(1.0, 0.01));
+MeasuredResult w = ViewFactor.ParallelRectangles(
+    new Measured(1.0, 0.6), Measured.Exact(1.0), Measured.Exact(1.0));
+Console.WriteLine("plain: " + plain.ToString("R", CultureInfo.InvariantCulture));
+Console.WriteLine("uncertain: " + r);
+Console.WriteLine("warning: " + w);
+```
+
+```text
+plain: 0.19982489569838735
+uncertain: 0.19982489569838735 +/- 0.003217765838571188
+warning: 0.19982489569838735 +/- 0.07881884416258235 [near_limit: input a is within 2 standard deviations of its limit]
+```
+
+- `Measured.Exact(x)` is an input with no uncertainty (`StdDev` 0). Use it for a length that you know exactly.
+- `Warnings` is a list of text. It is empty when there is no warning. An input that is within two standard deviations of its limit gives a `near_limit` warning that names the input, as the last line above shows. It is not a failure, and `ToString` shows it.
+- `IsAvailable` is `false` when the library gives no result for these inputs. Then `Value`, `StdDev` and `Gradient` throw a `ViewFactorException` of kind `Unavailable` with the reason.
+- A `StdDev` that is negative, infinite or NaN throws a `ViewFactorException` that names `std_dev`.
+- Each function has a `Propagate` method, for example `ParallelRectanglesPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)`. The span `corr` is a row-major correlation matrix with one row and one column for each input, or empty when the inputs are independent.
+- `StdDev` has the unit of its input. For a temperature it is a difference of temperature, not a temperature.
+
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
+
 ## Release notes
 
 - The assembly gives a method for each function of the C library, for `double` and, where the library has it, for `float`.

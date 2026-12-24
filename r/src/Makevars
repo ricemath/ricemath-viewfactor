@@ -1,0 +1,3 @@
+# The header and the C library come from two variables of the environment (see README.md).
+PKG_CPPFLAGS = -I$(RICEMATH_VIEWFACTOR_INCLUDE)
+PKG_LIBS = -L$(RICEMATH_VIEWFACTOR_LIBDIR) -Wl,-rpath,$(RICEMATH_VIEWFACTOR_LIBDIR) -lricemath_viewfactor_capi

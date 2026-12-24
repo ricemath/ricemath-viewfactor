@@ -49,6 +49,17 @@ public sealed class ViewFactorException : Exception
     internal static ViewFactorException Invalid(string field, string reason) =>
         new(ErrorKind.InvalidInput, null, field, reason, default);
 
+    internal static ViewFactorException Unavailable(string reason) =>
+        new(ErrorKind.Unavailable, null, string.Empty, reason, default);
+
+    internal static ViewFactorException BadStdDev(double stdDev, int index)
+    {
+        NativeDetailValues values = default;
+        values.FoundValue = stdDev;
+        values.Index = (ulong)index;
+        return new ViewFactorException(ErrorKind.InvalidInput, 1, "std_dev", "std_dev must be finite and not negative", values);
+    }
+
     internal static unsafe ViewFactorException From(int code, in NativeDetail detail)
     {
         int raw = code & 255;

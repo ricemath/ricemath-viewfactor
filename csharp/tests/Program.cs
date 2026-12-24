@@ -15,6 +15,7 @@ internal static class Program
         string root = FindRoot();
         Run("coverage", () => Coverage(root));
         Run("replay", () => Replay(root));
+        Run("uncertain", () => Uncertain(root));
         Run("errors", Errors);
         Run("direct", Direct);
         Run("threads", () => Threads(root));
@@ -217,6 +218,16 @@ internal static class Program
     }
 
     // A rejected input gives an exception with the kind and the fields, and the process goes on.
+    private static void Uncertain(string root)
+    {
+        UncertainTests.PlainCalls(Ok);
+        UncertainTests.Behaviour(Ok);
+        int rows = UncertainTests.Replay(root, Ok);
+        Ok(rows == 94, $"uncertain rows replayed: {rows}");
+        string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
+        Ok(readme.Contains(UncertainTests.ReadmeOutput().ReplaceLineEndings("\n"), StringComparison.Ordinal), "README output equals the example output:\n" + UncertainTests.ReadmeOutput());
+    }
+
     private static void Errors()
     {
         ViewFactorException e = Assert.Throws(() => ViewFactor.ParallelRectangles(-1.0, 1.0, 1.0));

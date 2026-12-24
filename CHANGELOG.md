@@ -25,6 +25,7 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 ## R (unreleased)
 
+- The gate builds the R package into a temporary library and runs its `testthat` tests (replay of the stored reference values and an error case). The package has a `DESCRIPTION` file and a `Makevars` file. No R function changes.
 - The R functions accept objects of the S3 class `uncertain`, mixed with plain numbers, and give an `uncertain` result with the gradient of the C `_propagate` function. A near-limit input gives a warning of class `viewfactor_near_limit`. Plain R calls do not change.
 
 ## JavaScript (unreleased)

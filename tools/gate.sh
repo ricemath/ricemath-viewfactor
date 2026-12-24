@@ -786,6 +786,18 @@ cat "$perl_unpack/no-library.log"
 grep -q 'skipped: C library not found: set RICEMATH_VIEWFACTOR_LIB' "$perl_unpack/no-library.log" \
   || fail "Perl tarball tests do not print the library skip reason"
 
+step "R: build and install r/ into a temporary library, then testthat"
+require_tool Rscript
+require_tool R
+Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0 else 1)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-viewfactor-capi
+r_build=$(mktemp -d)
+r_lib=$(mktemp -d)
+cp -R r/. "$r_build/"
+RICEMATH_VIEWFACTOR_INCLUDE="$PWD/capi/include" RICEMATH_VIEWFACTOR_LIBDIR="$PWD/target/release" R CMD INSTALL -l "$r_lib" "$r_build"
+R_LIBS="$r_lib" RICEMATH_VIEWFACTOR_FIXTURES="$PWD/tests/fixtures/values.tsv" \
+  Rscript -e 'library(testthat); library(ricemathviewfactor); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
