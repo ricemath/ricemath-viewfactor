@@ -702,7 +702,8 @@ def main() -> int:
         "src/ricemathviewfactor.c": c_text,
         "R/viewfactor.R": make_r(names, plain),
         "R/uncertain.R": R_UNCERTAIN,
-        "NAMESPACE": f'useDynLib({PKG}, .registration = TRUE, .fixes = "C_")\n{exports}',
+        "NAMESPACE": (f'useDynLib({PKG}, .registration = TRUE, .fixes = "C_")\n{exports}'
+                      "export(unavailable)\nS3method(print, viewfactor_result)\n"),
         f"man/{PKG}.Rd": make_rd(names, plain),
         "README.md": make_readme(names, plain, pages),
         "example/quickstart.R": EXAMPLE,
