@@ -1,0 +1,6 @@
+VIEWF-UNCERTAIN-09-JAVA-2: ReplayTest skips Measured overloads when it looks up the plain method
+
+The replay found the Measured overload by name and passed it double arguments
+(argument type mismatch). It now skips methods that return MeasuredResult.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
