@@ -290,7 +290,7 @@ def generate() -> None:
         "# Uncertainty scope",
         "",
         "A caller who uses plain f32 or f64 keeps the existing signatures and result bits.",
-        "This page inventories the functions that take uncertain numbers. The Rust, Go, Ada,",
+        "This page inventories the functions that take uncertain numbers. The Rust, Go, Ada, Java,",
         "JavaScript, Perl, MATLAB, Python and R functions that have a `_propagate` C form",
         "accept them;",
         "see the sections Uncertain numbers of docs/pages/functions.md. Plain calls do not change.",
