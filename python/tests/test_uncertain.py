@@ -139,6 +139,13 @@ def test_bad_std_dev_and_arrays() -> None:
         vf.sphere_to_triangle([Lin.source(0.0, 0.0), 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0])
 
 
+def test_stub_overloads() -> None:
+    """Given the stub, when read, then the plain signature is first and an overload follows."""
+    text = (ROOT / "python/pyrmathviewfactor/__init__.pyi").read_text()
+    plain = "@overload\ndef cylinder_end_to_end(r: f, h: f) -> f: ...\n@overload\n"
+    assert plain + "def cylinder_end_to_end(r: f | U, h: f | U) -> U: ..." in text
+
+
 def test_plain_unchanged() -> None:
     """Given plain numbers, then no uncertainty library is loaded and the type error stays."""
     code = "import sys, pyrmathviewfactor as v; v.cylinder_end_to_end(1.0, 2.0); print('pyrmathuncertain' in sys.modules)"
