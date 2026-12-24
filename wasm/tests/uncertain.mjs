@@ -85,3 +85,21 @@ test('scenario: no wrong uncertainty at a jump', () => {
   // A function that has no uncertain form says so.
   assert.throws(() => f64.summationRemainder([{ value: 0.2, stdDev: 0.1 }]), /no uncertain form/);
 });
+
+test('scenario: pages and types show the plain call first', () => {
+  for (const page of ['wasm/js/README.md', 'docs/wasm.md']) {
+    const text = readFileSync(`${root}${page}`, 'utf8');
+    const section = text.indexOf('## Numbers with an uncertainty');
+    assert.ok(section > 0, `${page} has the uncertainty section`);
+    assert.ok(!/uncertain/i.test(text.slice(0, section)), `${page}: no word about uncertainty before the later section`);
+    const tail = text.slice(section);
+    assert.ok(tail.indexOf('// Plain call') < tail.indexOf('// Uncertain call'), `${page}: plain call first`);
+    assert.ok(tail.includes('Plain calls do not change'), `${page}: plain calls do not change`);
+    assert.ok(tail.includes('The inputs count as independent'), `${page}: independent inputs`);
+    assert.ok(tail.includes('gradient'), `${page}: shows the gradient`);
+  }
+  const types = readFileSync(`${root}wasm/js/viewfactor.d.ts`, 'utf8');
+  const plain = types.indexOf('parallelRectangles(a: Num, b: Num, c: Num): number;');
+  const measured = types.indexOf('parallelRectangles(a: Num | Measured');
+  assert.ok(plain > 0 && measured > plain, 'the plain signature comes first');
+});
