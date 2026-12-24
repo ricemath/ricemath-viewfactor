@@ -1,0 +1,114 @@
+!> Uncertain numbers for the Fortran binding. This module is optional: a program that does not
+!> use it sees no change. The generic name of each function is the name of the plain function.
+!> Give one `measured(value, std_dev)` for each input, in the order of the plain call, and a
+!> `measured_out` for the result; the result has value, std_dev, gradient and note.
+!> The value of the result has the same bits as the plain result.
+module ricemath_viewfactor_uncertain
+  use, intrinsic :: iso_c_binding
+  use ricemath_viewfactor
+  implicit none
+  private
+  public :: measured, measured_rect, measured_out, rm_viewfactor_note_text
+  public :: RM_VIEWFACTOR_NOTE_NEAR_LIMIT, RM_VIEWFACTOR_NOTE_UNAVAILABLE
+  public :: rm_viewfactor_note_kind, rm_viewfactor_note_input
+
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_NOTE_NEAR_LIMIT = 1
+  integer(c_int32_t), parameter :: RM_VIEWFACTOR_NOTE_UNAVAILABLE = 2
+
+  !> A number with its standard deviation. A std_dev of 0 is an exact number.
+  type :: measured
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+  end type measured
+
+  !> A rectangle with measured bounds.
+  type :: measured_rect
+    type(measured) :: x0, x1, y0, y1
+  end type measured_rect
+
+  !> The result: value, std_dev, the partial derivatives and the note (0 is no note).
+  type :: measured_out
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+    integer(c_int32_t) :: note = 0
+    real(c_double), allocatable :: gradient(:)
+  end type measured_out
+
+  interface
+    function c_note_text(note) bind(c, name='rm_viewfactor_note_text') result(text)
+      import
+      integer(c_int32_t), value, intent(in) :: note
+      type(c_ptr) :: text
+    end function c_note_text
+
+    pure function c_strlen(string) bind(c, name='strlen') result(length)
+      import
+      type(c_ptr), value, intent(in) :: string
+      integer(c_size_t) :: length
+    end function c_strlen
+
+@C_INTERFACES@
+  end interface
+
+@GENERICS@
+contains
+
+  !> The text of a note: near_limit with the input name, or unavailable with the reason.
+  function rm_viewfactor_note_text(note) result(text)
+    integer(c_int32_t), intent(in) :: note
+    character(:), allocatable :: text
+    type(c_ptr) :: string
+    character(kind=c_char), pointer :: chars(:)
+    string = c_note_text(note)
+    call c_f_pointer(string, chars, [c_strlen(string)])
+    text = rm_viewfactor_text(chars)
+  end function rm_viewfactor_note_text
+
+  !> The kind of a note: 0 none, RM_VIEWFACTOR_NOTE_NEAR_LIMIT or RM_VIEWFACTOR_NOTE_UNAVAILABLE.
+  pure function rm_viewfactor_note_kind(note) result(kind)
+    integer(c_int32_t), intent(in) :: note
+    integer(c_int32_t) :: kind
+    kind = iand(note, 255_c_int32_t)
+  end function rm_viewfactor_note_kind
+
+  !> The position (from 1) of the input that the note names, or 0 when it names none.
+  pure function rm_viewfactor_note_input(note) result(position)
+    integer(c_int32_t), intent(in) :: note
+    integer(c_int32_t) :: position
+    position = note / 256_c_int32_t
+  end function rm_viewfactor_note_input
+
+  !> Row-major copy of the optional correlation matrix, or a null pointer for the identity.
+  function corr_pointer(n, flat, cp, corr, detail) result(code)
+    integer, intent(in) :: n
+    real(c_double), intent(inout), target :: flat(:)
+    type(c_ptr), intent(out) :: cp
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(rm_viewfactor_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    character(*), parameter :: field = 'corr'
+    character(*), parameter :: reason = 'must be a square matrix of the number of inputs'
+    integer :: i
+    code = 0
+    cp = c_null_ptr
+    if (.not. present(corr)) return
+    if (size(corr, 1) /= n .or. size(corr, 2) /= n) then
+      code = RM_VIEWFACTOR_INVALID_INPUT
+      if (present(detail)) then
+        detail = rm_viewfactor_error_detail()
+        detail%code = code
+        do i = 1, len(field)
+          detail%field(i) = field(i:i)
+        end do
+        do i = 1, len(reason)
+          detail%reason(i) = reason(i:i)
+        end do
+      end if
+      return
+    end if
+    flat = reshape(transpose(corr), [n * n])
+    cp = c_loc(flat)
+  end function corr_pointer
+
+@PROCEDURES@
+end module ricemath_viewfactor_uncertain
