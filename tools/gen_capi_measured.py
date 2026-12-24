@@ -198,11 +198,22 @@ def build() -> tuple[str, str]:
             rparams = []
             body = []
             if stem == RECT_FUNCTION:
-                rparams = [f"r1: *const CmRect<{kind}>", f"r2: *const CmRect<{kind}>", f"z: Cm<{kind}>"]
-                body.append("// SAFETY: the caller guarantees a valid aligned struct or null.")
-                body.append('let a = match unsafe { rect(r1, 0, "r1", detail) } { Ok(a) => a, Err(c) => return c };')
-                body.append("// SAFETY: the caller guarantees a valid aligned struct or null.")
-                body.append('let b = match unsafe { rect(r2, 1, "r2", detail) } { Ok(a) => a, Err(c) => return c };')
+                rparams = [
+                    f"r1: *const CmRect<{kind}>",
+                    f"r2: *const CmRect<{kind}>",
+                    f"z: Cm<{kind}>",
+                ]
+                safety = "// SAFETY: the caller guarantees a valid aligned struct or null."
+                body.append(safety)
+                body.append(
+                    'let a = match unsafe { rect(r1, 0, "r1", detail) } '
+                    "{ Ok(a) => a, Err(c) => return c };"
+                )
+                body.append(safety)
+                body.append(
+                    'let b = match unsafe { rect(r2, 1, "r2", detail) } '
+                    "{ Ok(a) => a, Err(c) => return c };"
+                )
                 body.append("let x = [a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3], z];")
                 pos = "[0, 0, 0, 0, 1, 1, 1, 1, 2]"
                 nargs = 3
@@ -231,7 +242,9 @@ pub unsafe extern "C" fn {name}({", ".join(rparams)}) -> i32 {{
 }}
 """
             )
-    rust_text = re.sub(r"type Core<T, const N: usize> =\n.*?\n\n", "", "".join(rust), flags=re.DOTALL)
+    rust_text = re.sub(
+        r"type Core<T, const N: usize> =\n.*?\n\n", "", "".join(rust), flags=re.DOTALL
+    )
     header = HEAD_C + "".join(decls) + TAIL_C
     return rust_text, header
 
@@ -253,7 +266,7 @@ extern "C" {
 #endif
 typedef struct rm_viewfactor_rect_measured { rm_measured x0; rm_measured x1; rm_measured y0; rm_measured y1; } rm_viewfactor_rect_measured;
 typedef struct rm_viewfactor_rect_measured_f32 { rm_measured_f32 x0; rm_measured_f32 x1; rm_measured_f32 y0; rm_measured_f32 y1; } rm_viewfactor_rect_measured_f32;
-"""
+"""  # noqa: E501 -- generated C text; a wrap would change the output
 TAIL_C = """#ifdef __cplusplus
 }
 #endif
@@ -262,11 +275,15 @@ TAIL_C = """#ifdef __cplusplus
 
 
 def main() -> int:
+    """Write the generated files, print the Rust text (--print) or check the header (--check)."""
     rust, header = build()
     if "--check" in sys.argv:
         # The Rust file is compared in tools/gate.sh, after rustfmt: see `--print`.
         if not HEADER.exists() or HEADER.read_text(encoding="utf-8") != header:
-            print("measured header is stale; run tools/gen_capi_measured.py and cargo fmt --all", file=sys.stderr)
+            print(
+                "measured header is stale; run tools/gen_capi_measured.py and cargo fmt --all",
+                file=sys.stderr,
+            )
             return 1
         return 0
     if "--print" in sys.argv:

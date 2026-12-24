@@ -140,8 +140,7 @@ def run_shared_driver(argv: list[str]) -> int:
     spec = importlib.util.spec_from_file_location("check_npm_workflow", shared_path)
     if spec is None or spec.loader is None:
         message = f"cannot load {shared_path}"
-        raise ImportError(message)  # noqa: TRY003 -- the message names the path
-    shared = importlib.util.module_from_spec(spec)
+        raise ImportError(message)    shared = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(shared)
     shared.check_text = check_text
     shared.self_test = self_test
