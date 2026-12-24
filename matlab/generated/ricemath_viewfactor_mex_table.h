@@ -614,8 +614,8 @@ static int32_t call_frustum_lateral_to_lateral(const double *x, void *out,
 static int32_t prop_shielded_plates_exchange(const double *x, const double *u, double *out,
     int32_t *note, double *grad, rm_viewfactor_error_detail *detail) {
         const uint32_t shields = (uint32_t)x[3];
-        double value[16];
-        double spread[16];
+        double value[16] = {0};
+        double spread[16] = {0};
         size_t n = 0;
         for (size_t i = 0; i < 4; ++i) {
             if (i != 3) { value[n] = x[i]; spread[n] = u[i]; ++n; }

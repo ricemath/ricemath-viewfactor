@@ -183,7 +183,7 @@ def propagate_adapter(name: str, params: list[str]) -> tuple[str, str]:
         index += width
     if shield:
         compact = (
-            "        double value[16];\n        double spread[16];\n        size_t n = 0;\n"
+            "        double value[16] = {0};\n        double spread[16] = {0};\n        size_t n = 0;\n"
             f"        for (size_t i = 0; i < {index}; ++i) {{\n"
             f"            if (i != {shield_at}) {{ value[n] = x[i]; spread[n] = u[i]; ++n; }}\n"
             "        }\n"

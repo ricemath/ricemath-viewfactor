@@ -164,6 +164,7 @@ static mxArray *propagate(const Binding *binding, const mxArray *values, const m
         mxIsComplex(values) || mxIsComplex(spreads) || mxGetNumberOfElements(values) != count ||
         mxGetNumberOfElements(spreads) != count) {
         mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "No uncertain form for this call");
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
     }
     double out[2] = {0, 0};
     double grad[16] = {0};
