@@ -95,14 +95,13 @@ is
       U        : constant Gradient_Array :=
         [1 => R.Std_Dev, 2 => D.Std_Dev, others => Zero];
       Bad      : constant Natural := Bad_Std_Dev (U, 2);
-      Plain    : Result;
+      Plain    : constant Result := Parallel_Cylinders (R.Value, D.Value);
       G        : Gradient_Array := [others => Zero];
       X, Q, Dx : Real;
    begin
       if Bad > 0 then
          return Std_Dev_Failure (Bad);
       end if;
-      Plain := Parallel_Cylinders (R.Value, D.Value);
       if Plain.Kind /= Success then
          return Uncertain_Failure (Plain);
       end if;
@@ -131,13 +130,13 @@ is
       U     : constant Gradient_Array :=
         [1 => R_Inner.Std_Dev, 2 => R_Outer.Std_Dev, others => Zero];
       Bad   : constant Natural := Bad_Std_Dev (U, 2);
-      Plain : Result;
+      Plain : constant Result :=
+        Concentric_Cylinders (R_Inner.Value, R_Outer.Value);
       G     : Gradient_Array := [others => Zero];
    begin
       if Bad > 0 then
          return Std_Dev_Failure (Bad);
       end if;
-      Plain := Concentric_Cylinders (R_Inner.Value, R_Outer.Value);
       if Plain.Kind /= Success then
          return Uncertain_Failure (Plain);
       end if;
@@ -160,14 +159,13 @@ is
       U        : constant Gradient_Array :=
         [1 => D.Std_Dev, 2 => S.Std_Dev, others => Zero];
       Bad      : constant Natural := Bad_Std_Dev (U, 2);
-      Plain    : Result;
+      Plain    : constant Result := Plane_To_Tube_Row (D.Value, S.Value);
       G        : Gradient_Array := [others => Zero];
       X, Q, Dx : Real;
    begin
       if Bad > 0 then
          return Std_Dev_Failure (Bad);
       end if;
-      Plain := Plane_To_Tube_Row (D.Value, S.Value);
       if Plain.Kind /= Success then
          return Uncertain_Failure (Plain);
       end if;
@@ -190,8 +188,7 @@ is
             else ""));
    end Plane_To_Tube_Row;
 
-   function Strip_To_Cylinder
-     (R, B1, B2, C : Measured) return Uncertain_Result
+   function Strip_To_Cylinder (R, B1, B2, C : Measured) return Uncertain_Result
    is
       U                            : constant Gradient_Array :=
         [1      => R.Std_Dev,
@@ -200,14 +197,14 @@ is
          4      => C.Std_Dev,
          others => Zero];
       Bad                          : constant Natural := Bad_Std_Dev (U, 4);
-      Plain                        : Result;
+      Plain                        : constant Result :=
+        Strip_To_Cylinder (R.Value, B1.Value, B2.Value, C.Value);
       G                            : Gradient_Array := [others => Zero];
       Rho, P1, P2, Dp, A, Gp1, Gp2 : Real;
    begin
       if Bad > 0 then
          return Std_Dev_Failure (Bad);
       end if;
-      Plain := Strip_To_Cylinder (R.Value, B1.Value, B2.Value, C.Value);
       if Plain.Kind /= Success then
          return Uncertain_Failure (Plain);
       end if;
@@ -247,14 +244,14 @@ is
       U                         : constant Gradient_Array :=
         [1 => R1.Std_Dev, 2 => R2.Std_Dev, 3 => D.Std_Dev, others => Zero];
       Bad                       : constant Natural := Bad_Std_Dev (U, 3);
-      Plain                     : Result;
+      Plain                     : constant Result :=
+        Parallel_Cylinders_Unequal (R1.Value, R2.Value, D.Value);
       G                         : Gradient_Array := [others => Zero];
       S, W, Ds, Dw, As, Phi, Dn : Real;
    begin
       if Bad > 0 then
          return Std_Dev_Failure (Bad);
       end if;
-      Plain := Parallel_Cylinders_Unequal (R1.Value, R2.Value, D.Value);
       if Plain.Kind /= Success then
          return Uncertain_Failure (Plain);
       end if;

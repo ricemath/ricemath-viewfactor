@@ -88,11 +88,20 @@ is
       return Hi * Fn.Sqrt (One + (Lo / Hi) * (Lo / Hi));
    end Hypot;
    function Uncertain_Failure (Item : Result) return Uncertain_Result
-   is (Item.Kind,
-       Item.Name_Length,
-       Item.Reason_Length,
-       0,
-       Item.Failure);
+   is (case Item.Kind is
+         when Invalid_Input =>
+           (Invalid_Input,
+            Item.Name_Length,
+            Item.Reason_Length,
+            0,
+            Item.Failure),
+         when Success       => raise Program_Error,
+         when No_Value      =>
+           (No_Value,
+            0,
+            Item.Reason_Length,
+            0,
+            (No_Value, 0, Item.Reason_Length, Item.Failure.Reason)));
    function Bad_Std_Dev (U : Gradient_Array; Count : Natural) return Natural is
    begin
       for I in 1 .. Count loop
@@ -105,9 +114,7 @@ is
    function Std_Dev_Failure (Index : Positive) return Uncertain_Result is
       Name   : constant String := "std_dev";
       Reason : constant String :=
-        "of input"
-        & Positive'Image (Index)
-        & " must be finite and at least 0";
+        "of input" & Positive'Image (Index) & " must be finite and at least 0";
    begin
       return Uncertain_Failure (Invalid (Name, Reason));
    end Std_Dev_Failure;
@@ -122,10 +129,8 @@ is
         or else (if Hi_Open then High >= Hi else High > Hi);
    end Leaves;
    function Make_Uncertain
-     (Value     : Real;
-      Count     : Natural;
-      G, U      : Gradient_Array;
-      Near_Name : String) return Uncertain_Result
+     (Value : Real; Count : Natural; G, U : Gradient_Array; Near_Name : String)
+      return Uncertain_Result
    is
       Sum : Real := Zero;
    begin
@@ -147,15 +152,16 @@ is
          Std_Dev       => Fn.Sqrt (Sum),
          Count         => Count,
          Gradient      => G,
-         Note          => (if Near_Name'Length > 0 then Near_Limit else No_Note),
+         Note          =>
+           (if Near_Name'Length > 0 then Near_Limit else No_Note),
          Note_Text     => Near_Name);
    end Make_Uncertain;
    function Image (Item : Uncertain_Result) return String
    is (case Item.Kind is
-         when Success =>
+         when Success                  =>
            (case Item.Note is
-              when No_Note => "none",
-              when Near_Limit => "near_limit: " & Item.Note_Text,
+              when No_Note     => "none",
+              when Near_Limit  => "near_limit: " & Item.Note_Text,
               when Unavailable => "unavailable: " & Item.Note_Text),
          when Invalid_Input | No_Value => Display (Item.Failure));
    function Value (Item : Uncertain_Result) return Real is

@@ -45,7 +45,7 @@ package Ricemath_Viewfactor.Generic_Real with SPARK_Mode => Off is
 
    --  Numbers with an uncertainty. A plain call does not use these types.
    --  The overloads take one Measured for each input, in the plain order.
-   Max_Inputs : constant := 8;
+   Max_Inputs      : constant := 8;
    type Gradient_Array is array (1 .. Max_Inputs) of Real;
    type Measured is record
       Value   : Real;
@@ -104,10 +104,8 @@ private
    function Leaves
      (M : Measured; Lo, Hi : Real; Lo_Open, Hi_Open : Boolean) return Boolean;
    function Make_Uncertain
-     (Value     : Real;
-      Count     : Natural;
-      G, U      : Gradient_Array;
-      Near_Name : String) return Uncertain_Result;
+     (Value : Real; Count : Natural; G, U : Gradient_Array; Near_Name : String)
+      return Uncertain_Result;
    function To_Single is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
    function To_Double is new
