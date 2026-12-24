@@ -2,8 +2,8 @@ package Replay;
 
 use strict;
 use warnings;
-use Carp         qw(croak);
-use Cwd          ();
+use Carp           qw(croak);
+use Cwd            ();
 use File::Basename qw(dirname);
 use File::Spec;
 use Scalar::Util qw(blessed);
@@ -79,8 +79,8 @@ sub missing_function_reason {
     require Math::RiceMath::Viewfactor;
     return if Math::RiceMath::Viewfactor::function_available($name);
     my $lib  = Cwd::abs_path( Math::RiceMath::Viewfactor::FFI::library() );
-    my $repo = Cwd::abs_path( File::Spec->catdir( dirname(__FILE__), (File::Spec->updir) x 3,
-        'target', 'release' ) );
+    my $repo = Cwd::abs_path(
+        File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 3, 'target', 'release' ) );
     return if defined $lib && defined $repo && index( $lib, "$repo/" ) == 0;
     return "$name is not in the installed C library: it is too old, and a newer one is needed";
 }

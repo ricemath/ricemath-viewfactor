@@ -110,7 +110,7 @@ subtest 'unsupported input gives a clear error' => sub {
 
 subtest 'near limit gives a result and a warning' => sub {
     my $reason = Replay::missing_function_reason('cone_lateral_to_base');
-    SKIP: {
+SKIP: {
         skip( $reason, 2 ) if defined $reason;
         my $half = 3.14159265358979 / 2 - 0.01;
         my @warn;

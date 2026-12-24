@@ -89,6 +89,7 @@ for my $row (@functions) {
         my $type      = $suffix ? 'float' : 'double';
         my @types     = argument_types( $type, $suffix, $rectangle, @args );
         my $enclosure = $args[0] eq 'n';
+
         # An older C library lacks some functions: a missing one must not stop the load.
         my $call = eval {
             $ffi->function( "rm_viewfactor_$name",
@@ -99,7 +100,7 @@ for my $row (@functions) {
         no strict 'refs';
         *{$name} = sub {
             croak "$name expects: $arguments" if @_ != @args;
-            too_old($name) if !$call;
+            too_old($name)                    if !$call;
             return Math::RiceMath::Viewfactor::Uncertain::call( $ffi, $kind_name,
                 [ $base, $suffix ],
                 \@args, \@_ )

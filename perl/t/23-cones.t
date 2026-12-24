@@ -22,7 +22,7 @@ for my $case (
 {
     my ( $name, @args ) = @{$case};
     my $reason = Replay::missing_function_reason($name);
-    SKIP: {
+SKIP: {
         skip( $reason, 2 ) if defined $reason;
         my $double = Math::RiceMath::Viewfactor->can($name);
         my $single = Math::RiceMath::Viewfactor->can("${name}_f32");

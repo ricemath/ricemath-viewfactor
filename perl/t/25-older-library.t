@@ -7,7 +7,7 @@ use Test2::V0;
 use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
-use IPC::Cmd  qw(can_run);
+use IPC::Cmd   qw(can_run);
 use lib "$Bin/lib";
 use Math::RiceMath::Viewfactor::FFI;
 
@@ -16,9 +16,9 @@ plan( skip_all => 'FFI::Platypus is not installed' )
 plan( skip_all => 'no C compiler (cc) is installed' ) if !can_run('cc');
 
 # A stub C library: the error kind names and one function of the module. No cone functions.
-my $dir    = tempdir( CLEANUP => 1 );
-my $source = File::Spec->catfile( $dir, 'older.c' );
-my $so     = File::Spec->catfile( $dir, 'libricemath_viewfactor_capi.so' );
+my $dir      = tempdir( CLEANUP => 1 );
+my $source   = File::Spec->catfile( $dir, 'older.c' );
+my $so       = File::Spec->catfile( $dir, 'libricemath_viewfactor_capi.so' );
 my $c_source = <<'C_SOURCE';
 #include <stddef.h>
 #include <stdint.h>
@@ -30,8 +30,8 @@ int32_t rm_viewfactor_cylinder_end_to_end(double r, double h, double *out, void 
 }
 C_SOURCE
 open my $fh, '>', $source or croak "$source: $!";
-print {$fh} $c_source or croak "$source: $!";
-close $fh or croak "$source: $!";
+print {$fh} $c_source                                       or croak "$source: $!";
+close $fh                                                   or croak "$source: $!";
 system( 'cc', '-shared', '-fPIC', '-o', $so, $source ) == 0 or croak "cc failed: $?";
 
 # Given a library without the cone functions, when the module loads in a new process, then the load is good.
@@ -45,7 +45,7 @@ eval { Math::RiceMath::Viewfactor::cone_lateral_to_base(0.5); 1 };
 print "CLASS=", ref($@), "\n";
 print "MESSAGE=$@\n";
 PERL
-my @cmd = ( $^X, "-I$lib_dir", '-e', $code );
+my @cmd    = ( $^X, "-I$lib_dir", '-e', $code );
 my $output = do {
     local $ENV{RICEMATH_VIEWFACTOR_LIB} = $so;
     open my $pipe, '-|', @cmd or croak "perl: $!";
@@ -56,12 +56,15 @@ my $output = do {
     $text // q{};
 };
 
-like( $output, qr/^LOADED$/msx, 'the module loads with the older library' );
+like( $output, qr/^LOADED$/msx,     'the module loads with the older library' );
 like( $output, qr/^OTHER=0\.5$/msx, 'another function of the module works' );
-like( $output, qr/^CLASS=Math::RiceMath::Viewfactor::Error::LibraryNotFound$/msx,
-    'a missing function throws the missing-library error class' );
-like( $output, qr/cone_lateral_to_base/msx, 'the error names the function' );
-like( $output, qr/too\s+old/msx, 'the error says that the C library is too old' );
+like(
+    $output,
+    qr/^CLASS=Math::RiceMath::Viewfactor::Error::LibraryNotFound$/msx,
+    'a missing function throws the missing-library error class'
+);
+like( $output, qr/cone_lateral_to_base/msx,      'the error names the function' );
+like( $output, qr/too\s+old/msx,                 'the error says that the C library is too old' );
 like( $output, qr/newer\s+one\s+is\s+needed/msx, 'the error says that a newer library is needed' );
 
 done_testing;
