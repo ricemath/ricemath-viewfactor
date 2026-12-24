@@ -1,4 +1,4 @@
-//! User pages for uncertain numbers (tests/features/docs_uncertainty.feature).
+//! User pages for uncertain numbers (`tests/features/docs_uncertainty.feature`).
 
 use std::fs;
 
