@@ -77,7 +77,14 @@ def rows() -> list[tuple[str, list[float], list[float], float]]:
     out = []
     for line in REFERENCE.read_text().splitlines()[1:]:
         name, xs, us, _grad, sd = line.split("\t")
-        out.append((name, [float(v) for v in xs.split(",")], [float(v) for v in us.split(",")], float(sd)))
+        out.append(
+            (
+                name,
+                [float(v) for v in xs.split(",")],
+                [float(v) for v in us.split(",")],
+                float(sd),
+            )
+        )
     return out
 
 
@@ -136,21 +143,29 @@ def test_bad_std_dev_and_arrays() -> None:
     with pytest.raises(TypeError):
         vf.summation_remainder([Lin.source(0.1, 0.01), 0.2])
     with pytest.raises(TypeError):
-        vf.sphere_to_triangle([Lin.source(0.0, 0.0), 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0])
+        vf.sphere_to_triangle(
+            [Lin.source(0.0, 0.0), 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]
+        )
 
 
 def test_stub_overloads() -> None:
     """Given the stub, when read, then the plain signature is first and an overload follows."""
     text = (ROOT / "python/pyrmathviewfactor/__init__.pyi").read_text()
     plain = "@overload\ndef cylinder_end_to_end(r: f, h: f) -> f: ...\n@overload\n"
-    assert plain + "def cylinder_end_to_end(r: f | U, h: f | U) -> U: ..." in text
+    assert plain + "def cylinder_end_to_end(r: f | _U, h: f | _U) -> _U: ..." in text
 
 
 def test_plain_unchanged() -> None:
     """Given plain numbers, then no uncertainty library is loaded and the type error stays."""
     code = "import sys, pyrmathviewfactor as v; v.cylinder_end_to_end(1.0, 2.0); print('pyrmathuncertain' in sys.modules)"
     env = {**os.environ, "PYTHONPATH": str(Path(vf.__file__).parents[1])}
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True, env=env)  # noqa: S603
+    out = subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        check=True,
+        env=env,
+    )
     assert out.stdout.strip() == "False"
     with pytest.raises(Exception, match="argument") as info:
         vf.cylinder_end_to_end("x", 2.0)

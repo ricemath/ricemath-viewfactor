@@ -31,7 +31,9 @@ def prepare(name: str, values: list, typ: type[ct.c_float] | type[ct.c_double]) 
     return values
 
 
-def enclosure(native: Callable, values: list, typ: type[ct.c_float] | type[ct.c_double]) -> None:
+def enclosure(
+    native: Callable, values: list, typ: type[ct.c_float] | type[ct.c_double]
+) -> None:
     """Call the enclosure solver and copy workspace and heat flows back."""
     targets = values[-2:]
     n = operator.index(values[0])
@@ -80,7 +82,11 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | N
                 message = f"{public_name}: no form for numbers with an uncertainty"
                 raise TypeError(message)
             arguments = dict(bound.arguments)
-            shields = operator.index(arguments.pop("shields")) if name == "shielded_plates_exchange" else None
+            shields = (
+                operator.index(arguments.pop("shields"))
+                if name == "shielded_plates_exchange"
+                else None
+            )
             return _uncertain.call(public_name, propagate, typ, arguments, shields)
         values = [
             ct.byref(RECTS[typ](v.x0, v.x1, v.y0, v.y1)) if isinstance(v, Rect) else v

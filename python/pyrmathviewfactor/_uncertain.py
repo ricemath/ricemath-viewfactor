@@ -34,7 +34,10 @@ def scan(name: str, values: Iterable[object]) -> bool:
         if isinstance(value, Rect):
             found = scan(name, [getattr(value, f) for f in RECT_FIELDS]) or found
         elif isinstance(value, Sequence) and not isinstance(value, str):
-            if any(is_uncertain(item) or isinstance(item, Sequence) and scan(name, item) for item in value):
+            if any(
+                is_uncertain(item) or isinstance(item, Sequence) and scan(name, item)
+                for item in value
+            ):
                 message = f"{name}: an array takes plain numbers, not numbers with an uncertainty"
                 raise TypeError(message)
         else:
@@ -51,7 +54,9 @@ def propagate_function(name: str, *, single: bool) -> Callable | None:
     typ = ct.c_float if single else ct.c_double
     pointer = ct.POINTER(typ)
     tail = [pointer, pointer, ct.POINTER(ct.c_int32), pointer, ct.POINTER(Detail)]
-    head = [pointer, pointer, pointer] + ([ct.c_uint32] if name == "shielded_plates_exchange" else [])
+    head = [pointer, pointer, pointer] + (
+        [ct.c_uint32] if name == "shielded_plates_exchange" else []
+    )
     native.restype, native.argtypes = ct.c_int32, head + tail
     return native
 
@@ -77,7 +82,11 @@ def correlation(items: list[tuple[str, object, float, float]]) -> object | None:
 
 
 def call(
-    name: str, native: Callable, typ: type, arguments: dict[str, object], shields: int | None
+    name: str,
+    native: Callable,
+    typ: type,
+    arguments: dict[str, object],
+    shields: int | None,
 ) -> object:
     """Run the _propagate function and build the uncertain result from the caller's operators."""
     items: list[tuple[str, object, float, float]] = []
@@ -89,18 +98,34 @@ def call(
         )
         for part_label, part in parts:
             if is_uncertain(part):
-                items.append((part_label, part, float(part.nominal), float(part.std_dev)))  # pyright: ignore[reportAttributeAccessIssue] -- checked by is_uncertain
+                items.append(
+                    (part_label, part, float(part.nominal), float(part.std_dev))
+                )  # pyright: ignore[reportAttributeAccessIssue] -- checked by is_uncertain
             else:
                 items.append((part_label, part, float(part), 0.0))  # pyright: ignore[reportArgumentType] -- a bad type raises TypeError
     count = len(items)
     matrix = correlation(items)
     values = (typ * count)(*[it[2] for it in items])
     sigmas = (typ * count)(*[it[3] for it in items])
-    corr = None if matrix is None else (typ * (count * count))(*[x for row in matrix for x in row])
+    corr = (
+        None
+        if matrix is None
+        else (typ * (count * count))(*[x for row in matrix for x in row])
+    )
     out, std, note, grad = typ(), typ(), ct.c_int32(), (typ * count)()
     detail = Detail()
     extra = [] if shields is None else [shields]
-    code = native(values, sigmas, corr, *extra, ct.byref(out), ct.byref(std), ct.byref(note), grad, ct.byref(detail))
+    code = native(
+        values,
+        sigmas,
+        corr,
+        *extra,
+        ct.byref(out),
+        ct.byref(std),
+        ct.byref(note),
+        grad,
+        ct.byref(detail),
+    )
     check(code, detail)
     if note.value:
         position = (note.value >> 8) - 1
@@ -108,10 +133,15 @@ def call(
         if note.value & 255 == NOTE_UNAVAILABLE:
             LIB.rm_viewfactor_note_text.restype = ct.c_char_p
             text = LIB.rm_viewfactor_note_text(ct.c_int32(note.value))
-            detail.field, detail.reason = (label or "").encode()[:31], (text or b"unavailable")[:127]
+            detail.field, detail.reason = (
+                (label or "").encode()[:31],
+                (text or b"unavailable")[:127],
+            )
             raise ERRORS[2](2, detail)
         where = f" at input {label}" if label else ""
-        warnings.warn(NearLimitWarning(f"{name}: near a limit of the range{where}"), stacklevel=4)
+        warnings.warn(
+            NearLimitWarning(f"{name}: near a limit of the range{where}"), stacklevel=4
+        )
     total = None
     for index, (_, value, _, sigma) in enumerate(items):
         if is_uncertain(value):

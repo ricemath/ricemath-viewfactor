@@ -23,7 +23,7 @@ if _pyo3 is not None:
             _exports[_name + _suffix] = getattr(_pyo3, _name + _suffix)
 else:
     # The fallback: ctypes over the shared C library.
-    from . import _errors, _functions, _native, _uncertain
+    from . import _errors, _functions, _native
 
     BACKEND = "ctypes"
     __version__ = _native.LIB.rm_viewfactor_version().decode()
