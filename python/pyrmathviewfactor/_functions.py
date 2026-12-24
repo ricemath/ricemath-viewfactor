@@ -4,8 +4,8 @@
 import ctypes as ct
 import operator
 from collections.abc import Callable
-from typing import Any
 from inspect import Parameter, Signature
+from typing import Any
 
 from . import _common, _uncertain
 from ._errors import check
