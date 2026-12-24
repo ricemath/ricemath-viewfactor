@@ -82,7 +82,8 @@ unsafe fn run<T: Float, const N: usize>(
     detail: *mut RmViewfactorErrorDetail,
     names: &[&'static str; N],
     plain: &[&str],
-    f: impl FnOnce([T; N], [T; N], Option<&[[T; N]; N]>) -> Result<Propagated<T, N>, UncertainError>,
+    f: impl FnOnce([T; N], [T; N], Option<&[[T; N]; N]>) -> \
+Result<Propagated<T, N>, UncertainError>,
 ) -> i32 {
     if out.is_null() {
         return write_detail(
@@ -163,8 +164,8 @@ def functions(text: str) -> list[tuple[str, str, list[str], list[str], bool]]:
 
 
 def params(
-    stem: str, names: list[str], shielded: bool, kind: str
-) ->list[tuple[str, str]]:
+    stem: str, names: list[str], kind: str, *, shielded: bool
+) -> list[tuple[str, str]]:
     """Return the (name, C type) list of the plain-order measured parameters.
 
     The list holds no out and no detail parameter.
@@ -189,7 +190,7 @@ def build() -> tuple[str, str]:
         for kind in ("f64", "f32"):
             suffix = "_u" if kind == "f64" else "_f32_u"
             name = f"rm_viewfactor_{stem}{suffix}"
-            ps = params(stem, flat, shielded, kind)
+            ps = params(stem, flat, kind, shielded=shielded)
             out_t = "rm_measured_out" + ("" if kind == "f64" else "_f32")
             decls.append(
                 f"int32_t {name}(" + ", ".join(t + n for n, t in ps)
