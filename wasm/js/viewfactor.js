@@ -18,6 +18,8 @@ export const STATUS = Object.freeze({
   PANIC: 4,
   UNKNOWN_ERROR: 5,
   BAD_CALL: 100,
+  BAD_STD_DEV: 101,
+  UNAVAILABLE: 102,
 });
 
 /** Error of a call. `status` is the raw status, `code` the name of its kind. */
@@ -95,6 +97,60 @@ const MEMBERS = [
   ['frustumLateralToLateral', 'frustum_lateral_to_lateral', ['r1', 'r2', 'h']],
 ];
 
+/** Functions with an array input or without an uncertain form in the core. */
+const NO_UNCERTAIN = new Set(['summation_remainder', 'gray_enclosure_heat_flows', 'sphere_to_triangle', 'perpendicular_rectangles_offset']);
+
+/**
+ * @param {unknown} o
+ * @returns {boolean} true for an object of the uncertain library (its correlations would be lost)
+ */
+function isUncertainObject(o) {
+  const x = /** @type {Record<string, unknown>} */ (o);
+  const proto = Object.getPrototypeOf(o);
+  return (
+    (proto !== null && proto !== Object.prototype && !Array.isArray(o) && ArrayBuffer.isView(o) === false &&
+      (proto.constructor?.name === 'Uncertain' || 'value' in x || 'nominal' in x || 'mean' in x)) ||
+    typeof x.stdDev === 'function' || typeof x.std_dev !== 'undefined' || 'correlation' in x || 'corr' in x
+  );
+}
+
+/**
+ * Flatten the arguments into values and standard deviations. A record is { value, stdDev }; a
+ * plain number has standard deviation 0. Returns null when there is no record. The first
+ * `limit` numbers have a standard deviation; later numbers are counts.
+ * @param {unknown[]} args @param {number} limit
+ * @returns {{values: number[], deviations: number[]} | null}
+ */
+function splitRecords(args, limit) {
+  const values = [];
+  const deviations = [];
+  let found = false;
+  /** @param {unknown} a */
+  const walk = (a) => {
+    if (a !== null && typeof a === 'object' && typeof (/** @type {Record<PropertyKey, unknown>} */ (a))[Symbol.iterator] === 'function') {
+      for (const item of /** @type {Iterable<unknown>} */ (a)) walk(item);
+    } else if (a !== null && typeof a === 'object') {
+      const r = /** @type {Record<string, unknown>} */ (a);
+      if (isUncertainObject(a) && !(Object.getPrototypeOf(a) === Object.prototype && typeof r.value === 'number' && 'stdDev' in r)) {
+        throw new ViewfactorError(STATUS.BAD_CALL, 'bad_call', '', 'an Uncertain object is not accepted, because its correlations would be lost; pass { value, stdDev } records');
+      }
+      if (typeof r.value === 'number') {
+        found = true;
+        values.push(r.value);
+        deviations.push(Number(r.stdDev));
+      } else {
+        for (const key of ['x0', 'x1', 'y0', 'y1']) walk(r[key]);
+      }
+    } else {
+      const n = typeof a === 'number' ? a : typeof a === 'bigint' || typeof a === 'boolean' ? Number(a) : Number.NaN;
+      values.push(n);
+      if (values.length <= limit) deviations.push(0);
+    }
+  };
+  for (const a of args) walk(a);
+  return found ? { values, deviations } : null;
+}
+
 /**
  * @param {unknown} value
  * @param {number[]} out
@@ -125,9 +181,10 @@ function narrow(big) {
  * @param {WasmExports} ex
  * @param {'f64' | 'f32'} name
  * @param {'call' | 'call_f32'} callName
+ * @param {'call_u' | 'call_u_f32'} uncertainName
  * @param {readonly string[]} names
  */
-function precision(ex, name, callName, names) {
+function precision(ex, name, callName, uncertainName, names) {
   /** @param {number} address */
   const text = (address) => {
     const bytes = new Uint8Array(ex.memory.buffer);
@@ -160,6 +217,44 @@ function precision(ex, name, callName, names) {
     });
   };
 
+  /** @param {number} status @returns {never} */
+  const fail = (status) => {
+    const detail = readDetail(status);
+    const code = text(ex[`${PREFIX}status_name`](status));
+    if (status === STATUS.BAD_STD_DEV || status === STATUS.UNAVAILABLE) {
+      const message = text(ex[`${PREFIX}text_ptr`]());
+      throw new ViewfactorError(status, code, status === STATUS.BAD_STD_DEV ? 'std_dev' : '', message, detail);
+    }
+    throw new ViewfactorError(status, code, detail.field, detail.reason, detail);
+  };
+
+  /**
+   * The uncertain call: the values of the plain call, then one standard deviation for each input.
+   * @param {string} fname @param {number[]} values @param {number[]} deviations
+   */
+  const callUncertain = (fname, values, deviations) => {
+    const number = names.indexOf(fname);
+    const all = values.concat(deviations);
+    const address = ex[`${PREFIX}args`](all.length);
+    if (address === 0 && all.length > 0) {
+      throw new ViewfactorError(STATUS.BAD_CALL, 'bad_call', '', 'too many values');
+    }
+    new Float64Array(ex.memory.buffer, address, all.length).set(all);
+    const status = ex[`${PREFIX}${uncertainName}`](number);
+    if (status !== 0) fail(status);
+    const length = ex[`${PREFIX}result_len`]();
+    const list = Array.from(new Float64Array(ex.memory.buffer, ex[`${PREFIX}result_ptr`](), length));
+    const warnings = list[2] === 1 ? [`near_limit: ${text(ex[`${PREFIX}text_ptr`]())}`] : [];
+    for (const warning of warnings) console.warn(warning);
+    return Object.freeze({
+      value: list[0],
+      stdDev: list[1],
+      gradient: Object.freeze(list.slice(3)),
+      warnings: Object.freeze(warnings),
+      unavailable: Object.freeze({}),
+    });
+  };
+
   /** @param {string} fname @param {unknown} [args] */
   const call = (fname, args = []) => {
     const number = names.indexOf(fname);
@@ -174,20 +269,30 @@ function precision(ex, name, callName, names) {
     new Float64Array(ex.memory.buffer, address, values.length).set(values);
     const status = ex[`${PREFIX}${callName}`](number);
     // The memory can grow during the call: make the views again.
-    if (status !== 0) {
-      const detail = readDetail(status);
-      const code = text(ex[`${PREFIX}status_name`](status));
-      throw new ViewfactorError(status, code, detail.field, detail.reason, detail);
-    }
+    if (status !== 0) fail(status);
     const length = ex[`${PREFIX}result_len`]();
     const list = Array.from(new Float64Array(ex.memory.buffer, ex[`${PREFIX}result_ptr`](), length));
     return length === 1 ? list[0] : Object.freeze(list);
   };
 
-  /** @type {Record<string, (...args: never[]) => number | readonly number[]>} */
+  /**
+   * The plain path first. Only when an argument is not a number, look for records.
+   * @param {string} fname @param {unknown[]} args
+   */
+  const dispatch = (fname, args) => {
+    if (args.every((a) => typeof a === 'number')) return call(fname, args);
+    const split = splitRecords(args, fname === 'shielded_plates_exchange' ? 3 : Infinity);
+    if (split === null) return call(fname, args);
+    if (NO_UNCERTAIN.has(fname)) {
+      throw new ViewfactorError(STATUS.BAD_CALL, 'bad_call', '', `${fname} has no uncertain form`);
+    }
+    return callUncertain(fname, split.values, split.deviations);
+  };
+
+  /** @type {Record<string, (...args: never[]) => unknown>} */
   const object = { call };
   for (const [member, fname] of MEMBERS) {
-    object[member] = (/** @type {unknown[]} */ ...args) => call(fname, args);
+    object[member] = (/** @type {unknown[]} */ ...args) => dispatch(fname, args);
   }
   Object.defineProperty(object, 'precision', { value: name, enumerable: false });
   return Object.freeze(object);
@@ -240,7 +345,7 @@ export async function load(source) {
     version: text(ex[`${PREFIX}version`]()),
     exports: ex,
     functionNames,
-    f64: precision(ex, 'f64', 'call', functionNames),
-    f32: precision(ex, 'f32', 'call_f32', functionNames),
+    f64: precision(ex, 'f64', 'call', 'call_u', functionNames),
+    f32: precision(ex, 'f32', 'call_f32', 'call_u_f32', functionNames),
   };
 }
