@@ -509,6 +509,10 @@ In Ada, the five functions of `Tubes_2D` (`parallel_cylinders`, `concentric_cyli
 
 In Fortran, the module `ricemath_viewfactor_uncertain` gives a generic interface with the name of each double precision function above that has an uncertain form in the core. It takes one `measured` (`value`, `std_dev`) for each input, in the order of the plain call, and gives a `measured_out` with `value`, `std_dev`, `gradient` and `note`. An optional last argument takes the correlation matrix. The value has the bits of the plain result. Plain Fortran calls do not change. The page [fortran/README.md](../../fortran/README.md) shows the plain call and the uncertain call side by side.
 
+## Uncertain numbers (COBOL)
+
+In COBOL, the copybook `RMVFUP` has an entry for each function above that has a `_propagate` C form. The entry has the name of the function in capital letters with the ending `-U` (for example `PARALLEL-RECTANGLES-U`). You set one value and one standard deviation for each input, in the order of the plain call, and `PERFORM` the entry. The result is a value, a standard deviation, the gradient and a note field, with the text of the note from `RM-NOTE-TEXT-U`. The value has the bits of the plain result. Plain COBOL calls do not change. The page [cobol/README.md](../../cobol/README.md) shows the plain call first, and a later section compares it with the uncertain call.
+
 ## Uncertain numbers (JavaScript)
 
 In JavaScript, each function above that has an uncertain form in the core accepts a record `{ value, stdDev }` in place of a number, mixed with plain numbers. The result has `value`, `stdDev`, `gradient`, `warnings` and `unavailable`. The value has the bits of the plain result. The inputs count as independent. Plain JavaScript calls do not change. The page [docs/wasm.md](../wasm.md) shows the plain call and the uncertain call side by side. `perpendicularRectanglesOffset` has no uncertain form in the core yet, and the functions with an array input (`summationRemainder`, `grayEnclosureHeatFlows`, `sphereToTriangle`) are outside the scope; they throw a clear error when a record is passed.
