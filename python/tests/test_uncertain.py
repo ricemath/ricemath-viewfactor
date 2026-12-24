@@ -1,6 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Numbers with an uncertainty in the Python functions (features python_*.feature)."""
 
+# pyright: reportArgumentType=false, reportCallIssue=false
+# The tests pass wrong or test-class types on purpose.
 import math
 import os
 import struct

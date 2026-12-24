@@ -5,6 +5,7 @@ import ctypes as ct
 import operator
 from collections.abc import Callable
 from inspect import Parameter, Signature
+from typing import Any
 
 from . import _common, _uncertain
 from ._errors import check
@@ -74,7 +75,7 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | N
 
     propagate = _uncertain.propagate_function(name, single=single)
 
-    def function(*args: float | Rect, **kwargs: float | Rect) -> float | None:
+    def function(*args: Any, **kwargs: Any) -> Any:
         bound = signature.bind(*args, **kwargs)
         # Numbers with an uncertainty are looked for only when an argument is not a plain number.
         if _uncertain.scan(public_name, bound.arguments.values()):

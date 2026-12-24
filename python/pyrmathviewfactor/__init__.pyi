@@ -20,8 +20,10 @@ from ._native import LibraryNotFoundError as LibraryNotFoundError
 class Measured(Protocol):
     """Any object with the attributes nominal and std_dev, for example a measured number."""
 
-    nominal: f
-    std_dev: f
+    @property
+    def nominal(self) -> f: ...
+    @property
+    def std_dev(self) -> f: ...
 
 _U = TypeVar("_U", bound=Measured)
 
@@ -414,10 +416,7 @@ def summation_remainder_f32(known: Sequence[f]) -> f: ...
 def shielded_plates_exchange_f32(e1: f, e2: f, e_shield: f, shields: int) -> f: ...
 @overload
 def shielded_plates_exchange_f32(e1: f | _U, e2: f | _U, e_shield: f | _U, shields: int) -> _U: ...
-@overload
 def sphere_to_triangle_f32(p0: Sequence[f], p1: Sequence[f], p2: Sequence[f]) -> f: ...
-@overload
-def sphere_to_triangle_f32(p0: Sequence[f], p1: Sequence[f], p2: Sequence[f]) -> _U: ...
 def gray_enclosure_heat_flows_f32(
     n: int,
     f: Sequence[f],
