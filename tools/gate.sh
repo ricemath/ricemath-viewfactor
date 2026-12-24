@@ -658,6 +658,11 @@ step "COBOL: generated copybooks, uncertain table test, examples and the page"
 require_tool cobc
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
 bash tools/cobol_uncertain.sh
+cobol_tmp=$(mktemp -d)
+python3 -I cobol/gen.py --cases-data "$cobol_tmp/data-cases.bin"
+cobc -x -free -fstatic-call -Icobol/copy -o "$cobol_tmp/test-data" cobol/test/test-data.cob \
+  target/release/libricemath_viewfactor_capi.a -lm -ldl -lpthread
+"$cobol_tmp/test-data" "$cobol_tmp/data-cases.bin" || fail "COBOL: test-data replay failed"
 
 . ada/gate.sh
 
