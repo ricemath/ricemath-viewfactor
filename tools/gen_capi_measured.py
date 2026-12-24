@@ -1,4 +1,7 @@
-"""Generate the measured `_u` C exports (capi/src/measured.rs) and their header from capi/src/propagate.rs."""
+"""Generate the measured `_u` C exports and their header from capi/src/propagate.rs.
+
+The Rust file is capi/src/measured.rs; the header is capi/include/ricemath_viewfactor_measured.h.
+"""
 
 import re
 import sys
@@ -118,27 +121,54 @@ unsafe fn run<T: Float, const N: usize>(
     }
     write_detail(local, detail)
 }
-"""
+"""  # noqa: E501 -- generated Rust text; a wrap would change the output
 
 
-def functions(text: str):
+def functions(text: str) -> list[tuple[str, str, list[str], list[str], bool]]:
     """Return (stem, core path, flat names, plain names, shielded) for each plain function."""
     result = []
-    for m in re.finditer(r"^prop!\(\s*(rm_viewfactor_(\w+?)_propagate),\s*\w+,\s*([\w:]+),\s*\[([^\]]*)\]\s*\)", text, re.MULTILINE):
+    plain_pattern = (
+        r"^prop!\(\s*(rm_viewfactor_(\w+?)_propagate),\s*\w+,\s*([\w:]+),"
+        r"\s*\[([^\]]*)\]\s*\)"
+    )
+    for m in re.finditer(plain_pattern, text, re.MULTILINE):
         names = re.findall(r'"(\w+)"', m.group(4))
         result.append((m.group(2), m.group(3), names, names, False))
-    m = re.search(r'^prop!\(@one rm_viewfactor_(\w+?)_propagate, f64, ([\w:]+), \[([^\]]*)\], \[([^\]]*)\]\);', text, re.MULTILINE)
+    one_pattern = (
+        r"^prop!\(@one rm_viewfactor_(\w+?)_propagate, f64, ([\w:]+), "
+        r"\[([^\]]*)\], \[([^\]]*)\]\);"
+    )
+    m = re.search(one_pattern, text, re.MULTILINE)
     if m is None:
-        raise SystemExit("no @one prop! entry found")
+        message = "no @one prop! entry found"
+        raise SystemExit(message)
+    shielded_core = "ricemath_viewfactor::relations::shielded_plates_exchange_propagate"
     result.extend((
-        (m.group(1), m.group(2), re.findall(r'"(\w+)"', m.group(3)), re.findall(r'"(\w+)"', m.group(4)), False),
-        ("shielded_plates_exchange", "ricemath_viewfactor::relations::shielded_plates_exchange_propagate", ["e1", "e2", "e_shield"], ["e1", "e2", "e_shield", "shields"], True),
+        (
+            m.group(1),
+            m.group(2),
+            re.findall(r'"(\w+)"', m.group(3)),
+            re.findall(r'"(\w+)"', m.group(4)),
+            False,
+        ),
+        (
+            "shielded_plates_exchange",
+            shielded_core,
+            ["e1", "e2", "e_shield"],
+            ["e1", "e2", "e_shield", "shields"],
+            True,
+        ),
     ))
     return result
 
 
-def params(stem, names, shielded, kind):
-    """Return the (name, C type) list of the plain-order measured parameters, without out and detail."""
+def params(
+    stem: str, names: list[str], shielded: bool, kind: str  # noqa: FBT001 -- plain flag
+) -> list[tuple[str, str]]:
+    """Return the (name, C type) list of the plain-order measured parameters.
+
+    The list holds no out and no detail parameter.
+    """
     ct = "rm_measured" if kind == "f64" else "rm_measured_f32"
     if stem == RECT_FUNCTION:
         rt = "rm_viewfactor_rect_measured" + ("" if kind == "f64" else "_f32")
@@ -149,7 +179,8 @@ def params(stem, names, shielded, kind):
     return result
 
 
-def build():
+def build() -> tuple[str, str]:
+    """Return the text of the Rust file and of the header."""
     text = SOURCE.read_text(encoding="utf-8")
     funcs = functions(text)
     rust = [RUST_HEAD]
@@ -160,7 +191,10 @@ def build():
             name = f"rm_viewfactor_{stem}{suffix}"
             ps = params(stem, flat, shielded, kind)
             out_t = "rm_measured_out" + ("" if kind == "f64" else "_f32")
-            decls.append(f"int32_t {name}(" + ", ".join(t + n for n, t in ps) + f", {out_t} *out, rm_viewfactor_error_detail *detail);\n")
+            decls.append(
+                f"int32_t {name}(" + ", ".join(t + n for n, t in ps)
+                + f", {out_t} *out, rm_viewfactor_error_detail *detail);\n"
+            )
             rparams = []
             body = []
             if stem == RECT_FUNCTION:
