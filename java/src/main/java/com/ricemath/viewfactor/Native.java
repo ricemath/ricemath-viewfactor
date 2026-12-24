@@ -28,6 +28,7 @@ final class Native {
     static final String PROPERTY = "ricemath.viewfactor.lib";
     static final String ENVIRONMENT = "RICEMATH_VIEWFACTOR_LIB";
 
+    private static final System.Logger LOGGER = System.getLogger("com.ricemath.viewfactor");
     private static final long DETAIL_SIZE = 208;
     private static final Linker LINKER = Linker.nativeLinker();
     private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
@@ -310,6 +311,68 @@ final class Native {
                 return result.get(ValueLayout.JAVA_FLOAT, 0);
             }
             return null;
+        }
+    }
+
+    /**
+     * Calls one function of the family that ends in _propagate (double form, one real output).
+     *
+     * @param name the C name
+     * @param names the names of the inputs, in order
+     * @param value the nominal values
+     * @param stdDev the standard deviations
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result, with a warning when the library reports near_limit
+     */
+    static MeasuredResult propagate(String name, String[] names, double[] value, double[] stdDev, double[] corr) {
+        int n = names.length;
+        if (value == null || stdDev == null || value.length != n || stdDev.length != n) {
+            throw new IllegalArgumentException(name + " needs exactly " + n + " values and std_devs");
+        }
+        if (corr != null && corr.length != n * n) {
+            throw new IllegalArgumentException("the correlation matrix needs " + n * n + " items");
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment v = copyIn(arena, value);
+            MemorySegment sd = copyIn(arena, stdDev);
+            MemorySegment c = corr == null ? MemorySegment.NULL : copyIn(arena, corr);
+            MemorySegment outValue = arena.allocate(ValueLayout.JAVA_DOUBLE);
+            MemorySegment outStd = arena.allocate(ValueLayout.JAVA_DOUBLE);
+            MemorySegment outNote = arena.allocate(ValueLayout.JAVA_INT);
+            MemorySegment grad = room(arena, 8L * n, 8);
+            MemorySegment detail = arena.allocate(DETAIL_SIZE, 8);
+            FunctionDescriptor descriptor = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS,
+                    ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS,
+                    ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
+            int code;
+            try {
+                code = (Integer) handle(name, descriptor).invokeWithArguments(v, sd, c, outValue, outStd, outNote,
+                        grad, detail);
+            } catch (RuntimeException | Error e) {
+                throw e;
+            } catch (Throwable e) {
+                throw new IllegalStateException(e);
+            }
+            if (code != 0) {
+                throw failure(code, detail);
+            }
+            double[] g = new double[n];
+            MemorySegment.copy(grad, ValueLayout.JAVA_DOUBLE, 0L, g, 0, n);
+            List<String> warnings = new ArrayList<>();
+            int note = outNote.get(ValueLayout.JAVA_INT, 0);
+            if (note != 0) {
+                int position = (note >> 8) - 1;
+                String text = "near_limit";
+                if (position >= 0 && position < n) {
+                    text += ": input " + names[position] + " is within 2 standard deviations of its limit";
+                } else {
+                    text += ": the result is at a seam of the formula";
+                }
+                warnings.add(text);
+                LOGGER.log(System.Logger.Level.WARNING, name + ": " + text);
+            }
+            return new MeasuredResult(outValue.get(ValueLayout.JAVA_DOUBLE, 0), outStd.get(ValueLayout.JAVA_DOUBLE, 0),
+                    g, warnings, null);
         }
     }
 

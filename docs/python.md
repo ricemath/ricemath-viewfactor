@@ -129,6 +129,23 @@ Errors: `ViewfactorError` is the base class. Its subclasses are `InvalidInputErr
 `kind`, `kind_name`, `name` (the argument name), `reason`, `position`, and the numeric detail
 fields (`None` when not set).
 
+## Numbers with an uncertainty
+
+Each function that has a `_propagate` C form (all except `perpendicular_rectangles_offset`,
+`summation_remainder`, `sphere_to_triangle` and `gray_enclosure_heat_flows`) accepts any object
+with the attributes `nominal` and `std_dev`, mixed with plain numbers. The plain call is
+unchanged: the attributes are looked for only when an argument is not a number. The package does
+not import an uncertainty library. The result is `value + sum(g[i] * (x[i] - x[i].nominal))`,
+built with the operators of your objects, so correlations between inputs stay. When two inputs
+have a `covariance(other)` method, the correlation matrix goes to the C call.
+
+`NearLimitWarning` (a `UserWarning`) names an input that is within two `std_dev` of its range
+(a corner gives `std_dev = u + s`). A nominal value outside the range raises the error of the
+plain call. A jump (a seam with a step larger than `0.01 u`) raises `NoValueError`, because
+each function has one output. A `std_dev` that is negative, infinite or NaN raises
+`InvalidInputError` with the name `std_dev`. An uncertain number in an array argument raises
+`TypeError`. The Fourier functions of other libraries have no counterpart here.
+
 ## Threads
 
 Calls from several threads are safe. The C library has no state, each call makes its own detail
