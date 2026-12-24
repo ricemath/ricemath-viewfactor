@@ -151,11 +151,11 @@ jobs:
         run: |
           version=$(sed -n 's|^  <version>\(.*\)</version>|\1|p' java/pom.xml)
           code=$(python3 -c "import urllib.request,urllib.error,sys
-u='https://repo1.maven.org/maven2/com/ricemath/ricemath-viewfactor/$version/ricemath-viewfactor-$version.pom'
-try:
-    print(urllib.request.urlopen(u).status)
-except urllib.error.HTTPError as e:
-    print(e.code)")
+          u='https://repo1.maven.org/maven2/com/ricemath/ricemath-viewfactor/$version/ricemath-viewfactor-$version.pom'
+          try:
+              print(urllib.request.urlopen(u).status)
+          except urllib.error.HTTPError as e:
+              print(e.code)")
           if [ "$code" = 200 ]; then
             echo "Version $version is already on Maven Central. Nothing to do."
             echo SKIP=1 >> "$GITHUB_ENV"
