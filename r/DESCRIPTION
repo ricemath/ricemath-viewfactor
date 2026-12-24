@@ -1,0 +1,9 @@
+Package: ricemathviewfactor
+Type: Package
+Title: Radiation View Factors
+Version: 0.1.2
+Description: Radiation view factors for common shapes, calling the C library of the same name.
+License: MIT | Apache License 2.0
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3

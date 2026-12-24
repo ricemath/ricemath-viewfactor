@@ -810,6 +810,7 @@ Not in this language: batch_kernel, concentric_spheres_batch, reciprocity_batch,
 ## Release notes
 
 * 0.1.1: the first release of the R package. It has 50 functions.
+* Unreleased: the package has tests in `r/tests`. They compare the functions with stored reference values and check that a bad input gives an R error. After `R CMD INSTALL`, run them with `testthat`. The repository check builds the package and runs them.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
