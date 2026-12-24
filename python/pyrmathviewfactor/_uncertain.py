@@ -10,14 +10,14 @@ inputs of the caller stay in the result.
 import ctypes as ct
 import warnings
 from collections.abc import Callable, Iterable, Sequence
+from typing import Any
 
 from ._common import NearLimitWarning, Rect
 from ._errors import ERRORS, check
 from ._native import LIB, Detail
 
-NOTE_NEAR_LIMIT, NOTE_UNAVAILABLE = 1, 2
+NOTE_UNAVAILABLE = 2
 RECT_FIELDS = ("x0", "x1", "y0", "y1")
-BATCH = ("summation_remainder", "sphere_to_triangle", "gray_enclosure_heat_flows")
 
 
 def is_uncertain(value: object) -> bool:
@@ -57,11 +57,11 @@ def propagate_function(name: str, *, single: bool) -> Callable | None:
     head = [pointer, pointer, pointer] + (
         [ct.c_uint32] if name == "shielded_plates_exchange" else []
     )
-    native.restype, native.argtypes = ct.c_int32, head + tail
+    native.restype, native.argtypes = ct.c_int32, head + tail  # noqa: vulture
     return native
 
 
-def correlation(items: list[tuple[str, object, float, float]]) -> object | None:
+def correlation(items: list[tuple[str, Any, float, float]]) -> object | None:
     """Build the correlation matrix from the covariance function of the type, or None."""
     count = len(items)
     rows = [[1.0 if i == j else 0.0 for j in range(count)] for i in range(count)]
@@ -84,14 +84,14 @@ def correlation(items: list[tuple[str, object, float, float]]) -> object | None:
 def call(
     name: str,
     native: Callable,
-    typ: type,
-    arguments: dict[str, object],
+    typ: Any,
+    arguments: dict[str, Any],
     shields: int | None,
-) -> object:
+) -> Any:
     """Run the _propagate function and build the uncertain result from the caller's operators."""
-    items: list[tuple[str, object, float, float]] = []
+    items: list[tuple[str, Any, float, float]] = []
     for label, value in arguments.items():
-        parts = (
+        parts: list[tuple[str, Any]] = (
             [(f"{label}.{f}", getattr(value, f)) for f in RECT_FIELDS]
             if isinstance(value, Rect)
             else [(label, value)]
@@ -100,19 +100,20 @@ def call(
             if is_uncertain(part):
                 items.append(
                     (part_label, part, float(part.nominal), float(part.std_dev))
-                )  # pyright: ignore[reportAttributeAccessIssue] -- checked by is_uncertain
+                )
             else:
-                items.append((part_label, part, float(part), 0.0))  # pyright: ignore[reportArgumentType] -- a bad type raises TypeError
+                items.append((part_label, part, float(part), 0.0))
     count = len(items)
     matrix = correlation(items)
-    values = (typ * count)(*[it[2] for it in items])
-    sigmas = (typ * count)(*[it[3] for it in items])
+    array = typ * count
+    values = array(*[it[2] for it in items])
+    sigmas = array(*[it[3] for it in items])
     corr = (
         None
         if matrix is None
         else (typ * (count * count))(*[x for row in matrix for x in row])
     )
-    out, std, note, grad = typ(), typ(), ct.c_int32(), (typ * count)()
+    out, std, note, grad = typ(), typ(), ct.c_int32(), array()
     detail = Detail()
     extra = [] if shields is None else [shields]
     code = native(
@@ -145,6 +146,6 @@ def call(
     total = None
     for index, (_, value, _, sigma) in enumerate(items):
         if is_uncertain(value):
-            term = grad[index] * (value - value.nominal)  # pyright: ignore[reportAttributeAccessIssue] -- checked by is_uncertain
+            term = grad[index] * (value - value.nominal)
             total = term if total is None else total + term
     return out.value if total is None else out.value + total
