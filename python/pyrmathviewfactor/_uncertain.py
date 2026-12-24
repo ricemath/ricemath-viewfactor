@@ -35,7 +35,7 @@ def scan(name: str, values: Iterable[object]) -> bool:
             found = scan(name, [getattr(value, f) for f in RECT_FIELDS]) or found
         elif isinstance(value, Sequence) and not isinstance(value, str):
             if any(
-                is_uncertain(item) or isinstance(item, Sequence) and scan(name, item)
+                is_uncertain(item) or (isinstance(item, Sequence) and scan(name, item))
                 for item in value
             ):
                 message = f"{name}: an array takes plain numbers, not numbers with an uncertainty"
@@ -84,10 +84,10 @@ def correlation(items: list[tuple[str, Any, float, float]]) -> object | None:
 def call(
     name: str,
     native: Callable,
-    typ: Any,
+    typ: object,
     arguments: dict[str, Any],
     shields: int | None,
-) -> Any:
+) -> object:
     """Run the _propagate function and build the uncertain result from the caller's operators."""
     items: list[tuple[str, Any, float, float]] = []
     for label, value in arguments.items():
@@ -98,9 +98,7 @@ def call(
         )
         for part_label, part in parts:
             if is_uncertain(part):
-                items.append(
-                    (part_label, part, float(part.nominal), float(part.std_dev))
-                )
+                items.append((part_label, part, float(part.nominal), float(part.std_dev)))
             else:
                 items.append((part_label, part, float(part), 0.0))
     count = len(items)
@@ -108,11 +106,7 @@ def call(
     array = typ * count
     values = array(*[it[2] for it in items])
     sigmas = array(*[it[3] for it in items])
-    corr = (
-        None
-        if matrix is None
-        else (typ * (count * count))(*[x for row in matrix for x in row])
-    )
+    corr = None if matrix is None else (typ * (count * count))(*[x for row in matrix for x in row])
     out, std, note, grad = typ(), typ(), ct.c_int32(), array()
     detail = Detail()
     extra = [] if shields is None else [shields]
@@ -140,11 +134,9 @@ def call(
             )
             raise ERRORS[2](2, detail)
         where = f" at input {label}" if label else ""
-        warnings.warn(
-            NearLimitWarning(f"{name}: near a limit of the range{where}"), stacklevel=4
-        )
+        warnings.warn(NearLimitWarning(f"{name}: near a limit of the range{where}"), stacklevel=4)
     total = None
-    for index, (_, value, _, sigma) in enumerate(items):
+    for index, (_, value, _, _sigma) in enumerate(items):
         if is_uncertain(value):
             term = grad[index] * (value - value.nominal)
             total = term if total is None else total + term

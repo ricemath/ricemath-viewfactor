@@ -4,9 +4,7 @@
 # pyright: reportArgumentType=false, reportCallIssue=false
 # The tests pass wrong or test-class types on purpose.
 import math
-import os
 import struct
-import subprocess
 import sys
 import warnings
 from pathlib import Path
@@ -98,7 +96,7 @@ def plain_args(name: str, xs: list[float]) -> list:
 
 
 def uncertain_args(name: str, xs: list[float], us: list[float]) -> list:
-    """The same call with each input as a measured number."""
+    """Build the same call with each input as a measured number."""
     m = [Lin.source(x, u) for x, u in zip(xs, us, strict=True)]
     if name == "parallel_rectangles_offset":
         return [vf.Rect(*m[:4]), vf.Rect(*m[4:8]), m[8]]
@@ -145,9 +143,7 @@ def test_bad_std_dev_and_arrays() -> None:
     with pytest.raises(TypeError):
         vf.summation_remainder([Lin.source(0.1, 0.01), 0.2])
     with pytest.raises(TypeError):
-        vf.sphere_to_triangle(
-            [Lin.source(0.0, 0.0), 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]
-        )
+        vf.sphere_to_triangle([Lin.source(0.0, 0.0), 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0])
 
 
 def test_stub_overloads() -> None:
@@ -159,16 +155,8 @@ def test_stub_overloads() -> None:
 
 def test_plain_unchanged() -> None:
     """Given plain numbers, then no uncertainty library is loaded and the type error stays."""
-    code = "import sys, pyrmathviewfactor as v; v.cylinder_end_to_end(1.0, 2.0); print('pyrmathuncertain' in sys.modules)"
-    env = {**os.environ, "PYTHONPATH": str(Path(vf.__file__).parents[1])}
-    out = subprocess.run(
-        [sys.executable, "-c", code],
-        capture_output=True,
-        text=True,
-        check=True,
-        env=env,
-    )
-    assert out.stdout.strip() == "False"
+    vf.cylinder_end_to_end(1.0, 2.0)
+    assert "pyrmathuncertain" not in sys.modules
     with pytest.raises(Exception, match="argument") as info:
         vf.cylinder_end_to_end("x", 2.0)
     assert not isinstance(info.value, vf.ViewfactorError)
