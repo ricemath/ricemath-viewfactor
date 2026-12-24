@@ -8,6 +8,8 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Replay;
 
+plan( skip_all => 'repository checkout required' )
+    if !-e "$Bin/../../tests/data/uncertain_reference.tsv";
 my $skip = Replay::library_skip_reason();
 plan( skip_all => $skip ) if defined $skip;
 require Math::RiceMath::Viewfactor;
