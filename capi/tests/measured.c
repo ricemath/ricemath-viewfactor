@@ -1,6 +1,7 @@
 /* C99 test of the _u and _f32_u exports: equality with the propagation form, notes, errors, threads. */
 #include <math.h>
 #include <pthread.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_viewfactor_measured.h"
@@ -17,21 +18,41 @@ static void check(int ok, int line, const char *what) {
     pthread_mutex_unlock(&lock);
   }
 }
-static int same(double a, double b) { return memcmp(&a, &b, sizeof a) == 0; }
-static int samef(float a, float b) { return memcmp(&a, &b, sizeof a) == 0; }
+static int same(double a, double b) {
+  uint64_t x = 0;
+  uint64_t y = 0;
+  memcpy(&x, &a, sizeof x);
+  memcpy(&y, &b, sizeof y);
+  return x == y;
+}
+static int samef(float a, float b) {
+  uint32_t x = 0;
+  uint32_t y = 0;
+  memcpy(&x, &a, sizeof x);
+  memcpy(&y, &b, sizeof y);
+  return x == y;
+}
 
 static void equals_propagation(void) {
   const double x[3] = {1.0, 2.0, 1.5};
   const double u[3] = {0.01, 0.02, 0.03};
   const float xf[3] = {1.0f, 2.0f, 1.5f};
   const float uf[3] = {0.01f, 0.02f, 0.03f};
-  double v = 0, pv = 0, ps = 0;
-  float vf = 0, pvf = 0, psf = 0;
+  double v = 0;
+  double pv = 0;
+  double ps = 0;
+  float vf = 0;
+  float pvf = 0;
+  float psf = 0;
   int32_t pn = 0;
   rm_measured_out o;
   rm_measured_out_f32 of;
-  rm_measured a = {1.0, 0.01}, b = {2.0, 0.02}, c = {1.5, 0.03};
-  rm_measured_f32 af = {1.0f, 0.01f}, bf = {2.0f, 0.02f}, cf = {1.5f, 0.03f};
+  rm_measured a = {1.0, 0.01};
+  rm_measured b = {2.0, 0.02};
+  rm_measured c = {1.5, 0.03};
+  rm_measured_f32 af = {1.0f, 0.01f};
+  rm_measured_f32 bf = {2.0f, 0.02f};
+  rm_measured_f32 cf = {1.5f, 0.03f};
   CHECK(rm_viewfactor_coaxial_disks_u(a, b, c, &o, NULL) == 0, "f64 status");
   CHECK(rm_viewfactor_coaxial_disks_propagate(x, u, NULL, &pv, &ps, &pn, NULL, NULL) == 0, "prop status");
   CHECK(rm_viewfactor_coaxial_disks(1.0, 2.0, 1.5, &v, NULL) == 0, "plain status");
@@ -59,7 +80,9 @@ static void aggregates(void) {
   CHECK(rm_viewfactor_parallel_rectangles_offset_f32_u(&mf, &mf, zf, &of, NULL) == 0, "rect f32");
   CHECK(fabs((double)of.value - v) < 1e-5, "rect f32 value");
   {
-    rm_measured e = {0.8, 0.01}, e2 = {0.7, 0.01}, es = {0.5, 0.01};
+    rm_measured e = {0.8, 0.01};
+    rm_measured e2 = {0.7, 0.01};
+    rm_measured es = {0.5, 0.01};
     double pv;
     CHECK(rm_viewfactor_shielded_plates_exchange_u(e, e2, es, 2, &o, NULL) == 0, "shielded");
     CHECK(rm_viewfactor_shielded_plates_exchange(0.8, 0.7, 0.5, 2, &pv, NULL) == 0 && same(o.value, pv),
@@ -82,8 +105,11 @@ static int untouched(const rm_measured_out *o) {
 static void errors(void) {
   rm_measured_out o = {-7.0, -7.0, 99};
   rm_measured_out_f32 of = {-7.0f, -7.0f, 99};
-  rm_measured r = {1.0, 0.1}, h = {2.0, -1.0}, bad = {-1.0, 0.1};
-  rm_measured_f32 rf = {1.0f, 0.1f}, hf = {2.0f, -1.0f};
+  rm_measured r = {1.0, 0.1};
+  rm_measured h = {2.0, -1.0};
+  rm_measured bad = {-1.0, 0.1};
+  rm_measured_f32 rf = {1.0f, 0.1f};
+  rm_measured_f32 hf = {2.0f, -1.0f};
   rm_viewfactor_error_detail d;
   int32_t code = rm_viewfactor_cylinder_end_to_end_u(r, h, &o, &d);
   CHECK(code == RM_VIEWFACTOR_INVALID_INPUT + 256 * 2 && d.code == code && untouched(&o), "bad std_dev at arg 1");
@@ -102,7 +128,9 @@ static void *worker(void *arg) {
   int i;
   const double w = *(const double *)arg;
   for (i = 0; i < 2000; i++) {
-    rm_measured a = {w, 0.01}, b = {2.0, 0.02}, c = {1.5, 0.03};
+    rm_measured a = {w, 0.01};
+    rm_measured b = {2.0, 0.02};
+    rm_measured c = {1.5, 0.03};
     rm_measured_out o;
     double v = 0;
     CHECK(rm_viewfactor_coaxial_disks_u(a, b, c, &o, NULL) == 0, "thread status");
@@ -115,8 +143,12 @@ static void threads(void) {
   pthread_t t[4];
   double w[4] = {0.5, 1.0, 1.5, 2.5};
   int i;
-  for (i = 0; i < 4; i++) pthread_create(&t[i], NULL, worker, &w[i]);
-  for (i = 0; i < 4; i++) pthread_join(t[i], NULL);
+  for (i = 0; i < 4; i++) {
+    pthread_create(&t[i], NULL, worker, &w[i]);
+  }
+  for (i = 0; i < 4; i++) {
+    pthread_join(t[i], NULL);
+  }
 }
 
 int main(void) {
