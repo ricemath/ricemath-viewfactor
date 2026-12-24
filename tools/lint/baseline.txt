@@ -5,6 +5,4 @@ src/float.rs 1
 src/lib.rs 1
 src/cones.rs 3
 src/uncertain.rs 3
-tests/uncertain_u.rs 3
-tests/uncertain.rs 2
-tests/uncertain_part3.rs 1
+tests/uncertain_u.rs 1

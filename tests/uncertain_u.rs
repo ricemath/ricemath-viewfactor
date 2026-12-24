@@ -129,6 +129,10 @@ fn value_bits_zero_std_dev_and_gradient() {
         2,
         [1.0, 2.5]
     ));
+}
+
+#[test]
+fn value_bits_zero_std_dev_and_gradient_part2() {
     let co = [1.0, 2.0, 3.0];
     check(&case!(
         coaxial_cylinders_outer_to_inner,
@@ -250,7 +254,12 @@ fn f32_value_bits_and_rounding() {
         Measured::new(3.0, 0.01).unwrap(),
     )
     .unwrap();
-    assert_eq!(f.std_dev, d.std_dev as f32);
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the f32 comparison rounds the f64 standard deviation on purpose; no checked conversion rounds f64 to f32"
+    )]
+    let rounded = d.std_dev as f32;
+    assert_eq!(f.std_dev, rounded);
 }
 
 /// A fixed-seed generator (splitmix64) and a normal deviate by Box-Muller.
