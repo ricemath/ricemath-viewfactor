@@ -1,0 +1,64 @@
+//! Builds and runs the C99 propagation test against the static library, and checks the generated header.
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+type Fallible = Result<(), Box<dyn core::error::Error>>;
+
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
+}
+
+#[test]
+fn measured_header_is_current() -> Fallible {
+    let status = Command::new("python3")
+        .args(["-I", "tools/gen_capi_measured.py", "--check"])
+        .current_dir(root())
+        .status()?;
+    assert!(status.success(), "measured exports are stale");
+    Ok(())
+}
+
+#[test]
+fn c99_measured_calls_notes_errors_and_threads() -> Fallible {
+    // A separate target folder keeps the static library at a known place.
+    let target = std::env::temp_dir().join(format!("rm_measured_target_{}", std::process::id()));
+    let build = Command::new(env!("CARGO"))
+        .args([
+            "build",
+            "--offline",
+            "-p",
+            "ricemath-viewfactor-capi",
+            "--target-dir",
+        ])
+        .arg(&target)
+        .current_dir(root())
+        .status()?;
+    assert!(build.success(), "cargo build failed");
+    let library = target.join("debug/libricemath_viewfactor_capi.a");
+    let program = std::env::temp_dir().join(format!("rm_measured_{}", std::process::id()));
+    let r = root();
+    let compile = Command::new("cc")
+        .args([
+            "-std=c99",
+            "-D_POSIX_C_SOURCE=200112L",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+        ])
+        .arg("-I")
+        .arg(r.join("capi/include"))
+        .arg(r.join("capi/tests/measured.c"))
+        .arg(&library)
+        .args(["-lpthread", "-ldl", "-lm", "-o"])
+        .arg(&program)
+        .status()?;
+    assert!(compile.success(), "cc failed");
+    let run = Command::new(&program).output()?;
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    Ok(())
+}

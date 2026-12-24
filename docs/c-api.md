@@ -2201,6 +2201,40 @@ Both texts are NUL-terminated UTF-8 and belong to your struct. Use one struct fo
 
 Each result was compared with two checks that do not use this library: a calculation with 70 digits (mpmath) and, for seven functions, a numeric integral (scipy). All 26 base functions were compared, for `f32` and `f64`, in 2126 test rows (answers and error cases). The largest error found was 1.831 times `eps * scale`, where `eps` is the rounding unit of the number type and `scale` allows for lost digits when numbers nearly cancel. The allowed error is 16 times `eps * scale`. The report is [docs/validation-report.json](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json). These checks are for the Rust functions. The C numbers are the same as the Rust numbers (checked bit for bit by a replay test).
 
+## Numbers with an uncertainty
+
+This section is optional. The plain calls above do not change, and you need none of it for them. Include `ricemath_viewfactor_measured.h` (it includes `ricemath_viewfactor_uncertain.h` for the types) to give each real input a standard deviation.
+
+Each plain function has two measured forms: `rm_viewfactor_<name>_u` for `double` and `rm_viewfactor_<name>_f32_u` for `float`. The parameters keep the plain order. Each real input becomes an `rm_measured` (`rm_measured_f32`), a pair `{value, std_dev}`. A rectangle becomes a pointer to `rm_viewfactor_rect_measured` (`rm_viewfactor_rect_measured_f32`), with one measured pair for each field. The number of shields stays `uint32_t`. The result is one `rm_measured_out` (`rm_measured_out_f32`): `value`, `std_dev` and `note`. The last argument is the optional error detail, as for the plain call.
+
+Side by side:
+
+```c
+/* plain */
+double f = 0;
+int32_t status = rm_viewfactor_coaxial_disks(1.0, 2.0, 1.5, &f, NULL);
+
+/* with an uncertainty */
+rm_measured r1 = {1.0, 0.01}, r2 = {2.0, 0.02}, h = {1.5, 0.03};
+rm_measured_out g;
+status = rm_viewfactor_coaxial_disks_u(r1, r2, h, &g, NULL);
+if (status == 0 && g.note != 0) {
+  puts(rm_viewfactor_note_text(g.note)); /* for example "near_limit: input 0" */
+}
+```
+
+`g.value` is equal to `f` bit for bit. For an input that is exact, give `std_dev` 0; when all inputs are exact, `g.std_dev` is 0.
+
+Read `note` after each call, also when the status is 0. A note is not an error:
+
+- `note` 0: nothing to report.
+- Otherwise `note = kind + 256 * (input position + 1)`. Kind 1 is `near_limit`: the input is less than two standard deviations from a limit or corner of the valid range, and the result may be less exact than `std_dev` says. Kind 2 is `unavailable`: `value` and `std_dev` are NaN.
+- `rm_viewfactor_note_text(note)` gives static text. Do not free it.
+
+When the status is not 0, `*out` is not changed. A `std_dev` that is negative, infinite or NaN gives `invalid_input` at the argument of that input, with the field `std_dev`. A nominal value that the plain call refuses gives the same status as the plain call. A null `out` gives `null_pointer` at the position of `out`. The calls keep no state, so four threads can call them at the same time.
+
+The lower-level form is `rm_viewfactor_<name>_propagate` (and `_propagate_f32`), in `ricemath_viewfactor_propagate.h`. It takes arrays `value[N]` and `std_dev[N]`, an optional row-major correlation matrix `corr` (NULL means no correlation), `out_value`, `out_std_dev`, `out_note`, an optional `out_grad` with the N partial derivatives, and the optional detail. Use it when inputs are correlated or when you need the gradient.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).
