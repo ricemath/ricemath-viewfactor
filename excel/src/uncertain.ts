@@ -13,7 +13,7 @@ export function uncertainFunctions(): Record<string, (...args: never[]) => Cells
     result[id] = (...args: unknown[]): Cells => {
       const devs = args.slice(count);
       let next = 0;
-      const items = [...kinds].map((kind, i) => {
+      const items = kinds.split("").map((kind, i) => {
         if (kind === "c") return args[i];
         const sd = devs[next++];
         if (kind === "m") return { value: args[i], stdDev: deviation(sd as number) };
@@ -21,8 +21,7 @@ export function uncertainFunctions(): Record<string, (...args: never[]) => Cells
         return (args[i] as Range).flat().map((value, k) => ({ value, stdDev: deviation(flat[k]) }));
       });
       const f64 = engine().f64 as unknown as Record<string, Method>;
-      return call(() => uncertainRow((f64[method] as Method)(...items)));
+      return call(() => uncertainRow(f64[method]!(...items)));
     };
   }
-  return result as Record<string, (...args: never[]) => Cells>;
-}
+  return result
