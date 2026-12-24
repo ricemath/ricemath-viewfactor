@@ -529,6 +529,45 @@ Functions of the C library without a Java method:
 **Result:** The result of the function (no unit for a view factor).
 **It fails when:** `ViewFactorException` of kind `INVALID_INPUT` when an input is outside its range. `ViewFactorException` of kind `NO_VALUE` when the numbers are valid but the result is not a finite number.
 
+## Numbers with an uncertainty
+
+You do not need this section for the plain calls above. Read it when your inputs come from measurements and you want to know how much the result can change.
+
+**Plain calls do not change.** A call with `double` or `float` arguments has the same signature and gives the same bits as before. The uncertain call has the same method name. It takes one `Measured(value, stdDev)` for each input, in the order of the plain call, and gives a `MeasuredResult`. The plain call and the uncertain call side by side:
+
+```java
+import com.ricemath.viewfactor.Measured;
+import com.ricemath.viewfactor.MeasuredResult;
+import com.ricemath.viewfactor.ViewFactor;
+
+public final class Uncertain {
+    public static void main(String[] args) {
+        double plain = ViewFactor.parallelRectangles(1.0, 1.0, 1.0);
+        MeasuredResult r = ViewFactor.parallelRectangles(
+                new Measured(1.0, 0.01), new Measured(1.0, 0.01), Measured.exact(1.0));
+        System.out.printf("plain: %.6f%n", plain);
+        System.out.printf("uncertain: %.6f +- %.6f%n", r.value(), r.stdDev());
+        System.out.println("same bits: " + (Double.doubleToLongBits(plain) == Double.doubleToLongBits(r.value())));
+        System.out.println("warnings: " + r.warnings());
+        System.out.println("available: " + r.isAvailable());
+    }
+}
+```
+
+```text
+plain: 0.199825
+uncertain: 0.199825 +- 0.001858
+same bits: true
+warnings: []
+available: true
+```
+
+- `Measured.exact(x)` is an input with no uncertainty (`stdDev` 0). Use it for a length that you know exactly.
+- `warnings()` is a list of text. It is empty when there is no warning. An input that is within two standard deviations of its limit gives a `near_limit` warning that names the input.
+- `isAvailable()` is `false` when the library gives no result for these inputs. Then `value()` is not a usable number and the result has a reason.
+- Each function has a `Propagate` method, for example `parallelRectanglesPropagate(double[] value, double[] stdDev, double[] corr)`. The array `corr` is a row-major correlation matrix with one row and one column for each input, or `null` when the inputs are independent.
+- `stdDev` has the unit of its input. For a temperature it is a difference of temperature, not a temperature.
+
 ## Release notes
 
 - The package gives 50 methods over the C library, for `double` and, where the library has it, for `float`.
@@ -545,7 +584,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Measured inputs
 
-A caller who wants an uncertainty passes `Measured(value, stdDev)` for each input of a function, in the order of the plain method. `Measured.exact(x)` gives an exact input (stdDev 0). The result is a `MeasuredResult` with `value()`, `stdDev()`, `gradient()`, `warnings()` and `isAvailable()`. The value has the same bits as the plain call. When an input is within two standard deviations of its limit, the result has a `near_limit` warning that names the input, and one `System.Logger` WARNING is written. The C library does the calculation. This version covers every in-scope function of `docs/uncertainty-scope.md` that has a C `_propagate` export; `perpendicularRectanglesOffset` has no such export yet.
+The section Numbers with an uncertainty above shows the first steps. A caller who wants an uncertainty passes `Measured(value, stdDev)` for each input of a function, in the order of the plain method. `Measured.exact(x)` gives an exact input (stdDev 0). The result is a `MeasuredResult` with `value()`, `stdDev()`, `gradient()`, `warnings()` and `isAvailable()`. The value has the same bits as the plain call. When an input is within two standard deviations of its limit, the result has a `near_limit` warning that names the input, and one `System.Logger` WARNING is written. The C library does the calculation. This version covers every in-scope function of `docs/uncertainty-scope.md` that has a C `_propagate` export; `perpendicularRectanglesOffset` has no such export yet.
 
 ### reciprocityPropagate
 
