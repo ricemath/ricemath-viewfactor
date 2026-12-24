@@ -56,8 +56,8 @@ function outcome(type, name, args) {
 for (const line of readFileSync(tablePath, 'utf8').split('\n')) {
   if (line === '') continue;
   const f = line.split('\t');
-  if (f[0] === 'END') {
-    end = Number(f[1]);
+  if (line.startsWith('END ')) {
+    end = Number(line.slice(4));
     continue;
   }
   if (f[0] !== 'R' || f.length !== 8) {
