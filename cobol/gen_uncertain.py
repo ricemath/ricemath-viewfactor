@@ -55,9 +55,8 @@ def entries() -> str:
              '        CALL "rm_viewfactor_note_text" USING BY VALUE RM-U-OUT-NOTE',
              "            RETURNING RM-U-NOTE-PTR",
              "        IF RM-U-NOTE-PTR NOT = NULL",
-             '            CALL "strncpy" USING BY REFERENCE RM-U-NOTE-TEXT',
-             "                BY VALUE RM-U-NOTE-PTR 127",
-             '            INSPECT RM-U-NOTE-TEXT REPLACING ALL X"00" BY SPACE',
+             "            SET ADDRESS OF RM-U-TEXT-VIEW TO RM-U-NOTE-PTR",
+             '            UNSTRING RM-U-TEXT-VIEW DELIMITED BY X"00" INTO RM-U-NOTE-TEXT',
              "        END-IF",
              "    END-IF.", ""]
     for name, n, count in functions():

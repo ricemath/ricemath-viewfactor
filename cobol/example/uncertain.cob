@@ -1,0 +1,51 @@
+IDENTIFICATION DIVISION.
+PROGRAM-ID. UNCERTAIN.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY RMVFSTAT.
+COPY RMVFDET.
+COPY RMVFUD.
+01 WS-A        COMP-2 VALUE 1.0.
+01 WS-B        COMP-2 VALUE 2.0.
+01 WS-C        COMP-2 VALUE 1.0.
+01 WS-OUT      COMP-2.
+01 WS-STATUS   PIC S9(9) COMP-5.
+01 WS-SHOW     PIC 9.9(6).
+01 WS-SHOW-STD PIC 9.9(6).
+LINKAGE SECTION.
+COPY RMVFUL.
+PROCEDURE DIVISION.
+MAIN.
+    *> Plain call.
+    CALL "rm_viewfactor_parallel_rectangles"
+        USING BY VALUE WS-A WS-B WS-C
+        BY REFERENCE WS-OUT RM-DETAIL
+        RETURNING WS-STATUS
+    MOVE WS-OUT TO WS-SHOW
+    DISPLAY "plain: " WS-SHOW
+    *> Uncertain call: one value and one std_dev for each input, in the same order.
+    MOVE 1.0 TO RM-U-VALUE(1)
+    MOVE 0.01 TO RM-U-STD(1)
+    MOVE 2.0 TO RM-U-VALUE(2)
+    MOVE 0.02 TO RM-U-STD(2)
+    MOVE 1.0 TO RM-U-VALUE(3)
+    MOVE 0.01 TO RM-U-STD(3)
+    PERFORM PARALLEL-RECTANGLES-U
+    IF RM-U-STATUS = 0
+        MOVE RM-U-OUT-VALUE TO WS-SHOW
+        MOVE RM-U-OUT-STD TO WS-SHOW-STD
+        DISPLAY "uncertain: " WS-SHOW " +/- " WS-SHOW-STD
+    END-IF
+    *> A std_dev of 1.1 on the second input reaches the end of its range: near_limit.
+    MOVE 1.0 TO RM-U-VALUE(1)
+    MOVE 0.01 TO RM-U-STD(1)
+    MOVE 2.0 TO RM-U-VALUE(2)
+    MOVE 1.1 TO RM-U-STD(2)
+    PERFORM CYLINDER-END-TO-END-U
+    PERFORM RM-NOTE-TEXT-U
+    IF RM-U-STATUS = 0 AND RM-U-OUT-NOTE NOT = 0
+        DISPLAY "note: " FUNCTION TRIM(RM-U-NOTE-TEXT)
+    END-IF
+    STOP RUN.
+
+COPY RMVFUP.
