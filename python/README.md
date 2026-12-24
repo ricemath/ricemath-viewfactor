@@ -2146,16 +2146,14 @@ The plain call above does not change. A later call can take objects that have th
 `nominal` and `std_dev`, mixed with plain numbers. Here `h` is such an object. Plain call and
 uncertain call side by side:
 
-```python
-import pyrmathviewfactor as vf
-
+```text
 plain = vf.cylinder_end_to_end(1.0, 2.5)  # a float
 result = vf.cylinder_end_to_end(1.0, h)  # an object with value, std_dev and gradient
 ```
 
 Plain calls do not change: the package does not import an uncertainty library and gives the
 same type and bits as before. An input near a limit gives `NearLimitWarning`. A bad `std_dev`
-raises `InvalidInputError`. See [docs/python.md](../docs/python.md) for the rules.
+raises `InvalidInputError`. See [docs/python.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/python.md) for the rules.
 
 ## Errors
 
