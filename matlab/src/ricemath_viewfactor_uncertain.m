@@ -48,11 +48,9 @@ function [value, spread] = read_input(name, item, position)
                   name, position);
         end
         spread = item.std_dev;
-        if ~isnumeric(spread) || ~isreal(spread) || ~isscalar(spread) || ~isfinite(spread) ...
-                || spread < 0
+        if ~valid_spread(spread)
             error('ricemath:viewfactor:invalid_input', ...
-                  'std_dev of argument %d must be a real number that is finite and not negative', ...
-                  position);
+                  'std_dev of argument %d must be finite and not negative', position);
         end
         item = item.value;
     end
@@ -72,4 +70,10 @@ function text = input_label(labels, position)
     elseif position >= 1
         text = sprintf(' at input %d', position);
     end
+end
+
+function ok = valid_spread(spread)
+    % VALID_SPREAD True for a real finite scalar that is not negative.
+    ok = isnumeric(spread) && isreal(spread) && isscalar(spread);
+    ok = ok && isfinite(spread) && spread >= 0;
 end
