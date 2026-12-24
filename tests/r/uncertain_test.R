@@ -19,6 +19,8 @@ source_value <- function(nominal, sd) {
   names(coef) <- paste0("s", .counter)
   structure(list(nominal = nominal, coef = coef), class = "uncertain")
 }
+nominal <- function(x) UseMethod("nominal")
+std_dev <- function(x) UseMethod("std_dev")
 nominal.uncertain <- function(x) x$nominal
 std_dev.uncertain <- function(x) sqrt(sum(x$coef^2))
 combine <- function(a, b, sign) {
@@ -97,14 +99,15 @@ check("plain outside is an error", fails_with(coaxial_disks(-0.2, 1.0, 1.0), "in
 
 # --- seam (r_seam.feature): an infinite slope at the edge of the range has no output ---
 check("jump with one output is an error",
-      fails_with(parallel_cylinders(source_value(1, 0.01), source_value(2, 0.01)), "no_value|unavailable|r"))
+      fails_with(parallel_cylinders(source_value(1, 0.01), source_value(2, 0.01)), "^no_value: "))
 unavail <- .vf_assemble(list(a = NA_real_, b = 2), list(a = "step"))
 check("unavailable maps the reason", identical(unavailable(unavail)$a, "step") && is.na(unavail$a) && unavail$b == 2)
 check("print shows the reason", any(grepl("step", capture.output(print(unavail)))))
 check("no field left is an error", fails_with(.vf_assemble(list(a = NA_real_), list(a = "step")), "step"))
 
 # --- errors (r_errors.feature) ---
-bad <- function(sd) structure(list(nominal = 1, coef = c(bad = sd)), class = "uncertain")
+std_dev.bad <- function(x) x$raw
+bad <- function(sd) structure(list(nominal = 1, coef = c(bad = 1), raw = sd), class = c("bad", "uncertain"))
 for (v in c(-0.1, Inf, NaN)) {
   check(paste("std_dev", v), fails_with(cylinder_end_to_end(bad(v), 2.5), "std_dev"))
 }
