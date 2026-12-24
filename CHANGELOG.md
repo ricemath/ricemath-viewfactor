@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Java (unreleased)
+
+- The Java binding has `Measured`, `MeasuredResult` and overloads that take `Measured` arguments, with `Propagate` methods that take arrays and a correlation matrix, for `reciprocity`, `parallelRectangles` and `perpendicularRectangles`. Plain calls keep their signatures and result bits.
+
 ## Go (unreleased)
 
 - The Go module has uncertainty forms (`U` and `Propagate`) for its functions. The page [docs/go.md](docs/go.md) shows the plain call first, and a later section compares it with the uncertain call. Plain Go calls do not change: a test fixes their signatures.

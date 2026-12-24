@@ -488,7 +488,7 @@ mkdir -p "target/java/jar/native/$_jp" target/java/jartest
 cp target/release/libricemath_viewfactor_capi.so "target/java/jar/native/$_jp/"
 jar --create --file target/java/ricemath-viewfactor.jar -C target/java/classes . -C target/java/jar native
 javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-viewfactor.jar -d target/java/jartest java/src/test/java/*.java
-for _jt in CoverageTest ReplayTest ErrorTest ThreadTest PlatformTest; do
+for _jt in CoverageTest ReplayTest ErrorTest ThreadTest PlatformTest UncertainCoreTest; do
   env -u RICEMATH_VIEWFACTOR_LIB LD_LIBRARY_PATH= java --enable-native-access=ALL-UNNAMED \
     -cp target/java/ricemath-viewfactor.jar:target/java/jartest "$_jt"
 done
