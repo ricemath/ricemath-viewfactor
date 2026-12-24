@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_viewfactor.h"
+#include "ricemath_viewfactor_propagate.h"
 typedef struct {
     const char *name;
     int32_t (*call)(const double *, void *, rm_viewfactor_error_detail *, int);
@@ -11,6 +12,9 @@ typedef struct {
         rm_viewfactor_error_detail *, int);
     int count;
     int vector;
+    int32_t (*propagate)(const double *, const double *, double *, int32_t *, double *,
+        rm_viewfactor_error_detail *);
+    const char *labels;
 } Binding;
 static void check_count(double value) {
     if (!isfinite(value) || value < 0 || value > UINT32_MAX || floor(value) != value) {
@@ -138,6 +142,51 @@ static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray
     }
     return out;
 }
+static mxArray *label_cells(const char *labels) {
+    size_t n = labels[0] == '\0' ? 0 : 1;
+    for (const char *c = labels; *c != '\0'; ++c) { n += (*c == ',') ? 1U : 0U; }
+    mxArray *cells = mxCreateCellMatrix(1, (mwSize)n);
+    const char *start = labels;
+    for (mwIndex i = 0; i < (mwIndex)n; ++i) {
+        const char *end = strchr(start, ',');
+        const size_t length = end != NULL ? (size_t)(end - start) : strlen(start);
+        char text[48] = {0};
+        (void)memcpy(text, start, length < sizeof(text) - 1 ? length : sizeof(text) - 1);
+        mxSetCell(cells, i, mxCreateString(text));
+        start = end != NULL ? end + 1 : start + length;
+    }
+    return cells;
+}
+static mxArray *propagate(const Binding *binding, const mxArray *values, const mxArray *spreads,
+    mxArray **err) {
+    const size_t count = (size_t)binding->count;
+    if (binding->propagate == NULL || !mxIsDouble(values) || !mxIsDouble(spreads) ||
+        mxIsComplex(values) || mxIsComplex(spreads) || mxGetNumberOfElements(values) != count ||
+        mxGetNumberOfElements(spreads) != count) {
+        mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "No uncertain form for this call");
+    }
+    double out[2] = {0, 0};
+    double grad[16] = {0};
+    int32_t note = 0;
+    rm_viewfactor_error_detail detail = {0};
+    const int32_t status = binding->propagate(mxGetPr(values), mxGetPr(spreads), out, &note,
+        grad, &detail);
+    if (status != 0) {
+        *err = failure(status, &detail);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    const char *fields[] = {"value", "std_dev", "note", "gradient", "labels"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 5, fields);
+    mxSetField(result, 0, "value", mxCreateDoubleScalar(out[0]));
+    mxSetField(result, 0, "std_dev", mxCreateDoubleScalar(out[1]));
+    mxSetField(result, 0, "note", mxCreateDoubleScalar((double)note));
+    mxArray *gradient = mxCreateDoubleMatrix(1, (mwSize)(binding->count - (binding->count == 4 &&
+        strcmp(binding->name, "shielded_plates_exchange") == 0 ? 1 : 0)), mxREAL);
+    (void)memcpy(mxGetPr(gradient), grad, mxGetNumberOfElements(gradient) * sizeof(double));
+    mxSetField(result, 0, "gradient", gradient);
+    mxSetField(result, 0, "labels", label_cells(binding->labels));
+    return result;
+}
 static mxArray *dispatch(int nrhs, const mxArray *prhs[], mxArray **err) {
     char name[128];
     if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name)) != 0) {
@@ -152,6 +201,18 @@ static mxArray *dispatch(int nrhs, const mxArray *prhs[], mxArray **err) {
             mxSetCell(out, i, mxCreateString(bindings[i].name));
         }
         return out;
+    }
+    if (nrhs == 4 && strcmp(name, "propagate") == 0) {
+        char target[128];
+        if (!mxIsChar(prhs[1]) || mxGetString(prhs[1], target, sizeof(target)) != 0) {
+            mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Expected a function name");
+        }
+        for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
+            if (strcmp(target, bindings[i].name) == 0) {
+                return propagate(&bindings[i], prhs[2], prhs[3], err);
+            }
+        }
+        mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Unknown function");
     }
     for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
         if (strcmp(name, bindings[i].name) == 0 && nrhs == bindings[i].count + 1) {

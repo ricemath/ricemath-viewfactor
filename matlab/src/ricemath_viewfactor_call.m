@@ -12,6 +12,11 @@ function [out, err] = ricemath_viewfactor_call(name, varargin)
     for k = 1:numel(varargin)
         value = varargin{k};
         if ~isnumeric(value) || ~isreal(value) || issparse(value)
+            if isstruct(value)
+                out = ricemath_viewfactor_uncertain(name, varargin{:});
+                err = [];
+                return
+            end
             error('ricemath:viewfactor:invalid_input', 'Inputs must be real dense numeric arrays');
         end
         try
