@@ -14,6 +14,10 @@ class LibraryNotFoundError(OSError):
     """The requested C library could not be found."""
 
 
+class NearLimitWarning(UserWarning):
+    """An input is within two standard deviations of the edge of its range."""
+
+
 @dataclass(frozen=True)
 class Rect:
     """Rectangle bounds in a plane."""
