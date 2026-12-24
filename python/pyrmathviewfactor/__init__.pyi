@@ -1,4 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
+# pyright: reportOverlappingOverload=false
+# The plain overload is first and the uncertain overload takes f | _U, so they overlap on purpose:
+# a call with only plain numbers must resolve to the plain overload and keep its return type.
 from builtins import float as f
 from collections.abc import MutableSequence, Sequence
 from typing import Protocol, TypeVar, overload
@@ -198,10 +201,7 @@ def element_to_parallel_annulus_offset_f32(r_inner: f, r_outer: f, h: f, e: f) -
 @overload
 def element_to_parallel_annulus_offset_f32(r_inner: f | _U, r_outer: f | _U, h: f | _U, e: f | _U) -> _U: ...
 def perpendicular_rectangles_offset(r1: Rect, r2: Rect) -> f: ...
-@overload
 def perpendicular_rectangles_offset_f32(r1: Rect, r2: Rect) -> f: ...
-@overload
-def perpendicular_rectangles_offset_f32(r1: Rect, r2: Rect) -> _U: ...
 @overload
 def parallel_rectangles(a: f, b: f, c: f) -> f: ...
 @overload
@@ -409,10 +409,7 @@ def gray_enclosure_heat_flows(
     work: MutableSequence[f],
     q: MutableSequence[f],
 ) -> None: ...
-@overload
 def summation_remainder_f32(known: Sequence[f]) -> f: ...
-@overload
-def summation_remainder_f32(known: Sequence[f]) -> _U: ...
 @overload
 def shielded_plates_exchange_f32(e1: f, e2: f, e_shield: f, shields: int) -> f: ...
 @overload
