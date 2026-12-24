@@ -233,6 +233,7 @@ Flat four-sided surfaces.
 
 **Inputs:** `r1` (`Rect`, lengths in one unit): First rectangle, given by the corners `x0`, `x1`, `y0`, `y1`. All four are finite, with `x0 < x1` and `y0 < y1`. `r2` (`Rect`): Second rectangle, with the same rules as `r1`. For `r1 = r2 = (0, 1, 0, 1)` the result is 0.200044 (COBOL: `0.200044`, status 0).  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
+**Uncertain form:** None. The core has no uncertain form for this function, so there is no `_u` call and no COBOL record with a standard deviation.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It sums a corner function over the corners of the two rectangles with alternating signs.
 
@@ -282,6 +283,7 @@ Balls, and a ball that sits inside a larger ball.
 
 **Inputs:** `p0`, `p1`, `p2` (length, one unit): the three corners `x`, `y`, `z`, all finite and not on one line. For the corners (2, 0, 0), (2, 1, 0), (2, 0, 1) the result is 0.008860.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
+**Uncertain form:** None. The core has no uncertain form for this function, so there is no `_u` call and no COBOL record with a standard deviation.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the solid angle of a triangle (the formula of Van Oosterom and Strackee).
 
@@ -471,6 +473,7 @@ Rules that link the view factors of one closed space. They help when you know so
 
 **Inputs:** `n` (count): number of surfaces. `f` (no unit): the n by n view factors, row by row, each row sums to 1 within 2^-10. `area` (area): n values greater than 0. `emissivity` (no unit): n values greater than 0 and at most 1. `eb` (power for each area): n values, 0 or more. `work` (scratch, at least n*(n+1) values) and `q` (room for n values).  
 **Result:** The net heat flow out of each surface, written into `q`, in area unit times the unit of `eb`. A positive value means that the surface loses heat. For two surfaces with `f = [0, 1, 1, 0]`, areas 1 and 1, emissivities 0.8 and 0.8 and `eb` 5.67 and 0.567 the result is 3.402 and -3.402.  
+**Uncertain form:** None. The core has no uncertain form for this function, so there is no `_u` call and no COBOL record with a standard deviation.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when a pivot is zero or the result is not a finite number.  
 **Method:** It solves the radiosity equations by Gaussian elimination with partial pivoting.  
 **Not in every language:** the Ada page names it as missing; COBOL, C and the other languages with a C binding have it.
