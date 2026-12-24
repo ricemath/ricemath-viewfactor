@@ -461,7 +461,7 @@ step "Java: javac -Xlint:all -Werror, replay and coverage tests with the C libra
 mkdir -p target/java/classes target/java/test target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/viewfactor/*.java
 javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/test java/src/test/java/*.java
-for _jt in CoverageTest ReplayTest ErrorTest ThreadTest UncertainCoreTest UncertainAllTest PlainCallsTest; do
+for _jt in CoverageTest ReplayTest ErrorTest ThreadTest UncertainCoreTest UncertainAllTest PlainCallsTest DocsExampleTest; do
   java --enable-native-access=ALL-UNNAMED \
     -Dricemath.viewfactor.lib="$PWD/target/release/libricemath_viewfactor_capi.so" \
     -cp target/java/classes:target/java/test "$_jt"

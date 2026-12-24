@@ -520,3 +520,7 @@ In Python, each function above that has a `_propagate` C form accepts objects wi
 ## Uncertain numbers (R)
 
 In R, each function above that has a `_propagate` C form accepts objects of the S3 class `uncertain` in place of numbers, mixed with plain numbers. The result is an `uncertain` object. A nominal value near a limit gives a warning of class `viewfactor_near_limit`. Plain R calls do not change. The page [r/README.md](../../r/README.md) shows the plain call first, and a later section compares it with the uncertain call.
+
+## Uncertain numbers (Java)
+
+In Java, each function above that has a `_propagate` C form has an overload with the same name that takes one `Measured` (`value`, `stdDev`) for each input, in the order of the plain call, and gives a `MeasuredResult` with `value()`, `stdDev()`, `gradient()`, `warnings()` and `isAvailable()`. The value has the bits of the plain result. A `Propagate` method takes arrays and a correlation matrix. Plain Java calls do not change. The page [java/README.md](../../java/README.md) shows the plain call first, and a later section compares it with the uncertain call. `perpendicularRectanglesOffset` has no uncertain form in the core yet.
