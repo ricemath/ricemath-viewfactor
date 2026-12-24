@@ -1,3 +1,4 @@
 Start: resolve CHANGELOG.md conflict, check r/README.md change, fix gate failures (functions_page_names_the_uncertain_form, r_uncertain generated_files).
 - 2026-12-24T23:40:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-bb8cc7f98a0f4fb9bbc30331e6bc414a.md, tests/c-archives/cpu.rs.
 - 2026-12-24T23:41:18Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-bb8cc7f98a0f4fb9bbc30331e6bc414a.md, tests/c-archives/cpu.rs.
+- 2026-12-24T23:42:18Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-bb8cc7f98a0f4fb9bbc30331e6bc414a.md, tests/c-archives/cpu.rs.
