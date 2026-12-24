@@ -67,13 +67,26 @@ A manual workflow run builds archives for inspection only.
 The archive name is `ricemath-viewfactor-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-viewfactor-capi-<version>-<target>.zip`.
 
-| Target | System |
-| --- | --- |
-| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |
-| `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc |
-| `x86_64-apple-darwin` | macOS, Intel |
-| `aarch64-apple-darwin` | macOS, Apple silicon |
-| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC |
+| Archive | Target | System | Processor |
+| --- | --- | --- | --- |
+| `ricemath-viewfactor-capi-<version>-x86_64-unknown-linux-gnu` (normal, recommended) | `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | any x86-64 |
+| `ricemath-viewfactor-capi-<version>-aarch64-unknown-linux-gnu` | `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc | any ARM64 |
+| `ricemath-viewfactor-capi-<version>-x86_64-apple-darwin` | `x86_64-apple-darwin` | macOS, Intel | any x86-64 |
+| `ricemath-viewfactor-capi-<version>-aarch64-apple-darwin` | `aarch64-apple-darwin` | macOS, Apple silicon | any Apple silicon |
+| `ricemath-viewfactor-capi-<version>-x86_64-pc-windows-msvc` | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | any x86-64 |
+| `ricemath-viewfactor-capi-<version>-aarch64-pc-windows-msvc` | `aarch64-pc-windows-msvc` | Windows on ARM64, MSVC | any ARM64 |
+| `ricemath-viewfactor-capi-<version>-<target>-x86-64-v3` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | Linux or Windows, x86-64 | level x86-64-v3 |
+| `ricemath-viewfactor-capi-<version>-<target>-x86-64-v4` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | Linux or Windows, x86-64 | level x86-64-v4 |
+
+Use the normal archive of your target unless you need a fixed processor level.
+The archives with `x86-64-v3` or `x86-64-v4` in the name are built for that level.
+They use no fused multiply-add, so a result has the same bits as in the normal archive.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The end of the output lists the levels, such as `x86-64-v3 (supported, searched)`.
+A program stops on a processor below the level of its archive.
+Do not use a level archive on a processor that does not list that level.
+A release text can say that a level archive was built and not run; the build machine had no processor of that level.
 
 Each archive has one folder with the same base name.
 The folder contains `include/ricemath_viewfactor.h`, the shared and static libraries
@@ -82,7 +95,7 @@ The Windows archive also contains the DLL import library.
 Use the libraries for your target system.
 The Linux libraries need glibc from Ubuntu 24.04 or a compatible system.
 
-Download `SHA256SUMS.txt` and all five archives to one folder.
+Download `SHA256SUMS.txt` and all the archives to one folder.
 Run this command in that folder before you extract an archive:
 
 ```sh

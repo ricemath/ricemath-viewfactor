@@ -142,3 +142,69 @@ fn archive_documentation_names_downloads_targets_and_verification()
     }
     Ok(())
 }
+
+#[test]
+fn matrix_has_ten_entries_with_levels_flags_and_count() -> Result<(), Box<dyn core::error::Error>> {
+    let workflow = read(".github/workflows/c-release.yml")?;
+    let matrix = workflow
+        .split_once("        include:\n")
+        .and_then(|(_, rest)| rest.split_once("    runs-on:"))
+        .map(|(matrix, _)| matrix)
+        .ok_or("no matrix")?;
+    let entries: Vec<_> = matrix.split("          - target: ").skip(1).collect();
+    assert_eq!(entries.len(), 10);
+    let level_of = |entry: &str| {
+        entry
+            .lines()
+            .find_map(|line| line.trim().strip_prefix("level: ").map(str::to_owned))
+    };
+    let baseline = entries
+        .iter()
+        .filter(|entry| level_of(entry).as_deref() == Some("baseline"))
+        .count();
+    assert_eq!(baseline, 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        let leveled: Vec<_> = entries
+            .iter()
+            .filter(|entry| level_of(entry).as_deref() == Some(level))
+            .map(|entry| entry.lines().next().unwrap_or_default())
+            .collect();
+        assert_eq!(
+            leveled,
+            ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
+        );
+    }
+    assert!(workflow.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n"));
+    for required in [
+        "RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma",
+        "-arch=$arch -host_arch=$arch",
+        "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
+        "RICEMATH_VIEWFACTOR_LIB",
+        "python/tests/test_replay.py",
+        "built and not run",
+        "-eq 10",
+        "tests/c-archives/cpu.rs",
+    ] {
+        assert!(workflow.contains(required), "missing {required}");
+    }
+    assert!(!workflow.contains("target-cpu=native"));
+    assert!(!workflow.contains("-eq 5"));
+    Ok(())
+}
+
+#[test]
+fn archive_table_lists_normal_archive_first() -> Result<(), Box<dyn core::error::Error>> {
+    let docs = read("docs/c-api.md")?;
+    let table = docs.split_once("| Archive |").ok_or("no archive table")?.1;
+    let first_row = table.lines().nth(2).ok_or("no first row")?;
+    assert!(first_row.contains("x86_64-unknown-linux-gnu") && first_row.contains("normal"));
+    for required in [
+        "aarch64-pc-windows-msvc",
+        "x86-64-v3",
+        "x86-64-v4",
+        "/lib64/ld-linux-x86-64.so.2 --help",
+    ] {
+        assert!(docs.contains(required), "missing {required}");
+    }
+    Ok(())
+}
