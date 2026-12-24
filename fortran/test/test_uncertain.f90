@@ -88,8 +88,7 @@ contains
     do i = 2, len(text)
       if (text(i:i) == ' ' .and. text(i - 1:i - 1) /= ' ') count_words = count_words + 1
     end do
-    ! Each name is written between two blanks, so the blanks count twice per name.
-    count_words = count_words / 2 + merge(0, 0, .true.)
+    ! Each name ends with one blank that follows a letter, so one name is one count.
   end function count_words
 
   ! Scenario: Optional correlation matrix.
