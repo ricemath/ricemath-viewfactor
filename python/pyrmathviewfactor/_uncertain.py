@@ -57,7 +57,7 @@ def propagate_function(name: str, *, single: bool) -> Callable | None:
     head = [pointer, pointer, pointer] + (
         [ct.c_uint32] if name == "shielded_plates_exchange" else []
     )
-    native.restype, native.argtypes = ct.c_int32, head + tail  # noqa: vulture
+    native.restype, native.argtypes = ct.c_int32, head + tail
     return native
 
 
