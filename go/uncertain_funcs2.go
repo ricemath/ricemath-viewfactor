@@ -3,7 +3,7 @@ package viewfactor
 import "math"
 
 // cylinderDual gives (r/h, sqrt(1+(2r/h)²), 1+2(r/h)²+sqrt(...)) with derivatives.
-func cylinderDual(x []float64) (dual, dual, dual) {
+func cylinderDual(x []float64) (ratio, root, total dual) {
 	n := dualSpace(2)
 	one, two := n.c(1), n.c(2)
 	t := n.x(x[0], 0).quo(n.x(x[1], 1))
