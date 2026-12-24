@@ -703,7 +703,8 @@ def make_readme(
             parts.append(f"**Result:** {info['Result']}\n\n")
     parts.append(
         f"Not in this language: {BATCH}\n\n## Release notes\n\n"
-        f"* 0.1.1: the first release of the R package. It has {count} functions.\n\n"
+        f"* 0.1.1: the first release of the R package. It has {count} functions.\n"
+        "* Unreleased: the package has tests in `r/tests`. They compare the functions with stored reference values and check that a bad input gives an R error. After `R CMD INSTALL`, run them with `testthat`. The repository check builds the package and runs them.\n\n"
         f"{pages.FOOTER}"
     )
     return "".join(parts)
