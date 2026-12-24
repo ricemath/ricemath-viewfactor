@@ -70,7 +70,7 @@ internal static unsafe partial class Native
             }
         }
 
-        nint library = NativeLibrary.Load(Lib, typeof(Native).Assembly, null);
+        nint library = Resolve(Lib, typeof(Native).Assembly, null);
         nint address = NativeLibrary.GetExport(library, entry);
         double[] grad = new double[n];
         double outValue;

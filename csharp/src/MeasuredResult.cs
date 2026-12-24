@@ -16,6 +16,11 @@ public sealed record MeasuredResult
         UnavailableReason = unavailableReason;
     }
 
+    /// <summary>Gives a result whose output is unavailable.</summary>
+    /// <param name="reason">Why the output is unavailable.</param>
+    /// <returns>The result.</returns>
+    public static MeasuredResult Unavailable(string reason) => new(double.NaN, double.NaN, [], [], reason);
+
     /// <summary>Gets the warnings of the call, for example near_limit; empty when there is none.</summary>
     public IReadOnlyList<string> Warnings { get; }
 
