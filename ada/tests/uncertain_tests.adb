@@ -1,0 +1,186 @@
+--  Copyright (c) 2026 Kevin J. Rice
+with Ada.Strings.Fixed;
+with AUnit.Assertions; use AUnit.Assertions;
+with Fixture_Reader;
+with Ricemath_Viewfactor.Double;
+with Ricemath_Viewfactor.Generic_Real.Tubes_2D;
+
+package body Uncertain_Tests is
+   package D renames Ricemath_Viewfactor.Double;
+   package Tubes is new D.Tubes_2D;
+   use Ricemath_Viewfactor;
+   Reference : constant String := "tests/data/uncertain_reference.tsv";
+   type Numbers is array (1 .. D.Max_Inputs) of Long_Float;
+
+   function Split (Field : String) return Numbers is
+      Result : Numbers := [others => 0.0];
+      First  : Positive := Field'First;
+      Count  : Natural := 0;
+   begin
+      for I in Field'First .. Field'Last + 1 loop
+         if I > Field'Last or else Field (I) = ',' then
+            Count := Count + 1;
+            Result (Count) := Fixture_Reader.Number (Field (First .. I - 1));
+            First := I + 1;
+         end if;
+      end loop;
+      return Result;
+   end Split;
+
+   function Close (A, B : Long_Float) return Boolean
+   is (abs (A - B) <= 1.0e-12 * (abs B + 1.0e-3));
+
+   function Measure (V, U : Numbers; I : Positive) return D.Measured
+   is ((Value => V (I), Std_Dev => U (I)));
+
+   function Run (Name : String; V, U : Numbers) return D.Uncertain_Result is
+   begin
+      if Name = "parallel_cylinders" then
+         return
+           Tubes.Parallel_Cylinders (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "concentric_cylinders" then
+         return
+           Tubes.Concentric_Cylinders (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "plane_to_tube_row" then
+         return Tubes.Plane_To_Tube_Row (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "strip_to_cylinder" then
+         return
+           Tubes.Strip_To_Cylinder
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4));
+      elsif Name = "parallel_cylinders_unequal" then
+         return
+           Tubes.Parallel_Cylinders_Unequal
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      end if;
+      raise Program_Error with Name;
+   end Run;
+
+   function Covered (Name : String) return Boolean
+   is (Name
+       in "parallel_cylinders"
+        | "concentric_cylinders"
+        | "plane_to_tube_row"
+        | "strip_to_cylinder"
+        | "parallel_cylinders_unequal");
+
+   procedure Reference_Table (Object : in out Test) is
+      pragma Unreferenced (Object);
+      T    : constant Fixture_Reader.Table := Fixture_Reader.Read (Reference);
+      Seen : Natural := 0;
+      Fcol : constant Natural := Fixture_Reader.Col (T, "function");
+      Icol : constant Natural := Fixture_Reader.Col (T, "inputs");
+      Scol : constant Natural := Fixture_Reader.Col (T, "std_devs");
+      Gcol : constant Natural := Fixture_Reader.Col (T, "gradient");
+      Ocol : constant Natural := Fixture_Reader.Col (T, "std_dev");
+   begin
+      Assert (Fcol * Icol * Scol * Gcol * Ocol > 0, "reference columns");
+      for Row of T.Rows loop
+         declare
+            Name : constant String := Row (Fcol);
+         begin
+            if Covered (Name) then
+               declare
+                  V : constant Numbers := Split (Row (Icol));
+                  U : constant Numbers := Split (Row (Scol));
+                  G : constant Numbers := Split (Row (Gcol));
+                  R : constant D.Uncertain_Result := Run (Name, V, U);
+               begin
+                  Seen := Seen + 1;
+                  Assert (R.Kind = Success, Name & ": " & D.Image (R));
+                  Assert
+                    (Close (R.Std_Dev, Fixture_Reader.Number (Row (Ocol))),
+                     Name & " std_dev");
+                  for I in 1 .. R.Count loop
+                     Assert
+                       (Close (R.Gradient (I), G (I)),
+                        Name & " gradient" & Integer'Image (I));
+                  end loop;
+               end;
+            end if;
+         end;
+      end loop;
+      Assert (Seen = 10, "ten tube rows compared:" & Natural'Image (Seen));
+   end Reference_Table;
+
+   procedure Plain_Literals (Object : in out Test) is
+      pragma Unreferenced (Object);
+      --  Literals select the plain overload: no qualified expression.
+      P : constant D.Result := Tubes.Parallel_Cylinders (1.0, 3.0);
+      Q : constant D.Result := Tubes.Strip_To_Cylinder (1.0, -1.0, 2.0, 3.0);
+      M : constant D.Uncertain_Result :=
+        Tubes.Parallel_Cylinders ((1.0, 0.01), (3.0, 0.03));
+      N : constant D.Uncertain_Result :=
+        Tubes.Strip_To_Cylinder
+          ((1.0, 0.01), (-1.0, 0.01), (2.0, 0.02), (3.0, 0.03));
+   begin
+      Assert (P.Kind = Success and then M.Kind = Success, "success");
+      Assert (P.Value = M.Value, "same bits");
+      Assert (Q.Value = N.Value, "same bits, four inputs");
+   end Plain_Literals;
+
+   procedure Exact_Inputs (Object : in out Test) is
+      pragma Unreferenced (Object);
+      P : constant D.Result :=
+        Tubes.Parallel_Cylinders_Unequal (1.0, 2.0, 4.0);
+      M : constant D.Uncertain_Result :=
+        Tubes.Parallel_Cylinders_Unequal ((1.0, 0.0), (2.0, 0.0), (4.0, 0.0));
+   begin
+      Assert (M.Kind = Success and then M.Std_Dev = 0.0, "std_dev is 0");
+      Assert (M.Value = P.Value, "same bits");
+   end Exact_Inputs;
+
+   procedure Near_Limit_Note (Object : in out Test) is
+      pragma Unreferenced (Object);
+      M : constant D.Uncertain_Result :=
+        Tubes.Parallel_Cylinders ((1.0, 0.1), (2.1, 0.1));
+      Q : constant D.Uncertain_Result :=
+        Tubes.Parallel_Cylinders ((1.0, 0.01), (3.0, 0.03));
+   begin
+      Assert (M.Kind = Success, "full result, no exception");
+      Assert (D.Image (M) = "near_limit: d", "note: " & D.Image (M));
+      Assert (M.Std_Dev > 0.0, "std_dev given");
+      Assert (D.Image (Q) = "none", "no note away from the limit");
+      Assert (D.Value (M) = M.Value, "value readable");
+   end Near_Limit_Note;
+
+   procedure Names_Std (Item : D.Uncertain_Result) is
+   begin
+      Assert
+        (Item.Kind = Invalid_Input and then Item.Failure.Name = "std_dev",
+         "names std_dev");
+   end Names_Std;
+
+   procedure Errors_Name_Reason (Object : in out Test) is
+      pragma Unreferenced (Object);
+      Inf          : constant Long_Float := Fixture_Reader.Number ("inf");
+      Nan          : constant Long_Float := Fixture_Reader.Number ("nan");
+      Bad          : constant D.Uncertain_Result :=
+        Tubes.Concentric_Cylinders ((1.0, -0.1), (2.0, 0.1));
+      Big          : constant D.Uncertain_Result :=
+        Tubes.Concentric_Cylinders ((1.0, 0.1), (2.0, Inf));
+      Not_A_Number : constant D.Uncertain_Result :=
+        Tubes.Concentric_Cylinders ((1.0, Nan), (2.0, 0.1));
+      Core         : constant D.Uncertain_Result :=
+        Tubes.Concentric_Cylinders ((2.0, 0.1), (1.0, 0.1));
+      Raised       : Boolean := False;
+   begin
+      Names_Std (Bad);
+      Names_Std (Big);
+      Names_Std (Not_A_Number);
+      Assert (Core.Kind = Invalid_Input, "core error");
+      Assert (Core.Failure.Name = "r_outer", "core error names the input");
+      begin
+         Assert (D.Value (Core) = 0.0, "unreachable");
+      exception
+         when D.Uncertain_Error =>
+            Raised := True;
+      end;
+      Assert (Raised, "Value raises Uncertain_Error");
+      Assert
+        (Ada.Strings.Fixed.Index (D.Image (Bad), "std_dev") > 0,
+         "Image names std_dev");
+   end Errors_Name_Reason;
+end Uncertain_Tests;
