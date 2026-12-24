@@ -542,3 +542,19 @@ The notes for the Rust crate are in the [CHANGELOG.md of the repository](https:/
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Measured inputs
+
+A caller who wants an uncertainty passes `Measured(value, stdDev)` for each input of a function, in the order of the plain method. `Measured.exact(x)` gives an exact input (stdDev 0). The result is a `MeasuredResult` with `value()`, `stdDev()`, `gradient()`, `warnings()` and `isAvailable()`. The value has the same bits as the plain call. When an input is within two standard deviations of its limit, the result has a `near_limit` warning that names the input, and one `System.Logger` WARNING is written. The C library does the calculation. This version covers `reciprocity`, `parallelRectangles` and `perpendicularRectangles`.
+
+### reciprocityPropagate
+
+**In plain words:** The lower-level form of `reciprocity` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `f12`, `a1`, `a2`) and a row-major correlation matrix, or `null` for the identity.
+
+### parallelRectanglesPropagate
+
+**In plain words:** The lower-level form of `parallelRectangles` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `a`, `b`, `c`) and a row-major correlation matrix, or `null` for the identity.
+
+### perpendicularRectanglesPropagate
+
+**In plain words:** The lower-level form of `perpendicularRectangles` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `w`, `h`, `l`) and a row-major correlation matrix, or `null` for the identity.
