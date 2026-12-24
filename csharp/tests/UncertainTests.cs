@@ -59,7 +59,7 @@ internal static class UncertainTests
             }
 
             MethodInfo? m = methods.FirstOrDefault(c => c.Name == name && c.ReturnType == typeof(MeasuredResult) && c.GetParameters().Length == measured.Length && c.GetParameters()[0].ParameterType == typeof(Measured));
-            MethodInfo? p = methods.FirstOrDefault(c => c.Name == name && c.ReturnType == typeof(double) && c.GetParameters().Length == plain.Length && c.GetParameters()[0].ParameterType.IsAssignableTo(typeof(ValueType)) == (name != "x"));
+            MethodInfo? p = methods.FirstOrDefault(c => c.Name == name && c.ReturnType == typeof(double) && c.GetParameters().Length == plain.Length);
             if (m == null || p == null)
             {
                 ok(false, name + " has no overload");
