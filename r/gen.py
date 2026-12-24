@@ -225,7 +225,7 @@ r"""e_len, pb, b_len, work,
 C_TYPEDEFS = r"""typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *,
                          double *, int32_t *, double *, rm_viewfactor_error_detail *);
 
-"""  # noqa: E501 -- generated C text; a wrap would change the output
+"""
 
 C_PROPAGATE = r"""/* Correlated propagation for numbers with an uncertainty. R builds the result from the gradient. */
 SEXP rmvf_propagate(SEXP fname, SEXP values, SEXP sigmas, SEXP corr, SEXP shields)
@@ -283,7 +283,7 @@ SEXP rmvf_propagate(SEXP fname, SEXP values, SEXP sigmas, SEXP corr, SEXP shield
     return list;
 }
 
-"""  # noqa: E501 -- generated C text; a wrap would change the output
+"""
 
 
 def propagated_names() -> list[str]:
