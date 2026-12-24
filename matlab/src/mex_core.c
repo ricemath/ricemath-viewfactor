@@ -187,6 +187,32 @@ static mxArray *propagate(const Binding *binding, const mxArray *values, const m
     mxSetField(result, 0, "labels", label_cells(binding->labels));
     return result;
 }
+static const Binding *find_binding(const char *name) {
+    for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
+        if (strcmp(name, bindings[i].name) == 0) { return &bindings[i]; }
+    }
+    return NULL;
+}
+static mxArray *function_names(void) {
+    const mwSize total = (mwSize)(sizeof(bindings) / sizeof(bindings[0]));
+    mxArray *out = mxCreateCellMatrix(total, 1);
+    for (mwIndex i = 0; i < total; ++i) {
+        mxSetCell(out, i, mxCreateString(bindings[i].name));
+    }
+    return out;
+}
+static mxArray *dispatch_propagate(const mxArray *prhs[], mxArray **err) {
+    char target[128];
+    if (!mxIsChar(prhs[1]) || mxGetString(prhs[1], target, sizeof(target)) != 0) {
+        mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Expected a function name");
+    }
+    const Binding *binding = find_binding(target);
+    if (binding == NULL) {
+        mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Unknown function");
+        return NULL;
+    }
+    return propagate(binding, prhs[2], prhs[3], err);
+}
 static mxArray *dispatch(int nrhs, const mxArray *prhs[], mxArray **err) {
     char name[128];
     if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name)) != 0) {
@@ -195,30 +221,12 @@ static mxArray *dispatch(int nrhs, const mxArray *prhs[], mxArray **err) {
     if (nrhs == 1 && strcmp(name, "version") == 0) {
         return mxCreateString(rm_viewfactor_version());
     }
-    if (nrhs == 1 && strcmp(name, "functions") == 0) {
-        mxArray *out = mxCreateCellMatrix(sizeof(bindings) / sizeof(bindings[0]), 1);
-        for (mwIndex i = 0; i < (mwIndex)(sizeof(bindings) / sizeof(bindings[0])); ++i) {
-            mxSetCell(out, i, mxCreateString(bindings[i].name));
-        }
-        return out;
-    }
-    if (nrhs == 4 && strcmp(name, "propagate") == 0) {
-        char target[128];
-        if (!mxIsChar(prhs[1]) || mxGetString(prhs[1], target, sizeof(target)) != 0) {
-            mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Expected a function name");
-        }
-        for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-            if (strcmp(target, bindings[i].name) == 0) {
-                return propagate(&bindings[i], prhs[2], prhs[3], err);
-            }
-        }
-        mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Unknown function");
-    }
-    for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-        if (strcmp(name, bindings[i].name) == 0 && nrhs == bindings[i].count + 1) {
-            return bindings[i].vector ? evaluate_vectors(&bindings[i], nrhs, prhs, err) :
-                evaluate(&bindings[i], nrhs, prhs, err);
-        }
+    if (nrhs == 1 && strcmp(name, "functions") == 0) { return function_names(); }
+    if (nrhs == 4 && strcmp(name, "propagate") == 0) { return dispatch_propagate(prhs, err); }
+    const Binding *binding = find_binding(name);
+    if (binding != NULL && nrhs == binding->count + 1) {
+        return binding->vector ? evaluate_vectors(binding, nrhs, prhs, err) :
+            evaluate(binding, nrhs, prhs, err);
     }
     mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "Unknown function or wrong argument count");
     return NULL;
