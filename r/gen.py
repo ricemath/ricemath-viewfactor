@@ -12,6 +12,7 @@ from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_viewfactor.h"
+PROPAGATE = ROOT / "capi/include/ricemath_viewfactor_propagate.h"
 FUNCS = ROOT / "docs/pages/functions.md"
 PKG = "ricemathviewfactor"
 BATCH = "batch_kernel, concentric_spheres_batch, reciprocity_batch, two_surface_exchange_batch"
@@ -24,6 +25,17 @@ SPECIAL = {
     "shielded_plates_exchange": ["e1", "e2", "e_shield", "shields"],
     "sphere_to_triangle": ["p0", "p1", "p2"],
     "gray_enclosure_heat_flows": ["f", "area", "emissivity", "eb"],
+}
+# Argument kinds for the check of uncertain objects: "rect" is a list of 4 numbers, "array" takes
+# plain numbers only, "plain" is a whole number. Every other argument is one number.
+KINDS = {
+    "parallel_rectangles_offset": {"r1": "rect", "r2": "rect"},
+    "perpendicular_rectangles_offset": {"r1": "rect", "r2": "rect"},
+    "summation_remainder": {"known": "array"},
+    "shielded_plates_exchange": {"shields": "plain"},
+    "sphere_to_triangle": {"p0": "array", "p1": "array", "p2": "array"},
+    "gray_enclosure_heat_flows": {"f": "array", "area": "array", "emissivity": "array",
+                                  "eb": "array"},
 }
 SPECIAL_NOTE = {
     "parallel_rectangles_offset": "`r1` and `r2` are numbers of the form `c(x0, x1, y0, y1)`.",
@@ -49,6 +61,7 @@ r"""by hand. */
 #include <R_ext/Rdynload.h>
 
 #include "ricemath_viewfactor.h"
+#include "ricemath_viewfactor_propagate.h"
 
 static double num(SEXP x, const char *name)
 {
