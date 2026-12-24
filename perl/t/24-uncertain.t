@@ -79,7 +79,7 @@ subtest 'records agree with the reference' => sub {
         my @warn;
         {
             local $SIG{__WARN__} = sub { push @warn, @_ };
-            $r = uncertain_call( $name, @pairs );
+            $r = eval { uncertain_call( $name, @pairs ) } or croak "$name: $@";
         }
         ok( close_to( $r->{std_dev},      $s ), "$name std_dev" ) or diag "$r->{std_dev} vs $s";
         ok( close_to( $r->{gradient}[$_], $g->[$_] ), "$name gradient $_" ) for 0 .. $#{$g};

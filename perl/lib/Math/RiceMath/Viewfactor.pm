@@ -98,7 +98,7 @@ for my $row (@functions) {
             return Math::RiceMath::Viewfactor::Uncertain::call( $ffi, $kind_name,
                 [ $base, $suffix ],
                 \@args, \@_ )
-                if $maybe && Math::RiceMath::Viewfactor::Uncertain::wanted( \@args, \@_ );
+                if $maybe && Math::RiceMath::Viewfactor::Uncertain::wanted( \@args, \@_, $rectangle );
             my @values = prepare_values( \@args, \@_ );
             if ($rectangle) {
                 my $record_class

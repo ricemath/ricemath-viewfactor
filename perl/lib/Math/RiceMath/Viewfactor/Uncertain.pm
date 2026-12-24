@@ -11,10 +11,10 @@ my %cache;
 
 # True when a call needs the uncertain path: a record or an object in a scalar or in a rectangle.
 sub wanted {
-    my ( $args, $values ) = @_;
+    my ( $args, $values, $rectangle ) = @_;
     for my $i ( 0 .. $#{$args} ) {
         my ( $arg, $v ) = ( $args->[$i], $values->[$i] );
-        if ( $arg =~ /\Ar[12]\z/msx ) {
+        if ( $rectangle && $arg =~ /\Ar[12]\z/msx ) {
             next     if ref $v ne 'HASH';
             return 1 if grep { ref $v->{$_} } @rect_keys;
         }
@@ -72,6 +72,7 @@ sub function_for {
 sub call {
     my ( $ffi, $kind_name, $call_info, $args, $values ) = @_;
     my ( $name, $suffix ) = @{$call_info};
+    my $rectangle = $name =~ /rectangles_offset/msx;
     my %in = ( labels => [], x => [], u => [] );
     my @shields;
     for my $i ( 0 .. $#{$args} ) {
@@ -82,7 +83,7 @@ sub call {
             croak 'shields must fit uint32' if $v > 4_294_967_295;
             @shields = ($v);
         }
-        elsif ( $arg =~ /\Ar[12]\z/msx ) {
+        elsif ( $rectangle && $arg =~ /\Ar[12]\z/msx ) {
             croak "$arg must be a hash reference with x0 x1 y0 y1" if ref $v ne 'HASH';
             add_input( \%in, "${arg}_$_", $v->{$_} ) for @rect_keys;
         }
