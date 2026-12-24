@@ -23,7 +23,10 @@ func parityInfiniteSlope(t *testing.T) {
 	if err != nil || exact.StdDev != 0 {
 		t.Fatalf("exact inputs: %v %v", exact, err)
 	}
-	plain, _ := ParallelCylinders(1.0, 2.0)
+	plain, plainErr := ParallelCylinders(1.0, 2.0)
+	if plainErr != nil {
+		t.Fatalf("plain result: %v", plainErr)
+	}
 	if math.Float64bits(exact.Value) != math.Float64bits(plain) {
 		t.Error("value bits differ from the plain result")
 	}
