@@ -130,8 +130,10 @@ def functions(text: str):
     m = re.search(r'^prop!\(@one rm_viewfactor_(\w+?)_propagate, f64, ([\w:]+), \[([^\]]*)\], \[([^\]]*)\]\);', text, re.MULTILINE)
     if m is None:
         raise SystemExit("no @one prop! entry found")
-    result.append((m.group(1), m.group(2), re.findall(r'"(\w+)"', m.group(3)), re.findall(r'"(\w+)"', m.group(4)), False))
-    result.append(("shielded_plates_exchange", "ricemath_viewfactor::relations::shielded_plates_exchange_propagate", ["e1", "e2", "e_shield"], ["e1", "e2", "e_shield", "shields"], True))
+    result.extend((
+        (m.group(1), m.group(2), re.findall(r'"(\w+)"', m.group(3)), re.findall(r'"(\w+)"', m.group(4)), False),
+        ("shielded_plates_exchange", "ricemath_viewfactor::relations::shielded_plates_exchange_propagate", ["e1", "e2", "e_shield"], ["e1", "e2", "e_shield", "shields"], True),
+    ))
     return result
 
 
