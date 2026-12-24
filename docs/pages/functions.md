@@ -500,3 +500,8 @@ The functions of `sphere_views`, `strips_2d` and `tubes_2d` have the same forms.
 ## Uncertain numbers (Go)
 
 In Go, each function above has a form with the ending `U` and a form with the ending `Propagate`. They follow the Rust forms `_u` and `_propagate`. The call `FU(Measured{a, ua}, Measured{b, ub})` replaces `F(a, b)`. The `Result` has `Value`, `StdDev`, `Gradient`, `Warning` and `Err`. The value has the bits of the plain result. Plain Go calls do not change. The page [docs/go.md](../go.md) shows the plain call and the uncertain call side by side.
+
+
+## Uncertain numbers (JavaScript)
+
+In JavaScript, each function above that has an uncertain form in the core accepts a record `{ value, stdDev }` in place of a number, mixed with plain numbers. The result has `value`, `stdDev`, `gradient`, `warnings` and `unavailable`. The value has the bits of the plain result. The inputs count as independent. Plain JavaScript calls do not change. The page [docs/wasm.md](../wasm.md) shows the plain call and the uncertain call side by side. `perpendicularRectanglesOffset` has no uncertain form in the core yet, and the functions with an array input (`summationRemainder`, `grayEnclosureHeatFlows`, `sphereToTriangle`) are outside the scope; they throw a clear error when a record is passed.
