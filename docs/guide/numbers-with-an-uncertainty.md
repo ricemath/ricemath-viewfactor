@@ -113,6 +113,8 @@ The `+/-` uses the slope of the function at the value you give. It is exact for 
 - **Unreleased:** new page. It explains numbers with an uncertainty. Plain calls do not change.
 
 ---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
