@@ -166,6 +166,37 @@ cases; the full program is in the Example section.
 - A panic in the module is a `WebAssembly.RuntimeError`, not a `ViewfactorError`.
 - The package `wasm/js/package.json` is private. It is not published.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: the same arguments, the same return type, the same result bits and the
+same error messages. This section is only for readers who want to carry a standard deviation.
+
+To change a plain call into an uncertain call, replace a number with a record `{ value, stdDev }`.
+You can mix records and plain numbers; a plain number counts as exact (`stdDev` 0). The record has
+the unit of its number; for a temperature, `stdDev` is a difference.
+
+```js
+// Plain call: a number.
+const f = f64.parallelRectangles(1, 2, 3);
+// Uncertain call: the same call, with a record for each measured number.
+const g = f64.parallelRectangles({ value: 1, stdDev: 0.01 }, 2, { value: 3, stdDev: 0.03 });
+// g.value is the same number as f. g.stdDev is the standard deviation of the result.
+// g.gradient has one partial derivative for each input, in the order of the plain call.
+```
+
+The inputs count as independent. If two inputs are not independent, use the gradient `g.gradient`
+and calculate the variance yourself: the sum over `i` and `j` of
+`gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * r[i][j]`, where `r` is your correlation matrix
+(the identity matrix when the inputs are independent).
+
+The result has these fields: `value`, `stdDev`, `gradient`, `warnings` (an array) and `unavailable`
+(an object that maps the name of an unavailable output to the reason). When a value plus or minus 2
+standard deviations leaves the range of an input, the result is complete and `warnings` holds
+`near_limit: <input>`; the function also calls `console.warn`. A `stdDev` that is negative,
+infinite or NaN throws an error that names `std_dev`. An output that has no correct standard
+deviation throws an error with the reason, because every function has one output. An `Uncertain`
+object of another library is refused, because its correlations would be lost.
+
 ## Example
 
 `wasm/js/example.mjs` takes the path of the `.wasm` file. The gate runs it and compares its output
