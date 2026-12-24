@@ -320,10 +320,6 @@ fn finish<T: Float, const N: usize>(
 /// # Errors
 /// [`UncertainFault`] for a refused call, a core error, a bad standard deviation, or an
 /// unavailable output.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one arm for each function, as in `call`"
-)]
 pub fn call_u<T: Float>(
     function: u32,
     args: &[f64],
@@ -478,7 +474,7 @@ fn run_u<T: Float>(function: u32) -> i32 {
                 )
             }
             Err(UncertainFault::Unavailable(r)) => {
-                text = r.to_owned();
+                r.clone_into(&mut text);
                 (
                     RM_VIEWFACTOR_WASM_UNAVAILABLE,
                     empty_detail(RM_VIEWFACTOR_WASM_UNAVAILABLE),
@@ -508,7 +504,7 @@ pub extern "C" fn rm_viewfactor_wasm_call_u_f32(function: u32) -> i32 {
 }
 
 /// Address of the NUL-terminated text of the last uncertain call: the name of the input of a
-/// warning, or the message of a failure of kind bad std_dev or unavailable.
+/// warning, or the message of a failure of kind bad `std_dev` or unavailable.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_viewfactor_wasm_text_ptr() -> u32 {
     STATE.with_borrow(|s| addr(s.text.as_ptr()))
