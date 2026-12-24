@@ -500,3 +500,7 @@ The functions of `sphere_views`, `strips_2d` and `tubes_2d` have the same forms.
 ## Uncertain numbers (Go)
 
 In Go, each function above has a form with the ending `U` and a form with the ending `Propagate`. They follow the Rust forms `_u` and `_propagate`. The call `FU(Measured{a, ua}, Measured{b, ub})` replaces `F(a, b)`. The `Result` has `Value`, `StdDev`, `Gradient`, `Warning` and `Err`. The value has the bits of the plain result. Plain Go calls do not change. The page [docs/go.md](../go.md) shows the plain call and the uncertain call side by side.
+
+## Uncertain numbers (Ada)
+
+In Ada, the five functions of `Tubes_2D` (`parallel_cylinders`, `concentric_cylinders`, `plane_to_tube_row`, `strip_to_cylinder` and `parallel_cylinders_unequal`) have a form with the same name. It takes one `Measured` (`Value`, `Std_Dev`) for each input, in the order of the plain call, and gives an `Uncertain_Result` with `Value`, `Std_Dev`, `Gradient` and `Note`. The value has the bits of the plain result. Plain Ada calls do not change. The page [docs/ada.md](../ada.md) shows the plain call and the uncertain call side by side.

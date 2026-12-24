@@ -6,6 +6,10 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 - The Java binding has `Measured`, `MeasuredResult` and overloads that take `Measured` arguments, with `Propagate` methods that take arrays and a correlation matrix, for `reciprocity`, `parallelRectangles` and `perpendicularRectangles`. Plain calls keep their signatures and result bits.
 
+## Ada (unreleased)
+
+- The functions of `Tubes_2D` have uncertain forms with the same name that take `Measured` arguments and give an `Uncertain_Result` with the value, the standard deviation, the gradient and a note. Plain Ada calls do not change. See the section Uncertainty of [docs/ada.md](docs/ada.md).
+
 ## Go (unreleased)
 
 - The Go module has uncertainty forms (`U` and `Propagate`) for its functions. The page [docs/go.md](docs/go.md) shows the plain call first, and a later section compares it with the uncertain call. Plain Go calls do not change: a test fixes their signatures.
