@@ -44,7 +44,7 @@ function metadata() {
     }
     requireThat(
       (source.match(/@customfunction\b/g) ?? []).length ===
-        functions.filter((f) => source.includes(`@customfunction ${f.id}`)).length,
+        functions.filter((f) => new RegExp(`@customfunction ${f.id}\\s`).test(source)).length,
       `${file}: unsupported custom function declaration`,
     );
   }

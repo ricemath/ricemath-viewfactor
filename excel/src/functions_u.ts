@@ -11,8 +11,20 @@ import type { Cells } from "./engine.ts";
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function cylinder_end_to_end_u(r: number, h: number, r_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.cylinderEndToEnd({ value: r, stdDev: deviation(r_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function cylinder_end_to_end_u(
+  r: number,
+  h: number,
+  r_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.cylinderEndToEnd(
+        { value: r, stdDev: deviation(r_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -24,8 +36,20 @@ export function cylinder_end_to_end_u(r: number, h: number, r_std_dev: number, h
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function cylinder_end_to_side_u(r: number, h: number, r_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.cylinderEndToSide({ value: r, stdDev: deviation(r_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function cylinder_end_to_side_u(
+  r: number,
+  h: number,
+  r_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.cylinderEndToSide(
+        { value: r, stdDev: deviation(r_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -37,8 +61,20 @@ export function cylinder_end_to_side_u(r: number, h: number, r_std_dev: number, 
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function cylinder_side_to_end_u(r: number, h: number, r_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.cylinderSideToEnd({ value: r, stdDev: deviation(r_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function cylinder_side_to_end_u(
+  r: number,
+  h: number,
+  r_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.cylinderSideToEnd(
+        { value: r, stdDev: deviation(r_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -50,8 +86,20 @@ export function cylinder_side_to_end_u(r: number, h: number, r_std_dev: number, 
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function cylinder_side_to_self_u(r: number, h: number, r_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.cylinderSideToSelf({ value: r, stdDev: deviation(r_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function cylinder_side_to_self_u(
+  r: number,
+  h: number,
+  r_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.cylinderSideToSelf(
+        { value: r, stdDev: deviation(r_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -65,8 +113,23 @@ export function cylinder_side_to_self_u(r: number, h: number, r_std_dev: number,
  * @param l_std_dev Standard deviation of l, in the unit of l; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function coaxial_cylinders_outer_to_inner_u(r_inner: number, r_outer: number, l: number, r_inner_std_dev: number, r_outer_std_dev: number, l_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.coaxialCylindersOuterToInner({ value: r_inner, stdDev: deviation(r_inner_std_dev) }, { value: r_outer, stdDev: deviation(r_outer_std_dev) }, { value: l, stdDev: deviation(l_std_dev) })));
+export function coaxial_cylinders_outer_to_inner_u(
+  r_inner: number,
+  r_outer: number,
+  l: number,
+  r_inner_std_dev: number,
+  r_outer_std_dev: number,
+  l_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.coaxialCylindersOuterToInner(
+        { value: r_inner, stdDev: deviation(r_inner_std_dev) },
+        { value: r_outer, stdDev: deviation(r_outer_std_dev) },
+        { value: l, stdDev: deviation(l_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -80,8 +143,23 @@ export function coaxial_cylinders_outer_to_inner_u(r_inner: number, r_outer: num
  * @param l_std_dev Standard deviation of l, in the unit of l; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function coaxial_cylinders_inner_to_outer_u(r_inner: number, r_outer: number, l: number, r_inner_std_dev: number, r_outer_std_dev: number, l_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.coaxialCylindersInnerToOuter({ value: r_inner, stdDev: deviation(r_inner_std_dev) }, { value: r_outer, stdDev: deviation(r_outer_std_dev) }, { value: l, stdDev: deviation(l_std_dev) })));
+export function coaxial_cylinders_inner_to_outer_u(
+  r_inner: number,
+  r_outer: number,
+  l: number,
+  r_inner_std_dev: number,
+  r_outer_std_dev: number,
+  l_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.coaxialCylindersInnerToOuter(
+        { value: r_inner, stdDev: deviation(r_inner_std_dev) },
+        { value: r_outer, stdDev: deviation(r_outer_std_dev) },
+        { value: l, stdDev: deviation(l_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -95,8 +173,23 @@ export function coaxial_cylinders_inner_to_outer_u(r_inner: number, r_outer: num
  * @param l_std_dev Standard deviation of l, in the unit of l; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function coaxial_cylinders_outer_to_self_u(r_inner: number, r_outer: number, l: number, r_inner_std_dev: number, r_outer_std_dev: number, l_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.coaxialCylindersOuterToSelf({ value: r_inner, stdDev: deviation(r_inner_std_dev) }, { value: r_outer, stdDev: deviation(r_outer_std_dev) }, { value: l, stdDev: deviation(l_std_dev) })));
+export function coaxial_cylinders_outer_to_self_u(
+  r_inner: number,
+  r_outer: number,
+  l: number,
+  r_inner_std_dev: number,
+  r_outer_std_dev: number,
+  l_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.coaxialCylindersOuterToSelf(
+        { value: r_inner, stdDev: deviation(r_inner_std_dev) },
+        { value: r_outer, stdDev: deviation(r_outer_std_dev) },
+        { value: l, stdDev: deviation(l_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -110,8 +203,23 @@ export function coaxial_cylinders_outer_to_self_u(r_inner: number, r_outer: numb
  * @param l_std_dev Standard deviation of l, in the unit of l; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function coaxial_cylinders_outer_to_end_u(r_inner: number, r_outer: number, l: number, r_inner_std_dev: number, r_outer_std_dev: number, l_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.coaxialCylindersOuterToEnd({ value: r_inner, stdDev: deviation(r_inner_std_dev) }, { value: r_outer, stdDev: deviation(r_outer_std_dev) }, { value: l, stdDev: deviation(l_std_dev) })));
+export function coaxial_cylinders_outer_to_end_u(
+  r_inner: number,
+  r_outer: number,
+  l: number,
+  r_inner_std_dev: number,
+  r_outer_std_dev: number,
+  l_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.coaxialCylindersOuterToEnd(
+        { value: r_inner, stdDev: deviation(r_inner_std_dev) },
+        { value: r_outer, stdDev: deviation(r_outer_std_dev) },
+        { value: l, stdDev: deviation(l_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -125,8 +233,23 @@ export function coaxial_cylinders_outer_to_end_u(r_inner: number, r_outer: numbe
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function coaxial_disks_u(r1: number, r2: number, h: number, r1_std_dev: number, r2_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.coaxialDisks({ value: r1, stdDev: deviation(r1_std_dev) }, { value: r2, stdDev: deviation(r2_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function coaxial_disks_u(
+  r1: number,
+  r2: number,
+  h: number,
+  r1_std_dev: number,
+  r2_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.coaxialDisks(
+        { value: r1, stdDev: deviation(r1_std_dev) },
+        { value: r2, stdDev: deviation(r2_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -142,8 +265,26 @@ export function coaxial_disks_u(r1: number, r2: number, h: number, r1_std_dev: n
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function disk_to_coaxial_annulus_u(r1: number, r_inner: number, r_outer: number, h: number, r1_std_dev: number, r_inner_std_dev: number, r_outer_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.diskToCoaxialAnnulus({ value: r1, stdDev: deviation(r1_std_dev) }, { value: r_inner, stdDev: deviation(r_inner_std_dev) }, { value: r_outer, stdDev: deviation(r_outer_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function disk_to_coaxial_annulus_u(
+  r1: number,
+  r_inner: number,
+  r_outer: number,
+  h: number,
+  r1_std_dev: number,
+  r_inner_std_dev: number,
+  r_outer_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.diskToCoaxialAnnulus(
+        { value: r1, stdDev: deviation(r1_std_dev) },
+        { value: r_inner, stdDev: deviation(r_inner_std_dev) },
+        { value: r_outer, stdDev: deviation(r_outer_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -159,8 +300,26 @@ export function disk_to_coaxial_annulus_u(r1: number, r_inner: number, r_outer: 
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function annulus_to_coaxial_disk_u(r_inner: number, r_outer: number, r2: number, h: number, r_inner_std_dev: number, r_outer_std_dev: number, r2_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.annulusToCoaxialDisk({ value: r_inner, stdDev: deviation(r_inner_std_dev) }, { value: r_outer, stdDev: deviation(r_outer_std_dev) }, { value: r2, stdDev: deviation(r2_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function annulus_to_coaxial_disk_u(
+  r_inner: number,
+  r_outer: number,
+  r2: number,
+  h: number,
+  r_inner_std_dev: number,
+  r_outer_std_dev: number,
+  r2_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.annulusToCoaxialDisk(
+        { value: r_inner, stdDev: deviation(r_inner_std_dev) },
+        { value: r_outer, stdDev: deviation(r_outer_std_dev) },
+        { value: r2, stdDev: deviation(r2_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -178,8 +337,29 @@ export function annulus_to_coaxial_disk_u(r_inner: number, r_outer: number, r2: 
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function annulus_to_coaxial_annulus_u(r1_inner: number, r1_outer: number, r2_inner: number, r2_outer: number, h: number, r1_inner_std_dev: number, r1_outer_std_dev: number, r2_inner_std_dev: number, r2_outer_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.annulusToCoaxialAnnulus({ value: r1_inner, stdDev: deviation(r1_inner_std_dev) }, { value: r1_outer, stdDev: deviation(r1_outer_std_dev) }, { value: r2_inner, stdDev: deviation(r2_inner_std_dev) }, { value: r2_outer, stdDev: deviation(r2_outer_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function annulus_to_coaxial_annulus_u(
+  r1_inner: number,
+  r1_outer: number,
+  r2_inner: number,
+  r2_outer: number,
+  h: number,
+  r1_inner_std_dev: number,
+  r1_outer_std_dev: number,
+  r2_inner_std_dev: number,
+  r2_outer_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.annulusToCoaxialAnnulus(
+        { value: r1_inner, stdDev: deviation(r1_inner_std_dev) },
+        { value: r1_outer, stdDev: deviation(r1_outer_std_dev) },
+        { value: r2_inner, stdDev: deviation(r2_inner_std_dev) },
+        { value: r2_outer, stdDev: deviation(r2_outer_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -193,8 +373,23 @@ export function annulus_to_coaxial_annulus_u(r1_inner: number, r1_outer: number,
  * @param c_std_dev Standard deviation of c, in the unit of c; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function element_to_parallel_rectangle_u(a: number, b: number, c: number, a_std_dev: number, b_std_dev: number, c_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.elementToParallelRectangle({ value: a, stdDev: deviation(a_std_dev) }, { value: b, stdDev: deviation(b_std_dev) }, { value: c, stdDev: deviation(c_std_dev) })));
+export function element_to_parallel_rectangle_u(
+  a: number,
+  b: number,
+  c: number,
+  a_std_dev: number,
+  b_std_dev: number,
+  c_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.elementToParallelRectangle(
+        { value: a, stdDev: deviation(a_std_dev) },
+        { value: b, stdDev: deviation(b_std_dev) },
+        { value: c, stdDev: deviation(c_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -208,8 +403,23 @@ export function element_to_parallel_rectangle_u(a: number, b: number, c: number,
  * @param c_std_dev Standard deviation of c, in the unit of c; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function element_to_perpendicular_rectangle_u(a: number, b: number, c: number, a_std_dev: number, b_std_dev: number, c_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.elementToPerpendicularRectangle({ value: a, stdDev: deviation(a_std_dev) }, { value: b, stdDev: deviation(b_std_dev) }, { value: c, stdDev: deviation(c_std_dev) })));
+export function element_to_perpendicular_rectangle_u(
+  a: number,
+  b: number,
+  c: number,
+  a_std_dev: number,
+  b_std_dev: number,
+  c_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.elementToPerpendicularRectangle(
+        { value: a, stdDev: deviation(a_std_dev) },
+        { value: b, stdDev: deviation(b_std_dev) },
+        { value: c, stdDev: deviation(c_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -221,8 +431,20 @@ export function element_to_perpendicular_rectangle_u(a: number, b: number, c: nu
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function element_to_coaxial_disk_u(r: number, h: number, r_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.elementToCoaxialDisk({ value: r, stdDev: deviation(r_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function element_to_coaxial_disk_u(
+  r: number,
+  h: number,
+  r_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.elementToCoaxialDisk(
+        { value: r, stdDev: deviation(r_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -234,8 +456,20 @@ export function element_to_coaxial_disk_u(r: number, h: number, r_std_dev: numbe
  * @param d_std_dev Standard deviation of d, in the unit of d; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function element_to_sphere_u(r: number, d: number, r_std_dev: number, d_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.elementToSphere({ value: r, stdDev: deviation(r_std_dev) }, { value: d, stdDev: deviation(d_std_dev) })));
+export function element_to_sphere_u(
+  r: number,
+  d: number,
+  r_std_dev: number,
+  d_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.elementToSphere(
+        { value: r, stdDev: deviation(r_std_dev) },
+        { value: d, stdDev: deviation(d_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -253,8 +487,29 @@ export function element_to_sphere_u(r: number, d: number, r_std_dev: number, d_s
  * @param c_std_dev Standard deviation of c, in the unit of c; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function element_to_parallel_rectangle_offset_u(x0: number, x1: number, y0: number, y1: number, c: number, x0_std_dev: number, x1_std_dev: number, y0_std_dev: number, y1_std_dev: number, c_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.elementToParallelRectangleOffset({ value: x0, stdDev: deviation(x0_std_dev) }, { value: x1, stdDev: deviation(x1_std_dev) }, { value: y0, stdDev: deviation(y0_std_dev) }, { value: y1, stdDev: deviation(y1_std_dev) }, { value: c, stdDev: deviation(c_std_dev) })));
+export function element_to_parallel_rectangle_offset_u(
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  c: number,
+  x0_std_dev: number,
+  x1_std_dev: number,
+  y0_std_dev: number,
+  y1_std_dev: number,
+  c_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.elementToParallelRectangleOffset(
+        { value: x0, stdDev: deviation(x0_std_dev) },
+        { value: x1, stdDev: deviation(x1_std_dev) },
+        { value: y0, stdDev: deviation(y0_std_dev) },
+        { value: y1, stdDev: deviation(y1_std_dev) },
+        { value: c, stdDev: deviation(c_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -272,8 +527,29 @@ export function element_to_parallel_rectangle_offset_u(x0: number, x1: number, y
  * @param z1_std_dev Standard deviation of z1, in the unit of z1; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function element_to_perpendicular_rectangle_offset_u(d: number, y0: number, y1: number, z0: number, z1: number, d_std_dev: number, y0_std_dev: number, y1_std_dev: number, z0_std_dev: number, z1_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.elementToPerpendicularRectangleOffset({ value: d, stdDev: deviation(d_std_dev) }, { value: y0, stdDev: deviation(y0_std_dev) }, { value: y1, stdDev: deviation(y1_std_dev) }, { value: z0, stdDev: deviation(z0_std_dev) }, { value: z1, stdDev: deviation(z1_std_dev) })));
+export function element_to_perpendicular_rectangle_offset_u(
+  d: number,
+  y0: number,
+  y1: number,
+  z0: number,
+  z1: number,
+  d_std_dev: number,
+  y0_std_dev: number,
+  y1_std_dev: number,
+  z0_std_dev: number,
+  z1_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.elementToPerpendicularRectangleOffset(
+        { value: d, stdDev: deviation(d_std_dev) },
+        { value: y0, stdDev: deviation(y0_std_dev) },
+        { value: y1, stdDev: deviation(y1_std_dev) },
+        { value: z0, stdDev: deviation(z0_std_dev) },
+        { value: z1, stdDev: deviation(z1_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -287,8 +563,23 @@ export function element_to_perpendicular_rectangle_offset_u(d: number, y0: numbe
  * @param e_std_dev Standard deviation of e, in the unit of e; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function element_to_parallel_disk_offset_u(r: number, h: number, e: number, r_std_dev: number, h_std_dev: number, e_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.elementToParallelDiskOffset({ value: r, stdDev: deviation(r_std_dev) }, { value: h, stdDev: deviation(h_std_dev) }, { value: e, stdDev: deviation(e_std_dev) })));
+export function element_to_parallel_disk_offset_u(
+  r: number,
+  h: number,
+  e: number,
+  r_std_dev: number,
+  h_std_dev: number,
+  e_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.elementToParallelDiskOffset(
+        { value: r, stdDev: deviation(r_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+        { value: e, stdDev: deviation(e_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -304,8 +595,26 @@ export function element_to_parallel_disk_offset_u(r: number, h: number, e: numbe
  * @param e_std_dev Standard deviation of e, in the unit of e; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function element_to_parallel_annulus_offset_u(r_inner: number, r_outer: number, h: number, e: number, r_inner_std_dev: number, r_outer_std_dev: number, h_std_dev: number, e_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.elementToParallelAnnulusOffset({ value: r_inner, stdDev: deviation(r_inner_std_dev) }, { value: r_outer, stdDev: deviation(r_outer_std_dev) }, { value: h, stdDev: deviation(h_std_dev) }, { value: e, stdDev: deviation(e_std_dev) })));
+export function element_to_parallel_annulus_offset_u(
+  r_inner: number,
+  r_outer: number,
+  h: number,
+  e: number,
+  r_inner_std_dev: number,
+  r_outer_std_dev: number,
+  h_std_dev: number,
+  e_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.elementToParallelAnnulusOffset(
+        { value: r_inner, stdDev: deviation(r_inner_std_dev) },
+        { value: r_outer, stdDev: deviation(r_outer_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+        { value: e, stdDev: deviation(e_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -319,8 +628,23 @@ export function element_to_parallel_annulus_offset_u(r_inner: number, r_outer: n
  * @param z_std_dev Standard deviation of z, in the unit of z; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function parallel_rectangles_offset_u(r1: number[][], r2: number[][], z: number, r1_std_dev: number[][], r2_std_dev: number[][], z_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.parallelRectanglesOffset(measuredList(r1, r1_std_dev), measuredList(r2, r2_std_dev), { value: z, stdDev: deviation(z_std_dev) })));
+export function parallel_rectangles_offset_u(
+  r1: number[][],
+  r2: number[][],
+  z: number,
+  r1_std_dev: number[][],
+  r2_std_dev: number[][],
+  z_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.parallelRectanglesOffset(
+        measuredList(r1, r1_std_dev),
+        measuredList(r2, r2_std_dev),
+        { value: z, stdDev: deviation(z_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -334,8 +658,23 @@ export function parallel_rectangles_offset_u(r1: number[][], r2: number[][], z: 
  * @param c_std_dev Standard deviation of c, in the unit of c; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function parallel_rectangles_u(a: number, b: number, c: number, a_std_dev: number, b_std_dev: number, c_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.parallelRectangles({ value: a, stdDev: deviation(a_std_dev) }, { value: b, stdDev: deviation(b_std_dev) }, { value: c, stdDev: deviation(c_std_dev) })));
+export function parallel_rectangles_u(
+  a: number,
+  b: number,
+  c: number,
+  a_std_dev: number,
+  b_std_dev: number,
+  c_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.parallelRectangles(
+        { value: a, stdDev: deviation(a_std_dev) },
+        { value: b, stdDev: deviation(b_std_dev) },
+        { value: c, stdDev: deviation(c_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -349,8 +688,23 @@ export function parallel_rectangles_u(a: number, b: number, c: number, a_std_dev
  * @param l_std_dev Standard deviation of l, in the unit of l; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function perpendicular_rectangles_u(w: number, h: number, l: number, w_std_dev: number, h_std_dev: number, l_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.perpendicularRectangles({ value: w, stdDev: deviation(w_std_dev) }, { value: h, stdDev: deviation(h_std_dev) }, { value: l, stdDev: deviation(l_std_dev) })));
+export function perpendicular_rectangles_u(
+  w: number,
+  h: number,
+  l: number,
+  w_std_dev: number,
+  h_std_dev: number,
+  l_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.perpendicularRectangles(
+        { value: w, stdDev: deviation(w_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+        { value: l, stdDev: deviation(l_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -364,8 +718,23 @@ export function perpendicular_rectangles_u(w: number, h: number, l: number, w_st
  * @param a2_std_dev Standard deviation of a2, in the unit of a2; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function reciprocity_u(f12: number, a1: number, a2: number, f12_std_dev: number, a1_std_dev: number, a2_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.reciprocity({ value: f12, stdDev: deviation(f12_std_dev) }, { value: a1, stdDev: deviation(a1_std_dev) }, { value: a2, stdDev: deviation(a2_std_dev) })));
+export function reciprocity_u(
+  f12: number,
+  a1: number,
+  a2: number,
+  f12_std_dev: number,
+  a1_std_dev: number,
+  a2_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.reciprocity(
+        { value: f12, stdDev: deviation(f12_std_dev) },
+        { value: a1, stdDev: deviation(a1_std_dev) },
+        { value: a2, stdDev: deviation(a2_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -383,8 +752,29 @@ export function reciprocity_u(f12: number, a1: number, a2: number, f12_std_dev: 
  * @param f12_std_dev Standard deviation of f12, in the unit of f12; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function two_surface_exchange_u(e1: number, e2: number, a1: number, a2: number, f12: number, e1_std_dev: number, e2_std_dev: number, a1_std_dev: number, a2_std_dev: number, f12_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.twoSurfaceExchange({ value: e1, stdDev: deviation(e1_std_dev) }, { value: e2, stdDev: deviation(e2_std_dev) }, { value: a1, stdDev: deviation(a1_std_dev) }, { value: a2, stdDev: deviation(a2_std_dev) }, { value: f12, stdDev: deviation(f12_std_dev) })));
+export function two_surface_exchange_u(
+  e1: number,
+  e2: number,
+  a1: number,
+  a2: number,
+  f12: number,
+  e1_std_dev: number,
+  e2_std_dev: number,
+  a1_std_dev: number,
+  a2_std_dev: number,
+  f12_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.twoSurfaceExchange(
+        { value: e1, stdDev: deviation(e1_std_dev) },
+        { value: e2, stdDev: deviation(e2_std_dev) },
+        { value: a1, stdDev: deviation(a1_std_dev) },
+        { value: a2, stdDev: deviation(a2_std_dev) },
+        { value: f12, stdDev: deviation(f12_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -402,8 +792,29 @@ export function two_surface_exchange_u(e1: number, e2: number, a1: number, a2: n
  * @param f12_std_dev Standard deviation of f12, in the unit of f12; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function reradiating_exchange_u(e1: number, e2: number, a1: number, a2: number, f12: number, e1_std_dev: number, e2_std_dev: number, a1_std_dev: number, a2_std_dev: number, f12_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.reradiatingExchange({ value: e1, stdDev: deviation(e1_std_dev) }, { value: e2, stdDev: deviation(e2_std_dev) }, { value: a1, stdDev: deviation(a1_std_dev) }, { value: a2, stdDev: deviation(a2_std_dev) }, { value: f12, stdDev: deviation(f12_std_dev) })));
+export function reradiating_exchange_u(
+  e1: number,
+  e2: number,
+  a1: number,
+  a2: number,
+  f12: number,
+  e1_std_dev: number,
+  e2_std_dev: number,
+  a1_std_dev: number,
+  a2_std_dev: number,
+  f12_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.reradiatingExchange(
+        { value: e1, stdDev: deviation(e1_std_dev) },
+        { value: e2, stdDev: deviation(e2_std_dev) },
+        { value: a1, stdDev: deviation(a1_std_dev) },
+        { value: a2, stdDev: deviation(a2_std_dev) },
+        { value: f12, stdDev: deviation(f12_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -418,8 +829,25 @@ export function reradiating_exchange_u(e1: number, e2: number, a1: number, a2: n
  * @param e_shield_std_dev Standard deviation of e_shield, in the unit of e_shield; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function shielded_plates_exchange_u(e1: number, e2: number, e_shield: number, shields: number, e1_std_dev: number, e2_std_dev: number, e_shield_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.shieldedPlatesExchange({ value: e1, stdDev: deviation(e1_std_dev) }, { value: e2, stdDev: deviation(e2_std_dev) }, { value: e_shield, stdDev: deviation(e_shield_std_dev) }, shields)));
+export function shielded_plates_exchange_u(
+  e1: number,
+  e2: number,
+  e_shield: number,
+  shields: number,
+  e1_std_dev: number,
+  e2_std_dev: number,
+  e_shield_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.shieldedPlatesExchange(
+        { value: e1, stdDev: deviation(e1_std_dev) },
+        { value: e2, stdDev: deviation(e2_std_dev) },
+        { value: e_shield, stdDev: deviation(e_shield_std_dev) },
+        shields,
+      ),
+    ),
+  );
 }
 
 /**
@@ -431,8 +859,20 @@ export function shielded_plates_exchange_u(e1: number, e2: number, e_shield: num
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function sphere_to_coaxial_disk_u(r: number, h: number, r_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.sphereToCoaxialDisk({ value: r, stdDev: deviation(r_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function sphere_to_coaxial_disk_u(
+  r: number,
+  h: number,
+  r_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.sphereToCoaxialDisk(
+        { value: r, stdDev: deviation(r_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -446,8 +886,23 @@ export function sphere_to_coaxial_disk_u(r: number, h: number, r_std_dev: number
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function sphere_to_rectangle_corner_u(a: number, b: number, h: number, a_std_dev: number, b_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.sphereToRectangleCorner({ value: a, stdDev: deviation(a_std_dev) }, { value: b, stdDev: deviation(b_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function sphere_to_rectangle_corner_u(
+  a: number,
+  b: number,
+  h: number,
+  a_std_dev: number,
+  b_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.sphereToRectangleCorner(
+        { value: a, stdDev: deviation(a_std_dev) },
+        { value: b, stdDev: deviation(b_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -459,8 +914,20 @@ export function sphere_to_rectangle_corner_u(a: number, b: number, h: number, a_
  * @param r_outer_std_dev Standard deviation of r_outer, in the unit of r_outer; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function concentric_spheres_u(r_inner: number, r_outer: number, r_inner_std_dev: number, r_outer_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.concentricSpheres({ value: r_inner, stdDev: deviation(r_inner_std_dev) }, { value: r_outer, stdDev: deviation(r_outer_std_dev) })));
+export function concentric_spheres_u(
+  r_inner: number,
+  r_outer: number,
+  r_inner_std_dev: number,
+  r_outer_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.concentricSpheres(
+        { value: r_inner, stdDev: deviation(r_inner_std_dev) },
+        { value: r_outer, stdDev: deviation(r_outer_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -478,8 +945,29 @@ export function concentric_spheres_u(r_inner: number, r_outer: number, r_inner_s
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function sphere_to_parallel_rectangle_offset_u(x0: number, x1: number, y0: number, y1: number, h: number, x0_std_dev: number, x1_std_dev: number, y0_std_dev: number, y1_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.sphereToParallelRectangleOffset({ value: x0, stdDev: deviation(x0_std_dev) }, { value: x1, stdDev: deviation(x1_std_dev) }, { value: y0, stdDev: deviation(y0_std_dev) }, { value: y1, stdDev: deviation(y1_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function sphere_to_parallel_rectangle_offset_u(
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  h: number,
+  x0_std_dev: number,
+  x1_std_dev: number,
+  y0_std_dev: number,
+  y1_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.sphereToParallelRectangleOffset(
+        { value: x0, stdDev: deviation(x0_std_dev) },
+        { value: x1, stdDev: deviation(x1_std_dev) },
+        { value: y0, stdDev: deviation(y0_std_dev) },
+        { value: y1, stdDev: deviation(y1_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -493,8 +981,23 @@ export function sphere_to_parallel_rectangle_offset_u(x0: number, x1: number, y0
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function sphere_to_coaxial_annulus_u(r_inner: number, r_outer: number, h: number, r_inner_std_dev: number, r_outer_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.sphereToCoaxialAnnulus({ value: r_inner, stdDev: deviation(r_inner_std_dev) }, { value: r_outer, stdDev: deviation(r_outer_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function sphere_to_coaxial_annulus_u(
+  r_inner: number,
+  r_outer: number,
+  h: number,
+  r_inner_std_dev: number,
+  r_outer_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.sphereToCoaxialAnnulus(
+        { value: r_inner, stdDev: deviation(r_inner_std_dev) },
+        { value: r_outer, stdDev: deviation(r_outer_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -508,8 +1011,23 @@ export function sphere_to_coaxial_annulus_u(r_inner: number, r_outer: number, h:
  * @param w1_std_dev Standard deviation of w1, in the unit of w1; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function crossed_strings_u(crossed: number, uncrossed: number, w1: number, crossed_std_dev: number, uncrossed_std_dev: number, w1_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.crossedStrings({ value: crossed, stdDev: deviation(crossed_std_dev) }, { value: uncrossed, stdDev: deviation(uncrossed_std_dev) }, { value: w1, stdDev: deviation(w1_std_dev) })));
+export function crossed_strings_u(
+  crossed: number,
+  uncrossed: number,
+  w1: number,
+  crossed_std_dev: number,
+  uncrossed_std_dev: number,
+  w1_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.crossedStrings(
+        { value: crossed, stdDev: deviation(crossed_std_dev) },
+        { value: uncrossed, stdDev: deviation(uncrossed_std_dev) },
+        { value: w1, stdDev: deviation(w1_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -521,8 +1039,20 @@ export function crossed_strings_u(crossed: number, uncrossed: number, w1: number
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function parallel_strips_u(w: number, h: number, w_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.parallelStrips({ value: w, stdDev: deviation(w_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function parallel_strips_u(
+  w: number,
+  h: number,
+  w_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.parallelStrips(
+        { value: w, stdDev: deviation(w_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -536,8 +1066,23 @@ export function parallel_strips_u(w: number, h: number, w_std_dev: number, h_std
  * @param angle_std_dev Standard deviation of angle, in the unit of angle; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function strips_common_edge_u(w1: number, w2: number, angle: number, w1_std_dev: number, w2_std_dev: number, angle_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.stripsCommonEdge({ value: w1, stdDev: deviation(w1_std_dev) }, { value: w2, stdDev: deviation(w2_std_dev) }, { value: angle, stdDev: deviation(angle_std_dev) })));
+export function strips_common_edge_u(
+  w1: number,
+  w2: number,
+  angle: number,
+  w1_std_dev: number,
+  w2_std_dev: number,
+  angle_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.stripsCommonEdge(
+        { value: w1, stdDev: deviation(w1_std_dev) },
+        { value: w2, stdDev: deviation(w2_std_dev) },
+        { value: angle, stdDev: deviation(angle_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -553,8 +1098,26 @@ export function strips_common_edge_u(w1: number, w2: number, angle: number, w1_s
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function parallel_strips_offset_u(w1: number, w2: number, s: number, h: number, w1_std_dev: number, w2_std_dev: number, s_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.parallelStripsOffset({ value: w1, stdDev: deviation(w1_std_dev) }, { value: w2, stdDev: deviation(w2_std_dev) }, { value: s, stdDev: deviation(s_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function parallel_strips_offset_u(
+  w1: number,
+  w2: number,
+  s: number,
+  h: number,
+  w1_std_dev: number,
+  w2_std_dev: number,
+  s_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.parallelStripsOffset(
+        { value: w1, stdDev: deviation(w1_std_dev) },
+        { value: w2, stdDev: deviation(w2_std_dev) },
+        { value: s, stdDev: deviation(s_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -566,8 +1129,20 @@ export function parallel_strips_offset_u(w1: number, w2: number, s: number, h: n
  * @param d_std_dev Standard deviation of d, in the unit of d; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function parallel_cylinders_u(r: number, d: number, r_std_dev: number, d_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.parallelCylinders({ value: r, stdDev: deviation(r_std_dev) }, { value: d, stdDev: deviation(d_std_dev) })));
+export function parallel_cylinders_u(
+  r: number,
+  d: number,
+  r_std_dev: number,
+  d_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.parallelCylinders(
+        { value: r, stdDev: deviation(r_std_dev) },
+        { value: d, stdDev: deviation(d_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -579,8 +1154,20 @@ export function parallel_cylinders_u(r: number, d: number, r_std_dev: number, d_
  * @param r_outer_std_dev Standard deviation of r_outer, in the unit of r_outer; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function concentric_cylinders_u(r_inner: number, r_outer: number, r_inner_std_dev: number, r_outer_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.concentricCylinders({ value: r_inner, stdDev: deviation(r_inner_std_dev) }, { value: r_outer, stdDev: deviation(r_outer_std_dev) })));
+export function concentric_cylinders_u(
+  r_inner: number,
+  r_outer: number,
+  r_inner_std_dev: number,
+  r_outer_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.concentricCylinders(
+        { value: r_inner, stdDev: deviation(r_inner_std_dev) },
+        { value: r_outer, stdDev: deviation(r_outer_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -592,8 +1179,20 @@ export function concentric_cylinders_u(r_inner: number, r_outer: number, r_inner
  * @param s_std_dev Standard deviation of s, in the unit of s; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function plane_to_tube_row_u(d: number, s: number, d_std_dev: number, s_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.planeToTubeRow({ value: d, stdDev: deviation(d_std_dev) }, { value: s, stdDev: deviation(s_std_dev) })));
+export function plane_to_tube_row_u(
+  d: number,
+  s: number,
+  d_std_dev: number,
+  s_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.planeToTubeRow(
+        { value: d, stdDev: deviation(d_std_dev) },
+        { value: s, stdDev: deviation(s_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -609,8 +1208,26 @@ export function plane_to_tube_row_u(d: number, s: number, d_std_dev: number, s_s
  * @param c_std_dev Standard deviation of c, in the unit of c; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function strip_to_cylinder_u(r: number, b1: number, b2: number, c: number, r_std_dev: number, b1_std_dev: number, b2_std_dev: number, c_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.stripToCylinder({ value: r, stdDev: deviation(r_std_dev) }, { value: b1, stdDev: deviation(b1_std_dev) }, { value: b2, stdDev: deviation(b2_std_dev) }, { value: c, stdDev: deviation(c_std_dev) })));
+export function strip_to_cylinder_u(
+  r: number,
+  b1: number,
+  b2: number,
+  c: number,
+  r_std_dev: number,
+  b1_std_dev: number,
+  b2_std_dev: number,
+  c_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.stripToCylinder(
+        { value: r, stdDev: deviation(r_std_dev) },
+        { value: b1, stdDev: deviation(b1_std_dev) },
+        { value: b2, stdDev: deviation(b2_std_dev) },
+        { value: c, stdDev: deviation(c_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -624,8 +1241,23 @@ export function strip_to_cylinder_u(r: number, b1: number, b2: number, c: number
  * @param d_std_dev Standard deviation of d, in the unit of d; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function parallel_cylinders_unequal_u(r1: number, r2: number, d: number, r1_std_dev: number, r2_std_dev: number, d_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.parallelCylindersUnequal({ value: r1, stdDev: deviation(r1_std_dev) }, { value: r2, stdDev: deviation(r2_std_dev) }, { value: d, stdDev: deviation(d_std_dev) })));
+export function parallel_cylinders_unequal_u(
+  r1: number,
+  r2: number,
+  d: number,
+  r1_std_dev: number,
+  r2_std_dev: number,
+  d_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.parallelCylindersUnequal(
+        { value: r1, stdDev: deviation(r1_std_dev) },
+        { value: r2, stdDev: deviation(r2_std_dev) },
+        { value: d, stdDev: deviation(d_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -636,7 +1268,11 @@ export function parallel_cylinders_unequal_u(r1: number, r2: number, d: number, 
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
 export function cone_lateral_to_base_u(half_angle: number, half_angle_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.coneLateralToBase({ value: half_angle, stdDev: deviation(half_angle_std_dev) })));
+  return call(() =>
+    uncertainRow(
+      engine().f64.coneLateralToBase({ value: half_angle, stdDev: deviation(half_angle_std_dev) }),
+    ),
+  );
 }
 
 /**
@@ -647,7 +1283,14 @@ export function cone_lateral_to_base_u(half_angle: number, half_angle_std_dev: n
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
 export function cone_lateral_to_lateral_u(half_angle: number, half_angle_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.coneLateralToLateral({ value: half_angle, stdDev: deviation(half_angle_std_dev) })));
+  return call(() =>
+    uncertainRow(
+      engine().f64.coneLateralToLateral({
+        value: half_angle,
+        stdDev: deviation(half_angle_std_dev),
+      }),
+    ),
+  );
 }
 
 /**
@@ -661,8 +1304,23 @@ export function cone_lateral_to_lateral_u(half_angle: number, half_angle_std_dev
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function frustum_end_to_lateral_u(r_end: number, r_other: number, h: number, r_end_std_dev: number, r_other_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.frustumEndToLateral({ value: r_end, stdDev: deviation(r_end_std_dev) }, { value: r_other, stdDev: deviation(r_other_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function frustum_end_to_lateral_u(
+  r_end: number,
+  r_other: number,
+  h: number,
+  r_end_std_dev: number,
+  r_other_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.frustumEndToLateral(
+        { value: r_end, stdDev: deviation(r_end_std_dev) },
+        { value: r_other, stdDev: deviation(r_other_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -676,8 +1334,23 @@ export function frustum_end_to_lateral_u(r_end: number, r_other: number, h: numb
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function frustum_lateral_to_end_u(r_end: number, r_other: number, h: number, r_end_std_dev: number, r_other_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.frustumLateralToEnd({ value: r_end, stdDev: deviation(r_end_std_dev) }, { value: r_other, stdDev: deviation(r_other_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function frustum_lateral_to_end_u(
+  r_end: number,
+  r_other: number,
+  h: number,
+  r_end_std_dev: number,
+  r_other_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.frustumLateralToEnd(
+        { value: r_end, stdDev: deviation(r_end_std_dev) },
+        { value: r_other, stdDev: deviation(r_other_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 /**
@@ -691,8 +1364,23 @@ export function frustum_lateral_to_end_u(r_end: number, r_other: number, h: numb
  * @param h_std_dev Standard deviation of h, in the unit of h; empty counts as 0.
  * @returns Row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export function frustum_lateral_to_lateral_u(r1: number, r2: number, h: number, r1_std_dev: number, r2_std_dev: number, h_std_dev: number): Cells {
-  return call(() => uncertainRow(engine().f64.frustumLateralToLateral({ value: r1, stdDev: deviation(r1_std_dev) }, { value: r2, stdDev: deviation(r2_std_dev) }, { value: h, stdDev: deviation(h_std_dev) })));
+export function frustum_lateral_to_lateral_u(
+  r1: number,
+  r2: number,
+  h: number,
+  r1_std_dev: number,
+  r2_std_dev: number,
+  h_std_dev: number,
+): Cells {
+  return call(() =>
+    uncertainRow(
+      engine().f64.frustumLateralToLateral(
+        { value: r1, stdDev: deviation(r1_std_dev) },
+        { value: r2, stdDev: deviation(r2_std_dev) },
+        { value: h, stdDev: deviation(h_std_dev) },
+      ),
+    ),
+  );
 }
 
 export const associations_u = {
