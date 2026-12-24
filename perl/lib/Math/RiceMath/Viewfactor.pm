@@ -95,7 +95,7 @@ for my $row (@functions) {
         no strict 'refs';
         *{$name} = sub {
             croak "$name expects: $arguments" if @_ != @args;
-            return Math::RiceMath::Viewfactor::Uncertain::call( $ffi, $kind_name, $base, $suffix, \@args, \@_ )
+            return Math::RiceMath::Viewfactor::Uncertain::call( $ffi, $kind_name, [ $base, $suffix ], \@args, \@_ )
                 if $maybe && Math::RiceMath::Viewfactor::Uncertain::wanted( \@args, \@_ );
             my @values = prepare_values( \@args, \@_ );
             if ($rectangle) {

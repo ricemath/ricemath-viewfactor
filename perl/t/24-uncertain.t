@@ -2,6 +2,7 @@ package main;
 
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use FindBin qw($Bin);
 use lib "$Bin/lib";
@@ -15,7 +16,10 @@ Math::RiceMath::Viewfactor->import;
 my $root = "$Bin/../..";
 my $shields = 2;    # the shielded plates rows of the reference use 2 shields
 
-sub rec { return { value => $_[0], std_dev => $_[1] }; }
+sub rec {
+    my ( $value, $std_dev ) = @_;
+    return { value => $value, std_dev => $std_dev };
+}
 
 sub close_to {
     my ( $got, $want ) = @_;
@@ -23,7 +27,7 @@ sub close_to {
 }
 
 sub call_args {
-    my ( $name, $rec, @n ) = @_;    # $rec: array of [value, std_dev] or plain numbers
+    my ( $name, $rec ) = @_;    # $rec: array of [value, std_dev] or plain numbers
     my @in = map { ref $_ ? rec(@{$_}) : $_ } @{$rec};
     if ( $name =~ /rectangles_offset\z/msx ) {
         my @k = qw(x0 x1 y0 y1);
@@ -37,18 +41,18 @@ sub call_args {
 
 sub plain_call {
     my ( $name, @x ) = @_;
-    no strict 'refs';
-    return &{ "Math::RiceMath::Viewfactor::$name" }( call_args( $name, \@x ) );
+    my $code = Math::RiceMath::Viewfactor->can($name);
+    return $code->( call_args( $name, \@x ) );
 }
 
 sub uncertain_call {
     my ( $name, @pairs ) = @_;
-    no strict 'refs';
-    return &{ "Math::RiceMath::Viewfactor::$name" }( call_args( $name, \@pairs ) );
+    my $code = Math::RiceMath::Viewfactor->can($name);
+    return $code->( call_args( $name, \@pairs ) );
 }
 
 my @rows;
-open my $fh, '<', "$root/tests/data/uncertain_reference.tsv" or die "reference: $!";
+open my $fh, '<', "$root/tests/data/uncertain_reference.tsv" or croak "reference: $!";
 my $header = <$fh>;
 while ( my $line = <$fh> ) {
     chomp $line;
@@ -119,3 +123,5 @@ subtest 'no wrong uncertainty at a jump' => sub {
 };
 
 done_testing;
+
+1;

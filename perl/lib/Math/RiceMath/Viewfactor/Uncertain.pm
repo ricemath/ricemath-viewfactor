@@ -69,7 +69,8 @@ sub function_for {
 
 # The call with uncertain inputs: one propagate call of the C library.
 sub call {
-    my ( $ffi, $kind_name, $name, $suffix, $args, $values ) = @_;
+    my ( $ffi, $kind_name, $call_info, $args, $values ) = @_;
+    my ( $name, $suffix ) = @{$call_info};
     my %in = ( labels => [], x => [], u => [] );
     my @shields;
     for my $i ( 0 .. $#{$args} ) {
