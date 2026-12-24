@@ -16,7 +16,9 @@ PACKAGE = Path(__file__).resolve().parents[1]
 ROOT = PACKAGE.parent
 README = (PACKAGE / "README.md").read_text(encoding="utf-8")
 STUB = ast.parse((PACKAGE / "pyrmathviewfactor/__init__.pyi").read_text(encoding="utf-8"))
-FUNCTIONS = [node for node in STUB.body if isinstance(node, ast.FunctionDef)]
+FUNCTIONS = [
+    node for node in STUB.body if isinstance(node, ast.FunctionDef) and not node.decorator_list
+]
 SECTIONS = dict(re.findall(r"^### (\w+)\n(.*?)(?=^#{1,3} |\Z)", README, re.MULTILINE | re.DOTALL))
 BLOCKS = re.findall(
     r"^```python\n(.*?)^```\n(.*?)(?=^```python|\Z)", README, re.MULTILINE | re.DOTALL
