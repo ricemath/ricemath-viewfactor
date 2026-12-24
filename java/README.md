@@ -568,6 +568,8 @@ available: true
 - Each function has a `Propagate` method, for example `parallelRectanglesPropagate(double[] value, double[] stdDev, double[] corr)`. The array `corr` is a row-major correlation matrix with one row and one column for each input, or `null` when the inputs are independent.
 - `stdDev` has the unit of its input. For a temperature it is a difference of temperature, not a temperature.
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
+
 ## Release notes
 
 - The package gives 50 methods over the C library, for `double` and, where the library has it, for `float`.

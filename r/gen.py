@@ -679,7 +679,10 @@ def make_readme(
         "```r\n"
         "cylinder_end_to_end(1.0, 2.5)  # plain call: a number\n"
         "cylinder_end_to_end(1.0, h)    # uncertain call: an `uncertain` result\n"
-        "```\n\n"),
+        "```\n\n"
+        "The [guide for numbers with an uncertainty]"
+        "(https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/"
+        "numbers-with-an-uncertainty.md) shows the same example in each language.\n\n"),
         "## Functions\n\nEach function takes numbers and gives one number.\n\n",
     ]
     for name in names:

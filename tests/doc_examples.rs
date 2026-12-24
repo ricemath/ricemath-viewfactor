@@ -68,6 +68,10 @@ fn readme_and_guide_links_resolve() {
                 assert!(root.join(local).is_file(), "{}: {target}", path.display());
                 continue;
             }
+            if file == "https://justanyone.com" {
+                // The page footer that tools/check_pages.py requires.
+                continue;
+            }
             if file.starts_with("https://") {
                 assert!(
                     path.ends_with("README.md"),

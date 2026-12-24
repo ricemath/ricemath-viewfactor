@@ -40,6 +40,8 @@ These task groups follow the [README](../../README.md) order. Use one consistent
 | Reverse F12 to F21, reciprocity, area ratio? | `reciprocity` | [Enclosure relations](reciprocity-and-summation-rule.md) |
 | Missing enclosure factor, sum to one, self-view? | `summation_remainder` | [Enclosure relations](reciprocity-and-summation-rule.md) |
 
+If your inputs are measured and you want the `+/-` of the result, read [Numbers with an uncertainty](numbers-with-an-uncertainty.md) after you can use the plain calls.
+
 For input domains, errors and measured fixture accuracy, read the selected guide.
 The [README function table](../../README.md#functions-find-a-view-factor-for-your-geometry) gives units and argument summaries.
 The [validation report](../validation-report.json) and [design plan](../../PLAN.md) describe validation and release scope.

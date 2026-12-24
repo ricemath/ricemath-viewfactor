@@ -1391,6 +1391,8 @@ A cell holds one number, so the same name cannot return a value and a standard d
 
 Not in this version, because they have no uncertain form: `VIEWFACTOR.PERPENDICULAR_RECTANGLES_OFFSET`, `VIEWFACTOR.SUMMATION_REMAINDER`, `VIEWFACTOR.GRAY_ENCLOSURE_HEAT_FLOWS` and `VIEWFACTOR.SPHERE_TO_TRIANGLE`. A function that Excel does not have today has no `_U` form either.
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
+
 ## Errors
 
 A function gives an error in the cell. Hover over the cell to read the message. It names the argument and the reason.
