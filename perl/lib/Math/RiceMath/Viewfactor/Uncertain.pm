@@ -71,8 +71,8 @@ sub function_for {
 # The call with uncertain inputs: one propagate call of the C library.
 sub call {
     my ( $ffi, $kind_name, $call_info, $args, $values ) = @_;
-    my ( $name, $suffix ) = @{$call_info};
-    my ( $in, $shields ) = collect_inputs( $name, $args, $values );
+    my ( $name, $suffix )                               = @{$call_info};
+    my ( $in, $shields )                                = collect_inputs( $name, $args, $values );
     my %in      = %{$in};
     my @shields = @{$shields};
     return finish_call( $ffi, $kind_name, [ $name, $suffix ], \%in, \@shields );
@@ -110,8 +110,8 @@ sub finish_call {
     my ( $name, $suffix ) = @{$call_info};
     my %in      = %{$in};
     my @shields = @{$shields};
-    my $count = @{ $in{x} };
-    my $call  = eval { function_for( $ffi, $name, $suffix, scalar @shields ) }
+    my $count   = @{ $in{x} };
+    my $call    = eval { function_for( $ffi, $name, $suffix, scalar @shields ) }
         or croak "$name has no uncertain form in the C library";
     my ( $value, $std, $note, $detail )
         = ( 0, 0, 0, Math::RiceMath::Viewfactor::FFI::Detail->new() );
