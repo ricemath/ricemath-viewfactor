@@ -22,7 +22,12 @@ const char *const registered_names[] = {
 #undef UDF
 };
 const size_t registered_count = sizeof(registered_names)/sizeof(registered_names[0]);
-static unsigned int registrations[sizeof(registered_names)/sizeof(registered_names[0])];
+static const char *const uncertain_names[] = {
+#define UDFU(name, id, shape, kind, help) #name,
+#include "udf_u_list.h"
+#undef UDFU
+};
+static unsigned int registrations[sizeof(registered_names)/sizeof(registered_names[0]) + sizeof(uncertain_names)/sizeof(uncertain_names[0])];
 static int reject_registration;
 int reject_coercion;
 void check(int condition, const char *message) {
@@ -36,6 +41,15 @@ static int text_is(const XLOPER12 *value, const char *text) {
         if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; }
     }
     return 1;
+}
+static void check_argument_names(const XLOPER12 *operand, const char *shape) {
+    char argument_names[32] = {0};
+    const size_t count = strlen(shape);
+    for (size_t j = 0; j < count; ++j) {
+        argument_names[2 * j] = (char)('a' + (int)j);
+        if (j + 1 < count) { argument_names[2 * j + 1] = ','; }
+    }
+    check(text_is(operand, argument_names), "argument order");
 }
 __declspec(dllexport) int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **args);
 int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **args) {
@@ -53,6 +67,9 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
 #define UDF(name, id, shape, help) {"VIEWFACTOR." #id, "xll_" #name, #shape, help},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(name, id, shape, kind, help) {"VIEWFACTOR." #id, "xll_" #name "_u", #shape, help},
+#include "udf_u_list.h"
+#undef UDFU
     };
     unsigned int matched = 0;
     for (uint64_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
@@ -62,8 +79,7 @@ int __stdcall MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 *
             char signature[16]; (void)snprintf(signature,sizeof(signature),"Q%s$",rows[i].shape);
             for (uint64_t j = 0; signature[j] != 0; ++j) { if (signature[j] == 'I') { signature[j] = 'B'; } }
             check(text_is(args[2], signature), "thread safe type text");
-            const char *const argument_names[] = {"", "a", "a,b", "a,b,c", "a,b,c,d", "a,b,c,d,e", "a,b,c,d,e,f", "a,b,c,d,e,f,g"};
-            check(text_is(args[4], argument_names[strlen(rows[i].shape)]), "argument order");
+            check_argument_names(args[4], rows[i].shape);
             check(text_is(args[9], rows[i].help), "function help");
         }
     }
@@ -116,6 +132,7 @@ int main(int argc, char **argv) {
     }
     test_udf(library, "xll_cylinder_end_to_end", rm_viewfactor_cylinder_end_to_end);
     edge_cases(library);
+    test_uncertain(library);
     coverage();
     test_docs(library);
     replay(library, argv[2]);

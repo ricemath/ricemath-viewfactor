@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/viewfactor.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import { uncertainFunctions } from "./uncertain.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: (...args: never[]) => unknown): void;
@@ -58,6 +59,7 @@ export const associations = {
   FRUSTUM_END_TO_LATERAL: functions.frustum_end_to_lateral,
   FRUSTUM_LATERAL_TO_END: functions.frustum_lateral_to_end,
   FRUSTUM_LATERAL_TO_LATERAL: functions.frustum_lateral_to_lateral,
+  ...uncertainFunctions(),
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_viewfactor_wasm.wasm", import.meta.url));

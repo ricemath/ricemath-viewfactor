@@ -27,7 +27,7 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "Excel type tag offset");
 _Static_assert(sizeof(XLOPER12) == 32, "Excel operand size");
 enum { xltypeNum = 1, xltypeStr = 2, xltypeBool = 4, xltypeErr = 16,
        xltypeMulti = 64, xltypeMissing = 128, xltypeNil = 256,
-       xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
+       xlerrNA = 42, xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
 typedef int (WINAPI *ExcelCallback)(int, XLOPER12 *, int, XLOPER12 **);

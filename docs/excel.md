@@ -1323,6 +1323,74 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
 
 - **Method:** It uses summation: one minus the view factors to the two ends.
 
+## Numbers with an uncertainty
+
+Use this section only when you measured an input and want its uncertainty in the result. Existing formulas do not change: the name, the arguments and the result of every function above stay as they are.
+
+A cell holds one number, so the same name cannot return a value and a standard deviation. Each function above has a sibling with `_U` at the end. Give the inputs in the same order as the plain function, then one standard deviation for each input in the same order (the unit of the input). The result is a row of three cells: value, std_dev and note. Select three cells and enter the formula as an array formula, or let Excel spill it.
+
+| Plain formula | Formula with uncertainty |
+| --- | --- |
+| `=VIEWFACTOR.CYLINDER_END_TO_END(1,2)` | `=VIEWFACTOR.CYLINDER_END_TO_END_U(1,2,0.01,0.02)` |
+
+- The value in the first cell has the same bits as the plain result.
+- An empty standard deviation cell counts as 0 (an exact input). If all are 0, std_dev is 0.
+- The note cell is empty. If an input is within 2 standard deviations of its limit, it holds the text `near_limit: <input>`; the result is complete.
+- An output that is unavailable has `#N/A` in the first two cells and the reason in the note cell.
+- A negative, infinite or NaN standard deviation gives `#VALUE!` with a text that names `std_dev`. A nominal value outside its range gives `#NUM!`, as in the plain call.
+- The inputs count as independent. A count, such as `shields`, has no standard deviation argument.
+
+| Function | Plain function |
+| --- | --- |
+| `VIEWFACTOR.CYLINDER_END_TO_END_U` | [`VIEWFACTOR.CYLINDER_END_TO_END`](#viewfactorcylinder_end_to_end) with a standard deviation for each input |
+| `VIEWFACTOR.CYLINDER_END_TO_SIDE_U` | [`VIEWFACTOR.CYLINDER_END_TO_SIDE`](#viewfactorcylinder_end_to_side) with a standard deviation for each input |
+| `VIEWFACTOR.CYLINDER_SIDE_TO_END_U` | [`VIEWFACTOR.CYLINDER_SIDE_TO_END`](#viewfactorcylinder_side_to_end) with a standard deviation for each input |
+| `VIEWFACTOR.CYLINDER_SIDE_TO_SELF_U` | [`VIEWFACTOR.CYLINDER_SIDE_TO_SELF`](#viewfactorcylinder_side_to_self) with a standard deviation for each input |
+| `VIEWFACTOR.COAXIAL_CYLINDERS_OUTER_TO_INNER_U` | [`VIEWFACTOR.COAXIAL_CYLINDERS_OUTER_TO_INNER`](#viewfactorcoaxial_cylinders_outer_to_inner) with a standard deviation for each input |
+| `VIEWFACTOR.COAXIAL_CYLINDERS_INNER_TO_OUTER_U` | [`VIEWFACTOR.COAXIAL_CYLINDERS_INNER_TO_OUTER`](#viewfactorcoaxial_cylinders_inner_to_outer) with a standard deviation for each input |
+| `VIEWFACTOR.COAXIAL_CYLINDERS_OUTER_TO_SELF_U` | [`VIEWFACTOR.COAXIAL_CYLINDERS_OUTER_TO_SELF`](#viewfactorcoaxial_cylinders_outer_to_self) with a standard deviation for each input |
+| `VIEWFACTOR.COAXIAL_CYLINDERS_OUTER_TO_END_U` | [`VIEWFACTOR.COAXIAL_CYLINDERS_OUTER_TO_END`](#viewfactorcoaxial_cylinders_outer_to_end) with a standard deviation for each input |
+| `VIEWFACTOR.COAXIAL_DISKS_U` | [`VIEWFACTOR.COAXIAL_DISKS`](#viewfactorcoaxial_disks) with a standard deviation for each input |
+| `VIEWFACTOR.DISK_TO_COAXIAL_ANNULUS_U` | [`VIEWFACTOR.DISK_TO_COAXIAL_ANNULUS`](#viewfactordisk_to_coaxial_annulus) with a standard deviation for each input |
+| `VIEWFACTOR.ANNULUS_TO_COAXIAL_DISK_U` | [`VIEWFACTOR.ANNULUS_TO_COAXIAL_DISK`](#viewfactorannulus_to_coaxial_disk) with a standard deviation for each input |
+| `VIEWFACTOR.ANNULUS_TO_COAXIAL_ANNULUS_U` | [`VIEWFACTOR.ANNULUS_TO_COAXIAL_ANNULUS`](#viewfactorannulus_to_coaxial_annulus) with a standard deviation for each input |
+| `VIEWFACTOR.ELEMENT_TO_PARALLEL_RECTANGLE_U` | [`VIEWFACTOR.ELEMENT_TO_PARALLEL_RECTANGLE`](#viewfactorelement_to_parallel_rectangle) with a standard deviation for each input |
+| `VIEWFACTOR.ELEMENT_TO_PERPENDICULAR_RECTANGLE_U` | [`VIEWFACTOR.ELEMENT_TO_PERPENDICULAR_RECTANGLE`](#viewfactorelement_to_perpendicular_rectangle) with a standard deviation for each input |
+| `VIEWFACTOR.ELEMENT_TO_COAXIAL_DISK_U` | [`VIEWFACTOR.ELEMENT_TO_COAXIAL_DISK`](#viewfactorelement_to_coaxial_disk) with a standard deviation for each input |
+| `VIEWFACTOR.ELEMENT_TO_SPHERE_U` | [`VIEWFACTOR.ELEMENT_TO_SPHERE`](#viewfactorelement_to_sphere) with a standard deviation for each input |
+| `VIEWFACTOR.ELEMENT_TO_PARALLEL_RECTANGLE_OFFSET_U` | [`VIEWFACTOR.ELEMENT_TO_PARALLEL_RECTANGLE_OFFSET`](#viewfactorelement_to_parallel_rectangle_offset) with a standard deviation for each input |
+| `VIEWFACTOR.ELEMENT_TO_PERPENDICULAR_RECTANGLE_OFFSET_U` | [`VIEWFACTOR.ELEMENT_TO_PERPENDICULAR_RECTANGLE_OFFSET`](#viewfactorelement_to_perpendicular_rectangle_offset) with a standard deviation for each input |
+| `VIEWFACTOR.ELEMENT_TO_PARALLEL_DISK_OFFSET_U` | [`VIEWFACTOR.ELEMENT_TO_PARALLEL_DISK_OFFSET`](#viewfactorelement_to_parallel_disk_offset) with a standard deviation for each input |
+| `VIEWFACTOR.ELEMENT_TO_PARALLEL_ANNULUS_OFFSET_U` | [`VIEWFACTOR.ELEMENT_TO_PARALLEL_ANNULUS_OFFSET`](#viewfactorelement_to_parallel_annulus_offset) with a standard deviation for each input |
+| `VIEWFACTOR.PARALLEL_RECTANGLES_OFFSET_U` | [`VIEWFACTOR.PARALLEL_RECTANGLES_OFFSET`](#viewfactorparallel_rectangles_offset) with a standard deviation for each input |
+| `VIEWFACTOR.PARALLEL_RECTANGLES_U` | [`VIEWFACTOR.PARALLEL_RECTANGLES`](#viewfactorparallel_rectangles) with a standard deviation for each input |
+| `VIEWFACTOR.PERPENDICULAR_RECTANGLES_U` | [`VIEWFACTOR.PERPENDICULAR_RECTANGLES`](#viewfactorperpendicular_rectangles) with a standard deviation for each input |
+| `VIEWFACTOR.RECIPROCITY_U` | [`VIEWFACTOR.RECIPROCITY`](#viewfactorreciprocity) with a standard deviation for each input |
+| `VIEWFACTOR.TWO_SURFACE_EXCHANGE_U` | [`VIEWFACTOR.TWO_SURFACE_EXCHANGE`](#viewfactortwo_surface_exchange) with a standard deviation for each input |
+| `VIEWFACTOR.RERADIATING_EXCHANGE_U` | [`VIEWFACTOR.RERADIATING_EXCHANGE`](#viewfactorreradiating_exchange) with a standard deviation for each input |
+| `VIEWFACTOR.SHIELDED_PLATES_EXCHANGE_U` | [`VIEWFACTOR.SHIELDED_PLATES_EXCHANGE`](#viewfactorshielded_plates_exchange) with a standard deviation for each input |
+| `VIEWFACTOR.SPHERE_TO_COAXIAL_DISK_U` | [`VIEWFACTOR.SPHERE_TO_COAXIAL_DISK`](#viewfactorsphere_to_coaxial_disk) with a standard deviation for each input |
+| `VIEWFACTOR.SPHERE_TO_RECTANGLE_CORNER_U` | [`VIEWFACTOR.SPHERE_TO_RECTANGLE_CORNER`](#viewfactorsphere_to_rectangle_corner) with a standard deviation for each input |
+| `VIEWFACTOR.CONCENTRIC_SPHERES_U` | [`VIEWFACTOR.CONCENTRIC_SPHERES`](#viewfactorconcentric_spheres) with a standard deviation for each input |
+| `VIEWFACTOR.SPHERE_TO_PARALLEL_RECTANGLE_OFFSET_U` | [`VIEWFACTOR.SPHERE_TO_PARALLEL_RECTANGLE_OFFSET`](#viewfactorsphere_to_parallel_rectangle_offset) with a standard deviation for each input |
+| `VIEWFACTOR.SPHERE_TO_COAXIAL_ANNULUS_U` | [`VIEWFACTOR.SPHERE_TO_COAXIAL_ANNULUS`](#viewfactorsphere_to_coaxial_annulus) with a standard deviation for each input |
+| `VIEWFACTOR.CROSSED_STRINGS_U` | [`VIEWFACTOR.CROSSED_STRINGS`](#viewfactorcrossed_strings) with a standard deviation for each input |
+| `VIEWFACTOR.PARALLEL_STRIPS_U` | [`VIEWFACTOR.PARALLEL_STRIPS`](#viewfactorparallel_strips) with a standard deviation for each input |
+| `VIEWFACTOR.STRIPS_COMMON_EDGE_U` | [`VIEWFACTOR.STRIPS_COMMON_EDGE`](#viewfactorstrips_common_edge) with a standard deviation for each input |
+| `VIEWFACTOR.PARALLEL_STRIPS_OFFSET_U` | [`VIEWFACTOR.PARALLEL_STRIPS_OFFSET`](#viewfactorparallel_strips_offset) with a standard deviation for each input |
+| `VIEWFACTOR.PARALLEL_CYLINDERS_U` | [`VIEWFACTOR.PARALLEL_CYLINDERS`](#viewfactorparallel_cylinders) with a standard deviation for each input |
+| `VIEWFACTOR.CONCENTRIC_CYLINDERS_U` | [`VIEWFACTOR.CONCENTRIC_CYLINDERS`](#viewfactorconcentric_cylinders) with a standard deviation for each input |
+| `VIEWFACTOR.PLANE_TO_TUBE_ROW_U` | [`VIEWFACTOR.PLANE_TO_TUBE_ROW`](#viewfactorplane_to_tube_row) with a standard deviation for each input |
+| `VIEWFACTOR.STRIP_TO_CYLINDER_U` | [`VIEWFACTOR.STRIP_TO_CYLINDER`](#viewfactorstrip_to_cylinder) with a standard deviation for each input |
+| `VIEWFACTOR.PARALLEL_CYLINDERS_UNEQUAL_U` | [`VIEWFACTOR.PARALLEL_CYLINDERS_UNEQUAL`](#viewfactorparallel_cylinders_unequal) with a standard deviation for each input |
+| `VIEWFACTOR.CONE_LATERAL_TO_BASE_U` | [`VIEWFACTOR.CONE_LATERAL_TO_BASE`](#viewfactorcone_lateral_to_base) with a standard deviation for each input |
+| `VIEWFACTOR.CONE_LATERAL_TO_LATERAL_U` | [`VIEWFACTOR.CONE_LATERAL_TO_LATERAL`](#viewfactorcone_lateral_to_lateral) with a standard deviation for each input |
+| `VIEWFACTOR.FRUSTUM_END_TO_LATERAL_U` | [`VIEWFACTOR.FRUSTUM_END_TO_LATERAL`](#viewfactorfrustum_end_to_lateral) with a standard deviation for each input |
+| `VIEWFACTOR.FRUSTUM_LATERAL_TO_END_U` | [`VIEWFACTOR.FRUSTUM_LATERAL_TO_END`](#viewfactorfrustum_lateral_to_end) with a standard deviation for each input |
+| `VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL_U` | [`VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL`](#viewfactorfrustum_lateral_to_lateral) with a standard deviation for each input |
+
+Not in this version, because they have no uncertain form: `VIEWFACTOR.PERPENDICULAR_RECTANGLES_OFFSET`, `VIEWFACTOR.SUMMATION_REMAINDER`, `VIEWFACTOR.GRAY_ENCLOSURE_HEAT_FLOWS` and `VIEWFACTOR.SPHERE_TO_TRIANGLE`. A function that Excel does not have today has no `_U` form either.
+
 ## Errors
 
 A function gives an error in the cell. Hover over the cell to read the message. It names the argument and the reason.

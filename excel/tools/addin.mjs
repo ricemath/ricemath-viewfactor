@@ -48,6 +48,30 @@ function metadata() {
       `${file}: unsupported custom function declaration`,
     );
   }
+  // One _U function beside each plain function that has a row in the reference table: the inputs,
+  // then one standard deviation for each measured input; the result is a row of three cells.
+  const reference = new Set(
+    [...read("excel/src/uncertain_table.ts").matchAll(/\["(\w+)_U"/g)].map((m) => m[1]),
+  );
+  for (const f of [...functions]) {
+    if (!reference.has(f.id)) continue;
+    const measured = f.parameters.filter((p) => p.name !== "shields");
+    functions.push({
+      id: `${f.id}_U`,
+      name: `${f.id}_U`,
+      description: `${f.description} With standard deviations: one row, value, std_dev, note.`,
+      parameters: [
+        ...f.parameters,
+        ...measured.map((p) => ({
+          name: `${p.name}_std_dev`,
+          description: `Standard deviation of ${p.name}, in its unit; empty counts as 0.`,
+          type: "number",
+          dimensionality: p.dimensionality,
+        })),
+      ],
+      result: { type: "any", dimensionality: "matrix" },
+    });
+  }
   requireThat(
     new Set(functions.map((f) => f.id)).size === functions.length,
     "Duplicate function id",

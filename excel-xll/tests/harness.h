@@ -21,6 +21,9 @@ void replay(HMODULE library, const char *path);
 void coverage(void);
 void edge_cases(HMODULE library);
 
+/* uncertain.c */
+void test_uncertain(HMODULE library);
+
 /* docs.c */
 void test_docs(HMODULE library);
 #endif

@@ -9,6 +9,9 @@ static const char *const documented_ids[] = {
 #define UDF(name, id, shape, help) "| `VIEWFACTOR." #id "` |",
 #include "udf_list.h"
 #undef UDF
+#define UDFU(name, id, shape, kind, help) "| `VIEWFACTOR." #id "` |",
+#include "udf_u_list.h"
+#undef UDFU
 };
 static int example_line(HMODULE library, const char *procedure, const char *formula,
                         double first, double second, int numeric, char *line, size_t capacity) {
