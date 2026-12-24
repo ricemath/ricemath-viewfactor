@@ -72,8 +72,17 @@ sub function_for {
 sub call {
     my ( $ffi, $kind_name, $call_info, $args, $values ) = @_;
     my ( $name, $suffix ) = @{$call_info};
+    my ( $in, $shields ) = collect_inputs( $name, $args, $values );
+    my %in      = %{$in};
+    my @shields = @{$shields};
+    return finish_call( $ffi, $kind_name, [ $name, $suffix ], \%in, \@shields );
+}
+
+# Walk the arguments of the plain call and gather the inputs of the propagate call.
+sub collect_inputs {
+    my ( $name, $args, $values ) = @_;
     my $rectangle = $name =~ /rectangles_offset/msx;
-    my %in = ( labels => [], x => [], u => [] );
+    my %in        = ( labels => [], x => [], u => [] );
     my @shields;
     for my $i ( 0 .. $#{$args} ) {
         my ( $arg, $v ) = ( $args->[$i], $values->[$i] );
@@ -92,6 +101,15 @@ sub call {
         }
         else { add_input( \%in, $arg, $v ); }
     }
+    return ( \%in, \@shields );
+}
+
+# The one propagate call and the reading of its result.
+sub finish_call {
+    my ( $ffi, $kind_name, $call_info, $in, $shields ) = @_;
+    my ( $name, $suffix ) = @{$call_info};
+    my %in      = %{$in};
+    my @shields = @{$shields};
     my $count = @{ $in{x} };
     my $call  = eval { function_for( $ffi, $name, $suffix, scalar @shields ) }
         or croak "$name has no uncertain form in the C library";
