@@ -90,11 +90,18 @@ unsafe fn run<T: Float, const N: usize>(
     let code = unsafe { go(&io, 0, names, plain, f) };
     if code == 0 {
         // SAFETY: out is non-null; the caller guarantees one aligned write.
-        unsafe { out.write(CmOut { value: v, std_dev: s, note }) };
+        unsafe {
+            out.write(CmOut {
+                value: v,
+                std_dev: s,
+                note,
+            })
+        };
         return write_detail(EMPTY_DETAIL, detail);
     }
-    if local.field.starts_with(&[b's' as _, b't' as _, b'd' as _, b'_' as _, b'd' as _, b'e' as _, b'v' as _, 0])
-        && local.set & RM_VIEWFACTOR_DETAIL_INDEX != 0
+    if local.field.starts_with(&[
+        b's' as _, b't' as _, b'd' as _, b'_' as _, b'd' as _, b'e' as _, b'v' as _, 0,
+    ]) && local.set & RM_VIEWFACTOR_DETAIL_INDEX != 0
     {
         // A bad std_dev: report it at the plain argument of that input.
         if let Some(k) = usize::try_from(local.index).ok().and_then(|i| pos.get(i)) {
@@ -109,10 +116,27 @@ unsafe fn run<T: Float, const N: usize>(
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_reciprocity_u(f12: Cm<f64>, a1: Cm<f64>, a2: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_reciprocity_u(
+    f12: Cm<f64>,
+    a1: Cm<f64>,
+    a2: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [f12, a1, a2];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["f12", "a1", "a2"], &["f12", "a1", "a2"], |x, u, c| ricemath_viewfactor::relations::reciprocity_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["f12", "a1", "a2"],
+            &["f12", "a1", "a2"],
+            |x, u, c| ricemath_viewfactor::relations::reciprocity_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -120,10 +144,27 @@ pub unsafe extern "C" fn rm_viewfactor_reciprocity_u(f12: Cm<f64>, a1: Cm<f64>, 
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_reciprocity_f32_u(f12: Cm<f32>, a1: Cm<f32>, a2: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_reciprocity_f32_u(
+    f12: Cm<f32>,
+    a1: Cm<f32>,
+    a2: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [f12, a1, a2];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["f12", "a1", "a2"], &["f12", "a1", "a2"], |x, u, c| ricemath_viewfactor::relations::reciprocity_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["f12", "a1", "a2"],
+            &["f12", "a1", "a2"],
+            |x, u, c| ricemath_viewfactor::relations::reciprocity_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -131,10 +172,27 @@ pub unsafe extern "C" fn rm_viewfactor_reciprocity_f32_u(f12: Cm<f32>, a1: Cm<f3
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_u(a: Cm<f64>, b: Cm<f64>, c: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_u(
+    a: Cm<f64>,
+    b: Cm<f64>,
+    c: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [a, b, c];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["a", "b", "c"], &["a", "b", "c"], |x, u, c| ricemath_viewfactor::rectangle_pairs::parallel_rectangles_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["a", "b", "c"],
+            &["a", "b", "c"],
+            |x, u, c| ricemath_viewfactor::rectangle_pairs::parallel_rectangles_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -142,10 +200,27 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_u(a: Cm<f64>, b: Cm<f
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_f32_u(a: Cm<f32>, b: Cm<f32>, c: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_f32_u(
+    a: Cm<f32>,
+    b: Cm<f32>,
+    c: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [a, b, c];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["a", "b", "c"], &["a", "b", "c"], |x, u, c| ricemath_viewfactor::rectangle_pairs::parallel_rectangles_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["a", "b", "c"],
+            &["a", "b", "c"],
+            |x, u, c| ricemath_viewfactor::rectangle_pairs::parallel_rectangles_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -153,10 +228,29 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_f32_u(a: Cm<f32>, b: 
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_u(w: Cm<f64>, h: Cm<f64>, l: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_u(
+    w: Cm<f64>,
+    h: Cm<f64>,
+    l: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [w, h, l];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["w", "h", "l"], &["w", "h", "l"], |x, u, c| ricemath_viewfactor::rectangle_pairs::perpendicular_rectangles_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["w", "h", "l"],
+            &["w", "h", "l"],
+            |x, u, c| {
+                ricemath_viewfactor::rectangle_pairs::perpendicular_rectangles_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -164,10 +258,29 @@ pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_u(w: Cm<f64>, h:
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_f32_u(w: Cm<f32>, h: Cm<f32>, l: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_f32_u(
+    w: Cm<f32>,
+    h: Cm<f32>,
+    l: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [w, h, l];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["w", "h", "l"], &["w", "h", "l"], |x, u, c| ricemath_viewfactor::rectangle_pairs::perpendicular_rectangles_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["w", "h", "l"],
+            &["w", "h", "l"],
+            |x, u, c| {
+                ricemath_viewfactor::rectangle_pairs::perpendicular_rectangles_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -175,10 +288,27 @@ pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_f32_u(w: Cm<f32>
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_coaxial_disks_u(r1: Cm<f64>, r2: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_coaxial_disks_u(
+    r1: Cm<f64>,
+    r2: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r1, r2, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r1", "r2", "h"], &["r1", "r2", "h"], |x, u, c| ricemath_viewfactor::disk_pairs::coaxial_disks_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r1", "r2", "h"],
+            &["r1", "r2", "h"],
+            |x, u, c| ricemath_viewfactor::disk_pairs::coaxial_disks_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -186,10 +316,27 @@ pub unsafe extern "C" fn rm_viewfactor_coaxial_disks_u(r1: Cm<f64>, r2: Cm<f64>,
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_coaxial_disks_f32_u(r1: Cm<f32>, r2: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_coaxial_disks_f32_u(
+    r1: Cm<f32>,
+    r2: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r1, r2, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r1", "r2", "h"], &["r1", "r2", "h"], |x, u, c| ricemath_viewfactor::disk_pairs::coaxial_disks_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r1", "r2", "h"],
+            &["r1", "r2", "h"],
+            |x, u, c| ricemath_viewfactor::disk_pairs::coaxial_disks_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -197,10 +344,28 @@ pub unsafe extern "C" fn rm_viewfactor_coaxial_disks_f32_u(r1: Cm<f32>, r2: Cm<f
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_disk_to_coaxial_annulus_u(r1: Cm<f64>, r_inner: Cm<f64>, r_outer: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_disk_to_coaxial_annulus_u(
+    r1: Cm<f64>,
+    r_inner: Cm<f64>,
+    r_outer: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r1, r_inner, r_outer, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3], 4, out, detail, &["r1", "r_inner", "r_outer", "h"], &["r1", "r_inner", "r_outer", "h"], |x, u, c| ricemath_viewfactor::disk_pairs::disk_to_coaxial_annulus_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3],
+            4,
+            out,
+            detail,
+            &["r1", "r_inner", "r_outer", "h"],
+            &["r1", "r_inner", "r_outer", "h"],
+            |x, u, c| ricemath_viewfactor::disk_pairs::disk_to_coaxial_annulus_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -208,10 +373,28 @@ pub unsafe extern "C" fn rm_viewfactor_disk_to_coaxial_annulus_u(r1: Cm<f64>, r_
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_disk_to_coaxial_annulus_f32_u(r1: Cm<f32>, r_inner: Cm<f32>, r_outer: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_disk_to_coaxial_annulus_f32_u(
+    r1: Cm<f32>,
+    r_inner: Cm<f32>,
+    r_outer: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r1, r_inner, r_outer, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3], 4, out, detail, &["r1", "r_inner", "r_outer", "h"], &["r1", "r_inner", "r_outer", "h"], |x, u, c| ricemath_viewfactor::disk_pairs::disk_to_coaxial_annulus_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3],
+            4,
+            out,
+            detail,
+            &["r1", "r_inner", "r_outer", "h"],
+            &["r1", "r_inner", "r_outer", "h"],
+            |x, u, c| ricemath_viewfactor::disk_pairs::disk_to_coaxial_annulus_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -219,10 +402,28 @@ pub unsafe extern "C" fn rm_viewfactor_disk_to_coaxial_annulus_f32_u(r1: Cm<f32>
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_cylinder_end_to_end_u(r: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_cylinder_end_to_end_u(
+    r: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "h"], &["r", "h"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_end_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "h"],
+            &["r", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_end_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -230,10 +431,28 @@ pub unsafe extern "C" fn rm_viewfactor_cylinder_end_to_end_u(r: Cm<f64>, h: Cm<f
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_cylinder_end_to_end_f32_u(r: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_cylinder_end_to_end_f32_u(
+    r: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "h"], &["r", "h"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_end_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "h"],
+            &["r", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_end_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -241,10 +460,28 @@ pub unsafe extern "C" fn rm_viewfactor_cylinder_end_to_end_f32_u(r: Cm<f32>, h: 
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_cylinder_end_to_side_u(r: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_cylinder_end_to_side_u(
+    r: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "h"], &["r", "h"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_side_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "h"],
+            &["r", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_side_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -252,10 +489,28 @@ pub unsafe extern "C" fn rm_viewfactor_cylinder_end_to_side_u(r: Cm<f64>, h: Cm<
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_cylinder_end_to_side_f32_u(r: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_cylinder_end_to_side_f32_u(
+    r: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "h"], &["r", "h"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_side_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "h"],
+            &["r", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_side_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -263,10 +518,28 @@ pub unsafe extern "C" fn rm_viewfactor_cylinder_end_to_side_f32_u(r: Cm<f32>, h:
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_cylinder_side_to_end_u(r: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_cylinder_side_to_end_u(
+    r: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "h"], &["r", "h"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_end_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "h"],
+            &["r", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_end_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -274,10 +547,28 @@ pub unsafe extern "C" fn rm_viewfactor_cylinder_side_to_end_u(r: Cm<f64>, h: Cm<
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_cylinder_side_to_end_f32_u(r: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_cylinder_side_to_end_f32_u(
+    r: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "h"], &["r", "h"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_end_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "h"],
+            &["r", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_end_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -285,10 +576,28 @@ pub unsafe extern "C" fn rm_viewfactor_cylinder_side_to_end_f32_u(r: Cm<f32>, h:
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_cylinder_side_to_self_u(r: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_cylinder_side_to_self_u(
+    r: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "h"], &["r", "h"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_self_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "h"],
+            &["r", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_self_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -296,10 +605,28 @@ pub unsafe extern "C" fn rm_viewfactor_cylinder_side_to_self_u(r: Cm<f64>, h: Cm
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_cylinder_side_to_self_f32_u(r: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_cylinder_side_to_self_f32_u(
+    r: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "h"], &["r", "h"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_self_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "h"],
+            &["r", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_self_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -307,10 +634,26 @@ pub unsafe extern "C" fn rm_viewfactor_cylinder_side_to_self_f32_u(r: Cm<f32>, h
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_sphere_to_coaxial_disk_u(r: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_sphere_to_coaxial_disk_u(
+    r: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "h"], &["r", "h"], |x, u, c| ricemath_viewfactor::sphere_views::sphere_to_coaxial_disk_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "h"],
+            &["r", "h"],
+            |x, u, c| ricemath_viewfactor::sphere_views::sphere_to_coaxial_disk_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -318,10 +661,26 @@ pub unsafe extern "C" fn rm_viewfactor_sphere_to_coaxial_disk_u(r: Cm<f64>, h: C
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_sphere_to_coaxial_disk_f32_u(r: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_sphere_to_coaxial_disk_f32_u(
+    r: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "h"], &["r", "h"], |x, u, c| ricemath_viewfactor::sphere_views::sphere_to_coaxial_disk_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "h"],
+            &["r", "h"],
+            |x, u, c| ricemath_viewfactor::sphere_views::sphere_to_coaxial_disk_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -329,10 +688,29 @@ pub unsafe extern "C" fn rm_viewfactor_sphere_to_coaxial_disk_f32_u(r: Cm<f32>, 
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_sphere_to_rectangle_corner_u(a: Cm<f64>, b: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_sphere_to_rectangle_corner_u(
+    a: Cm<f64>,
+    b: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [a, b, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["a", "b", "h"], &["a", "b", "h"], |x, u, c| ricemath_viewfactor::sphere_views::sphere_to_rectangle_corner_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["a", "b", "h"],
+            &["a", "b", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::sphere_views::sphere_to_rectangle_corner_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -340,10 +718,29 @@ pub unsafe extern "C" fn rm_viewfactor_sphere_to_rectangle_corner_u(a: Cm<f64>, 
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_sphere_to_rectangle_corner_f32_u(a: Cm<f32>, b: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_sphere_to_rectangle_corner_f32_u(
+    a: Cm<f32>,
+    b: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [a, b, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["a", "b", "h"], &["a", "b", "h"], |x, u, c| ricemath_viewfactor::sphere_views::sphere_to_rectangle_corner_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["a", "b", "h"],
+            &["a", "b", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::sphere_views::sphere_to_rectangle_corner_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -351,10 +748,26 @@ pub unsafe extern "C" fn rm_viewfactor_sphere_to_rectangle_corner_f32_u(a: Cm<f3
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_concentric_spheres_u(r_inner: Cm<f64>, r_outer: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_concentric_spheres_u(
+    r_inner: Cm<f64>,
+    r_outer: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r_inner", "r_outer"], &["r_inner", "r_outer"], |x, u, c| ricemath_viewfactor::sphere_views::concentric_spheres_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r_inner", "r_outer"],
+            &["r_inner", "r_outer"],
+            |x, u, c| ricemath_viewfactor::sphere_views::concentric_spheres_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -362,10 +775,26 @@ pub unsafe extern "C" fn rm_viewfactor_concentric_spheres_u(r_inner: Cm<f64>, r_
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_concentric_spheres_f32_u(r_inner: Cm<f32>, r_outer: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_concentric_spheres_f32_u(
+    r_inner: Cm<f32>,
+    r_outer: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r_inner", "r_outer"], &["r_inner", "r_outer"], |x, u, c| ricemath_viewfactor::sphere_views::concentric_spheres_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r_inner", "r_outer"],
+            &["r_inner", "r_outer"],
+            |x, u, c| ricemath_viewfactor::sphere_views::concentric_spheres_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -373,10 +802,27 @@ pub unsafe extern "C" fn rm_viewfactor_concentric_spheres_f32_u(r_inner: Cm<f32>
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_crossed_strings_u(crossed: Cm<f64>, uncrossed: Cm<f64>, w1: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_crossed_strings_u(
+    crossed: Cm<f64>,
+    uncrossed: Cm<f64>,
+    w1: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [crossed, uncrossed, w1];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["crossed", "uncrossed", "w1"], &["crossed", "uncrossed", "w1"], |x, u, c| ricemath_viewfactor::strips_2d::crossed_strings_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["crossed", "uncrossed", "w1"],
+            &["crossed", "uncrossed", "w1"],
+            |x, u, c| ricemath_viewfactor::strips_2d::crossed_strings_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -384,10 +830,27 @@ pub unsafe extern "C" fn rm_viewfactor_crossed_strings_u(crossed: Cm<f64>, uncro
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_crossed_strings_f32_u(crossed: Cm<f32>, uncrossed: Cm<f32>, w1: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_crossed_strings_f32_u(
+    crossed: Cm<f32>,
+    uncrossed: Cm<f32>,
+    w1: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [crossed, uncrossed, w1];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["crossed", "uncrossed", "w1"], &["crossed", "uncrossed", "w1"], |x, u, c| ricemath_viewfactor::strips_2d::crossed_strings_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["crossed", "uncrossed", "w1"],
+            &["crossed", "uncrossed", "w1"],
+            |x, u, c| ricemath_viewfactor::strips_2d::crossed_strings_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -395,10 +858,26 @@ pub unsafe extern "C" fn rm_viewfactor_crossed_strings_f32_u(crossed: Cm<f32>, u
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_strips_u(w: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_parallel_strips_u(
+    w: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [w, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["w", "h"], &["w", "h"], |x, u, c| ricemath_viewfactor::strips_2d::parallel_strips_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["w", "h"],
+            &["w", "h"],
+            |x, u, c| ricemath_viewfactor::strips_2d::parallel_strips_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -406,10 +885,26 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_strips_u(w: Cm<f64>, h: Cm<f64>,
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_strips_f32_u(w: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_parallel_strips_f32_u(
+    w: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [w, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["w", "h"], &["w", "h"], |x, u, c| ricemath_viewfactor::strips_2d::parallel_strips_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["w", "h"],
+            &["w", "h"],
+            |x, u, c| ricemath_viewfactor::strips_2d::parallel_strips_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -417,10 +912,27 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_strips_f32_u(w: Cm<f32>, h: Cm<f
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_strips_common_edge_u(w1: Cm<f64>, w2: Cm<f64>, angle: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_strips_common_edge_u(
+    w1: Cm<f64>,
+    w2: Cm<f64>,
+    angle: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [w1, w2, angle];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["w1", "w2", "angle"], &["w1", "w2", "angle"], |x, u, c| ricemath_viewfactor::strips_2d::strips_common_edge_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["w1", "w2", "angle"],
+            &["w1", "w2", "angle"],
+            |x, u, c| ricemath_viewfactor::strips_2d::strips_common_edge_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -428,10 +940,27 @@ pub unsafe extern "C" fn rm_viewfactor_strips_common_edge_u(w1: Cm<f64>, w2: Cm<
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_strips_common_edge_f32_u(w1: Cm<f32>, w2: Cm<f32>, angle: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_strips_common_edge_f32_u(
+    w1: Cm<f32>,
+    w2: Cm<f32>,
+    angle: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [w1, w2, angle];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["w1", "w2", "angle"], &["w1", "w2", "angle"], |x, u, c| ricemath_viewfactor::strips_2d::strips_common_edge_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["w1", "w2", "angle"],
+            &["w1", "w2", "angle"],
+            |x, u, c| ricemath_viewfactor::strips_2d::strips_common_edge_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -439,10 +968,28 @@ pub unsafe extern "C" fn rm_viewfactor_strips_common_edge_f32_u(w1: Cm<f32>, w2:
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_strips_offset_u(w1: Cm<f64>, w2: Cm<f64>, s: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_parallel_strips_offset_u(
+    w1: Cm<f64>,
+    w2: Cm<f64>,
+    s: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [w1, w2, s, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3], 4, out, detail, &["w1", "w2", "s", "h"], &["w1", "w2", "s", "h"], |x, u, c| ricemath_viewfactor::strips_2d::parallel_strips_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3],
+            4,
+            out,
+            detail,
+            &["w1", "w2", "s", "h"],
+            &["w1", "w2", "s", "h"],
+            |x, u, c| ricemath_viewfactor::strips_2d::parallel_strips_offset_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -450,10 +997,28 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_strips_offset_u(w1: Cm<f64>, w2:
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_strips_offset_f32_u(w1: Cm<f32>, w2: Cm<f32>, s: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_parallel_strips_offset_f32_u(
+    w1: Cm<f32>,
+    w2: Cm<f32>,
+    s: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [w1, w2, s, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3], 4, out, detail, &["w1", "w2", "s", "h"], &["w1", "w2", "s", "h"], |x, u, c| ricemath_viewfactor::strips_2d::parallel_strips_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3],
+            4,
+            out,
+            detail,
+            &["w1", "w2", "s", "h"],
+            &["w1", "w2", "s", "h"],
+            |x, u, c| ricemath_viewfactor::strips_2d::parallel_strips_offset_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -461,10 +1026,26 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_strips_offset_f32_u(w1: Cm<f32>,
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_cylinders_u(r: Cm<f64>, d: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_parallel_cylinders_u(
+    r: Cm<f64>,
+    d: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, d];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "d"], &["r", "d"], |x, u, c| ricemath_viewfactor::tubes_2d::parallel_cylinders_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "d"],
+            &["r", "d"],
+            |x, u, c| ricemath_viewfactor::tubes_2d::parallel_cylinders_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -472,10 +1053,26 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_cylinders_u(r: Cm<f64>, d: Cm<f6
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_cylinders_f32_u(r: Cm<f32>, d: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_parallel_cylinders_f32_u(
+    r: Cm<f32>,
+    d: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, d];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "d"], &["r", "d"], |x, u, c| ricemath_viewfactor::tubes_2d::parallel_cylinders_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "d"],
+            &["r", "d"],
+            |x, u, c| ricemath_viewfactor::tubes_2d::parallel_cylinders_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -483,10 +1080,26 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_cylinders_f32_u(r: Cm<f32>, d: C
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_concentric_cylinders_u(r_inner: Cm<f64>, r_outer: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_concentric_cylinders_u(
+    r_inner: Cm<f64>,
+    r_outer: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r_inner", "r_outer"], &["r_inner", "r_outer"], |x, u, c| ricemath_viewfactor::tubes_2d::concentric_cylinders_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r_inner", "r_outer"],
+            &["r_inner", "r_outer"],
+            |x, u, c| ricemath_viewfactor::tubes_2d::concentric_cylinders_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -494,10 +1107,26 @@ pub unsafe extern "C" fn rm_viewfactor_concentric_cylinders_u(r_inner: Cm<f64>, 
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_concentric_cylinders_f32_u(r_inner: Cm<f32>, r_outer: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_concentric_cylinders_f32_u(
+    r_inner: Cm<f32>,
+    r_outer: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r_inner", "r_outer"], &["r_inner", "r_outer"], |x, u, c| ricemath_viewfactor::tubes_2d::concentric_cylinders_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r_inner", "r_outer"],
+            &["r_inner", "r_outer"],
+            |x, u, c| ricemath_viewfactor::tubes_2d::concentric_cylinders_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -505,10 +1134,26 @@ pub unsafe extern "C" fn rm_viewfactor_concentric_cylinders_f32_u(r_inner: Cm<f3
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_plane_to_tube_row_u(d: Cm<f64>, s: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_plane_to_tube_row_u(
+    d: Cm<f64>,
+    s: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [d, s];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["d", "s"], &["d", "s"], |x, u, c| ricemath_viewfactor::tubes_2d::plane_to_tube_row_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["d", "s"],
+            &["d", "s"],
+            |x, u, c| ricemath_viewfactor::tubes_2d::plane_to_tube_row_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -516,10 +1161,26 @@ pub unsafe extern "C" fn rm_viewfactor_plane_to_tube_row_u(d: Cm<f64>, s: Cm<f64
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_plane_to_tube_row_f32_u(d: Cm<f32>, s: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_plane_to_tube_row_f32_u(
+    d: Cm<f32>,
+    s: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [d, s];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["d", "s"], &["d", "s"], |x, u, c| ricemath_viewfactor::tubes_2d::plane_to_tube_row_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["d", "s"],
+            &["d", "s"],
+            |x, u, c| ricemath_viewfactor::tubes_2d::plane_to_tube_row_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -527,10 +1188,28 @@ pub unsafe extern "C" fn rm_viewfactor_plane_to_tube_row_f32_u(d: Cm<f32>, s: Cm
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_strip_to_cylinder_u(r: Cm<f64>, b1: Cm<f64>, b2: Cm<f64>, c: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_strip_to_cylinder_u(
+    r: Cm<f64>,
+    b1: Cm<f64>,
+    b2: Cm<f64>,
+    c: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, b1, b2, c];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3], 4, out, detail, &["r", "b1", "b2", "c"], &["r", "b1", "b2", "c"], |x, u, c| ricemath_viewfactor::tubes_2d::strip_to_cylinder_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3],
+            4,
+            out,
+            detail,
+            &["r", "b1", "b2", "c"],
+            &["r", "b1", "b2", "c"],
+            |x, u, c| ricemath_viewfactor::tubes_2d::strip_to_cylinder_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -538,10 +1217,28 @@ pub unsafe extern "C" fn rm_viewfactor_strip_to_cylinder_u(r: Cm<f64>, b1: Cm<f6
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_strip_to_cylinder_f32_u(r: Cm<f32>, b1: Cm<f32>, b2: Cm<f32>, c: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_strip_to_cylinder_f32_u(
+    r: Cm<f32>,
+    b1: Cm<f32>,
+    b2: Cm<f32>,
+    c: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, b1, b2, c];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3], 4, out, detail, &["r", "b1", "b2", "c"], &["r", "b1", "b2", "c"], |x, u, c| ricemath_viewfactor::tubes_2d::strip_to_cylinder_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3],
+            4,
+            out,
+            detail,
+            &["r", "b1", "b2", "c"],
+            &["r", "b1", "b2", "c"],
+            |x, u, c| ricemath_viewfactor::tubes_2d::strip_to_cylinder_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -549,10 +1246,29 @@ pub unsafe extern "C" fn rm_viewfactor_strip_to_cylinder_f32_u(r: Cm<f32>, b1: C
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_rectangle_u(a: Cm<f64>, b: Cm<f64>, c: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_rectangle_u(
+    a: Cm<f64>,
+    b: Cm<f64>,
+    c: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [a, b, c];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["a", "b", "c"], &["a", "b", "c"], |x, u, c| ricemath_viewfactor::element_views::element_to_parallel_rectangle_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["a", "b", "c"],
+            &["a", "b", "c"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_parallel_rectangle_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -560,10 +1276,29 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_rectangle_u(a: Cm<f64
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_rectangle_f32_u(a: Cm<f32>, b: Cm<f32>, c: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_rectangle_f32_u(
+    a: Cm<f32>,
+    b: Cm<f32>,
+    c: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [a, b, c];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["a", "b", "c"], &["a", "b", "c"], |x, u, c| ricemath_viewfactor::element_views::element_to_parallel_rectangle_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["a", "b", "c"],
+            &["a", "b", "c"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_parallel_rectangle_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -571,10 +1306,31 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_rectangle_f32_u(a: Cm
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_perpendicular_rectangle_u(a: Cm<f64>, b: Cm<f64>, c: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_perpendicular_rectangle_u(
+    a: Cm<f64>,
+    b: Cm<f64>,
+    c: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [a, b, c];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["a", "b", "c"], &["a", "b", "c"], |x, u, c| ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["a", "b", "c"],
+            &["a", "b", "c"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -582,10 +1338,31 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_perpendicular_rectangle_u(a: C
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_perpendicular_rectangle_f32_u(a: Cm<f32>, b: Cm<f32>, c: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_perpendicular_rectangle_f32_u(
+    a: Cm<f32>,
+    b: Cm<f32>,
+    c: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [a, b, c];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["a", "b", "c"], &["a", "b", "c"], |x, u, c| ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["a", "b", "c"],
+            &["a", "b", "c"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -593,10 +1370,28 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_perpendicular_rectangle_f32_u(
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_coaxial_disk_u(r: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_coaxial_disk_u(
+    r: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "h"], &["r", "h"], |x, u, c| ricemath_viewfactor::element_views::element_to_coaxial_disk_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "h"],
+            &["r", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_coaxial_disk_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -604,10 +1399,28 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_coaxial_disk_u(r: Cm<f64>, h: 
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_coaxial_disk_f32_u(r: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_coaxial_disk_f32_u(
+    r: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "h"], &["r", "h"], |x, u, c| ricemath_viewfactor::element_views::element_to_coaxial_disk_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "h"],
+            &["r", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_coaxial_disk_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -615,10 +1428,26 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_coaxial_disk_f32_u(r: Cm<f32>,
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_sphere_u(r: Cm<f64>, d: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_sphere_u(
+    r: Cm<f64>,
+    d: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, d];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "d"], &["r", "d"], |x, u, c| ricemath_viewfactor::element_views::element_to_sphere_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "d"],
+            &["r", "d"],
+            |x, u, c| ricemath_viewfactor::element_views::element_to_sphere_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -626,10 +1455,26 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_sphere_u(r: Cm<f64>, d: Cm<f64
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_sphere_f32_u(r: Cm<f32>, d: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_sphere_f32_u(
+    r: Cm<f32>,
+    d: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, d];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1], 2, out, detail, &["r", "d"], &["r", "d"], |x, u, c| ricemath_viewfactor::element_views::element_to_sphere_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1],
+            2,
+            out,
+            detail,
+            &["r", "d"],
+            &["r", "d"],
+            |x, u, c| ricemath_viewfactor::element_views::element_to_sphere_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -637,10 +1482,31 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_sphere_f32_u(r: Cm<f32>, d: Cm
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_inner_u(r_inner: Cm<f64>, r_outer: Cm<f64>, l: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_inner_u(
+    r_inner: Cm<f64>,
+    r_outer: Cm<f64>,
+    l: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, l];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_inner", "r_outer", "l"], &["r_inner", "r_outer", "l"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_inner_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_inner", "r_outer", "l"],
+            &["r_inner", "r_outer", "l"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_inner_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -648,10 +1514,31 @@ pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_inner_u(r_inne
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_inner_f32_u(r_inner: Cm<f32>, r_outer: Cm<f32>, l: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_inner_f32_u(
+    r_inner: Cm<f32>,
+    r_outer: Cm<f32>,
+    l: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, l];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_inner", "r_outer", "l"], &["r_inner", "r_outer", "l"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_inner_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_inner", "r_outer", "l"],
+            &["r_inner", "r_outer", "l"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_inner_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -659,10 +1546,31 @@ pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_inner_f32_u(r_
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_inner_to_outer_u(r_inner: Cm<f64>, r_outer: Cm<f64>, l: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_inner_to_outer_u(
+    r_inner: Cm<f64>,
+    r_outer: Cm<f64>,
+    l: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, l];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_inner", "r_outer", "l"], &["r_inner", "r_outer", "l"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_inner_to_outer_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_inner", "r_outer", "l"],
+            &["r_inner", "r_outer", "l"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_inner_to_outer_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -670,10 +1578,31 @@ pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_inner_to_outer_u(r_inne
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_inner_to_outer_f32_u(r_inner: Cm<f32>, r_outer: Cm<f32>, l: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_inner_to_outer_f32_u(
+    r_inner: Cm<f32>,
+    r_outer: Cm<f32>,
+    l: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, l];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_inner", "r_outer", "l"], &["r_inner", "r_outer", "l"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_inner_to_outer_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_inner", "r_outer", "l"],
+            &["r_inner", "r_outer", "l"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_inner_to_outer_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -681,10 +1610,31 @@ pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_inner_to_outer_f32_u(r_
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_self_u(r_inner: Cm<f64>, r_outer: Cm<f64>, l: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_self_u(
+    r_inner: Cm<f64>,
+    r_outer: Cm<f64>,
+    l: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, l];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_inner", "r_outer", "l"], &["r_inner", "r_outer", "l"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_self_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_inner", "r_outer", "l"],
+            &["r_inner", "r_outer", "l"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_self_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -692,10 +1642,31 @@ pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_self_u(r_inner
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_self_f32_u(r_inner: Cm<f32>, r_outer: Cm<f32>, l: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_self_f32_u(
+    r_inner: Cm<f32>,
+    r_outer: Cm<f32>,
+    l: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, l];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_inner", "r_outer", "l"], &["r_inner", "r_outer", "l"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_self_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_inner", "r_outer", "l"],
+            &["r_inner", "r_outer", "l"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_self_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -703,10 +1674,31 @@ pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_self_f32_u(r_i
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_end_u(r_inner: Cm<f64>, r_outer: Cm<f64>, l: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_end_u(
+    r_inner: Cm<f64>,
+    r_outer: Cm<f64>,
+    l: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, l];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_inner", "r_outer", "l"], &["r_inner", "r_outer", "l"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_end_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_inner", "r_outer", "l"],
+            &["r_inner", "r_outer", "l"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_end_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -714,10 +1706,31 @@ pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_end_u(r_inner:
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_end_f32_u(r_inner: Cm<f32>, r_outer: Cm<f32>, l: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_end_f32_u(
+    r_inner: Cm<f32>,
+    r_outer: Cm<f32>,
+    l: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, l];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_inner", "r_outer", "l"], &["r_inner", "r_outer", "l"], |x, u, c| ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_end_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_inner", "r_outer", "l"],
+            &["r_inner", "r_outer", "l"],
+            |x, u, c| {
+                ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_end_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -725,10 +1738,28 @@ pub unsafe extern "C" fn rm_viewfactor_coaxial_cylinders_outer_to_end_f32_u(r_in
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_annulus_to_coaxial_disk_u(r_inner: Cm<f64>, r_outer: Cm<f64>, r2: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_annulus_to_coaxial_disk_u(
+    r_inner: Cm<f64>,
+    r_outer: Cm<f64>,
+    r2: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, r2, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3], 4, out, detail, &["r_inner", "r_outer", "r2", "h"], &["r_inner", "r_outer", "r2", "h"], |x, u, c| ricemath_viewfactor::disk_pairs::annulus_to_coaxial_disk_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3],
+            4,
+            out,
+            detail,
+            &["r_inner", "r_outer", "r2", "h"],
+            &["r_inner", "r_outer", "r2", "h"],
+            |x, u, c| ricemath_viewfactor::disk_pairs::annulus_to_coaxial_disk_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -736,10 +1767,28 @@ pub unsafe extern "C" fn rm_viewfactor_annulus_to_coaxial_disk_u(r_inner: Cm<f64
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_annulus_to_coaxial_disk_f32_u(r_inner: Cm<f32>, r_outer: Cm<f32>, r2: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_annulus_to_coaxial_disk_f32_u(
+    r_inner: Cm<f32>,
+    r_outer: Cm<f32>,
+    r2: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, r2, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3], 4, out, detail, &["r_inner", "r_outer", "r2", "h"], &["r_inner", "r_outer", "r2", "h"], |x, u, c| ricemath_viewfactor::disk_pairs::annulus_to_coaxial_disk_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3],
+            4,
+            out,
+            detail,
+            &["r_inner", "r_outer", "r2", "h"],
+            &["r_inner", "r_outer", "r2", "h"],
+            |x, u, c| ricemath_viewfactor::disk_pairs::annulus_to_coaxial_disk_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -747,10 +1796,31 @@ pub unsafe extern "C" fn rm_viewfactor_annulus_to_coaxial_disk_f32_u(r_inner: Cm
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_annulus_to_coaxial_annulus_u(r1_inner: Cm<f64>, r1_outer: Cm<f64>, r2_inner: Cm<f64>, r2_outer: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_annulus_to_coaxial_annulus_u(
+    r1_inner: Cm<f64>,
+    r1_outer: Cm<f64>,
+    r2_inner: Cm<f64>,
+    r2_outer: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r1_inner, r1_outer, r2_inner, r2_outer, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3, 4], 5, out, detail, &["r1_inner", "r1_outer", "r2_inner", "r2_outer", "h"], &["r1_inner", "r1_outer", "r2_inner", "r2_outer", "h"], |x, u, c| ricemath_viewfactor::disk_pairs::annulus_to_coaxial_annulus_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3, 4],
+            5,
+            out,
+            detail,
+            &["r1_inner", "r1_outer", "r2_inner", "r2_outer", "h"],
+            &["r1_inner", "r1_outer", "r2_inner", "r2_outer", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::disk_pairs::annulus_to_coaxial_annulus_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -758,10 +1828,31 @@ pub unsafe extern "C" fn rm_viewfactor_annulus_to_coaxial_annulus_u(r1_inner: Cm
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_annulus_to_coaxial_annulus_f32_u(r1_inner: Cm<f32>, r1_outer: Cm<f32>, r2_inner: Cm<f32>, r2_outer: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_annulus_to_coaxial_annulus_f32_u(
+    r1_inner: Cm<f32>,
+    r1_outer: Cm<f32>,
+    r2_inner: Cm<f32>,
+    r2_outer: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r1_inner, r1_outer, r2_inner, r2_outer, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3, 4], 5, out, detail, &["r1_inner", "r1_outer", "r2_inner", "r2_outer", "h"], &["r1_inner", "r1_outer", "r2_inner", "r2_outer", "h"], |x, u, c| ricemath_viewfactor::disk_pairs::annulus_to_coaxial_annulus_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3, 4],
+            5,
+            out,
+            detail,
+            &["r1_inner", "r1_outer", "r2_inner", "r2_outer", "h"],
+            &["r1_inner", "r1_outer", "r2_inner", "r2_outer", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::disk_pairs::annulus_to_coaxial_annulus_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -769,10 +1860,33 @@ pub unsafe extern "C" fn rm_viewfactor_annulus_to_coaxial_annulus_f32_u(r1_inner
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_rectangle_offset_u(x0: Cm<f64>, x1: Cm<f64>, y0: Cm<f64>, y1: Cm<f64>, c: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_rectangle_offset_u(
+    x0: Cm<f64>,
+    x1: Cm<f64>,
+    y0: Cm<f64>,
+    y1: Cm<f64>,
+    c: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [x0, x1, y0, y1, c];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3, 4], 5, out, detail, &["x0", "x1", "y0", "y1", "c"], &["x0", "x1", "y0", "y1", "c"], |x, u, c| ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3, 4],
+            5,
+            out,
+            detail,
+            &["x0", "x1", "y0", "y1", "c"],
+            &["x0", "x1", "y0", "y1", "c"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -780,10 +1894,33 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_rectangle_offset_u(x0
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_rectangle_offset_f32_u(x0: Cm<f32>, x1: Cm<f32>, y0: Cm<f32>, y1: Cm<f32>, c: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_rectangle_offset_f32_u(
+    x0: Cm<f32>,
+    x1: Cm<f32>,
+    y0: Cm<f32>,
+    y1: Cm<f32>,
+    c: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [x0, x1, y0, y1, c];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3, 4], 5, out, detail, &["x0", "x1", "y0", "y1", "c"], &["x0", "x1", "y0", "y1", "c"], |x, u, c| ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3, 4],
+            5,
+            out,
+            detail,
+            &["x0", "x1", "y0", "y1", "c"],
+            &["x0", "x1", "y0", "y1", "c"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -791,10 +1928,31 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_rectangle_offset_f32_
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_perpendicular_rectangle_offset_u(d: Cm<f64>, y0: Cm<f64>, y1: Cm<f64>, z0: Cm<f64>, z1: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_perpendicular_rectangle_offset_u(
+    d: Cm<f64>,
+    y0: Cm<f64>,
+    y1: Cm<f64>,
+    z0: Cm<f64>,
+    z1: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [d, y0, y1, z0, z1];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3, 4], 5, out, detail, &["d", "y0", "y1", "z0", "z1"], &["d", "y0", "y1", "z0", "z1"], |x, u, c| ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3, 4],
+            5,
+            out,
+            detail,
+            &["d", "y0", "y1", "z0", "z1"],
+            &["d", "y0", "y1", "z0", "z1"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -802,10 +1960,31 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_perpendicular_rectangle_offset
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_perpendicular_rectangle_offset_f32_u(d: Cm<f32>, y0: Cm<f32>, y1: Cm<f32>, z0: Cm<f32>, z1: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_perpendicular_rectangle_offset_f32_u(
+    d: Cm<f32>,
+    y0: Cm<f32>,
+    y1: Cm<f32>,
+    z0: Cm<f32>,
+    z1: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [d, y0, y1, z0, z1];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3, 4], 5, out, detail, &["d", "y0", "y1", "z0", "z1"], &["d", "y0", "y1", "z0", "z1"], |x, u, c| ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3, 4],
+            5,
+            out,
+            detail,
+            &["d", "y0", "y1", "z0", "z1"],
+            &["d", "y0", "y1", "z0", "z1"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -813,10 +1992,31 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_perpendicular_rectangle_offset
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_disk_offset_u(r: Cm<f64>, h: Cm<f64>, e: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_disk_offset_u(
+    r: Cm<f64>,
+    h: Cm<f64>,
+    e: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h, e];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r", "h", "e"], &["r", "h", "e"], |x, u, c| ricemath_viewfactor::element_views::element_to_parallel_disk_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r", "h", "e"],
+            &["r", "h", "e"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_parallel_disk_offset_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -824,10 +2024,31 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_disk_offset_u(r: Cm<f
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_disk_offset_f32_u(r: Cm<f32>, h: Cm<f32>, e: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_disk_offset_f32_u(
+    r: Cm<f32>,
+    h: Cm<f32>,
+    e: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r, h, e];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r", "h", "e"], &["r", "h", "e"], |x, u, c| ricemath_viewfactor::element_views::element_to_parallel_disk_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r", "h", "e"],
+            &["r", "h", "e"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_parallel_disk_offset_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -835,10 +2056,32 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_disk_offset_f32_u(r: 
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_annulus_offset_u(r_inner: Cm<f64>, r_outer: Cm<f64>, h: Cm<f64>, e: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_annulus_offset_u(
+    r_inner: Cm<f64>,
+    r_outer: Cm<f64>,
+    h: Cm<f64>,
+    e: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, h, e];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3], 4, out, detail, &["r_inner", "r_outer", "h", "e"], &["r_inner", "r_outer", "h", "e"], |x, u, c| ricemath_viewfactor::element_views::element_to_parallel_annulus_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3],
+            4,
+            out,
+            detail,
+            &["r_inner", "r_outer", "h", "e"],
+            &["r_inner", "r_outer", "h", "e"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_parallel_annulus_offset_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -846,10 +2089,32 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_annulus_offset_u(r_in
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_annulus_offset_f32_u(r_inner: Cm<f32>, r_outer: Cm<f32>, h: Cm<f32>, e: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_annulus_offset_f32_u(
+    r_inner: Cm<f32>,
+    r_outer: Cm<f32>,
+    h: Cm<f32>,
+    e: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, h, e];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3], 4, out, detail, &["r_inner", "r_outer", "h", "e"], &["r_inner", "r_outer", "h", "e"], |x, u, c| ricemath_viewfactor::element_views::element_to_parallel_annulus_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3],
+            4,
+            out,
+            detail,
+            &["r_inner", "r_outer", "h", "e"],
+            &["r_inner", "r_outer", "h", "e"],
+            |x, u, c| {
+                ricemath_viewfactor::element_views::element_to_parallel_annulus_offset_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -857,10 +2122,29 @@ pub unsafe extern "C" fn rm_viewfactor_element_to_parallel_annulus_offset_f32_u(
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_two_surface_exchange_u(e1: Cm<f64>, e2: Cm<f64>, a1: Cm<f64>, a2: Cm<f64>, f12: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_two_surface_exchange_u(
+    e1: Cm<f64>,
+    e2: Cm<f64>,
+    a1: Cm<f64>,
+    a2: Cm<f64>,
+    f12: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [e1, e2, a1, a2, f12];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3, 4], 5, out, detail, &["e1", "e2", "a1", "a2", "f12"], &["e1", "e2", "a1", "a2", "f12"], |x, u, c| ricemath_viewfactor::relations::two_surface_exchange_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3, 4],
+            5,
+            out,
+            detail,
+            &["e1", "e2", "a1", "a2", "f12"],
+            &["e1", "e2", "a1", "a2", "f12"],
+            |x, u, c| ricemath_viewfactor::relations::two_surface_exchange_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -868,10 +2152,29 @@ pub unsafe extern "C" fn rm_viewfactor_two_surface_exchange_u(e1: Cm<f64>, e2: C
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_two_surface_exchange_f32_u(e1: Cm<f32>, e2: Cm<f32>, a1: Cm<f32>, a2: Cm<f32>, f12: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_two_surface_exchange_f32_u(
+    e1: Cm<f32>,
+    e2: Cm<f32>,
+    a1: Cm<f32>,
+    a2: Cm<f32>,
+    f12: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [e1, e2, a1, a2, f12];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3, 4], 5, out, detail, &["e1", "e2", "a1", "a2", "f12"], &["e1", "e2", "a1", "a2", "f12"], |x, u, c| ricemath_viewfactor::relations::two_surface_exchange_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3, 4],
+            5,
+            out,
+            detail,
+            &["e1", "e2", "a1", "a2", "f12"],
+            &["e1", "e2", "a1", "a2", "f12"],
+            |x, u, c| ricemath_viewfactor::relations::two_surface_exchange_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -879,10 +2182,29 @@ pub unsafe extern "C" fn rm_viewfactor_two_surface_exchange_f32_u(e1: Cm<f32>, e
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_reradiating_exchange_u(e1: Cm<f64>, e2: Cm<f64>, a1: Cm<f64>, a2: Cm<f64>, f12: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_reradiating_exchange_u(
+    e1: Cm<f64>,
+    e2: Cm<f64>,
+    a1: Cm<f64>,
+    a2: Cm<f64>,
+    f12: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [e1, e2, a1, a2, f12];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3, 4], 5, out, detail, &["e1", "e2", "a1", "a2", "f12"], &["e1", "e2", "a1", "a2", "f12"], |x, u, c| ricemath_viewfactor::relations::reradiating_exchange_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3, 4],
+            5,
+            out,
+            detail,
+            &["e1", "e2", "a1", "a2", "f12"],
+            &["e1", "e2", "a1", "a2", "f12"],
+            |x, u, c| ricemath_viewfactor::relations::reradiating_exchange_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -890,10 +2212,29 @@ pub unsafe extern "C" fn rm_viewfactor_reradiating_exchange_u(e1: Cm<f64>, e2: C
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_reradiating_exchange_f32_u(e1: Cm<f32>, e2: Cm<f32>, a1: Cm<f32>, a2: Cm<f32>, f12: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_reradiating_exchange_f32_u(
+    e1: Cm<f32>,
+    e2: Cm<f32>,
+    a1: Cm<f32>,
+    a2: Cm<f32>,
+    f12: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [e1, e2, a1, a2, f12];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3, 4], 5, out, detail, &["e1", "e2", "a1", "a2", "f12"], &["e1", "e2", "a1", "a2", "f12"], |x, u, c| ricemath_viewfactor::relations::reradiating_exchange_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3, 4],
+            5,
+            out,
+            detail,
+            &["e1", "e2", "a1", "a2", "f12"],
+            &["e1", "e2", "a1", "a2", "f12"],
+            |x, u, c| ricemath_viewfactor::relations::reradiating_exchange_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -901,10 +2242,33 @@ pub unsafe extern "C" fn rm_viewfactor_reradiating_exchange_f32_u(e1: Cm<f32>, e
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_sphere_to_parallel_rectangle_offset_u(x0: Cm<f64>, x1: Cm<f64>, y0: Cm<f64>, y1: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_sphere_to_parallel_rectangle_offset_u(
+    x0: Cm<f64>,
+    x1: Cm<f64>,
+    y0: Cm<f64>,
+    y1: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [x0, x1, y0, y1, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3, 4], 5, out, detail, &["x0", "x1", "y0", "y1", "h"], &["x0", "x1", "y0", "y1", "h"], |x, u, c| ricemath_viewfactor::sphere_views::sphere_to_parallel_rectangle_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3, 4],
+            5,
+            out,
+            detail,
+            &["x0", "x1", "y0", "y1", "h"],
+            &["x0", "x1", "y0", "y1", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::sphere_views::sphere_to_parallel_rectangle_offset_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -912,10 +2276,33 @@ pub unsafe extern "C" fn rm_viewfactor_sphere_to_parallel_rectangle_offset_u(x0:
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_sphere_to_parallel_rectangle_offset_f32_u(x0: Cm<f32>, x1: Cm<f32>, y0: Cm<f32>, y1: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_sphere_to_parallel_rectangle_offset_f32_u(
+    x0: Cm<f32>,
+    x1: Cm<f32>,
+    y0: Cm<f32>,
+    y1: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [x0, x1, y0, y1, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2, 3, 4], 5, out, detail, &["x0", "x1", "y0", "y1", "h"], &["x0", "x1", "y0", "y1", "h"], |x, u, c| ricemath_viewfactor::sphere_views::sphere_to_parallel_rectangle_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2, 3, 4],
+            5,
+            out,
+            detail,
+            &["x0", "x1", "y0", "y1", "h"],
+            &["x0", "x1", "y0", "y1", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::sphere_views::sphere_to_parallel_rectangle_offset_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -923,10 +2310,29 @@ pub unsafe extern "C" fn rm_viewfactor_sphere_to_parallel_rectangle_offset_f32_u
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_sphere_to_coaxial_annulus_u(r_inner: Cm<f64>, r_outer: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_sphere_to_coaxial_annulus_u(
+    r_inner: Cm<f64>,
+    r_outer: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_inner", "r_outer", "h"], &["r_inner", "r_outer", "h"], |x, u, c| ricemath_viewfactor::sphere_views::sphere_to_coaxial_annulus_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_inner", "r_outer", "h"],
+            &["r_inner", "r_outer", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::sphere_views::sphere_to_coaxial_annulus_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -934,10 +2340,29 @@ pub unsafe extern "C" fn rm_viewfactor_sphere_to_coaxial_annulus_u(r_inner: Cm<f
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_sphere_to_coaxial_annulus_f32_u(r_inner: Cm<f32>, r_outer: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_sphere_to_coaxial_annulus_f32_u(
+    r_inner: Cm<f32>,
+    r_outer: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_inner, r_outer, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_inner", "r_outer", "h"], &["r_inner", "r_outer", "h"], |x, u, c| ricemath_viewfactor::sphere_views::sphere_to_coaxial_annulus_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_inner", "r_outer", "h"],
+            &["r_inner", "r_outer", "h"],
+            |x, u, c| {
+                ricemath_viewfactor::sphere_views::sphere_to_coaxial_annulus_propagate(x, u, c)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -945,10 +2370,27 @@ pub unsafe extern "C" fn rm_viewfactor_sphere_to_coaxial_annulus_f32_u(r_inner: 
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_cylinders_unequal_u(r1: Cm<f64>, r2: Cm<f64>, d: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_parallel_cylinders_unequal_u(
+    r1: Cm<f64>,
+    r2: Cm<f64>,
+    d: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r1, r2, d];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r1", "r2", "d"], &["r1", "r2", "d"], |x, u, c| ricemath_viewfactor::tubes_2d::parallel_cylinders_unequal_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r1", "r2", "d"],
+            &["r1", "r2", "d"],
+            |x, u, c| ricemath_viewfactor::tubes_2d::parallel_cylinders_unequal_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -956,10 +2398,27 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_cylinders_unequal_u(r1: Cm<f64>,
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_cylinders_unequal_f32_u(r1: Cm<f32>, r2: Cm<f32>, d: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_parallel_cylinders_unequal_f32_u(
+    r1: Cm<f32>,
+    r2: Cm<f32>,
+    d: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r1, r2, d];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r1", "r2", "d"], &["r1", "r2", "d"], |x, u, c| ricemath_viewfactor::tubes_2d::parallel_cylinders_unequal_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r1", "r2", "d"],
+            &["r1", "r2", "d"],
+            |x, u, c| ricemath_viewfactor::tubes_2d::parallel_cylinders_unequal_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -967,10 +2426,25 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_cylinders_unequal_f32_u(r1: Cm<f
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_cone_lateral_to_base_u(half_angle: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_cone_lateral_to_base_u(
+    half_angle: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [half_angle];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0], 1, out, detail, &["half_angle"], &["half_angle"], |x, u, c| ricemath_viewfactor::cones::cone_lateral_to_base_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0],
+            1,
+            out,
+            detail,
+            &["half_angle"],
+            &["half_angle"],
+            |x, u, c| ricemath_viewfactor::cones::cone_lateral_to_base_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -978,10 +2452,25 @@ pub unsafe extern "C" fn rm_viewfactor_cone_lateral_to_base_u(half_angle: Cm<f64
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_cone_lateral_to_base_f32_u(half_angle: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_cone_lateral_to_base_f32_u(
+    half_angle: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [half_angle];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0], 1, out, detail, &["half_angle"], &["half_angle"], |x, u, c| ricemath_viewfactor::cones::cone_lateral_to_base_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0],
+            1,
+            out,
+            detail,
+            &["half_angle"],
+            &["half_angle"],
+            |x, u, c| ricemath_viewfactor::cones::cone_lateral_to_base_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -989,10 +2478,25 @@ pub unsafe extern "C" fn rm_viewfactor_cone_lateral_to_base_f32_u(half_angle: Cm
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_cone_lateral_to_lateral_u(half_angle: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_cone_lateral_to_lateral_u(
+    half_angle: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [half_angle];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0], 1, out, detail, &["half_angle"], &["half_angle"], |x, u, c| ricemath_viewfactor::cones::cone_lateral_to_lateral_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0],
+            1,
+            out,
+            detail,
+            &["half_angle"],
+            &["half_angle"],
+            |x, u, c| ricemath_viewfactor::cones::cone_lateral_to_lateral_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -1000,10 +2504,25 @@ pub unsafe extern "C" fn rm_viewfactor_cone_lateral_to_lateral_u(half_angle: Cm<
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_cone_lateral_to_lateral_f32_u(half_angle: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_cone_lateral_to_lateral_f32_u(
+    half_angle: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [half_angle];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0], 1, out, detail, &["half_angle"], &["half_angle"], |x, u, c| ricemath_viewfactor::cones::cone_lateral_to_lateral_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0],
+            1,
+            out,
+            detail,
+            &["half_angle"],
+            &["half_angle"],
+            |x, u, c| ricemath_viewfactor::cones::cone_lateral_to_lateral_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -1011,10 +2530,27 @@ pub unsafe extern "C" fn rm_viewfactor_cone_lateral_to_lateral_f32_u(half_angle:
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_frustum_end_to_lateral_u(r_end: Cm<f64>, r_other: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_frustum_end_to_lateral_u(
+    r_end: Cm<f64>,
+    r_other: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_end, r_other, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_end", "r_other", "h"], &["r_end", "r_other", "h"], |x, u, c| ricemath_viewfactor::cones::frustum_end_to_lateral_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_end", "r_other", "h"],
+            &["r_end", "r_other", "h"],
+            |x, u, c| ricemath_viewfactor::cones::frustum_end_to_lateral_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -1022,10 +2558,27 @@ pub unsafe extern "C" fn rm_viewfactor_frustum_end_to_lateral_u(r_end: Cm<f64>, 
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_frustum_end_to_lateral_f32_u(r_end: Cm<f32>, r_other: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_frustum_end_to_lateral_f32_u(
+    r_end: Cm<f32>,
+    r_other: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_end, r_other, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_end", "r_other", "h"], &["r_end", "r_other", "h"], |x, u, c| ricemath_viewfactor::cones::frustum_end_to_lateral_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_end", "r_other", "h"],
+            &["r_end", "r_other", "h"],
+            |x, u, c| ricemath_viewfactor::cones::frustum_end_to_lateral_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -1033,10 +2586,27 @@ pub unsafe extern "C" fn rm_viewfactor_frustum_end_to_lateral_f32_u(r_end: Cm<f3
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_frustum_lateral_to_end_u(r_end: Cm<f64>, r_other: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_frustum_lateral_to_end_u(
+    r_end: Cm<f64>,
+    r_other: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_end, r_other, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_end", "r_other", "h"], &["r_end", "r_other", "h"], |x, u, c| ricemath_viewfactor::cones::frustum_lateral_to_end_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_end", "r_other", "h"],
+            &["r_end", "r_other", "h"],
+            |x, u, c| ricemath_viewfactor::cones::frustum_lateral_to_end_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -1044,10 +2614,27 @@ pub unsafe extern "C" fn rm_viewfactor_frustum_lateral_to_end_u(r_end: Cm<f64>, 
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_frustum_lateral_to_end_f32_u(r_end: Cm<f32>, r_other: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_frustum_lateral_to_end_f32_u(
+    r_end: Cm<f32>,
+    r_other: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r_end, r_other, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r_end", "r_other", "h"], &["r_end", "r_other", "h"], |x, u, c| ricemath_viewfactor::cones::frustum_lateral_to_end_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r_end", "r_other", "h"],
+            &["r_end", "r_other", "h"],
+            |x, u, c| ricemath_viewfactor::cones::frustum_lateral_to_end_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -1055,10 +2642,27 @@ pub unsafe extern "C" fn rm_viewfactor_frustum_lateral_to_end_f32_u(r_end: Cm<f3
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_frustum_lateral_to_lateral_u(r1: Cm<f64>, r2: Cm<f64>, h: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_frustum_lateral_to_lateral_u(
+    r1: Cm<f64>,
+    r2: Cm<f64>,
+    h: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r1, r2, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r1", "r2", "h"], &["r1", "r2", "h"], |x, u, c| ricemath_viewfactor::cones::frustum_lateral_to_lateral_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r1", "r2", "h"],
+            &["r1", "r2", "h"],
+            |x, u, c| ricemath_viewfactor::cones::frustum_lateral_to_lateral_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -1066,10 +2670,27 @@ pub unsafe extern "C" fn rm_viewfactor_frustum_lateral_to_lateral_u(r1: Cm<f64>,
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_frustum_lateral_to_lateral_f32_u(r1: Cm<f32>, r2: Cm<f32>, h: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_frustum_lateral_to_lateral_f32_u(
+    r1: Cm<f32>,
+    r2: Cm<f32>,
+    h: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [r1, r2, h];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 3, out, detail, &["r1", "r2", "h"], &["r1", "r2", "h"], |x, u, c| ricemath_viewfactor::cones::frustum_lateral_to_lateral_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            3,
+            out,
+            detail,
+            &["r1", "r2", "h"],
+            &["r1", "r2", "h"],
+            |x, u, c| ricemath_viewfactor::cones::frustum_lateral_to_lateral_propagate(x, u, c),
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -1077,12 +2698,41 @@ pub unsafe extern "C" fn rm_viewfactor_frustum_lateral_to_lateral_f32_u(r1: Cm<f
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_u(r1: *const CmRect<f64>, r2: *const CmRect<f64>, z: Cm<f64>, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
-    let a = match unsafe { rect(r1, 0, "r1", detail) } { Ok(a) => a, Err(c) => return c };
-    let b = match unsafe { rect(r2, 1, "r2", detail) } { Ok(a) => a, Err(c) => return c };
+pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_u(
+    r1: *const CmRect<f64>,
+    r2: *const CmRect<f64>,
+    z: Cm<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
+    let a = match unsafe { rect(r1, 0, "r1", detail) } {
+        Ok(a) => a,
+        Err(c) => return c,
+    };
+    let b = match unsafe { rect(r2, 1, "r2", detail) } {
+        Ok(a) => a,
+        Err(c) => return c,
+    };
     let x = [a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3], z];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 0, 0, 0, 1, 1, 1, 1, 2], 3, out, detail, &["r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1", "z"], &["r1", "r2", "z"], |x, u, c| ricemath_viewfactor::offset_rectangles::parallel_rectangles_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 0, 0, 0, 1, 1, 1, 1, 2],
+            3,
+            out,
+            detail,
+            &[
+                "r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1", "z",
+            ],
+            &["r1", "r2", "z"],
+            |x, u, c| {
+                ricemath_viewfactor::offset_rectangles::parallel_rectangles_offset_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -1090,12 +2740,41 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_u(r1: *const C
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_f32_u(r1: *const CmRect<f32>, r2: *const CmRect<f32>, z: Cm<f32>, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
-    let a = match unsafe { rect(r1, 0, "r1", detail) } { Ok(a) => a, Err(c) => return c };
-    let b = match unsafe { rect(r2, 1, "r2", detail) } { Ok(a) => a, Err(c) => return c };
+pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_f32_u(
+    r1: *const CmRect<f32>,
+    r2: *const CmRect<f32>,
+    z: Cm<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
+    let a = match unsafe { rect(r1, 0, "r1", detail) } {
+        Ok(a) => a,
+        Err(c) => return c,
+    };
+    let b = match unsafe { rect(r2, 1, "r2", detail) } {
+        Ok(a) => a,
+        Err(c) => return c,
+    };
     let x = [a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3], z];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 0, 0, 0, 1, 1, 1, 1, 2], 3, out, detail, &["r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1", "z"], &["r1", "r2", "z"], |x, u, c| ricemath_viewfactor::offset_rectangles::parallel_rectangles_offset_propagate(x, u, c)) }
+    unsafe {
+        run(
+            x,
+            [0, 0, 0, 0, 1, 1, 1, 1, 2],
+            3,
+            out,
+            detail,
+            &[
+                "r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1", "z",
+            ],
+            &["r1", "r2", "z"],
+            |x, u, c| {
+                ricemath_viewfactor::offset_rectangles::parallel_rectangles_offset_propagate(
+                    x, u, c,
+                )
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -1103,10 +2782,30 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_f32_u(r1: *con
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_shielded_plates_exchange_u(e1: Cm<f64>, e2: Cm<f64>, e_shield: Cm<f64>, shields: u32, out: *mut CmOut<f64>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_shielded_plates_exchange_u(
+    e1: Cm<f64>,
+    e2: Cm<f64>,
+    e_shield: Cm<f64>,
+    shields: u32,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [e1, e2, e_shield];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 4, out, detail, &["e1", "e2", "e_shield"], &["e1", "e2", "e_shield", "shields"], |x, u, c| ricemath_viewfactor::relations::shielded_plates_exchange_propagate(x, u, c, shields)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            4,
+            out,
+            detail,
+            &["e1", "e2", "e_shield"],
+            &["e1", "e2", "e_shield", "shields"],
+            |x, u, c| {
+                ricemath_viewfactor::relations::shielded_plates_exchange_propagate(x, u, c, shields)
+            },
+        )
+    }
 }
 
 /// Measured call for the plain function of the same name (see the optional header).
@@ -1114,8 +2813,28 @@ pub unsafe extern "C" fn rm_viewfactor_shielded_plates_exchange_u(e1: Cm<f64>, e
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_viewfactor_shielded_plates_exchange_f32_u(e1: Cm<f32>, e2: Cm<f32>, e_shield: Cm<f32>, shields: u32, out: *mut CmOut<f32>, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_viewfactor_shielded_plates_exchange_f32_u(
+    e1: Cm<f32>,
+    e2: Cm<f32>,
+    e_shield: Cm<f32>,
+    shields: u32,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     let x = [e1, e2, e_shield];
     // SAFETY: the caller meets the contract of this function.
-    unsafe { run(x, [0, 1, 2], 4, out, detail, &["e1", "e2", "e_shield"], &["e1", "e2", "e_shield", "shields"], |x, u, c| ricemath_viewfactor::relations::shielded_plates_exchange_propagate(x, u, c, shields)) }
+    unsafe {
+        run(
+            x,
+            [0, 1, 2],
+            4,
+            out,
+            detail,
+            &["e1", "e2", "e_shield"],
+            &["e1", "e2", "e_shield", "shields"],
+            |x, u, c| {
+                ricemath_viewfactor::relations::shielded_plates_exchange_propagate(x, u, c, shields)
+            },
+        )
+    }
 }

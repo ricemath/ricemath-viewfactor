@@ -85,7 +85,10 @@ fn note_of<const N: usize, T>(p: &Propagated<T, N>, names: &[&'static str; N]) -
     })
 }
 
-pub(crate) fn write_detail(d: RmViewfactorErrorDetail, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub(crate) fn write_detail(
+    d: RmViewfactorErrorDetail,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
     if !detail.is_null() {
         // SAFETY: the caller guarantees a valid aligned write, separate from other arguments.
         unsafe {

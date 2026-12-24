@@ -14,10 +14,7 @@ fn measured_header_is_current() -> Fallible {
         .args(["-I", "tools/gen_capi_measured.py", "--check"])
         .current_dir(root())
         .status()?;
-    assert!(
-        status.success(),
-        "measured exports are stale"
-    );
+    assert!(status.success(), "measured exports are stale");
     Ok(())
 }
 
@@ -57,8 +54,7 @@ fn c99_measured_calls_notes_errors_and_threads() -> Fallible {
         .arg(&program)
         .status()?;
     assert!(compile.success(), "cc failed");
-    let run = Command::new(&program)
-        .output()?;
+    let run = Command::new(&program).output()?;
     assert!(
         run.status.success(),
         "{}",
