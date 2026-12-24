@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Perl (unreleased)
+
+- The Perl functions accept a record `{ value => ..., std_dev => ... }` in place of a number and then return a hash reference with `value`, `std_dev`, `gradient` and `unavailable`. Plain calls do not change. See [docs/perl.md](docs/perl.md).
+
 ## R (unreleased)
 
 - The R functions accept objects of the S3 class `uncertain`, mixed with plain numbers, and give an `uncertain` result with the gradient of the C `_propagate` function. A near-limit input gives a warning of class `viewfactor_near_limit`. Plain R calls do not change.
