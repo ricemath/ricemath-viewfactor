@@ -12,7 +12,7 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 ## Java (unreleased)
 
-- The Java binding has `Measured`, `MeasuredResult` and overloads that take `Measured` arguments, with `Propagate` methods that take arrays and a correlation matrix, for `reciprocity`, `parallelRectangles` and `perpendicularRectangles`. Plain calls keep their signatures and result bits.
+- The Java binding has `Measured`, `MeasuredResult` and overloads that take `Measured` arguments, with `Propagate` methods that take arrays and a correlation matrix, for every in-scope function that has a C `_propagate` export (all but `perpendicularRectanglesOffset`). Plain calls keep their signatures and result bits.
 
 ## Ada (unreleased)
 
