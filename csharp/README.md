@@ -567,7 +567,9 @@ Console.WriteLine("warning: " + w);
 ```
 
 ```text
-OUTPUT
+plain: 0.19982489569838735
+uncertain: 0.19982489569838735 +/- 0.003217765838571188
+warning: 0.19982489569838735 +/- 0.07881884416258235 [near_limit: input a is within 2 standard deviations of its limit]
 ```
 
 - `Measured.Exact(x)` is an input with no uncertainty (`StdDev` 0). Use it for a length that you know exactly.

@@ -7,3 +7,4 @@ start: inspect state of csharp uncertain work, run gate, fix findings
 - 2026-12-24T20:17:28Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-b68a6694aafd411491f364f5fd7eaf3f.md, tools/csharp/gen_uncertain.py.
 - 2026-12-24T20:18:29Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/worker-notes/demand-b68a6694aafd411491f364f5fd7eaf3f.md, tools/csharp/gen_uncertain.py.
 - 2026-12-24T20:19:29Z launcher: no commit for 60 s; 575 s elapsed. Files changed so far: docs/worker-notes/demand-b68a6694aafd411491f364f5fd7eaf3f.md, tools/csharp/gen_uncertain.py.
+fixed ruff lint in gen_uncertain.py and README OUTPUT placeholder; rerun gate
