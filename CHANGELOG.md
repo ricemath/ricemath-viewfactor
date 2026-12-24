@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## R (unreleased)
+
+- The R functions accept objects of the S3 class `uncertain`, mixed with plain numbers, and give an `uncertain` result with the gradient of the C `_propagate` function. A near-limit input gives a warning of class `viewfactor_near_limit`. Plain R calls do not change.
+
 ## JavaScript (unreleased)
 
 - The JavaScript functions of `wasm/js` accept a record `{ value, stdDev }` in place of a number and then return `value`, `stdDev`, `gradient`, `warnings` and `unavailable`. The page [docs/wasm.md](docs/wasm.md) shows the plain call first, and a later section compares it with the uncertain call. Plain JavaScript calls do not change.

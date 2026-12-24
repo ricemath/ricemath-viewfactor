@@ -12,6 +12,7 @@ from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_viewfactor.h"
+PROPAGATE = ROOT / "capi/include/ricemath_viewfactor_propagate.h"
 FUNCS = ROOT / "docs/pages/functions.md"
 PKG = "ricemathviewfactor"
 BATCH = "batch_kernel, concentric_spheres_batch, reciprocity_batch, two_surface_exchange_batch"
@@ -24,6 +25,17 @@ SPECIAL = {
     "shielded_plates_exchange": ["e1", "e2", "e_shield", "shields"],
     "sphere_to_triangle": ["p0", "p1", "p2"],
     "gray_enclosure_heat_flows": ["f", "area", "emissivity", "eb"],
+}
+# Argument kinds for the check of uncertain objects: "rect" is a list of 4 numbers, "array" takes
+# plain numbers only, "plain" is a whole number. Every other argument is one number.
+KINDS = {
+    "parallel_rectangles_offset": {"r1": "rect", "r2": "rect"},
+    "perpendicular_rectangles_offset": {"r1": "rect", "r2": "rect"},
+    "summation_remainder": {"known": "array"},
+    "shielded_plates_exchange": {"shields": "plain"},
+    "sphere_to_triangle": {"p0": "array", "p1": "array", "p2": "array"},
+    "gray_enclosure_heat_flows": {"f": "array", "area": "array", "emissivity": "array",
+                                  "eb": "array"},
 }
 SPECIAL_NOTE = {
     "parallel_rectangles_offset": "`r1` and `r2` are numbers of the form `c(x0, x1, y0, y1)`.",
@@ -49,6 +61,7 @@ r"""by hand. */
 #include <R_ext/Rdynload.h>
 
 #include "ricemath_viewfactor.h"
+#include "ricemath_viewfactor_propagate.h"
 
 static double num(SEXP x, const char *name)
 {
@@ -106,81 +119,81 @@ static void fail(int32_t status, rm_viewfactor_error_detail *d)
 
 C_SPECIAL = (r"""SEXP rmvf_parallel_rectangles_offset(SEXP r1, SEXP r2, SEXP z)
 {
-    double out = 0.0;
+    double res = 0.0;
     rm_viewfactor_rect a, b;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     rect(r1, "r1", &a);
     rect(r2, "r2", &b);
-    int32_t s = rm_viewfactor_parallel_rectangles_offset(&a, &b, num(z, "z"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_parallel_rectangles_offset(&a, &b, num(z, "z"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_perpendicular_rectangles_offset(SEXP r1, SEXP r2)
 {
-    double out = 0.0;
+    double res = 0.0;
     rm_viewfactor_rect a, b;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     rect(r1, "r1", &a);
     rect(r2, "r2", &b);
-    int32_t s = rm_viewfactor_perpendicular_rectangles_offset(&a, &b, &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_perpendicular_rectangles_offset(&a, &b, &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_summation_remainder(SEXP known)
 {
-    double out = 0.0;
+    double res = 0.0;
     size_t len = 0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     const double *k = vec(known, "known", 0, &len);
-    int32_t s = rm_viewfactor_summation_remainder(k, len, &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_summation_remainder(k, len, &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_shielded_plates_exchange(SEXP e1, SEXP e2, SEXP e_shield, SEXP shields)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_shielded_plates_exchange(num(e1, "e1"), num(e2, "e2"), """
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_shielded_plates_exchange(num(e1, "e1"), num(e2, "e2"), """
 r"""num(e_shield, "e_shield"),
-                                                       whole(shields, "shields"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+                                                       whole(shields, "shields"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_sphere_to_triangle(SEXP p0, SEXP p1, SEXP p2)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     const double *a = vec(p0, "p0", 3, NULL);
     const double *b = vec(p1, "p1", 3, NULL);
     const double *c = vec(p2, "p2", 3, NULL);
-    int32_t s = rm_viewfactor_sphere_to_triangle(a, b, c, &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_sphere_to_triangle(a, b, c, &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_gray_enclosure_heat_flows(SEXP n, SEXP f, SEXP area, SEXP emissivity, SEXP eb)
 {
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     double nn = num(n, "n");
     if (!(nn >= 1.0 && nn <= 65536.0 && nn == floor(nn))) {
         Rf_error("invalid_input: n (must be a whole number of at least 1)");
@@ -194,11 +207,11 @@ SEXP rmvf_gray_enclosure_heat_flows(SEXP n, SEXP f, SEXP area, SEXP emissivity, 
     size_t work_len = count * (count + 1);
     double *work = (double *)R_alloc(work_len, sizeof(double));
     double *q = (double *)R_alloc(count, sizeof(double));
-    int32_t s = rm_viewfactor_gray_enclosure_heat_flows(count, pf, f_len, pa, a_len, pe, """
+    int32_t st = rm_viewfactor_gray_enclosure_heat_flows(count, pf, f_len, pa, a_len, pe, """
 r"""e_len, pb, b_len, work,
-                                                         work_len, q, count, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+                                                         work_len, q, count, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
     SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)count));
     memcpy(REAL(result), q, count * sizeof(double));
@@ -207,6 +220,85 @@ r"""e_len, pb, b_len, work,
 }
 
 """)
+
+
+C_TYPEDEFS = r"""typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *,
+                         double *, int32_t *, double *, rm_viewfactor_error_detail *);
+
+"""
+
+C_PROPAGATE = r"""/* Correlated propagation for numbers with an uncertainty. R builds the result from the gradient. */
+SEXP rmvf_propagate(SEXP fname, SEXP values, SEXP sigmas, SEXP corr, SEXP shields)
+{
+    if (TYPEOF(fname) != STRSXP || XLENGTH(fname) != 1) {
+        Rf_error("name must be one string");
+    }
+    const char *nm = CHAR(STRING_ELT(fname, 0));
+    size_t n = 0, ns = 0, nc = 0;
+    const double *v = vec(values, "values", 0, &n);
+    const double *sd = vec(sigmas, "std_dev", 0, &ns);
+    const double *c = NULL;
+    if (ns != n) {
+        Rf_error("values and std_dev must have the same length");
+    }
+    if (corr != R_NilValue) {
+        c = vec(corr, "corr", 0, &nc);
+        if (nc != n * n) {
+            Rf_error("corr must have one number for each pair of inputs");
+        }
+    }
+    double res = 0.0, std = 0.0;
+    int32_t note = 0, st = 0;
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    if (strcmp(nm, "shielded_plates_exchange") == 0) {
+        st = rm_viewfactor_shielded_plates_exchange_propagate(v, sd, c, whole(shields, "shields"),
+                                                             &res, &std, &note, grad, &err);
+    } else {
+        prop_fn fn = NULL;
+        for (size_t i = 0; i < sizeof prop_table / sizeof prop_table[0]; i++) {
+            if (strcmp(prop_table[i].name, nm) == 0) {
+                fn = prop_table[i].fn;
+            }
+        }
+        if (fn == NULL) {
+            Rf_error("%s: no form for numbers with an uncertainty", nm);
+        }
+        st = fn(v, sd, c, &res, &std, &note, grad, &err);
+    }
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
+    }
+    const char *text = rm_viewfactor_note_text(note);
+    SEXP list = PROTECT(Rf_allocVector(VECSXP, 5));
+    SET_VECTOR_ELT(list, 0, Rf_ScalarReal(res));
+    SET_VECTOR_ELT(list, 1, Rf_ScalarReal(std));
+    SET_VECTOR_ELT(list, 2, Rf_ScalarInteger(note));
+    SEXP g = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
+    memcpy(REAL(g), grad, n * sizeof(double));
+    SET_VECTOR_ELT(list, 3, g);
+    SET_VECTOR_ELT(list, 4, Rf_mkString(text == NULL ? "" : text));
+    UNPROTECT(2);
+    return list;
+}
+
+"""
+
+
+def propagated_names() -> list[str]:
+    """Return the functions that have a C function with the ending _propagate."""
+    text = PROPAGATE.read_text(encoding="utf-8")
+    return re.findall(r"int32_t rm_viewfactor_(\w+)_propagate\(", text)
+
+
+def make_prop_table() -> str:
+    """Build the C table of the propagate functions (the shielded one has its own call)."""
+    rows = "".join(
+        f'    {{"{n}", rm_viewfactor_{n}_propagate}},\n'
+        for n in propagated_names() if n != "shielded_plates_exchange"
+    )
+    return "static const struct {\n    const char *name;\n    prop_fn fn;\n} prop_table[] = {\n" + rows + "};\n\n"
 
 
 def load_pages() -> ModuleType:
@@ -241,18 +333,19 @@ def make_c(names: list[str], plain: dict[str, list[str]]) -> str:
         params = ", ".join(f"SEXP {a}" for a in args)
         call = ", ".join(f'num({a}, "{a}")' for a in args)
         out.append(
-            f"SEXP rmvf_{name}({params})\n{{\n    double out = 0.0;\n"
-            f"    rm_viewfactor_error_detail d;\n    init_detail(&d);\n"
-            f"    int32_t s = rm_viewfactor_{name}({call}, &out, &d);\n"
-            f"    if (s != RM_VIEWFACTOR_OK) {{\n        fail(s, &d);\n    }}\n"
-            f"    return Rf_ScalarReal(out);\n}}\n\n"
+            f"SEXP rmvf_{name}({params})\n{{\n    double res = 0.0;\n"
+            f"    rm_viewfactor_error_detail err;\n    init_detail(&err);\n"
+            f"    int32_t st = rm_viewfactor_{name}({call}, &res, &err);\n"
+            f"    if (st != RM_VIEWFACTOR_OK) {{\n        fail(st, &err);\n    }}\n"
+            f"    return Rf_ScalarReal(res);\n}}\n\n"
         )
-    out.append(C_SPECIAL)
+    out.extend((C_SPECIAL, C_TYPEDEFS + make_prop_table() + C_PROPAGATE))
     table = []
     for name in names:
         count = (len(plain[name]) if name in plain
                  else {"gray_enclosure_heat_flows": 5}.get(name, len(SPECIAL[name])))
         table.append((name, count))
+    table.append(("propagate", 5))
     entries = "".join(f'    {{"rmvf_{n}", (DL_FUNC)&rmvf_{n}, {c}}},\n' for n, c in table)
     out.append(
         "static const R_CallMethodDef call_methods[] = {\n"
@@ -270,6 +363,172 @@ def signature(name: str, plain: dict[str, list[str]]) -> list[str]:
     return plain.get(name) or SPECIAL[name]
 
 
+R_UNCERTAIN = r'''# Generated by r/gen.py. Do not edit by hand.
+# Numbers with an uncertainty: objects of the S3 class "uncertain". The package knows the class
+# name and three accessors only: nominal(x), std_dev(x) and covariance(x, y) (optional). Each is
+# looked up as the method of the class of x, or as a plain function of the same name. The result is
+# value + sum(g[i] * (x[i] - nominal(x[i]))), made with the operators of the class, so the
+# correlations between the inputs stay. These helpers run only when an argument is not a number.
+
+.vf_is <- function(x) inherits(x, "uncertain")
+
+.vf_accessor <- function(what, x, optional = FALSE) {
+  for (cls in class(x)) {
+    f <- get0(paste0(what, ".", cls), mode = "function")
+    if (!is.null(f)) return(f)
+  }
+  f <- get0(what, mode = "function")
+  if (is.null(f) && !optional) stop(sprintf("%s: the class uncertain needs %s()", what, what))
+  f
+}
+
+.vf_array_error <- function(name) {
+  stop(sprintf("%s: an array takes plain numbers, not numbers with an uncertainty", name),
+       call. = FALSE)
+}
+
+# TRUE when an argument is uncertain; a type error for an uncertain number in an array argument.
+.vf_scan <- function(name, args, kinds) {
+  found <- FALSE
+  for (label in names(args)) {
+    x <- args[[label]]
+    kind <- if (is.na(kinds[label])) "scalar" else kinds[[label]]
+    if (kind == "array") {
+      if (.vf_is(x) || (is.list(x) && any(vapply(x, .vf_is, TRUE)))) .vf_array_error(name)
+    } else if (kind == "rect") {
+      if (.vf_is(x)) .vf_array_error(name)
+      if (is.list(x) && any(vapply(x, .vf_is, TRUE))) found <- TRUE
+    } else if (kind == "scalar" && .vf_is(x)) {
+      found <- TRUE
+    }
+  }
+  found
+}
+
+.vf_items <- function(args, kinds) {
+  items <- list()
+  add <- function(label, x) {
+    if (.vf_is(x)) {
+      sd <- as.double(.vf_accessor("std_dev", x)(x))
+      value <- as.double(.vf_accessor("nominal", x)(x))
+    } else {
+      if (!is.numeric(x) || length(x) != 1L) stop(sprintf("%s must be one number", label))
+      sd <- 0
+      value <- as.double(x)
+    }
+    items[[length(items) + 1L]] <<- list(label = label, x = x, value = value, sd = sd)
+  }
+  for (label in names(args)) {
+    x <- args[[label]]
+    kind <- if (is.na(kinds[label])) "scalar" else kinds[[label]]
+    if (kind == "plain") next
+    if (kind == "rect") {
+      if (length(x) != 4L) stop(sprintf("%s must be a vector of 4 numbers", label))
+      for (i in 1:4) add(paste0(label, ".", c("x0", "x1", "y0", "y1")[i]), x[[i]])
+    } else {
+      add(label, x)
+    }
+  }
+  items
+}
+
+.vf_correlation <- function(items) {
+  n <- length(items)
+  m <- diag(n)
+  used <- FALSE
+  for (i in seq_len(n - 1L)) for (j in (i + 1L):n) {
+    a <- items[[i]]
+    b <- items[[j]]
+    if (!(.vf_is(a$x) && .vf_is(b$x)) || a$sd * b$sd <= 0) next
+    if (identical(a$x, b$x)) {
+      r <- 1
+    } else {
+      cov <- .vf_accessor("covariance", a$x, optional = TRUE)
+      if (is.null(cov)) next
+      r <- as.double(cov(a$x, b$x)) / (a$sd * b$sd)
+    }
+    m[i, j] <- m[j, i] <- r
+    used <- used || r != 0
+  }
+  if (used) as.double(m) else NULL
+}
+
+# Join fields of a result: NA for an unavailable field, and `unavailable` maps name to reason.
+# No field left gives an error.
+.vf_assemble <- function(fields, reasons) {
+  if (length(reasons) > 0L && all(names(fields) %in% names(reasons))) {
+    stop(sprintf("no_value: %s (%s)", names(reasons)[1], reasons[[1]]), call. = FALSE)
+  }
+  if (length(reasons) == 0L) return(if (length(fields) == 1L) fields[[1L]] else fields)
+  for (f in names(reasons)) fields[[f]] <- NA_real_
+  structure(fields, unavailable = reasons, class = "viewfactor_result")
+}
+
+print.viewfactor_result <- function(x, ...) {
+  reasons <- attr(x, "unavailable")
+  for (f in names(x)) {
+    cat(f, ": ", if (f %in% names(reasons)) paste0("NA (", reasons[[f]], ")") else format(x[[f]]),
+        "\n", sep = "")
+  }
+  invisible(x)
+}
+
+unavailable <- function(x) attr(x, "unavailable")
+
+.vf_uncertain <- function(name, args, kinds) {
+  items <- .vf_items(args, kinds)
+  shields <- if ("shields" %in% names(args)) args[["shields"]] else NULL
+  corr <- .vf_correlation(items)
+  res <- .Call(C_rmvf_propagate, name, vapply(items, function(i) i$value, 0),
+               vapply(items, function(i) i$sd, 0), corr, shields)
+  note <- res[[3L]]
+  kind <- note %% 256L
+  position <- note %/% 256L
+  label <- if (position >= 1L && position <= length(items)) items[[position]]$label else ""
+  if (kind == 2L) {
+    field <- if (nzchar(label)) label else "result"
+    reasons <- list()
+    reasons[[field]] <- res[[5L]]
+    return(.vf_assemble(structure(list(NA_real_), names = field), reasons))
+  }
+  if (kind == 1L) {
+    cond <- structure(
+      class = c("viewfactor_near_limit", "warning", "condition"),
+      list(message = sprintf("%s: near a limit of the range%s", name,
+                             if (nzchar(label)) paste0(" at input ", label) else ""),
+           call = NULL, input = label))
+    warning(cond)
+  }
+  total <- NULL
+  for (i in seq_along(items)) {
+    if (.vf_is(items[[i]]$x)) {
+      term <- res[[4L]][i] * (items[[i]]$x - .vf_accessor("nominal", items[[i]]$x)(items[[i]]$x))
+      total <- if (is.null(total)) term else total + term
+    }
+  }
+  .vf_assemble(list(value = res[[1L]] + total)[1L], list())
+}
+'''
+
+
+def wrapper(name: str, args: list[str], body: str) -> str:
+    """Wrap a plain call: the plain path runs first; objects of the class uncertain come after."""
+    kinds = KINDS.get(name, {})
+    kind_text = "c(" + ", ".join(f'{k} = "{v}"' for k, v in kinds.items()) + ")" if kinds else (
+        "character()")
+    plain_args = [a for a in args if kinds.get(a) != "plain"]
+    check = " && ".join(f"is.numeric({a})" for a in plain_args) or "TRUE"
+    listing = ", ".join(f"{a} = {a}" for a in args)
+    return (
+        f"{name} <- function({', '.join(args)}) {{\n"
+        f"  if (!({check})) {{\n"
+        f"    args <- list({listing})\n"
+        f"    kinds <- {kind_text}\n"
+        f"    if (.vf_scan(\"{name}\", args, kinds)) return(.vf_uncertain(\"{name}\", args, kinds))\n"
+        f"  }}\n{body}}}\n\n"
+    )
+
+
 def make_r(names: list[str], plain: dict[str, list[str]]) -> str:
     """Build the R wrappers."""
     out = [("# Generated by r/gen.py from capi/include/ricemath_viewfactor.h. "
@@ -278,21 +537,21 @@ def make_r(names: list[str], plain: dict[str, list[str]]) -> str:
         args = signature(name, plain)
         sig = ", ".join(args)
         if name == "gray_enclosure_heat_flows":
-            out.append(
-                f"{name} <- function({sig}) {{\n"
+            body = (
                 "  if (!is.matrix(f) || nrow(f) != ncol(f)) {\n"
                 '    stop("f must be a square matrix")\n  }\n'
                 "  .Call(C_rmvf_gray_enclosure_heat_flows, nrow(f), as.double(t(f)),\n"
-                "        as.double(area), as.double(emissivity), as.double(eb))\n}\n\n"
+                "        as.double(area), as.double(emissivity), as.double(eb))\n"
             )
         elif name in ("parallel_rectangles_offset", "perpendicular_rectangles_offset",
                       "sphere_to_triangle"):
             call = ", ".join(a if a == "z" else f"as.double({a})" for a in args)
-            out.append(f"{name} <- function({sig}) .Call(C_rmvf_{name}, {call})\n\n")
+            body = f"  .Call(C_rmvf_{name}, {call})\n"
         elif name == "summation_remainder":
-            out.append(f"{name} <- function(known) .Call(C_rmvf_{name}, as.double(known))\n\n")
+            body = f"  .Call(C_rmvf_{name}, as.double(known))\n"
         else:
-            out.append(f"{name} <- function({sig}) .Call(C_rmvf_{name}, {sig})\n\n")
+            body = f"  .Call(C_rmvf_{name}, {sig})\n"
+        out.append(wrapper(name, args, body))
     return "".join(out).rstrip("\n") + "\n"
 
 
@@ -403,6 +662,16 @@ def make_readme(
         "library are not in this package.\n"
         "* A rectangle is a vector `c(x0, x1, y0, y1)`. A point is a vector of 3 numbers.\n"
         "* Lengths use one unit. View factors have no unit. Angles are in radian.\n\n"),
+        ("## Numbers with an uncertainty\n\nA function also takes objects of the S3 class "
+        "`uncertain`, mixed with plain numbers. The package knows the class name and three "
+        "accessors only: `nominal(x)`, `std_dev(x)` and, if the class has it, `covariance(x, y)`. "
+        "The result is `value + sum(g[i] * (x[i] - nominal(x[i])))`, made with the operators of "
+        "the class, so the correlation between inputs stays. A nominal value within 2 `std_dev` of "
+        "the range gives the full result and a warning of class `viewfactor_near_limit` that "
+        "names the input (field `input`). A result field that is unavailable is `NA`, and "
+        "`unavailable(result)` gives the reason for each field name. A result with no field left "
+        "is an error. A negative, infinite or NaN `std_dev` is an error that names `std_dev`. An "
+        "array argument takes plain numbers only. The plain call does not change.\n\n"),
         "## Functions\n\nEach function takes numbers and gives one number.\n\n",
     ]
     for name in names:
@@ -441,7 +710,9 @@ def main() -> int:
     files = {
         "src/ricemathviewfactor.c": c_text,
         "R/viewfactor.R": make_r(names, plain),
-        "NAMESPACE": f'useDynLib({PKG}, .registration = TRUE, .fixes = "C_")\n{exports}',
+        "R/uncertain.R": R_UNCERTAIN,
+        "NAMESPACE": (f'useDynLib({PKG}, .registration = TRUE, .fixes = "C_")\n{exports}'
+                      "export(unavailable)\nS3method(print, viewfactor_result)\n"),
         f"man/{PKG}.Rd": make_rd(names, plain),
         "README.md": make_readme(names, plain, pages),
         "example/quickstart.R": EXAMPLE,

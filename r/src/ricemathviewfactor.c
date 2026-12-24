@@ -8,6 +8,7 @@
 #include <R_ext/Rdynload.h>
 
 #include "ricemath_viewfactor.h"
+#include "ricemath_viewfactor_propagate.h"
 
 static double num(SEXP x, const char *name)
 {
@@ -61,608 +62,608 @@ static void fail(int32_t status, rm_viewfactor_error_detail *d)
 
 SEXP rmvf_reciprocity(SEXP f12, SEXP a1, SEXP a2)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_reciprocity(num(f12, "f12"), num(a1, "a1"), num(a2, "a2"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_reciprocity(num(f12, "f12"), num(a1, "a1"), num(a2, "a2"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_parallel_rectangles(SEXP a, SEXP b, SEXP c)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_parallel_rectangles(num(a, "a"), num(b, "b"), num(c, "c"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_parallel_rectangles(num(a, "a"), num(b, "b"), num(c, "c"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_perpendicular_rectangles(SEXP w, SEXP h, SEXP l)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_perpendicular_rectangles(num(w, "w"), num(h, "h"), num(l, "l"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_perpendicular_rectangles(num(w, "w"), num(h, "h"), num(l, "l"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_coaxial_disks(SEXP r1, SEXP r2, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_coaxial_disks(num(r1, "r1"), num(r2, "r2"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_coaxial_disks(num(r1, "r1"), num(r2, "r2"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_disk_to_coaxial_annulus(SEXP r1, SEXP r_inner, SEXP r_outer, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_disk_to_coaxial_annulus(num(r1, "r1"), num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_disk_to_coaxial_annulus(num(r1, "r1"), num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_cylinder_end_to_end(SEXP r, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_cylinder_end_to_end(num(r, "r"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_cylinder_end_to_end(num(r, "r"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_cylinder_end_to_side(SEXP r, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_cylinder_end_to_side(num(r, "r"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_cylinder_end_to_side(num(r, "r"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_cylinder_side_to_end(SEXP r, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_cylinder_side_to_end(num(r, "r"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_cylinder_side_to_end(num(r, "r"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_cylinder_side_to_self(SEXP r, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_cylinder_side_to_self(num(r, "r"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_cylinder_side_to_self(num(r, "r"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_sphere_to_coaxial_disk(SEXP r, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_sphere_to_coaxial_disk(num(r, "r"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_sphere_to_coaxial_disk(num(r, "r"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_sphere_to_rectangle_corner(SEXP a, SEXP b, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_sphere_to_rectangle_corner(num(a, "a"), num(b, "b"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_sphere_to_rectangle_corner(num(a, "a"), num(b, "b"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_concentric_spheres(SEXP r_inner, SEXP r_outer)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_concentric_spheres(num(r_inner, "r_inner"), num(r_outer, "r_outer"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_concentric_spheres(num(r_inner, "r_inner"), num(r_outer, "r_outer"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_crossed_strings(SEXP crossed, SEXP uncrossed, SEXP w1)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_crossed_strings(num(crossed, "crossed"), num(uncrossed, "uncrossed"), num(w1, "w1"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_crossed_strings(num(crossed, "crossed"), num(uncrossed, "uncrossed"), num(w1, "w1"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_parallel_strips(SEXP w, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_parallel_strips(num(w, "w"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_parallel_strips(num(w, "w"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_strips_common_edge(SEXP w1, SEXP w2, SEXP angle)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_strips_common_edge(num(w1, "w1"), num(w2, "w2"), num(angle, "angle"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_strips_common_edge(num(w1, "w1"), num(w2, "w2"), num(angle, "angle"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_parallel_strips_offset(SEXP w1, SEXP w2, SEXP s, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_parallel_strips_offset(num(w1, "w1"), num(w2, "w2"), num(s, "s"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_parallel_strips_offset(num(w1, "w1"), num(w2, "w2"), num(s, "s"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_parallel_cylinders(SEXP r, SEXP d)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_parallel_cylinders(num(r, "r"), num(d, "d"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_parallel_cylinders(num(r, "r"), num(d, "d"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_concentric_cylinders(SEXP r_inner, SEXP r_outer)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_concentric_cylinders(num(r_inner, "r_inner"), num(r_outer, "r_outer"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_concentric_cylinders(num(r_inner, "r_inner"), num(r_outer, "r_outer"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_plane_to_tube_row(SEXP d, SEXP s)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_plane_to_tube_row(num(d, "d"), num(s, "s"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_plane_to_tube_row(num(d, "d"), num(s, "s"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_strip_to_cylinder(SEXP r, SEXP b1, SEXP b2, SEXP c)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_strip_to_cylinder(num(r, "r"), num(b1, "b1"), num(b2, "b2"), num(c, "c"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_strip_to_cylinder(num(r, "r"), num(b1, "b1"), num(b2, "b2"), num(c, "c"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_element_to_parallel_rectangle(SEXP a, SEXP b, SEXP c)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_element_to_parallel_rectangle(num(a, "a"), num(b, "b"), num(c, "c"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_element_to_parallel_rectangle(num(a, "a"), num(b, "b"), num(c, "c"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_element_to_perpendicular_rectangle(SEXP a, SEXP b, SEXP c)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_element_to_perpendicular_rectangle(num(a, "a"), num(b, "b"), num(c, "c"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_element_to_perpendicular_rectangle(num(a, "a"), num(b, "b"), num(c, "c"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_element_to_coaxial_disk(SEXP r, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_element_to_coaxial_disk(num(r, "r"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_element_to_coaxial_disk(num(r, "r"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_element_to_sphere(SEXP r, SEXP d)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_element_to_sphere(num(r, "r"), num(d, "d"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_element_to_sphere(num(r, "r"), num(d, "d"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_coaxial_cylinders_outer_to_inner(SEXP r_inner, SEXP r_outer, SEXP l)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_coaxial_cylinders_outer_to_inner(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(l, "l"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_coaxial_cylinders_outer_to_inner(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(l, "l"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_coaxial_cylinders_inner_to_outer(SEXP r_inner, SEXP r_outer, SEXP l)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_coaxial_cylinders_inner_to_outer(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(l, "l"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_coaxial_cylinders_inner_to_outer(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(l, "l"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_coaxial_cylinders_outer_to_self(SEXP r_inner, SEXP r_outer, SEXP l)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_coaxial_cylinders_outer_to_self(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(l, "l"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_coaxial_cylinders_outer_to_self(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(l, "l"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_coaxial_cylinders_outer_to_end(SEXP r_inner, SEXP r_outer, SEXP l)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_coaxial_cylinders_outer_to_end(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(l, "l"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_coaxial_cylinders_outer_to_end(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(l, "l"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_annulus_to_coaxial_disk(SEXP r_inner, SEXP r_outer, SEXP r2, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_annulus_to_coaxial_disk(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(r2, "r2"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_annulus_to_coaxial_disk(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(r2, "r2"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_annulus_to_coaxial_annulus(SEXP r1_inner, SEXP r1_outer, SEXP r2_inner, SEXP r2_outer, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_annulus_to_coaxial_annulus(num(r1_inner, "r1_inner"), num(r1_outer, "r1_outer"), num(r2_inner, "r2_inner"), num(r2_outer, "r2_outer"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_annulus_to_coaxial_annulus(num(r1_inner, "r1_inner"), num(r1_outer, "r1_outer"), num(r2_inner, "r2_inner"), num(r2_outer, "r2_outer"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_element_to_parallel_rectangle_offset(SEXP x0, SEXP x1, SEXP y0, SEXP y1, SEXP c)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_element_to_parallel_rectangle_offset(num(x0, "x0"), num(x1, "x1"), num(y0, "y0"), num(y1, "y1"), num(c, "c"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_element_to_parallel_rectangle_offset(num(x0, "x0"), num(x1, "x1"), num(y0, "y0"), num(y1, "y1"), num(c, "c"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_element_to_perpendicular_rectangle_offset(SEXP d, SEXP y0, SEXP y1, SEXP z0, SEXP z1)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_element_to_perpendicular_rectangle_offset(num(d, "d"), num(y0, "y0"), num(y1, "y1"), num(z0, "z0"), num(z1, "z1"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_element_to_perpendicular_rectangle_offset(num(d, "d"), num(y0, "y0"), num(y1, "y1"), num(z0, "z0"), num(z1, "z1"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_element_to_parallel_disk_offset(SEXP r, SEXP h, SEXP e)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_element_to_parallel_disk_offset(num(r, "r"), num(h, "h"), num(e, "e"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_element_to_parallel_disk_offset(num(r, "r"), num(h, "h"), num(e, "e"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_element_to_parallel_annulus_offset(SEXP r_inner, SEXP r_outer, SEXP h, SEXP e)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_element_to_parallel_annulus_offset(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(h, "h"), num(e, "e"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_element_to_parallel_annulus_offset(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(h, "h"), num(e, "e"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_two_surface_exchange(SEXP e1, SEXP e2, SEXP a1, SEXP a2, SEXP f12)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_two_surface_exchange(num(e1, "e1"), num(e2, "e2"), num(a1, "a1"), num(a2, "a2"), num(f12, "f12"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_two_surface_exchange(num(e1, "e1"), num(e2, "e2"), num(a1, "a1"), num(a2, "a2"), num(f12, "f12"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_reradiating_exchange(SEXP e1, SEXP e2, SEXP a1, SEXP a2, SEXP f12)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_reradiating_exchange(num(e1, "e1"), num(e2, "e2"), num(a1, "a1"), num(a2, "a2"), num(f12, "f12"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_reradiating_exchange(num(e1, "e1"), num(e2, "e2"), num(a1, "a1"), num(a2, "a2"), num(f12, "f12"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_sphere_to_parallel_rectangle_offset(SEXP x0, SEXP x1, SEXP y0, SEXP y1, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_sphere_to_parallel_rectangle_offset(num(x0, "x0"), num(x1, "x1"), num(y0, "y0"), num(y1, "y1"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_sphere_to_parallel_rectangle_offset(num(x0, "x0"), num(x1, "x1"), num(y0, "y0"), num(y1, "y1"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_sphere_to_coaxial_annulus(SEXP r_inner, SEXP r_outer, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_sphere_to_coaxial_annulus(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_sphere_to_coaxial_annulus(num(r_inner, "r_inner"), num(r_outer, "r_outer"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_parallel_cylinders_unequal(SEXP r1, SEXP r2, SEXP d)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_parallel_cylinders_unequal(num(r1, "r1"), num(r2, "r2"), num(d, "d"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_parallel_cylinders_unequal(num(r1, "r1"), num(r2, "r2"), num(d, "d"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_cone_lateral_to_base(SEXP half_angle)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_cone_lateral_to_base(num(half_angle, "half_angle"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_cone_lateral_to_base(num(half_angle, "half_angle"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_cone_lateral_to_lateral(SEXP half_angle)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_cone_lateral_to_lateral(num(half_angle, "half_angle"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_cone_lateral_to_lateral(num(half_angle, "half_angle"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_frustum_end_to_lateral(SEXP r_end, SEXP r_other, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_frustum_end_to_lateral(num(r_end, "r_end"), num(r_other, "r_other"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_frustum_end_to_lateral(num(r_end, "r_end"), num(r_other, "r_other"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_frustum_lateral_to_end(SEXP r_end, SEXP r_other, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_frustum_lateral_to_end(num(r_end, "r_end"), num(r_other, "r_other"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_frustum_lateral_to_end(num(r_end, "r_end"), num(r_other, "r_other"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_frustum_lateral_to_lateral(SEXP r1, SEXP r2, SEXP h)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_frustum_lateral_to_lateral(num(r1, "r1"), num(r2, "r2"), num(h, "h"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_frustum_lateral_to_lateral(num(r1, "r1"), num(r2, "r2"), num(h, "h"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_parallel_rectangles_offset(SEXP r1, SEXP r2, SEXP z)
 {
-    double out = 0.0;
+    double res = 0.0;
     rm_viewfactor_rect a, b;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     rect(r1, "r1", &a);
     rect(r2, "r2", &b);
-    int32_t s = rm_viewfactor_parallel_rectangles_offset(&a, &b, num(z, "z"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_parallel_rectangles_offset(&a, &b, num(z, "z"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_perpendicular_rectangles_offset(SEXP r1, SEXP r2)
 {
-    double out = 0.0;
+    double res = 0.0;
     rm_viewfactor_rect a, b;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     rect(r1, "r1", &a);
     rect(r2, "r2", &b);
-    int32_t s = rm_viewfactor_perpendicular_rectangles_offset(&a, &b, &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_perpendicular_rectangles_offset(&a, &b, &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_summation_remainder(SEXP known)
 {
-    double out = 0.0;
+    double res = 0.0;
     size_t len = 0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     const double *k = vec(known, "known", 0, &len);
-    int32_t s = rm_viewfactor_summation_remainder(k, len, &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_summation_remainder(k, len, &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_shielded_plates_exchange(SEXP e1, SEXP e2, SEXP e_shield, SEXP shields)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
-    int32_t s = rm_viewfactor_shielded_plates_exchange(num(e1, "e1"), num(e2, "e2"), num(e_shield, "e_shield"),
-                                                       whole(shields, "shields"), &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    int32_t st = rm_viewfactor_shielded_plates_exchange(num(e1, "e1"), num(e2, "e2"), num(e_shield, "e_shield"),
+                                                       whole(shields, "shields"), &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_sphere_to_triangle(SEXP p0, SEXP p1, SEXP p2)
 {
-    double out = 0.0;
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    double res = 0.0;
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     const double *a = vec(p0, "p0", 3, NULL);
     const double *b = vec(p1, "p1", 3, NULL);
     const double *c = vec(p2, "p2", 3, NULL);
-    int32_t s = rm_viewfactor_sphere_to_triangle(a, b, c, &out, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_sphere_to_triangle(a, b, c, &res, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
-    return Rf_ScalarReal(out);
+    return Rf_ScalarReal(res);
 }
 
 SEXP rmvf_gray_enclosure_heat_flows(SEXP n, SEXP f, SEXP area, SEXP emissivity, SEXP eb)
 {
-    rm_viewfactor_error_detail d;
-    init_detail(&d);
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
     double nn = num(n, "n");
     if (!(nn >= 1.0 && nn <= 65536.0 && nn == floor(nn))) {
         Rf_error("invalid_input: n (must be a whole number of at least 1)");
@@ -676,15 +677,125 @@ SEXP rmvf_gray_enclosure_heat_flows(SEXP n, SEXP f, SEXP area, SEXP emissivity, 
     size_t work_len = count * (count + 1);
     double *work = (double *)R_alloc(work_len, sizeof(double));
     double *q = (double *)R_alloc(count, sizeof(double));
-    int32_t s = rm_viewfactor_gray_enclosure_heat_flows(count, pf, f_len, pa, a_len, pe, e_len, pb, b_len, work,
-                                                         work_len, q, count, &d);
-    if (s != RM_VIEWFACTOR_OK) {
-        fail(s, &d);
+    int32_t st = rm_viewfactor_gray_enclosure_heat_flows(count, pf, f_len, pa, a_len, pe, e_len, pb, b_len, work,
+                                                         work_len, q, count, &err);
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
     }
     SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)count));
     memcpy(REAL(result), q, count * sizeof(double));
     UNPROTECT(1);
     return result;
+}
+
+typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *,
+                         double *, int32_t *, double *, rm_viewfactor_error_detail *);
+
+static const struct {
+    const char *name;
+    prop_fn fn;
+} prop_table[] = {
+    {"reciprocity", rm_viewfactor_reciprocity_propagate},
+    {"parallel_rectangles", rm_viewfactor_parallel_rectangles_propagate},
+    {"perpendicular_rectangles", rm_viewfactor_perpendicular_rectangles_propagate},
+    {"coaxial_disks", rm_viewfactor_coaxial_disks_propagate},
+    {"disk_to_coaxial_annulus", rm_viewfactor_disk_to_coaxial_annulus_propagate},
+    {"cylinder_end_to_end", rm_viewfactor_cylinder_end_to_end_propagate},
+    {"cylinder_end_to_side", rm_viewfactor_cylinder_end_to_side_propagate},
+    {"cylinder_side_to_end", rm_viewfactor_cylinder_side_to_end_propagate},
+    {"cylinder_side_to_self", rm_viewfactor_cylinder_side_to_self_propagate},
+    {"sphere_to_coaxial_disk", rm_viewfactor_sphere_to_coaxial_disk_propagate},
+    {"sphere_to_rectangle_corner", rm_viewfactor_sphere_to_rectangle_corner_propagate},
+    {"concentric_spheres", rm_viewfactor_concentric_spheres_propagate},
+    {"crossed_strings", rm_viewfactor_crossed_strings_propagate},
+    {"parallel_strips", rm_viewfactor_parallel_strips_propagate},
+    {"strips_common_edge", rm_viewfactor_strips_common_edge_propagate},
+    {"parallel_strips_offset", rm_viewfactor_parallel_strips_offset_propagate},
+    {"parallel_cylinders", rm_viewfactor_parallel_cylinders_propagate},
+    {"concentric_cylinders", rm_viewfactor_concentric_cylinders_propagate},
+    {"plane_to_tube_row", rm_viewfactor_plane_to_tube_row_propagate},
+    {"strip_to_cylinder", rm_viewfactor_strip_to_cylinder_propagate},
+    {"element_to_parallel_rectangle", rm_viewfactor_element_to_parallel_rectangle_propagate},
+    {"element_to_perpendicular_rectangle", rm_viewfactor_element_to_perpendicular_rectangle_propagate},
+    {"element_to_coaxial_disk", rm_viewfactor_element_to_coaxial_disk_propagate},
+    {"element_to_sphere", rm_viewfactor_element_to_sphere_propagate},
+    {"coaxial_cylinders_outer_to_inner", rm_viewfactor_coaxial_cylinders_outer_to_inner_propagate},
+    {"coaxial_cylinders_inner_to_outer", rm_viewfactor_coaxial_cylinders_inner_to_outer_propagate},
+    {"coaxial_cylinders_outer_to_self", rm_viewfactor_coaxial_cylinders_outer_to_self_propagate},
+    {"coaxial_cylinders_outer_to_end", rm_viewfactor_coaxial_cylinders_outer_to_end_propagate},
+    {"annulus_to_coaxial_disk", rm_viewfactor_annulus_to_coaxial_disk_propagate},
+    {"annulus_to_coaxial_annulus", rm_viewfactor_annulus_to_coaxial_annulus_propagate},
+    {"element_to_parallel_rectangle_offset", rm_viewfactor_element_to_parallel_rectangle_offset_propagate},
+    {"element_to_perpendicular_rectangle_offset", rm_viewfactor_element_to_perpendicular_rectangle_offset_propagate},
+    {"element_to_parallel_disk_offset", rm_viewfactor_element_to_parallel_disk_offset_propagate},
+    {"element_to_parallel_annulus_offset", rm_viewfactor_element_to_parallel_annulus_offset_propagate},
+    {"two_surface_exchange", rm_viewfactor_two_surface_exchange_propagate},
+    {"reradiating_exchange", rm_viewfactor_reradiating_exchange_propagate},
+    {"sphere_to_parallel_rectangle_offset", rm_viewfactor_sphere_to_parallel_rectangle_offset_propagate},
+    {"sphere_to_coaxial_annulus", rm_viewfactor_sphere_to_coaxial_annulus_propagate},
+    {"parallel_cylinders_unequal", rm_viewfactor_parallel_cylinders_unequal_propagate},
+    {"cone_lateral_to_base", rm_viewfactor_cone_lateral_to_base_propagate},
+    {"cone_lateral_to_lateral", rm_viewfactor_cone_lateral_to_lateral_propagate},
+    {"frustum_end_to_lateral", rm_viewfactor_frustum_end_to_lateral_propagate},
+    {"frustum_lateral_to_end", rm_viewfactor_frustum_lateral_to_end_propagate},
+    {"frustum_lateral_to_lateral", rm_viewfactor_frustum_lateral_to_lateral_propagate},
+    {"parallel_rectangles_offset", rm_viewfactor_parallel_rectangles_offset_propagate},
+};
+
+/* Correlated propagation for numbers with an uncertainty. R builds the result from the gradient. */
+SEXP rmvf_propagate(SEXP fname, SEXP values, SEXP sigmas, SEXP corr, SEXP shields)
+{
+    if (TYPEOF(fname) != STRSXP || XLENGTH(fname) != 1) {
+        Rf_error("name must be one string");
+    }
+    const char *nm = CHAR(STRING_ELT(fname, 0));
+    size_t n = 0, ns = 0, nc = 0;
+    const double *v = vec(values, "values", 0, &n);
+    const double *sd = vec(sigmas, "std_dev", 0, &ns);
+    const double *c = NULL;
+    if (ns != n) {
+        Rf_error("values and std_dev must have the same length");
+    }
+    if (corr != R_NilValue) {
+        c = vec(corr, "corr", 0, &nc);
+        if (nc != n * n) {
+            Rf_error("corr must have one number for each pair of inputs");
+        }
+    }
+    double res = 0.0, std = 0.0;
+    int32_t note = 0, st = 0;
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    rm_viewfactor_error_detail err;
+    init_detail(&err);
+    if (strcmp(nm, "shielded_plates_exchange") == 0) {
+        st = rm_viewfactor_shielded_plates_exchange_propagate(v, sd, c, whole(shields, "shields"),
+                                                             &res, &std, &note, grad, &err);
+    } else {
+        prop_fn fn = NULL;
+        for (size_t i = 0; i < sizeof prop_table / sizeof prop_table[0]; i++) {
+            if (strcmp(prop_table[i].name, nm) == 0) {
+                fn = prop_table[i].fn;
+            }
+        }
+        if (fn == NULL) {
+            Rf_error("%s: no form for numbers with an uncertainty", nm);
+        }
+        st = fn(v, sd, c, &res, &std, &note, grad, &err);
+    }
+    if (st != RM_VIEWFACTOR_OK) {
+        fail(st, &err);
+    }
+    const char *text = rm_viewfactor_note_text(note);
+    SEXP list = PROTECT(Rf_allocVector(VECSXP, 5));
+    SET_VECTOR_ELT(list, 0, Rf_ScalarReal(res));
+    SET_VECTOR_ELT(list, 1, Rf_ScalarReal(std));
+    SET_VECTOR_ELT(list, 2, Rf_ScalarInteger(note));
+    SEXP g = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
+    memcpy(REAL(g), grad, n * sizeof(double));
+    SET_VECTOR_ELT(list, 3, g);
+    SET_VECTOR_ELT(list, 4, Rf_mkString(text == NULL ? "" : text));
+    UNPROTECT(2);
+    return list;
 }
 
 static const R_CallMethodDef call_methods[] = {
@@ -738,6 +849,7 @@ static const R_CallMethodDef call_methods[] = {
     {"rmvf_shielded_plates_exchange", (DL_FUNC)&rmvf_shielded_plates_exchange, 4},
     {"rmvf_sphere_to_triangle", (DL_FUNC)&rmvf_sphere_to_triangle, 3},
     {"rmvf_gray_enclosure_heat_flows", (DL_FUNC)&rmvf_gray_enclosure_heat_flows, 5},
+    {"rmvf_propagate", (DL_FUNC)&rmvf_propagate, 5},
     {NULL, NULL, 0}};
 
 void R_init_ricemathviewfactor(DllInfo *info)
