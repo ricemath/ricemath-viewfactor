@@ -86,16 +86,16 @@ static void errors(void) {
   rm_measured_f32 rf = {1.0f, 0.1f}, hf = {2.0f, -1.0f};
   rm_viewfactor_error_detail d;
   int32_t code = rm_viewfactor_cylinder_end_to_end_u(r, h, &o, &d);
-  CHECK(code == RM_VIEWFACTOR_INVALID_INPUT + 256 * 1 && d.code == code && untouched(&o), "bad std_dev at arg 1");
+  CHECK(code == RM_VIEWFACTOR_INVALID_INPUT + 256 * 2 && d.code == code && untouched(&o), "bad std_dev at arg 1");
   CHECK(d.set & RM_VIEWFACTOR_DETAIL_INDEX, "index set");
   code = rm_viewfactor_cylinder_end_to_end_f32_u(rf, hf, &of, &d);
-  CHECK(code == RM_VIEWFACTOR_INVALID_INPUT + 256 * 1 && of.note == 99 && of.value == -7.0f, "f32 bad std_dev");
+  CHECK(code == RM_VIEWFACTOR_INVALID_INPUT + 256 * 2 && of.note == 99 && of.value == -7.0f, "f32 bad std_dev");
   code = rm_viewfactor_cylinder_end_to_end_u(bad, r, &o, &d);
-  CHECK(code == RM_VIEWFACTOR_INVALID_INPUT + 256 * 0 && untouched(&o), "nominal out of range");
+  CHECK(code == RM_VIEWFACTOR_INVALID_INPUT + 256 * 1 && untouched(&o), "nominal out of range");
   code = rm_viewfactor_cylinder_end_to_end_u(r, r, NULL, &d);
-  CHECK(code == RM_VIEWFACTOR_NULL_POINTER + 256 * 2, "NULL out");
+  CHECK(code == RM_VIEWFACTOR_NULL_POINTER + 256 * 3, "NULL out");
   code = rm_viewfactor_parallel_rectangles_offset_u(NULL, NULL, r, &o, &d);
-  CHECK(code == RM_VIEWFACTOR_NULL_POINTER && untouched(&o), "NULL rect");
+  CHECK(code == RM_VIEWFACTOR_NULL_POINTER + 256 && untouched(&o), "NULL rect");
 }
 
 static void *worker(void *arg) {
