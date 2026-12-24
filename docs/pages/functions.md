@@ -229,7 +229,7 @@ Flat four-sided surfaces.
 
 ### perpendicular_rectangles_offset
 
-**In plain words:** How much of the radiation that leaves one rectangle lands on a second rectangle in a plane at a right angle, when the sides are parallel but not aligned?
+**In plain words:** How much of the radiation that leaves one rectangle lands on another rectangle in a plane at a right angle? The rectangles can have different sizes and positions.
 
 **Inputs:** `r1` (`Rect`, lengths in one unit): First rectangle, given by the corners `x0`, `x1`, `y0`, `y1`. All four are finite, with `x0 < x1` and `y0 < y1`. `r2` (`Rect`): Second rectangle, with the same rules as `r1`. For `r1 = r2 = (0, 1, 0, 1)` the result is 0.200044 (COBOL: `0.200044`, status 0).  
 **Result:** The view factor: a number from 0 to 1 with no unit.  

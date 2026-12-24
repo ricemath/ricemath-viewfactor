@@ -603,7 +603,7 @@ element_to_parallel_annulus_offset(r_inner, r_outer, h, e)
 
 ### perpendicular_rectangles_offset
 
-**In plain words:** How much of the radiation that leaves one rectangle lands on a second rectangle in a plane at a right angle, when the sides are parallel but not aligned?
+**In plain words:** How much of the radiation that leaves one rectangle lands on another rectangle in a plane at a right angle? The rectangles can have different sizes and positions.
 
 **Call:**
 
