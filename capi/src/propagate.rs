@@ -11,18 +11,18 @@ use ricemath_viewfactor::Float;
 use ricemath_viewfactor::uncertain::{Propagated, UncertainError, WarningKind};
 
 /// Raw pointers of one call.
-struct Io<T> {
-    value: *const T,
-    std_dev: *const T,
-    corr: *const T,
-    out_value: *mut T,
-    out_std_dev: *mut T,
-    out_note: *mut i32,
-    out_grad: *mut T,
-    detail: *mut RmViewfactorErrorDetail,
+pub(crate) struct Io<T> {
+    pub(crate) value: *const T,
+    pub(crate) std_dev: *const T,
+    pub(crate) corr: *const T,
+    pub(crate) out_value: *mut T,
+    pub(crate) out_std_dev: *mut T,
+    pub(crate) out_note: *mut i32,
+    pub(crate) out_grad: *mut T,
+    pub(crate) detail: *mut RmViewfactorErrorDetail,
 }
 
-fn fail(
+pub(crate) fn fail(
     code: i32,
     field: &'static str,
     reason: &'static str,
@@ -41,7 +41,7 @@ fn fail(
     d
 }
 
-fn position_kind(kind: i32, k: usize) -> i32 {
+pub(crate) fn position_kind(kind: i32, k: usize) -> i32 {
     // The code of kind `kind` at argument position `k` has the same layout as a null-pointer code.
     null_code(k) - crate::RM_VIEWFACTOR_NULL_POINTER + kind
 }
@@ -85,7 +85,7 @@ fn note_of<const N: usize, T>(p: &Propagated<T, N>, names: &[&'static str; N]) -
     })
 }
 
-fn write_detail(d: RmViewfactorErrorDetail, detail: *mut RmViewfactorErrorDetail) -> i32 {
+pub(crate) fn write_detail(d: RmViewfactorErrorDetail, detail: *mut RmViewfactorErrorDetail) -> i32 {
     if !detail.is_null() {
         // SAFETY: the caller guarantees a valid aligned write, separate from other arguments.
         unsafe {
@@ -100,7 +100,7 @@ fn write_detail(d: RmViewfactorErrorDetail, detail: *mut RmViewfactorErrorDetail
 /// # Safety
 /// Non-null pointers must be aligned and valid: `value`, `std_dev`, `out_grad` for N elements,
 /// `corr` for N*N, the outputs for one write, `detail` for one struct, with no overlap.
-unsafe fn go<T: Float, const N: usize>(
+pub(crate) unsafe fn go<T: Float, const N: usize>(
     io: &Io<T>,
     extra: usize,
     names: &[&'static str; N],

@@ -3,6 +3,7 @@
 use core::ffi::c_char;
 use ricemath_viewfactor::{Error, Rect};
 /// Correlated propagation exports (optional uncertainty header).
+pub mod measured;
 pub mod propagate;
 // The core functions return errors and do not panic. A static library is the last Rust
 // artifact of a firmware image, so it must hold the handler; firmware links one Rust static library only.
