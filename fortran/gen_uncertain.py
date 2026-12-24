@@ -34,7 +34,7 @@ def flat_count(items):
 def module(note, functions, base, text):
     """Return the Fortran module with the measured type and the generic interfaces."""
     template = (HERE / "uncertain.f90.in").read_text(encoding="utf-8")
-    ifaces, generics, procs = [], [], []
+    ifaces, generics, procs, publics = [], [], [], []
     for name, args in uncertain_functions(functions, base):
         short = base(name)
         items = real_args(args)
@@ -64,8 +64,8 @@ def module(note, functions, base, text):
                 for f in ("x0", "x1", "y0", "y1"):
                     flat_v.append(f"{a}%{f}%value")
                     flat_s.append(f"{a}%{f}%std_dev")
-        call = ", ".join(["v", "s", "cp", *count, "tmp%value, tmp%std_dev, tmp%note",
-                          "tmp%gradient", "detail"])
+        call = ", ".join(["uv_", "us_", "ucp_", *count, "utmp_%value, utmp_%std_dev, utmp_%note",
+                          "utmp_%gradient", "detail"])
         procs.append(f"  function {short}_u({sig}) result(code)")
         if reals:
             procs.append(f"    type(measured), intent(in) :: {', '.join(reals)}")
@@ -77,18 +77,20 @@ def module(note, functions, base, text):
             "    type(rm_viewfactor_error_detail), intent(inout), optional :: detail",
             "    real(c_double), intent(in), optional :: corr(:, :)",
             "    integer(c_int32_t) :: code",
-            "    type(measured_out) :: tmp",
-            f"    real(c_double) :: v({n}), s({n})",
-            f"    real(c_double), target :: flat({n * n})", "    type(c_ptr) :: cp",
-            f"    v = [{', '.join(flat_v)}]", f"    s = [{', '.join(flat_s)}]",
-            f"    allocate (tmp%gradient({n}))",
-            f"    code = corr_pointer({n}, flat, cp, corr, detail)",
+            "    type(measured_out) :: utmp_",
+            f"    real(c_double) :: uv_({n}), us_({n})",
+            f"    real(c_double), target :: uflat_({n * n})", "    type(c_ptr) :: ucp_",
+            f"    uv_ = [{', '.join(flat_v)}]", f"    us_ = [{', '.join(flat_s)}]",
+            f"    allocate (utmp_%gradient({n}))",
+            f"    code = corr_pointer({n}, uflat_, ucp_, corr, detail)",
             "    if (code /= 0) return",
             f"    code = c_{short}({call})",
-            "    if (code == 0) out = tmp", f"  end function {short}_u", ""]
+            "    if (code == 0) out = utmp_", f"  end function {short}_u", ""]
+        publics.append(f"  public :: {name}")
         generics += [f"  interface {name}", f"    module procedure {short}_u",
                      f"  end interface {name}", ""]
     out = template.replace("@C_INTERFACES@\n", text(ifaces))
+    out = out.replace("@PUBLIC@\n", "\n".join(publics) + "\n")
     out = out.replace("@GENERICS@\n", "\n".join(generics) + "\n")
     out = out.replace("@PROCEDURES@\n", text(procs))
     return f"! {note}\n" + out

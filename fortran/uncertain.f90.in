@@ -11,6 +11,7 @@ module ricemath_viewfactor_uncertain
   public :: measured, measured_rect, measured_out, rm_viewfactor_note_text
   public :: RM_VIEWFACTOR_NOTE_NEAR_LIMIT, RM_VIEWFACTOR_NOTE_UNAVAILABLE
   public :: rm_viewfactor_note_kind, rm_viewfactor_note_input
+@PUBLIC@
 
   integer(c_int32_t), parameter :: RM_VIEWFACTOR_NOTE_NEAR_LIMIT = 1
   integer(c_int32_t), parameter :: RM_VIEWFACTOR_NOTE_UNAVAILABLE = 2

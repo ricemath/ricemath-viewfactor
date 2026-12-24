@@ -12,6 +12,52 @@ module ricemath_viewfactor_uncertain
   public :: measured, measured_rect, measured_out, rm_viewfactor_note_text
   public :: RM_VIEWFACTOR_NOTE_NEAR_LIMIT, RM_VIEWFACTOR_NOTE_UNAVAILABLE
   public :: rm_viewfactor_note_kind, rm_viewfactor_note_input
+  public :: rm_viewfactor_reciprocity
+  public :: rm_viewfactor_parallel_rectangles
+  public :: rm_viewfactor_perpendicular_rectangles
+  public :: rm_viewfactor_coaxial_disks
+  public :: rm_viewfactor_disk_to_coaxial_annulus
+  public :: rm_viewfactor_cylinder_end_to_end
+  public :: rm_viewfactor_cylinder_end_to_side
+  public :: rm_viewfactor_cylinder_side_to_end
+  public :: rm_viewfactor_cylinder_side_to_self
+  public :: rm_viewfactor_sphere_to_coaxial_disk
+  public :: rm_viewfactor_sphere_to_rectangle_corner
+  public :: rm_viewfactor_concentric_spheres
+  public :: rm_viewfactor_crossed_strings
+  public :: rm_viewfactor_parallel_strips
+  public :: rm_viewfactor_strips_common_edge
+  public :: rm_viewfactor_parallel_strips_offset
+  public :: rm_viewfactor_parallel_cylinders
+  public :: rm_viewfactor_concentric_cylinders
+  public :: rm_viewfactor_plane_to_tube_row
+  public :: rm_viewfactor_strip_to_cylinder
+  public :: rm_viewfactor_element_to_parallel_rectangle
+  public :: rm_viewfactor_element_to_perpendicular_rectangle
+  public :: rm_viewfactor_element_to_coaxial_disk
+  public :: rm_viewfactor_element_to_sphere
+  public :: rm_viewfactor_parallel_rectangles_offset
+  public :: rm_viewfactor_coaxial_cylinders_outer_to_inner
+  public :: rm_viewfactor_coaxial_cylinders_inner_to_outer
+  public :: rm_viewfactor_coaxial_cylinders_outer_to_self
+  public :: rm_viewfactor_coaxial_cylinders_outer_to_end
+  public :: rm_viewfactor_annulus_to_coaxial_disk
+  public :: rm_viewfactor_annulus_to_coaxial_annulus
+  public :: rm_viewfactor_element_to_parallel_rectangle_offset
+  public :: rm_viewfactor_element_to_perpendicular_rectangle_offset
+  public :: rm_viewfactor_element_to_parallel_disk_offset
+  public :: rm_viewfactor_element_to_parallel_annulus_offset
+  public :: rm_viewfactor_two_surface_exchange
+  public :: rm_viewfactor_reradiating_exchange
+  public :: rm_viewfactor_sphere_to_parallel_rectangle_offset
+  public :: rm_viewfactor_sphere_to_coaxial_annulus
+  public :: rm_viewfactor_parallel_cylinders_unequal
+  public :: rm_viewfactor_cone_lateral_to_base
+  public :: rm_viewfactor_cone_lateral_to_lateral
+  public :: rm_viewfactor_frustum_end_to_lateral
+  public :: rm_viewfactor_frustum_lateral_to_end
+  public :: rm_viewfactor_frustum_lateral_to_lateral
+  public :: rm_viewfactor_shielded_plates_exchange
 
   integer(c_int32_t), parameter :: RM_VIEWFACTOR_NOTE_NEAR_LIMIT = 1
   integer(c_int32_t), parameter :: RM_VIEWFACTOR_NOTE_UNAVAILABLE = 2
@@ -811,17 +857,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [f12%value, a1%value, a2%value]
-    s = [f12%std_dev, a1%std_dev, a2%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [f12%value, a1%value, a2%value]
+    us_ = [f12%std_dev, a1%std_dev, a2%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_reciprocity(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_reciprocity(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, utmp_%gradient, &
+        detail)
+    if (code == 0) out = utmp_
   end function reciprocity_u
 
   function parallel_rectangles_u(a, b, c, out, detail, corr) result(code)
@@ -830,17 +877,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [a%value, b%value, c%value]
-    s = [a%std_dev, b%std_dev, c%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [a%value, b%value, c%value]
+    us_ = [a%std_dev, b%std_dev, c%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_parallel_rectangles(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_parallel_rectangles(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function parallel_rectangles_u
 
   function perpendicular_rectangles_u(w, h, l, out, detail, corr) result(code)
@@ -849,18 +897,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [w%value, h%value, l%value]
-    s = [w%std_dev, h%std_dev, l%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [w%value, h%value, l%value]
+    us_ = [w%std_dev, h%std_dev, l%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_perpendicular_rectangles(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_perpendicular_rectangles(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function perpendicular_rectangles_u
 
   function coaxial_disks_u(r1, r2, h, out, detail, corr) result(code)
@@ -869,17 +917,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [r1%value, r2%value, h%value]
-    s = [r1%std_dev, r2%std_dev, h%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [r1%value, r2%value, h%value]
+    us_ = [r1%std_dev, r2%std_dev, h%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_coaxial_disks(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_coaxial_disks(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function coaxial_disks_u
 
   function disk_to_coaxial_annulus_u(r1, r_inner, r_outer, h, out, detail, corr) result(code)
@@ -888,18 +937,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(4), s(4)
-    real(c_double), target :: flat(16)
-    type(c_ptr) :: cp
-    v = [r1%value, r_inner%value, r_outer%value, h%value]
-    s = [r1%std_dev, r_inner%std_dev, r_outer%std_dev, h%std_dev]
-    allocate (tmp%gradient(4))
-    code = corr_pointer(4, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(4), us_(4)
+    real(c_double), target :: uflat_(16)
+    type(c_ptr) :: ucp_
+    uv_ = [r1%value, r_inner%value, r_outer%value, h%value]
+    us_ = [r1%std_dev, r_inner%std_dev, r_outer%std_dev, h%std_dev]
+    allocate (utmp_%gradient(4))
+    code = corr_pointer(4, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_disk_to_coaxial_annulus(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_disk_to_coaxial_annulus(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function disk_to_coaxial_annulus_u
 
   function cylinder_end_to_end_u(r, h, out, detail, corr) result(code)
@@ -908,17 +957,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(2), s(2)
-    real(c_double), target :: flat(4)
-    type(c_ptr) :: cp
-    v = [r%value, h%value]
-    s = [r%std_dev, h%std_dev]
-    allocate (tmp%gradient(2))
-    code = corr_pointer(2, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(2), us_(2)
+    real(c_double), target :: uflat_(4)
+    type(c_ptr) :: ucp_
+    uv_ = [r%value, h%value]
+    us_ = [r%std_dev, h%std_dev]
+    allocate (utmp_%gradient(2))
+    code = corr_pointer(2, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_cylinder_end_to_end(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_cylinder_end_to_end(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function cylinder_end_to_end_u
 
   function cylinder_end_to_side_u(r, h, out, detail, corr) result(code)
@@ -927,17 +977,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(2), s(2)
-    real(c_double), target :: flat(4)
-    type(c_ptr) :: cp
-    v = [r%value, h%value]
-    s = [r%std_dev, h%std_dev]
-    allocate (tmp%gradient(2))
-    code = corr_pointer(2, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(2), us_(2)
+    real(c_double), target :: uflat_(4)
+    type(c_ptr) :: ucp_
+    uv_ = [r%value, h%value]
+    us_ = [r%std_dev, h%std_dev]
+    allocate (utmp_%gradient(2))
+    code = corr_pointer(2, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_cylinder_end_to_side(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_cylinder_end_to_side(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function cylinder_end_to_side_u
 
   function cylinder_side_to_end_u(r, h, out, detail, corr) result(code)
@@ -946,17 +997,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(2), s(2)
-    real(c_double), target :: flat(4)
-    type(c_ptr) :: cp
-    v = [r%value, h%value]
-    s = [r%std_dev, h%std_dev]
-    allocate (tmp%gradient(2))
-    code = corr_pointer(2, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(2), us_(2)
+    real(c_double), target :: uflat_(4)
+    type(c_ptr) :: ucp_
+    uv_ = [r%value, h%value]
+    us_ = [r%std_dev, h%std_dev]
+    allocate (utmp_%gradient(2))
+    code = corr_pointer(2, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_cylinder_side_to_end(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_cylinder_side_to_end(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function cylinder_side_to_end_u
 
   function cylinder_side_to_self_u(r, h, out, detail, corr) result(code)
@@ -965,17 +1017,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(2), s(2)
-    real(c_double), target :: flat(4)
-    type(c_ptr) :: cp
-    v = [r%value, h%value]
-    s = [r%std_dev, h%std_dev]
-    allocate (tmp%gradient(2))
-    code = corr_pointer(2, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(2), us_(2)
+    real(c_double), target :: uflat_(4)
+    type(c_ptr) :: ucp_
+    uv_ = [r%value, h%value]
+    us_ = [r%std_dev, h%std_dev]
+    allocate (utmp_%gradient(2))
+    code = corr_pointer(2, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_cylinder_side_to_self(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_cylinder_side_to_self(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function cylinder_side_to_self_u
 
   function sphere_to_coaxial_disk_u(r, h, out, detail, corr) result(code)
@@ -984,18 +1037,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(2), s(2)
-    real(c_double), target :: flat(4)
-    type(c_ptr) :: cp
-    v = [r%value, h%value]
-    s = [r%std_dev, h%std_dev]
-    allocate (tmp%gradient(2))
-    code = corr_pointer(2, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(2), us_(2)
+    real(c_double), target :: uflat_(4)
+    type(c_ptr) :: ucp_
+    uv_ = [r%value, h%value]
+    us_ = [r%std_dev, h%std_dev]
+    allocate (utmp_%gradient(2))
+    code = corr_pointer(2, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_sphere_to_coaxial_disk(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_sphere_to_coaxial_disk(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function sphere_to_coaxial_disk_u
 
   function sphere_to_rectangle_corner_u(a, b, h, out, detail, corr) result(code)
@@ -1004,18 +1057,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [a%value, b%value, h%value]
-    s = [a%std_dev, b%std_dev, h%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [a%value, b%value, h%value]
+    us_ = [a%std_dev, b%std_dev, h%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_sphere_to_rectangle_corner(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_sphere_to_rectangle_corner(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function sphere_to_rectangle_corner_u
 
   function concentric_spheres_u(r_inner, r_outer, out, detail, corr) result(code)
@@ -1024,17 +1077,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(2), s(2)
-    real(c_double), target :: flat(4)
-    type(c_ptr) :: cp
-    v = [r_inner%value, r_outer%value]
-    s = [r_inner%std_dev, r_outer%std_dev]
-    allocate (tmp%gradient(2))
-    code = corr_pointer(2, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(2), us_(2)
+    real(c_double), target :: uflat_(4)
+    type(c_ptr) :: ucp_
+    uv_ = [r_inner%value, r_outer%value]
+    us_ = [r_inner%std_dev, r_outer%std_dev]
+    allocate (utmp_%gradient(2))
+    code = corr_pointer(2, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_concentric_spheres(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_concentric_spheres(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function concentric_spheres_u
 
   function crossed_strings_u(crossed, uncrossed, w1, out, detail, corr) result(code)
@@ -1043,17 +1097,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [crossed%value, uncrossed%value, w1%value]
-    s = [crossed%std_dev, uncrossed%std_dev, w1%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [crossed%value, uncrossed%value, w1%value]
+    us_ = [crossed%std_dev, uncrossed%std_dev, w1%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_crossed_strings(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_crossed_strings(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function crossed_strings_u
 
   function parallel_strips_u(w, h, out, detail, corr) result(code)
@@ -1062,17 +1117,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(2), s(2)
-    real(c_double), target :: flat(4)
-    type(c_ptr) :: cp
-    v = [w%value, h%value]
-    s = [w%std_dev, h%std_dev]
-    allocate (tmp%gradient(2))
-    code = corr_pointer(2, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(2), us_(2)
+    real(c_double), target :: uflat_(4)
+    type(c_ptr) :: ucp_
+    uv_ = [w%value, h%value]
+    us_ = [w%std_dev, h%std_dev]
+    allocate (utmp_%gradient(2))
+    code = corr_pointer(2, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_parallel_strips(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_parallel_strips(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function parallel_strips_u
 
   function strips_common_edge_u(w1, w2, angle, out, detail, corr) result(code)
@@ -1081,17 +1137,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [w1%value, w2%value, angle%value]
-    s = [w1%std_dev, w2%std_dev, angle%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [w1%value, w2%value, angle%value]
+    us_ = [w1%std_dev, w2%std_dev, angle%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_strips_common_edge(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_strips_common_edge(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function strips_common_edge_u
 
   function parallel_strips_offset_u(w1, w2, s, h, out, detail, corr) result(code)
@@ -1100,18 +1157,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(4), s(4)
-    real(c_double), target :: flat(16)
-    type(c_ptr) :: cp
-    v = [w1%value, w2%value, s%value, h%value]
-    s = [w1%std_dev, w2%std_dev, s%std_dev, h%std_dev]
-    allocate (tmp%gradient(4))
-    code = corr_pointer(4, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(4), us_(4)
+    real(c_double), target :: uflat_(16)
+    type(c_ptr) :: ucp_
+    uv_ = [w1%value, w2%value, s%value, h%value]
+    us_ = [w1%std_dev, w2%std_dev, s%std_dev, h%std_dev]
+    allocate (utmp_%gradient(4))
+    code = corr_pointer(4, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_parallel_strips_offset(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_parallel_strips_offset(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function parallel_strips_offset_u
 
   function parallel_cylinders_u(r, d, out, detail, corr) result(code)
@@ -1120,17 +1177,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(2), s(2)
-    real(c_double), target :: flat(4)
-    type(c_ptr) :: cp
-    v = [r%value, d%value]
-    s = [r%std_dev, d%std_dev]
-    allocate (tmp%gradient(2))
-    code = corr_pointer(2, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(2), us_(2)
+    real(c_double), target :: uflat_(4)
+    type(c_ptr) :: ucp_
+    uv_ = [r%value, d%value]
+    us_ = [r%std_dev, d%std_dev]
+    allocate (utmp_%gradient(2))
+    code = corr_pointer(2, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_parallel_cylinders(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_parallel_cylinders(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function parallel_cylinders_u
 
   function concentric_cylinders_u(r_inner, r_outer, out, detail, corr) result(code)
@@ -1139,17 +1197,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(2), s(2)
-    real(c_double), target :: flat(4)
-    type(c_ptr) :: cp
-    v = [r_inner%value, r_outer%value]
-    s = [r_inner%std_dev, r_outer%std_dev]
-    allocate (tmp%gradient(2))
-    code = corr_pointer(2, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(2), us_(2)
+    real(c_double), target :: uflat_(4)
+    type(c_ptr) :: ucp_
+    uv_ = [r_inner%value, r_outer%value]
+    us_ = [r_inner%std_dev, r_outer%std_dev]
+    allocate (utmp_%gradient(2))
+    code = corr_pointer(2, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_concentric_cylinders(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_concentric_cylinders(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function concentric_cylinders_u
 
   function plane_to_tube_row_u(d, s, out, detail, corr) result(code)
@@ -1158,17 +1217,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(2), s(2)
-    real(c_double), target :: flat(4)
-    type(c_ptr) :: cp
-    v = [d%value, s%value]
-    s = [d%std_dev, s%std_dev]
-    allocate (tmp%gradient(2))
-    code = corr_pointer(2, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(2), us_(2)
+    real(c_double), target :: uflat_(4)
+    type(c_ptr) :: ucp_
+    uv_ = [d%value, s%value]
+    us_ = [d%std_dev, s%std_dev]
+    allocate (utmp_%gradient(2))
+    code = corr_pointer(2, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_plane_to_tube_row(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_plane_to_tube_row(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function plane_to_tube_row_u
 
   function strip_to_cylinder_u(r, b1, b2, c, out, detail, corr) result(code)
@@ -1177,17 +1237,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(4), s(4)
-    real(c_double), target :: flat(16)
-    type(c_ptr) :: cp
-    v = [r%value, b1%value, b2%value, c%value]
-    s = [r%std_dev, b1%std_dev, b2%std_dev, c%std_dev]
-    allocate (tmp%gradient(4))
-    code = corr_pointer(4, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(4), us_(4)
+    real(c_double), target :: uflat_(16)
+    type(c_ptr) :: ucp_
+    uv_ = [r%value, b1%value, b2%value, c%value]
+    us_ = [r%std_dev, b1%std_dev, b2%std_dev, c%std_dev]
+    allocate (utmp_%gradient(4))
+    code = corr_pointer(4, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_strip_to_cylinder(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_strip_to_cylinder(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function strip_to_cylinder_u
 
   function element_to_parallel_rectangle_u(a, b, c, out, detail, corr) result(code)
@@ -1196,18 +1257,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [a%value, b%value, c%value]
-    s = [a%std_dev, b%std_dev, c%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [a%value, b%value, c%value]
+    us_ = [a%std_dev, b%std_dev, c%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_element_to_parallel_rectangle(v, s, cp, tmp%value, tmp%std_dev, tmp%note, &
-        tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_element_to_parallel_rectangle(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, &
+        utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function element_to_parallel_rectangle_u
 
   function element_to_perpendicular_rectangle_u(a, b, c, out, detail, corr) result(code)
@@ -1216,18 +1277,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [a%value, b%value, c%value]
-    s = [a%std_dev, b%std_dev, c%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [a%value, b%value, c%value]
+    us_ = [a%std_dev, b%std_dev, c%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_element_to_perpendicular_rectangle(v, s, cp, tmp%value, tmp%std_dev, tmp%note, &
-        tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_element_to_perpendicular_rectangle(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, &
+        utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function element_to_perpendicular_rectangle_u
 
   function element_to_coaxial_disk_u(r, h, out, detail, corr) result(code)
@@ -1236,18 +1297,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(2), s(2)
-    real(c_double), target :: flat(4)
-    type(c_ptr) :: cp
-    v = [r%value, h%value]
-    s = [r%std_dev, h%std_dev]
-    allocate (tmp%gradient(2))
-    code = corr_pointer(2, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(2), us_(2)
+    real(c_double), target :: uflat_(4)
+    type(c_ptr) :: ucp_
+    uv_ = [r%value, h%value]
+    us_ = [r%std_dev, h%std_dev]
+    allocate (utmp_%gradient(2))
+    code = corr_pointer(2, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_element_to_coaxial_disk(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_element_to_coaxial_disk(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function element_to_coaxial_disk_u
 
   function element_to_sphere_u(r, d, out, detail, corr) result(code)
@@ -1256,17 +1317,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(2), s(2)
-    real(c_double), target :: flat(4)
-    type(c_ptr) :: cp
-    v = [r%value, d%value]
-    s = [r%std_dev, d%std_dev]
-    allocate (tmp%gradient(2))
-    code = corr_pointer(2, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(2), us_(2)
+    real(c_double), target :: uflat_(4)
+    type(c_ptr) :: ucp_
+    uv_ = [r%value, d%value]
+    us_ = [r%std_dev, d%std_dev]
+    allocate (utmp_%gradient(2))
+    code = corr_pointer(2, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_element_to_sphere(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_element_to_sphere(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function element_to_sphere_u
 
   function parallel_rectangles_offset_u(r1, r2, z, out, detail, corr) result(code)
@@ -1276,20 +1338,20 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(9), s(9)
-    real(c_double), target :: flat(81)
-    type(c_ptr) :: cp
-    v = [r1%x0%value, r1%x1%value, r1%y0%value, r1%y1%value, r2%x0%value, r2%x1%value, &
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(9), us_(9)
+    real(c_double), target :: uflat_(81)
+    type(c_ptr) :: ucp_
+    uv_ = [r1%x0%value, r1%x1%value, r1%y0%value, r1%y1%value, r2%x0%value, r2%x1%value, &
         r2%y0%value, r2%y1%value, z%value]
-    s = [r1%x0%std_dev, r1%x1%std_dev, r1%y0%std_dev, r1%y1%std_dev, r2%x0%std_dev, &
+    us_ = [r1%x0%std_dev, r1%x1%std_dev, r1%y0%std_dev, r1%y1%std_dev, r2%x0%std_dev, &
         r2%x1%std_dev, r2%y0%std_dev, r2%y1%std_dev, z%std_dev]
-    allocate (tmp%gradient(9))
-    code = corr_pointer(9, flat, cp, corr, detail)
+    allocate (utmp_%gradient(9))
+    code = corr_pointer(9, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_parallel_rectangles_offset(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_parallel_rectangles_offset(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function parallel_rectangles_offset_u
 
   function coaxial_cylinders_outer_to_inner_u(r_inner, r_outer, l, out, detail, corr) result(code)
@@ -1298,18 +1360,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [r_inner%value, r_outer%value, l%value]
-    s = [r_inner%std_dev, r_outer%std_dev, l%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [r_inner%value, r_outer%value, l%value]
+    us_ = [r_inner%std_dev, r_outer%std_dev, l%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_coaxial_cylinders_outer_to_inner(v, s, cp, tmp%value, tmp%std_dev, tmp%note, &
-        tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_coaxial_cylinders_outer_to_inner(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, &
+        utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function coaxial_cylinders_outer_to_inner_u
 
   function coaxial_cylinders_inner_to_outer_u(r_inner, r_outer, l, out, detail, corr) result(code)
@@ -1318,18 +1380,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [r_inner%value, r_outer%value, l%value]
-    s = [r_inner%std_dev, r_outer%std_dev, l%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [r_inner%value, r_outer%value, l%value]
+    us_ = [r_inner%std_dev, r_outer%std_dev, l%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_coaxial_cylinders_inner_to_outer(v, s, cp, tmp%value, tmp%std_dev, tmp%note, &
-        tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_coaxial_cylinders_inner_to_outer(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, &
+        utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function coaxial_cylinders_inner_to_outer_u
 
   function coaxial_cylinders_outer_to_self_u(r_inner, r_outer, l, out, detail, corr) result(code)
@@ -1338,18 +1400,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [r_inner%value, r_outer%value, l%value]
-    s = [r_inner%std_dev, r_outer%std_dev, l%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [r_inner%value, r_outer%value, l%value]
+    us_ = [r_inner%std_dev, r_outer%std_dev, l%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_coaxial_cylinders_outer_to_self(v, s, cp, tmp%value, tmp%std_dev, tmp%note, &
-        tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_coaxial_cylinders_outer_to_self(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, &
+        utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function coaxial_cylinders_outer_to_self_u
 
   function coaxial_cylinders_outer_to_end_u(r_inner, r_outer, l, out, detail, corr) result(code)
@@ -1358,18 +1420,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [r_inner%value, r_outer%value, l%value]
-    s = [r_inner%std_dev, r_outer%std_dev, l%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [r_inner%value, r_outer%value, l%value]
+    us_ = [r_inner%std_dev, r_outer%std_dev, l%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_coaxial_cylinders_outer_to_end(v, s, cp, tmp%value, tmp%std_dev, tmp%note, &
-        tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_coaxial_cylinders_outer_to_end(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, &
+        utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function coaxial_cylinders_outer_to_end_u
 
   function annulus_to_coaxial_disk_u(r_inner, r_outer, r2, h, out, detail, corr) result(code)
@@ -1378,18 +1440,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(4), s(4)
-    real(c_double), target :: flat(16)
-    type(c_ptr) :: cp
-    v = [r_inner%value, r_outer%value, r2%value, h%value]
-    s = [r_inner%std_dev, r_outer%std_dev, r2%std_dev, h%std_dev]
-    allocate (tmp%gradient(4))
-    code = corr_pointer(4, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(4), us_(4)
+    real(c_double), target :: uflat_(16)
+    type(c_ptr) :: ucp_
+    uv_ = [r_inner%value, r_outer%value, r2%value, h%value]
+    us_ = [r_inner%std_dev, r_outer%std_dev, r2%std_dev, h%std_dev]
+    allocate (utmp_%gradient(4))
+    code = corr_pointer(4, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_annulus_to_coaxial_disk(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_annulus_to_coaxial_disk(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function annulus_to_coaxial_disk_u
 
   function annulus_to_coaxial_annulus_u(r1_inner, r1_outer, r2_inner, r2_outer, h, out, detail, &
@@ -1399,18 +1461,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(5), s(5)
-    real(c_double), target :: flat(25)
-    type(c_ptr) :: cp
-    v = [r1_inner%value, r1_outer%value, r2_inner%value, r2_outer%value, h%value]
-    s = [r1_inner%std_dev, r1_outer%std_dev, r2_inner%std_dev, r2_outer%std_dev, h%std_dev]
-    allocate (tmp%gradient(5))
-    code = corr_pointer(5, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(5), us_(5)
+    real(c_double), target :: uflat_(25)
+    type(c_ptr) :: ucp_
+    uv_ = [r1_inner%value, r1_outer%value, r2_inner%value, r2_outer%value, h%value]
+    us_ = [r1_inner%std_dev, r1_outer%std_dev, r2_inner%std_dev, r2_outer%std_dev, h%std_dev]
+    allocate (utmp_%gradient(5))
+    code = corr_pointer(5, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_annulus_to_coaxial_annulus(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_annulus_to_coaxial_annulus(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function annulus_to_coaxial_annulus_u
 
   function element_to_parallel_rectangle_offset_u(x0, x1, y0, y1, c, out, detail, corr) result(code)
@@ -1419,18 +1481,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(5), s(5)
-    real(c_double), target :: flat(25)
-    type(c_ptr) :: cp
-    v = [x0%value, x1%value, y0%value, y1%value, c%value]
-    s = [x0%std_dev, x1%std_dev, y0%std_dev, y1%std_dev, c%std_dev]
-    allocate (tmp%gradient(5))
-    code = corr_pointer(5, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(5), us_(5)
+    real(c_double), target :: uflat_(25)
+    type(c_ptr) :: ucp_
+    uv_ = [x0%value, x1%value, y0%value, y1%value, c%value]
+    us_ = [x0%std_dev, x1%std_dev, y0%std_dev, y1%std_dev, c%std_dev]
+    allocate (utmp_%gradient(5))
+    code = corr_pointer(5, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_element_to_parallel_rectangle_offset(v, s, cp, tmp%value, tmp%std_dev, tmp%note, &
-        tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_element_to_parallel_rectangle_offset(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, &
+        utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function element_to_parallel_rectangle_offset_u
 
   function element_to_perpendicular_rectangle_offset_u(d, y0, y1, z0, z1, out, detail, &
@@ -1440,18 +1502,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(5), s(5)
-    real(c_double), target :: flat(25)
-    type(c_ptr) :: cp
-    v = [d%value, y0%value, y1%value, z0%value, z1%value]
-    s = [d%std_dev, y0%std_dev, y1%std_dev, z0%std_dev, z1%std_dev]
-    allocate (tmp%gradient(5))
-    code = corr_pointer(5, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(5), us_(5)
+    real(c_double), target :: uflat_(25)
+    type(c_ptr) :: ucp_
+    uv_ = [d%value, y0%value, y1%value, z0%value, z1%value]
+    us_ = [d%std_dev, y0%std_dev, y1%std_dev, z0%std_dev, z1%std_dev]
+    allocate (utmp_%gradient(5))
+    code = corr_pointer(5, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_element_to_perpendicular_rectangle_offset(v, s, cp, tmp%value, tmp%std_dev, &
-        tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_element_to_perpendicular_rectangle_offset(uv_, us_, ucp_, utmp_%value, &
+        utmp_%std_dev, utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function element_to_perpendicular_rectangle_offset_u
 
   function element_to_parallel_disk_offset_u(r, h, e, out, detail, corr) result(code)
@@ -1460,18 +1522,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [r%value, h%value, e%value]
-    s = [r%std_dev, h%std_dev, e%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [r%value, h%value, e%value]
+    us_ = [r%std_dev, h%std_dev, e%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_element_to_parallel_disk_offset(v, s, cp, tmp%value, tmp%std_dev, tmp%note, &
-        tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_element_to_parallel_disk_offset(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, &
+        utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function element_to_parallel_disk_offset_u
 
   function element_to_parallel_annulus_offset_u(r_inner, r_outer, h, e, out, detail, &
@@ -1481,18 +1543,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(4), s(4)
-    real(c_double), target :: flat(16)
-    type(c_ptr) :: cp
-    v = [r_inner%value, r_outer%value, h%value, e%value]
-    s = [r_inner%std_dev, r_outer%std_dev, h%std_dev, e%std_dev]
-    allocate (tmp%gradient(4))
-    code = corr_pointer(4, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(4), us_(4)
+    real(c_double), target :: uflat_(16)
+    type(c_ptr) :: ucp_
+    uv_ = [r_inner%value, r_outer%value, h%value, e%value]
+    us_ = [r_inner%std_dev, r_outer%std_dev, h%std_dev, e%std_dev]
+    allocate (utmp_%gradient(4))
+    code = corr_pointer(4, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_element_to_parallel_annulus_offset(v, s, cp, tmp%value, tmp%std_dev, tmp%note, &
-        tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_element_to_parallel_annulus_offset(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, &
+        utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function element_to_parallel_annulus_offset_u
 
   function two_surface_exchange_u(e1, e2, a1, a2, f12, out, detail, corr) result(code)
@@ -1501,17 +1563,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(5), s(5)
-    real(c_double), target :: flat(25)
-    type(c_ptr) :: cp
-    v = [e1%value, e2%value, a1%value, a2%value, f12%value]
-    s = [e1%std_dev, e2%std_dev, a1%std_dev, a2%std_dev, f12%std_dev]
-    allocate (tmp%gradient(5))
-    code = corr_pointer(5, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(5), us_(5)
+    real(c_double), target :: uflat_(25)
+    type(c_ptr) :: ucp_
+    uv_ = [e1%value, e2%value, a1%value, a2%value, f12%value]
+    us_ = [e1%std_dev, e2%std_dev, a1%std_dev, a2%std_dev, f12%std_dev]
+    allocate (utmp_%gradient(5))
+    code = corr_pointer(5, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_two_surface_exchange(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_two_surface_exchange(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function two_surface_exchange_u
 
   function reradiating_exchange_u(e1, e2, a1, a2, f12, out, detail, corr) result(code)
@@ -1520,17 +1583,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(5), s(5)
-    real(c_double), target :: flat(25)
-    type(c_ptr) :: cp
-    v = [e1%value, e2%value, a1%value, a2%value, f12%value]
-    s = [e1%std_dev, e2%std_dev, a1%std_dev, a2%std_dev, f12%std_dev]
-    allocate (tmp%gradient(5))
-    code = corr_pointer(5, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(5), us_(5)
+    real(c_double), target :: uflat_(25)
+    type(c_ptr) :: ucp_
+    uv_ = [e1%value, e2%value, a1%value, a2%value, f12%value]
+    us_ = [e1%std_dev, e2%std_dev, a1%std_dev, a2%std_dev, f12%std_dev]
+    allocate (utmp_%gradient(5))
+    code = corr_pointer(5, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_reradiating_exchange(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_reradiating_exchange(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function reradiating_exchange_u
 
   function sphere_to_parallel_rectangle_offset_u(x0, x1, y0, y1, h, out, detail, corr) result(code)
@@ -1539,18 +1603,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(5), s(5)
-    real(c_double), target :: flat(25)
-    type(c_ptr) :: cp
-    v = [x0%value, x1%value, y0%value, y1%value, h%value]
-    s = [x0%std_dev, x1%std_dev, y0%std_dev, y1%std_dev, h%std_dev]
-    allocate (tmp%gradient(5))
-    code = corr_pointer(5, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(5), us_(5)
+    real(c_double), target :: uflat_(25)
+    type(c_ptr) :: ucp_
+    uv_ = [x0%value, x1%value, y0%value, y1%value, h%value]
+    us_ = [x0%std_dev, x1%std_dev, y0%std_dev, y1%std_dev, h%std_dev]
+    allocate (utmp_%gradient(5))
+    code = corr_pointer(5, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_sphere_to_parallel_rectangle_offset(v, s, cp, tmp%value, tmp%std_dev, tmp%note, &
-        tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_sphere_to_parallel_rectangle_offset(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, &
+        utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function sphere_to_parallel_rectangle_offset_u
 
   function sphere_to_coaxial_annulus_u(r_inner, r_outer, h, out, detail, corr) result(code)
@@ -1559,18 +1623,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [r_inner%value, r_outer%value, h%value]
-    s = [r_inner%std_dev, r_outer%std_dev, h%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [r_inner%value, r_outer%value, h%value]
+    us_ = [r_inner%std_dev, r_outer%std_dev, h%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_sphere_to_coaxial_annulus(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_sphere_to_coaxial_annulus(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function sphere_to_coaxial_annulus_u
 
   function parallel_cylinders_unequal_u(r1, r2, d, out, detail, corr) result(code)
@@ -1579,18 +1643,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [r1%value, r2%value, d%value]
-    s = [r1%std_dev, r2%std_dev, d%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [r1%value, r2%value, d%value]
+    us_ = [r1%std_dev, r2%std_dev, d%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_parallel_cylinders_unequal(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_parallel_cylinders_unequal(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function parallel_cylinders_unequal_u
 
   function cone_lateral_to_base_u(half_angle, out, detail, corr) result(code)
@@ -1599,17 +1663,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(1), s(1)
-    real(c_double), target :: flat(1)
-    type(c_ptr) :: cp
-    v = [half_angle%value]
-    s = [half_angle%std_dev]
-    allocate (tmp%gradient(1))
-    code = corr_pointer(1, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(1), us_(1)
+    real(c_double), target :: uflat_(1)
+    type(c_ptr) :: ucp_
+    uv_ = [half_angle%value]
+    us_ = [half_angle%std_dev]
+    allocate (utmp_%gradient(1))
+    code = corr_pointer(1, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_cone_lateral_to_base(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_cone_lateral_to_base(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function cone_lateral_to_base_u
 
   function cone_lateral_to_lateral_u(half_angle, out, detail, corr) result(code)
@@ -1618,18 +1683,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(1), s(1)
-    real(c_double), target :: flat(1)
-    type(c_ptr) :: cp
-    v = [half_angle%value]
-    s = [half_angle%std_dev]
-    allocate (tmp%gradient(1))
-    code = corr_pointer(1, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(1), us_(1)
+    real(c_double), target :: uflat_(1)
+    type(c_ptr) :: ucp_
+    uv_ = [half_angle%value]
+    us_ = [half_angle%std_dev]
+    allocate (utmp_%gradient(1))
+    code = corr_pointer(1, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_cone_lateral_to_lateral(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_cone_lateral_to_lateral(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function cone_lateral_to_lateral_u
 
   function frustum_end_to_lateral_u(r_end, r_other, h, out, detail, corr) result(code)
@@ -1638,18 +1703,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [r_end%value, r_other%value, h%value]
-    s = [r_end%std_dev, r_other%std_dev, h%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [r_end%value, r_other%value, h%value]
+    us_ = [r_end%std_dev, r_other%std_dev, h%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_frustum_end_to_lateral(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_frustum_end_to_lateral(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function frustum_end_to_lateral_u
 
   function frustum_lateral_to_end_u(r_end, r_other, h, out, detail, corr) result(code)
@@ -1658,18 +1723,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [r_end%value, r_other%value, h%value]
-    s = [r_end%std_dev, r_other%std_dev, h%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [r_end%value, r_other%value, h%value]
+    us_ = [r_end%std_dev, r_other%std_dev, h%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_frustum_lateral_to_end(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_frustum_lateral_to_end(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function frustum_lateral_to_end_u
 
   function frustum_lateral_to_lateral_u(r1, r2, h, out, detail, corr) result(code)
@@ -1678,18 +1743,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [r1%value, r2%value, h%value]
-    s = [r1%std_dev, r2%std_dev, h%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [r1%value, r2%value, h%value]
+    us_ = [r1%std_dev, r2%std_dev, h%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_frustum_lateral_to_lateral(v, s, cp, tmp%value, tmp%std_dev, tmp%note, tmp%gradient, &
-        detail)
-    if (code == 0) out = tmp
+    code = c_frustum_lateral_to_lateral(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, utmp_%note, &
+        utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function frustum_lateral_to_lateral_u
 
   function shielded_plates_exchange_u(e1, e2, e_shield, shields, out, detail, corr) result(code)
@@ -1699,18 +1764,18 @@ contains
     type(rm_viewfactor_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: code
-    type(measured_out) :: tmp
-    real(c_double) :: v(3), s(3)
-    real(c_double), target :: flat(9)
-    type(c_ptr) :: cp
-    v = [e1%value, e2%value, e_shield%value]
-    s = [e1%std_dev, e2%std_dev, e_shield%std_dev]
-    allocate (tmp%gradient(3))
-    code = corr_pointer(3, flat, cp, corr, detail)
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(3), us_(3)
+    real(c_double), target :: uflat_(9)
+    type(c_ptr) :: ucp_
+    uv_ = [e1%value, e2%value, e_shield%value]
+    us_ = [e1%std_dev, e2%std_dev, e_shield%std_dev]
+    allocate (utmp_%gradient(3))
+    code = corr_pointer(3, uflat_, ucp_, corr, detail)
     if (code /= 0) return
-    code = c_shielded_plates_exchange(v, s, cp, shields, tmp%value, tmp%std_dev, tmp%note, &
-        tmp%gradient, detail)
-    if (code == 0) out = tmp
+    code = c_shielded_plates_exchange(uv_, us_, ucp_, shields, utmp_%value, utmp_%std_dev, &
+        utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
   end function shielded_plates_exchange_u
 
 end module ricemath_viewfactor_uncertain
