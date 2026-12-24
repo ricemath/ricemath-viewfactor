@@ -20,7 +20,7 @@ function metadata() {
     .filter((f) => f.endsWith(".ts"))) {
     const source = read(`excel/src/${file}`);
     for (const match of source.matchAll(
-      /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\s*\(([^)]*)\)\s*:\s*(number(?:\[\]\[\])?)/g,
+      /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\s*\(([^)]*)\)\s*:\s*(number(?:\[\]\[\])?|Cells)/g,
     )) {
       const doc = match[1]
         .split("\n")
@@ -32,7 +32,7 @@ function metadata() {
       const description = doc.split("@")[0].trim().replace(/\s+/g, " ");
       requireThat(description, `${id}: missing description`);
       const shape = (type) => ({
-        type: "number",
+        type: type === "Cells" ? "any" : "number",
         dimensionality: type === "number" ? "scalar" : "matrix",
       });
       const parameters = [...match[3].matchAll(/(\w+)\s*:\s*(number(?:\[\]\[\])?)/g)].map((arg) => {

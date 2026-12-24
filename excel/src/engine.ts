@@ -39,3 +39,35 @@ export function call<T>(fn: () => T): T {
     throw errorFactory(code, error.message);
   }
 }
+
+/** A result block of custom function cells. */
+export type Cells = (number | string | Error)[][];
+
+/** A standard deviation cell: an empty cell counts as 0. */
+export function deviation(value: number | string | null | undefined): number {
+  return value === null || value === undefined || value === "" ? 0 : Number(value);
+}
+
+/** Pair a range of values with a range of standard deviations, row by row. */
+export function measuredList(
+  values: number[][],
+  deviations: number[][],
+): { value: number; stdDev: number }[] {
+  const flat = deviations.flat();
+  return values.flat().map((value, i) => ({ value, stdDev: deviation(flat[i]) }));
+}
+
+/** The row value, std_dev, note of an uncertain result; unavailable gives #N/A and the reason. */
+export function uncertainRow(r: {
+  value: number;
+  stdDev: number;
+  warnings: readonly string[];
+  unavailable: Readonly<Record<string, string>>;
+}): Cells {
+  const reasons = Object.entries(r.unavailable);
+  if (reasons.length > 0) {
+    const reason = reasons.map(([name, why]) => `${name}: ${why}`).join("; ");
+    return [[errorFactory("#N/A", reason), errorFactory("#N/A", reason), reason]];
+  }
+  return [[r.value, r.stdDev, r.warnings.join("; ")]];
+}
