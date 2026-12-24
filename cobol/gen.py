@@ -16,6 +16,7 @@ import re
 import struct
 import sys
 from collections.abc import Iterator
+from itertools import chain
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -141,7 +142,7 @@ def data_rows() -> Iterator[bytes]:
                     arrays[4][0] = float(d["o"])
             scale = float(d["scale"]) if kind == 0 else 0.0
             k = float(d["k"]) if kind == 0 else 0.0
-            flat = [x for a in arrays for x in a]
+            flat = list(chain.from_iterable(arrays))
             yield struct.pack("<40s8q32d2d", name.encode().ljust(40), kind, n, *lens, *flat,
                               scale, k)
 
