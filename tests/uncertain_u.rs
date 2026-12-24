@@ -5,13 +5,6 @@
 //! check; the 50-digit reference is `tests/data/uncertain_reference.tsv`); a nominal value
 //! within 2 standard deviations of a range limit gives `near_limit`; a fixed-seed Monte Carlo
 //! run of the plain call agrees with the `std_dev` for small standard deviations.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::too_many_lines,
-    reason = "the f32 comparison rounds on purpose, the generator maps 53 bits to a unit float, and one table test lists every function"
-)]
-
 use ricemath_viewfactor::cones::*;
 use ricemath_viewfactor::cylinder_enclosure::*;
 use ricemath_viewfactor::disk_pairs::*;
@@ -268,7 +261,13 @@ impl Rng {
         let mut z = self.0;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64 + 1e-17
+        Self::bits53(z ^ (z >> 31)) / 9_007_199_254_740_992.0 + 1e-17
+    }
+    /// The top 53 bits of `z` as an exact `f64` (two exact halves, no cast).
+    fn bits53(z: u64) -> f64 {
+        let v = z >> 11;
+        f64::from(u32::try_from(v >> 32).unwrap()) * 4_294_967_296.0
+            + f64::from(u32::try_from(v & 0xFFFF_FFFF).unwrap())
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
