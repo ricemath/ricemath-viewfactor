@@ -144,7 +144,7 @@ contains
     call expect(rm_viewfactor_note_kind(o%note) == RM_VIEWFACTOR_NOTE_NEAR_LIMIT, &
         'near limit: kind')
     call expect(index(rm_viewfactor_note_text(o%note), 'near_limit') > 0 .and. &
-        index(rm_viewfactor_note_text(o%note), 'r_inner') > 0, 'near limit: text names the input')
+        index(rm_viewfactor_note_text(o%note), 'input 0') > 0, 'near limit: text names the input')
   end subroutine near_limit
 
   ! Scenario: Fortran errors name the reason.
