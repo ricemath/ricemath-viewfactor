@@ -26,6 +26,10 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 - The Java binding has `Measured`, `MeasuredResult` and overloads that take `Measured` arguments, with `Propagate` methods that take arrays and a correlation matrix, for every in-scope function that has a C `_propagate` export (all but `perpendicularRectanglesOffset`). Plain calls keep their signatures and result bits.
 
+## COBOL (unreleased)
+
+- The copybook `RMVFUP` has an entry with the ending `-U` for each function that has a C `_propagate` form. It gives the value, the standard deviation, the gradient and a note field, and `RM-NOTE-TEXT-U` gives the note as text. Plain COBOL calls do not change. See the section Uncertain numbers of [cobol/README.md](cobol/README.md).
+
 ## Fortran (unreleased)
 
 - The module `ricemath_viewfactor_uncertain` gives generic interfaces with the names of the plain functions that take `measured` arguments and give a `measured_out` with the value, the standard deviation, the gradient and a note. An optional argument takes the correlation matrix. Plain Fortran calls do not change. See the section Uncertain numbers of [fortran/README.md](fortran/README.md).

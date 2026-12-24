@@ -1,0 +1,203 @@
+*> Replays the table tests/data/uncertain_reference.tsv (binary file made by
+*> cobol/gen_uncertain.py --cases) against the -U entries, then checks notes and errors.
+*> Usage: test-uncertain CASEFILE
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TEST-UNCERTAIN.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT CASES ASSIGN TO CASE-PATH
+        ORGANIZATION IS SEQUENTIAL
+        FILE STATUS IS CASE-FS.
+DATA DIVISION.
+FILE SECTION.
+FD CASES.
+01 CASE-REC.
+   05 CASE-NAME   PIC X(48).
+   05 CASE-N      PIC S9(18) COMP-5.
+   05 CASE-ARG    COMP-2 OCCURS 9.
+   05 CASE-STD    COMP-2 OCCURS 9.
+   05 CASE-GRAD   COMP-2 OCCURS 9.
+   05 CASE-WANT   COMP-2.
+WORKING-STORAGE SECTION.
+COPY RMVFSTAT.
+COPY RMVFDET.
+COPY RMVFUD.
+01 CASE-PATH   PIC X(256).
+01 CASE-FS     PIC XX.
+01 CASE-OUT    COMP-2.
+01 CASE-RC     PIC S9(9) COMP-5.
+01 TOTAL       PIC 9(9) VALUE 0.
+01 FAILED      PIC 9(9) VALUE 0.
+01 PLAIN-DONE  PIC 9 VALUE 0.
+01 BITS-A      COMP-2.
+01 BITS-A-I    REDEFINES BITS-A PIC S9(18) COMP-5.
+01 BITS-B      COMP-2.
+01 BITS-B-I    REDEFINES BITS-B PIC S9(18) COMP-5.
+01 DIFF        COMP-2.
+01 TOL         COMP-2.
+01 IDX         PIC 9(4) COMP-5.
+01 BAD         PIC 9 VALUE 0.
+01 NAN-VALUE   COMP-2.
+01 NAN-INT     REDEFINES NAN-VALUE PIC S9(18) COMP-5.
+01 INF-VALUE   COMP-2.
+01 INF-INT     REDEFINES INF-VALUE PIC S9(18) COMP-5.
+01 SAVE-VALUE  COMP-2.
+LINKAGE SECTION.
+COPY RMVFUL.
+PROCEDURE DIVISION.
+MAIN.
+    MOVE 9221120237041090560 TO NAN-INT
+    MOVE 9218868437227405312 TO INF-INT
+    ACCEPT CASE-PATH FROM COMMAND-LINE
+    OPEN INPUT CASES
+    IF CASE-FS NOT = "00"
+        DISPLAY "cannot open the case file " CASE-FS
+        MOVE 2 TO RETURN-CODE
+        STOP RUN
+    END-IF
+    PERFORM UNTIL CASE-FS NOT = "00"
+        READ CASES
+            AT END MOVE "10" TO CASE-FS
+            NOT AT END PERFORM RUN-CASE
+        END-READ
+    END-PERFORM
+    CLOSE CASES
+    PERFORM NOTE-CHECKS
+    PERFORM ERROR-CHECKS
+    DISPLAY TOTAL " checks, " FAILED " failed"
+    IF FAILED > 0 OR TOTAL = 0
+        MOVE 1 TO RETURN-CODE
+    END-IF
+    STOP RUN.
+
+RUN-CASE.
+    ADD 1 TO TOTAL
+    MOVE 2 TO RM-U-SHIELDS
+    PERFORM VARYING IDX FROM 1 BY 1 UNTIL IDX > 9
+        MOVE CASE-ARG(IDX) TO RM-U-VALUE(IDX)
+        MOVE CASE-STD(IDX) TO RM-U-STD(IDX)
+    END-PERFORM
+    PERFORM CALL-U
+    IF RM-U-STATUS NOT = 0 OR RM-U-OUT-NOTE NOT = 0
+        ADD 1 TO FAILED
+        DISPLAY "FAIL " CASE-NAME " status " RM-U-STATUS " note " RM-U-OUT-NOTE
+    ELSE
+        MOVE 0 TO BAD
+        COMPUTE DIFF = FUNCTION ABS(RM-U-OUT-STD - CASE-WANT)
+        COMPUTE TOL = 1.0E-9 * FUNCTION MAX(FUNCTION ABS(CASE-WANT), 1.0E-3)
+        IF DIFF > TOL MOVE 1 TO BAD END-IF
+        PERFORM VARYING IDX FROM 1 BY 1 UNTIL IDX > CASE-N
+            COMPUTE DIFF = FUNCTION ABS(RM-U-GRAD(IDX) - CASE-GRAD(IDX))
+            COMPUTE TOL = 1.0E-9 * FUNCTION MAX(FUNCTION ABS(CASE-GRAD(IDX)), 1.0E-3)
+            IF DIFF > TOL MOVE 1 TO BAD END-IF
+        END-PERFORM
+        IF BAD = 1
+            ADD 1 TO FAILED
+            DISPLAY "FAIL " CASE-NAME " std_dev " RM-U-OUT-STD " want " CASE-WANT
+        END-IF
+    END-IF
+    *> All std_dev 0: the std_dev is 0 and the value has the bits of the plain result.
+    MOVE RM-U-OUT-VALUE TO BITS-A
+    PERFORM VARYING IDX FROM 1 BY 1 UNTIL IDX > 9
+        MOVE 0 TO RM-U-STD(IDX)
+    END-PERFORM
+    ADD 1 TO TOTAL
+    PERFORM CALL-U
+    IF RM-U-STATUS NOT = 0 OR RM-U-OUT-STD NOT = 0 OR RM-U-OUT-NOTE NOT = 0
+        ADD 1 TO FAILED
+        DISPLAY "FAIL exact " CASE-NAME " status " RM-U-STATUS
+    END-IF
+    MOVE RM-U-OUT-VALUE TO BITS-A
+    MOVE 0 TO PLAIN-DONE
+    MOVE -777.0 TO CASE-OUT
+    EVALUATE CASE-NAME
+        COPY dispatch.
+        WHEN OTHER
+            MOVE 1 TO PLAIN-DONE
+    END-EVALUATE
+    IF PLAIN-DONE = 0
+        ADD 1 TO TOTAL
+        MOVE CASE-OUT TO BITS-B
+        IF CASE-RC NOT = 0 OR BITS-A-I NOT = BITS-B-I
+            ADD 1 TO FAILED
+            DISPLAY "FAIL bits " CASE-NAME " got " BITS-A " plain " BITS-B
+        END-IF
+    END-IF.
+
+CALL-U.
+    EVALUATE CASE-NAME
+        COPY dispatch_u.
+        WHEN OTHER
+            DISPLAY "no entry for " CASE-NAME
+            MOVE -1 TO RM-U-STATUS
+    END-EVALUATE.
+
+*> A std_dev that reaches the end of a range gives the result and a note, status 0.
+NOTE-CHECKS.
+    ADD 1 TO TOTAL
+    MOVE 1.0 TO RM-U-VALUE(1)
+    MOVE 0.01 TO RM-U-STD(1)
+    MOVE 2.0 TO RM-U-VALUE(2)
+    MOVE 1.1 TO RM-U-STD(2)
+    PERFORM CYLINDER-END-TO-END-U
+    PERFORM RM-NOTE-TEXT-U
+    IF RM-U-STATUS NOT = 0 OR RM-U-OUT-NOTE NOT = 513
+            OR RM-U-NOTE-TEXT NOT = "near_limit: input 1"
+        ADD 1 TO FAILED
+        DISPLAY "FAIL near_limit status " RM-U-STATUS " note " RM-U-OUT-NOTE
+            " " RM-U-NOTE-TEXT
+    END-IF
+    *> A call with no note gives an empty text.
+    ADD 1 TO TOTAL
+    MOVE 0.0 TO RM-U-STD(2)
+    MOVE 0.0 TO RM-U-STD(1)
+    PERFORM CYLINDER-END-TO-END-U
+    PERFORM RM-NOTE-TEXT-U
+    IF RM-U-STATUS NOT = 0 OR RM-U-OUT-NOTE NOT = 0 OR RM-U-NOTE-TEXT NOT = SPACES
+        ADD 1 TO FAILED
+        DISPLAY "FAIL no note " RM-U-STATUS " " RM-U-OUT-NOTE
+    END-IF.
+
+ERROR-CHECKS.
+    *> The core error of the plain call: a negative radius.
+    ADD 1 TO TOTAL
+    MOVE -1.0 TO RM-U-VALUE(1)
+    MOVE 0.0 TO RM-U-STD(1)
+    MOVE 1.0 TO RM-U-VALUE(2)
+    PERFORM CYLINDER-END-TO-END-U
+    IF FUNCTION MOD(RM-U-STATUS, 256) NOT = RM-VIEWFACTOR-INVALID-INPUT
+        ADD 1 TO FAILED
+        DISPLAY "FAIL core error status " RM-U-STATUS
+    END-IF
+    *> A std_dev that is negative, infinite or NaN names std_dev.
+    PERFORM VARYING IDX FROM 1 BY 1 UNTIL IDX > 3
+        ADD 1 TO TOTAL
+        MOVE 1.0 TO RM-U-VALUE(1)
+        MOVE 1.0 TO RM-U-VALUE(2)
+        MOVE 0.0 TO RM-U-STD(1)
+        EVALUATE IDX
+            WHEN 1 MOVE -0.1 TO RM-U-STD(2)
+            WHEN 2 MOVE INF-VALUE TO RM-U-STD(2)
+            WHEN 3 MOVE NAN-VALUE TO RM-U-STD(2)
+        END-EVALUATE
+        PERFORM CYLINDER-END-TO-END-U
+        IF FUNCTION MOD(RM-U-STATUS, 256) NOT = RM-VIEWFACTOR-INVALID-INPUT
+                OR RM-DETAIL-FIELD(1:7) NOT = "std_dev"
+            ADD 1 TO FAILED
+            DISPLAY "FAIL bad std_dev " IDX " status " RM-U-STATUS " " RM-DETAIL-FIELD
+        END-IF
+    END-PERFORM
+    *> A jump with no output left: the one output is unavailable, so the call is an error.
+    ADD 1 TO TOTAL
+    MOVE 1.0 TO RM-U-VALUE(1)
+    MOVE 0.01 TO RM-U-STD(1)
+    MOVE 2.0 TO RM-U-VALUE(2)
+    MOVE 0.01 TO RM-U-STD(2)
+    PERFORM PARALLEL-CYLINDERS-U
+    IF RM-U-STATUS = 0
+        ADD 1 TO FAILED
+        DISPLAY "FAIL unavailable gave status 0"
+    END-IF.
+
+COPY RMVFUP.

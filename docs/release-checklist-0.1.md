@@ -44,7 +44,7 @@ Because `tools/gate.sh` is an allowed extra path, the node test for a not-allowe
 
 ### Trusted publishing (owner steps)
 
-1. Remove `publish = false` from `Cargo.toml` (the job `check` runs `cargo publish --dry-run`,
+1. Remove `publish = false` from `Cargo.toml` (the job `check` runs `cargo package --locked`,
    which fails while it is set), and publish the first version by hand.
 2. crates.io: the crate settings of `ricemath-viewfactor`, section Trusted Publishing: add
    repository `ricemath/ricemath-viewfactor-rust`, workflow `release.yml`, environment `crates-io`.
