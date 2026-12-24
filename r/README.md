@@ -80,6 +80,13 @@ An argument that is not one number (or not a vector of the right size) also give
 
 A function also takes objects of the S3 class `uncertain`, mixed with plain numbers. The package knows the class name and three accessors only: `nominal(x)`, `std_dev(x)` and, if the class has it, `covariance(x, y)`. The result is `value + sum(g[i] * (x[i] - nominal(x[i])))`, made with the operators of the class, so the correlation between inputs stays. A nominal value within 2 `std_dev` of the range gives the full result and a warning of class `viewfactor_near_limit` that names the input (field `input`). A result field that is unavailable is `NA`, and `unavailable(result)` gives the reason for each field name. A result with no field left is an error. A negative, infinite or NaN `std_dev` is an error that names `std_dev`. An array argument takes plain numbers only. The plain call does not change.
 
+Plain call and uncertain call side by side (`h` is an object of class `uncertain`, made by your own code):
+
+```r
+cylinder_end_to_end(1.0, 2.5)  # plain call: a number
+cylinder_end_to_end(1.0, h)    # uncertain call: an `uncertain` result
+```
+
 ## Functions
 
 Each function takes numbers and gives one number.

@@ -1,7 +1,9 @@
 # Uncertainty scope
 
 A caller who uses plain f32 or f64 keeps the existing signatures and result bits.
-This page inventories a future uncertainty interface; it adds no such interface.
+This page inventories the functions that take uncertain numbers. The Rust, Go, Ada,
+JavaScript, Python and R functions that have a `_propagate` C form accept them;
+see the sections Uncertain numbers of docs/pages/functions.md. Plain calls do not change.
 
 All real scalar geometry and exchange functions are in scope, including closed forms
 that are mathematically exact. Exact here does not mean integer-valued. Mixed count
@@ -89,6 +91,10 @@ mathematical free functions in this version.
 | `tubes_2d::plane_to_tube_row` | in scope | `d`, `s` finite and > 0, `s >= d`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below |
 | `tubes_2d::strip_to_cylinder` | in scope | `r`, `c` finite and > 0, `c > r`, finite `b1 < b2`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below |
 | `tubes_2d::parallel_cylinders_unequal` | in scope | `r1`, `r2`, `d` finite and > 0, `d >= r1 + r2`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. | none in the interior; domain/error boundaries below |
+| `uncertain::new` | not in scope: uncertainty type, not a view factor | the type itself | helper |
+| `uncertain::exact` | not in scope: uncertainty type, not a view factor | the type itself | helper |
+| `uncertain::value` | not in scope: uncertainty type, not a view factor | the type itself | helper |
+| `uncertain::std_dev` | not in scope: uncertainty type, not a view factor | the type itself | helper |
 
 ## Seam values and slopes
 

@@ -513,3 +513,11 @@ In JavaScript, each function above that has an uncertain form in the core accept
 ## Uncertain numbers (Perl)
 
 In Perl, each function above that has an uncertain form in the core accepts a record `{ value => ..., std_dev => ... }` in place of a number, mixed with plain numbers. The result is a hash reference with `value`, `std_dev`, `gradient` and `unavailable`. The value has the bits of the plain result. The inputs count as independent. A point near a limit gives the full result and a `carp` warning with `near_limit`. See [docs/perl.md](perl.md). The function `perpendicular_rectangles_offset` has no uncertain form yet.
+
+## Uncertain numbers (Python)
+
+In Python, each function above that has a `_propagate` C form accepts objects with the attributes `nominal` and `std_dev` in place of numbers, mixed with plain numbers. The result has the bits of the plain result as its value, and also `std_dev` and `gradient`. One input used in two calls keeps its correlation. Plain Python calls do not change. The page [docs/python.md](../python.md) shows the plain call first, and a later section compares it with the uncertain call.
+
+## Uncertain numbers (R)
+
+In R, each function above that has a `_propagate` C form accepts objects of the S3 class `uncertain` in place of numbers, mixed with plain numbers. The result is an `uncertain` object. A nominal value near a limit gives a warning of class `viewfactor_near_limit`. Plain R calls do not change. The page [r/README.md](../../r/README.md) shows the plain call first, and a later section compares it with the uncertain call.
