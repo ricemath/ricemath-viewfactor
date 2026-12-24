@@ -1,4 +1,5 @@
 import com.ricemath.viewfactor.ErrorKind;
+import com.ricemath.viewfactor.MeasuredResult;
 import com.ricemath.viewfactor.Rect;
 import com.ricemath.viewfactor.RectF32;
 import com.ricemath.viewfactor.ViewFactor;
@@ -48,6 +49,9 @@ public final class ReplayTest {
                 continue;
             }
             Class<?> first = m.getParameterTypes()[0];
+            if (m.getReturnType() == MeasuredResult.class) {
+                continue;
+            }
             boolean isSingle = first == float.class || first == float[].class || first == RectF32.class;
             if (isSingle == single) {
                 return m;
