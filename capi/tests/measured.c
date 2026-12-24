@@ -126,7 +126,7 @@ static void errors(void) {
 
 static void *worker(void *arg) {
   int i;
-  const double w = *(const double *)arg;
+  const double w = *(double *)arg;
   for (i = 0; i < 2000; i++) {
     rm_measured a = {w, 0.01};
     rm_measured b = {2.0, 0.02};
