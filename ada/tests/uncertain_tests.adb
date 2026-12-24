@@ -136,7 +136,7 @@ package body Uncertain_Tests is
    procedure Near_Limit_Note (Object : in out Test) is
       pragma Unreferenced (Object);
       M : constant D.Uncertain_Result :=
-        Tubes.Parallel_Cylinders ((1.0, 0.1), (2.1, 0.1));
+        Tubes.Parallel_Cylinders ((1.0, 0.01), (2.1, 0.1));
       Q : constant D.Uncertain_Result :=
         Tubes.Parallel_Cylinders ((1.0, 0.01), (3.0, 0.03));
    begin
