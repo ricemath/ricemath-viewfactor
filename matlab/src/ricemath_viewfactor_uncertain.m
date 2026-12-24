@@ -12,13 +12,16 @@ function out = ricemath_viewfactor_uncertain(name, varargin)
     for k = 1:count
         [x(k), u(k)] = read_input(name, varargin{k}, k);
     end
+    if strcmp(name, 'shielded_plates_exchange') && u(4) ~= 0
+        error('ricemath:viewfactor:invalid_input', 'shields must be a plain count');
+    end
     [res, err] = ricemath_viewfactor_mex('propagate', name, x, u);
     if ~isempty(err)
         error(['ricemath:viewfactor:' err.kind_name], '%s: %s', err.field, err.reason);
     end
     kind = mod(res.note, 256);
     position = floor(res.note / 256);
-    label = input_label(res.labels, position, name);
+    label = input_label(res.labels, position);
     if kind == 2
         error('ricemath:viewfactor:no_value', 'no value: %s: the result is unavailable%s', ...
               name, label);
@@ -61,12 +64,12 @@ function [value, spread] = read_input(name, item, position)
     spread = double(spread);
 end
 
-function text = input_label(labels, position, name)
+function text = input_label(labels, position)
     % INPUT_LABEL Return the text " at input <name>" for a note position, or empty text.
     text = '';
     if position >= 1 && position <= numel(labels)
         text = [' at input ' labels{position}];
-    elseif position >= 1 && position <= numel(name)
+    elseif position >= 1
         text = sprintf(' at input %d', position);
     end
 end
