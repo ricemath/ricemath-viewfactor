@@ -10,6 +10,8 @@ public enum ErrorKind {
     NULL_POINTER,
     /** The computation panicked. */
     PANIC,
+    /** An output of a call with measured inputs is unavailable. */
+    UNAVAILABLE,
     /** An error of a kind that this version does not know. */
     UNKNOWN_ERROR;
 

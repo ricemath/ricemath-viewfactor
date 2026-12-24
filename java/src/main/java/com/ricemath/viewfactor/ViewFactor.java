@@ -1344,4 +1344,82 @@ public final class ViewFactor {
         Native.invoke("rm_viewfactor_gray_enclosure_heat_flows_f32", new Object[] {(long) n, f, area, emissivity, eb, new Native.Out(work), new Native.Out(q)}, 0);
         return q;
     }
+
+    /**
+     * Gives the reverse view factor from the two areas. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param f12 the measured f12
+     * @param a1 the measured a1
+     * @param a2 the measured a2
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult reciprocity(Measured f12, Measured a1, Measured a2) {
+        return reciprocityPropagate(new double[] {f12.value(), a1.value(), a2.value()}, new double[] {f12.stdDev(), a1.stdDev(), a2.stdDev()}, null);
+    }
+
+    /**
+     * Gives the reverse view factor from the two areas. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult reciprocityPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_reciprocity_propagate", new String[] {"f12", "a1", "a2"}, value, stdDev, corr);
+    }
+
+    /**
+     * Gives the view factor between two equal rectangles that face each other. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param a the measured a
+     * @param b the measured b
+     * @param c the measured c
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult parallelRectangles(Measured a, Measured b, Measured c) {
+        return parallelRectanglesPropagate(new double[] {a.value(), b.value(), c.value()}, new double[] {a.stdDev(), b.stdDev(), c.stdDev()}, null);
+    }
+
+    /**
+     * Gives the view factor between two equal rectangles that face each other. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult parallelRectanglesPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_parallel_rectangles_propagate", new String[] {"a", "b", "c"}, value, stdDev, corr);
+    }
+
+    /**
+     * Gives the view factor between two rectangles that share an edge at a right angle. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param w the measured w
+     * @param h the measured h
+     * @param l the measured l
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult perpendicularRectangles(Measured w, Measured h, Measured l) {
+        return perpendicularRectanglesPropagate(new double[] {w.value(), h.value(), l.value()}, new double[] {w.stdDev(), h.stdDev(), l.stdDev()}, null);
+    }
+
+    /**
+     * Gives the view factor between two rectangles that share an edge at a right angle. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult perpendicularRectanglesPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_perpendicular_rectangles_propagate", new String[] {"w", "h", "l"}, value, stdDev, corr);
+    }
 }
