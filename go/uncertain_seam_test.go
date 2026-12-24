@@ -161,8 +161,11 @@ func TestPerpendicularOffsetGradient(t *testing.T) {
 		a, b := append([]float64(nil), x...), append([]float64(nil), x...)
 		a[i] += h
 		b[i] -= h
-		fa, _ := perpendicularOffsetPlain(a)
-		fb, _ := perpendicularOffsetPlain(b)
+		fa, errA := perpendicularOffsetPlain(a)
+		fb, errB := perpendicularOffsetPlain(b)
+		if errA != nil || errB != nil {
+			t.Fatalf("plain value at the shifted point: %v %v", errA, errB)
+		}
 		if d := (fa - fb) / (2 * h); math.Abs(d-p.Gradient[i]) > 1e-6 {
 			t.Errorf("gradient[%d] %v, central difference %v", i, p.Gradient[i], d)
 		}

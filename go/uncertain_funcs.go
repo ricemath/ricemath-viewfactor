@@ -37,14 +37,14 @@ func diskDual(r1, r2, h dual) dual {
 }
 
 // frustumDual gives (end-to-lateral factor, (rEnd+rOther)*slant) with derivatives.
-func frustumDual(rEnd, rOther, h dual) (dual, dual) {
+func frustumDual(rEnd, rOther, h dual) (endToLateral, areaSum dual) {
 	n := dualSpace(len(h.g))
 	dr := rEnd.sub(rOther)
 	slant := h.mul(h).add(dr.mul(dr)).sqrt()
 	return n.c(1).sub(diskDual(rEnd, rOther, h)), rEnd.add(rOther).mul(slant)
 }
 
-func frustumArgs(x []float64) (dual, dual, dual) {
+func frustumArgs(x []float64) (rEnd, rOther, h dual) {
 	n := dualSpace(3)
 	return n.x(x[0], 0), n.x(x[1], 1), n.x(x[2], 2)
 }

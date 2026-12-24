@@ -36,7 +36,7 @@ func diskOffsetDual(r, h, e dual) dual {
 }
 
 // coaxialDual gives (r, f21, f22) of the coaxial cylinders with derivatives.
-func coaxialDual(x []float64) (dual, dual, dual) {
+func coaxialDual(x []float64) (ratio, f21Out, f22Out dual) {
 	n := dualSpace(3)
 	v := diskVars(x)
 	one, two, half, pi := n.c(1), n.c(2), n.c(0.5), n.c(math.Pi)

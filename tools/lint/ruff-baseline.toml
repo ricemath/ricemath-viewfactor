@@ -1,4 +1,3 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-"tools/gen_capi_measured.py" = ["ANN001", "ANN201", "D103", "E501", "EM101", "Q000", "TRY003"]

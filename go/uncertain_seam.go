@@ -41,7 +41,7 @@ type seamSet struct {
 
 // apply returns the gradient, the standard deviation and the warning after the seam rules. g
 // and std are those of the nominal side.
-func (ss *seamSet) apply(x, u []float64, r [][]float64, g []float64, std float64) ([]float64, float64, string, error) {
+func (ss *seamSet) apply(x, u []float64, r [][]float64, g []float64, std float64) (outG []float64, outStd float64, outWarn string, outErr error) {
 	choice := make([]int, len(ss.seams))
 	var near []int
 	for i, sp := range ss.seams {
@@ -92,7 +92,7 @@ func (ss *seamSet) apply(x, u []float64, r [][]float64, g []float64, std float64
 }
 
 // finish applies the seam rules and keeps the input warning when no seam is near.
-func (ss *seamSet) finish(x, u []float64, r [][]float64, g []float64, std float64, warning string) ([]float64, float64, string, error) {
+func (ss *seamSet) finish(x, u []float64, r [][]float64, g []float64, std float64, warning string) (outG []float64, outStd float64, outWarn string, outErr error) {
 	sg, sstd, sw, err := ss.apply(x, u, r, g, std)
 	if err != nil {
 		return nil, 0, "", err

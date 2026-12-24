@@ -1,4 +1,7 @@
-"""Generate the measured `_u` C exports (capi/src/measured.rs) and their header from capi/src/propagate.rs."""
+"""Generate the measured `_u` C exports and their header from capi/src/propagate.rs.
+
+The Rust file is capi/src/measured.rs; the header is capi/include/ricemath_viewfactor_measured.h.
+"""
 
 import re
 import sys
@@ -79,7 +82,8 @@ unsafe fn run<T: Float, const N: usize>(
     detail: *mut RmViewfactorErrorDetail,
     names: &[&'static str; N],
     plain: &[&str],
-    f: impl FnOnce([T; N], [T; N], Option<&[[T; N]; N]>) -> Result<Propagated<T, N>, UncertainError>,
+    f: impl FnOnce([T; N], [T; N], Option<&[[T; N]; N]>) -> \
+Result<Propagated<T, N>, UncertainError>,
 ) -> i32 {
     if out.is_null() {
         return write_detail(
@@ -121,24 +125,51 @@ unsafe fn run<T: Float, const N: usize>(
 """
 
 
-def functions(text: str):
+def functions(text: str) -> list[tuple[str, str, list[str], list[str], bool]]:
     """Return (stem, core path, flat names, plain names, shielded) for each plain function."""
     result = []
-    for m in re.finditer(r"^prop!\(\s*(rm_viewfactor_(\w+?)_propagate),\s*\w+,\s*([\w:]+),\s*\[([^\]]*)\]\s*\)", text, re.MULTILINE):
+    plain_pattern = (
+        r"^prop!\(\s*(rm_viewfactor_(\w+?)_propagate),\s*\w+,\s*([\w:]+),"
+        r"\s*\[([^\]]*)\]\s*\)"
+    )
+    for m in re.finditer(plain_pattern, text, re.MULTILINE):
         names = re.findall(r'"(\w+)"', m.group(4))
         result.append((m.group(2), m.group(3), names, names, False))
-    m = re.search(r'^prop!\(@one rm_viewfactor_(\w+?)_propagate, f64, ([\w:]+), \[([^\]]*)\], \[([^\]]*)\]\);', text, re.MULTILINE)
+    one_pattern = (
+        r"^prop!\(@one rm_viewfactor_(\w+?)_propagate, f64, ([\w:]+), "
+        r"\[([^\]]*)\], \[([^\]]*)\]\);"
+    )
+    m = re.search(one_pattern, text, re.MULTILINE)
     if m is None:
-        raise SystemExit("no @one prop! entry found")
+        message = "no @one prop! entry found"
+        raise SystemExit(message)
+    shielded_core = "ricemath_viewfactor::relations::shielded_plates_exchange_propagate"
     result.extend((
-        (m.group(1), m.group(2), re.findall(r'"(\w+)"', m.group(3)), re.findall(r'"(\w+)"', m.group(4)), False),
-        ("shielded_plates_exchange", "ricemath_viewfactor::relations::shielded_plates_exchange_propagate", ["e1", "e2", "e_shield"], ["e1", "e2", "e_shield", "shields"], True),
+        (
+            m.group(1),
+            m.group(2),
+            re.findall(r'"(\w+)"', m.group(3)),
+            re.findall(r'"(\w+)"', m.group(4)),
+            False,
+        ),
+        (
+            "shielded_plates_exchange",
+            shielded_core,
+            ["e1", "e2", "e_shield"],
+            ["e1", "e2", "e_shield", "shields"],
+            True,
+        ),
     ))
     return result
 
 
-def params(stem, names, shielded, kind):
-    """Return the (name, C type) list of the plain-order measured parameters, without out and detail."""
+def params(
+    stem: str, names: list[str], kind: str, *, shielded: bool
+) -> list[tuple[str, str]]:
+    """Return the (name, C type) list of the plain-order measured parameters.
+
+    The list holds no out and no detail parameter.
+    """
     ct = "rm_measured" if kind == "f64" else "rm_measured_f32"
     if stem == RECT_FUNCTION:
         rt = "rm_viewfactor_rect_measured" + ("" if kind == "f64" else "_f32")
@@ -149,7 +180,8 @@ def params(stem, names, shielded, kind):
     return result
 
 
-def build():
+def build() -> tuple[str, str]:
+    """Return the text of the Rust file and of the header."""
     text = SOURCE.read_text(encoding="utf-8")
     funcs = functions(text)
     rust = [RUST_HEAD]
@@ -158,17 +190,35 @@ def build():
         for kind in ("f64", "f32"):
             suffix = "_u" if kind == "f64" else "_f32_u"
             name = f"rm_viewfactor_{stem}{suffix}"
-            ps = params(stem, flat, shielded, kind)
+            ps = params(stem, flat, kind, shielded=shielded)
             out_t = "rm_measured_out" + ("" if kind == "f64" else "_f32")
-            decls.append(f"int32_t {name}(" + ", ".join(t + n for n, t in ps) + f", {out_t} *out, rm_viewfactor_error_detail *detail);\n")
+            decls.append(
+                f"int32_t {name}(" + ", ".join(t + n for n, t in ps)
+                + f", {out_t} *out, rm_viewfactor_error_detail *detail);\n"
+            )
             rparams = []
             body = []
             if stem == RECT_FUNCTION:
-                rparams = [f"r1: *const CmRect<{kind}>", f"r2: *const CmRect<{kind}>", f"z: Cm<{kind}>"]
-                body.append("// SAFETY: the caller guarantees a valid aligned struct or null.")
-                body.append('let a = match unsafe { rect(r1, 0, "r1", detail) } { Ok(a) => a, Err(c) => return c };')
-                body.append("// SAFETY: the caller guarantees a valid aligned struct or null.")
-                body.append('let b = match unsafe { rect(r2, 1, "r2", detail) } { Ok(a) => a, Err(c) => return c };')
+                rparams = [
+                    f"r1: *const CmRect<{kind}>",
+                    f"r2: *const CmRect<{kind}>",
+                    f"z: Cm<{kind}>",
+                ]
+                safety = "// SAFETY: the caller guarantees a valid aligned struct or null."
+                body.extend(
+                    (
+                        safety,
+                        (
+                            'let a = match unsafe { rect(r1, 0, "r1", detail) } '
+                            "{ Ok(a) => a, Err(c) => return c };"
+                        ),
+                        safety,
+                        (
+                            'let b = match unsafe { rect(r2, 1, "r2", detail) } '
+                            "{ Ok(a) => a, Err(c) => return c };"
+                        ),
+                    )
+                )
                 body.append("let x = [a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3], z];")
                 pos = "[0, 0, 0, 0, 1, 1, 1, 1, 2]"
                 nargs = 3
@@ -197,7 +247,9 @@ pub unsafe extern "C" fn {name}({", ".join(rparams)}) -> i32 {{
 }}
 """
             )
-    rust_text = re.sub(r"type Core<T, const N: usize> =\n.*?\n\n", "", "".join(rust), flags=re.DOTALL)
+    rust_text = re.sub(
+        r"type Core<T, const N: usize> =\n.*?\n\n", "", "".join(rust), flags=re.DOTALL
+    )
     header = HEAD_C + "".join(decls) + TAIL_C
     return rust_text, header
 
@@ -217,8 +269,10 @@ HEAD_C = """/* Generated by python3 -I tools/gen_capi_measured.py. Do not edit b
 #ifdef __cplusplus
 extern "C" {
 #endif
-typedef struct rm_viewfactor_rect_measured { rm_measured x0; rm_measured x1; rm_measured y0; rm_measured y1; } rm_viewfactor_rect_measured;
-typedef struct rm_viewfactor_rect_measured_f32 { rm_measured_f32 x0; rm_measured_f32 x1; rm_measured_f32 y0; rm_measured_f32 y1; } rm_viewfactor_rect_measured_f32;
+typedef struct rm_viewfactor_rect_measured { rm_measured x0; rm_measured x1; \
+rm_measured y0; rm_measured y1; } rm_viewfactor_rect_measured;
+typedef struct rm_viewfactor_rect_measured_f32 { rm_measured_f32 x0; \
+rm_measured_f32 x1; rm_measured_f32 y0; rm_measured_f32 y1; } rm_viewfactor_rect_measured_f32;
 """
 TAIL_C = """#ifdef __cplusplus
 }
@@ -228,11 +282,15 @@ TAIL_C = """#ifdef __cplusplus
 
 
 def main() -> int:
+    """Write the generated files, print the Rust text (--print) or check the header (--check)."""
     rust, header = build()
     if "--check" in sys.argv:
         # The Rust file is compared in tools/gate.sh, after rustfmt: see `--print`.
         if not HEADER.exists() or HEADER.read_text(encoding="utf-8") != header:
-            print("measured header is stale; run tools/gen_capi_measured.py and cargo fmt --all", file=sys.stderr)
+            print(
+                "measured header is stale; run tools/gen_capi_measured.py and cargo fmt --all",
+                file=sys.stderr,
+            )
             return 1
         return 0
     if "--print" in sys.argv:
