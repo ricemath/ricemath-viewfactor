@@ -20,8 +20,14 @@ fn plain_call_comes_first() {
         let text = read(page);
         assert_eq!(text.matches(HEADING).count(), 1, "{page}: one section");
         let before = text[..text.find(HEADING).unwrap()].to_lowercase();
-        assert!(!before.contains("uncertain"), "{page}: word before the section");
-        assert!(!before.contains("std_dev"), "{page}: std_dev before the section");
+        assert!(
+            !before.contains("uncertain"),
+            "{page}: word before the section"
+        );
+        assert!(
+            !before.contains("std_dev"),
+            "{page}: std_dev before the section"
+        );
     }
 }
 
@@ -31,8 +37,14 @@ fn section_shows_both_calls() {
         let text = read(page);
         let sec = section(&text);
         assert!(sec.contains("side by side"), "{page}");
-        assert!(sec.contains("cylinder_end_to_end(1.0, 2.5)"), "{page}: plain call");
-        assert!(sec.contains("cylinder_end_to_end(1.0, h)"), "{page}: uncertain call");
+        assert!(
+            sec.contains("cylinder_end_to_end(1.0, 2.5)"),
+            "{page}: plain call"
+        );
+        assert!(
+            sec.contains("cylinder_end_to_end(1.0, h)"),
+            "{page}: uncertain call"
+        );
         assert!(
             sec.contains("plain call does not change") || sec.contains("Plain calls do not change"),
             "{page}: sentence"
@@ -52,7 +64,10 @@ fn scope_and_changelog_match() {
     let mut count = 0;
     for line in r.lines().filter(|l| l.contains(key)) {
         let name = line.split(key).nth(1).unwrap().split('"').next().unwrap();
-        assert!(scope.contains(name), "{name} missing from docs/uncertainty-scope.md");
+        assert!(
+            scope.contains(name),
+            "{name} missing from docs/uncertainty-scope.md"
+        );
         count += 1;
     }
     assert!(count > 0);
