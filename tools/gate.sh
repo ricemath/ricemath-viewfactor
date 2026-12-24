@@ -654,6 +654,11 @@ if not ok:
 FORTRAN_PAGE
 )
 
+step "COBOL: generated copybooks, uncertain table test, examples and the page"
+require_tool cobc
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+bash tools/cobol_uncertain.sh
+
 . ada/gate.sh
 
 step "Python: package name prefix is pyrmath"

@@ -6,7 +6,7 @@ cd "${BASH_SOURCE[0]%/*}/.."
 python3 -I cobol/gen.py --check
 python3 -I cobol/gen_uncertain.py --check
 lib=target/release/libricemath_viewfactor_capi.a
-[ -f "$lib" ] || cargo build --release --manifest-path capi/Cargo.toml
+[ -f "$lib" ] || cargo build --offline --release --manifest-path capi/Cargo.toml
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 build() { cobc -x -free -fstatic-call -Icobol/copy -Icobol/test -o "$1" "$2" "$lib" -lm -ldl -lpthread 2>"$tmp/cobc.log" || { cat "$tmp/cobc.log" >&2; exit 1; }; }
