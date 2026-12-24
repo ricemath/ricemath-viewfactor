@@ -1,6 +1,0 @@
-VIEWF-REFACTORY-9: clear lint v1 sites in Python and Go files
-
-Go: name results of apply/finish, check the errors in two tests. Python: fix ruff
-findings of gen_capi_measured.py, r/gen.py and the two nuget tools; empty the ruff
-baseline. Generated output is byte-identical. The JS sites and the other Go sites were
-already fixed on the base.
