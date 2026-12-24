@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## COBOL (unreleased)
+
+- The COBOL page shows how to call `perpendicular_rectangles_offset`, `sphere_to_triangle` and `gray_enclosure_heat_flows`, with an example and its output. The test program replays the rows of `tests/data` for them. See [cobol/README.md](cobol/README.md).
+
 ## Excel (unreleased)
 
 - The Excel add-in and the XLL have a function with `_U` at the end beside each function that has an uncertain form. The arguments are the inputs in the same order, then one standard deviation for each input. The result is a row: value, std_dev, note. Existing formulas do not change. See [docs/excel.md](docs/excel.md) and [docs/excel-xll.md](docs/excel-xll.md).
