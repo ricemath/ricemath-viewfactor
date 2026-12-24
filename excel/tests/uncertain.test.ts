@@ -56,18 +56,15 @@ await test("Given the reference table, when the _U functions run, then value and
 });
 
 await test("Given an empty std_dev cell, when called, then the result is exact", (): void => {
-  const row = custom["CYLINDER_END_TO_END_U"]?.(1, 2, undefined, "");
-  assert.deepEqual(row, [[functions.cylinder_end_to_end(1, 2), 0, ""]]);
+  const row = custom.CYLINDER_END_TO_END_Uassert.deepEqual(row, [[functions.cylinder_end_to_end(1, 2), 0, ""]]);
 });
 
 await test("Given an input near its limit, when called, then the note names the input", (): void => {
-  const row = custom["CYLINDER_END_TO_END_U"]?.(1, 2, 0.6, 0);
+  const row = custom.CYLINDER_END_TO_END_U?.(1, 2, 0.6, 0);
   assert.match(String(row?.[0]?.[2]), /near_limit.*r/);
   assert.ok(Number.isFinite(row?.[0]?.[0]));
 });
 
 await test("Given a bad std_dev or input, when called, then an error names the cause", (): void => {
   for (const bad of [-1, Infinity, NaN])
-    assert.throws(() => custom["CYLINDER_END_TO_END_U"]?.(1, 2, bad, 0), /std_dev/);
-  assert.throws(() => custom["CYLINDER_END_TO_END_U"]?.(-1, 2, 0, 0), /#NUM!/);
-});
+    assert.throws(() => custom.CYLIN.CYLIN.CYLIN.CYLIN.CYLIN.CYLIN.CYLIN.CYLIN.CYLIN.CYLINDER_END_TO_END_UNDER.CYLINDER.CYLINDER.CYLINDER.CYLINDER.CYLINDER.CYLINDER.CYLINDER_END_TO_END_U

@@ -51,14 +51,10 @@ function metadata() {
   // One _U function beside each plain function that has a row in the reference table: the inputs,
   // then one standard deviation for each measured input; the result is a row of three cells.
   const reference = new Set(
-    read("tests/data/uncertain_reference.tsv")
-      .trim()
-      .split("\n")
-      .slice(1)
-      .map((line) => line.split("\t")[0]),
+    [...read("excel/src/uncertain_table.ts").matchAll(/\["(\w+)_U"/g)].map((m) => m[1]),
   );
   for (const f of [...functions]) {
-    if (!reference.has(f.id.toLowerCase())) continue;
+    if (!reference.has(f.id)) continue;
     const measured = f.parameters.filter((p) => p.name !== "shields");
     functions.push({
       id: `${f.id}_U`,
