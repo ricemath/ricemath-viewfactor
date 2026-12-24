@@ -16,7 +16,7 @@ if _pyo3 is not None:
     BACKEND = "pyo3"
     __version__ = _pyo3.__version__
     _exports.update((n, getattr(_pyo3, n)) for n in _ERROR_NAMES)
-    _exports.update(ErrorKind=_common.ErrorKind)
+    _exports.update(ErrorKind=_common.ErrorKind, NearLimitWarning=_common.NearLimitWarning)
     _exports.update(Rect=_common.Rect, LibraryNotFoundError=_common.LibraryNotFoundError)
     for _name in _common.FUNCTIONS:
         for _suffix in ("", "_f32"):
@@ -28,7 +28,7 @@ else:
     BACKEND = "ctypes"
     __version__ = _native.LIB.rm_viewfactor_version().decode()
     _exports.update((n, getattr(_errors, n)) for n in _ERROR_NAMES)
-    _exports.update(ErrorKind=_errors.ErrorKind, NearLimitWarning=_uncertain.NearLimitWarning)
+    _exports.update(ErrorKind=_errors.ErrorKind, NearLimitWarning=_common.NearLimitWarning)
     _exports.update(Rect=_functions.Rect, LibraryNotFoundError=_native.LibraryNotFoundError)
     for _name, _parameters in _functions.FUNCTIONS.items():
         for _single in (False, True):

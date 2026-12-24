@@ -11,17 +11,13 @@ import ctypes as ct
 import warnings
 from collections.abc import Callable, Iterable, Sequence
 
-from ._common import Rect
+from ._common import NearLimitWarning, Rect
 from ._errors import ERRORS, check
 from ._native import LIB, Detail
 
 NOTE_NEAR_LIMIT, NOTE_UNAVAILABLE = 1, 2
 RECT_FIELDS = ("x0", "x1", "y0", "y1")
 BATCH = ("summation_remainder", "sphere_to_triangle", "gray_enclosure_heat_flows")
-
-
-class NearLimitWarning(UserWarning):
-    """An input is within two standard deviations of the edge of its range."""
 
 
 def is_uncertain(value: object) -> bool:
