@@ -18,7 +18,6 @@ static size_t parse_list(const char *text, double *out) {
         char *end = NULL;
         out[count++] = strtod(text, &end);
         text = (*end == ',') ? end + 1 : end;
-        if (end == text - 0 && *end != '\0') { break; }
     }
     return count;
 }
