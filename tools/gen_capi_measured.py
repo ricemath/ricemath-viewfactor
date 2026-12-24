@@ -108,7 +108,7 @@ unsafe fn run<T: Float, const N: usize>(
         unsafe { out.write(CmOut { value: v, std_dev: s, note }); }
         return write_detail(EMPTY_DETAIL, detail);
     }
-    if local.field.starts_with(&b"std_dev\0".map(|b| core::ffi::c_char::from_ne_bytes([b])))
+    if local.field.starts_with(&b"std_dev\\0".map(|b| core::ffi::c_char::from_ne_bytes([b])))
         && local.set & RM_VIEWFACTOR_DETAIL_INDEX != 0
     {
         // A bad std_dev: report it at the plain argument of that input.
@@ -230,9 +230,13 @@ TAIL_C = """#ifdef __cplusplus
 def main() -> int:
     rust, header = build()
     if "--check" in sys.argv:
-        if not RUST.exists() or RUST.read_text(encoding="utf-8") != rust or not HEADER.exists() or HEADER.read_text(encoding="utf-8") != header:
-            print("measured exports are stale; run tools/gen_capi_measured.py", file=sys.stderr)
+        # The Rust file is compared in tools/gate.sh, after rustfmt: see `--print`.
+        if not HEADER.exists() or HEADER.read_text(encoding="utf-8") != header:
+            print("measured header is stale; run tools/gen_capi_measured.py and cargo fmt --all", file=sys.stderr)
             return 1
+        return 0
+    if "--print" in sys.argv:
+        sys.stdout.write(rust)
         return 0
     RUST.write_text(rust, encoding="utf-8")
     HEADER.write_text(header, encoding="utf-8")
