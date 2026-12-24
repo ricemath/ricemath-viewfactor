@@ -124,10 +124,12 @@ unsafe fn run<T: Float, const N: usize>(
 def functions(text: str):
     """Return (stem, core path, flat names, plain names, shielded) for each plain function."""
     result = []
-    for m in re.finditer(r"^prop!\(\s*(rm_viewfactor_(\w+?)_propagate),\s*\w+,\s*([\w:]+),\s*\[([^\]]*)\]\s*\)", text, re.M):
+    for m in re.finditer(r"^prop!\(\s*(rm_viewfactor_(\w+?)_propagate),\s*\w+,\s*([\w:]+),\s*\[([^\]]*)\]\s*\)", text, re.MULTILINE):
         names = re.findall(r'"(\w+)"', m.group(4))
         result.append((m.group(2), m.group(3), names, names, False))
-    m = re.search(r'^prop!\(@one rm_viewfactor_(\w+?)_propagate, f64, ([\w:]+), \[([^\]]*)\], \[([^\]]*)\]\);', text, re.M)
+    m = re.search(r'^prop!\(@one rm_viewfactor_(\w+?)_propagate, f64, ([\w:]+), \[([^\]]*)\], \[([^\]]*)\]\);', text, re.MULTILINE)
+    if m is None:
+        raise SystemExit("no @one prop! entry found")
     result.append((m.group(1), m.group(2), re.findall(r'"(\w+)"', m.group(3)), re.findall(r'"(\w+)"', m.group(4)), False))
     result.append(("shielded_plates_exchange", "ricemath_viewfactor::relations::shielded_plates_exchange_propagate", ["e1", "e2", "e_shield"], ["e1", "e2", "e_shield", "shields"], True))
     return result
@@ -155,7 +157,6 @@ def build():
             suffix = "_u" if kind == "f64" else "_f32_u"
             name = f"rm_viewfactor_{stem}{suffix}"
             ps = params(stem, flat, shielded, kind)
-            ctype = "double" if kind == "f64" else "float"
             out_t = "rm_measured_out" + ("" if kind == "f64" else "_f32")
             decls.append(f"int32_t {name}(" + ", ".join(t + n for n, t in ps) + f", {out_t} *out, rm_viewfactor_error_detail *detail);\n")
             rparams = []
@@ -192,8 +193,7 @@ pub unsafe extern "C" fn {name}({", ".join(rparams)}) -> i32 {{
 }}
 """
             )
-    rust_text = "".join(rust).replace("\ntype Core", "\n#[allow(dead_code)]\ntype Core") if False else "".join(rust)
-    rust_text = re.sub(r"type Core<T, const N: usize> =\n.*?\n\n", "", rust_text, flags=re.S)
+    rust_text = re.sub(r"type Core<T, const N: usize> =\n.*?\n\n", "", "".join(rust), flags=re.DOTALL)
     header = HEAD_C + "".join(decls) + TAIL_C
     return rust_text, header
 
