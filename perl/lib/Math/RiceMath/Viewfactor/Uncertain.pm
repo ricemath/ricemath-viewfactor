@@ -2,7 +2,7 @@ package Math::RiceMath::Viewfactor::Uncertain;
 
 use strict;
 use warnings;
-use Carp qw(carp croak);
+use Carp         qw(carp croak);
 use Scalar::Util qw(blessed looks_like_number);
 use Math::RiceMath::Viewfactor::Error;
 
@@ -15,7 +15,7 @@ sub wanted {
     for my $i ( 0 .. $#{$args} ) {
         my ( $arg, $v ) = ( $args->[$i], $values->[$i] );
         if ( $arg =~ /\Ar[12]\z/msx ) {
-            next if ref $v ne 'HASH';
+            next     if ref $v ne 'HASH';
             return 1 if grep { ref $v->{$_} } @rect_keys;
         }
         elsif ( $arg !~ /\A(?:shields|n|known|f|area|emissivity|eb|work|q|p[012])\z/msx ) {
@@ -29,13 +29,14 @@ sub add_input {
     my ( $in, $label, $v ) = @_;
     my ( $value, $std );
     if ( blessed $v && ref $v =~ /Uncertain/msx ) {
-        croak "$label: an Uncertain object is not supported, because its correlations would be lost; "
+        croak
+            "$label: an Uncertain object is not supported, because its correlations would be lost; "
             . 'pass { value => ..., std_dev => ... } records';
     }
     if ( ref $v eq 'HASH' ) {
         my @bad = grep { $_ ne 'value' && $_ ne 'std_dev' } sort keys %{$v};
         croak "$label: a record has the keys value and std_dev only, not $bad[0]" if @bad;
-        croak "$label: a record needs the key value" if !exists $v->{value};
+        croak "$label: a record needs the key value"   if !exists $v->{value};
         croak "$label: a record needs the key std_dev" if !exists $v->{std_dev};
         ( $value, $std ) = ( $v->{value}, $v->{std_dev} );
         croak "std_dev of $label must be a number that is finite and not negative"
