@@ -4,8 +4,8 @@ python3 -I cobol/gen_uncertain.py --check          compare the generated files w
 python3 -I cobol/gen_uncertain.py --write          write the generated files
 python3 -I cobol/gen_uncertain.py --cases OUT      write the binary case file (reference table)
 Generated: cobol/copy/RMVFUP.cpy (one paragraph NAME-U per function that has a _propagate
-function) and cobol/test/dispatch_u.cpy. Record of the case file (448 bytes, little endian):
-name 40 bytes, number of inputs (int64), 9 values, 9 std_devs, 9 gradient entries, std_dev.
+function) and cobol/test/dispatch_u.cpy. Record of the case file (456 bytes, little endian):
+name 48 bytes, number of inputs (int64), 9 values, 9 std_devs, 9 gradient entries, std_dev.
 """
 
 import re
@@ -97,7 +97,7 @@ def cases(path: Path) -> int:
                 continue
             v, s, g = numbers(f[1]), numbers(f[2]), numbers(f[3])
             pad = [0.0] * (9 - len(v))
-            out.write(struct.pack("<40sq9d9d9dd", f[0].encode().ljust(40), len(v),
+            out.write(struct.pack("<48sq9d9d9dd", f[0].encode().ljust(48), len(v),
                                   *v, *pad, *s, *pad, *g, *pad, float(f[4])))
             n += 1
     return n
