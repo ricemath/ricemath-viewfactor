@@ -496,3 +496,7 @@ The functions of `sphere_views`, `strips_2d` and `tubes_2d` have the same forms.
 - `sphere_to_coaxial_disk_u`: inputs `r`, `h`. `sphere_to_rectangle_corner_u`: inputs `a`, `b`, `h`. `concentric_spheres_u`: inputs `r_inner`, `r_outer`. `sphere_to_parallel_rectangle_offset_u`: inputs `x0`, `x1`, `y0`, `y1`, `h`. `sphere_to_coaxial_annulus_u`: inputs `r_inner`, `r_outer`, `h`.
 - `crossed_strings_u`: inputs `crossed`, `uncrossed`, `w1`. `parallel_strips_u`: inputs `w`, `h`. `strips_common_edge_u`: inputs `w1`, `w2`, `angle`. `parallel_strips_offset_u`: inputs `w1`, `w2`, `s`, `h`.
 - `parallel_cylinders_u`: inputs `r`, `d`. `concentric_cylinders_u`: inputs `r_inner`, `r_outer`. `plane_to_tube_row_u`: inputs `d`, `s`. `strip_to_cylinder_u`: inputs `r`, `b1`, `b2`, `c`. `parallel_cylinders_unequal_u`: inputs `r1`, `r2`, `d`.
+
+## Uncertain numbers (Go)
+
+In Go, each function above has a form with the ending `U` and a form with the ending `Propagate`. They follow the Rust forms `_u` and `_propagate`. The call `FU(Measured{a, ua}, Measured{b, ub})` replaces `F(a, b)`. The `Result` has `Value`, `StdDev`, `Gradient`, `Warning` and `Err`. The value has the bits of the plain result. Plain Go calls do not change. The page [docs/go.md](../go.md) shows the plain call and the uncertain call side by side.

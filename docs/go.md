@@ -147,26 +147,6 @@ small or distant targets and thin annuli can lose precision through cancellation
 Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product and
 prevents an architecture from fusing the operations into a fused multiply-add (FMA).
 
-## Uncertainty
-
-A plain call is unchanged. To add an uncertainty to an input, give the `U` form a `Measured{Value, StdDev}`
-for each input, in the order of the plain function: `FU(Measured{a, ua}, Measured{b, ub})` for `F(a, b)`. The
-`Propagate` form takes slices of values and standard deviations and an optional correlation matrix (nil is the
-identity). Both return a `Result` with `Value`, `StdDev`, `Gradient`, `Warning` and `Err`. `Value` has the bits
-of the plain result. `StdDev` 0 is an exact input; all inputs exact give `StdDev` 0.
-
-The output variance is the sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]`. A nominal value outside the
-range is an error, as in the plain call. When the nominal value plus or minus 2 standard deviations leaves the
-range of an input, the call returns the full result with a nil error and `Warning` set to
-`near_limit: <input>`; `String` shows it. `errors.As` reads `*BadStdDevError`, `*BadCorrelationError` and
-`*UnavailableError`; the causes and input names are those of `src/uncertain.rs`.
-
-This release has the forms for the functions of `docs/uncertainty-scope.md` that have no seam: the cones and
-frusta, `CoaxialDisks`, the cylinder enclosure views `CylinderEndToEnd` to `CylinderSideToSelf`, the element
-views to a rectangle, a coaxial disk and a sphere, `ParallelRectanglesOffset`, `ParallelRectangles`,
-`PerpendicularRectangles`, the sphere views (not the annulus), the strips and the tubes.
-`ParallelRectanglesOffsetU` takes `MeasuredRect` bounds. The other functions follow in later tasks.
-
 ## Tests
 
 Run `tools/gate.sh` from the repository root. Go tests replay `tests/fixtures/values.tsv` and
@@ -247,6 +227,87 @@ cylinder end to end: 1e-16
 is no value: true
 reason: the reciprocity result is greater than 1
 ```
+
+## Uncertainty
+
+Every function above has a second form with the ending `U`, for inputs that have a standard deviation.
+This section shows the plain call and the uncertain call side by side. Plain calls do not change: their
+signatures and results are the same as before, and a test of the module fixes this.
+
+For a plain call `F(a, b)`, the uncertain call is `FU(Measured{a, ua}, Measured{b, ub})`. It takes one
+`Measured{Value, StdDev}` for each input, in the order of the plain function, and returns a `Result` with
+`Value`, `StdDev`, `Gradient`, `Warning` and `Err`. `Value` has the bits of the plain result. A `StdDev` of 0
+is an exact input. The ending `Propagate` takes slices of values and standard deviations and an optional
+correlation matrix (nil is the identity). `ParallelRectanglesOffsetU` takes `MeasuredRect` bounds.
+
+The plain call:
+
+```go
+f, err := viewfactor.CylinderEndToEnd(1.0, 2.0)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("plain: %.10g\n", f)
+```
+
+The uncertain call, with 0.01 on the radius and 0.02 on the height:
+
+```go
+r, err := viewfactor.CylinderEndToEndU(
+	viewfactor.Measured[float64]{Value: 1.0, StdDev: 0.01},
+	viewfactor.Measured[float64]{Value: 2.0, StdDev: 0.02},
+)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("value: %.10g\n", r.Value)
+fmt.Printf("std_dev: %.4g\n", r.StdDev)
+```
+
+```text
+plain: 0.1715728753
+value: 0.1715728753
+std_dev: 0.003431
+```
+
+The value is the same in both calls. The output variance is the sum over i and j of
+`g[i] g[j] u[i] u[j] r[i][j]`. A nominal value outside the range is an error, as in the plain call.
+
+To read a warning: when the nominal value plus or minus 2 standard deviations leaves the range of an input,
+the call returns the full result with a nil error and sets `Warning` to `near_limit: <input>`.
+
+```go
+r, err := viewfactor.ConeLateralToBaseU(viewfactor.Measured[float64]{Value: 1.5, StdDev: 0.05})
+if err != nil {
+	panic(err)
+}
+fmt.Println(r.Warning)
+```
+
+```text
+near_limit: half_angle
+```
+
+To read an unavailable output: when the slope or the standard deviation is not finite, the call returns an
+`*UnavailableError`. Read it with `errors.As`; `Reason` says why.
+
+```go
+_, err := viewfactor.ParallelCylindersU(
+	viewfactor.Measured[float64]{Value: 1, StdDev: 0.01},
+	viewfactor.Measured[float64]{Value: 2, StdDev: 0.01},
+)
+var ue *viewfactor.UnavailableError
+if errors.As(err, &ue) {
+	fmt.Println(ue.Reason)
+}
+```
+
+```text
+the slope of the output is not finite at this point
+```
+
+`errors.As` also reads `*BadStdDevError` and `*BadCorrelationError`. The code of these snippets is in
+[go/example_uncertain_test.go](../go/example_uncertain_test.go), which runs it and checks the output.
 
 ## cgo package
 
