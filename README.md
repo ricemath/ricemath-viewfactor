@@ -1296,6 +1296,18 @@ The authors wrote the code new. They did not port the code of any other library.
 Each closed form was checked against an independent numerical integral of its definition.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/PROVENANCE.md) lists each source, its licence and whether anyone read it. See [NOTICE](https://github.com/ricemath/ricemath-viewfactor/blob/main/NOTICE) for third-party material.
 
+## Numbers with an uncertainty
+
+You do not need this section for the calls above. Read it when your inputs are measured and you want the `+/-` of the result. Plain calls do not change. The uncertain call has one `Measured` (value, `std_dev`) for each input, in the same order:
+
+```rust,ignore
+let plain = parallel_rectangles(1.0_f64, 1.0, 1.0)?;
+let side = Measured::new(1.0_f64, 0.01)?;
+let r = parallel_rectangles_u(side, side, Measured::exact(1.0))?; // r.value, r.std_dev
+```
+
+The value of `r` has the bits of `plain`. The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) has the full example, the warnings and the rules.
+
 ## Release notes
 
 Newest first. Only changes that a Rust user can see are here. See the [full CHANGELOG.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).

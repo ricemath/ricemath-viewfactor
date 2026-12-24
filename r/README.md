@@ -87,6 +87,8 @@ cylinder_end_to_end(1.0, 2.5)  # plain call: a number
 cylinder_end_to_end(1.0, h)    # uncertain call: an `uncertain` result
 ```
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
+
 ## Functions
 
 Each function takes numbers and gives one number.

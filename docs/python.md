@@ -155,6 +155,8 @@ each function has one output. A `std_dev` that is negative, infinite or NaN rais
 `InvalidInputError` with the name `std_dev`. An uncertain number in an array argument raises
 `TypeError`. The Fourier functions of other libraries have no counterpart here.
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
+
 ## Threads
 
 Calls from several threads are safe. The C library has no state, each call makes its own detail

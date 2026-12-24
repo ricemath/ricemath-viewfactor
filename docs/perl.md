@@ -1547,6 +1547,8 @@ The result is a hash reference with `value` (the bits of the plain result), `std
 
 A `std_dev` that is negative, infinite or NaN dies with an error that names `std_dev`. A nominal value outside the range dies as in the plain call. A call that is within 2 standard deviations of a limit gives the full result and calls `carp` with a message that contains `near_limit` and the name of the input. A point near a jump of the formula makes the output unavailable; every function has one output, so the call dies with the reason. An `Uncertain` object of the RiceMath uncertain library dies with an error, because its correlations would be lost. The function `perpendicular_rectangles_offset` has no uncertain form yet in the C library.
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
+
 ## Errors
 
 A call that fails throws an exception. Catch it with `eval`, save `$@` at once, and use `->isa` to find the kind:

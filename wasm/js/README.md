@@ -1752,6 +1752,8 @@ infinite or NaN throws an error that names `std_dev`. An output that has no corr
 deviation throws an error with the reason, because every function has one output. An `Uncertain`
 object of another library is refused, because its correlations would be lost.
 
+The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).

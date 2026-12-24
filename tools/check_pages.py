@@ -33,11 +33,13 @@ BANNED = [
     *("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"),
     *("route O", "route X", "not yet published", "names no overlap"),
 ]
-PAGES = ["README.md", "*/README.md", "wasm/js/README.md", "docs/*.md", "docs/pages/*.md"]
+PAGES = ["README.md", "*/README.md", "wasm/js/README.md", "docs/*.md", "docs/pages/*.md",
+         "docs/guide/numbers-with-an-uncertainty.md"]
 LABEL = "**In plain words:**"
 NOTE = "## Technical notes"
 FUNCS = "docs/pages/functions.md"
 SPECIAL = ("functions.md", "under-construction.md")
+NO_FUNCTIONS = (*SPECIAL, "numbers-with-an-uncertainty.md")
 
 
 def norm(s: str) -> str:
@@ -109,7 +111,7 @@ def check_page(rel: str, text: str, funcs: list[str], paras: dict[str, str | Non
     if MARK not in text:
         return []
     errs = check_frame(rel, text)
-    if Path(rel).name in SPECIAL:
+    if Path(rel).name in NO_FUNCTIONS:
         return errs
     absent: set[str] = set()
     for m in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
