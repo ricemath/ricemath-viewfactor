@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <Compile Include="../tests/Program.cs" />
+    <Compile Include="../tests/UncertainTests.cs" />
     <PackageReference Include="RiceMath.Viewfactor" Version="$(PackageUnderTest)" />
   </ItemGroup>
 
