@@ -603,7 +603,7 @@ element_to_parallel_annulus_offset(r_inner, r_outer, h, e)
 
 ### perpendicular_rectangles_offset
 
-**In plain words:** Perpendicular rectangles offset. It is a view factor, or a heat exchange that uses view factors, between the shapes of its name.
+**In plain words:** How much of the radiation that leaves one rectangle lands on a second rectangle in a plane at a right angle, when the sides are parallel but not aligned?
 
 **Call:**
 
@@ -613,9 +613,9 @@ perpendicular_rectangles_offset(r1, r2)
 
 `r1` and `r2` are numbers of the form `c(x0, x1, y0, y1)`.
 
-**Inputs:** Every input is a finite number. Lengths use one unit for all lengths, areas use its square, and angles are in radian. Lengths and radii are greater than 0 unless the name says an offset; an inner radius is less than its outer radius.
+**Inputs:** `r1` (`Rect`, lengths in one unit): First rectangle, given by the corners `x0`, `x1`, `y0`, `y1`. All four are finite, with `x0 < x1` and `y0 < y1`. `r2` (`Rect`): Second rectangle, with the same rules as `r1`. For `r1 = r2 = (0, 1, 0, 1)` the result is 0.200044 (COBOL: `0.200044`, status 0).
 
-**Result:** A number. A view factor is from 0 to 1 and has no unit.
+**Result:** The view factor: a number from 0 to 1 with no unit.
 
 ### two_surface_exchange
 
@@ -775,7 +775,7 @@ shielded_plates_exchange(e1, e2, e_shield, shields)
 
 ### sphere_to_triangle
 
-**In plain words:** Sphere to triangle. It is a view factor, or a heat exchange that uses view factors, between the shapes of its name.
+**In plain words:** How much of the radiation that leaves a ball lands on a flat triangle? The ball has its centre at the origin, and the triangle must not cut the ball.
 
 **Call:**
 
@@ -785,13 +785,13 @@ sphere_to_triangle(p0, p1, p2)
 
 `p0`, `p1` and `p2` are points: each is a vector of 3 numbers.
 
-**Inputs:** Every input is a finite number. Lengths use one unit for all lengths, areas use its square, and angles are in radian. Lengths and radii are greater than 0 unless the name says an offset; an inner radius is less than its outer radius.
+**Inputs:** `p0`, `p1`, `p2` (length, one unit): the three corners `x`, `y`, `z`, all finite and not on one line. For the corners (2, 0, 0), (2, 1, 0), (2, 0, 1) the result is 0.008860.
 
-**Result:** A number. A view factor is from 0 to 1 and has no unit.
+**Result:** The view factor: a number from 0 to 1 with no unit.
 
 ### gray_enclosure_heat_flows
 
-**In plain words:** Gray enclosure heat flows. It is a view factor, or a heat exchange that uses view factors, between the shapes of its name.
+**In plain words:** What is the net heat flow out of each surface of a closed space whose walls are gray, when you know the view factors, the areas, the emissivities and the black-body emissive powers?
 
 **Call:**
 
@@ -801,9 +801,9 @@ gray_enclosure_heat_flows(f, area, emissivity, eb)
 
 `f` is a square matrix: `f[i, j]` is the view factor from wall i to wall j. `area`, `emissivity` and `eb` are vectors with one number for each wall. The result is a vector with the net heat flow of each wall.
 
-**Inputs:** Every input is a finite number. Lengths use one unit for all lengths, areas use its square, and angles are in radian. Lengths and radii are greater than 0 unless the name says an offset; an inner radius is less than its outer radius.
+**Inputs:** `n` (count): number of surfaces. `f` (no unit): the n by n view factors, row by row, each row sums to 1 within 2^-10. `area` (area): n values greater than 0. `emissivity` (no unit): n values greater than 0 and at most 1. `eb` (power for each area): n values, 0 or more. `work` (scratch, at least n*(n+1) values) and `q` (room for n values).
 
-**Result:** A number. A view factor is from 0 to 1 and has no unit.
+**Result:** The net heat flow out of each surface, written into `q`, in area unit times the unit of `eb`. A positive value means that the surface loses heat. For two surfaces with `f = [0, 1, 1, 0]`, areas 1 and 1, emissivities 0.8 and 0.8 and `eb` 5.67 and 0.567 the result is 3.402 and -3.402.
 
 Not in this language: batch_kernel, concentric_spheres_batch, reciprocity_batch, two_surface_exchange_batch
 
