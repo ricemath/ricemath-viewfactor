@@ -8,6 +8,7 @@
 #include <R_ext/Rdynload.h>
 
 #include "ricemath_viewfactor.h"
+#include "ricemath_viewfactor_propagate.h"
 
 static double num(SEXP x, const char *name)
 {
@@ -687,6 +688,116 @@ SEXP rmvf_gray_enclosure_heat_flows(SEXP n, SEXP f, SEXP area, SEXP emissivity, 
     return result;
 }
 
+typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *,
+                         double *, int32_t *, double *, rm_viewfactor_error_detail *);
+
+static const struct {
+    const char *name;
+    prop_fn fn;
+} prop_table[] = {
+    {"reciprocity", rm_viewfactor_reciprocity_propagate},
+    {"parallel_rectangles", rm_viewfactor_parallel_rectangles_propagate},
+    {"perpendicular_rectangles", rm_viewfactor_perpendicular_rectangles_propagate},
+    {"coaxial_disks", rm_viewfactor_coaxial_disks_propagate},
+    {"disk_to_coaxial_annulus", rm_viewfactor_disk_to_coaxial_annulus_propagate},
+    {"cylinder_end_to_end", rm_viewfactor_cylinder_end_to_end_propagate},
+    {"cylinder_end_to_side", rm_viewfactor_cylinder_end_to_side_propagate},
+    {"cylinder_side_to_end", rm_viewfactor_cylinder_side_to_end_propagate},
+    {"cylinder_side_to_self", rm_viewfactor_cylinder_side_to_self_propagate},
+    {"sphere_to_coaxial_disk", rm_viewfactor_sphere_to_coaxial_disk_propagate},
+    {"sphere_to_rectangle_corner", rm_viewfactor_sphere_to_rectangle_corner_propagate},
+    {"concentric_spheres", rm_viewfactor_concentric_spheres_propagate},
+    {"crossed_strings", rm_viewfactor_crossed_strings_propagate},
+    {"parallel_strips", rm_viewfactor_parallel_strips_propagate},
+    {"strips_common_edge", rm_viewfactor_strips_common_edge_propagate},
+    {"parallel_strips_offset", rm_viewfactor_parallel_strips_offset_propagate},
+    {"parallel_cylinders", rm_viewfactor_parallel_cylinders_propagate},
+    {"concentric_cylinders", rm_viewfactor_concentric_cylinders_propagate},
+    {"plane_to_tube_row", rm_viewfactor_plane_to_tube_row_propagate},
+    {"strip_to_cylinder", rm_viewfactor_strip_to_cylinder_propagate},
+    {"element_to_parallel_rectangle", rm_viewfactor_element_to_parallel_rectangle_propagate},
+    {"element_to_perpendicular_rectangle", rm_viewfactor_element_to_perpendicular_rectangle_propagate},
+    {"element_to_coaxial_disk", rm_viewfactor_element_to_coaxial_disk_propagate},
+    {"element_to_sphere", rm_viewfactor_element_to_sphere_propagate},
+    {"coaxial_cylinders_outer_to_inner", rm_viewfactor_coaxial_cylinders_outer_to_inner_propagate},
+    {"coaxial_cylinders_inner_to_outer", rm_viewfactor_coaxial_cylinders_inner_to_outer_propagate},
+    {"coaxial_cylinders_outer_to_self", rm_viewfactor_coaxial_cylinders_outer_to_self_propagate},
+    {"coaxial_cylinders_outer_to_end", rm_viewfactor_coaxial_cylinders_outer_to_end_propagate},
+    {"annulus_to_coaxial_disk", rm_viewfactor_annulus_to_coaxial_disk_propagate},
+    {"annulus_to_coaxial_annulus", rm_viewfactor_annulus_to_coaxial_annulus_propagate},
+    {"element_to_parallel_rectangle_offset", rm_viewfactor_element_to_parallel_rectangle_offset_propagate},
+    {"element_to_perpendicular_rectangle_offset", rm_viewfactor_element_to_perpendicular_rectangle_offset_propagate},
+    {"element_to_parallel_disk_offset", rm_viewfactor_element_to_parallel_disk_offset_propagate},
+    {"element_to_parallel_annulus_offset", rm_viewfactor_element_to_parallel_annulus_offset_propagate},
+    {"two_surface_exchange", rm_viewfactor_two_surface_exchange_propagate},
+    {"reradiating_exchange", rm_viewfactor_reradiating_exchange_propagate},
+    {"sphere_to_parallel_rectangle_offset", rm_viewfactor_sphere_to_parallel_rectangle_offset_propagate},
+    {"sphere_to_coaxial_annulus", rm_viewfactor_sphere_to_coaxial_annulus_propagate},
+    {"parallel_cylinders_unequal", rm_viewfactor_parallel_cylinders_unequal_propagate},
+    {"cone_lateral_to_base", rm_viewfactor_cone_lateral_to_base_propagate},
+    {"cone_lateral_to_lateral", rm_viewfactor_cone_lateral_to_lateral_propagate},
+    {"frustum_end_to_lateral", rm_viewfactor_frustum_end_to_lateral_propagate},
+    {"frustum_lateral_to_end", rm_viewfactor_frustum_lateral_to_end_propagate},
+    {"frustum_lateral_to_lateral", rm_viewfactor_frustum_lateral_to_lateral_propagate},
+    {"parallel_rectangles_offset", rm_viewfactor_parallel_rectangles_offset_propagate},
+};
+
+/* Correlated propagation for numbers with an uncertainty. R builds the result from the gradient. */
+SEXP rmvf_propagate(SEXP fname, SEXP values, SEXP sigmas, SEXP corr, SEXP shields)
+{
+    if (TYPEOF(fname) != STRSXP || XLENGTH(fname) != 1) {
+        Rf_error("name must be one string");
+    }
+    const char *nm = CHAR(STRING_ELT(fname, 0));
+    size_t n = 0, ns = 0, nc = 0;
+    const double *v = vec(values, "values", 0, &n);
+    const double *sd = vec(sigmas, "std_dev", 0, &ns);
+    const double *c = NULL;
+    if (ns != n) {
+        Rf_error("values and std_dev must have the same length");
+    }
+    if (corr != R_NilValue) {
+        c = vec(corr, "corr", 0, &nc);
+        if (nc != n * n) {
+            Rf_error("corr must have one number for each pair of inputs");
+        }
+    }
+    double out = 0.0, std = 0.0;
+    int32_t note = 0, s = 0;
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    rm_viewfactor_error_detail d;
+    init_detail(&d);
+    if (strcmp(nm, "shielded_plates_exchange") == 0) {
+        s = rm_viewfactor_shielded_plates_exchange_propagate(v, sd, c, whole(shields, "shields"),
+                                                             &out, &std, &note, grad, &d);
+    } else {
+        prop_fn fn = NULL;
+        for (size_t i = 0; i < sizeof prop_table / sizeof prop_table[0]; i++) {
+            if (strcmp(prop_table[i].name, nm) == 0) {
+                fn = prop_table[i].fn;
+            }
+        }
+        if (fn == NULL) {
+            Rf_error("%s: no form for numbers with an uncertainty", nm);
+        }
+        s = fn(v, sd, c, &out, &std, &note, grad, &d);
+    }
+    if (s != RM_VIEWFACTOR_OK) {
+        fail(s, &d);
+    }
+    const char *text = rm_viewfactor_note_text(note);
+    SEXP res = PROTECT(Rf_allocVector(VECSXP, 5));
+    SET_VECTOR_ELT(res, 0, Rf_ScalarReal(out));
+    SET_VECTOR_ELT(res, 1, Rf_ScalarReal(std));
+    SET_VECTOR_ELT(res, 2, Rf_ScalarInteger(note));
+    SEXP g = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
+    memcpy(REAL(g), grad, n * sizeof(double));
+    SET_VECTOR_ELT(res, 3, g);
+    SET_VECTOR_ELT(res, 4, Rf_mkString(text == NULL ? "" : text));
+    UNPROTECT(2);
+    return res;
+}
+
 static const R_CallMethodDef call_methods[] = {
     {"rmvf_reciprocity", (DL_FUNC)&rmvf_reciprocity, 3},
     {"rmvf_parallel_rectangles", (DL_FUNC)&rmvf_parallel_rectangles, 3},
@@ -738,6 +849,7 @@ static const R_CallMethodDef call_methods[] = {
     {"rmvf_shielded_plates_exchange", (DL_FUNC)&rmvf_shielded_plates_exchange, 4},
     {"rmvf_sphere_to_triangle", (DL_FUNC)&rmvf_sphere_to_triangle, 3},
     {"rmvf_gray_enclosure_heat_flows", (DL_FUNC)&rmvf_gray_enclosure_heat_flows, 5},
+    {"rmvf_propagate", (DL_FUNC)&rmvf_propagate, 5},
     {NULL, NULL, 0}};
 
 void R_init_ricemathviewfactor(DllInfo *info)
