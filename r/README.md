@@ -775,7 +775,7 @@ shielded_plates_exchange(e1, e2, e_shield, shields)
 
 ### sphere_to_triangle
 
-**In plain words:** How much of the radiation that leaves a ball lands on a flat triangle? The ball has its centre at the origin, and the triangle must not cut the ball.
+**In plain words:** How much of the radiation that leaves a ball lands on a flat triangle? Give the three corners relative to the ball centre.
 
 **Call:**
 
@@ -791,7 +791,7 @@ sphere_to_triangle(p0, p1, p2)
 
 ### gray_enclosure_heat_flows
 
-**In plain words:** What is the net heat flow out of each surface of a closed space whose walls are gray, when you know the view factors, the areas, the emissivities and the black-body emissive powers?
+**In plain words:** How much net heat leaves each wall of a closed space? Give the view factors, areas, surface properties and radiation powers of all walls.
 
 **Call:**
 

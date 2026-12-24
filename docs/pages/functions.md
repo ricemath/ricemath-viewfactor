@@ -279,7 +279,7 @@ Balls, and a ball that sits inside a larger ball.
 
 ### sphere_to_triangle
 
-**In plain words:** How much of the radiation that leaves a ball lands on a flat triangle? The ball has its centre at the origin, and the triangle must not cut the ball.
+**In plain words:** How much of the radiation that leaves a ball lands on a flat triangle? Give the three corners relative to the ball centre.
 
 **Inputs:** `p0`, `p1`, `p2` (length, one unit): the three corners `x`, `y`, `z`, all finite and not on one line. For the corners (2, 0, 0), (2, 1, 0), (2, 0, 1) the result is 0.008860.  
 **Result:** The view factor: a number from 0 to 1 with no unit.  
@@ -469,7 +469,7 @@ Rules that link the view factors of one closed space. They help when you know so
 
 ### gray_enclosure_heat_flows
 
-**In plain words:** What is the net heat flow out of each surface of a closed space whose walls are gray, when you know the view factors, the areas, the emissivities and the black-body emissive powers?
+**In plain words:** How much net heat leaves each wall of a closed space? Give the view factors, areas, surface properties and radiation powers of all walls.
 
 **Inputs:** `n` (count): number of surfaces. `f` (no unit): the n by n view factors, row by row, each row sums to 1 within 2^-10. `area` (area): n values greater than 0. `emissivity` (no unit): n values greater than 0 and at most 1. `eb` (power for each area): n values, 0 or more. `work` (scratch, at least n*(n+1) values) and `q` (room for n values).  
 **Result:** The net heat flow out of each surface, written into `q`, in area unit times the unit of `eb`. A positive value means that the surface loses heat. For two surfaces with `f = [0, 1, 1, 0]`, areas 1 and 1, emissivities 0.8 and 0.8 and `eb` 5.67 and 0.567 the result is 3.402 and -3.402.  
