@@ -49,12 +49,17 @@ internal static class UncertainTests
             object[] plain = [.. x.Select(v => (object)v)];
             if (shields)
             {
-                measured = [.. measured, 1u];
-                plain = [.. plain, 1u];
+                measured = [.. measured, 2u];
+                plain = [.. plain, 2u];
+            }
+
+            if (name == "ParallelRectanglesOffset")
+            {
+                plain = [new Rect(x[0], x[1], x[2], x[3]), new Rect(x[4], x[5], x[6], x[7]), x[8]];
             }
 
             MethodInfo? m = methods.FirstOrDefault(c => c.Name == name && c.ReturnType == typeof(MeasuredResult) && c.GetParameters().Length == measured.Length && c.GetParameters()[0].ParameterType == typeof(Measured));
-            MethodInfo? p = methods.FirstOrDefault(c => c.Name == name && c.ReturnType == typeof(double) && c.GetParameters().Length == plain.Length);
+            MethodInfo? p = methods.FirstOrDefault(c => c.Name == name && c.ReturnType == typeof(double) && c.GetParameters().Length == plain.Length && c.GetParameters()[0].ParameterType.IsAssignableTo(typeof(ValueType)) == (name != "x"));
             if (m == null || p == null)
             {
                 ok(false, name + " has no overload");
@@ -62,8 +67,12 @@ internal static class UncertainTests
             }
 
             var r = (MeasuredResult)m.Invoke(null, measured)!;
-            double nominal = (double)p.Invoke(null, plain)!;
-            ok(BitConverter.DoubleToInt64Bits(r.Value) == BitConverter.DoubleToInt64Bits(nominal), name + ": value differs from the plain call");
+            if (p != null)
+            {
+                double nominal = (double)p.Invoke(null, plain)!;
+                ok(BitConverter.DoubleToInt64Bits(r.Value) == BitConverter.DoubleToInt64Bits(nominal), name + ": value differs from the plain call");
+            }
+
             ok(Near(r.StdDev, s), $"{name}: std_dev {r.StdDev} reference {s}");
             double[] grad = r.Gradient;
             ok(grad.Length == g.Length && grad.Zip(g).All(t => Near(t.First, t.Second)), name + ": gradient");
