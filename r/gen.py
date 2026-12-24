@@ -222,6 +222,85 @@ r"""e_len, pb, b_len, work,
 """)
 
 
+C_TYPEDEFS = r"""typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *,
+                         double *, int32_t *, double *, rm_viewfactor_error_detail *);
+
+"""
+
+C_PROPAGATE = r"""/* Correlated propagation for numbers with an uncertainty. R builds the result from the gradient. */
+SEXP rmvf_propagate(SEXP fname, SEXP values, SEXP sigmas, SEXP corr, SEXP shields)
+{
+    if (TYPEOF(fname) != STRSXP || XLENGTH(fname) != 1) {
+        Rf_error("name must be one string");
+    }
+    const char *nm = CHAR(STRING_ELT(fname, 0));
+    size_t n = 0, ns = 0, nc = 0;
+    const double *v = vec(values, "values", 0, &n);
+    const double *sd = vec(sigmas, "std_dev", 0, &ns);
+    const double *c = NULL;
+    if (ns != n) {
+        Rf_error("values and std_dev must have the same length");
+    }
+    if (corr != R_NilValue) {
+        c = vec(corr, "corr", 0, &nc);
+        if (nc != n * n) {
+            Rf_error("corr must have one number for each pair of inputs");
+        }
+    }
+    double out = 0.0, std = 0.0;
+    int32_t note = 0, s = 0;
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    rm_viewfactor_error_detail d;
+    init_detail(&d);
+    if (strcmp(nm, "shielded_plates_exchange") == 0) {
+        s = rm_viewfactor_shielded_plates_exchange_propagate(v, sd, c, whole(shields, "shields"),
+                                                             &out, &std, &note, grad, &d);
+    } else {
+        prop_fn fn = NULL;
+        for (size_t i = 0; i < sizeof prop_table / sizeof prop_table[0]; i++) {
+            if (strcmp(prop_table[i].name, nm) == 0) {
+                fn = prop_table[i].fn;
+            }
+        }
+        if (fn == NULL) {
+            Rf_error("%s: no form for numbers with an uncertainty", nm);
+        }
+        s = fn(v, sd, c, &out, &std, &note, grad, &d);
+    }
+    if (s != RM_VIEWFACTOR_OK) {
+        fail(s, &d);
+    }
+    const char *text = rm_viewfactor_note_text(note);
+    SEXP res = PROTECT(Rf_allocVector(VECSXP, 5));
+    SET_VECTOR_ELT(res, 0, Rf_ScalarReal(out));
+    SET_VECTOR_ELT(res, 1, Rf_ScalarReal(std));
+    SET_VECTOR_ELT(res, 2, Rf_ScalarInteger(note));
+    SEXP g = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
+    memcpy(REAL(g), grad, n * sizeof(double));
+    SET_VECTOR_ELT(res, 3, g);
+    SET_VECTOR_ELT(res, 4, Rf_mkString(text == NULL ? "" : text));
+    UNPROTECT(2);
+    return res;
+}
+
+"""
+
+
+def propagated_names() -> list[str]:
+    """Return the functions that have a C function with the ending _propagate."""
+    text = PROPAGATE.read_text(encoding="utf-8")
+    return re.findall(r"int32_t rm_viewfactor_(\w+)_propagate\(", text)
+
+
+def make_prop_table() -> str:
+    """Build the C table of the propagate functions (the shielded one has its own call)."""
+    rows = "".join(
+        f'    {{"{n}", rm_viewfactor_{n}_propagate}},\n'
+        for n in propagated_names() if n != "shielded_plates_exchange"
+    )
+    return "static const struct {\n    const char *name;\n    prop_fn fn;\n} prop_table[] = {\n" + rows + "};\n\n"
+
+
 def load_pages() -> ModuleType:
     """Import tools/check_pages.py for the Languages line and the footer."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools/check_pages.py")
@@ -261,11 +340,13 @@ def make_c(names: list[str], plain: dict[str, list[str]]) -> str:
             f"    return Rf_ScalarReal(out);\n}}\n\n"
         )
     out.append(C_SPECIAL)
+    out.append(C_TYPEDEFS + make_prop_table() + C_PROPAGATE)
     table = []
     for name in names:
         count = (len(plain[name]) if name in plain
                  else {"gray_enclosure_heat_flows": 5}.get(name, len(SPECIAL[name])))
         table.append((name, count))
+    table.append(("propagate", 5))
     entries = "".join(f'    {{"rmvf_{n}", (DL_FUNC)&rmvf_{n}, {c}}},\n' for n, c in table)
     out.append(
         "static const R_CallMethodDef call_methods[] = {\n"
