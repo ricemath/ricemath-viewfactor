@@ -42,6 +42,40 @@ package Ricemath_Viewfactor.Generic_Real with SPARK_Mode => Off is
             Failure : Error (Kind, Name_Length, Reason_Length);
       end case;
    end record;
+
+   --  Numbers with an uncertainty. A plain call does not use these types.
+   --  The overloads take one Measured for each input, in the plain order.
+   Max_Inputs      : constant := 8;
+   type Gradient_Array is array (1 .. Max_Inputs) of Real;
+   type Measured is record
+      Value   : Real;
+      Std_Dev : Real;
+   end record;
+   type Note_Kind is (No_Note, Near_Limit, Unavailable);
+   --  Note_Text is the input name for Near_Limit, the reason for Unavailable.
+   type Uncertain_Result
+     (Kind          : Status_Kind;
+      Name_Length   : Natural;
+      Reason_Length : Natural;
+      Note_Length   : Natural)
+   is record
+      case Kind is
+         when Success =>
+            Value     : Real;
+            Std_Dev   : Real;
+            Count     : Natural;
+            Gradient  : Gradient_Array;
+            Note      : Note_Kind;
+            Note_Text : String (1 .. Note_Length);
+
+         when Invalid_Input | No_Value =>
+            Failure : Error (Kind, Name_Length, Reason_Length);
+      end case;
+   end record;
+   --  Raised by Value for a failed call or an unavailable output.
+   Uncertain_Error : exception;
+   function Image (Item : Uncertain_Result) return String;
+   function Value (Item : Uncertain_Result) return Real;
 private
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    Quarter_64 : constant Long_Float := 0.25;
@@ -62,6 +96,16 @@ private
       Inner_Name, Outer_Name : String;
       Positive_Inner         : Boolean := False) return Result;
    function Hypot (X, Y : Real) return Real;
+   function Uncertain_Failure (Item : Result) return Uncertain_Result;
+   --  Index of the first bad std_dev (negative, infinite or NaN), or 0.
+   function Bad_Std_Dev (U : Gradient_Array; Count : Natural) return Natural;
+   function Std_Dev_Failure (Index : Positive) return Uncertain_Result;
+   --  True when value +/- 2 std_dev leaves the range. An open end is excluded.
+   function Leaves
+     (M : Measured; Lo, Hi : Real; Lo_Open, Hi_Open : Boolean) return Boolean;
+   function Make_Uncertain
+     (Value : Real; Count : Natural; G, U : Gradient_Array; Near_Name : String)
+      return Uncertain_Result;
    function To_Single is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
    function To_Double is new
