@@ -34,7 +34,12 @@ fn rust_example_output_is_the_page_output() {
 fn warning_output_is_the_page_output() {
     let m = |v, u| Measured::new(v, u).unwrap();
     let w = parallel_rectangles_u(m(1.0_f64, 0.6), m(1.0, 0.01), Measured::exact(1.0)).unwrap();
-    let text = format!("{:.6} +/- {:.6} (warning: {})", w.value, w.std_dev, w.warning.unwrap());
+    let text = format!(
+        "{:.6} +/- {:.6} (warning: {})",
+        w.value,
+        w.std_dev,
+        w.warning.unwrap()
+    );
     assert!(read(GUIDE).contains(&text), "{text}");
 }
 
