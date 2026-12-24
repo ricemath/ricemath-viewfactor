@@ -339,8 +339,7 @@ def make_c(names: list[str], plain: dict[str, list[str]]) -> str:
             f"    if (st != RM_VIEWFACTOR_OK) {{\n        fail(st, &err);\n    }}\n"
             f"    return Rf_ScalarReal(res);\n}}\n\n"
         )
-    out.append(C_SPECIAL)
-    out.append(C_TYPEDEFS + make_prop_table() + C_PROPAGATE)
+    out.extend((C_SPECIAL, C_TYPEDEFS + make_prop_table() + C_PROPAGATE))
     table = []
     for name in names:
         count = (len(plain[name]) if name in plain
