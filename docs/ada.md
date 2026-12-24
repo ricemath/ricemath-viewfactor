@@ -1152,8 +1152,43 @@ error: no value: the reciprocity result is greater than 1
 An AUnit test keeps the code and the text equal to the example program. It names the line of this page that
 differs.
 
+## Uncertainty
+
+This section is for a caller whose inputs have a standard deviation. The plain calls above do not change:
+same signature, same types, same error text and same result bits. A caller who does not need uncertainty
+does not read this section.
+
+An uncertain call has the same name as the plain call. It takes one `Measured` (a `Value` and a `Std_Dev`,
+in the unit of the value) for each input, in the order of the plain call, and it gives an `Uncertain_Result`.
+In this release the five functions of `Tubes_2D` have these forms: `Parallel_Cylinders`, `Concentric_Cylinders`,
+`Plane_To_Tube_Row`, `Strip_To_Cylinder` and `Parallel_Cylinders_Unequal`.
+
+The plain call and the uncertain call, side by side:
+
+```ada
+--  Plain call: a Result with a Value.
+Plain : constant Result := Parallel_Cylinders (1.0, 3.0);
+
+--  Uncertain call: one Measured (Value, Std_Dev) for each input.
+Measured_Result : constant Uncertain_Result :=
+  Parallel_Cylinders ((1.0, 0.01), (3.0, 0.03));
+```
+
+The `Value` of the uncertain result has the same bits as the plain result. `Std_Dev` is the standard deviation
+of the output, `Gradient (I)` is the partial derivative for input `I` (`Count` inputs), and `Note` says what
+the caller must know. A `Std_Dev` of 0 means an exact input.
+
+To read the note, call `Image (Measured_Result)`. It gives `none`, `near_limit: r` (the input name is after
+the colon) or `unavailable: <reason>`. A `near_limit` note says that the value plus or minus two standard
+deviations of that input leaves its range. The result is complete and no exception is raised. `Value
+(Measured_Result)` gives the value and raises `Uncertain_Error` for a failed call or an unavailable output.
+A `Std_Dev` that is negative, infinite or NaN gives `Invalid_Input` with the name `std_dev`.
+
+Plain calls do not change.
+
 ## Release notes
 
+* Unreleased: the functions of `Tubes_2D` have uncertain forms. See the section Uncertainty.
 * 0.1.1: the first release of the Ada library. It has the 40 functions above for `Float` and `Long_Float`.
 
 ## Help

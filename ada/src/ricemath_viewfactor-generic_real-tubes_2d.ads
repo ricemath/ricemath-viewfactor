@@ -23,4 +23,15 @@ package Ricemath_Viewfactor.Generic_Real.Tubes_2D with SPARK_Mode => Off is
    --  lo=(2*dw+r1*(pi-2*phi))+r2*(pi+2*phi).
    --  Check finite positive r1,r2,d, then d>=r1+r2. Touching is valid.
    function Parallel_Cylinders_Unequal (R1, R2, D : Real) return Result;
+
+   --  Uncertain forms: one Measured for each input, in the plain order.
+   --  Value has the bits of the plain result. Gradient is in input order.
+   function Parallel_Cylinders (R, D : Measured) return Uncertain_Result;
+   function Concentric_Cylinders
+     (R_Inner, R_Outer : Measured) return Uncertain_Result;
+   function Plane_To_Tube_Row (D, S : Measured) return Uncertain_Result;
+   function Strip_To_Cylinder
+     (R, B1, B2, C : Measured) return Uncertain_Result;
+   function Parallel_Cylinders_Unequal
+     (R1, R2, D : Measured) return Uncertain_Result;
 end Ricemath_Viewfactor.Generic_Real.Tubes_2D;
