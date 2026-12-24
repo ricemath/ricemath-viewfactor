@@ -24,7 +24,7 @@ use ricemath_viewfactor::uncertain::{Propagated, UncertainError};
 
 /// A measured input.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct Cm<T> {
     value: T,
     std_dev: T,
@@ -32,7 +32,7 @@ pub struct Cm<T> {
 
 /// A measured output with its note.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct CmOut<T> {
     value: T,
     std_dev: T,
@@ -41,7 +41,7 @@ pub struct CmOut<T> {
 
 /// A rectangle with measured fields.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct CmRect<T> {
     x0: Cm<T>,
     x1: Cm<T>,
