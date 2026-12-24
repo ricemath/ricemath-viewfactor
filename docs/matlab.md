@@ -1381,6 +1381,28 @@ catch e
 end
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: the same arguments, the same return type, the same result bits and the same errors. Use this section only when you measured an input and want its uncertainty in the result.
+
+To change a plain call into an uncertain call, replace a number with a scalar struct that has the fields `value` and `std_dev`. Give one struct for each measured number, in the order of the plain call. A plain number in the same call counts as exact. The two calls side by side:
+
+```matlab
+% Plain call: a number.
+f = ricemath.viewfactor.cylinder_end_to_end(1, 2);
+
+% Uncertain call: the same call, with a struct for each measured number.
+r = ricemath.viewfactor.cylinder_end_to_end(struct('value', 1, 'std_dev', 0.01), ...
+                                            struct('value', 2, 'std_dev', 0.02));
+printf('%.6f +/- %.6f\n', r.value, r.std_dev);
+```
+
+The result is a struct with `value` (the bits of the plain result), `std_dev`, `gradient` (the partial derivatives, one for each input in the order of the plain call; a rectangle gives `x0 x1 y0 y1`) and `unavailable` (a struct that maps an output name to its reason; it is empty when the call has one output, because an unavailable single output is an error). The inputs count as independent. If they are not, the variance is the sum over i and j of `g(i) * g(j) * u(i) * u(j) * r(i, j)`: take `g` from `gradient`, `u` from your `std_dev` values and `r` from your correlation matrix, and calculate it yourself.
+
+A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`. An array of structs gives an error. A nominal value outside the range gives the error of the plain call. A call within 2 standard deviations of a limit gives the full result and a warning with the identifier `ricemath:viewfactor:near_limit` and the name of the input. A result that is not available gives the error `ricemath:viewfactor:no_value` with the reason. The function `perpendicular_rectangles_offset` has no uncertain form yet.
+
+An `Uncertain` value of the RiceMath uncertain library is a handle in a plain double in MATLAB. The package cannot recognize it, and does not try to; give a struct with `value` and `std_dev` instead.
+
 ## Number types
 
 - Inputs are real dense numeric arrays. Scalars are broadcast against arrays.

@@ -90,7 +90,7 @@ def vector_binding(name: str, signature: str) -> tuple[str, str, str]:
     )
     count = len(args)
     kind = 2 if "n" in args else 3 if "known" not in args else 1
-    entry = f'    {{"{name}", NULL, vector_{name}, {count}, {kind}}},'
+    entry = f'    {{"{name}", NULL, vector_{name}, {count}, {kind}, NULL, ""}},'
     usage = ", ".join(args)
     doc = "% Inputs: real dense vectors; single if any vector input is single.\n"
     if kind == 2:
@@ -160,8 +160,47 @@ def scalar_binding(name: str, params: list[str]) -> tuple[str, str, str]:
         "    rm_viewfactor_error_detail *detail, int single) {\n"
         f"    if (single) {{\n{variants[1]}\n    }}\n{variants[0]}\n}}\n"
     )
-    entry = f'    {{"{name}", call_{name}, NULL, {index}, 0}},'
-    return adapter, entry, wrapper(name, args, inputs)
+    prop_adapter, prop_name = propagate_adapter(name, params)
+    entry = (
+        f'    {{"{name}", call_{name}, NULL, {index}, 0, {prop_name}, '
+        f'"{",".join(inputs)}"}},'
+    )
+    return prop_adapter + adapter, entry, wrapper(name, args, inputs)
+
+
+def propagate_adapter(name: str, params: list[str]) -> tuple[str, str]:
+    """Render the double adapter of the _propagate export, or NULL when the export is absent."""
+    header = (ROOT / "capi/include/ricemath_viewfactor_propagate.h").read_text()
+    if f"int32_t rm_viewfactor_{name}_propagate(" not in header:
+        return "", "NULL"
+    shield = ""
+    index = 0
+    for param in params:
+        width = 4 if "rect *" in param else 1
+        if param.startswith("uint32_t"):
+            shield = f"        const uint32_t shields = (uint32_t)x[{index}];\n"
+            shield_at = index
+        index += width
+    if shield:
+        compact = (
+            "        double value[16] = {0};\n        double spread[16] = {0};\n"
+            "        size_t n = 0;\n"
+            f"        for (size_t i = 0; i < {index}; ++i) {{\n"
+            f"            if (i != {shield_at}) {{ value[n] = x[i]; spread[n] = u[i]; ++n; }}\n"
+            "        }\n"
+        )
+        args = "value, spread, NULL, shields"
+    else:
+        compact = ""
+        args = "x, u, NULL"
+    text = (
+        f"static int32_t prop_{name}(const double *x, const double *u, double *out,\n"
+        "    int32_t *note, double *grad, rm_viewfactor_error_detail *detail) {\n"
+        f"{shield}{compact}"
+        f"    return rm_viewfactor_{name}_propagate({args},\n"
+        "        &out[0], &out[1], note, grad, detail);\n}\n"
+    )
+    return text, f"prop_{name}"
 
 
 def generate() -> tuple[dict[Path, str], list[str]]:
