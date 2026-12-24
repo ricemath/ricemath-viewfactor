@@ -671,7 +671,13 @@ def make_readme(
         "names the input (field `input`). A result field that is unavailable is `NA`, and "
         "`unavailable(result)` gives the reason for each field name. A result with no field left "
         "is an error. A negative, infinite or NaN `std_dev` is an error that names `std_dev`. An "
-        "array argument takes plain numbers only. The plain call does not change.\n\n"),
+        "array argument takes plain numbers only. The plain call does not change.\n\n"
+        "Plain call and uncertain call side by side (`h` is an object of class `uncertain`, "
+        "made by your own code):\n\n"
+        "```r\n"
+        "cylinder_end_to_end(1.0, 2.5)  # plain call: a number\n"
+        "cylinder_end_to_end(1.0, h)    # uncertain call: an `uncertain` result\n"
+        "```\n\n"),
         "## Functions\n\nEach function takes numbers and gives one number.\n\n",
     ]
     for name in names:

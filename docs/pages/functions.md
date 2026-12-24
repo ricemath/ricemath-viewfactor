@@ -508,3 +508,11 @@ In Ada, the five functions of `Tubes_2D` (`parallel_cylinders`, `concentric_cyli
 ## Uncertain numbers (JavaScript)
 
 In JavaScript, each function above that has an uncertain form in the core accepts a record `{ value, stdDev }` in place of a number, mixed with plain numbers. The result has `value`, `stdDev`, `gradient`, `warnings` and `unavailable`. The value has the bits of the plain result. The inputs count as independent. Plain JavaScript calls do not change. The page [docs/wasm.md](../wasm.md) shows the plain call and the uncertain call side by side. `perpendicularRectanglesOffset` has no uncertain form in the core yet, and the functions with an array input (`summationRemainder`, `grayEnclosureHeatFlows`, `sphereToTriangle`) are outside the scope; they throw a clear error when a record is passed.
+
+## Uncertain numbers (Python)
+
+In Python, each function above that has a `_propagate` C form accepts objects with the attributes `nominal` and `std_dev` in place of numbers, mixed with plain numbers. The result has the bits of the plain result as its value, and also `std_dev` and `gradient`. One input used in two calls keeps its correlation. Plain Python calls do not change. The page [docs/python.md](../python.md) shows the plain call first, and a later section compares it with the uncertain call.
+
+## Uncertain numbers (R)
+
+In R, each function above that has a `_propagate` C form accepts objects of the S3 class `uncertain` in place of numbers, mixed with plain numbers. The result is an `uncertain` object. A nominal value near a limit gives a warning of class `viewfactor_near_limit`. Plain R calls do not change. The page [r/README.md](../../r/README.md) shows the plain call first, and a later section compares it with the uncertain call.
