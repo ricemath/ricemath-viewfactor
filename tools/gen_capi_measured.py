@@ -105,10 +105,10 @@ unsafe fn run<T: Float, const N: usize>(
     let code = unsafe { go(&io, 0, names, plain, f) };
     if code == 0 {
         // SAFETY: out is non-null; the caller guarantees one aligned write.
-        unsafe { out.write(CmOut { value: v, std_dev: s, note }) };
+        unsafe { out.write(CmOut { value: v, std_dev: s, note }); }
         return write_detail(EMPTY_DETAIL, detail);
     }
-    if local.field.starts_with(&[b's' as _, b't' as _, b'd' as _, b'_' as _, b'd' as _, b'e' as _, b'v' as _, 0])
+    if local.field.starts_with(&b"std_dev\0".map(|b| core::ffi::c_char::from_ne_bytes([b])))
         && local.set & RM_VIEWFACTOR_DETAIL_INDEX != 0
     {
         // A bad std_dev: report it at the plain argument of that input.
@@ -165,7 +165,9 @@ def build():
             body = []
             if stem == RECT_FUNCTION:
                 rparams = [f"r1: *const CmRect<{kind}>", f"r2: *const CmRect<{kind}>", f"z: Cm<{kind}>"]
+                body.append("// SAFETY: the caller guarantees a valid aligned struct or null.")
                 body.append('let a = match unsafe { rect(r1, 0, "r1", detail) } { Ok(a) => a, Err(c) => return c };')
+                body.append("// SAFETY: the caller guarantees a valid aligned struct or null.")
                 body.append('let b = match unsafe { rect(r2, 1, "r2", detail) } { Ok(a) => a, Err(c) => return c };')
                 body.append("let x = [a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3], z];")
                 pos = "[0, 0, 0, 0, 1, 1, 1, 1, 2]"
@@ -180,7 +182,7 @@ def build():
             rparams += [f"out: *mut CmOut<{kind}>", "detail: *mut RmViewfactorErrorDetail"]
             names_lit = "[" + ", ".join(f'"{n}"' for n in flat) + "]"
             plain_lit = "&[" + ", ".join(f'"{n}"' for n in plain) + "]"
-            call = f"|x, u, c| {core}(x, u, c{', shields' if shielded else ''})"
+            call = f"|x, u, c| {core}(x, u, c, shields)" if shielded else core
             rust.append(
                 f"""
 /// Measured call for the plain function of the same name (see the optional header).
