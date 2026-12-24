@@ -1422,4 +1422,1131 @@ public final class ViewFactor {
     public static MeasuredResult perpendicularRectanglesPropagate(double[] value, double[] stdDev, double[] corr) {
         return Native.propagate("rm_viewfactor_perpendicular_rectangles_propagate", new String[] {"w", "h", "l"}, value, stdDev, corr);
     }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r1 the measured r1
+     * @param r2 the measured r2
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coaxialDisks(Measured r1, Measured r2, Measured h) {
+        return coaxialDisksPropagate(new double[] {r1.value(), r2.value(), h.value()}, new double[] {r1.stdDev(), r2.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coaxialDisksPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_coaxial_disks_propagate", new String[] {"r1", "r2", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r1 the measured r1
+     * @param r_inner the measured r_inner
+     * @param r_outer the measured r_outer
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult diskToCoaxialAnnulus(Measured r1, Measured r_inner, Measured r_outer, Measured h) {
+        return diskToCoaxialAnnulusPropagate(new double[] {r1.value(), r_inner.value(), r_outer.value(), h.value()}, new double[] {r1.stdDev(), r_inner.stdDev(), r_outer.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult diskToCoaxialAnnulusPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_disk_to_coaxial_annulus_propagate", new String[] {"r1", "r_inner", "r_outer", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r the measured r
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult cylinderEndToEnd(Measured r, Measured h) {
+        return cylinderEndToEndPropagate(new double[] {r.value(), h.value()}, new double[] {r.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult cylinderEndToEndPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_cylinder_end_to_end_propagate", new String[] {"r", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r the measured r
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult cylinderEndToSide(Measured r, Measured h) {
+        return cylinderEndToSidePropagate(new double[] {r.value(), h.value()}, new double[] {r.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult cylinderEndToSidePropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_cylinder_end_to_side_propagate", new String[] {"r", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r the measured r
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult cylinderSideToEnd(Measured r, Measured h) {
+        return cylinderSideToEndPropagate(new double[] {r.value(), h.value()}, new double[] {r.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult cylinderSideToEndPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_cylinder_side_to_end_propagate", new String[] {"r", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r the measured r
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult cylinderSideToSelf(Measured r, Measured h) {
+        return cylinderSideToSelfPropagate(new double[] {r.value(), h.value()}, new double[] {r.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult cylinderSideToSelfPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_cylinder_side_to_self_propagate", new String[] {"r", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r the measured r
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult sphereToCoaxialDisk(Measured r, Measured h) {
+        return sphereToCoaxialDiskPropagate(new double[] {r.value(), h.value()}, new double[] {r.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult sphereToCoaxialDiskPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_sphere_to_coaxial_disk_propagate", new String[] {"r", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param a the measured a
+     * @param b the measured b
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult sphereToRectangleCorner(Measured a, Measured b, Measured h) {
+        return sphereToRectangleCornerPropagate(new double[] {a.value(), b.value(), h.value()}, new double[] {a.stdDev(), b.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult sphereToRectangleCornerPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_sphere_to_rectangle_corner_propagate", new String[] {"a", "b", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r_inner the measured r_inner
+     * @param r_outer the measured r_outer
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult concentricSpheres(Measured r_inner, Measured r_outer) {
+        return concentricSpheresPropagate(new double[] {r_inner.value(), r_outer.value()}, new double[] {r_inner.stdDev(), r_outer.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult concentricSpheresPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_concentric_spheres_propagate", new String[] {"r_inner", "r_outer"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param crossed the measured crossed
+     * @param uncrossed the measured uncrossed
+     * @param w1 the measured w1
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult crossedStrings(Measured crossed, Measured uncrossed, Measured w1) {
+        return crossedStringsPropagate(new double[] {crossed.value(), uncrossed.value(), w1.value()}, new double[] {crossed.stdDev(), uncrossed.stdDev(), w1.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult crossedStringsPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_crossed_strings_propagate", new String[] {"crossed", "uncrossed", "w1"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param w the measured w
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult parallelStrips(Measured w, Measured h) {
+        return parallelStripsPropagate(new double[] {w.value(), h.value()}, new double[] {w.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult parallelStripsPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_parallel_strips_propagate", new String[] {"w", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param w1 the measured w1
+     * @param w2 the measured w2
+     * @param angle the measured angle
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult stripsCommonEdge(Measured w1, Measured w2, Measured angle) {
+        return stripsCommonEdgePropagate(new double[] {w1.value(), w2.value(), angle.value()}, new double[] {w1.stdDev(), w2.stdDev(), angle.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult stripsCommonEdgePropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_strips_common_edge_propagate", new String[] {"w1", "w2", "angle"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param w1 the measured w1
+     * @param w2 the measured w2
+     * @param s the measured s
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult parallelStripsOffset(Measured w1, Measured w2, Measured s, Measured h) {
+        return parallelStripsOffsetPropagate(new double[] {w1.value(), w2.value(), s.value(), h.value()}, new double[] {w1.stdDev(), w2.stdDev(), s.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult parallelStripsOffsetPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_parallel_strips_offset_propagate", new String[] {"w1", "w2", "s", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r the measured r
+     * @param d the measured d
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult parallelCylinders(Measured r, Measured d) {
+        return parallelCylindersPropagate(new double[] {r.value(), d.value()}, new double[] {r.stdDev(), d.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult parallelCylindersPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_parallel_cylinders_propagate", new String[] {"r", "d"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r_inner the measured r_inner
+     * @param r_outer the measured r_outer
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult concentricCylinders(Measured r_inner, Measured r_outer) {
+        return concentricCylindersPropagate(new double[] {r_inner.value(), r_outer.value()}, new double[] {r_inner.stdDev(), r_outer.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult concentricCylindersPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_concentric_cylinders_propagate", new String[] {"r_inner", "r_outer"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param d the measured d
+     * @param s the measured s
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult planeToTubeRow(Measured d, Measured s) {
+        return planeToTubeRowPropagate(new double[] {d.value(), s.value()}, new double[] {d.stdDev(), s.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult planeToTubeRowPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_plane_to_tube_row_propagate", new String[] {"d", "s"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r the measured r
+     * @param b1 the measured b1
+     * @param b2 the measured b2
+     * @param c the measured c
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult stripToCylinder(Measured r, Measured b1, Measured b2, Measured c) {
+        return stripToCylinderPropagate(new double[] {r.value(), b1.value(), b2.value(), c.value()}, new double[] {r.stdDev(), b1.stdDev(), b2.stdDev(), c.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult stripToCylinderPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_strip_to_cylinder_propagate", new String[] {"r", "b1", "b2", "c"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param a the measured a
+     * @param b the measured b
+     * @param c the measured c
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToParallelRectangle(Measured a, Measured b, Measured c) {
+        return elementToParallelRectanglePropagate(new double[] {a.value(), b.value(), c.value()}, new double[] {a.stdDev(), b.stdDev(), c.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToParallelRectanglePropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_element_to_parallel_rectangle_propagate", new String[] {"a", "b", "c"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param a the measured a
+     * @param b the measured b
+     * @param c the measured c
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToPerpendicularRectangle(Measured a, Measured b, Measured c) {
+        return elementToPerpendicularRectanglePropagate(new double[] {a.value(), b.value(), c.value()}, new double[] {a.stdDev(), b.stdDev(), c.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToPerpendicularRectanglePropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_element_to_perpendicular_rectangle_propagate", new String[] {"a", "b", "c"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r the measured r
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToCoaxialDisk(Measured r, Measured h) {
+        return elementToCoaxialDiskPropagate(new double[] {r.value(), h.value()}, new double[] {r.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToCoaxialDiskPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_element_to_coaxial_disk_propagate", new String[] {"r", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r the measured r
+     * @param d the measured d
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToSphere(Measured r, Measured d) {
+        return elementToSpherePropagate(new double[] {r.value(), d.value()}, new double[] {r.stdDev(), d.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToSpherePropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_element_to_sphere_propagate", new String[] {"r", "d"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r_inner the measured r_inner
+     * @param r_outer the measured r_outer
+     * @param l the measured l
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coaxialCylindersOuterToInner(Measured r_inner, Measured r_outer, Measured l) {
+        return coaxialCylindersOuterToInnerPropagate(new double[] {r_inner.value(), r_outer.value(), l.value()}, new double[] {r_inner.stdDev(), r_outer.stdDev(), l.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coaxialCylindersOuterToInnerPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_coaxial_cylinders_outer_to_inner_propagate", new String[] {"r_inner", "r_outer", "l"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r_inner the measured r_inner
+     * @param r_outer the measured r_outer
+     * @param l the measured l
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coaxialCylindersInnerToOuter(Measured r_inner, Measured r_outer, Measured l) {
+        return coaxialCylindersInnerToOuterPropagate(new double[] {r_inner.value(), r_outer.value(), l.value()}, new double[] {r_inner.stdDev(), r_outer.stdDev(), l.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coaxialCylindersInnerToOuterPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_coaxial_cylinders_inner_to_outer_propagate", new String[] {"r_inner", "r_outer", "l"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r_inner the measured r_inner
+     * @param r_outer the measured r_outer
+     * @param l the measured l
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coaxialCylindersOuterToSelf(Measured r_inner, Measured r_outer, Measured l) {
+        return coaxialCylindersOuterToSelfPropagate(new double[] {r_inner.value(), r_outer.value(), l.value()}, new double[] {r_inner.stdDev(), r_outer.stdDev(), l.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coaxialCylindersOuterToSelfPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_coaxial_cylinders_outer_to_self_propagate", new String[] {"r_inner", "r_outer", "l"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r_inner the measured r_inner
+     * @param r_outer the measured r_outer
+     * @param l the measured l
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coaxialCylindersOuterToEnd(Measured r_inner, Measured r_outer, Measured l) {
+        return coaxialCylindersOuterToEndPropagate(new double[] {r_inner.value(), r_outer.value(), l.value()}, new double[] {r_inner.stdDev(), r_outer.stdDev(), l.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coaxialCylindersOuterToEndPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_coaxial_cylinders_outer_to_end_propagate", new String[] {"r_inner", "r_outer", "l"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r_inner the measured r_inner
+     * @param r_outer the measured r_outer
+     * @param r2 the measured r2
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult annulusToCoaxialDisk(Measured r_inner, Measured r_outer, Measured r2, Measured h) {
+        return annulusToCoaxialDiskPropagate(new double[] {r_inner.value(), r_outer.value(), r2.value(), h.value()}, new double[] {r_inner.stdDev(), r_outer.stdDev(), r2.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult annulusToCoaxialDiskPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_annulus_to_coaxial_disk_propagate", new String[] {"r_inner", "r_outer", "r2", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r1_inner the measured r1_inner
+     * @param r1_outer the measured r1_outer
+     * @param r2_inner the measured r2_inner
+     * @param r2_outer the measured r2_outer
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult annulusToCoaxialAnnulus(Measured r1_inner, Measured r1_outer, Measured r2_inner, Measured r2_outer, Measured h) {
+        return annulusToCoaxialAnnulusPropagate(new double[] {r1_inner.value(), r1_outer.value(), r2_inner.value(), r2_outer.value(), h.value()}, new double[] {r1_inner.stdDev(), r1_outer.stdDev(), r2_inner.stdDev(), r2_outer.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult annulusToCoaxialAnnulusPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_annulus_to_coaxial_annulus_propagate", new String[] {"r1_inner", "r1_outer", "r2_inner", "r2_outer", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param x0 the measured x0
+     * @param x1 the measured x1
+     * @param y0 the measured y0
+     * @param y1 the measured y1
+     * @param c the measured c
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToParallelRectangleOffset(Measured x0, Measured x1, Measured y0, Measured y1, Measured c) {
+        return elementToParallelRectangleOffsetPropagate(new double[] {x0.value(), x1.value(), y0.value(), y1.value(), c.value()}, new double[] {x0.stdDev(), x1.stdDev(), y0.stdDev(), y1.stdDev(), c.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToParallelRectangleOffsetPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_element_to_parallel_rectangle_offset_propagate", new String[] {"x0", "x1", "y0", "y1", "c"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param d the measured d
+     * @param y0 the measured y0
+     * @param y1 the measured y1
+     * @param z0 the measured z0
+     * @param z1 the measured z1
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToPerpendicularRectangleOffset(Measured d, Measured y0, Measured y1, Measured z0, Measured z1) {
+        return elementToPerpendicularRectangleOffsetPropagate(new double[] {d.value(), y0.value(), y1.value(), z0.value(), z1.value()}, new double[] {d.stdDev(), y0.stdDev(), y1.stdDev(), z0.stdDev(), z1.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToPerpendicularRectangleOffsetPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_element_to_perpendicular_rectangle_offset_propagate", new String[] {"d", "y0", "y1", "z0", "z1"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r the measured r
+     * @param h the measured h
+     * @param e the measured e
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToParallelDiskOffset(Measured r, Measured h, Measured e) {
+        return elementToParallelDiskOffsetPropagate(new double[] {r.value(), h.value(), e.value()}, new double[] {r.stdDev(), h.stdDev(), e.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToParallelDiskOffsetPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_element_to_parallel_disk_offset_propagate", new String[] {"r", "h", "e"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r_inner the measured r_inner
+     * @param r_outer the measured r_outer
+     * @param h the measured h
+     * @param e the measured e
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToParallelAnnulusOffset(Measured r_inner, Measured r_outer, Measured h, Measured e) {
+        return elementToParallelAnnulusOffsetPropagate(new double[] {r_inner.value(), r_outer.value(), h.value(), e.value()}, new double[] {r_inner.stdDev(), r_outer.stdDev(), h.stdDev(), e.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult elementToParallelAnnulusOffsetPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_element_to_parallel_annulus_offset_propagate", new String[] {"r_inner", "r_outer", "h", "e"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param e1 the measured e1
+     * @param e2 the measured e2
+     * @param a1 the measured a1
+     * @param a2 the measured a2
+     * @param f12 the measured f12
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult twoSurfaceExchange(Measured e1, Measured e2, Measured a1, Measured a2, Measured f12) {
+        return twoSurfaceExchangePropagate(new double[] {e1.value(), e2.value(), a1.value(), a2.value(), f12.value()}, new double[] {e1.stdDev(), e2.stdDev(), a1.stdDev(), a2.stdDev(), f12.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult twoSurfaceExchangePropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_two_surface_exchange_propagate", new String[] {"e1", "e2", "a1", "a2", "f12"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param e1 the measured e1
+     * @param e2 the measured e2
+     * @param a1 the measured a1
+     * @param a2 the measured a2
+     * @param f12 the measured f12
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult reradiatingExchange(Measured e1, Measured e2, Measured a1, Measured a2, Measured f12) {
+        return reradiatingExchangePropagate(new double[] {e1.value(), e2.value(), a1.value(), a2.value(), f12.value()}, new double[] {e1.stdDev(), e2.stdDev(), a1.stdDev(), a2.stdDev(), f12.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult reradiatingExchangePropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_reradiating_exchange_propagate", new String[] {"e1", "e2", "a1", "a2", "f12"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param x0 the measured x0
+     * @param x1 the measured x1
+     * @param y0 the measured y0
+     * @param y1 the measured y1
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult sphereToParallelRectangleOffset(Measured x0, Measured x1, Measured y0, Measured y1, Measured h) {
+        return sphereToParallelRectangleOffsetPropagate(new double[] {x0.value(), x1.value(), y0.value(), y1.value(), h.value()}, new double[] {x0.stdDev(), x1.stdDev(), y0.stdDev(), y1.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult sphereToParallelRectangleOffsetPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_sphere_to_parallel_rectangle_offset_propagate", new String[] {"x0", "x1", "y0", "y1", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r_inner the measured r_inner
+     * @param r_outer the measured r_outer
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult sphereToCoaxialAnnulus(Measured r_inner, Measured r_outer, Measured h) {
+        return sphereToCoaxialAnnulusPropagate(new double[] {r_inner.value(), r_outer.value(), h.value()}, new double[] {r_inner.stdDev(), r_outer.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult sphereToCoaxialAnnulusPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_sphere_to_coaxial_annulus_propagate", new String[] {"r_inner", "r_outer", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r1 the measured r1
+     * @param r2 the measured r2
+     * @param d the measured d
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult parallelCylindersUnequal(Measured r1, Measured r2, Measured d) {
+        return parallelCylindersUnequalPropagate(new double[] {r1.value(), r2.value(), d.value()}, new double[] {r1.stdDev(), r2.stdDev(), d.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult parallelCylindersUnequalPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_parallel_cylinders_unequal_propagate", new String[] {"r1", "r2", "d"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param half_angle the measured half_angle
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coneLateralToBase(Measured half_angle) {
+        return coneLateralToBasePropagate(new double[] {half_angle.value()}, new double[] {half_angle.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coneLateralToBasePropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_cone_lateral_to_base_propagate", new String[] {"half_angle"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param half_angle the measured half_angle
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coneLateralToLateral(Measured half_angle) {
+        return coneLateralToLateralPropagate(new double[] {half_angle.value()}, new double[] {half_angle.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult coneLateralToLateralPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_cone_lateral_to_lateral_propagate", new String[] {"half_angle"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r_end the measured r_end
+     * @param r_other the measured r_other
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult frustumEndToLateral(Measured r_end, Measured r_other, Measured h) {
+        return frustumEndToLateralPropagate(new double[] {r_end.value(), r_other.value(), h.value()}, new double[] {r_end.stdDev(), r_other.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult frustumEndToLateralPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_frustum_end_to_lateral_propagate", new String[] {"r_end", "r_other", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r_end the measured r_end
+     * @param r_other the measured r_other
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult frustumLateralToEnd(Measured r_end, Measured r_other, Measured h) {
+        return frustumLateralToEndPropagate(new double[] {r_end.value(), r_other.value(), h.value()}, new double[] {r_end.stdDev(), r_other.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult frustumLateralToEndPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_frustum_lateral_to_end_propagate", new String[] {"r_end", "r_other", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r1 the measured r1
+     * @param r2 the measured r2
+     * @param h the measured h
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult frustumLateralToLateral(Measured r1, Measured r2, Measured h) {
+        return frustumLateralToLateralPropagate(new double[] {r1.value(), r2.value(), h.value()}, new double[] {r1.stdDev(), r2.stdDev(), h.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult frustumLateralToLateralPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_frustum_lateral_to_lateral_propagate", new String[] {"r1", "r2", "h"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param r1_x0 the measured r1_x0
+     * @param r1_x1 the measured r1_x1
+     * @param r1_y0 the measured r1_y0
+     * @param r1_y1 the measured r1_y1
+     * @param r2_x0 the measured r2_x0
+     * @param r2_x1 the measured r2_x1
+     * @param r2_y0 the measured r2_y0
+     * @param r2_y1 the measured r2_y1
+     * @param z the measured z
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult parallelRectanglesOffset(Measured r1_x0, Measured r1_x1, Measured r1_y0, Measured r1_y1, Measured r2_x0, Measured r2_x1, Measured r2_y0, Measured r2_y1, Measured z) {
+        return parallelRectanglesOffsetPropagate(new double[] {r1_x0.value(), r1_x1.value(), r1_y0.value(), r1_y1.value(), r2_x0.value(), r2_x1.value(), r2_y0.value(), r2_y1.value(), z.value()}, new double[] {r1_x0.stdDev(), r1_x1.stdDev(), r1_y0.stdDev(), r1_y1.stdDev(), r2_x0.stdDev(), r2_x1.stdDev(), r2_y0.stdDev(), r2_y1.stdDev(), z.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult parallelRectanglesOffsetPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_parallel_rectangles_offset_propagate", new String[] {"r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1", "z"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
+     * @param e1 the measured e1
+     * @param e2 the measured e2
+     * @param e_shield the measured e_shield
+     * @param shields the count of shields; it is fixed and has no uncertainty
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult shieldedPlatesExchange(Measured e1, Measured e2, Measured e_shield, int shields) {
+        return shieldedPlatesExchangePropagate(new double[] {e1.value(), e2.value(), e_shield.value()}, new double[] {e1.stdDev(), e2.stdDev(), e_shield.stdDev()}, null, shields);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @param shields the count of shields; it is fixed and has no uncertainty
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult shieldedPlatesExchangePropagate(double[] value, double[] stdDev, double[] corr, int shields) {
+        return Native.propagate("rm_viewfactor_shielded_plates_exchange_propagate", new String[] {"e1", "e2", "e_shield"}, value, stdDev, corr, shields);
+    }
 }

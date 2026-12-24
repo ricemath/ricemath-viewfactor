@@ -18,9 +18,8 @@ def c_inputs():
     """Map the C name (f64 form) to its input names."""
     text = open(RUST).read()
     out = {}
-    for m in re.finditer(r'prop!\(@one (rm_viewfactor_\w+_propagate), f64, [\w:]+, \[([^\]]*)\]', text):
-        out[m.group(1)] = re.findall(r'"(\w+)"', m.group(2))
-    for m in re.finditer(r'^prop!\((rm_viewfactor_\w+_propagate), f64[^\n]*?\[([^\]]*)\]', text, re.M):
+    pattern = r"(rm_viewfactor_\w+_propagate)(?:_f32)?,\s*(?:rm_viewfactor_\w+_f32,\s*)?(?:f32|f64,\s*)?[\w:]+,\s*\[([^\]]*)\]"
+    for m in re.finditer(pattern, text):
         out.setdefault(m.group(1), re.findall(r'"(\w+)"', m.group(2)))
     out["rm_viewfactor_shielded_plates_exchange_propagate"] = ["e1", "e2", "e_shield"]
     return out
