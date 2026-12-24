@@ -2149,8 +2149,8 @@ uncertain call side by side:
 ```python
 import pyrmathviewfactor as vf
 
-plain = vf.cylinder_end_to_end(1.0, 2.5)   # a float
-result = vf.cylinder_end_to_end(1.0, h)    # an object with value, std_dev and gradient
+plain = vf.cylinder_end_to_end(1.0, 2.5)  # a float
+result = vf.cylinder_end_to_end(1.0, h)  # an object with value, std_dev and gradient
 ```
 
 Plain calls do not change: the package does not import an uncertainty library and gives the

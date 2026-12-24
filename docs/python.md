@@ -134,8 +134,8 @@ fields (`None` when not set).
 Plain call and uncertain call side by side (`h` has the attributes `nominal` and `std_dev`):
 
 ```python
-plain = vf.cylinder_end_to_end(1.0, 2.5)   # a float
-result = vf.cylinder_end_to_end(1.0, h)    # value, std_dev and gradient
+plain = vf.cylinder_end_to_end(1.0, 2.5)  # a float
+result = vf.cylinder_end_to_end(1.0, h)  # value, std_dev and gradient
 ```
 
 Plain calls do not change.
