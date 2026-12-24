@@ -21,7 +21,7 @@ static size_t parse_list(const char *text, double *out) {
     }
     return count;
 }
-static int near(double a, double b) { return fabs(a - b) <= 1e-9 * fmax(fabs(b), 1e-12); }
+static int close_to(double a, double b) { return fabs(a - b) <= 1e-9 * fmax(fabs(b), 1e-12); }
 static void fill(XLOPER12 *cells, const double *values) {
     for (size_t i = 0; i < 4; ++i) { cells[i] = (XLOPER12){.val.num = values[i], .xltype = xltypeNum}; }
 }
@@ -31,7 +31,7 @@ static void check_row(const XLOPER12 *row, double std_dev, const char *name) {
     if (!shape) { return; }
     const XLOPER12 *cells = row->val.array.lparray;
     check(cells[0].xltype == xltypeNum && cells[1].xltype == xltypeNum && cells[2].xltype == xltypeStr, "row cell types");
-    check(near(cells[1].val.num, std_dev), "std_dev agrees with the reference");
+    check(close_to(cells[1].val.num, std_dev), "std_dev agrees with the reference");
     check(cells[2].val.str[0] == 0, "empty note");
 }
 static void run_row(HMODULE library, char *line) {
