@@ -205,15 +205,15 @@ def build() -> tuple[str, str]:
                     f"z: Cm<{kind}>",
                 ]
                 safety = "// SAFETY: the caller guarantees a valid aligned struct or null."
-                body.append(safety)
-                body.append(
-                    'let a = match unsafe { rect(r1, 0, "r1", detail) } '
-                    "{ Ok(a) => a, Err(c) => return c };"
-                )
-                body.append(safety)
-                body.append(
-                    'let b = match unsafe { rect(r2, 1, "r2", detail) } '
-                    "{ Ok(a) => a, Err(c) => return c };"
+                body.extend(
+                    (
+                        safety,
+                        'let a = match unsafe { rect(r1, 0, "r1", detail) } '
+                        "{ Ok(a) => a, Err(c) => return c };",
+                        safety,
+                        'let b = match unsafe { rect(r2, 1, "r2", detail) } '
+                        "{ Ok(a) => a, Err(c) => return c };",
+                    )
                 )
                 body.append("let x = [a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3], z];")
                 pos = "[0, 0, 0, 0, 1, 1, 1, 1, 2]"

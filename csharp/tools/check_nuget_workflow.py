@@ -143,9 +143,8 @@ def run_shared_driver(argv: list[str]) -> int:
         raise ImportError(message)
     shared = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(shared)
-    shared.check_text = check_text
-    shared.self_test = self_test
-    return int(shared.main(argv))
+    vars(shared).update(check_text=check_text, self_test=self_test)
+    return int(vars(shared)["main"](argv))
 
 
 if __name__ == "__main__":
