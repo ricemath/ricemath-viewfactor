@@ -85,10 +85,10 @@ def correlation(items: list[tuple[str, Any, float, float]]) -> object | None:
 def call(
     name: str,
     native: Callable,
-    typ: Any,
+    typ: type[ct.c_float] | type[ct.c_double],
     arguments: dict[str, Any],
     shields: int | None,
-) -> Any:
+) -> float | None:
     """Run the _propagate function and build the uncertain result from the caller's operators."""
     items: list[tuple[str, Any, float, float]] = []
     for label, value in arguments.items():

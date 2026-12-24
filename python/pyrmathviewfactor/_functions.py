@@ -5,7 +5,6 @@ import ctypes as ct
 import operator
 from collections.abc import Callable
 from inspect import Parameter, Signature
-from typing import Any
 
 from . import _common, _uncertain
 from ._errors import check
@@ -47,7 +46,7 @@ def enclosure(native: Callable, values: list, typ: type[ct.c_float] | type[ct.c_
         target[:] = buffer[:]
 
 
-def make(name: str, parameters: str, *, single: bool) -> Callable[..., Any]:
+def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | None]:
     """Create a checked call with the core's parameter names and C precision."""
     kind = Parameter.POSITIONAL_OR_KEYWORD
     signature = Signature(
@@ -73,7 +72,7 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., Any]:
 
     propagate = _uncertain.propagate_function(name, single=single)
 
-    def function(*args: object, **kwargs: object) -> Any:
+    def function(*args: object, **kwargs: object) -> float | None:
         bound = signature.bind(*args, **kwargs)
         # Numbers with an uncertainty are looked for only when an argument is not a plain number.
         if _uncertain.scan(public_name, bound.arguments.values()):
