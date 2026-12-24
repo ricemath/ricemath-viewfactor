@@ -826,6 +826,7 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_viewfactor_wasm.wasm target/wasm/
 cargo run --offline --locked $J --quiet -p ricemath-viewfactor-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_viewfactor_wasm.wasm target/wasm/fixture_results.tsv
 RICEMATH_VIEWFACTOR_WASM="$PWD/target/wasm/ricemath_viewfactor_wasm.wasm" RICEMATH_VIEWFACTOR_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
