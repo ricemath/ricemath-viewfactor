@@ -13,3 +13,4 @@ Plan: rewrite release.yml to trusted-publishing text, update gate-prerequisites.
 - 2026-12-24T10:33:44Z launcher: no commit for 60 s; 796 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/release-checklist-0.1.md, docs/worker-notes/demand-04e1f21bcf214c26975907b0ec3affee.md.
 - 2026-12-24T10:34:45Z launcher: no commit for 61 s; 858 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/release-checklist-0.1.md, docs/worker-notes/demand-04e1f21bcf214c26975907b0ec3affee.md.
 - 04:35 gate run 2 started in background, log /tmp/gate-viewf-wf2.log
+- 2026-12-24T10:36:16Z launcher: no commit for 60 s; 948 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/release-checklist-0.1.md, docs/worker-notes/demand-04e1f21bcf214c26975907b0ec3affee.md.
