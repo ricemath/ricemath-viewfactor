@@ -320,7 +320,10 @@ fn finish<T: Float, const N: usize>(
 /// # Errors
 /// [`UncertainFault`] for a refused call, a core error, a bad standard deviation, or an
 /// unavailable output.
-#[expect(clippy::too_many_lines, reason = "one arm for each function, as in `call`")]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one arm for each function, as in `call`"
+)]
 pub fn call_u<T: Float>(
     function: u32,
     args: &[f64],
