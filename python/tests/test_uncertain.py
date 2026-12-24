@@ -2,6 +2,7 @@
 """Numbers with an uncertainty in the Python functions (features python_*.feature)."""
 
 import math
+import os
 import struct
 import subprocess
 import sys
@@ -141,7 +142,8 @@ def test_bad_std_dev_and_arrays() -> None:
 def test_plain_unchanged() -> None:
     """Given plain numbers, then no uncertainty library is loaded and the type error stays."""
     code = "import sys, pyrmathviewfactor as v; v.cylinder_end_to_end(1.0, 2.0); print('pyrmathuncertain' in sys.modules)"
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)  # noqa: S603
+    env = {**os.environ, "PYTHONPATH": str(Path(vf.__file__).parents[1])}
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True, env=env)  # noqa: S603
     assert out.stdout.strip() == "False"
     with pytest.raises(Exception, match="argument") as info:
         vf.cylinder_end_to_end("x", 2.0)
