@@ -504,3 +504,7 @@ In Go, each function above has a form with the ending `U` and a form with the en
 ## Uncertain numbers (Ada)
 
 In Ada, the five functions of `Tubes_2D` (`parallel_cylinders`, `concentric_cylinders`, `plane_to_tube_row`, `strip_to_cylinder` and `parallel_cylinders_unequal`) have a form with the same name. It takes one `Measured` (`Value`, `Std_Dev`) for each input, in the order of the plain call, and gives an `Uncertain_Result` with `Value`, `Std_Dev`, `Gradient` and `Note`. The value has the bits of the plain result. Plain Ada calls do not change. The page [docs/ada.md](../ada.md) shows the plain call and the uncertain call side by side.
+
+## Uncertain numbers (JavaScript)
+
+In JavaScript, each function above that has an uncertain form in the core accepts a record `{ value, stdDev }` in place of a number, mixed with plain numbers. The result has `value`, `stdDev`, `gradient`, `warnings` and `unavailable`. The value has the bits of the plain result. The inputs count as independent. Plain JavaScript calls do not change. The page [docs/wasm.md](../wasm.md) shows the plain call and the uncertain call side by side. `perpendicularRectanglesOffset` has no uncertain form in the core yet, and the functions with an array input (`summationRemainder`, `grayEnclosureHeatFlows`, `sphereToTriangle`) are outside the scope; they throw a clear error when a record is passed.

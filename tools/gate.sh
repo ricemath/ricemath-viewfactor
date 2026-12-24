@@ -541,6 +541,9 @@ diff -u target/wasm-example/example.expected target/wasm-example/example.actual
 step "WebAssembly: npm page wasm/js/README.md, example output, sections and links"
 node --test wasm/tests/readme.mjs
 
+step "WebAssembly: { value, stdDev } records against tests/data/uncertain_reference.tsv"
+node --test wasm/tests/uncertain.mjs
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 # A factory home can leave ~/.cache/go-build present but not writable.

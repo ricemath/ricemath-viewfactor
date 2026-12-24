@@ -6,6 +6,7 @@ use ricemath_viewfactor::{
     Error, Float, Rect, cones as cn, cylinder_enclosure as cyl, disk_pairs as dp,
     element_views as ev, offset_rectangles as off, rectangle_pairs as rp, relations as rel,
     sphere_views as sv, strips_2d as st, tubes_2d as tb,
+    uncertain::{Propagated, UncertainError},
 };
 use ricemath_viewfactor_capi::{RmViewfactorErrorDetail, fault_of};
 
@@ -262,8 +263,148 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     }
 }
 
+/// Status for a standard deviation that is negative, infinite or NaN.
+pub const RM_VIEWFACTOR_WASM_BAD_STD_DEV: i32 = 101;
+/// Status for a result that has no correct standard deviation at this point.
+pub const RM_VIEWFACTOR_WASM_UNAVAILABLE: i32 = 102;
+
+/// The reason that an uncertain call failed.
+#[derive(Clone, Debug)]
+pub enum UncertainFault {
+    /// The module refused the call before the core ran.
+    BadCall(&'static str),
+    /// The plain call refused the nominal values.
+    Core(ricemath_viewfactor_capi::Fault),
+    /// A bad standard deviation; the text is the message of the core.
+    BadStdDev(String),
+    /// The only output is unavailable; the text is the reason.
+    Unavailable(&'static str),
+}
+
+// The first `N` values of `s`, as an array.
+fn array<T: Copy, const N: usize>(s: &[T]) -> Result<[T; N], UncertainFault> {
+    s.get(..N)
+        .and_then(|p| <[T; N]>::try_from(p).ok())
+        .ok_or(UncertainFault::BadCall("wrong argument count"))
+}
+
+type Note = Option<&'static str>;
+
+// Push value, std_dev, warning flag and the gradient; give the name of the warned input.
+fn finish<T: Float, const N: usize>(
+    r: Result<Propagated<T, N>, UncertainError>,
+    names: &[&str],
+    out: &mut Vec<f64>,
+    note: &mut Note,
+) -> Result<(), UncertainFault> {
+    match r {
+        Ok(p) => {
+            out.push(p.output.value.to_f64());
+            out.push(p.output.std_dev.to_f64());
+            *note = p.output.warning.map(|w| w.input);
+            out.push(if note.is_some() { 1.0 } else { 0.0 });
+            out.extend(p.gradient.iter().map(|g| g.to_f64()));
+            Ok(())
+        }
+        Err(UncertainError::Plain(e)) => Err(UncertainFault::Core(fault_of(&e, names))),
+        Err(UncertainError::Unavailable(u)) => Err(UncertainFault::Unavailable(u.reason)),
+        Err(e) => Err(UncertainFault::BadStdDev(e.to_string())),
+    }
+}
+
+/// Call the uncertain form of one function. `args` holds the values of the plain call, then one
+/// standard deviation for each real input (the count of `shields` has none). The results are the
+/// value, the standard deviation, a flag (1 when a `near_limit` warning follows) and the gradient;
+/// `note` names the input of the warning. The inputs are independent.
+///
+/// # Errors
+/// [`UncertainFault`] for a refused call, a core error, a bad standard deviation, or an
+/// unavailable output.
+pub fn call_u<T: Float>(
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+    note: &mut Note,
+) -> Result<(), UncertainFault> {
+    if args.len() > MAX_VALUES {
+        return Err(UncertainFault::BadCall("too many values"));
+    }
+    let names = arg_names(function).ok_or(UncertainFault::BadCall("unknown function number"))?;
+    let reals = if function == 39 { 3 } else { names.len() };
+    if matches!(function, 25 | 36 | 40 | 43) {
+        return Err(UncertainFault::BadCall("no uncertain form"));
+    }
+    if args.len() != names.len() + reals {
+        return Err(UncertainFault::BadCall("wrong argument count"));
+    }
+    let all: Vec<T> = args.iter().map(|&x| T::from_f64(x)).collect();
+    let (v, s) = all.split_at(names.len());
+    macro_rules! p {
+        ($f:expr, $n:literal) => {
+            finish::<T, $n>($f(array(v)?, array(s)?, None), names, out, note)
+        };
+    }
+    match function {
+        0 => p!(rel::reciprocity_propagate, 3),
+        1 => p!(rp::parallel_rectangles_propagate, 3),
+        2 => p!(rp::perpendicular_rectangles_propagate, 3),
+        3 => p!(dp::coaxial_disks_propagate, 3),
+        4 => p!(dp::disk_to_coaxial_annulus_propagate, 4),
+        5 => p!(cyl::cylinder_end_to_end_propagate, 2),
+        6 => p!(cyl::cylinder_end_to_side_propagate, 2),
+        7 => p!(cyl::cylinder_side_to_end_propagate, 2),
+        8 => p!(cyl::cylinder_side_to_self_propagate, 2),
+        9 => p!(sv::sphere_to_coaxial_disk_propagate, 2),
+        10 => p!(sv::sphere_to_rectangle_corner_propagate, 3),
+        11 => p!(sv::concentric_spheres_propagate, 2),
+        12 => p!(st::crossed_strings_propagate, 3),
+        13 => p!(st::parallel_strips_propagate, 2),
+        14 => p!(st::strips_common_edge_propagate, 3),
+        15 => p!(st::parallel_strips_offset_propagate, 4),
+        16 => p!(tb::parallel_cylinders_propagate, 2),
+        17 => p!(tb::concentric_cylinders_propagate, 2),
+        18 => p!(tb::plane_to_tube_row_propagate, 2),
+        19 => p!(tb::strip_to_cylinder_propagate, 4),
+        20 => p!(ev::element_to_parallel_rectangle_propagate, 3),
+        21 => p!(ev::element_to_perpendicular_rectangle_propagate, 3),
+        22 => p!(ev::element_to_coaxial_disk_propagate, 2),
+        23 => p!(ev::element_to_sphere_propagate, 2),
+        24 => p!(off::parallel_rectangles_offset_propagate, 9),
+        26 => p!(cyl::coaxial_cylinders_outer_to_inner_propagate, 3),
+        27 => p!(cyl::coaxial_cylinders_inner_to_outer_propagate, 3),
+        28 => p!(cyl::coaxial_cylinders_outer_to_self_propagate, 3),
+        29 => p!(cyl::coaxial_cylinders_outer_to_end_propagate, 3),
+        30 => p!(dp::annulus_to_coaxial_disk_propagate, 4),
+        31 => p!(dp::annulus_to_coaxial_annulus_propagate, 5),
+        32 => p!(ev::element_to_parallel_rectangle_offset_propagate, 5),
+        33 => p!(ev::element_to_perpendicular_rectangle_offset_propagate, 5),
+        34 => p!(ev::element_to_parallel_disk_offset_propagate, 3),
+        35 => p!(ev::element_to_parallel_annulus_offset_propagate, 4),
+        37 => p!(rel::two_surface_exchange_propagate, 5),
+        38 => p!(rel::reradiating_exchange_propagate, 5),
+        39 => {
+            let shields = args
+                .get(3)
+                .and_then(|&k| whole(k, u16::MAX))
+                .map_or(0, u32::from);
+            let r = rel::shielded_plates_exchange_propagate(array(v)?, array(s)?, None, shields);
+            finish::<T, 3>(r, names, out, note)
+        }
+        41 => p!(sv::sphere_to_parallel_rectangle_offset_propagate, 5),
+        42 => p!(sv::sphere_to_coaxial_annulus_propagate, 3),
+        44 => p!(tb::parallel_cylinders_unequal_propagate, 3),
+        45 => p!(cn::cone_lateral_to_base_propagate, 1),
+        46 => p!(cn::cone_lateral_to_lateral_propagate, 1),
+        47 => p!(cn::frustum_end_to_lateral_propagate, 3),
+        48 => p!(cn::frustum_lateral_to_end_propagate, 3),
+        49 => p!(cn::frustum_lateral_to_lateral_propagate, 3),
+        _ => Err(UncertainFault::BadCall("no uncertain form")),
+    }
+}
+
 #[derive(Debug)]
 struct State {
+    text: Vec<u8>,
     args: Vec<f64>,
     result: Vec<f64>,
     detail: RmViewfactorErrorDetail,
@@ -285,7 +426,7 @@ fn empty_detail(code: i32) -> RmViewfactorErrorDetail {
 
 std::thread_local! {
     static STATE: RefCell<State> = const {
-        RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: RmViewfactorErrorDetail {
+        RefCell::new(State { text: Vec::new(), args: Vec::new(), result: Vec::new(), detail: RmViewfactorErrorDetail {
             code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
             found_value: 0.0, field: [0; 32], reason: [0; 128],
         } })
@@ -311,6 +452,62 @@ fn run<T: Float>(function: u32) -> i32 {
         s.detail = detail;
         code
     })
+}
+
+fn run_u<T: Float>(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        s.result.clear();
+        let mut note: Note = None;
+        let outcome = call_u::<T>(function, &s.args, &mut s.result, &mut note);
+        let mut text = note.unwrap_or("").to_owned();
+        let (code, detail) = match outcome {
+            Ok(()) => (0, empty_detail(0)),
+            Err(UncertainFault::BadCall(_)) => (
+                RM_VIEWFACTOR_WASM_BAD_CALL,
+                empty_detail(RM_VIEWFACTOR_WASM_BAD_CALL),
+            ),
+            Err(UncertainFault::BadStdDev(m)) => {
+                text = m;
+                (
+                    RM_VIEWFACTOR_WASM_BAD_STD_DEV,
+                    empty_detail(RM_VIEWFACTOR_WASM_BAD_STD_DEV),
+                )
+            }
+            Err(UncertainFault::Unavailable(r)) => {
+                r.clone_into(&mut text);
+                (
+                    RM_VIEWFACTOR_WASM_UNAVAILABLE,
+                    empty_detail(RM_VIEWFACTOR_WASM_UNAVAILABLE),
+                )
+            }
+            Err(UncertainFault::Core(f)) => (f.detail().code, f.detail()),
+        };
+        s.text = text.into_bytes();
+        s.text.push(0);
+        s.detail = detail;
+        code
+    })
+}
+
+/// Uncertain call in `f64`: the argument list holds the values, then the standard deviations.
+/// Returns the status. The results are the value, the standard deviation, a warning flag and
+/// the gradient.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_call_u(function: u32) -> i32 {
+    run_u::<f64>(function)
+}
+
+/// As `rm_viewfactor_wasm_call_u`, but each argument is rounded to `f32` first.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_call_u_f32(function: u32) -> i32 {
+    run_u::<f32>(function)
+}
+
+/// Address of the NUL-terminated text of the last uncertain call: the name of the input of a
+/// warning, or the message of a failure of kind bad `std_dev` or unavailable.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_viewfactor_wasm_text_ptr() -> u32 {
+    STATE.with_borrow(|s| addr(s.text.as_ptr()))
 }
 
 /// Size the argument list to `count` values and return its address; 0 when `count` is too large.
@@ -377,6 +574,12 @@ pub extern "C" fn rm_viewfactor_wasm_function_name(function: u32) -> u32 {
 pub extern "C" fn rm_viewfactor_wasm_status_name(status: i32) -> u32 {
     if status == RM_VIEWFACTOR_WASM_BAD_CALL {
         return addr(c"bad_call".as_ptr());
+    }
+    if status == RM_VIEWFACTOR_WASM_BAD_STD_DEV {
+        return addr(c"bad_std_dev".as_ptr());
+    }
+    if status == RM_VIEWFACTOR_WASM_UNAVAILABLE {
+        return addr(c"unavailable".as_ptr());
     }
     addr(ricemath_viewfactor_capi::rm_viewfactor_error_kind_name(
         status,

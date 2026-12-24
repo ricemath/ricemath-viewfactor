@@ -6,7 +6,7 @@ import operator
 from collections.abc import Callable
 from inspect import Parameter, Signature
 
-from . import _common
+from . import _common, _uncertain
 from ._errors import check
 from ._native import KINDS, LIB, RECTS, Detail
 
@@ -70,8 +70,22 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | N
             ("rm_viewfactor_" + public_name, LIB)
         )
 
-    def function(*args: float | Rect, **kwargs: float | Rect) -> float | None:
+    propagate = _uncertain.propagate_function(name, single=single)
+
+    def function(*args: object, **kwargs: object) -> float | None:
         bound = signature.bind(*args, **kwargs)
+        # Numbers with an uncertainty are looked for only when an argument is not a plain number.
+        if _uncertain.scan(public_name, bound.arguments.values()):
+            if propagate is None:
+                message = f"{public_name}: no form for numbers with an uncertainty"
+                raise TypeError(message)
+            arguments = dict(bound.arguments)
+            shields = (
+                operator.index(arguments.pop("shields"))
+                if name == "shielded_plates_exchange"
+                else None
+            )
+            return _uncertain.call(public_name, propagate, typ, arguments, shields)
         values = [
             ct.byref(RECTS[typ](v.x0, v.x1, v.y0, v.y1)) if isinstance(v, Rect) else v
             for v in bound.arguments.values()
