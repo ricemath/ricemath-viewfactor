@@ -8,23 +8,45 @@ const block = gate.split('# Ada foundation begin\n')[1].split('# Ada foundation 
 const setup = `
 set -euo pipefail
 step() { :; }
+fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
 nice() { shift 2; "$@"; }
 `;
 
 function run(stubs = '') {
   return spawnSync('/bin/bash', ['-c', `${setup}\n${stubs}\n${block}\nprintf 'GATE GREEN\\n'`], {
-    env: { PATH: '/nonexistent' },
+    env: { PATH: '/nonexistent', HOME: '/nonexistent-home' },
     encoding: 'utf8',
     timeout: 1000,
   });
 }
 
-test('without gprbuild every Ada step skips and the gate continues', () => {
+test('without gprbuild the Ada step fails and names the tool', () => {
   const result = run('gnatformat() { exit 9; }; gnatprove() { exit 9; };');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /gprbuild/);
+  assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
+});
+
+test('without AUnit the AUnit step fails and names AUnit', () => {
+  const result = run(`
+export RICEMATH_GPR_DEFAULT_DIRS=/nonexistent-gpr
+gprbuild() { return 0; }
+gprls() { return 0; }
+`);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /AUnit/);
+  assert.doesNotMatch(result.stdout, /SKIPPED: AUnit|GATE GREEN/);
+});
+
+test('the AUnit project folders are added to GPR_PROJECT_PATH', () => {
+  const result = run(`
+gprbuild() { printf 'path %s\\n' "$GPR_PROJECT_PATH"; }
+gprls() { return 0; }
+rm() { :; }
+timeout() { :; }
+`);
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout,
-    'SKIPPED: gprbuild\nSKIPPED: gnatformat\nSKIPPED: gnatcheck\n' +
-    'SKIPPED: gnatprove\nSKIPPED: AUnit\nGATE GREEN\n');
+  assert.match(result.stdout, /path .*\/usr\/share\/gpr:\/usr\/local\/share\/gpr:.*\.local\/share\/gpr/);
 });
 
 test('available tools run with strict proof settings and an external build directory', () => {
@@ -34,6 +56,7 @@ gnatformat() { printf 'format %s\\n' "$*"; }
 gnatcheck() { printf 'check %s\\n' "$*"; }
 gnatprove() { printf 'prove %s\\n' "$*"; }
 gprls() { return 0; }
+rm() { :; }
 timeout() { printf 'test %s\\n' "$*"; }
 `);
   assert.equal(result.status, 0, result.stderr);
