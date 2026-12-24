@@ -7,7 +7,6 @@ use Cwd          ();
 use File::Basename qw(dirname);
 use File::Spec;
 use Scalar::Util qw(blessed);
-use Math::RiceMath::Viewfactor;
 
 # Native function numbers, public sub names, and zero-based integer positions.
 my @table = (
@@ -77,6 +76,7 @@ sub library_skip_reason {
 # In the repository build (target/release) a missing function stays a failure.
 sub missing_function_reason {
     my ($name) = @_;
+    require Math::RiceMath::Viewfactor;
     return if Math::RiceMath::Viewfactor::_function_available($name);
     my $lib  = Cwd::abs_path( Math::RiceMath::Viewfactor::FFI::library() );
     my $repo = Cwd::abs_path( File::Spec->catdir( dirname(__FILE__), (File::Spec->updir) x 3,

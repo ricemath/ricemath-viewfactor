@@ -217,7 +217,7 @@ Version v0.1.2.
 
 =head1 DESCRIPTION
 
-A view factor is the share of radiation that leaves one surface and lands on another. This module calculates view factors, exchange factors and enclosure heat flows. It calls the verified Rust core through the C<ricemath-viewfactor-capi> C shared library via L<FFI::Platypus>. It provides 50 functions in double and single precision. Use one length unit in each call. Areas use its square. Angles are in radians. View factors and exchange factors have no unit.
+A view factor is the share of radiation that leaves one surface and lands on another. This module calculates view factors, exchange factors and enclosure heat flows. It calls the verified Rust core through the C<ricemath-viewfactor-capi> C shared library via L<FFI::Platypus>. It provides 50 functions in double and single precision. Use one length unit in each call. Areas use its square. Angles are in radians. View factors and exchange factors have no unit. The functions C<cone_lateral_to_base>, C<cone_lateral_to_lateral>, C<frustum_end_to_lateral>, C<frustum_lateral_to_end> and C<frustum_lateral_to_lateral>, with their C<_f32> forms, need a C library newer than v0.1.2; with an older one they throw C<Math::RiceMath::Viewfactor::Error::LibraryNotFound>.
 
 =head1 INSTALLATION
 

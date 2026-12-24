@@ -5,6 +5,7 @@ lib/Math/RiceMath/Viewfactor/FFI.pm
 lib/Math/RiceMath/Viewfactor/Error.pm
 lib/Math/RiceMath/Viewfactor/Uncertain.pm
 t/24-uncertain.t
+t/25-older-library.t
 Makefile.PL
 MANIFEST
 t/00-dist.t

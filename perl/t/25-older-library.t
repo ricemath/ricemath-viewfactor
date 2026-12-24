@@ -60,8 +60,8 @@ like( $output, qr/^OTHER=0\.5$/msx, 'another function of the module works' );
 like( $output, qr/^CLASS=Math::RiceMath::Viewfactor::Error::LibraryNotFound$/msx,
     'a missing function throws the missing-library error class' );
 like( $output, qr/cone_lateral_to_base/msx, 'the error names the function' );
-like( $output, qr/too old/msx, 'the error says that the C library is too old' );
-like( $output, qr/newer one is needed/msx, 'the error says that a newer library is needed' );
+like( $output, qr/too\s+old/msx, 'the error says that the C library is too old' );
+like( $output, qr/newer\s+one\s+is\s+needed/msx, 'the error says that a newer library is needed' );
 
 done_testing;
 
