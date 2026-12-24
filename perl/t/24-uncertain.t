@@ -67,7 +67,7 @@ subtest 'plain calls do not change' => sub {
     my $err = dies { Math::RiceMath::Viewfactor::cylinder_end_to_end( -1, 2 ) };
     isa_ok( $err, ['Math::RiceMath::Viewfactor::Error::InvalidInput'] );
     my $wrong = dies { Math::RiceMath::Viewfactor::cylinder_end_to_end(1) };
-    like( $wrong, qr/expects: r h/msx, 'argument count message' );
+    like( $wrong, qr/expects:\s+r\s+h/msx, 'argument count message' );
 };
 
 subtest 'records agree with the reference' => sub {
@@ -99,7 +99,7 @@ subtest 'records mix with plain numbers' => sub {
 subtest 'unsupported input gives a clear error' => sub {
     my $object = bless {}, 'Math::RiceMath::Uncertain';
     like( dies { Math::RiceMath::Viewfactor::cylinder_end_to_end( $object, 2 ) },
-        qr/Uncertain object.*correlations/msx, 'object' );
+        qr/Uncertain\s+object.*correlations/msx, 'object' );
     for my $bad ( -1, 9**9**9, 9**9**9 - 9**9**9 ) {
         like( dies { Math::RiceMath::Viewfactor::cylinder_end_to_end( rec( 1, $bad ), 2 ) },
             qr/std_dev/msx, "std_dev $bad" );

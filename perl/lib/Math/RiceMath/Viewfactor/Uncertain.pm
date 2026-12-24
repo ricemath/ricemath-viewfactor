@@ -28,7 +28,7 @@ sub wanted {
 sub add_input {
     my ( $in, $label, $v ) = @_;
     my ( $value, $std );
-    if ( blessed $v && ref $v =~ /Uncertain/msx ) {
+    if ( blessed $v && ref($v) =~ /Uncertain/msx ) {
         croak
             "$label: an Uncertain object is not supported, because its correlations would be lost; "
             . 'pass { value => ..., std_dev => ... } records';
