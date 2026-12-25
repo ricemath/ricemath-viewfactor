@@ -54,7 +54,7 @@ DEFAULTS = {
 }
 
 
-def polygon(native: Callable, typ: type[ct.c_float] | type[ct.c_double]):
+def polygon(native: Callable, typ: type[ct.c_float] | type[ct.c_double]) -> Callable:
     """Build the polygon call: flat lists of points in, five numbers out."""
 
     def function(
@@ -62,6 +62,7 @@ def polygon(native: Callable, typ: type[ct.c_float] | type[ct.c_double]):
         b: Sequence[Sequence[float]],
         flat_tol: float | None = None,
         rel_tol: float | None = None,
+        *,
         max_depth: int = 40,
         max_leaves: int = 2048,
     ) -> tuple[float, float, float, float, float]:
@@ -75,15 +76,27 @@ def polygon(native: Callable, typ: type[ct.c_float] | type[ct.c_double]):
                 message = f"{name} must fit uint32"
                 raise OverflowError(message)
         default = DEFAULTS[typ]
-        tols = (default[0] if flat_tol is None else flat_tol,
-                default[1] if rel_tol is None else rel_tol)
+        tols = (
+            default[0] if flat_tol is None else flat_tol,
+            default[1] if rel_tol is None else rel_tol,
+        )
         buffers = [(typ * len(f))(*f) for f in flat]
         count = len(a) + len(b) + 2
         work = (typ * (3 * count))()
         out, detail = (typ * 5)(), Detail()
         code = native(
-            buffers[0], len(a), buffers[1], len(b), work, count,
-            tols[0], tols[1], max_depth, max_leaves, out, ct.byref(detail),
+            buffers[0],
+            len(a),
+            buffers[1],
+            len(b),
+            work,
+            count,
+            tols[0],
+            tols[1],
+            max_depth,
+            max_leaves,
+            out,
+            ct.byref(detail),
         )
         check(code, detail)
         return tuple(out)

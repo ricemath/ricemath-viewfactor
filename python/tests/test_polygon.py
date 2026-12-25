@@ -16,7 +16,7 @@ def points(text: str) -> list[list[float]]:
 
 
 def rows() -> list[tuple[str, float, list, list, float]]:
-    """The 22 reference rows: case, tolerance, polygon a, polygon b, F_ab."""
+    """Return the 22 reference rows: case, tolerance, polygon a, polygon b, F_ab."""
     lines = [s for s in FIXTURE.read_text().splitlines() if not s.startswith("#")][1:]
     out = []
     for line in lines:
