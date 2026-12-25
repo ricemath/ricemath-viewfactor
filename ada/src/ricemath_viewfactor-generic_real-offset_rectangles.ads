@@ -15,4 +15,12 @@ is
    --  r1 in z=0; r2 in x=0, X denotes z. One unit; dimensionless F.
    --  Invalid_Input: finite ordered r1,r2, then X0>=0; No_Value: nonfinite.
    function Perpendicular_Rectangles_Offset (R1, R2 : Rect) return Result;
+
+   --  Uncertain form: one Measured for each coordinate of both rectangles,
+   --  in the order r1.x0, r1.x1, r1.y0, r1.y1, r2.x0, r2.x1, r2.y0, r2.y1, z.
+   type Measured_Rect is record
+      X0, X1, Y0, Y1 : Measured;
+   end record;
+   function Parallel_Rectangles_Offset
+     (R1, R2 : Measured_Rect; Z : Measured) return Uncertain_Result;
 end Ricemath_Viewfactor.Generic_Real.Offset_Rectangles;

@@ -3,3 +3,4 @@ Plan: add Dual-based Uncertain forms per module (strips first), build with gprbu
 strips_2d done (3 forms), committed. next rectangle_pairs, offset_rects, element_views, sphere_views, cylinders, relations
 rectangle_pairs done
 sphere_views done (4)
+element_views done. left: parallel_rectangles_offset, 4 coaxial cylinders, shielded_plates, then tests/feature/docs
