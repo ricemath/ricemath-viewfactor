@@ -408,7 +408,15 @@ is
       Options : Polygon_Options) return Polygon_Result
    is
       Pa, Pb          : Plane;
-      Chk             : Result := Check_Options (Options);
+      Chk             : constant Result := Check_Options (Options);
+      Ca              : constant Result :=
+        (if Chk.Kind = Success
+         then Analyse ("a", A, Options.Flat_Tol, Pa)
+         else Chk);
+      Cb              : constant Result :=
+        (if Ca.Kind = Success
+         then Analyse ("b", B, Options.Flat_Tol, Pb)
+         else Ca);
       Eps, Size       : Real;
       A_Lo, A_Hi      : Real;
       B_Lo, B_Hi      : Real;
@@ -420,13 +428,8 @@ is
       if Chk.Kind /= Success then
          return Failed (Chk);
       end if;
-      Chk := Analyse ("a", A, Options.Flat_Tol, Pa);
-      if Chk.Kind /= Success then
-         return Failed (Chk);
-      end if;
-      Chk := Analyse ("b", B, Options.Flat_Tol, Pb);
-      if Chk.Kind /= Success then
-         return Failed (Chk);
+      if Cb.Kind /= Success then
+         return Failed (Cb);
       end if;
       if Work'Length < Polygon_Work_Len (A'Length, B'Length) then
          return

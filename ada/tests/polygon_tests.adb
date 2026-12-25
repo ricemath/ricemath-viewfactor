@@ -69,6 +69,10 @@ package body Polygon_Tests is
       end loop;
    end Fixtures;
 
+   function Name_Of (R : D.Polygon_Result) return String;
+   function Name_Of (R : D.Polygon_Result) return String
+   is (if R.Kind = Invalid_Input then R.Failure.Name else "");
+
    --  Given invalid input, when it runs, then Invalid_Input names it.
    procedure Errors (Object : in out Test) is
       pragma Unreferenced (Object);
@@ -80,33 +84,37 @@ package body Polygon_Tests is
       Work : D.Point_Array (1 .. 9);
       Good : D.Point_Array (1 .. 10);
       Opts : D.Polygon_Options := D.Default_Options;
-      R    : D.Polygon_Result := Run (A (1 .. 2), B);
       Fa   : constant S.Point_Array :=
         [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]];
       Fb   : constant S.Point_Array :=
         [[0.0, 0.0, 1.0], [0.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 0.0, 1.0]];
       Fw   : S.Point_Array (1 .. 10);
-      Fr   : S.Polygon_Result;
    begin
-      Assert (R.Kind = Invalid_Input and then R.Failure.Name = "a", "short a");
+      Assert (Name_Of (Run (A (1 .. 2), B)) = "a", "short a");
       Bent (3) (3) := 1.5;
-      R := Run (A, Bent);
-      Assert (R.Kind = Invalid_Input and then R.Failure.Name = "b", "bent b");
-      R := D.Polygon_View_Factor (A, B, Work, Opts);
-      Assert (R.Kind = Invalid_Input and then R.Failure.Name = "work", "work");
+      Assert (Name_Of (Run (A, Bent)) = "b", "bent b");
+      Assert (Name_Of (D.Polygon_View_Factor (A, B, Work, Opts)) = "work",
+              "work");
       Opts.Max_Depth := 49;
-      R := D.Polygon_View_Factor (A, B, Good, Opts);
-      Assert
-        (R.Kind = Invalid_Input and then R.Failure.Name = "options",
-         "options");
+      Assert (Name_Of (D.Polygon_View_Factor (A, B, Good, Opts)) = "options",
+              "options");
       Opts := D.Default_Options;
-      R := D.Polygon_View_Factor (A, B, Good, Opts);
-      Assert
-        (R.Kind = Success and then abs (R.F_Ab - 0.1998248956983874) < 1.0E-9,
-         "unit squares");
-      Fr := S.Polygon_View_Factor (Fa, Fb, Fw, S.Default_Options);
-      Assert
-        (Fr.Kind = Success and then abs (Fr.F_Ab - 0.19982489) < 2.0E-4,
-         "float");
+      declare
+         R : constant D.Polygon_Result :=
+           D.Polygon_View_Factor (A, B, Good, Opts);
+      begin
+         Assert
+           (R.Kind = Success
+            and then abs (R.F_Ab - 0.1998248956983874) < 1.0E-9,
+            "unit squares");
+      end;
+      declare
+         Fr : constant S.Polygon_Result :=
+           S.Polygon_View_Factor (Fa, Fb, Fw, S.Default_Options);
+      begin
+         Assert
+           (Fr.Kind = Success and then abs (Fr.F_Ab - 0.19982489) < 2.0E-4,
+            "float");
+      end;
    end Errors;
 end Polygon_Tests;
