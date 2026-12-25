@@ -65,6 +65,11 @@ SAMPLES = {
     "frustum_lateral_to_end": "1 2 1",
     "frustum_lateral_to_lateral": "1 2 1",
     "shielded_plates_exchange": "0.8 0.6 0.1 2",
+    "polygon_view_factor": (
+        "0,0,0,1,0,0,0,1,0 3 0,0,1,1,0,1,0,1,1 3"
+        " 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 8"
+        " 1e-8 1e-10 40 2048"
+    ),
     "sphere_to_triangle": "1,0,0 0,1,0 0,0,1",
     "gray_enclosure_heat_flows": "2 0,1,0.5,0.5 4 1,2 2 0.8,0.6 2 100,50 2 0,0,0,0,0,0,0,0 8 0,0 2",
 }
@@ -174,7 +179,7 @@ def parity() -> tuple[str, str]:
         values = iter(SAMPLES[base(name)].split())
         real = "float" if name.endswith("_f32") else "double"
         fkind = "c_float" if real == "float" else "c_double"
-        count = 2 if base(name) == "gray_enclosure_heat_flows" else 1
+        count = {"gray_enclosure_heat_flows": 2, "polygon_view_factor": 5}.get(base(name), 1)
         cdecl, cargs, fdecl, fset, fargs, bad = [], [], [], [], [], []
         for ctype, pointer, arg in args:
             if arg == "out":
@@ -231,7 +236,7 @@ def parity() -> tuple[str, str]:
         checks += [
             f"  subroutine {sub}()",
             *fdecl,
-            f"    real({fkind}) :: out(2), want(2), nan",
+            f"    real({fkind}) :: out(5), want(5), nan",
             "    type(rm_viewfactor_error_detail) :: detail",
             "    integer(c_int32_t) :: code, want_code",
             "    interface",

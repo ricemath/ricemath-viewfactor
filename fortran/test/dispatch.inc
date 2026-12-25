@@ -109,6 +109,9 @@ subroutine call(name, a, n, y, code, detail, known)
     code = rm_viewfactor_frustum_lateral_to_end(a(1), a(2), a(3), y, detail)
   case ('frustum_lateral_to_lateral')
     code = rm_viewfactor_frustum_lateral_to_lateral(a(1), a(2), a(3), y, detail)
+  case ('polygon_view_factor')
+    code = rm_viewfactor_polygon_view_factor(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), &
+        a(9), a(10), y, detail)
   case default
     known = .false.
   end select
@@ -224,6 +227,9 @@ subroutine call_f32(name, s, n, z, code, detail, known)
     code = rm_viewfactor_frustum_lateral_to_end_f32(s(1), s(2), s(3), z, detail)
   case ('frustum_lateral_to_lateral')
     code = rm_viewfactor_frustum_lateral_to_lateral_f32(s(1), s(2), s(3), z, detail)
+  case ('polygon_view_factor')
+    code = rm_viewfactor_polygon_view_factor_f32(s(1), s(2), s(3), s(4), s(5), s(6), s(7), s(8), &
+        s(9), s(10), z, detail)
   case default
     known = .false.
   end select
