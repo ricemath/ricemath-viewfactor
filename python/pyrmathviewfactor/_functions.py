@@ -57,16 +57,20 @@ DEFAULTS = {
 def polygon(native: Callable, typ: type[ct.c_float] | type[ct.c_double]) -> Callable:
     """Build the polygon call: flat lists of points in, five numbers out."""
 
-    def function(  # noqa: PLR0913 - one argument per input of the C call
+    def function(
         a: Sequence[Sequence[float]],
         b: Sequence[Sequence[float]],
         flat_tol: float | None = None,
         rel_tol: float | None = None,
-        *,
-        max_depth: int = 40,
-        max_leaves: int = 2048,
+        **limits: int,
     ) -> tuple[float, float, float, float, float]:
         """Return (f_ab, f_ba, area_a, area_b, error_estimate); a and b are lists of [x, y, z]."""
+        unknown = set(limits) - {"max_depth", "max_leaves"}
+        if unknown:
+            message = f"unexpected keyword {min(unknown)}"
+            raise TypeError(message)
+        max_depth = limits.get("max_depth", 40)
+        max_leaves = limits.get("max_leaves", 2048)
         flat = [list(chain.from_iterable(poly)) for poly in (a, b)]
         if any(len(p) != 3 for poly in (a, b) for p in poly):
             message = "points must have three coordinates"
