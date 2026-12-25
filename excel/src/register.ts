@@ -59,6 +59,7 @@ export const associations = {
   FRUSTUM_END_TO_LATERAL: functions.frustum_end_to_lateral,
   FRUSTUM_LATERAL_TO_END: functions.frustum_lateral_to_end,
   FRUSTUM_LATERAL_TO_LATERAL: functions.frustum_lateral_to_lateral,
+  POLYGON_VIEW_FACTOR: functions.polygon_view_factor,
   ...uncertainFunctions(),
 };
 Office.onReady(async (): Promise<void> => {
