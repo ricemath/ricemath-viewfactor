@@ -490,7 +490,7 @@ fn zero_result<T: Float>(area_a: T, area_b: T) -> PolygonResult<T> {
 /// let b = [[0.0, 0.0, 1.0], [0.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 0.0, 1.0]];
 /// let mut work = [[0.0; 3]; 10];
 /// assert!(work.len() >= polygon_work_len(4, 4));
-/// let r = polygon_view_factor(&a, &b, &mut work, &PolygonOptions::default()).unwrap();
+/// let r = polygon_view_factor(&a, &b, &mut work, &PolygonOptions::<f64>::default()).unwrap();
 /// assert!((r.f_ab - parallel_rectangles(1.0, 1.0, 1.0).unwrap()).abs() < 1e-8);
 /// ```
 pub fn polygon_view_factor<T: Float>(
