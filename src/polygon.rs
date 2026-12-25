@@ -97,27 +97,10 @@ pub struct PolygonOptions<T: Float> {
     pub max_leaves: u32,
 }
 
-impl<T: Float> PolygonOptions<T> {
+impl<T: Float> Default for PolygonOptions<T> {
     /// The default settings for the float type: `flat_tol` 1e-8 and `rel_tol` 1e-10 for `f64`
     /// (1e-4 and 1e-5 for `f32`), `max_depth` 40 and `max_leaves` 2048.
-    ///
-    /// # Usage
-    ///
-    /// Start from these settings and change a field when you need a different tolerance.
-    ///
-    /// # See also
-    ///
-    /// [`polygon_view_factor`] takes the settings.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_viewfactor::polygon::PolygonOptions;
-    /// let o = PolygonOptions::<f64>::new();
-    /// assert_eq!(o.max_depth, 40);
-    /// ```
-    #[must_use]
-    pub fn new() -> Self {
+    fn default() -> Self {
         let single = T::MANTISSA_DIGITS <= 24;
         Self {
             flat_tol: T::from_f64(if single { 1e-4 } else { 1e-8 }),
@@ -125,12 +108,6 @@ impl<T: Float> PolygonOptions<T> {
             max_depth: 40,
             max_leaves: 2048,
         }
-    }
-}
-
-impl<T: Float> Default for PolygonOptions<T> {
-    fn default() -> Self {
-        Self::new()
     }
 }
 
@@ -513,7 +490,7 @@ fn zero_result<T: Float>(area_a: T, area_b: T) -> PolygonResult<T> {
 /// let b = [[0.0, 0.0, 1.0], [0.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 0.0, 1.0]];
 /// let mut work = [[0.0; 3]; 10];
 /// assert!(work.len() >= polygon_work_len(4, 4));
-/// let r = polygon_view_factor(&a, &b, &mut work, &PolygonOptions::new()).unwrap();
+/// let r = polygon_view_factor(&a, &b, &mut work, &PolygonOptions::default()).unwrap();
 /// assert!((r.f_ab - parallel_rectangles(1.0, 1.0, 1.0).unwrap()).abs() < 1e-8);
 /// ```
 pub fn polygon_view_factor<T: Float>(
@@ -652,7 +629,7 @@ mod tests {
             [1.0, 0.0, 1.0],
         ];
         let mut w = [[0.0; 3]; 10];
-        let r = polygon_view_factor(&a, &b, &mut w, &PolygonOptions::new());
+        let r = polygon_view_factor(&a, &b, &mut w, &PolygonOptions::default());
         let want = crate::rectangle_pairs::parallel_rectangles(1.0_f64, 1.0, 1.0);
         assert!(r.is_ok_and(|r| want.is_ok_and(|w| (r.f_ab - w).abs() < 1e-8)));
     }

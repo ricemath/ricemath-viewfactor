@@ -19,7 +19,7 @@ fn parse(s: &str) -> Result<P, core::num::ParseFloatError> {
 
 fn run(a: &[[f64; 3]], b: &[[f64; 3]]) -> Result<PolygonResult<f64>, Error> {
     let mut work = vec![[0.0; 3]; polygon_work_len(a.len(), b.len())];
-    polygon_view_factor(a, b, &mut work, &PolygonOptions::new())
+    polygon_view_factor(a, b, &mut work, &PolygonOptions::default())
 }
 
 fn fixture() -> Result<Vec<Row>, Box<dyn core::error::Error>> {
@@ -145,7 +145,7 @@ fn single_precision_agrees() -> Result<(), Box<dyn core::error::Error>> {
         [1.0, 0.0, 1.0],
     ];
     let mut work = vec![[0.0_f32; 3]; 10];
-    let r = polygon_view_factor(&a, &b, &mut work, &PolygonOptions::new())?;
+    let r = polygon_view_factor(&a, &b, &mut work, &PolygonOptions::default())?;
     let want = ricemath_viewfactor::parallel_rectangles(1.0_f32, 1.0, 1.0)?;
     assert!((r.f_ab - want).abs() < 2e-4, "{} vs {want}", r.f_ab);
     Ok(())
@@ -184,30 +184,30 @@ fn invalid_inputs() {
     invalid(run(&a, &line), "b");
     let mut work = vec![[0.0; 3]; 9];
     invalid(
-        polygon_view_factor(&a, &b, &mut work, &PolygonOptions::new()),
+        polygon_view_factor(&a, &b, &mut work, &PolygonOptions::default()),
         "work",
     );
     let mut work = vec![[0.0; 3]; 10];
     for bad in [
         PolygonOptions {
             flat_tol: 0.0,
-            ..PolygonOptions::new()
+            ..PolygonOptions::default()
         },
         PolygonOptions {
             rel_tol: f64::NAN,
-            ..PolygonOptions::new()
+            ..PolygonOptions::default()
         },
         PolygonOptions {
             max_depth: 0,
-            ..PolygonOptions::new()
+            ..PolygonOptions::default()
         },
         PolygonOptions {
             max_depth: 49,
-            ..PolygonOptions::new()
+            ..PolygonOptions::default()
         },
         PolygonOptions {
             max_leaves: 0,
-            ..PolygonOptions::new()
+            ..PolygonOptions::default()
         },
     ] {
         invalid(polygon_view_factor(&a, &b, &mut work, &bad), "options");

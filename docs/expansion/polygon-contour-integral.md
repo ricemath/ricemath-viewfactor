@@ -6,7 +6,7 @@ Row `VIEWF-POLYGON-CONTOUR-INTEGRAL-RS`. Module `src/polygon.rs`, spec `spec/pol
 
 ```rust
 pub struct PolygonOptions<T: Float> { pub flat_tol: T, pub rel_tol: T, pub max_depth: u32, pub max_leaves: u32 }
-impl<T: Float> PolygonOptions<T> { pub fn new() -> Self }   // f64: 1e-8, 1e-10, 40, 2048; f32: 1e-4, 1e-5, 40, 2048
+impl<T: Float> Default for PolygonOptions<T> { /* f64: 1e-8, 1e-10, 40, 2048; f32: 1e-4, 1e-5, 40, 2048 */ }
 pub struct PolygonResult<T: Float> { pub f_ab: T, pub f_ba: T, pub area_a: T, pub area_b: T, pub error_estimate: T }
 pub const fn polygon_work_len(n_a: usize, n_b: usize) -> usize   // n_a + n_b + 2
 pub fn polygon_view_factor<T: Float>(

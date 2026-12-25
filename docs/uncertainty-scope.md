@@ -96,6 +96,8 @@ mathematical free functions in this version.
 | `uncertain::exact` | not in scope: uncertainty type, not a view factor | the type itself | helper |
 | `uncertain::value` | not in scope: uncertainty type, not a view factor | the type itself | helper |
 | `uncertain::std_dev` | not in scope: uncertainty type, not a view factor | the type itself | helper |
+| `polygon::polygon_view_factor` | not in scope: 3 (n_a + n_b) coordinates and no closed-form derivative | see docs/expansion/polygon-contour-integral.md | no first-order rule yet |
+| `polygon::polygon_work_len` | not in scope: size helper, not a view factor | the work length | helper |
 
 ## Seam values and slopes
 
