@@ -10,7 +10,8 @@ _SPEC = importlib.util.spec_from_file_location(
     "gen_uncertain", HERE / "gen_uncertain.py"
 )
 if _SPEC is None or _SPEC.loader is None:
-    raise ImportError("cannot load fortran/gen_uncertain.py")
+    _MSG = "cannot load fortran/gen_uncertain.py"
+    raise ImportError(_MSG)
 gen_uncertain = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(gen_uncertain)
 HEADER = HERE.parent / "capi/include/ricemath_viewfactor.h"

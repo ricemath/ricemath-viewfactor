@@ -1,13 +1,17 @@
 """Make the optional uncertain Fortran module and its test dispatch (imported by gen.py)."""
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PROPAGATE = HERE.parent / "capi/include/ricemath_viewfactor_propagate.h"
 
 
-def uncertain_functions(functions, base):
+def uncertain_functions(
+    functions: Callable[[], list],
+    base: Callable[[str], str],
+) -> list:
     """Return the plain double functions that have a C _propagate function, in header order."""
     wanted = set(re.findall(r"rm_viewfactor_(\w+)_propagate\(", PROPAGATE.read_text("utf-8")))
     found = [(n, a) for n, a in functions() if not n.endswith("_f32") and base(n) in wanted]
@@ -15,7 +19,7 @@ def uncertain_functions(functions, base):
     return found
 
 
-def real_args(args):
+def real_args(args: list) -> list:
     """Return (kind, name) for the inputs of a plain function: real, rect or count."""
     out = []
     for ctype, _, arg in args:
@@ -26,12 +30,17 @@ def real_args(args):
     return out
 
 
-def flat_count(items):
+def flat_count(items: list) -> int:
     """Return the number of measured real inputs."""
     return sum(4 if kind == "rect" else kind == "real" for kind, _ in items)
 
 
-def module(note, functions, base, text):
+def module(
+    note: str,
+    functions: Callable[[], list],
+    base: Callable[[str], str],
+    text: Callable[[list], str],
+) -> str:
     """Return the Fortran module with the measured type and the generic interfaces."""
     template = (HERE / "uncertain.f90.in").read_text(encoding="utf-8")
     ifaces, generics, procs, privates, renames = [], [], [], [], []
@@ -98,7 +107,12 @@ def module(note, functions, base, text):
     return f"! {note}\n" + out
 
 
-def dispatch(note, functions, base, text):
+def dispatch(
+    note: str,
+    functions: Callable[[], list],
+    base: Callable[[str], str],
+    text: Callable[[list], str],
+) -> str:
     """Return the include that calls one uncertain function by name from flat arrays."""
     lines = [f"! {note}",
              "subroutine call_u(name, v, s, c, shields, o, code, detail, known)",
