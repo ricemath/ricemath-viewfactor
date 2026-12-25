@@ -17,4 +17,8 @@ package Ricemath_Viewfactor.Generic_Real.Strips_2D with SPARK_Mode => Off is
    --  uncross=hypot(s,h)+hypot((s+w2)-w1,h). Check finite positive w1,w2,
    --  finite signed offset s, then finite positive h.
    function Parallel_Strips_Offset (W1, W2, S, H : Real) return Result;
+
+   --  Uncertain form: one Measured for each input, in the plain order.
+   function Crossed_Strings
+     (Crossed, Uncrossed, W1 : Measured) return Uncertain_Result;
 end Ricemath_Viewfactor.Generic_Real.Strips_2D;

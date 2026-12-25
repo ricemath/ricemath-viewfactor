@@ -4,10 +4,22 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;
 with Ricemath_Viewfactor.Double;
 with Ricemath_Viewfactor.Generic_Real.Tubes_2D;
+with Ricemath_Viewfactor.Generic_Real.Cones;
+with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
+with Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
+with Ricemath_Viewfactor.Generic_Real.Element_Views;
+with Ricemath_Viewfactor.Generic_Real.Sphere_Views;
+with Ricemath_Viewfactor.Generic_Real.Strips_2D;
 
 package body Uncertain_Tests is
    package D renames Ricemath_Viewfactor.Double;
    package Tubes is new D.Tubes_2D;
+   package Cones is new D.Cones;
+   package Cyl is new D.Cylinder_Enclosure;
+   package Disks is new D.Disk_Pairs;
+   package Elem is new D.Element_Views;
+   package Spheres is new D.Sphere_Views;
+   package Strips is new D.Strips_2D;
    use Ricemath_Viewfactor;
    Reference : constant String := "tests/data/uncertain_reference.tsv";
    type Numbers is array (1 .. D.Max_Inputs) of Long_Float;
@@ -55,6 +67,92 @@ package body Uncertain_Tests is
          return
            Tubes.Parallel_Cylinders_Unequal
              (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "cone_lateral_to_base" then
+         return Cones.Cone_Lateral_To_Base (Measure (V, U, 1));
+      elsif Name = "cone_lateral_to_lateral" then
+         return Cones.Cone_Lateral_To_Lateral (Measure (V, U, 1));
+      elsif Name = "frustum_end_to_lateral" then
+         return
+           Cones.Frustum_End_To_Lateral
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "frustum_lateral_to_end" then
+         return
+           Cones.Frustum_Lateral_To_End
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "frustum_lateral_to_lateral" then
+         return
+           Cones.Frustum_Lateral_To_Lateral
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "cylinder_end_to_end" then
+         return Cyl.Cylinder_End_To_End (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "cylinder_end_to_side" then
+         return
+           Cyl.Cylinder_End_To_Side (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "cylinder_side_to_end" then
+         return
+           Cyl.Cylinder_Side_To_End (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "cylinder_side_to_self" then
+         return
+           Cyl.Cylinder_Side_To_Self (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "coaxial_disks" then
+         return
+           Disks.Coaxial_Disks
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "disk_to_coaxial_annulus" then
+         return
+           Disks.Disk_To_Coaxial_Annulus
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4));
+      elsif Name = "annulus_to_coaxial_disk" then
+         return
+           Disks.Annulus_To_Coaxial_Disk
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4));
+      elsif Name = "annulus_to_coaxial_annulus" then
+         return
+           Disks.Annulus_To_Coaxial_Annulus
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4),
+              Measure (V, U, 5));
+      elsif Name = "concentric_spheres" then
+         return
+           Spheres.Concentric_Spheres (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "crossed_strings" then
+         return
+           Strips.Crossed_Strings
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "element_to_parallel_rectangle" then
+         return
+           Elem.Element_To_Parallel_Rectangle
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "element_to_coaxial_disk" then
+         return
+           Elem.Element_To_Coaxial_Disk (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "element_to_parallel_rectangle_offset" then
+         return
+           Elem.Element_To_Parallel_Rectangle_Offset
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4),
+              Measure (V, U, 5));
+      elsif Name = "element_to_parallel_disk_offset" then
+         return
+           Elem.Element_To_Parallel_Disk_Offset
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "element_to_parallel_annulus_offset" then
+         return
+           Elem.Element_To_Parallel_Annulus_Offset
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4));
       end if;
       raise Program_Error with Name;
    end Run;
@@ -65,7 +163,27 @@ package body Uncertain_Tests is
         | "concentric_cylinders"
         | "plane_to_tube_row"
         | "strip_to_cylinder"
-        | "parallel_cylinders_unequal");
+        | "parallel_cylinders_unequal"
+        | "cone_lateral_to_base"
+        | "cone_lateral_to_lateral"
+        | "frustum_end_to_lateral"
+        | "frustum_lateral_to_end"
+        | "frustum_lateral_to_lateral"
+        | "cylinder_end_to_end"
+        | "cylinder_end_to_side"
+        | "cylinder_side_to_end"
+        | "cylinder_side_to_self"
+        | "coaxial_disks"
+        | "disk_to_coaxial_annulus"
+        | "annulus_to_coaxial_disk"
+        | "annulus_to_coaxial_annulus"
+        | "concentric_spheres"
+        | "crossed_strings"
+        | "element_to_parallel_rectangle"
+        | "element_to_coaxial_disk"
+        | "element_to_parallel_rectangle_offset"
+        | "element_to_parallel_disk_offset"
+        | "element_to_parallel_annulus_offset");
 
    procedure Reference_Table (Object : in out Test) is
       pragma Unreferenced (Object);
@@ -103,7 +221,7 @@ package body Uncertain_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 10, "ten tube rows compared:" & Natural'Image (Seen));
+      Assert (Seen = 52, "52 rows compared:" & Natural'Image (Seen));
    end Reference_Table;
 
    procedure Plain_Literals (Object : in out Test) is
@@ -185,4 +303,37 @@ package body Uncertain_Tests is
         (Ada.Strings.Fixed.Index (D.Image (Bad), "std_dev") > 0,
          "Image names std_dev");
    end Errors_Name_Reason;
+
+   procedure New_Forms_Bits_And_Notes (Object : in out Test) is
+      pragma Unreferenced (Object);
+      C1  : constant D.Result := Cones.Cone_Lateral_To_Base (0.5);
+      C2  : constant D.Uncertain_Result :=
+        Cones.Cone_Lateral_To_Base ((0.5, 0.01));
+      Y1  : constant D.Result := Cyl.Cylinder_Side_To_Self (1.0, 2.0);
+      Y2  : constant D.Uncertain_Result :=
+        Cyl.Cylinder_Side_To_Self ((1.0, 0.01), (2.0, 0.02));
+      E1  : constant D.Result :=
+        Elem.Element_To_Parallel_Rectangle_Offset (-1.0, 2.0, 0.0, 3.0, 1.5);
+      E2  : constant D.Uncertain_Result :=
+        Elem.Element_To_Parallel_Rectangle_Offset
+          ((-1.0, 0.01), (2.0, 0.01), (0.0, 0.01), (3.0, 0.01), (1.5, 0.01));
+      N1  : constant D.Uncertain_Result :=
+        Disks.Coaxial_Disks ((1.0, 0.01), (1.0, 0.01), (0.01, 0.01));
+      N2  : constant D.Uncertain_Result :=
+        Cones.Cone_Lateral_To_Base ((0.01, 0.01));
+      Bad : constant D.Uncertain_Result :=
+        Cyl.Cylinder_End_To_End ((1.0, -1.0), (2.0, 0.1));
+   begin
+      --  Value bits equal the plain result; the seam at x = 0 is smooth.
+      Assert (C1.Value = C2.Value, "cone bits");
+      Assert (Y1.Value = Y2.Value, "cylinder bits");
+      Assert (E1.Value = E2.Value, "offset rectangle bits (corner at 0)");
+      Assert (D.Image (E2) = "none", "no note: " & D.Image (E2));
+      Assert (D.Image (N1) = "near_limit: h", "h note: " & D.Image (N1));
+      Assert
+        (D.Image (N2) = "near_limit: half_angle",
+         "half_angle note: " & D.Image (N2));
+      Assert (Bad.Kind = Invalid_Input, "bad std_dev refused");
+      Assert (Bad.Failure.Name = "std_dev", "names std_dev");
+   end New_Forms_Bits_And_Notes;
 end Uncertain_Tests;
