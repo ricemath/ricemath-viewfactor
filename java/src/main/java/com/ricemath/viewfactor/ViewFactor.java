@@ -2525,6 +2525,37 @@ public final class ViewFactor {
     /**
      * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
      *
+     * @param r1_x0 the measured r1_x0
+     * @param r1_x1 the measured r1_x1
+     * @param r1_y0 the measured r1_y0
+     * @param r1_y1 the measured r1_y1
+     * @param r2_x0 the measured r2_x0
+     * @param r2_x1 the measured r2_x1
+     * @param r2_y0 the measured r2_y0
+     * @param r2_y1 the measured r2_y1
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult perpendicularRectanglesOffset(Measured r1_x0, Measured r1_x1, Measured r1_y0, Measured r1_y1, Measured r2_x0, Measured r2_x1, Measured r2_y0, Measured r2_y1) {
+        return perpendicularRectanglesOffsetPropagate(new double[] {r1_x0.value(), r1_x1.value(), r1_y0.value(), r1_y1.value(), r2_x0.value(), r2_x1.value(), r2_y0.value(), r2_y1.value()}, new double[] {r1_x0.stdDev(), r1_x1.stdDev(), r1_y0.stdDev(), r1_y1.stdDev(), r2_x0.stdDev(), r2_x1.stdDev(), r2_y0.stdDev(), r2_y1.stdDev()}, null);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes arrays of values and standard deviations and a correlation matrix.
+     *
+     * @param value the nominal inputs, in the order of the plain method
+     * @param stdDev the standard deviations, in the same order
+     * @param corr the row-major correlation matrix, or null for the identity
+     * @return the result; its value has the same bits as the plain method
+     * @throws ViewFactorException when the library rejects the input or the output is unavailable
+     */
+    public static MeasuredResult perpendicularRectanglesOffsetPropagate(double[] value, double[] stdDev, double[] corr) {
+        return Native.propagate("rm_viewfactor_perpendicular_rectangles_offset_propagate", new String[] {"r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1"}, value, stdDev, corr);
+    }
+
+    /**
+     * View-factor functions of the C library, called through the Foreign Function and Memory API. Takes measured inputs and gives the value, the standard deviation and the gradient.
+     *
      * @param e1 the measured e1
      * @param e2 the measured e2
      * @param e_shield the measured e_shield

@@ -209,6 +209,13 @@ internal static class Program
                 : ViewFactor.ParallelRectanglesOffset(new Rect(v[0], v[1], v[2], v[3]), new Rect(v[4], v[5], v[6], v[7]), v[8]);
         }
 
+        if (function == "perpendicular_rectangles_offset")
+        {
+            return single
+                ? ViewFactor.PerpendicularRectanglesOffset(new RectF32(F(0), F(1), F(2), F(3)), new RectF32(F(4), F(5), F(6), F(7)))
+                : ViewFactor.PerpendicularRectanglesOffset(new Rect(v[0], v[1], v[2], v[3]), new Rect(v[4], v[5], v[6], v[7]));
+        }
+
         Type t = single ? typeof(float) : typeof(double);
         MethodInfo m = typeof(ViewFactor).GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Single(x => x.Name == Pascal(function) && x.GetParameters().Length == v.Count
@@ -223,7 +230,7 @@ internal static class Program
         UncertainTests.PlainCalls(Ok);
         UncertainTests.Behaviour(Ok);
         int rows = UncertainTests.Replay(root, Ok);
-        Ok(rows == 94, $"uncertain rows replayed: {rows}");
+        Ok(rows == 97, $"uncertain rows replayed: {rows}");
         string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
         Ok(readme.Contains(UncertainTests.ReadmeOutput().ReplaceLineEndings("\n"), StringComparison.Ordinal), "README output equals the example output:\n" + UncertainTests.ReadmeOutput());
     }

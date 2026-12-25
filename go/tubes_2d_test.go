@@ -50,6 +50,8 @@ func TestParallelCylindersUnequalEqualRadiiAndReciprocity(t *testing.T) {
 var pendingGo = []string{
 	"parallel_rectangles_offset_u",
 	"parallel_rectangles_offset_propagate",
+	"perpendicular_rectangles_offset_u",
+	"perpendicular_rectangles_offset_propagate",
 	"shielded_plates_exchange_u",
 	"shielded_plates_exchange_propagate",
 }

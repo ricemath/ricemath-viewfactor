@@ -545,6 +545,18 @@ public static unsafe partial class ViewFactor
         return Native.Propagate("rm_viewfactor_parallel_rectangles_offset_propagate", ["r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1", "z"], value, stdDev, corr, -1);
     }
 
+    /// <summary>How much of the radiation that leaves one rectangle lands on a second rectangle that stands at a right angle to it, with a shared edge line, and can have another size? Use it for any two perpendicular rectangles. The inputs are measured numbers.</summary>
+    public static MeasuredResult PerpendicularRectanglesOffset(Measured r1X0, Measured r1X1, Measured r1Y0, Measured r1Y1, Measured r2X0, Measured r2X1, Measured r2Y0, Measured r2Y1)
+    {
+        return PerpendicularRectanglesOffsetPropagate([r1X0.Value, r1X1.Value, r1Y0.Value, r1Y1.Value, r2X0.Value, r2X1.Value, r2Y0.Value, r2Y1.Value], [r1X0.StdDev, r1X1.StdDev, r1Y0.StdDev, r1Y1.StdDev, r2X0.StdDev, r2X1.StdDev, r2Y0.StdDev, r2Y1.StdDev], default);
+    }
+
+    /// <summary>How much of the radiation that leaves one rectangle lands on a second rectangle that stands at a right angle to it, with a shared edge line, and can have another size? Use it for any two perpendicular rectangles. Takes the values, the standard deviations and a row-major correlation matrix (empty for the identity).</summary>
+    public static MeasuredResult PerpendicularRectanglesOffsetPropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        return Native.Propagate("rm_viewfactor_perpendicular_rectangles_offset_propagate", ["r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1"], value, stdDev, corr, -1);
+    }
+
     /// <summary>Exchange factor for infinite parallel gray plates with &lt;code&gt;shields&lt;/code&gt; identical shields. The inputs are measured numbers.</summary>
     public static MeasuredResult ShieldedPlatesExchange(Measured e1, Measured e2, Measured eShield, uint shields)
     {

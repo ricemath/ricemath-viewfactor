@@ -507,3 +507,6 @@ macro_rules! prop_shielded {
 }
 prop_shielded!(rm_viewfactor_shielded_plates_exchange_propagate, f64);
 prop_shielded!(rm_viewfactor_shielded_plates_exchange_propagate_f32, f32);
+// Eight values: the corner order of the two rectangles; errors keep the plain names r1, r2.
+prop!(@one rm_viewfactor_perpendicular_rectangles_offset_propagate, f64, ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset_propagate, ["r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1"], ["r1", "r2"]);
+prop!(@one rm_viewfactor_perpendicular_rectangles_offset_propagate_f32, f32, ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset_propagate, ["r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1"], ["r1", "r2"]);

@@ -331,7 +331,7 @@ pub fn call_u<T: Float>(
     }
     let names = arg_names(function).ok_or(UncertainFault::BadCall("unknown function number"))?;
     let reals = if function == 39 { 3 } else { names.len() };
-    if matches!(function, 25 | 36 | 40 | 43) {
+    if matches!(function, 25 | 40 | 43) {
         return Err(UncertainFault::BadCall("no uncertain form"));
     }
     if args.len() != names.len() + reals {
@@ -370,6 +370,7 @@ pub fn call_u<T: Float>(
         22 => p!(ev::element_to_coaxial_disk_propagate, 2),
         23 => p!(ev::element_to_sphere_propagate, 2),
         24 => p!(off::parallel_rectangles_offset_propagate, 9),
+        36 => p!(off::perpendicular_rectangles_offset_propagate, 8),
         26 => p!(cyl::coaxial_cylinders_outer_to_inner_propagate, 3),
         27 => p!(cyl::coaxial_cylinders_inner_to_outer_propagate, 3),
         28 => p!(cyl::coaxial_cylinders_outer_to_self_propagate, 3),

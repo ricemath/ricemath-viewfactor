@@ -117,7 +117,7 @@ A cell holds one number, so the same name cannot return a value and a standard d
 - An output that is unavailable has `#N/A` in the first two cells and the reason in the note cell.
 - A refused call, for example a negative, infinite or NaN standard deviation, gives `#NUM!`, as a bad input does in a plain call. An XLL error cell cannot carry text; the reason is in the C error detail.
 - A count (`shields`) has no standard deviation. A range, as in `PARALLEL_RECTANGLES_OFFSET_U`, is followed by a range of standard deviations of the same shape.
-- Not available with uncertainty: `PERPENDICULAR_RECTANGLES_OFFSET`, `SUMMATION_REMAINDER`, `GRAY_ENCLOSURE_HEAT_FLOWS` and `SPHERE_TO_TRIANGLE`.
+- Not available with uncertainty: `SUMMATION_REMAINDER`, `GRAY_ENCLOSURE_HEAT_FLOWS` and `SPHERE_TO_TRIANGLE`.
 
 | Excel name | XLL export | C function |
 | --- | --- | --- |
@@ -142,6 +142,7 @@ A cell holds one number, so the same name cannot return a value and a standard d
 | `VIEWFACTOR.ELEMENT_TO_PARALLEL_DISK_OFFSET_U` | `xll_element_to_parallel_disk_offset_u` | `rm_viewfactor_element_to_parallel_disk_offset_u` |
 | `VIEWFACTOR.ELEMENT_TO_PARALLEL_ANNULUS_OFFSET_U` | `xll_element_to_parallel_annulus_offset_u` | `rm_viewfactor_element_to_parallel_annulus_offset_u` |
 | `VIEWFACTOR.PARALLEL_RECTANGLES_OFFSET_U` | `xll_parallel_rectangles_offset_u` | `rm_viewfactor_parallel_rectangles_offset_u` |
+| `VIEWFACTOR.PERPENDICULAR_RECTANGLES_OFFSET_U` | `xll_perpendicular_rectangles_offset_u` | `rm_viewfactor_perpendicular_rectangles_offset_u` |
 | `VIEWFACTOR.PARALLEL_RECTANGLES_U` | `xll_parallel_rectangles_u` | `rm_viewfactor_parallel_rectangles_u` |
 | `VIEWFACTOR.PERPENDICULAR_RECTANGLES_U` | `xll_perpendicular_rectangles_u` | `rm_viewfactor_perpendicular_rectangles_u` |
 | `VIEWFACTOR.RECIPROCITY_U` | `xll_reciprocity_u` | `rm_viewfactor_reciprocity_u` |
