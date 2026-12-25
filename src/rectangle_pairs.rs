@@ -102,7 +102,6 @@ fn d_term<T: Float>(x: T, p: T, q: T) -> T {
 /// [`crate::element_to_parallel_rectangle`] uses a differential source with its normal through a corner.
 ///
 /// # References
-///
 /// - Method: `docs/methods/rectangle_pairs.md#parallel_rectangles`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -192,7 +191,6 @@ fn log_part<T: Float>(u: T, v: T, r: T, r2: T) -> T {
 /// [`crate::element_to_perpendicular_rectangle`] uses a differential source.
 ///
 /// # References
-///
 /// - Method: `docs/methods/rectangle_pairs.md#perpendicular_rectangles`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.

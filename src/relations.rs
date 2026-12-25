@@ -58,7 +58,6 @@ use crate::float::Float;
 /// [`crate::concentric_spheres`] gives a reverse factor directly from two radii.
 ///
 /// # References
-///
 /// - Method: `docs/methods/relations.md#reciprocity`.
 /// - No published source is named: the method is a definition or is derived in the method page.
 pub fn reciprocity<T: Float>(f12: T, a1: T, a2: T) -> Result<T, Error> {
@@ -127,7 +126,6 @@ pub fn reciprocity<T: Float>(f12: T, a1: T, a2: T) -> Result<T, Error> {
 /// [`crate::cylinder_side_to_self`] directly computes one concave surface's self-view.
 ///
 /// # References
-///
 /// - Method: `docs/methods/relations.md#summation_remainder`.
 /// - No published source is named: the method is a definition or is derived in the method page.
 pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
@@ -171,7 +169,6 @@ pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
 /// [`reradiating_exchange`] adds an adiabatic third surface; [`shielded_plates_exchange`] for plates.
 ///
 /// # References
-///
 /// - Method: `docs/methods/relations.md#two_surface_exchange`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -202,7 +199,6 @@ pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 /// [`two_surface_exchange`] for an enclosure of two surfaces only.
 ///
 /// # References
-///
 /// - Method: `docs/methods/relations.md#reradiating_exchange`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -239,7 +235,6 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 /// [`two_surface_exchange`] for finite surfaces with a known view factor.
 ///
 /// # References
-///
 /// - Method: `docs/methods/relations.md#shielded_plates_exchange`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -307,7 +302,6 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
 /// [`two_surface_exchange`] gives the closed two-surface exchange factor.
 ///
 /// # References
-///
 /// - Method: `docs/methods/relations.md#gray_enclosure_heat_flows`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (algorithm); locator missing; not
 ///   read by the authors.
@@ -552,7 +546,6 @@ fn grad_shielded(x: &[f64; 3], shields: u32) -> [f64; 3] {
 /// ```
 ///
 /// # References
-///
 /// - Same method as `shielded_plates_exchange`; see its entry in `docs/bibliography/functions.toml`.
 pub fn shielded_plates_exchange_u<T: Float>(
     e1: Measured<T>,
@@ -596,7 +589,6 @@ pub fn shielded_plates_exchange_u<T: Float>(
 /// [`shielded_plates_exchange_u`] takes measured numbers.
 ///
 /// # References
-///
 /// - Same method as `shielded_plates_exchange`; see its entry in `docs/bibliography/functions.toml`.
 pub fn shielded_plates_exchange_propagate<T: Float>(
     x: [T; 3],

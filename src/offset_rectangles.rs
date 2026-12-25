@@ -114,7 +114,6 @@ fn corner<T: Float>(x: T, y: T) -> T {
 /// [`crate::perpendicular_rectangles`] handles rectangles sharing an edge in perpendicular planes.
 ///
 /// # References
-///
 /// - Method: `docs/methods/offset_rectangles.md#parallel_rectangles_offset`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -191,7 +190,6 @@ fn perpendicular_corner<T: Float>(x: T, z: T, d: T) -> T {
 /// [`crate::perpendicular_rectangles`] for rectangles that share an edge and need no offset.
 ///
 /// # References
-///
 /// - Method: `docs/methods/offset_rectangles.md#perpendicular_rectangles_offset`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -317,7 +315,6 @@ fn rect_limits(x: &[f64; 9]) -> [(f64, f64); 9] {
 /// ```
 ///
 /// # References
-///
 /// - Same method as `parallel_rectangles_offset`; see its entry in `docs/bibliography/functions.toml`.
 pub fn parallel_rectangles_offset_u<T: Float>(
     r1: Rect<Measured<T>>,
@@ -358,7 +355,6 @@ pub fn parallel_rectangles_offset_u<T: Float>(
 /// [`parallel_rectangles_offset_u`] takes measured numbers.
 ///
 /// # References
-///
 /// - Same method as `parallel_rectangles_offset`; see its entry in `docs/bibliography/functions.toml`.
 pub fn parallel_rectangles_offset_propagate<T: Float>(
     x: [T; 9],
@@ -514,7 +510,6 @@ fn perpendicular_rect_limits(x: &[f64; 8]) -> [(f64, f64); 8] {
 /// ```
 ///
 /// # References
-///
 /// - Same method as `perpendicular_rectangles_offset`; see its entry in `docs/bibliography/functions.toml`.
 pub fn perpendicular_rectangles_offset_u<T: Float>(
     r1: Rect<Measured<T>>,
@@ -556,7 +551,6 @@ pub fn perpendicular_rectangles_offset_u<T: Float>(
 /// [`perpendicular_rectangles_offset_u`] takes measured numbers.
 ///
 /// # References
-///
 /// - Same method as `perpendicular_rectangles_offset`; see its entry in `docs/bibliography/functions.toml`.
 pub fn perpendicular_rectangles_offset_propagate<T: Float>(
     x: [T; 8],

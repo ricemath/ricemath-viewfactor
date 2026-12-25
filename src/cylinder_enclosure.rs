@@ -81,7 +81,6 @@ fn common_parts<T: Float>(r: T, h: T) -> Result<(T, T, T), Error> {
 /// [`crate::coaxial_disks`] accepts different source and target radii.
 ///
 /// # References
-///
 /// - Method: `docs/methods/cylinder_enclosure.md#cylinder_end_to_end`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -137,7 +136,6 @@ pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// [`cylinder_side_to_end`] reverses the direction using reciprocity.
 ///
 /// # References
-///
 /// - Method: `docs/methods/cylinder_enclosure.md#cylinder_end_to_side`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -193,7 +191,6 @@ pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// [`cylinder_side_to_self`] gives the side's view of itself.
 ///
 /// # References
-///
 /// - Method: `docs/methods/cylinder_enclosure.md#cylinder_side_to_end`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -249,7 +246,6 @@ pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// [`crate::summation_remainder`] computes a missing enclosure contribution from known factors.
 ///
 /// # References
-///
 /// - Method: `docs/methods/cylinder_enclosure.md#cylinder_side_to_self`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -316,7 +312,6 @@ fn coaxial_parts<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<(T, T, T), Er
 /// [`coaxial_cylinders_outer_to_inner`], [`coaxial_cylinders_outer_to_self`].
 ///
 /// # References
-///
 /// - Method: `docs/methods/cylinder_enclosure.md#coaxial_cylinders_outer_to_inner`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -352,7 +347,6 @@ pub fn coaxial_cylinders_outer_to_inner<T: Float>(
 /// [`coaxial_cylinders_outer_to_inner`], [`coaxial_cylinders_outer_to_self`].
 ///
 /// # References
-///
 /// - Method: `docs/methods/cylinder_enclosure.md#coaxial_cylinders_inner_to_outer`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -388,7 +382,6 @@ pub fn coaxial_cylinders_inner_to_outer<T: Float>(
 /// [`coaxial_cylinders_outer_to_inner`], [`coaxial_cylinders_outer_to_self`].
 ///
 /// # References
-///
 /// - Method: `docs/methods/cylinder_enclosure.md#coaxial_cylinders_outer_to_self`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -420,7 +413,6 @@ pub fn coaxial_cylinders_outer_to_self<T: Float>(r_inner: T, r_outer: T, l: T) -
 /// [`coaxial_cylinders_outer_to_inner`], [`coaxial_cylinders_outer_to_self`].
 ///
 /// # References
-///
 /// - Method: `docs/methods/cylinder_enclosure.md#coaxial_cylinders_outer_to_end`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.

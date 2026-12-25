@@ -64,7 +64,6 @@ use crate::float::Float;
 /// handles unequal widths and offsets.
 ///
 /// # References
-///
 /// - Method: `docs/methods/strips_2d.md#crossed_strings`.
 /// - Hottel, H. C.; Sarofim, A. F., Radiative Transfer (algorithm); locator missing; not read by
 ///   the authors.
@@ -135,7 +134,6 @@ pub fn crossed_strings<T: Float>(crossed: T, uncrossed: T, w1: T) -> Result<T, E
 /// [`strips_common_edge`] handles strips meeting at an angle.
 ///
 /// # References
-///
 /// - Method: `docs/methods/strips_2d.md#parallel_strips`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -213,7 +211,6 @@ pub fn parallel_strips<T: Float>(w: T, h: T) -> Result<T, Error> {
 /// string lengths for a general 2D enclosure.
 ///
 /// # References
-///
 /// - Method: `docs/methods/strips_2d.md#strips_common_edge`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -293,7 +290,6 @@ pub fn strips_common_edge<T: Float>(w1: T, w2: T, angle: T) -> Result<T, Error> 
 /// accepts precomputed string sums.
 ///
 /// # References
-///
 /// - Method: `docs/methods/strips_2d.md#parallel_strips_offset`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.

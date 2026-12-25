@@ -59,7 +59,6 @@ use crate::float::Float;
 /// [`crate::parallel_rectangles`] averages over a finite source rectangle.
 ///
 /// # References
-///
 /// - Method: `docs/methods/element_views.md#element_to_parallel_rectangle`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -136,7 +135,6 @@ pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Er
 /// [`crate::perpendicular_rectangles`] uses a finite source sharing an edge with the target.
 ///
 /// # References
-///
 /// - Method: `docs/methods/element_views.md#element_to_perpendicular_rectangle`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -199,7 +197,6 @@ pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<
 /// [`crate::sphere_to_coaxial_disk`] uses a spherical source.
 ///
 /// # References
-///
 /// - Method: `docs/methods/element_views.md#element_to_coaxial_disk`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -256,7 +253,6 @@ pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// [`crate::concentric_spheres`] uses an enclosing spherical source.
 ///
 /// # References
-///
 /// - Method: `docs/methods/element_views.md#element_to_sphere`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -304,7 +300,6 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
 /// [`element_to_perpendicular_rectangle_offset`] for a rectangle facing the element sideways.
 ///
 /// # References
-///
 /// - Method: `docs/methods/element_views.md#element_to_parallel_rectangle_offset`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -350,7 +345,6 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
 /// [`element_to_parallel_rectangle_offset`] for a rectangle parallel to the element.
 ///
 /// # References
-///
 /// - Method: `docs/methods/element_views.md#element_to_perpendicular_rectangle_offset`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -411,7 +405,6 @@ fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
 /// [`element_to_coaxial_disk`], [`element_to_parallel_annulus_offset`].
 ///
 /// # References
-///
 /// - Method: `docs/methods/element_views.md#element_to_parallel_disk_offset`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -462,7 +455,6 @@ pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, 
 /// [`element_to_parallel_disk_offset`] for the inner and outer disks.
 ///
 /// # References
-///
 /// - Method: `docs/methods/element_views.md#element_to_parallel_annulus_offset`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.

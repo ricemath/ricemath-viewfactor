@@ -323,7 +323,7 @@ def render_page(works: dict, functions: dict, gaps: set[str]) -> str:
 
 def reference_lines(entry: dict, works: dict) -> list[str]:
     """Return the lines of the `# References` section (without the `///` mark)."""
-    lines = ["# References", ""]
+    lines = ["# References"]
     if entry.get("kind") == "same-as":
         lines.append(
             f"- Same method as `{entry['of']}`;"

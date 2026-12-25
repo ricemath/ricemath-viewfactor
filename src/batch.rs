@@ -61,7 +61,6 @@ impl core::error::Error for BatchError {}
 /// [`concentric_spheres_batch`], [`reciprocity_batch`], [`two_surface_exchange_batch`].
 ///
 /// # References
-///
 /// - Method: `docs/methods/batch.md#batch_kernel`.
 /// - No published source is named: the method is a definition or is derived in the method page.
 #[must_use]
@@ -85,7 +84,6 @@ pub fn batch_kernel() -> &'static str {
 /// [`batch_kernel`].
 ///
 /// # References
-///
 /// - Method: `docs/methods/batch.md#force_scalar_kernel`.
 /// - No published source is named: the method is a definition or is derived in the method page.
 #[cfg(feature = "simd")]
@@ -135,7 +133,6 @@ fn check<const N: usize>(lens: [(&'static str, usize); N]) -> Result<(), BatchEr
 /// [`concentric_spheres`], [`reciprocity_batch`].
 ///
 /// # References
-///
 /// - Same method as `concentric_spheres`; see its entry in `docs/bibliography/functions.toml`.
 pub fn concentric_spheres_batch<T: Float>(
     r_inner: &[T],
@@ -177,7 +174,6 @@ pub fn concentric_spheres_batch<T: Float>(
 /// [`reciprocity`], [`concentric_spheres_batch`].
 ///
 /// # References
-///
 /// - Same method as `reciprocity`; see its entry in `docs/bibliography/functions.toml`.
 pub fn reciprocity_batch<T: Float>(
     f12: &[T],
@@ -223,7 +219,6 @@ pub fn reciprocity_batch<T: Float>(
 /// [`two_surface_exchange`], [`reciprocity_batch`].
 ///
 /// # References
-///
 /// - Same method as `two_surface_exchange`; see its entry in `docs/bibliography/functions.toml`.
 pub fn two_surface_exchange_batch<T: Float>(
     inputs: [&[T]; 5],

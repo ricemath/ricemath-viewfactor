@@ -68,7 +68,6 @@ use crate::float::Float;
 /// [`sphere_to_rectangle_corner`] uses a rectangular target instead.
 ///
 /// # References
-///
 /// - Method: `docs/methods/sphere_views.md#sphere_to_coaxial_disk`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -138,7 +137,6 @@ pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// [`crate::element_to_parallel_rectangle`] uses a differential plane source above a corner.
 ///
 /// # References
-///
 /// - Method: `docs/methods/sphere_views.md#sphere_to_rectangle_corner`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -208,7 +206,6 @@ pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error
 /// [`crate::concentric_cylinders`] handles infinitely long concentric cylinders.
 ///
 /// # References
-///
 /// - Method: `docs/methods/sphere_views.md#concentric_spheres`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -241,7 +238,6 @@ pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> 
 /// [`sphere_to_rectangle_corner`], [`sphere_to_triangle`].
 ///
 /// # References
-///
 /// - Method: `docs/methods/sphere_views.md#sphere_to_parallel_rectangle_offset`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -289,7 +285,6 @@ pub fn sphere_to_parallel_rectangle_offset<T: Float>(
 /// [`sphere_to_coaxial_disk`].
 ///
 /// # References
-///
 /// - Method: `docs/methods/sphere_views.md#sphere_to_coaxial_annulus`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -329,7 +324,6 @@ fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
 /// [`sphere_to_parallel_rectangle_offset`].
 ///
 /// # References
-///
 /// - Method: `docs/methods/sphere_views.md#sphere_to_triangle`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.

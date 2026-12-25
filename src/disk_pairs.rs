@@ -82,7 +82,6 @@ fn disk<T: Float>(r1: T, r2: T, h: T) -> T {
 /// [`crate::element_to_coaxial_disk`] uses a differential source instead of a finite disk.
 ///
 /// # References
-///
 /// - Method: `docs/methods/disk_pairs.md#coaxial_disks`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -151,7 +150,6 @@ pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
 /// [`crate::cylinder_end_to_end`] specializes equal disks as cylinder ends.
 ///
 /// # References
-///
 /// - Method: `docs/methods/disk_pairs.md#disk_to_coaxial_annulus`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -198,7 +196,6 @@ pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) ->
 /// [`annulus_to_coaxial_annulus`] permits a hole in the target.
 ///
 /// # References
-///
 /// - Method: `docs/methods/disk_pairs.md#annulus_to_coaxial_disk`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -247,7 +244,6 @@ pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) ->
 /// [`disk_to_coaxial_annulus`] uses a full source disk.
 ///
 /// # References
-///
 /// - Method: `docs/methods/disk_pairs.md#annulus_to_coaxial_annulus`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.

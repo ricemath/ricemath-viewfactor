@@ -70,7 +70,6 @@ use crate::float::Float;
 /// handles a plane facing a row of tubes.
 ///
 /// # References
-///
 /// - Method: `docs/methods/tubes_2d.md#parallel_cylinders`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -138,7 +137,6 @@ pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error> {
 /// [`crate::concentric_spheres`] gives the outer-to-inner factor for spheres.
 ///
 /// # References
-///
 /// - Method: `docs/methods/tubes_2d.md#concentric_cylinders`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -209,7 +207,6 @@ pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error
 /// [`parallel_cylinders`] handles two equal cylinders.
 ///
 /// # References
-///
 /// - Method: `docs/methods/tubes_2d.md#plane_to_tube_row`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -288,7 +285,6 @@ pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error> {
 /// [`crate::parallel_strips_offset`] handles a strip facing another strip.
 ///
 /// # References
-///
 /// - Method: `docs/methods/tubes_2d.md#strip_to_cylinder`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
@@ -361,7 +357,6 @@ pub fn strip_to_cylinder<T: Float>(r: T, b1: T, b2: T, c: T) -> Result<T, Error>
 /// cylinders sharing an axis.
 ///
 /// # References
-///
 /// - Method: `docs/methods/tubes_2d.md#parallel_cylinders_unequal`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
