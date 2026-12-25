@@ -230,7 +230,7 @@ internal static class Program
         UncertainTests.PlainCalls(Ok);
         UncertainTests.Behaviour(Ok);
         int rows = UncertainTests.Replay(root, Ok);
-        Ok(rows == 94, $"uncertain rows replayed: {rows}");
+        Ok(rows == 97, $"uncertain rows replayed: {rows}");
         string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
         Ok(readme.Contains(UncertainTests.ReadmeOutput().ReplaceLineEndings("\n"), StringComparison.Ordinal), "README output equals the example output:\n" + UncertainTests.ReadmeOutput());
     }
