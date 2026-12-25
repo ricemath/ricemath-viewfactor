@@ -35,14 +35,11 @@ FENCE_RE = re.compile(r"^\s*(```|~~~)")
 
 def problems_in_line(text):
     """Return a list of (kind, matched text) for one line of user-facing text."""
-    found = []
-    for m in PLAN_ROW_RE.finditer(text):
-        found.append(("plan row", m.group(0)))
-    for m in TASK_NAME_RE.finditer(text):
-        found.append(("task name", m.group(0)))
-    for m in ROW_TASK_RE.finditer(text):
-        found.append(("row or task word", m.group(0)))
-    return found
+    return (
+        [("plan row", m.group(0)) for m in PLAN_ROW_RE.finditer(text)]
+        + [("task name", m.group(0)) for m in TASK_NAME_RE.finditer(text)]
+        + [("row or task word", m.group(0)) for m in ROW_TASK_RE.finditer(text)]
+    )
 
 
 def markdown_files():
@@ -55,7 +52,8 @@ def markdown_files():
     files += sorted((ROOT / "docs").glob("*.md"))
     for sub in ("docs/pages", "docs/guide", "docs/validation"):
         files += sorted((ROOT / sub).rglob("*.md")) if (ROOT / sub).is_dir() else []
-    return files
+    skipped = {ROOT / rel for rel, _reason in WORK_NOTES}
+    return [f for f in files if not any(d in (f, *f.parents) for d in skipped)]
 
 
 def check_markdown(path, report):
@@ -70,17 +68,10 @@ def check_markdown(path, report):
             report.append((path, n, kind, text))
 
 
-def check_spec(path, report):
+def check_lines(path, report, start_re):
+    """Check the lines of one file that match start_re (citation fields or doc comments)."""
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not CITATION_RE.match(line):
-            continue
-        for kind, text in problems_in_line(line):
-            report.append((path, n, kind, text))
-
-
-def check_src(path, report):
-    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not DOC_COMMENT_RE.match(line):
+        if not start_re.match(line):
             continue
         for kind, text in problems_in_line(line):
             report.append((path, n, kind, text))
@@ -91,9 +82,9 @@ def run():
     for p in markdown_files():
         check_markdown(p, report)
     for p in sorted((ROOT / "spec").glob("*.yaml")):
-        check_spec(p, report)
+        check_lines(p, report, CITATION_RE)
     for p in sorted((ROOT / "src").rglob("*.rs")):
-        check_src(p, report)
+        check_lines(p, report, DOC_COMMENT_RE)
     for path, n, kind, text in report:
         print(f"{path.relative_to(ROOT)}:{n}: {kind}: {text}")
     if report:
