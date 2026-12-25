@@ -158,16 +158,11 @@ package body Uncertain_Tests is
               Measure (V, U, 3),
               Measure (V, U, 4));
       elsif Name = "parallel_strips" then
-         return
-           Strips.Parallel_Strips
-             (Measure (V, U, 1),
-              Measure (V, U, 2));
+         return Strips.Parallel_Strips (Measure (V, U, 1), Measure (V, U, 2));
       elsif Name = "strips_common_edge" then
          return
            Strips.Strips_Common_Edge
-             (Measure (V, U, 1),
-              Measure (V, U, 2),
-              Measure (V, U, 3));
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
       elsif Name = "parallel_strips_offset" then
          return
            Strips.Parallel_Strips_Offset
@@ -178,26 +173,19 @@ package body Uncertain_Tests is
       elsif Name = "parallel_rectangles" then
          return
            Rect.Parallel_Rectangles
-             (Measure (V, U, 1),
-              Measure (V, U, 2),
-              Measure (V, U, 3));
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
       elsif Name = "perpendicular_rectangles" then
          return
            Rect.Perpendicular_Rectangles
-             (Measure (V, U, 1),
-              Measure (V, U, 2),
-              Measure (V, U, 3));
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
       elsif Name = "sphere_to_coaxial_disk" then
          return
            Spheres.Sphere_To_Coaxial_Disk
-             (Measure (V, U, 1),
-              Measure (V, U, 2));
+             (Measure (V, U, 1), Measure (V, U, 2));
       elsif Name = "sphere_to_rectangle_corner" then
          return
            Spheres.Sphere_To_Rectangle_Corner
-             (Measure (V, U, 1),
-              Measure (V, U, 2),
-              Measure (V, U, 3));
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
       elsif Name = "sphere_to_parallel_rectangle_offset" then
          return
            Spheres.Sphere_To_Parallel_Rectangle_Offset
@@ -209,20 +197,13 @@ package body Uncertain_Tests is
       elsif Name = "sphere_to_coaxial_annulus" then
          return
            Spheres.Sphere_To_Coaxial_Annulus
-             (Measure (V, U, 1),
-              Measure (V, U, 2),
-              Measure (V, U, 3));
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
       elsif Name = "element_to_perpendicular_rectangle" then
          return
            Elem.Element_To_Perpendicular_Rectangle
-             (Measure (V, U, 1),
-              Measure (V, U, 2),
-              Measure (V, U, 3));
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
       elsif Name = "element_to_sphere" then
-         return
-           Elem.Element_To_Sphere
-             (Measure (V, U, 1),
-              Measure (V, U, 2));
+         return Elem.Element_To_Sphere (Measure (V, U, 1), Measure (V, U, 2));
       elsif Name = "element_to_perpendicular_rectangle_offset" then
          return
            Elem.Element_To_Perpendicular_Rectangle_Offset
@@ -234,27 +215,19 @@ package body Uncertain_Tests is
       elsif Name = "coaxial_cylinders_outer_to_inner" then
          return
            Cyl.Coaxial_Cylinders_Outer_To_Inner
-             (Measure (V, U, 1),
-              Measure (V, U, 2),
-              Measure (V, U, 3));
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
       elsif Name = "coaxial_cylinders_inner_to_outer" then
          return
            Cyl.Coaxial_Cylinders_Inner_To_Outer
-             (Measure (V, U, 1),
-              Measure (V, U, 2),
-              Measure (V, U, 3));
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
       elsif Name = "coaxial_cylinders_outer_to_self" then
          return
            Cyl.Coaxial_Cylinders_Outer_To_Self
-             (Measure (V, U, 1),
-              Measure (V, U, 2),
-              Measure (V, U, 3));
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
       elsif Name = "coaxial_cylinders_outer_to_end" then
          return
            Cyl.Coaxial_Cylinders_Outer_To_End
-             (Measure (V, U, 1),
-              Measure (V, U, 2),
-              Measure (V, U, 3));
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
       elsif Name = "parallel_rectangles_offset" then
          return
            Offs.Parallel_Rectangles_Offset

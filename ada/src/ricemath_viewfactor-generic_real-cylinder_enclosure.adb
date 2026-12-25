@@ -103,7 +103,7 @@ is
    function Coaxial
      (R_Inner, R_Outer, L : Real; Which : Positive) return Result
    is
-      Checks : constant Result :=
+      Checks                                 : constant Result :=
         Check_Positive ("r_inner", R_Inner)
         and Check_Positive ("r_outer", R_Outer)
         and Check_Positive ("l", L)
@@ -127,9 +127,11 @@ is
            * (Ln * Ln + (R + One) * (R + One)));
       W := Fn.Sqrt (Gap);
       F21 :=
-        One / R
+        One
+        / R
         - ((Fn.Arctan (Two * Ln * W, B)
-            - (D * Fn.Arctan (W * D, B)
+            - (D
+               * Fn.Arctan (W * D, B)
                + B * Fn.Arcsin (One / R)
                - Pi * A * Half)
               / (Two * Ln))
@@ -139,16 +141,18 @@ is
       F22 :=
         Two
         / Pi
-        * (Pi * Half * (One + H - Q)
+        * (Pi
+           * Half
+           * (One + H - Q)
            - Fn.Arctan (H * R, W) / R
            - H * Fn.Arcsin (One / R)
            + Q * Fn.Arctan (H, Q * W));
       return
         Finite_Value
           (case Which is
-             when 1 => F21,
-             when 2 => R * F21,
-             when 3 => F22,
+             when 1      => F21,
+             when 2      => R * F21,
+             when 3      => F22,
              when others => (One - F21 - F22) * Half);
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
@@ -173,28 +177,30 @@ is
    --  (r, f21, f22) in Dual arithmetic; asin(x) is atan2(x, sqrt(1-x*x)).
    function Coaxial_D (Ri, Ro, L0 : Du.Dual) return Triple;
    function Coaxial_D (Ri, Ro, L0 : Du.Dual) return Triple is
-      O     : constant Du.Dual := Du.Const (One);
-      R     : constant Du.Dual := Ro / Ri;
-      L     : constant Du.Dual := L0 / Ri;
-      Gap   : constant Du.Dual := (R - O) * (R + O);
-      A     : constant Du.Dual := L * L + Gap;
-      B     : constant Du.Dual := L * L - Gap;
-      D     : constant Du.Dual :=
+      O   : constant Du.Dual := Du.Const (One);
+      R   : constant Du.Dual := Ro / Ri;
+      L   : constant Du.Dual := L0 / Ri;
+      Gap : constant Du.Dual := (R - O) * (R + O);
+      A   : constant Du.Dual := L * L + Gap;
+      B   : constant Du.Dual := L * L - Gap;
+      D   : constant Du.Dual :=
         Du.Sqrt ((L * L + (R - O) * (R - O)) * (L * L + (R + O) * (R + O)));
-      W     : constant Du.Dual := Du.Sqrt (Gap);
-      Ir    : constant Du.Dual := O / R;
-      As    : constant Du.Dual := Du.Arctan (Ir, Du.Sqrt (O - Ir * Ir));
-      F21   : constant Du.Dual :=
+      W   : constant Du.Dual := Du.Sqrt (Gap);
+      Ir  : constant Du.Dual := O / R;
+      As  : constant Du.Dual := Du.Arctan (Ir, Du.Sqrt (O - Ir * Ir));
+      F21 : constant Du.Dual :=
         Ir
         - ((Du.Arctan (Two * L * W, B)
             - (D * Du.Arctan (W * D, B) + B * As - Half * (Pi * A))
               / (Two * L))
            / (Pi * R));
-      H     : constant Du.Dual := L / (Two * R);
-      Q     : constant Du.Dual := Du.Sqrt (O + H * H);
-      F22   : constant Du.Dual :=
+      H   : constant Du.Dual := L / (Two * R);
+      Q   : constant Du.Dual := Du.Sqrt (O + H * H);
+      F22 : constant Du.Dual :=
         (Two / Pi)
-        * (Pi * Half * (O + H - Q)
+        * (Pi
+           * Half
+           * (O + H - Q)
            - Du.Arctan (H * R, W) / R
            - H * As
            + Q * Du.Arctan (H, Q * W));
@@ -206,8 +212,7 @@ is
      (R_Inner, R_Outer, L : Measured; Which : Positive)
       return Uncertain_Result;
    function Coaxial_Uncertain
-     (R_Inner, R_Outer, L : Measured; Which : Positive)
-      return Uncertain_Result
+     (R_Inner, R_Outer, L : Measured; Which : Positive) return Uncertain_Result
    is
       M     : constant Du.Measured_Array := [R_Inner, R_Outer, L];
       Plain : constant Result :=
@@ -225,9 +230,9 @@ is
            Du.Var (L.Value, 3));
       F :=
         (case Which is
-           when 1 => T (2),
-           when 2 => T (1) * T (2),
-           when 3 => T (3),
+           when 1      => T (2),
+           when 2      => T (1) * T (2),
+           when 3      => T (3),
            when others => (Du.Const (One) - T (2) - T (3)) * Du.Const (Half));
       return
         Du.Propagate

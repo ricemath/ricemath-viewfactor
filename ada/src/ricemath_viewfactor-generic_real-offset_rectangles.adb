@@ -150,8 +150,9 @@ is
             for J in Pair'Range loop
                for K in Pair'Range loop
                   for L in Pair'Range loop
-                     G := Corner_D ((Rx2 (K) - Rx1 (I)) / Dz,
-                                    (Ry2 (L) - Ry1 (J)) / Dz);
+                     G :=
+                       Corner_D
+                         ((Rx2 (K) - Rx1 (I)) / Dz, (Ry2 (L) - Ry1 (J)) / Dz);
                      if (I + J + K + L) mod 2 = 0 then
                         Total := Total + G;
                      else

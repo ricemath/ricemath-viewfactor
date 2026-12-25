@@ -169,7 +169,8 @@ is
         Du.Propagate
           (Plain,
            O
-           / ((O - D1) / D1
+           / ((O - D1)
+              / D1
               + O / Du.Var (F12.Value, 5)
               + (O - D2) / D2 * Ratio),
            M,
@@ -215,8 +216,7 @@ is
    is
       M     : constant Du.Measured_Array := [E1, E2, E_Shield];
       Plain : constant Result :=
-        Shielded_Plates_Exchange
-          (E1.Value, E2.Value, E_Shield.Value, Shields);
+        Shielded_Plates_Exchange (E1.Value, E2.Value, E_Shield.Value, Shields);
       O     : constant Du.Dual := Du.Const (One);
       Es    : constant Du.Dual := Du.Var (E_Shield.Value, 3);
       Extra : Du.Dual := Du.Const (Zero);

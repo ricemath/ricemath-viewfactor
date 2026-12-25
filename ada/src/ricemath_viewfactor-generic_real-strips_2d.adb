@@ -119,8 +119,8 @@ is
    function Strips_Common_Edge
      (W1, W2, Angle : Measured) return Uncertain_Result
    is
-      M              : constant Du.Measured_Array := [W1, W2, Angle];
-      Plain          : constant Result :=
+      M                    : constant Du.Measured_Array := [W1, W2, Angle];
+      Plain                : constant Result :=
         Strips_Common_Edge (W1.Value, W2.Value, Angle.Value);
       V, A, Cs, Sn, Dv, Cc : Du.Dual;
    begin
@@ -145,8 +145,9 @@ is
    function Parallel_Strips_Offset
      (W1, W2, S, H : Measured) return Uncertain_Result
    is
-      M              : constant Du.Measured_Array := [W1, W2, S, H];
-      Plain          : constant Result :=
+      M                                : constant Du.Measured_Array :=
+        [W1, W2, S, H];
+      Plain                            : constant Result :=
         Parallel_Strips_Offset (W1.Value, W2.Value, S.Value, H.Value);
       Dw1, Dw2, Ds, Dh, Cross, Uncross : Du.Dual;
    begin

@@ -187,8 +187,7 @@ is
       return
         (One / (Real (Four_64) * Pi))
         * Du.Arctan
-            ((Xh * Yh)
-             / Du.Sqrt ((Du.Const (One) + Xh * Xh) + Yh * Yh));
+            ((Xh * Yh) / Du.Sqrt ((Du.Const (One) + Xh * Xh) + Yh * Yh));
    end Corner_D;
 
    function Sphere_To_Coaxial_Disk (R, H : Measured) return Uncertain_Result is
@@ -233,8 +232,9 @@ is
    function Sphere_To_Parallel_Rectangle_Offset
      (X0, X1, Y0, Y1, H : Measured) return Uncertain_Result
    is
-      M     : constant Du.Measured_Array := [X0, X1, Y0, Y1, H];
-      Plain : constant Result :=
+      M                      : constant Du.Measured_Array :=
+        [X0, X1, Y0, Y1, H];
+      Plain                  : constant Result :=
         Sphere_To_Parallel_Rectangle_Offset
           (X0.Value, X1.Value, Y0.Value, Y1.Value, H.Value);
       Dx0, Dx1, Dy0, Dy1, Dh : Du.Dual;
@@ -265,8 +265,8 @@ is
    function Sphere_To_Coaxial_Annulus
      (R_Inner, R_Outer, H : Measured) return Uncertain_Result
    is
-      M      : constant Du.Measured_Array := [R_Inner, R_Outer, H];
-      Plain  : constant Result :=
+      M                  : constant Du.Measured_Array := [R_Inner, R_Outer, H];
+      Plain              : constant Result :=
         Sphere_To_Coaxial_Annulus (R_Inner.Value, R_Outer.Value, H.Value);
       Ri, Ro, Dh, Si, So : Du.Dual;
    begin

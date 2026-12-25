@@ -105,10 +105,10 @@ is
    use type Du.Dual;
 
    function Parallel_Rectangles (A, B, C : Measured) return Uncertain_Result is
-      M     : constant Du.Measured_Array := [A, B, C];
-      Plain : constant Result :=
+      M                              : constant Du.Measured_Array := [A, B, C];
+      Plain                          : constant Result :=
         Parallel_Rectangles (A.Value, B.Value, C.Value);
-      One_D : constant Du.Dual := Du.Const (One);
+      One_D                          : constant Du.Dual := Du.Const (One);
       X, Y, P, Q, Sx, Sy, Lg, T2, T3 : Du.Dual;
    begin
       if not Du.Can_Propagate (M, Plain) then
@@ -135,10 +135,12 @@ is
    function Perpendicular_Rectangles
      (W, H, L : Measured) return Uncertain_Result
    is
-      M     : constant Du.Measured_Array := [W, H, L];
-      Plain : constant Result :=
+      M                                                 :
+        constant Du.Measured_Array := [W, H, L];
+      Plain                                             : constant Result :=
         Perpendicular_Rectangles (W.Value, H.Value, L.Value);
-      One_D : constant Du.Dual := Du.Const (One);
+      One_D                                             : constant Du.Dual :=
+        Du.Const (One);
       X, Y, Xx, Yy, R2, R, J, S, Ln_A, Ln_B, Ln_C, Lsum : Du.Dual;
    begin
       if not Du.Can_Propagate (M, Plain) then

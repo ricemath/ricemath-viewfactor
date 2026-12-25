@@ -253,18 +253,15 @@ is
       Q := Du.Var (R.Value, 1) / Du.Var (D.Value, 2);
       return
         Du.Propagate
-          (Plain,
-           Q * Q,
-           M,
-           [(Zero, D.Value), (R.Value, Max)],
-           "r,d");
+          (Plain, Q * Q, M, [(Zero, D.Value), (R.Value, Max)], "r,d");
    end Element_To_Sphere;
 
    function Element_To_Perpendicular_Rectangle_Offset
      (D, Y0, Y1, Z0, Z1 : Measured) return Uncertain_Result
    is
-      M     : constant Du.Measured_Array := [D, Y0, Y1, Z0, Z1];
-      Plain : constant Result :=
+      M                      : constant Du.Measured_Array :=
+        [D, Y0, Y1, Z0, Z1];
+      Plain                  : constant Result :=
         Element_To_Perpendicular_Rectangle_Offset
           (D.Value, Y0.Value, Y1.Value, Z0.Value, Z1.Value);
       Dd, Dy0, Dy1, Dz0, Dz1 : Du.Dual;
