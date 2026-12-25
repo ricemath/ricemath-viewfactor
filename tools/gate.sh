@@ -658,6 +658,22 @@ step "COBOL: generated copybooks, uncertain table test, examples and the page"
 require_tool cobc
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
 bash tools/cobol_uncertain.sh
+cobol_tmp=$(mktemp -d)
+python3 -I cobol/gen.py --cases-data "$cobol_tmp/data-cases.bin"
+cobc -x -free -fstatic-call -Icobol/copy -o "$cobol_tmp/test-data" cobol/test/test-data.cob \
+  target/release/libricemath_viewfactor_capi.a -lm -ldl -lpthread
+"$cobol_tmp/test-data" "$cobol_tmp/data-cases.bin" || fail "COBOL: test-data replay failed"
+cobc -x -free -fstatic-call -Icobol/copy -o "$cobol_tmp/offset" cobol/example/offset.cob \
+  target/release/libricemath_viewfactor_capi.a -lm -ldl -lpthread
+"$cobol_tmp/offset" > "$cobol_tmp/offset.out"
+python3 -I - cobol/README.md cobol/example/offset.cob "$cobol_tmp/offset.out" <<'OFFSET_PAGE' \
+  || fail "COBOL: the page differs from the offset example or its output"
+import sys
+page, code, out = (open(p, encoding="utf-8").read() for p in sys.argv[1:])
+if f"```cobol\n{code}```" not in page or f"```text\n{out}```" not in page:
+    sys.exit(1)
+OFFSET_PAGE
+python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1])' "$cobol_tmp"
 
 . ada/gate.sh
 

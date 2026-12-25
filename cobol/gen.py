@@ -3,6 +3,11 @@
 python3 -I cobol/gen.py --check          compare cobol/test/dispatch.cpy with the header
 python3 -I cobol/gen.py --write          write cobol/test/dispatch.cpy
 python3 -I cobol/gen.py --cases OUT      write the binary case file (fixtures of tests/fixtures)
+python3 -I cobol/gen.py --cases-data OUT write the case file of the three functions of tests/data
+Record of that file (376 bytes, little endian): name 40 bytes, kind (int64: 0 none, 1 InvalidInput,
+2 NoValue), n (int64), work_len, q_len, f_len, area_len, emissivity_len, eb_len (int64), f 16
+doubles, area 4, emissivity 4, eb 4, expected q 4, scale, k. A rectangle pair or a triangle uses
+the first 9 doubles of f and the length n for the count of numbers.
 Record of the case file (176 bytes, little endian): name 40 bytes, number of arguments (int64),
 error kind (int64: 0 none, 1 InvalidInput, 2 NoValue), 9 doubles, expected value, scale, k.
 """
@@ -11,6 +16,7 @@ import re
 import struct
 import sys
 from collections.abc import Iterator
+from itertools import chain
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,6 +94,66 @@ def cases(path: Path) -> int:
     return n
 
 
+DATA_FUNCTIONS = {
+    "perpendicular_rectangles_offset": "perp_offset.tsv",
+    "sphere_to_triangle": "sphere_offset.tsv",
+    "gray_enclosure_heat_flows": "gray_network.tsv",
+}
+
+
+def numbers(text: str) -> list[float]:
+    """Parse a comma list (or one number) of a data file; an empty text is an empty list."""
+    return [float(x) for x in text.split(",")] if text else []
+
+
+def data_rows() -> Iterator[bytes]:
+    """Yield one packed record for each row of the three functions in tests/data (f64 files)."""
+    for name, fname in DATA_FUNCTIONS.items():
+        cols = None
+        for line in (ROOT / "tests/data" / fname).read_text().splitlines():
+            if line.startswith("#"):
+                continue
+            f = line.split("\t")
+            if cols is None:
+                cols = f
+                continue
+            d = dict(zip(cols, f, strict=False))
+            if d["function"] != name:
+                continue
+            err = d["error"]
+            kind = 0 if err == "-" else (2 if err == "NoValue" else 1)
+            lens = [0] * 6
+            arrays = [[0.0] * n for n in (16, 4, 4, 4, 4)]
+            n = 0
+            if name == "gray_enclosure_heat_flows":
+                n = int(d["n"])
+                texts = [d[c] for c in ("f", "area", "emissivity", "eb")]
+                vals = [numbers(t) for t in texts]
+                lens = [int(d["work"]), int(d["q"]), *(len(v) for v in vals)]
+                for i, v in enumerate(vals):
+                    arrays[i][: len(v)] = v
+                if kind == 0:
+                    arrays[4][: len(numbers(d["o"]))] = numbers(d["o"])
+            else:
+                args = [float(d[c]) for c in cols if re.fullmatch(r"a\d", c) and d[c] != "-"]
+                n = len(args)
+                arrays[0][:n] = args
+                if kind == 0:
+                    arrays[4][0] = float(d["o"])
+            scale = float(d["scale"]) if kind == 0 else 0.0
+            k = float(d["k"]) if kind == 0 else 0.0
+            flat = list(chain.from_iterable(arrays))
+            yield struct.pack("<40s8q32d2d", name.encode().ljust(40), kind, n, *lens, *flat,
+                              scale, k)
+
+
+def data_cases(path: Path) -> int:
+    """Write the case file of tests/data; return the number of records."""
+    records = list(data_rows())
+    path.write_bytes(b"".join(records))
+    return len(records)
+
+
 def main() -> int:
     """Run the mode named on the command line."""
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -99,6 +165,8 @@ def main() -> int:
             return 1
     elif mode == "--cases":
         print(cases(Path(sys.argv[2])), "cases")
+    elif mode == "--cases-data":
+        print(data_cases(Path(sys.argv[2])), "cases")
     else:
         print(__doc__, file=sys.stderr)
         return 2

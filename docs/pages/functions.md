@@ -227,6 +227,16 @@ Flat four-sided surfaces.
 **More detail:** Rectangle 1 is w by l and rectangle 2 is h by l, and they share the edge of length l at a right angle. With W = w/l and H = h/l, the formula has [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) terms and a logarithm. The code writes them in forms that avoid [cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation). For a long common edge (small W and H) the result tends to the 2D value (w + h - sqrt(w^2 + h^2)) / (2 w), which [strips_common_edge](#strips_common_edge) gives at a right angle. Two unit squares give 0.200043776075403. If you swap w and h you get the reverse direction.  
 **How it fits:** Use [parallel_rectangles](#parallel_rectangles) for rectangles in parallel planes. Use [reciprocity](#reciprocity) with the areas w l and h l to get the other direction. Use [element_to_perpendicular_rectangle](#element_to_perpendicular_rectangle) for a small patch.
 
+### perpendicular_rectangles_offset
+
+**In plain words:** How much of the radiation that leaves one rectangle lands on another rectangle in a plane at a right angle? The rectangles can have different sizes and positions.
+
+**Inputs:** `r1` (`Rect`, lengths in one unit): First rectangle, given by the corners `x0`, `x1`, `y0`, `y1`. All four are finite, with `x0 < x1` and `y0 < y1`. `r2` (`Rect`): Second rectangle, with the same rules as `r1`. For `r1 = r2 = (0, 1, 0, 1)` the result is 0.200044 (COBOL: `0.200044`, status 0).  
+**Result:** The view factor: a number from 0 to 1 with no unit.  
+**Uncertain form:** None. The core has no uncertain form for this function, so there is no `_u` call and no COBOL record with a standard deviation.  
+**It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
+**Method:** It sums a corner function over the corners of the two rectangles with alternating signs.
+
 ## Spheres
 
 Balls, and a ball that sits inside a larger ball.
@@ -266,6 +276,16 @@ Balls, and a ball that sits inside a larger ball.
 **Method:** It is the ratio of the two areas: the square of the inner radius over the square of the outer radius.  
 **More detail:** The inner sphere sees only the outer sphere, so its view factor to the outer sphere is 1. [reciprocity](https://en.wikipedia.org/wiki/View_factor) with the sphere areas then gives F = (r_inner / r_outer)^2 for the other direction. The code computes t = r_inner / r_outer and then t * t. The rest of the outer sphere's view, 1 - F, lands on the outer sphere itself. Radii 1 and 2 give 0.25.  
 **How it fits:** Use [reciprocity](#reciprocity) for other area pairs and [summation_remainder](#summation_remainder) for the share that is left. Use [concentric_cylinders](#concentric_cylinders) for long pipes.
+
+### sphere_to_triangle
+
+**In plain words:** How much of the radiation that leaves a ball lands on a flat triangle? Give the three corners relative to the ball centre.
+
+**Inputs:** `p0`, `p1`, `p2` (length, one unit): the three corners `x`, `y`, `z`, all finite and not on one line. For the corners (2, 0, 0), (2, 1, 0), (2, 0, 1) the result is 0.008860.  
+**Result:** The view factor: a number from 0 to 1 with no unit.  
+**Uncertain form:** None. The core has no uncertain form for this function, so there is no `_u` call and no COBOL record with a standard deviation.  
+**It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
+**Method:** It uses the solid angle of a triangle (the formula of Van Oosterom and Strackee).
 
 ## Strips and tubes (2D)
 
@@ -446,6 +466,17 @@ Rules that link the view factors of one closed space. They help when you know so
 **Method:** It uses the summation rule: all view factors from one surface in a closed space add up to 1.  
 **More detail:** All the view factors from one surface of a closed space add up to 1. This function adds the known values and returns 1 minus that sum. Include the surface itself when it is curved inward. An empty list gives 1. A result that is below 0 by no more than rounding error is set to exactly 0. The list [0.5, 0.25] gives 0.25.  
 **How it fits:** Use it after you have found all but one view factor of a surface. Use [reciprocity](#reciprocity) when you know the reverse direction instead.
+
+### gray_enclosure_heat_flows
+
+**In plain words:** How much net heat leaves each wall of a closed space? Give the view factors, areas, surface properties and radiation powers of all walls.
+
+**Inputs:** `n` (count): number of surfaces. `f` (no unit): the n by n view factors, row by row, each row sums to 1 within 2^-10. `area` (area): n values greater than 0. `emissivity` (no unit): n values greater than 0 and at most 1. `eb` (power for each area): n values, 0 or more. `work` (scratch, at least n*(n+1) values) and `q` (room for n values).  
+**Result:** The net heat flow out of each surface, written into `q`, in area unit times the unit of `eb`. A positive value means that the surface loses heat. For two surfaces with `f = [0, 1, 1, 0]`, areas 1 and 1, emissivities 0.8 and 0.8 and `eb` 5.67 and 0.567 the result is 3.402 and -3.402.  
+**Uncertain form:** None. The core has no uncertain form for this function, so there is no `_u` call and no COBOL record with a standard deviation.  
+**It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when a pivot is zero or the result is not a finite number.  
+**Method:** It solves the radiosity equations by Gaussian elimination with partial pivoting.  
+**Not in every language:** the Ada page names it as missing; COBOL, C and the other languages with a C binding have it.
 
 ## Batch functions
 
