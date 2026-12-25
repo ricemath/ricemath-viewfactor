@@ -172,6 +172,25 @@ def par_off(*v: Num) -> Num:
     return total / (2 * mp.pi) / ((v[1] - v[0]) * (v[3] - v[2]))
 
 
+def perp_off(*v: Num) -> Num:
+    """Perpendicular rectangles, 16-corner sum of the corner primitive; r1 (x0 x1 y0 y1), r2."""
+
+    def h(x: Num, z: Num, d: Num) -> Num:
+        r = mp.sqrt(x * x + z * z)
+        q = r * r + d * d
+        if q == 0:
+            return Num(0)
+        return (d * d - r * r) / 4 * mp.log(q) + (r * d * mp.atan(d / r) if r else 0)
+
+    total = 0
+    for i, xi in enumerate(v[0:2]):
+        for j, yj in enumerate(v[2:4]):
+            for k, zk in enumerate(v[4:6]):
+                for m, vm in enumerate(v[6:8]):
+                    total += (-1) ** (i + j + k + m) * h(xi, zk, vm - yj)
+    return total / (2 * mp.pi) / ((v[1] - v[0]) * (v[3] - v[2]))
+
+
 def rerad(e1: Num, e2: Num, a1: Num, a2: Num, f12: Num) -> Num:
     """Gray exchange with one re-radiating surface (space conductance, normalized by a1)."""
     f21 = f12 * a1 / a2
@@ -317,6 +336,15 @@ CASES: list[tuple[str, Callable[..., Num], list[list[float]]]] = [
         "parallel_rectangles_offset",
         par_off,
         [[0, 1, 0, 1, 0.5, 1.5, -0.5, 1, 1], [-1, 1, 0, 2, 0.5, 2, 0.5, 1.5, 1.3]],
+    ),
+    (
+        "perpendicular_rectangles_offset",
+        perp_off,
+        [
+            [0.5, 1.5, 0, 1, 0.25, 1, -0.5, 1.5],
+            [0, 1, 0, 1, 0, 1, 0, 1],
+            [0.2, 0.9, -1, 0.5, 0.6, 2, 0.1, 1.2],
+        ],
     ),
     ("reciprocity", lambda f, a, b: f * a / b, [[0.3, 1, 2], [0.5, 2, 3]]),
     ("two_surface_exchange", two_surf, [[0.8, 0.6, 1, 2, 0.4], [0.5, 0.9, 2, 3, 0.7]]),

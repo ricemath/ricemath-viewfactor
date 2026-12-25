@@ -394,6 +394,7 @@ fn replay_row(name: &str, x: &[f64], u: &[f64]) -> (Vec<f64>, f64) {
         "parallel_rectangles" => go!(parallel_rectangles_propagate, 3),
         "perpendicular_rectangles" => go!(perpendicular_rectangles_propagate, 3),
         "parallel_rectangles_offset" => go!(parallel_rectangles_offset_propagate, 9),
+        "perpendicular_rectangles_offset" => go!(perpendicular_rectangles_offset_propagate, 8),
         "reciprocity" => go!(reciprocity_propagate, 3),
         "two_surface_exchange" => go!(two_surface_exchange_propagate, 5),
         "reradiating_exchange" => go!(reradiating_exchange_propagate, 5),
