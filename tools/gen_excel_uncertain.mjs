@@ -20,7 +20,7 @@ for (const m of source.matchAll(
     .map((a) => (a[1] === "shields" ? "c" : a[2] === "number" ? "m" : "l"))
     .join("");
   const reg = kinds.replace(/c/g, "I") + kinds.replace(/c/g, "").replace(/l/g, "Q").replace(/m/g, "B");
-  const shape = kinds === "llm" ? "LLM" : kinds === "mmmc" ? "MMMC" : `M${String(kinds.length)}`;
+  const shape = kinds === "llm" ? "LLM" : kinds === "ll" ? "LL" : kinds === "mmmc" ? "MMMC" : `M${String(kinds.length)}`;
   xllRows.push(
     `UDFU(${m[1]}, ${m[1].toUpperCase()}_U, ${reg.replace(/m/g, "B").replace(/l/g, "Q")}, ${shape}, "${m[1].replace(/_/g, " ")} with standard deviations. Inputs, then one std_dev for each input. Result: value, std_dev, note.")`,
   );

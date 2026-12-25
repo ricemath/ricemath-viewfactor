@@ -28,7 +28,7 @@ module ricemath_viewfactor_uncertain
       plain_plane_to_tube_row => rm_viewfactor_plane_to_tube_row, &
       plain_strip_to_cylinder => rm_viewfactor_strip_to_cylinder, &
       plain_element_to_parallel_rectangle => rm_viewfactor_element_to_parallel_rectangle, &
-      plain_element_to_perpendicular_rectangle => rm_viewfactor_element_to_perpendicular_rectangle, plain_element_to_coaxial_disk => rm_viewfactor_element_to_coaxial_disk, plain_element_to_sphere => rm_viewfactor_element_to_sphere, plain_parallel_rectangles_offset => rm_viewfactor_parallel_rectangles_offset, plain_coaxial_cylinders_outer_to_inner => rm_viewfactor_coaxial_cylinders_outer_to_inner, plain_coaxial_cylinders_inner_to_outer => rm_viewfactor_coaxial_cylinders_inner_to_outer, plain_coaxial_cylinders_outer_to_self => rm_viewfactor_coaxial_cylinders_outer_to_self, plain_coaxial_cylinders_outer_to_end => rm_viewfactor_coaxial_cylinders_outer_to_end, plain_annulus_to_coaxial_disk => rm_viewfactor_annulus_to_coaxial_disk, plain_annulus_to_coaxial_annulus => rm_viewfactor_annulus_to_coaxial_annulus, plain_element_to_parallel_rectangle_offset => rm_viewfactor_element_to_parallel_rectangle_offset, plain_element_to_perpendicular_rectangle_offset => rm_viewfactor_element_to_perpendicular_rectangle_offset, plain_element_to_parallel_disk_offset => rm_viewfactor_element_to_parallel_disk_offset, plain_element_to_parallel_annulus_offset => rm_viewfactor_element_to_parallel_annulus_offset, plain_two_surface_exchange => rm_viewfactor_two_surface_exchange, plain_reradiating_exchange => rm_viewfactor_reradiating_exchange, plain_sphere_to_parallel_rectangle_offset => rm_viewfactor_sphere_to_parallel_rectangle_offset, plain_sphere_to_coaxial_annulus => rm_viewfactor_sphere_to_coaxial_annulus, plain_parallel_cylinders_unequal => rm_viewfactor_parallel_cylinders_unequal, plain_cone_lateral_to_base => rm_viewfactor_cone_lateral_to_base, plain_cone_lateral_to_lateral => rm_viewfactor_cone_lateral_to_lateral, plain_frustum_end_to_lateral => rm_viewfactor_frustum_end_to_lateral, plain_frustum_lateral_to_end => rm_viewfactor_frustum_lateral_to_end, plain_frustum_lateral_to_lateral => rm_viewfactor_frustum_lateral_to_lateral, plain_shielded_plates_exchange => rm_viewfactor_shielded_plates_exchange
+      plain_element_to_perpendicular_rectangle => rm_viewfactor_element_to_perpendicular_rectangle, plain_element_to_coaxial_disk => rm_viewfactor_element_to_coaxial_disk, plain_element_to_sphere => rm_viewfactor_element_to_sphere, plain_parallel_rectangles_offset => rm_viewfactor_parallel_rectangles_offset, plain_coaxial_cylinders_outer_to_inner => rm_viewfactor_coaxial_cylinders_outer_to_inner, plain_coaxial_cylinders_inner_to_outer => rm_viewfactor_coaxial_cylinders_inner_to_outer, plain_coaxial_cylinders_outer_to_self => rm_viewfactor_coaxial_cylinders_outer_to_self, plain_coaxial_cylinders_outer_to_end => rm_viewfactor_coaxial_cylinders_outer_to_end, plain_annulus_to_coaxial_disk => rm_viewfactor_annulus_to_coaxial_disk, plain_annulus_to_coaxial_annulus => rm_viewfactor_annulus_to_coaxial_annulus, plain_element_to_parallel_rectangle_offset => rm_viewfactor_element_to_parallel_rectangle_offset, plain_element_to_perpendicular_rectangle_offset => rm_viewfactor_element_to_perpendicular_rectangle_offset, plain_element_to_parallel_disk_offset => rm_viewfactor_element_to_parallel_disk_offset, plain_element_to_parallel_annulus_offset => rm_viewfactor_element_to_parallel_annulus_offset, plain_perpendicular_rectangles_offset => rm_viewfactor_perpendicular_rectangles_offset, plain_two_surface_exchange => rm_viewfactor_two_surface_exchange, plain_reradiating_exchange => rm_viewfactor_reradiating_exchange, plain_sphere_to_parallel_rectangle_offset => rm_viewfactor_sphere_to_parallel_rectangle_offset, plain_sphere_to_coaxial_annulus => rm_viewfactor_sphere_to_coaxial_annulus, plain_parallel_cylinders_unequal => rm_viewfactor_parallel_cylinders_unequal, plain_cone_lateral_to_base => rm_viewfactor_cone_lateral_to_base, plain_cone_lateral_to_lateral => rm_viewfactor_cone_lateral_to_lateral, plain_frustum_end_to_lateral => rm_viewfactor_frustum_end_to_lateral, plain_frustum_lateral_to_end => rm_viewfactor_frustum_lateral_to_end, plain_frustum_lateral_to_lateral => rm_viewfactor_frustum_lateral_to_lateral, plain_shielded_plates_exchange => rm_viewfactor_shielded_plates_exchange
   implicit none
   private :: c_note_text, c_strlen, corr_pointer
   private :: reciprocity_u, c_reciprocity, plain_reciprocity, parallel_rectangles_u, &
@@ -69,19 +69,20 @@ module ricemath_viewfactor_uncertain
       plain_element_to_perpendicular_rectangle_offset, element_to_parallel_disk_offset_u, &
       c_element_to_parallel_disk_offset, plain_element_to_parallel_disk_offset, &
       element_to_parallel_annulus_offset_u, c_element_to_parallel_annulus_offset, &
-      plain_element_to_parallel_annulus_offset, two_surface_exchange_u, c_two_surface_exchange, &
-      plain_two_surface_exchange, reradiating_exchange_u, c_reradiating_exchange, &
-      plain_reradiating_exchange, sphere_to_parallel_rectangle_offset_u, &
-      c_sphere_to_parallel_rectangle_offset, plain_sphere_to_parallel_rectangle_offset, &
-      sphere_to_coaxial_annulus_u, c_sphere_to_coaxial_annulus, plain_sphere_to_coaxial_annulus, &
-      parallel_cylinders_unequal_u, c_parallel_cylinders_unequal, &
-      plain_parallel_cylinders_unequal, cone_lateral_to_base_u, c_cone_lateral_to_base, &
-      plain_cone_lateral_to_base, cone_lateral_to_lateral_u, c_cone_lateral_to_lateral, &
-      plain_cone_lateral_to_lateral, frustum_end_to_lateral_u, c_frustum_end_to_lateral, &
-      plain_frustum_end_to_lateral, frustum_lateral_to_end_u, c_frustum_lateral_to_end, &
-      plain_frustum_lateral_to_end, frustum_lateral_to_lateral_u, c_frustum_lateral_to_lateral, &
-      plain_frustum_lateral_to_lateral, shielded_plates_exchange_u, c_shielded_plates_exchange, &
-      plain_shielded_plates_exchange
+      plain_element_to_parallel_annulus_offset, perpendicular_rectangles_offset_u, &
+      c_perpendicular_rectangles_offset, plain_perpendicular_rectangles_offset, &
+      two_surface_exchange_u, c_two_surface_exchange, plain_two_surface_exchange, &
+      reradiating_exchange_u, c_reradiating_exchange, plain_reradiating_exchange, &
+      sphere_to_parallel_rectangle_offset_u, c_sphere_to_parallel_rectangle_offset, &
+      plain_sphere_to_parallel_rectangle_offset, sphere_to_coaxial_annulus_u, &
+      c_sphere_to_coaxial_annulus, plain_sphere_to_coaxial_annulus, parallel_cylinders_unequal_u, &
+      c_parallel_cylinders_unequal, plain_parallel_cylinders_unequal, cone_lateral_to_base_u, &
+      c_cone_lateral_to_base, plain_cone_lateral_to_base, cone_lateral_to_lateral_u, &
+      c_cone_lateral_to_lateral, plain_cone_lateral_to_lateral, frustum_end_to_lateral_u, &
+      c_frustum_end_to_lateral, plain_frustum_end_to_lateral, frustum_lateral_to_end_u, &
+      c_frustum_lateral_to_end, plain_frustum_lateral_to_end, frustum_lateral_to_lateral_u, &
+      c_frustum_lateral_to_lateral, plain_frustum_lateral_to_lateral, shielded_plates_exchange_u, &
+      c_shielded_plates_exchange, plain_shielded_plates_exchange
 
   integer(c_int32_t), parameter :: RM_VIEWFACTOR_NOTE_NEAR_LIMIT = 1
   integer(c_int32_t), parameter :: RM_VIEWFACTOR_NOTE_UNAVAILABLE = 2
@@ -507,6 +508,17 @@ module ricemath_viewfactor_uncertain
       integer(c_int32_t) :: code
     end function c_element_to_parallel_annulus_offset
 
+    function c_perpendicular_rectangles_offset(value, std_dev, corr, ov, os, note, grad, detail) &
+        bind(c, name='rm_viewfactor_perpendicular_rectangles_offset_propagate') result(code)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: ov, os, grad(*)
+      integer(c_int32_t), intent(inout) :: note
+      type(rm_viewfactor_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_perpendicular_rectangles_offset
+
     function c_two_surface_exchange(value, std_dev, corr, ov, os, note, grad, detail) &
         bind(c, name='rm_viewfactor_two_surface_exchange_propagate') result(code)
       import
@@ -806,6 +818,11 @@ module ricemath_viewfactor_uncertain
     procedure :: plain_element_to_parallel_annulus_offset
     module procedure element_to_parallel_annulus_offset_u
   end interface rm_viewfactor_element_to_parallel_annulus_offset
+
+  interface rm_viewfactor_perpendicular_rectangles_offset
+    procedure :: plain_perpendicular_rectangles_offset
+    module procedure perpendicular_rectangles_offset_u
+  end interface rm_viewfactor_perpendicular_rectangles_offset
 
   interface rm_viewfactor_two_surface_exchange
     procedure :: plain_two_surface_exchange
@@ -1626,6 +1643,28 @@ contains
         utmp_%note, utmp_%gradient, detail)
     if (code == 0) out = utmp_
   end function element_to_parallel_annulus_offset_u
+
+  function perpendicular_rectangles_offset_u(r1, r2, out, detail, corr) result(code)
+    type(measured_rect), intent(in) :: r1, r2
+    type(measured_out), intent(inout) :: out
+    type(rm_viewfactor_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: code
+    type(measured_out) :: utmp_
+    real(c_double) :: uv_(8), us_(8)
+    real(c_double), target :: uflat_(64)
+    type(c_ptr) :: ucp_
+    uv_ = [r1%x0%value, r1%x1%value, r1%y0%value, r1%y1%value, r2%x0%value, r2%x1%value, &
+        r2%y0%value, r2%y1%value]
+    us_ = [r1%x0%std_dev, r1%x1%std_dev, r1%y0%std_dev, r1%y1%std_dev, r2%x0%std_dev, &
+        r2%x1%std_dev, r2%y0%std_dev, r2%y1%std_dev]
+    allocate (utmp_%gradient(8))
+    code = corr_pointer(8, uflat_, ucp_, corr, detail)
+    if (code /= 0) return
+    code = c_perpendicular_rectangles_offset(uv_, us_, ucp_, utmp_%value, utmp_%std_dev, &
+        utmp_%note, utmp_%gradient, detail)
+    if (code == 0) out = utmp_
+  end function perpendicular_rectangles_offset_u
 
   function two_surface_exchange_u(e1, e2, a1, a2, f12, out, detail, corr) result(code)
     type(measured), intent(in) :: e1, e2, a1, a2, f12

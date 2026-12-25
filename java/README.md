@@ -768,6 +768,10 @@ The section Numbers with an uncertainty above shows the first steps. A caller wh
 
 **In plain words:** The lower-level form of `parallelRectanglesOffset` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r1_x0`, `r1_x1`, `r1_y0`, `r1_y1`, `r2_x0`, `r2_x1`, `r2_y0`, `r2_y1`, `z`) and a row-major correlation matrix, or `null` for the identity.
 
+### perpendicularRectanglesOffsetPropagate
+
+**In plain words:** The lower-level form of `perpendicularRectanglesOffset` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `r1_x0`, `r1_x1`, `r1_y0`, `r1_y1`, `r2_x0`, `r2_x1`, `r2_y0`, `r2_y1`) and a row-major correlation matrix, or `null` for the identity.
+
 ### shieldedPlatesExchangePropagate
 
 **In plain words:** The lower-level form of `shieldedPlatesExchange` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `e1`, `e2`, `e_shield`) and a row-major correlation matrix, or `null` for the identity. The count `shields` follows the matrix; it has no uncertainty.

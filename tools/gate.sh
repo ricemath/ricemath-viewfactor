@@ -430,6 +430,8 @@ step "C library: header is generated (tools/gen_capi.py --check)"
 python3 -I tools/gen_capi.py --check
 step "C library: propagate header is generated (tools/gen_capi_propagate.py --check)"
 python3 -I tools/gen_capi_propagate.py --check
+step "C library: each in-scope function of docs/uncertainty-scope.md has _u and _propagate forms"
+python3 -I tools/check_uncertainty_scope.py
 step "C library: measured exports are generated (tools/gen_capi_measured.py --check)"
 python3 -I tools/gen_capi_measured.py --check
 # The generator writes plain Rust text; the committed file is that text after rustfmt.

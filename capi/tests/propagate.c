@@ -129,6 +129,12 @@ static outcome run_name(const char *name, const double *x, const double *u) {
     o.code = rm_viewfactor_parallel_rectangles_offset_propagate(x, u, NULL, &o.value, &o.std_dev, &o.note,
                                                                 o.grad, NULL);
     o.plain_code = rm_viewfactor_parallel_rectangles_offset(&r1, &r2, x[8], &o.plain, NULL);
+  } else if (strcmp(name, "perpendicular_rectangles_offset") == 0) {
+    rm_viewfactor_rect r1 = {x[0], x[1], x[2], x[3]};
+    rm_viewfactor_rect r2 = {x[4], x[5], x[6], x[7]};
+    o.code = rm_viewfactor_perpendicular_rectangles_offset_propagate(x, u, NULL, &o.value, &o.std_dev,
+                                                                     &o.note, o.grad, NULL);
+    o.plain_code = rm_viewfactor_perpendicular_rectangles_offset(&r1, &r2, &o.plain, NULL);
   } else if (strcmp(name, "shielded_plates_exchange") == 0) {
     o.code = rm_viewfactor_shielded_plates_exchange_propagate(x, u, NULL, 2, &o.value, &o.std_dev, &o.note,
                                                               o.grad, NULL);
