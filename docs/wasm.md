@@ -44,7 +44,7 @@ Exports (all names start with `rm_viewfactor_wasm_`):
 | `call_f32(function) -> i32` | Same, but each argument is rounded to f32 first. |
 | `result_ptr() -> u32`, `result_len() -> u32` | Address and length (f64 values) of the result list. |
 | `error_ptr() -> u32` | Address of the detail record of the last call. |
-| `function_count() -> u32` | Number of functions (50). |
+| `function_count() -> u32` | Number of functions (51). |
 | `function_name(function) -> u32` | Address of the NUL-terminated name; 0 for an unknown number. |
 | `status_name(status) -> u32` | Address of the NUL-terminated status name. |
 | `version() -> u32` | Address of the NUL-terminated version text. |
@@ -63,7 +63,7 @@ core error; 100 (`bad_call`) is a wrong argument count, an unknown function numb
 later part adds, or a list above 16777216 values. After a status other than 0 the result list is empty.
 
 Function numbers: 0 to 25 follow the C export order of `capi/src/lib.rs`; 26 to 44 are core functions
-without a C export yet, in module order. All 50 numbers are called. A number above 49 gives status 100.
+without a C export yet, in module order. All 51 numbers are called (number 50 is the polygon function, see Polygon view factor). A number above 50 gives status 100.
 
 | No. | Function | Arguments | Result |
 | --- | --- | --- | --- |
@@ -150,6 +150,18 @@ try {
   if (e instanceof ViewfactorError) console.log(e.status, e.code, e.input);
 }
 ```
+
+## Polygon view factor
+
+`polygonViewFactor(a, b, options)` gives the view factor between two flat polygons in any position, by
+contour integration. It is a member of `f64` and of `f32`. Nothing between the two polygons is taken into
+account.
+
+- **Inputs:** `a` and `b` are arrays of corner points `[x, y, z]` in order, in one length unit. The front side is the side from which the corners run counterclockwise. `options` is optional: `flatTol`, `relTol`, `maxDepth` (1 to 48) and `maxLeaves`. The defaults are 1e-8, 1e-10, 40 and 2048 (`f32`: 1e-4, 1e-5, 40 and 2048).
+- **Result:** a frozen object with `fAb` (from `a` to `b`), `fBa`, `areaA`, `areaB` (square of the length unit) and `errorEstimate` (absolute, for `fAb`). The view factors have no unit.
+- **Errors:** `ViewfactorError` with code `invalid_input` and the input `a`, `b` or `options` for fewer than 3 corners, a value that is not finite, no area, a polygon that is not flat, or a non-convex polygon that crosses the plane of the other. Code `no_value` marks a sum that is not finite. Code `bad_call` marks an argument that is not an array.
+- **Module:** the function has number 50 in the module. The call takes `n_a`, `n_b`, the four options, then the `3 n_a` and `3 n_b` coordinates, and gives five numbers. It has no uncertain form (`call_u` gives status 100). `polygon_work_len` has no export: the module makes the work memory.
+- **Example:** two unit squares at distance 1 that face each other, `f64.polygonViewFactor([[0,0,0],[1,0,0],[1,1,0],[0,1,0]], [[0,0,1],[0,1,1],[1,1,1],[1,0,1]]).fAb`, give 0.19982489569838738. `wasm/tests/polygon.mjs` checks this call and the 22 rows of `tests/fixtures/polygon.tsv`; the gate runs it.
 
 ## Use from Node
 
