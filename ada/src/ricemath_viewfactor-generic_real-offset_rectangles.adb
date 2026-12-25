@@ -105,6 +105,7 @@ is
    package Du is new Ricemath_Viewfactor.Generic_Real.Duals;
    use type Du.Dual;
 
+   function Corner_D (X, Y : Du.Dual) return Du.Dual;
    function Corner_D (X, Y : Du.Dual) return Du.Dual is
       O  : constant Du.Dual := Du.Const (One);
       Hy : constant Du.Dual := Du.Sqrt (Y * Y + O);

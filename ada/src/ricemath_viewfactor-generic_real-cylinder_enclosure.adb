@@ -202,6 +202,9 @@ is
 
    function Coaxial_Uncertain
      (R_Inner, R_Outer, L : Measured; Which : Positive)
+      return Uncertain_Result;
+   function Coaxial_Uncertain
+     (R_Inner, R_Outer, L : Measured; Which : Positive)
       return Uncertain_Result
    is
       M     : constant Du.Measured_Array := [R_Inner, R_Outer, L];

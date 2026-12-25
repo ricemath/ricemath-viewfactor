@@ -218,6 +218,7 @@ is
         / (Two * Pi);
    end Rect_Perpendicular;
 
+   function Signed_Corner_P (A, B, C : Du.Dual) return Du.Dual;
    function Signed_Corner_P (A, B, C : Du.Dual) return Du.Dual
    is (Rect_Perpendicular (Sign (A.V) * A, B, C) * Du.Const (Sign (A.V)));
 

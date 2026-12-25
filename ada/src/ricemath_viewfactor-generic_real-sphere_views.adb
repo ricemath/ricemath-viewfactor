@@ -179,6 +179,7 @@ is
       end;
    end Concentric_Spheres;
 
+   function Corner_D (X, Y, H : Du.Dual) return Du.Dual;
    function Corner_D (X, Y, H : Du.Dual) return Du.Dual is
       Xh : constant Du.Dual := X / H;
       Yh : constant Du.Dual := Y / H;
