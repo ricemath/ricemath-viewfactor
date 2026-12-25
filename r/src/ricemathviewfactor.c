@@ -740,6 +740,7 @@ static const struct {
     {"frustum_lateral_to_end", rm_viewfactor_frustum_lateral_to_end_propagate},
     {"frustum_lateral_to_lateral", rm_viewfactor_frustum_lateral_to_lateral_propagate},
     {"parallel_rectangles_offset", rm_viewfactor_parallel_rectangles_offset_propagate},
+    {"perpendicular_rectangles_offset", rm_viewfactor_perpendicular_rectangles_offset_propagate},
 };
 
 /* Correlated propagation for numbers with an uncertainty. R builds the result from the gradient. */
