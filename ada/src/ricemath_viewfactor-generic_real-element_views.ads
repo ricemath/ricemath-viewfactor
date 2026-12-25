@@ -39,4 +39,15 @@ is
    --  and >0, h>0, e>=0 in order. No_Value: nonfinite arithmetic.
    function Element_To_Parallel_Annulus_Offset
      (R_Inner, R_Outer, H, E : Real) return Result;
+
+   --  Uncertain forms: one Measured for each input, in the plain order.
+   function Element_To_Parallel_Rectangle
+     (A, B, C : Measured) return Uncertain_Result;
+   function Element_To_Coaxial_Disk (R, H : Measured) return Uncertain_Result;
+   function Element_To_Parallel_Rectangle_Offset
+     (X0, X1, Y0, Y1, C : Measured) return Uncertain_Result;
+   function Element_To_Parallel_Disk_Offset
+     (R, H, E : Measured) return Uncertain_Result;
+   function Element_To_Parallel_Annulus_Offset
+     (R_Inner, R_Outer, H, E : Measured) return Uncertain_Result;
 end Ricemath_Viewfactor.Generic_Real.Element_Views;

@@ -1,11 +1,14 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because these formulas use IEEE floating-point arithmetic.
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Viewfactor.Generic_Real.Duals;
 
 package body Ricemath_Viewfactor.Generic_Real.Element_Views
   with SPARK_Mode => Off
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   package Du is new Ricemath_Viewfactor.Generic_Real.Duals;
+   use type Du.Dual;
    function Corner (A, B, C : Real; Perpendicular : Boolean) return Real;
    function Corner (A, B, C : Real; Perpendicular : Boolean) return Real is
       X             : constant Real := A / C;
@@ -176,5 +179,160 @@ is
              * (Gap / Si)
              * ((Ai * Q + Ri * Ri * Ao) / (Ai * So + Ao * Si))
              / So);
+   end Element_To_Parallel_Annulus_Offset;
+
+   --  Derivatives use the closed forms in Dual arithmetic. A branch that only
+   --  picks a stable form of one analytic function changes no derivative.
+   Positive_3 : constant Du.Limit_Array := [1 .. 3 => (Zero, Max)];
+
+   function Rect_Parallel (A, B, C : Du.Dual) return Du.Dual;
+   function Rect_Parallel (A, B, C : Du.Dual) return Du.Dual is
+      O  : constant Du.Dual := Du.Const (One);
+      X  : constant Du.Dual := A / C;
+      Y  : constant Du.Dual := B / C;
+      Sx : constant Du.Dual := Du.Sqrt (O + X * X);
+      Sy : constant Du.Dual := Du.Sqrt (O + Y * Y);
+   begin
+      return
+        ((X / Sx) * Du.Arctan (Y / Sx) + (Y / Sy) * Du.Arctan (X / Sy))
+        / (Two * Pi);
+   end Rect_Parallel;
+
+   function Sign (X : Real) return Real
+   is (if X < Zero then -One else One);
+
+   function Signed_Corner_D (A, B, C : Du.Dual) return Du.Dual
+   is (Rect_Parallel (Sign (A.V) * A, Sign (B.V) * B, C)
+       * Du.Const (Sign (A.V) * Sign (B.V)));
+
+   function Element_To_Parallel_Rectangle
+     (A, B, C : Measured) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array := [A, B, C];
+      Plain : constant Result :=
+        Element_To_Parallel_Rectangle (A.Value, B.Value, C.Value);
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      return
+        Du.Propagate
+          (Plain,
+           Rect_Parallel
+             (Du.Var (A.Value, 1), Du.Var (B.Value, 2), Du.Var (C.Value, 3)),
+           M,
+           Positive_3,
+           "a,b,c");
+   end Element_To_Parallel_Rectangle;
+
+   function Element_To_Coaxial_Disk (R, H : Measured) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array := [R, H];
+      Plain : constant Result := Element_To_Coaxial_Disk (R.Value, H.Value);
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      declare
+         Q : constant Du.Dual := Du.Var (R.Value, 1) / Du.Var (H.Value, 2);
+         T : constant Du.Dual := Q * Q;
+      begin
+         return
+           Du.Propagate
+             (Plain, T / (Du.Const (One) + T), M, [1 .. 2 => (Zero, Max)], "r,h");
+      end;
+   end Element_To_Coaxial_Disk;
+
+   function Element_To_Parallel_Rectangle_Offset
+     (X0, X1, Y0, Y1, C : Measured) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array := [X0, X1, Y0, Y1, C];
+      Plain : constant Result :=
+        Element_To_Parallel_Rectangle_Offset
+          (X0.Value, X1.Value, Y0.Value, Y1.Value, C.Value);
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      declare
+         A0 : constant Du.Dual := Du.Var (X0.Value, 1);
+         A1 : constant Du.Dual := Du.Var (X1.Value, 2);
+         B0 : constant Du.Dual := Du.Var (Y0.Value, 3);
+         B1 : constant Du.Dual := Du.Var (Y1.Value, 4);
+         Cc : constant Du.Dual := Du.Var (C.Value, 5);
+      begin
+         return
+           Du.Propagate
+             (Plain,
+              Signed_Corner_D (A1, B1, Cc)
+              - Signed_Corner_D (A0, B1, Cc)
+              - Signed_Corner_D (A1, B0, Cc)
+              + Signed_Corner_D (A0, B0, Cc),
+              M,
+              [(-Max, X1.Value), (X0.Value, Max), (-Max, Y1.Value),
+               (Y0.Value, Max), (Zero, Max)],
+              "x0,x1,y0,y1,c");
+      end;
+   end Element_To_Parallel_Rectangle_Offset;
+
+   function Disk_Offset_D (R, H, E : Du.Dual) return Du.Dual;
+   function Disk_Offset_D (R, H, E : Du.Dual) return Du.Dual is
+      Q  : constant Du.Dual := H * H + E * E;
+      A  : constant Du.Dual := Q - R * R;
+      Dm : constant Du.Dual := R - E;
+      Sp : constant Du.Dual := R + E;
+      S  : constant Du.Dual := Du.Sqrt (H * H + Dm * Dm) * Du.Sqrt (H * H + Sp * Sp);
+   begin
+      return
+        (if A.V >= Zero
+         then (Two * (R * R) * (H * H)) / (S * (S + A))
+         else (Du.Const (One) - A / S) * Du.Const (Half));
+   end Disk_Offset_D;
+
+   function Element_To_Parallel_Disk_Offset
+     (R, H, E : Measured) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array := [R, H, E];
+      Plain : constant Result :=
+        Element_To_Parallel_Disk_Offset (R.Value, H.Value, E.Value);
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      return
+        Du.Propagate
+          (Plain,
+           Disk_Offset_D
+             (Du.Var (R.Value, 1), Du.Var (H.Value, 2), Du.Var (E.Value, 3)),
+           M,
+           Positive_3,
+           "r,h,e");
+   end Element_To_Parallel_Disk_Offset;
+
+   function Element_To_Parallel_Annulus_Offset
+     (R_Inner, R_Outer, H, E : Measured) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array := [R_Inner, R_Outer, H, E];
+      Plain : constant Result :=
+        Element_To_Parallel_Annulus_Offset
+          (R_Inner.Value, R_Outer.Value, H.Value, E.Value);
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      declare
+         Hh : constant Du.Dual := Du.Var (H.Value, 3);
+         Ee : constant Du.Dual := Du.Var (E.Value, 4);
+      begin
+         return
+           Du.Propagate
+             (Plain,
+              Disk_Offset_D (Du.Var (R_Outer.Value, 2), Hh, Ee)
+              - Disk_Offset_D (Du.Var (R_Inner.Value, 1), Hh, Ee),
+              M,
+              [(Zero, R_Outer.Value), (R_Inner.Value, Max), (Zero, Max),
+               (Zero, Max)],
+              "r_inner,r_outer,h,e");
+      end;
    end Element_To_Parallel_Annulus_Offset;
 end Ricemath_Viewfactor.Generic_Real.Element_Views;

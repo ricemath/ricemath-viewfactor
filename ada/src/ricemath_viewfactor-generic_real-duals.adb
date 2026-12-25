@@ -96,6 +96,8 @@ is
       return R;
    end Arctan;
 
+   function Arctan (A : Dual) return Dual is (Arctan (A, Const (One)));
+
    function Disk (R1, R2, H : Dual) return Dual is
       O    : constant Dual := Const (One);
       X1   : constant Dual := R1 / H;

@@ -27,6 +27,7 @@ package Ricemath_Viewfactor.Generic_Real.Duals with SPARK_Mode => Off is
    function Sqrt (A : Dual) return Dual;
    function Sin (A : Dual) return Dual;
    function Arctan (Y, X : Dual) return Dual;
+   function Arctan (A : Dual) return Dual;
    type Measured_Array is array (Positive range <>) of Measured;
    --  Open range of an input. Hi is Max when there is no upper limit.
    type Limit is record
