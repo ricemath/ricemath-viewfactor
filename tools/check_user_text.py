@@ -32,7 +32,7 @@ DOC_COMMENT_RE = re.compile(r"^\s*(//!|///)")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 
 
-def problems_in_line(text):
+def problems_in_line(text: str) -> list[tuple[str, str]]:
     """Return a list of (kind, matched text) for one line of user-facing text."""
     return (
         [("plan row", m.group(0)) for m in PLAN_ROW_RE.finditer(text)]
@@ -41,7 +41,8 @@ def problems_in_line(text):
     )
 
 
-def markdown_files():
+def markdown_files() -> list[Path]:
+    """Return the markdown files that a user reads."""
     files = []
     for name in ("README.md", "CHANGELOG.md"):
         p = ROOT / name
@@ -55,7 +56,8 @@ def markdown_files():
     return [f for f in files if not any(d in (f, *f.parents) for d in skipped)]
 
 
-def check_markdown(path, report):
+def check_markdown(path: Path, report: list[tuple[Path, int, str, str]]) -> None:
+    """Check the user-facing lines of one markdown file."""
     in_fence = False
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if FENCE_RE.match(line):
@@ -67,7 +69,9 @@ def check_markdown(path, report):
             report.append((path, n, kind, text))
 
 
-def check_lines(path, report, start_re):
+def check_lines(
+    path: Path, report: list[tuple[Path, int, str, str]], start_re: re.Pattern[str]
+) -> None:
     """Check the lines of one file that match start_re (citation fields or doc comments)."""
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not start_re.match(line):
@@ -76,7 +80,8 @@ def check_lines(path, report, start_re):
             report.append((path, n, kind, text))
 
 
-def run():
+def run() -> int:
+    """Check every user-facing file and print the problems."""
     report = []
     for p in markdown_files():
         check_markdown(p, report)
@@ -93,7 +98,8 @@ def run():
     return 0
 
 
-def self_test():
+def self_test() -> int:
+    """Run the built-in checks of the rules."""
     # Must fail: a plan row word, a task name, and a task word before a task name.
     assert problems_in_line("see the plan row for this") != []
     assert problems_in_line("the plan rows list") != []
@@ -106,7 +112,7 @@ def self_test():
     assert problems_in_line("the text that asked for this function") == []
     assert problems_in_line("VIEWF-A-B") == []
     # Citation keys in a spec file are read by the same rules.
-    assert CITATION_RE.match("  - source: \"x\"")
+    assert CITATION_RE.match('  - source: "x"')
     assert not CITATION_RE.match("row: VIEWF-POLYGON-CONTOUR-INTEGRAL-RS")
     print("check_user_text: self-test ok")
     return 0
