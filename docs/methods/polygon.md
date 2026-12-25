@@ -5,15 +5,15 @@ Written by `tools/bibliography_methods.py --write` from the doc comments of `src
 ## polygon_work_len
 
 `pub const fn polygon_work_len(n_a: usize, n_b: usize) -> usize`
+Kind: definition. No outside source: a definition or a derivation in this section.
 
 The length of the work memory that [`polygon_view_factor`] needs for polygons with `n_a` and
 `n_b` corners: `n_a + n_b + 2` points.
 
-Kind: definition. No outside source: a definition or a derivation in this section.
-
 ## polygon_view_factor
 
 `pub fn polygon_view_factor<T: Float>( a: &[[T; 3]], b: &[[T; 3]], work: &mut [[T; 3]], options: &PolygonOptions<T>, ) -> Result<PolygonResult<T>, Error>`
+Kind: algorithm. Sources: Contour-integral form of the view factor between two flat polygons (the request text for this function; no publication is named) (algorithm, locator missing, not read by the authors). Note: The spec says read: via and names the request text for this function; that text is not a publication, so it is a work here with read none.
 
 The view factor between two flat polygons `a` and `b` in any position.
 
@@ -34,5 +34,3 @@ that is not finite, an area that is not above 0, a polygon that is not flat, or 
 polygon that crosses the plane of the other; `"work"` for a work memory that is too short;
 `"options"` for `flat_tol` or `rel_tol` that is not finite and above 0, a `max_depth` outside
 1 to 48, or `max_leaves` of 0. [`Error::NoValue`] when the sum is not finite.
-
-Kind: algorithm. Sources: Contour-integral form of the view factor between two flat polygons (the request text for this function; no publication is named) (algorithm, locator missing, not read by the authors). Note: The spec says read: via and names the request text for this function; that text is not a publication, so it is a work here with read none.

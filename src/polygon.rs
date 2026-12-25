@@ -502,11 +502,11 @@ fn zero_result<T: Float>(area_a: T, area_b: T) -> PolygonResult<T> {
 /// # References
 ///
 /// - Method: `docs/methods/polygon.md#polygon_view_factor`.
-/// - unknown, Contour-integral form of the view factor between two flat polygons (the request
-///   text for this function; no publication is named) (algorithm); locator missing; not read by
-///   the authors.
-/// - Note: The spec says read: via and names the request text for this function; that text is
-///   not a publication, so it is a work here with read none.
+/// - unknown, Contour-integral form of the view factor between two flat polygons (the request text
+///   for this function; no publication is named) (algorithm); locator missing; not read by the
+///   authors.
+/// - Note: The spec says read: via and names the request text for this function; that text is not a
+///   publication, so it is a work here with read none.
 pub fn polygon_view_factor<T: Float>(
     a: &[[T; 3]],
     b: &[[T; 3]],

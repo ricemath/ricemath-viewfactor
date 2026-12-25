@@ -5,6 +5,7 @@ Written by `tools/bibliography_methods.py --write` from the doc comments of `src
 ## coaxial_disks
 
 `pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from a disk of radius `r1` to a coaxial parallel disk of radius `r2`.
 Use it for two round plates in a furnace, or a lamp and a round target.
@@ -38,11 +39,10 @@ Use [`disk_to_coaxial_annulus`] when the target has a hole.
 [`element_to_coaxial_disk`](crate::element_to_coaxial_disk) when the source is a small
 patch. Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## disk_to_coaxial_annulus
 
 `pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from a disk of radius `r1` to a coaxial parallel annulus.
 Use it when the target has a hole in the middle.
@@ -74,11 +74,10 @@ produce a nonfinite result.
 It calls the same maths as [`coaxial_disks`]. Use [`coaxial_disks`] directly when the target
 has no hole. Background: [annulus](https://en.wikipedia.org/wiki/Annulus_%28mathematics%29).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## annulus_to_coaxial_disk
 
 `pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 View factor from a coaxial parallel annulus to a disk.
 
@@ -89,11 +88,10 @@ Domain and units: finite `0 <= r_inner < r_outer`, `r2`, `h` finite and > 0; len
 [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means
 arithmetic gave a nonfinite result. Arguments are checked in signature order.
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## annulus_to_coaxial_annulus
 
 `pub fn annulus_to_coaxial_annulus<T: Float>( r1_inner: T, r1_outer: T, r2_inner: T, r2_outer: T, h: T, ) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 View factor between coaxial parallel annuli, using disk superposition and reciprocity.
 
@@ -103,5 +101,3 @@ Domain and units: finite `0 <= r1_inner < r1_outer`, `0 <= r2_inner < r2_outer`,
 ### Errors
 [`Error::InvalidInput`] names the first invalid argument in signature order.
 [`Error::NoValue`] means intermediate arithmetic or the result is nonfinite.
-
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).

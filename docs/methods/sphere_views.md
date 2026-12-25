@@ -5,6 +5,7 @@ Written by `tools/bibliography_methods.py --write` from the doc comments of `src
 ## sphere_to_coaxial_disk
 
 `pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from a sphere to a coaxial disk of radius `r`.
 Use it for a lamp or a heat source and a round target.
@@ -36,11 +37,10 @@ Use [`element_to_coaxial_disk`](crate::element_to_coaxial_disk) when the source 
 flat patch. Use [`sphere_to_rectangle_corner`] when the target is a rectangle. Background:
 [solid angle](https://en.wikipedia.org/wiki/Solid_angle).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## sphere_to_rectangle_corner
 
 `pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from a sphere to a rectangle `a` by `b`.
 
@@ -69,11 +69,10 @@ Use [`sphere_to_coaxial_disk`] for a round target. Use
 [`element_to_parallel_rectangle`](crate::element_to_parallel_rectangle) for a small patch
 instead of a sphere. Background: [solid angle](https://en.wikipedia.org/wiki/Solid_angle).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## concentric_spheres
 
 `pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from an outer sphere of radius `r_outer` to a concentric inner sphere
 of radius `r_inner`.
@@ -101,11 +100,10 @@ Use [`reciprocity`](crate::reciprocity) for other area pairs and
 [`concentric_cylinders`](crate::concentric_cylinders) for long pipes. Background:
 [sphere](https://en.wikipedia.org/wiki/Sphere).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## sphere_to_parallel_rectangle_offset
 
 `pub fn sphere_to_parallel_rectangle_offset<T: Float>( x0: T, x1: T, y0: T, y1: T, h: T, ) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 Sphere at the origin to a rectangle in the plane `z = h`.
 
@@ -115,11 +113,10 @@ Domain and units: finite `x0 < x1`, `y0 < y1`, `h > 0`; lengths in one unit (onl
 ### Errors
 [`Error::InvalidInput`]: first invalid argument, `x1`/`y1` for order; [`Error::NoValue`]: nonfinite.
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## sphere_to_coaxial_annulus
 
 `pub fn sphere_to_coaxial_annulus<T: Float>(r_inner: T, r_outer: T, h: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 Sphere to a coaxial annulus, without subtracting nearly equal disk factors.
 
@@ -129,11 +126,10 @@ Domain and units: finite `0 <= r_inner < r_outer`, `h > 0`; lengths in one unit 
 ### Errors
 [`Error::InvalidInput`]: first invalid input, `r_outer` for order; [`Error::NoValue`]: nonfinite.
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## sphere_to_triangle
 
 `pub fn sphere_to_triangle<T: Float>(p0: [T; 3], p1: [T; 3], p2: [T; 3]) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 Sphere at the origin to a triangle, using its unsigned solid angle and nested hypot norms.
 
@@ -144,5 +140,3 @@ Domain and units: finite vertex coordinates of a nondegenerate triangle whose pl
 [`Error::InvalidInput`] names the first nonfinite vertex, or `p0` for a
 zero triple product (a degenerate triangle or a plane through the center).
 Nonfinite arithmetic gives [`Error::NoValue`].
-
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).

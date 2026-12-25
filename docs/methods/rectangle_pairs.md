@@ -5,6 +5,7 @@ Written by `tools/bibliography_methods.py --write` from the doc comments of `src
 ## parallel_rectangles
 
 `pub fn parallel_rectangles<T: Float>(a: T, b: T, c: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor between two equal, parallel rectangles `a` by `b` that are directly
 opposed (each corner on the normal through a corner of the other) at the distance `c`.
@@ -37,11 +38,10 @@ a sideways shift. Use [`perpendicular_rectangles`] when the rectangles share an 
 [`element_to_parallel_rectangle`](crate::element_to_parallel_rectangle) when the source is a
 small patch. Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## perpendicular_rectangles
 
 `pub fn perpendicular_rectangles<T: Float>(w: T, h: T, l: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from rectangle 1 (`w` by `l`) to rectangle 2 (`h` by `l`): two
 rectangles in perpendicular planes with the common edge `l`.
@@ -75,5 +75,3 @@ Use [`parallel_rectangles`] for rectangles in parallel planes. Use
 [`reciprocity`](crate::reciprocity) with the areas w l and h l to get the other direction.
 Use [`element_to_perpendicular_rectangle`](crate::element_to_perpendicular_rectangle) for a
 small patch. Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
-
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).

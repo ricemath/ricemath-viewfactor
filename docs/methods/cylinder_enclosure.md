@@ -5,6 +5,7 @@ Written by `tools/bibliography_methods.py --write` from the doc comments of `src
 ## cylinder_end_to_end
 
 `pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from one end disk of a closed right circular cylinder to the other.
 Use it for a can-shaped oven, tank or cavity.
@@ -29,11 +30,10 @@ Call [`cylinder_end_to_side`] for the rest of the end's view: the two results ad
 Use [`coaxial_disks`](crate::coaxial_disks) when the two disks have different radii.
 Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## cylinder_end_to_side
 
 `pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from one end disk of a closed right circular cylinder to its side.
 Use it when you need the share of an end that reaches the wall.
@@ -58,11 +58,10 @@ produce a nonfinite result.
 Add [`cylinder_end_to_end`] to get 1. Use [`cylinder_side_to_end`] for the reverse
 direction. Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## cylinder_side_to_end
 
 `pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from the side of a closed right circular cylinder to one end disk.
 Use it when you know the end-to-side value and need the reverse direction.
@@ -87,11 +86,10 @@ Start from [`cylinder_end_to_side`]. Use [`cylinder_side_to_self`] for the rest 
 side's view, and [`reciprocity`](crate::reciprocity) for the general rule. Background: [view
 factor](https://en.wikipedia.org/wiki/View_factor).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## cylinder_side_to_self
 
 `pub fn cylinder_side_to_self<T: Float>(r: T, h: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from the side of a closed right circular cylinder to itself.
 
@@ -116,11 +114,10 @@ Compare it with [`cylinder_side_to_end`], which it uses in the sum.
 [`summation_remainder`](crate::summation_remainder) does the same sum for any enclosure.
 Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## coaxial_cylinders_outer_to_inner
 
 `pub fn coaxial_cylinders_outer_to_inner<T: Float>( r_inner: T, r_outer: T, l: T, ) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from the concave outer side to the convex inner side of equal-length coaxial cylinders.
 
@@ -131,11 +128,10 @@ Domain and units: `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`;
 [`Error::InvalidInput`] for invalid lengths, checked in argument order, then radii order.
 [`Error::NoValue`] if the closed-form result is nonfinite.
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## coaxial_cylinders_inner_to_outer
 
 `pub fn coaxial_cylinders_inner_to_outer<T: Float>( r_inner: T, r_outer: T, l: T, ) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from the convex inner side to the concave outer side of equal-length coaxial cylinders.
 
@@ -146,11 +142,10 @@ Domain and units: `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`;
 [`Error::InvalidInput`] for invalid lengths, checked in argument order, then radii order.
 [`Error::NoValue`] if the closed-form result is nonfinite.
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## coaxial_cylinders_outer_to_self
 
 `pub fn coaxial_cylinders_outer_to_self<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from the concave outer side to itself of equal-length coaxial cylinders.
 
@@ -161,11 +156,10 @@ Domain and units: `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`;
 [`Error::InvalidInput`] for invalid lengths, checked in argument order, then radii order.
 [`Error::NoValue`] if the closed-form result is nonfinite.
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## coaxial_cylinders_outer_to_end
 
 `pub fn coaxial_cylinders_outer_to_end<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from the concave outer side to one end annulus of equal-length coaxial cylinders.
 
@@ -175,5 +169,3 @@ Domain and units: `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`;
 ### Errors
 [`Error::InvalidInput`] for invalid lengths, checked in argument order, then radii order.
 [`Error::NoValue`] if the closed-form result is nonfinite.
-
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).

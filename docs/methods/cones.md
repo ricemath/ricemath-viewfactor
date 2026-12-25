@@ -5,6 +5,7 @@ Written by `tools/bibliography_methods.py --write` from the doc comments of `src
 ## cone_lateral_to_base
 
 `pub fn cone_lateral_to_base<T: Float>(half_angle: T) -> Result<T, Error>`
+Kind: derived. No outside source: a definition or a derivation in this section.
 
 View factor from the lateral surface of a closed right circular cone to its base disk.
 
@@ -19,11 +20,10 @@ Domain: `0 < half_angle < pi/2`. Result: dimensionless. Citation: textbook close
 
 [`Error::InvalidInput`] for `half_angle` not finite, not above 0, or not below `pi/2`.
 
-Kind: derived. No outside source: a definition or a derivation in this section.
-
 ## cone_lateral_to_lateral
 
 `pub fn cone_lateral_to_lateral<T: Float>(half_angle: T) -> Result<T, Error>`
+Kind: derived. No outside source: a definition or a derivation in this section.
 
 View factor from the lateral surface of a closed right circular cone to itself.
 
@@ -34,11 +34,10 @@ View factor from the lateral surface of a closed right circular cone to itself.
 
 [`Error::InvalidInput`] for an input outside the domain; [`Error::NoValue`] for a nonfinite result.
 
-Kind: derived. No outside source: a definition or a derivation in this section.
-
 ## frustum_end_to_lateral
 
 `pub fn frustum_end_to_lateral<T: Float>(r_end: T, r_other: T, h: T) -> Result<T, Error>`
+Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list.
 
 View factor from an end disk of a conical frustum to its lateral surface.
 
@@ -53,11 +52,10 @@ Citation: textbook enclosure algebra, locator `missing`; read `none`.
 [`Error::InvalidInput`] naming `r_end`, `r_other` or `h` (checked in this order);
 [`Error::NoValue`] for a nonfinite result.
 
-Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list.
-
 ## frustum_lateral_to_end
 
 `pub fn frustum_lateral_to_end<T: Float>(r_end: T, r_other: T, h: T) -> Result<T, Error>`
+Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list.
 
 View factor from the lateral surface of a conical frustum to one of its end disks.
 
@@ -69,11 +67,10 @@ By reciprocity `F = r_end^2 F(end to lateral) / ((r_end + r_other) s)`, with sla
 
 [`Error::InvalidInput`] for an input outside the domain; [`Error::NoValue`] for a nonfinite result.
 
-Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list.
-
 ## frustum_lateral_to_lateral
 
 `pub fn frustum_lateral_to_lateral<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error>`
+Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list.
 
 View factor from the lateral surface of a conical frustum to itself.
 
@@ -83,5 +80,3 @@ errors as for [`frustum_end_to_lateral`] (`r1`, `r2` in place of `r_end`, `r_oth
 ### Errors
 
 [`Error::InvalidInput`] for an input outside the domain; [`Error::NoValue`] for a nonfinite result.
-
-Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list.

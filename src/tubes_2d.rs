@@ -74,8 +74,8 @@ use crate::float::Float;
 /// - Method: `docs/methods/tubes_2d.md#parallel_cylinders`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("d", d)?;
@@ -142,8 +142,8 @@ pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error> {
 /// - Method: `docs/methods/tubes_2d.md#concentric_cylinders`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> {
     check_positive("r_inner", r_inner)?;
     check_positive("r_outer", r_outer)?;
@@ -213,8 +213,8 @@ pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error
 /// - Method: `docs/methods/tubes_2d.md#plane_to_tube_row`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error> {
     check_positive("d", d)?;
     check_positive("s", s)?;
@@ -292,8 +292,8 @@ pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error> {
 /// - Method: `docs/methods/tubes_2d.md#strip_to_cylinder`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn strip_to_cylinder<T: Float>(r: T, b1: T, b2: T, c: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_finite("b1", b1)?;
@@ -365,8 +365,8 @@ pub fn strip_to_cylinder<T: Float>(r: T, b1: T, b2: T, c: T) -> Result<T, Error>
 /// - Method: `docs/methods/tubes_2d.md#parallel_cylinders_unequal`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn parallel_cylinders_unequal<T: Float>(r1: T, r2: T, d: T) -> Result<T, Error> {
     check_positive("r1", r1)?;
     check_positive("r2", r2)?;

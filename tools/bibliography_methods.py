@@ -73,7 +73,7 @@ def source_line(entry: dict, works: dict) -> str:
 def section(name: str, entry: dict, works: dict, lines: list[str], i: int) -> str:
     """Return one section."""
     body = "\n".join(doc_of(lines, i)).strip()
-    return f"## {name}\n\n`{signature(lines, i)}`\n\n{body}\n\n{source_line(entry, works)}\n"
+    return f"## {name}\n\n`{signature(lines, i)}`\n{source_line(entry, works)}\n\n{body}\n"
 
 
 def accessors(typ: str, entry: dict, works: dict, lines: list[str], members: list) -> str:

@@ -304,9 +304,11 @@ def render_page(works: dict, functions: dict, gaps: set[str]) -> str:
         out.extend(
             (
                 f"## {key}\n",
-                f"{author_text(w)}. *{w.get('title', '')}*. Kind: {w['kind']}."
-                f" Year: {w.get('year', 'unknown')}. Checked: {w.get('checked', 'no')}."
-                f" Reading state: {state}.\n",
+                (
+                    f"{author_text(w)}. *{w.get('title', '')}*. Kind: {w['kind']}."
+                    f" Year: {w.get('year', 'unknown')}. Checked: {w.get('checked', 'no')}."
+                    f" Reading state: {state}.\n"
+                ),
             )
         )
         groups: dict[str, list[str]] = {}
@@ -341,9 +343,9 @@ def reference_lines(entry: dict, works: dict) -> list[str]:
             f"- {author_text(w)}, {w.get('title', '')} ({r['role']});"
             f" locator {r.get('locator', 'missing')}; {PLAIN[r['read']]}{via}."
         )
-        lines.extend(textwrap.wrap(text, 92, subsequent_indent="  "))
+        lines.extend(textwrap.wrap(text, 96, subsequent_indent="  "))
     if entry.get("note"):
-        lines.extend(textwrap.wrap(f"- Note: {entry['note']}", 92, subsequent_indent="  "))
+        lines.extend(textwrap.wrap(f"- Note: {entry['note']}", 96, subsequent_indent="  "))
     return lines
 
 

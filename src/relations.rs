@@ -309,8 +309,8 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
 /// # References
 ///
 /// - Method: `docs/methods/relations.md#gray_enclosure_heat_flows`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (algorithm); locator missing;
-///   not read by the authors.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (algorithm); locator missing; not
+///   read by the authors.
 pub fn gray_enclosure_heat_flows<T: Float>(
     n: usize,
     f: &[T],

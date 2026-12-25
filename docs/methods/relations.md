@@ -5,6 +5,7 @@ Written by `tools/bibliography_methods.py --write` from the doc comments of `src
 ## reciprocity
 
 `pub fn reciprocity<T: Float>(f12: T, a1: T, a2: T) -> Result<T, Error>`
+Kind: definition. No outside source: a definition or a derivation in this section.
 
 The view factor `F21` from `F12` by reciprocity: `F21 = F12 A1 / A2`.
 
@@ -30,11 +31,10 @@ Call it after any function that gives F12 to get the other direction. Use
 [`summation_remainder`] when you need the last share of an enclosure instead. Background:
 [view factor](https://en.wikipedia.org/wiki/View_factor).
 
-Kind: definition. No outside source: a definition or a derivation in this section.
-
 ## summation_remainder
 
 `pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error>`
+Kind: definition. No outside source: a definition or a derivation in this section.
 
 The last view factor of a surface of an enclosure by the summation rule:
 `1 - (sum of the known view factors)`.
@@ -60,11 +60,10 @@ Use it after you have found all but one view factor of a surface. Use [`reciproc
 you know the reverse direction instead. Background: [view
 factor](https://en.wikipedia.org/wiki/View_factor).
 
-Kind: definition. No outside source: a definition or a derivation in this section.
-
 ## two_surface_exchange
 
 `pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors).
 
 Gray diffuse two-surface enclosure exchange factor, normalized to area `a1`.
 
@@ -75,11 +74,10 @@ Domain and units: `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` fini
 [`Error::InvalidInput`]: e1, e2, f12 outside (0,1] or areas not positive finite; argument order.
 Returns [`Error::NoValue`] if `F21 = f12 * (a1/a2) > 1` or arithmetic is nonfinite.
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors).
-
 ## reradiating_exchange
 
 `pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors).
 
 Exchange between two gray diffuse surfaces with a third, adiabatic surface.
 
@@ -90,11 +88,10 @@ Domain and units: `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` fini
 [`Error::InvalidInput`]: e1, e2, f12 outside (0,1] or areas not positive finite; argument order.
 Returns [`Error::NoValue`] if `F21 > 1` or arithmetic is nonfinite.
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors).
-
 ## shielded_plates_exchange
 
 `pub fn shielded_plates_exchange<T: Float>( e1: T, e2: T, e_shield: T, shields: u32, ) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors).
 
 Exchange factor for infinite parallel gray plates with `shields` identical shields.
 
@@ -105,11 +102,10 @@ Domain and units: `e1`, `e2`, `e_shield` in `(0, 1]` (dimensionless); `shields` 
 [`Error::InvalidInput`]: emissivities outside (0,1], in argument order, even with zero shields.
 Returns [`Error::NoValue`] if arithmetic is nonfinite.
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors).
-
 ## gray_enclosure_heat_flows
 
 `pub fn gray_enclosure_heat_flows<T: Float>( n: usize, f: &[T], area: &[T], emissivity: &[T], eb: &[T], work: &mut [T], q: &mut [T], ) -> Result<(), Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (algorithm, locator missing, not read by the authors).
 
 Net outward heat flows of an n-surface gray diffuse enclosure.
 
@@ -120,5 +116,3 @@ Domain and units: `n >= 1`; `f` finite in `[0, 1]` (dimensionless), `area` finit
 [`Error::InvalidInput`] names `n` (>=1), `f`, `area`, `emissivity`, `eb`, `work`,
 `q`, checked in that order. Slice sizes must match; sizes must fit usize.
 [`Error::NoValue`] indicates a zero pivot or nonfinite arithmetic or heat flow.
-
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (algorithm, locator missing, not read by the authors).

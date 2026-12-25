@@ -5,6 +5,7 @@ Written by `tools/bibliography_methods.py --write` from the doc comments of `src
 ## parallel_cylinders
 
 `pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor between two equal, infinitely long parallel cylinders of radius `r`
 whose axes are the distance `d` apart.
@@ -37,11 +38,10 @@ Use [`concentric_cylinders`] for a pipe inside a pipe. Use [`plane_to_tube_row`]
 in front of a row of tubes. Background: [view
 factor](https://en.wikipedia.org/wiki/View_factor).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## concentric_cylinders
 
 `pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from an outer infinitely long cylinder of radius `r_outer` to a
 concentric inner cylinder of radius `r_inner`.
@@ -67,11 +67,10 @@ Domain and units: `r_inner`, `r_outer` finite and > 0, `r_outer > r_inner`; leng
 squared. Use [`parallel_cylinders`] for two pipes side by side. Background:
 [cylinder](https://en.wikipedia.org/wiki/Cylinder).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## plane_to_tube_row
 
 `pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from an infinite plane to one pitch of a parallel row of tubes.
 Use it for a boiler wall with a row of tubes, or a heat exchanger.
@@ -103,11 +102,10 @@ Use [`strip_to_cylinder`] for a strip of the wall and one tube. Use [`parallel_c
 for two tubes without a wall. Background: [heat
 exchanger](https://en.wikipedia.org/wiki/Heat_exchanger).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## strip_to_cylinder
 
 `pub fn strip_to_cylinder<T: Float>(r: T, b1: T, b2: T, c: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from a strip of a plane to an infinitely long cylinder parallel to the
 strip.
@@ -142,11 +140,10 @@ Use [`plane_to_tube_row`] for a whole wall and a row of tubes. Use
 [`parallel_strips_offset`](crate::parallel_strips_offset) when the target is a strip.
 Background: [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## parallel_cylinders_unequal
 
 `pub fn parallel_cylinders_unequal<T: Float>(r1: T, r2: T, d: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from cylinder 1 (radius `r1`) to cylinder 2 (radius `r2`), two
 infinitely long parallel cylinders whose axes are the distance `d` apart.
@@ -170,5 +167,3 @@ Domain and units: `r1`, `r2`, `d` finite and > 0, `d >= r1 + r2`; lengths in one
 [`Error::InvalidInput`] when `r1`, `r2` or `d` is not finite and greater than 0 (names
 `"r1"`, `"r2"` and `"d"`), or when `d < r1 + r2` (name `"d"`: the cylinders would
 intersect). [`Error::NoValue`] if extreme input magnitudes produce a non-finite result.
-
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).

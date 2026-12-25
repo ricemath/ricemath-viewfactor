@@ -86,8 +86,8 @@ fn disk<T: Float>(r1: T, r2: T, h: T) -> T {
 /// - Method: `docs/methods/disk_pairs.md#coaxial_disks`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
     check_positive("r1", r1)?;
     check_positive("r2", r2)?;
@@ -155,8 +155,8 @@ pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
 /// - Method: `docs/methods/disk_pairs.md#disk_to_coaxial_annulus`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) -> Result<T, Error> {
     check_positive("r1", r1)?;
     check_non_negative("r_inner", r_inner)?;
@@ -202,8 +202,8 @@ pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) ->
 /// - Method: `docs/methods/disk_pairs.md#annulus_to_coaxial_disk`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) -> Result<T, Error> {
     check_non_negative("r_inner", r_inner)?;
     check_positive("r_outer", r_outer)?;
@@ -251,8 +251,8 @@ pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) ->
 /// - Method: `docs/methods/disk_pairs.md#annulus_to_coaxial_annulus`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn annulus_to_coaxial_annulus<T: Float>(
     r1_inner: T,
     r1_outer: T,

@@ -106,8 +106,8 @@ fn d_term<T: Float>(x: T, p: T, q: T) -> T {
 /// - Method: `docs/methods/rectangle_pairs.md#parallel_rectangles`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn parallel_rectangles<T: Float>(a: T, b: T, c: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -196,8 +196,8 @@ fn log_part<T: Float>(u: T, v: T, r: T, r2: T) -> T {
 /// - Method: `docs/methods/rectangle_pairs.md#perpendicular_rectangles`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn perpendicular_rectangles<T: Float>(w: T, h: T, l: T) -> Result<T, Error> {
     check_positive("w", w)?;
     check_positive("h", h)?;

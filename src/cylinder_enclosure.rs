@@ -85,8 +85,8 @@ fn common_parts<T: Float>(r: T, h: T) -> Result<(T, T, T), Error> {
 /// - Method: `docs/methods/cylinder_enclosure.md#cylinder_end_to_end`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
     let (x, _, den) = common_parts(r, h)?;
     finite_value(T::TWO * x * x / den)
@@ -141,8 +141,8 @@ pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// - Method: `docs/methods/cylinder_enclosure.md#cylinder_end_to_side`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
     let (_, s, den) = common_parts(r, h)?;
     finite_value((T::ONE + s) / den)
@@ -197,8 +197,8 @@ pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// - Method: `docs/methods/cylinder_enclosure.md#cylinder_side_to_end`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
     let (x, s, den) = common_parts(r, h)?;
     finite_value((x * T::from_f64(0.5)) * ((T::ONE + s) / den))
@@ -253,8 +253,8 @@ pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 /// - Method: `docs/methods/cylinder_enclosure.md#cylinder_side_to_self`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn cylinder_side_to_self<T: Float>(r: T, h: T) -> Result<T, Error> {
     let (x, s, den) = common_parts(r, h)?;
     let delta = T::ONE / (s + T::TWO * x);
@@ -320,8 +320,8 @@ fn coaxial_parts<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<(T, T, T), Er
 /// - Method: `docs/methods/cylinder_enclosure.md#coaxial_cylinders_outer_to_inner`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn coaxial_cylinders_outer_to_inner<T: Float>(
     r_inner: T,
     r_outer: T,
@@ -356,8 +356,8 @@ pub fn coaxial_cylinders_outer_to_inner<T: Float>(
 /// - Method: `docs/methods/cylinder_enclosure.md#coaxial_cylinders_inner_to_outer`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn coaxial_cylinders_inner_to_outer<T: Float>(
     r_inner: T,
     r_outer: T,
@@ -392,8 +392,8 @@ pub fn coaxial_cylinders_inner_to_outer<T: Float>(
 /// - Method: `docs/methods/cylinder_enclosure.md#coaxial_cylinders_outer_to_self`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn coaxial_cylinders_outer_to_self<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error> {
     let (_, _, f22) = coaxial_parts(r_inner, r_outer, l)?;
     finite_value(f22)
@@ -424,8 +424,8 @@ pub fn coaxial_cylinders_outer_to_self<T: Float>(r_inner: T, r_outer: T, l: T) -
 /// - Method: `docs/methods/cylinder_enclosure.md#coaxial_cylinders_outer_to_end`.
 /// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
 ///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
-///   catalogue) (formula); locator missing; not read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn coaxial_cylinders_outer_to_end<T: Float>(r_inner: T, r_outer: T, l: T) -> Result<T, Error> {
     let (_, f21, f22) = coaxial_parts(r_inner, r_outer, l)?;
     finite_value((T::ONE - f21 - f22) * T::HALF)

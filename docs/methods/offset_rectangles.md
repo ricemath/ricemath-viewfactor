@@ -5,6 +5,7 @@ Written by `tools/bibliography_methods.py --write` from the doc comments of `src
 ## parallel_rectangles_offset
 
 `pub fn parallel_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>, z: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from rectangle `r1` to rectangle `r2`.
 Use it for any two parallel rectangles.
@@ -43,11 +44,10 @@ other straight on. Use [`perpendicular_rectangles`](crate::perpendicular_rectang
 the planes meet at a right angle. Background: [view
 factor](https://en.wikipedia.org/wiki/View_factor).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## perpendicular_rectangles_offset
 
 `pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 View factor between perpendicular rectangles with parallel edges.
 
@@ -65,5 +65,3 @@ Domain and units: finite [`Rect`] bounds with `x0 < x1`, `y0 < y1`, and `x0 >= 0
 [`Error::InvalidInput`] names `"r1"` or `"r2"` for nonfinite coordinates,
 unordered bounds or negative x0. Check rectangles in argument order, then signs.
 [`Error::NoValue`] indicates nonfinite arithmetic, including area underflow.
-
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).

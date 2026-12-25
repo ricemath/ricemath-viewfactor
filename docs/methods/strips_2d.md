@@ -5,6 +5,7 @@ Written by `tools/bibliography_methods.py --write` from the doc comments of `src
 ## crossed_strings
 
 `pub fn crossed_strings<T: Float>(crossed: T, uncrossed: T, w1: T) -> Result<T, Error>`
+Kind: textbook. Sources: Radiative Transfer (algorithm, locator missing, not read by the authors); Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors).
 
 The view factor from Hottel's crossed-strings rule for a two-dimensional enclosure.
 Use it for any long enclosure with flat sides.
@@ -33,11 +34,10 @@ produce a non-finite result.
 position. [`parallel_strips`] is the case of equal strips that face each other. Background:
 [Hoyt C. Hottel](https://en.wikipedia.org/wiki/Hoyt_C._Hottel).
 
-Kind: textbook. Sources: Radiative Transfer (algorithm, locator missing, not read by the authors); Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors).
-
 ## parallel_strips
 
 `pub fn parallel_strips<T: Float>(w: T, h: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor between two equal, directly opposed strips of width `w` at the
 distance `h` (infinitely long).
@@ -63,11 +63,10 @@ Use [`parallel_strips_offset`] for different widths or a sideways shift. Use
 [`strips_common_edge`] for strips that meet at an angle. Background: [view
 factor](https://en.wikipedia.org/wiki/View_factor).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## strips_common_edge
 
 `pub fn strips_common_edge<T: Float>(w1: T, w2: T, angle: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from a strip of width `w1` to a strip of width `w2` that shares one
 edge. `angle` is the angle between the strips, in radians.
@@ -95,11 +94,10 @@ Use [`parallel_strips`] for strips that face each other. Use [`crossed_strings`]
 know the string lengths of any 2D enclosure. Background: [view
 factor](https://en.wikipedia.org/wiki/View_factor).
 
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
-
 ## parallel_strips_offset
 
 `pub fn parallel_strips_offset<T: Float>(w1: T, w2: T, s: T, h: T) -> Result<T, Error>`
+Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
 
 The view factor from the strip `0 <= x <= w1` to the parallel strip
 `s <= x <= s + w2` at the distance `h` (infinitely long).
@@ -125,5 +123,3 @@ extreme input magnitudes make the string-length calculation non-finite.
 It applies the rule of [`crossed_strings`] to four distances. Use [`parallel_strips`] when
 the strips are equal and face each other. Background: [Hoyt C.
 Hottel](https://en.wikipedia.org/wiki/Hoyt_C._Hottel).
-
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
