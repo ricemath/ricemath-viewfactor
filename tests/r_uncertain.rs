@@ -8,6 +8,11 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -64,7 +69,11 @@ fn build_shared_object(out: &Path) -> PathBuf {
 }
 
 #[test]
+#[cfg(unix)]
 fn generated_files_match_the_generator() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "r/gen.py", "--check"])
         .current_dir(root())

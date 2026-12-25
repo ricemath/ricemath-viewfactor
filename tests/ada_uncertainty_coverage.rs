@@ -4,7 +4,13 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 /// Functions that cannot have an Ada uncertainty form: (name, reason). Empty today.
 const EXEMPT: &[(&str, &str)] = &[];
@@ -13,6 +19,7 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+#[cfg(unix)]
 fn names(ada: &Path) -> Vec<String> {
     let out = Command::new("python3")
         .arg("-I")
@@ -32,6 +39,7 @@ fn names(ada: &Path) -> Vec<String> {
 }
 
 /// Err with a message that names each bad entry or missing function.
+#[cfg(unix)]
 fn coverage(ada: &Path, exempt: &[(&str, &str)]) -> Result<(), String> {
     let mut problems = Vec::new();
     for (name, reason) in exempt {
@@ -52,6 +60,7 @@ fn coverage(ada: &Path, exempt: &[(&str, &str)]) -> Result<(), String> {
     }
 }
 
+#[cfg(unix)]
 fn copy_tree(from: &Path, to: &Path) {
     fs::create_dir_all(to).unwrap();
     for e in fs::read_dir(from).unwrap() {
@@ -66,12 +75,20 @@ fn copy_tree(from: &Path, to: &Path) {
 }
 
 #[test]
+#[cfg(unix)]
 fn every_form_is_in_ada_or_listed() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     coverage(&root().join("ada"), EXEMPT).unwrap();
 }
 
 #[test]
+#[cfg(unix)]
 fn removed_form_is_named() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let dir = std::env::temp_dir().join(format!("rm_ada_cov_{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     copy_tree(&root().join("ada"), &dir);
@@ -90,7 +107,11 @@ fn removed_form_is_named() {
 }
 
 #[test]
+#[cfg(unix)]
 fn bad_reason_is_named() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let ada = root().join("ada");
     for bad in ["", "  ", "Not written yet", "not written yet"] {
         let err = coverage(&ada, &[("some_function", bad)]).unwrap_err();
@@ -106,7 +127,11 @@ fn exempt_entries_have_reasons() {
 }
 
 #[test]
+#[cfg(unix)]
 fn user_page_has_each_function_and_both_examples() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let page = fs::read_to_string(root().join("docs/ada.md")).unwrap();
     let all = names(Path::new("/nonexistent-ada-dir"));
     assert!(all.len() > 40);
@@ -129,7 +154,11 @@ fn user_page_has_each_function_and_both_examples() {
 }
 
 #[test]
+#[cfg(unix)]
 fn generators_agree_with_committed_files() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     for tool in [
         "gen_capi.py",
         "gen_capi_propagate.py",

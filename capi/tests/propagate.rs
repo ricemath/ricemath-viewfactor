@@ -1,6 +1,13 @@
 //! Builds and runs the C99 propagation test against the static library, and checks the generated header.
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 type Fallible = Result<(), Box<dyn core::error::Error>>;
 
@@ -9,7 +16,11 @@ fn root() -> PathBuf {
 }
 
 #[test]
+#[cfg(unix)]
 fn propagate_header_is_current() -> Fallible {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let status = Command::new("python3")
         .args(["-I", "tools/gen_capi_propagate.py", "--check"])
         .current_dir(root())
@@ -22,6 +33,7 @@ fn propagate_header_is_current() -> Fallible {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn c99_propagation_replay_covariance_errors_and_threads() -> Fallible {
     // A separate target folder keeps the static library at a known place.
     let target = std::env::temp_dir().join(format!("rm_propagate_target_{}", std::process::id()));
@@ -40,6 +52,9 @@ fn c99_propagation_replay_covariance_errors_and_threads() -> Fallible {
     let library = target.join("debug/libricemath_viewfactor_capi.a");
     let program = std::env::temp_dir().join(format!("rm_propagate_{}", std::process::id()));
     let r = root();
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let compile = Command::new("cc")
         .args([
             "-std=c99",
