@@ -26,4 +26,10 @@ package Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure is
 
    function Cylinder_Side_To_Self (R, H : Real) return Result;
    --  delta = 1 / (s + 2 x); F = ((1 + x) + delta * (1 - x)) / den.
+
+   --  Uncertain forms: one Measured for each input, in the plain order.
+   function Cylinder_End_To_End (R, H : Measured) return Uncertain_Result;
+   function Cylinder_End_To_Side (R, H : Measured) return Uncertain_Result;
+   function Cylinder_Side_To_End (R, H : Measured) return Uncertain_Result;
+   function Cylinder_Side_To_Self (R, H : Measured) return Uncertain_Result;
 end Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;

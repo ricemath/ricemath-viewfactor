@@ -2,6 +2,7 @@
 """Load the C ABI and declare its caller-owned storage."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -65,20 +66,35 @@ KINDS.update(
 )
 
 
+def module_file() -> Path | None:
+    """Return the file of the compiled pyo3 module, found without an import; or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or not spec.origin or not Path(spec.origin).is_file():
+        return None
+    return Path(spec.origin)
+
+
 def load() -> ct.CDLL:
-    """Find and configure the override, the installed wheel copy or the repository build."""
+    """Find and configure the override, the wheel copy, the repository build or the module file."""
     suffix = {"darwin": "dylib", "win32": "dll"}.get(sys.platform, "so")
     basename = ("" if sys.platform == "win32" else "lib") + "ricemath_viewfactor_capi." + suffix
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / basename
     default = here.parents[1] / "target/release" / basename
     override = os.environ.get("RICEMATH_VIEWFACTOR_LIB")
-    installed = bundled if bundled.is_file() else default
+    # The module file holds the C functions too: the last place, for a source package.
+    module = module_file()
+    installed = next(
+        (p for p in (bundled, default, module) if p is not None and p.is_file()), bundled
+    )
     path = Path(override) if override else installed
     if not path.is_file():
         message = (
             f"C library missing: RICEMATH_VIEWFACTOR_LIB={override!r}; "
-            f"wheel={bundled}; default={default}"
+            f"wheel={bundled}; default={default}; pyo3 module file={module}"
         )
         raise LibraryNotFoundError(message)
     library = ct.CDLL(str(path.resolve()))

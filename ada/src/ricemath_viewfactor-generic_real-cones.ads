@@ -19,4 +19,16 @@ package Ricemath_Viewfactor.Generic_Real.Cones with SPARK_Mode => Off is
    --  By summation: 1 - F(lateral to end 1) - F(lateral to end 2).
    --  Errors as for Frustum_End_To_Lateral, with names r_end and r_other.
    function Frustum_Lateral_To_Lateral (R1, R2, H : Real) return Result;
+
+   --  Uncertain forms: one Measured for each input, in the plain order.
+   function Cone_Lateral_To_Base
+     (Half_Angle : Measured) return Uncertain_Result;
+   function Cone_Lateral_To_Lateral
+     (Half_Angle : Measured) return Uncertain_Result;
+   function Frustum_End_To_Lateral
+     (R_End, R_Other, H : Measured) return Uncertain_Result;
+   function Frustum_Lateral_To_End
+     (R_End, R_Other, H : Measured) return Uncertain_Result;
+   function Frustum_Lateral_To_Lateral
+     (R1, R2, H : Measured) return Uncertain_Result;
 end Ricemath_Viewfactor.Generic_Real.Cones;

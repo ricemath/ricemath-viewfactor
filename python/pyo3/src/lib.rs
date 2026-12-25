@@ -11,6 +11,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_viewfactor::Error;
 
 mod api;
+mod keep;
 use api::add_functions;
 use ricemath_viewfactor_capi::{
     RM_VIEWFACTOR_INVALID_INPUT, RM_VIEWFACTOR_NO_VALUE, RM_VIEWFACTOR_NULL_POINTER,
@@ -124,8 +125,11 @@ fn reciprocity_probe(py: Python<'_>, f12: f64, a1: f64, a2: f64) -> PyResult<f64
 }
 
 /// The module `pyrmathviewfactor._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let base = py.get_type::<ViewfactorError>();

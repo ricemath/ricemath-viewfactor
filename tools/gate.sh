@@ -148,7 +148,13 @@ def check(path):
     if "publish" not in blocks:
         fail("wheels.yml has no publish job")
     publish = "\n".join(blocks["publish"])
-    build_jobs = [name for name in blocks if name != "publish"]
+    # A job whose artifacts are all named extra-* is not published, so publish need not wait for it.
+    def only_extra(block):
+        names = re.findall(r"^\s+name:\s*(\S.*?)\s*$", "\n".join(block), re.M)
+        artifacts = [n for n in names if n.startswith(("wheels-", "extra-"))]
+        return bool(artifacts) and all(n.startswith("extra-") for n in artifacts)
+
+    build_jobs = [name for name in blocks if name != "publish" and not only_extra(blocks[name])]
     if not build_jobs:
         fail("wheels.yml has no build job")
     needs = re.search(r"^    needs:\s*(.+)$", publish, re.M)
@@ -735,6 +741,34 @@ sys.exit(not ok)' || fail "the installed wheel does not use the compiled module 
       RICEMATH_VIEWFACTOR_BACKEND=pyo3 timeout 60 "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider \
       "$OLDPWD/python/tests/test_replay.py"
   )
+}
+
+step "Python: source package (maturin sdist) holds the Rust sources, the lock file and the licences, and no built library"
+{
+  python3 -I tools/gen_keep.py --check
+  rm -rf target/sdist-out
+  (cd python && maturin sdist --out ../target/sdist-out)
+  python3 -I - target/sdist-out <<'SDIST_CONTENT'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("pyrmathviewfactor-*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit("gate: ERROR: expected one source package in target/sdist-out")
+with tarfile.open(archives[0]) as tar:
+    names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
+for banned in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
+    found = [n for n in names if n.endswith(banned)]
+    if found:
+        raise SystemExit(f"gate: ERROR: the source package holds a built file: {found}")
+for part in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+             "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if part not in names:
+        raise SystemExit(f"gate: ERROR: the source package has no {part}")
+SDIST_CONTENT
+  timeout 120 env CARGO_NET_OFFLINE=true bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+  (cd python/pyo3 && cargo check --offline --locked --no-default-features --features free-threaded)
 }
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }

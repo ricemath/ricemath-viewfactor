@@ -239,8 +239,13 @@ package body Doc_Tests is
         (Search, "ada/src", "ricemath_viewfactor-generic_real-*.ads");
       while Ada.Directories.More_Entries (Search) loop
          Ada.Directories.Get_Next_Entry (Search, Item);
-         Check_Spec (Doc, Ada.Directories.Full_Name (Item));
-         Count := Count + 1;
+         --  The Duals helper is internal arithmetic: it has no section.
+         if Ada.Directories.Simple_Name (Item)
+           /= "ricemath_viewfactor-generic_real-duals.ads"
+         then
+            Check_Spec (Doc, Ada.Directories.Full_Name (Item));
+            Count := Count + 1;
+         end if;
       end loop;
       Ada.Directories.End_Search (Search);
       Assert (Count = 10, "expected 10 generic function packages");

@@ -23,6 +23,12 @@ Read the [install guide](https://github.com/ricemath/ricemath-viewfactor/blob/ma
 | macOS | x86_64, arm64 |
 | Windows | x64 |
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (listed above) | wheel | on PyPI |
+| Other systems with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t on Linux, macOS and Windows | wheel | built by the workflow; not on PyPI yet |
+
 Import the package with `import pyrmathviewfactor as vf`.
 
 ## Quick start

@@ -9,4 +9,5 @@ package Uncertain_Tests is
    procedure Exact_Inputs (Object : in out Test);
    procedure Near_Limit_Note (Object : in out Test);
    procedure Errors_Name_Reason (Object : in out Test);
+   procedure New_Forms_Bits_And_Notes (Object : in out Test);
 end Uncertain_Tests;

@@ -2,6 +2,14 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Ada uncertain forms (unreleased)
+
+- Ada: 17 more functions take a `Measured` for each input (cones, cylinder enclosure, disk pairs, concentric spheres, crossed strings, element views). `tools/ada/check_uncertain_forms.py` lists the C functions that still lack an Ada form. Plain calls do not change.
+
+## Python source package (unreleased)
+
+- The `wheels.yml` workflow builds a Python source package and wheels for free-threaded Python 3.14t; neither goes to PyPI yet. See [python/README.md](python/README.md).
+
 ## Polygons (unreleased)
 
 - New `polygon::polygon_view_factor`: the view factor between two flat polygons in any position, by contour integration, with `PolygonOptions` and `PolygonResult`. Present functions do not change. See [docs/expansion/polygon-contour-integral.md](docs/expansion/polygon-contour-integral.md).
