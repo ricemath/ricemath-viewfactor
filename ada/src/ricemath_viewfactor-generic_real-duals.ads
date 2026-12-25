@@ -26,6 +26,9 @@ package Ricemath_Viewfactor.Generic_Real.Duals with SPARK_Mode => Off is
    function "/" (A : Dual; B : Real) return Dual;
    function Sqrt (A : Dual) return Dual;
    function Sin (A : Dual) return Dual;
+   function Cos (A : Dual) return Dual;
+   function Log (A : Dual) return Dual;
+   function Hypot (A, B : Dual) return Dual;
    function Arctan (Y, X : Dual) return Dual;
    function Arctan (A : Dual) return Dual;
    type Measured_Array is array (Positive range <>) of Measured;
