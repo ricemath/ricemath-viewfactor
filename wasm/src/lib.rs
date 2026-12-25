@@ -852,7 +852,9 @@ mod tests {
             .filter(|l| {
                 l.starts_with("vf!(\"")
                     || (l.starts_with("pub unsafe extern \"C\" fn rm_viewfactor_")
-                        && !l.contains("_f32"))
+                        && !l.contains("_f32")
+                        // The WASM calls take scalar lists only; the polygon function is not offered.
+                        && !l.contains("rm_viewfactor_polygon_view_factor"))
             })
             .count();
         let appended = 0;
