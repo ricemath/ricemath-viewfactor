@@ -46,7 +46,7 @@ fn every_propagate_function_is_in_the_scope_list() {
 fn cobol_has_an_entry_for_every_propagate_function() {
     let entries = read("cobol/copy/RMVFUP.cpy");
     let propagate = propagate_names();
-    assert!(propagate.len() >= 46);
+    assert!(propagate.len() >= 47);
     for name in &propagate {
         let paragraph = format!("\n{}-U.\n", name.to_uppercase().replace('_', "-"));
         assert!(entries.contains(&paragraph), "no COBOL entry for {name}");
