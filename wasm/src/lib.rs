@@ -158,7 +158,7 @@ fn polygon<T: Float>(args: &[f64], v: &[T], out: &mut Vec<f64>) -> Result<(), Er
     };
     let mut work = vec![[T::from_f64(0.0); 3]; polygon_work_len(na, nb)];
     let r = polygon_view_factor(&a, &b, &mut work, &options)?;
-    out.extend([r.f_ab, r.f_ba, r.area_a, r.area_b, r.error_estimate].map(|x| x.to_f64()));
+    out.extend([r.f_ab, r.f_ba, r.area_a, r.area_b, r.error_estimate].map(Float::to_f64));
     Ok(())
 }
 
@@ -208,6 +208,20 @@ fn rect<T: Float>(v: &[T], k: usize) -> Rect<T> {
     }
 }
 
+// The two functions with several results: the enclosure and the polygon.
+fn many_values<T: Float>(
+    function: u32,
+    args: &[f64],
+    v: &[T],
+    out: &mut Vec<f64>,
+) -> Option<Result<(), Error>> {
+    match function {
+        40 => Some(enclosure(args, v, out)),
+        50 => Some(polygon(args, v, out)),
+        _ => None,
+    }
+}
+
 /// Call one function. The arguments are rounded to `T`; the results are pushed as `f64`.
 ///
 /// # Errors
@@ -223,11 +237,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     }
     let v: Vec<T> = args.iter().map(|&x| T::from_f64(x)).collect();
     let a = |k: usize| v.get(k).copied().unwrap_or_else(|| T::from_f64(0.0));
-    if function == 40 {
-        return enclosure(args, &v, out).map_err(|e| Fault::Core(fault_of(&e, names)));
-    }
-    if function == 50 {
-        return polygon(args, &v, out).map_err(|e| Fault::Core(fault_of(&e, names)));
+    if let Some(done) = many_values(function, args, &v, out) {
+        return done.map_err(|e| Fault::Core(fault_of(&e, names)));
     }
     let r = match function {
         0 => rel::reciprocity(a(0), a(1), a(2)),
