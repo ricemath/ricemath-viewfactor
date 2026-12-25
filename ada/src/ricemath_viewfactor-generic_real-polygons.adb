@@ -44,7 +44,7 @@ is
 
    function Sub (A, B : Point) return Point;
    function Sub (A, B : Point) return Point
-   is (A (1) - B (1), A (2) - B (2), A (3) - B (3));
+   is [A (1) - B (1), A (2) - B (2), A (3) - B (3)];
 
    function Dot (A, B : Point) return Real;
    function Dot (A, B : Point) return Real
@@ -52,20 +52,20 @@ is
 
    function Cross (A, B : Point) return Point;
    function Cross (A, B : Point) return Point
-   is (A (2) * B (3) - A (3) * B (2),
+   is [A (2) * B (3) - A (3) * B (2),
        A (3) * B (1) - A (1) * B (3),
-       A (1) * B (2) - A (2) * B (1));
+       A (1) * B (2) - A (2) * B (1)];
 
    function Norm (A : Point) return Real;
    function Norm (A : Point) return Real is (Sqrt (Dot (A, A)));
 
    function Axpy (A : Point; S : Real; B : Point) return Point;
    function Axpy (A : Point; S : Real; B : Point) return Point
-   is (A (1) + S * B (1), A (2) + S * B (2), A (3) + S * B (3));
+   is [A (1) + S * B (1), A (2) + S * B (2), A (3) + S * B (3)];
 
    function Scaled (A : Point; S : Real) return Point;
    function Scaled (A : Point; S : Real) return Point
-   is (A (1) / S, A (2) / S, A (3) / S);
+   is [A (1) / S, A (2) / S, A (3) / S];
 
    --  The corner I modulo the number of corners.
    function Vtx (P : Point_Array; I : Natural) return Point;
@@ -353,7 +353,8 @@ is
             Step := Len / Real (Start_Parts);
             for K in 0 .. Start_Parts - 1 loop
                Lo := Step * Real (K);
-               Hi := (if K + 1 = Start_Parts then Len else Step * Real (K + 1));
+               Hi :=
+                 (if K + 1 = Start_Parts then Len else Step * Real (K + 1));
                GL8 (Pb, Q0, E, Lo, Hi, Whole, Unused);
                Refine (Pb, Q0, E, Lo, Hi, Whole, 0, Ctx, Acc);
             end loop;
@@ -365,10 +366,24 @@ is
 
    function Failed (Item : Result) return Polygon_Result;
    function Failed (Item : Result) return Polygon_Result
-   is (Item.Kind,
-       Item.Name_Length,
-       Item.Reason_Length,
-       Failure => Item.Failure);
+   is (if Item.Kind = Invalid_Input
+       then
+         (Invalid_Input,
+          Item.Name_Length,
+          Item.Reason_Length,
+          (Invalid_Input,
+           Item.Name_Length,
+           Item.Reason_Length,
+           Item.Failure.Reason,
+           Item.Failure.Name))
+       else
+         (No_Value,
+          Item.Name_Length,
+          Item.Reason_Length,
+          (No_Value,
+           Item.Name_Length,
+           Item.Reason_Length,
+           Item.Failure.Reason)));
 
    function Zero_Result (Area_A, Area_B : Real) return Polygon_Result;
    function Zero_Result (Area_A, Area_B : Real) return Polygon_Result
