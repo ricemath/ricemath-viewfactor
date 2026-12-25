@@ -5,3 +5,4 @@
 - run_tests: see /tmp/mt.log
 - added C-export row for polygon to docs/matlab.md (test_docs)
 - check_pages run; committing
+- last line: committed 1a56417d; stop
