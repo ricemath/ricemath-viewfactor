@@ -57,7 +57,7 @@ DEFAULTS = {
 def polygon(native: Callable, typ: type[ct.c_float] | type[ct.c_double]) -> Callable:
     """Build the polygon call: flat lists of points in, five numbers out."""
 
-    def function(
+    def function(  # noqa: PLR0913 - one argument per input of the C call
         a: Sequence[Sequence[float]],
         b: Sequence[Sequence[float]],
         flat_tol: float | None = None,
