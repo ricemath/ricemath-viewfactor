@@ -240,6 +240,17 @@ package body Uncertain_Tests is
                Measure (V, U, 7),
                Measure (V, U, 8)),
               Measure (V, U, 9));
+      elsif Name = "perpendicular_rectangles_offset" then
+         return
+           Offs.Perpendicular_Rectangles_Offset
+             ((Measure (V, U, 1),
+               Measure (V, U, 2),
+               Measure (V, U, 3),
+               Measure (V, U, 4)),
+              (Measure (V, U, 5),
+               Measure (V, U, 6),
+               Measure (V, U, 7),
+               Measure (V, U, 8)));
       end if;
       raise Program_Error with Name;
    end Run;
@@ -287,7 +298,8 @@ package body Uncertain_Tests is
         | "coaxial_cylinders_inner_to_outer"
         | "coaxial_cylinders_outer_to_self"
         | "coaxial_cylinders_outer_to_end"
-        | "parallel_rectangles_offset");
+        | "parallel_rectangles_offset"
+        | "perpendicular_rectangles_offset");
 
    procedure Reference_Table (Object : in out Test) is
       pragma Unreferenced (Object);
