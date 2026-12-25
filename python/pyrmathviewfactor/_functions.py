@@ -5,6 +5,7 @@ import ctypes as ct
 import operator
 from collections.abc import Callable, Sequence
 from inspect import Parameter, Signature
+from typing import Any
 
 from . import _common, _uncertain
 from ._errors import check
@@ -64,7 +65,7 @@ def polygon(public_name: str, native: Callable, typ: type[ct.c_float] | type[ct.
         max_leaves: int = 2048,
     ) -> tuple[float, float, float, float, float]:
         """Return (f_ab, f_ba, area_a, area_b, error_estimate); a and b are lists of [x, y, z]."""
-        flat = [[float(c) for p in poly for c in p] for poly in (a, b)]
+        flat = [[c for p in poly for c in p] for poly in (a, b)]
         if any(len(p) != 3 for poly in (a, b) for p in poly):
             message = "points must have three coordinates"
             raise ValueError(message)
@@ -86,11 +87,10 @@ def polygon(public_name: str, native: Callable, typ: type[ct.c_float] | type[ct.
         check(code, detail)
         return tuple(out)
 
-    function.__name__ = public_name
     return function
 
 
-def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | None]:
+def make(name: str, parameters: str, *, single: bool) -> Callable[..., Any]:
     """Create a checked call with the core's parameter names and C precision."""
     kind = Parameter.POSITIONAL_OR_KEYWORD
     signature = Signature(
@@ -102,7 +102,9 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | N
     native = getattr(LIB, "rm_viewfactor_" + public_name)
 
     if name == "polygon_view_factor":
-        return polygon(public_name, native, typ)
+        built = polygon(public_name, native, typ)
+        built.__name__ = public_name
+        return built
 
     if native.argtypes is None:
         codes = {
