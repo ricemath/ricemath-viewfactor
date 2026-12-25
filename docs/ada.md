@@ -10,16 +10,21 @@ A view factor is the share of the radiation that leaves one surface and lands on
 
 ## Install
 
-Use Alire. Add the crate to your project:
-
-```sh
-alr with ricemath_viewfactor
-```
-
-Or use a clone of the repository. Build the library with `gprbuild`, and add it to your own project file:
+Make a copy of this repository first. The crate is not in the Alire index yet, so `alr with` needs the path of the copy:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-viewfactor
+```
+
+Then use Alire. In your own crate, add the crate `ricemath_viewfactor` (the name in `ada/alire.toml`) from the copy:
+
+```sh
+alr with ricemath_viewfactor --use=path/to/ricemath-viewfactor/ada
+```
+
+Or use the project file in `ada/` with `gprbuild`. Build the library, and add it to your own project file:
+
+```sh
 gprbuild -P ricemath-viewfactor/ada/ricemath_viewfactor.gpr
 ```
 

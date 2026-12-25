@@ -5,11 +5,9 @@ It calls a native C library through FFI::Platypus.
 
 ## Install
 
-    cpanm Math::RiceMath::Viewfactor
-
-The module needs the native library. Download a prebuilt archive from
-https://github.com/ricemath/ricemath-viewfactor/releases.
-Set `RICEMATH_VIEWFACTOR_LIB` to the path of the library file.
+The module is not on CPAN yet. Build it from the source: see the steps in
+[docs/perl.md](https://github.com/ricemath/ricemath-viewfactor/blob/HEAD/docs/perl.md#install).
+Set `RICEMATH_VIEWFACTOR_LIB` to the path of the C library file.
 
 ## Example
 
