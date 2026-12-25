@@ -94,6 +94,8 @@ Functions of the C library without a Java method:
 
 - `rm_viewfactor_error_kind`: it works on a status code, and a status code never goes back to a Java caller. Read `ViewFactorException.kind()` instead.
 - `rm_viewfactor_error_kind_name`: it names a status code, and the package gives the kind as the `ErrorKind` enum instead.
+- `rm_viewfactor_polygon_view_factor`: it takes two vertex lists of any length and a work buffer. The Java package does not offer it yet. Use the C library or Rust.
+- `rm_viewfactor_polygon_view_factor_f32`: the single precision form of the same function. The Java package does not offer it yet.
 
 ### version
 

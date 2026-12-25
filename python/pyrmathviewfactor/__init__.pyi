@@ -428,6 +428,14 @@ def gray_enclosure_heat_flows(
     work: MutableSequence[f],
     q: MutableSequence[f],
 ) -> None: ...
+def polygon_view_factor(
+    a: Sequence[Sequence[f]],
+    b: Sequence[Sequence[f]],
+    flat_tol: f | None = None,
+    rel_tol: f | None = None,
+    max_depth: int = 40,
+    max_leaves: int = 2048,
+) -> tuple[f, f, f, f, f]: ...
 def summation_remainder_f32(known: Sequence[f]) -> f: ...
 @overload
 def shielded_plates_exchange_f32(e1: f, e2: f, e_shield: f, shields: int) -> f: ...
@@ -443,3 +451,11 @@ def gray_enclosure_heat_flows_f32(
     work: MutableSequence[f],
     q: MutableSequence[f],
 ) -> None: ...
+def polygon_view_factor_f32(
+    a: Sequence[Sequence[f]],
+    b: Sequence[Sequence[f]],
+    flat_tol: f | None = None,
+    rel_tol: f | None = None,
+    max_depth: int = 40,
+    max_leaves: int = 2048,
+) -> tuple[f, f, f, f, f]: ...

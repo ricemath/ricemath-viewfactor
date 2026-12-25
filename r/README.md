@@ -70,6 +70,10 @@ A function that gets an input that is not allowed stops with an R error. The R s
 
 An argument that is not one number (or not a vector of the right size) also gives an R error.
 
+## Not offered
+
+`polygon_view_factor` is not in the R package. It takes vertex lists of any length, and the R binding offers only calls with scalar arguments. Use the C library or Rust for it.
+
 ## Types
 
 * Numbers are R numbers (double precision). The single precision forms of the C library are not in this package.

@@ -1184,6 +1184,44 @@ module ricemath_viewfactor
       integer(c_int32_t) :: code
     end function rm_viewfactor_gray_enclosure_heat_flows_f32
 
+    function rm_viewfactor_polygon_view_factor(a, a_len, b, b_len, work, work_len, flat_tol, &
+        rel_tol, max_depth, max_leaves, out, detail) bind(c, &
+        name='rm_viewfactor_polygon_view_factor') result(code)
+      import
+      real(c_double), intent(in) :: a(*)
+      integer(c_size_t), value, intent(in) :: a_len
+      real(c_double), intent(in) :: b(*)
+      integer(c_size_t), value, intent(in) :: b_len
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value, intent(in) :: work_len
+      real(c_double), value, intent(in) :: flat_tol
+      real(c_double), value, intent(in) :: rel_tol
+      integer(c_int32_t), value, intent(in) :: max_depth
+      integer(c_int32_t), value, intent(in) :: max_leaves
+      real(c_double), intent(inout) :: out
+      type(rm_viewfactor_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_viewfactor_polygon_view_factor
+
+    function rm_viewfactor_polygon_view_factor_f32(a, a_len, b, b_len, work, work_len, flat_tol, &
+        rel_tol, max_depth, max_leaves, out, detail) bind(c, &
+        name='rm_viewfactor_polygon_view_factor_f32') result(code)
+      import
+      real(c_float), intent(in) :: a(*)
+      integer(c_size_t), value, intent(in) :: a_len
+      real(c_float), intent(in) :: b(*)
+      integer(c_size_t), value, intent(in) :: b_len
+      real(c_float), intent(inout) :: work(*)
+      integer(c_size_t), value, intent(in) :: work_len
+      real(c_float), value, intent(in) :: flat_tol
+      real(c_float), value, intent(in) :: rel_tol
+      integer(c_int32_t), value, intent(in) :: max_depth
+      integer(c_int32_t), value, intent(in) :: max_leaves
+      real(c_float), intent(inout) :: out
+      type(rm_viewfactor_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_viewfactor_polygon_view_factor_f32
+
   end interface
 
 contains

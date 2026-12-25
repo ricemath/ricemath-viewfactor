@@ -44,3 +44,9 @@ The six faces of a box (1 x 2 x 3) seen from one face add up to 1 within 1e-8 (t
 - **Non-convex polygons** that cross the plane of the other are refused: the cut needs a convex polygon.
 - **No Monte Carlo and no C or other language binding:** the next tasks do that (`capi/` and the language folders are not changed here).
 - **Far-apart polygons** have an absolute error, not a relative one, because the logarithm terms cancel.
+
+## Language bindings (row `VIEWF-POLYGON-CONTOUR-INTEGRAL-C-BINDINGS`)
+
+- **Now available:** the C library (`rm_viewfactor_polygon_view_factor` and `_f32`; `a`, `b` and `work` are flat arrays with counts in points, `out` holds five numbers) and Python (ctypes and pyo3, `polygon_view_factor` and `_f32`, tests in `capi/tests/polygon.rs` and `python/tests/test_polygon.py`).
+- **Not yet:** C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL. Their pages do not list the function yet.
+- `polygon_work_len` and `PolygonOptions::default` have no export: the caller computes `n_a + n_b + 2` points and the wrappers hold the default numbers (f64: 1e-8, 1e-10, 40, 2048; f32: 1e-4, 1e-5, 40, 2048).

@@ -106,8 +106,10 @@ program test_c_parity
   call check_97()
   call check_98()
   call check_99()
+  call check_100()
+  call check_101()
   if (failures > 0) error stop 'C parity failed'
-  print '(a)', 'C parity: 100 functions agree'
+  print '(a)', 'C parity: 102 functions agree'
 contains
   subroutine expect(ok, what, code)
     logical, intent(in) :: ok
@@ -119,7 +121,7 @@ contains
   end subroutine expect
 
   subroutine check_0()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -147,7 +149,7 @@ contains
   end subroutine check_0
 
   subroutine check_1()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -175,7 +177,7 @@ contains
   end subroutine check_1
 
   subroutine check_2()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -203,7 +205,7 @@ contains
   end subroutine check_2
 
   subroutine check_3()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -231,7 +233,7 @@ contains
   end subroutine check_3
 
   subroutine check_4()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -259,7 +261,7 @@ contains
   end subroutine check_4
 
   subroutine check_5()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -288,7 +290,7 @@ contains
   end subroutine check_5
 
   subroutine check_6()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -316,7 +318,7 @@ contains
   end subroutine check_6
 
   subroutine check_7()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -344,7 +346,7 @@ contains
   end subroutine check_7
 
   subroutine check_8()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -372,7 +374,7 @@ contains
   end subroutine check_8
 
   subroutine check_9()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -400,7 +402,7 @@ contains
   end subroutine check_9
 
   subroutine check_10()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -428,7 +430,7 @@ contains
   end subroutine check_10
 
   subroutine check_11()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -456,7 +458,7 @@ contains
   end subroutine check_11
 
   subroutine check_12()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -484,7 +486,7 @@ contains
   end subroutine check_12
 
   subroutine check_13()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -512,7 +514,7 @@ contains
   end subroutine check_13
 
   subroutine check_14()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -540,7 +542,7 @@ contains
   end subroutine check_14
 
   subroutine check_15()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -568,7 +570,7 @@ contains
   end subroutine check_15
 
   subroutine check_16()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -596,7 +598,7 @@ contains
   end subroutine check_16
 
   subroutine check_17()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -624,7 +626,7 @@ contains
   end subroutine check_17
 
   subroutine check_18()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -652,7 +654,7 @@ contains
   end subroutine check_18
 
   subroutine check_19()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -680,7 +682,7 @@ contains
   end subroutine check_19
 
   subroutine check_20()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -708,7 +710,7 @@ contains
   end subroutine check_20
 
   subroutine check_21()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -738,7 +740,7 @@ contains
   end subroutine check_21
 
   subroutine check_22()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -766,7 +768,7 @@ contains
   end subroutine check_22
 
   subroutine check_23()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -794,7 +796,7 @@ contains
   end subroutine check_23
 
   subroutine check_24()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -822,7 +824,7 @@ contains
   end subroutine check_24
 
   subroutine check_25()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -850,7 +852,7 @@ contains
   end subroutine check_25
 
   subroutine check_26()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -877,7 +879,7 @@ contains
   end subroutine check_26
 
   subroutine check_27()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -904,7 +906,7 @@ contains
   end subroutine check_27
 
   subroutine check_28()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -932,7 +934,7 @@ contains
   end subroutine check_28
 
   subroutine check_29()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -960,7 +962,7 @@ contains
   end subroutine check_29
 
   subroutine check_30()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -988,7 +990,7 @@ contains
   end subroutine check_30
 
   subroutine check_31()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1016,7 +1018,7 @@ contains
   end subroutine check_31
 
   subroutine check_32()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1044,7 +1046,7 @@ contains
   end subroutine check_32
 
   subroutine check_33()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1072,7 +1074,7 @@ contains
   end subroutine check_33
 
   subroutine check_34()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1100,7 +1102,7 @@ contains
   end subroutine check_34
 
   subroutine check_35()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1128,7 +1130,7 @@ contains
   end subroutine check_35
 
   subroutine check_36()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1155,7 +1157,7 @@ contains
   end subroutine check_36
 
   subroutine check_37()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1183,7 +1185,7 @@ contains
   end subroutine check_37
 
   subroutine check_38()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1211,7 +1213,7 @@ contains
   end subroutine check_38
 
   subroutine check_39()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1239,7 +1241,7 @@ contains
   end subroutine check_39
 
   subroutine check_40()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1269,7 +1271,7 @@ contains
   end subroutine check_40
 
   subroutine check_41()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1299,7 +1301,7 @@ contains
   end subroutine check_41
 
   subroutine check_42()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1329,7 +1331,7 @@ contains
   end subroutine check_42
 
   subroutine check_43()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1360,7 +1362,7 @@ contains
   end subroutine check_43
 
   subroutine check_44()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1388,7 +1390,7 @@ contains
   end subroutine check_44
 
   subroutine check_45()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1416,7 +1418,7 @@ contains
   end subroutine check_45
 
   subroutine check_46()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1443,7 +1445,7 @@ contains
   end subroutine check_46
 
   subroutine check_47()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1473,7 +1475,7 @@ contains
   subroutine check_48()
     type(rm_viewfactor_rect) :: r1
     type(rm_viewfactor_rect) :: r2
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1507,7 +1509,7 @@ contains
 
   subroutine check_49()
     real(c_double) :: known(2)
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1537,7 +1539,7 @@ contains
   subroutine check_50()
     type(rm_viewfactor_rect_f32) :: r1
     type(rm_viewfactor_rect_f32) :: r2
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1573,7 +1575,7 @@ contains
 
   subroutine check_51()
     real(c_float) :: known(2)
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1601,7 +1603,7 @@ contains
   end subroutine check_51
 
   subroutine check_52()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1631,7 +1633,7 @@ contains
   end subroutine check_52
 
   subroutine check_53()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1662,7 +1664,7 @@ contains
   end subroutine check_53
 
   subroutine check_54()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1692,7 +1694,7 @@ contains
   end subroutine check_54
 
   subroutine check_55()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1723,7 +1725,7 @@ contains
   end subroutine check_55
 
   subroutine check_56()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1753,7 +1755,7 @@ contains
   end subroutine check_56
 
   subroutine check_57()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1783,7 +1785,7 @@ contains
   end subroutine check_57
 
   subroutine check_58()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1813,7 +1815,7 @@ contains
   end subroutine check_58
 
   subroutine check_59()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1843,7 +1845,7 @@ contains
   end subroutine check_59
 
   subroutine check_60()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1871,7 +1873,7 @@ contains
   end subroutine check_60
 
   subroutine check_61()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1899,7 +1901,7 @@ contains
   end subroutine check_61
 
   subroutine check_62()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1927,7 +1929,7 @@ contains
   end subroutine check_62
 
   subroutine check_63()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1957,7 +1959,7 @@ contains
   end subroutine check_63
 
   subroutine check_64()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -1989,7 +1991,7 @@ contains
   end subroutine check_64
 
   subroutine check_65()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2021,7 +2023,7 @@ contains
   end subroutine check_65
 
   subroutine check_66()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2054,7 +2056,7 @@ contains
   end subroutine check_66
 
   subroutine check_67()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2090,7 +2092,7 @@ contains
   end subroutine check_67
 
   subroutine check_68()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2120,7 +2122,7 @@ contains
   end subroutine check_68
 
   subroutine check_69()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2150,7 +2152,7 @@ contains
   end subroutine check_69
 
   subroutine check_70()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2180,7 +2182,7 @@ contains
   end subroutine check_70
 
   subroutine check_71()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2213,7 +2215,7 @@ contains
   subroutine check_72()
     type(rm_viewfactor_rect) :: r1
     type(rm_viewfactor_rect) :: r2
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2250,7 +2252,7 @@ contains
   subroutine check_73()
     type(rm_viewfactor_rect_f32) :: r1
     type(rm_viewfactor_rect_f32) :: r2
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2285,7 +2287,7 @@ contains
   end subroutine check_73
 
   subroutine check_74()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2313,7 +2315,7 @@ contains
   end subroutine check_74
 
   subroutine check_75()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2341,7 +2343,7 @@ contains
   end subroutine check_75
 
   subroutine check_76()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2369,7 +2371,7 @@ contains
   end subroutine check_76
 
   subroutine check_77()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2397,7 +2399,7 @@ contains
   end subroutine check_77
 
   subroutine check_78()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2428,7 +2430,7 @@ contains
   end subroutine check_78
 
   subroutine check_79()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2460,7 +2462,7 @@ contains
   end subroutine check_79
 
   subroutine check_80()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2488,7 +2490,7 @@ contains
   end subroutine check_80
 
   subroutine check_81()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2518,7 +2520,7 @@ contains
   end subroutine check_81
 
   subroutine check_82()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2546,7 +2548,7 @@ contains
   end subroutine check_82
 
   subroutine check_83()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2576,7 +2578,7 @@ contains
   end subroutine check_83
 
   subroutine check_84()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2603,7 +2605,7 @@ contains
   end subroutine check_84
 
   subroutine check_85()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2630,7 +2632,7 @@ contains
   end subroutine check_85
 
   subroutine check_86()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2657,7 +2659,7 @@ contains
   end subroutine check_86
 
   subroutine check_87()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2684,7 +2686,7 @@ contains
   end subroutine check_87
 
   subroutine check_88()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2712,7 +2714,7 @@ contains
   end subroutine check_88
 
   subroutine check_89()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2740,7 +2742,7 @@ contains
   end subroutine check_89
 
   subroutine check_90()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2768,7 +2770,7 @@ contains
   end subroutine check_90
 
   subroutine check_91()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2796,7 +2798,7 @@ contains
   end subroutine check_91
 
   subroutine check_92()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2824,7 +2826,7 @@ contains
   end subroutine check_92
 
   subroutine check_93()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2854,7 +2856,7 @@ contains
   end subroutine check_93
 
   subroutine check_94()
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2885,7 +2887,7 @@ contains
     real(c_double) :: p0(3)
     real(c_double) :: p1(3)
     real(c_double) :: p2(3)
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2922,7 +2924,7 @@ contains
     real(c_double) :: emissivity(2)
     real(c_double) :: eb(2)
     real(c_double) :: work(8)
-    real(c_double) :: out(2), want(2), nan
+    real(c_double) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2960,7 +2962,7 @@ contains
   end subroutine check_96
 
   subroutine check_97()
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -2992,7 +2994,7 @@ contains
     real(c_float) :: p0(3)
     real(c_float) :: p1(3)
     real(c_float) :: p2(3)
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -3029,7 +3031,7 @@ contains
     real(c_float) :: emissivity(2)
     real(c_float) :: eb(2)
     real(c_float) :: work(8)
-    real(c_float) :: out(2), want(2), nan
+    real(c_float) :: out(5), want(5), nan
     type(rm_viewfactor_error_detail) :: detail
     integer(c_int32_t) :: code, want_code
     interface
@@ -3068,5 +3070,97 @@ contains
     call expect(rm_viewfactor_error_kind(code) == 1, 'gray_enclosure_heat_flows_f32: no detail', &
         code)
   end subroutine check_99
+
+  subroutine check_100()
+    real(c_double) :: a(9)
+    real(c_double) :: b(9)
+    real(c_double) :: work(24)
+    real(c_double) :: out(5), want(5), nan
+    type(rm_viewfactor_error_detail) :: detail
+    integer(c_int32_t) :: code, want_code
+    interface
+      function ref(res) bind(c, name='ref_polygon_view_factor') result(c_code)
+        import
+        real(c_double), intent(inout) :: res(*)
+        integer(c_int32_t) :: c_code
+      end function ref
+    end interface
+    a = [real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), real(1d0, c_double), &
+        real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), real(1d0, c_double), &
+        real(0d0, c_double)]
+    b = [real(0d0, c_double), real(0d0, c_double), real(1d0, c_double), real(1d0, c_double), &
+        real(0d0, c_double), real(1d0, c_double), real(0d0, c_double), real(1d0, c_double), &
+        real(1d0, c_double)]
+    work = [real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), &
+        real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), &
+        real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), &
+        real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), &
+        real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), &
+        real(0d0, c_double), real(0d0, c_double), real(0d0, c_double), real(0d0, c_double)]
+    out = 0
+    want = 0
+    want_code = ref(want)
+    code = rm_viewfactor_polygon_view_factor(a, 3_c_size_t, b, 3_c_size_t, work, 8_c_size_t, &
+        real(0.00000001d0, c_double), real(0.0000000001d0, c_double), 40_c_int32_t, &
+        2048_c_int32_t, out(1), detail)
+    call expect(code == 0 .and. want_code == 0, 'polygon_view_factor: status', code)
+    call expect(all(out(1:5) == want(1:5)), 'polygon_view_factor: value', code)
+    nan = ieee_value(nan, ieee_quiet_nan)
+    out = -7
+    code = rm_viewfactor_polygon_view_factor(spread(nan, 1, 9), 3_c_size_t, spread(nan, 1, 9), &
+        3_c_size_t, work, 8_c_size_t, nan, nan, 40_c_int32_t, 2048_c_int32_t, out(1), detail)
+    call expect(rm_viewfactor_error_kind(code) == 1, 'polygon_view_factor: rejected', code)
+    call expect(detail%code == code, 'polygon_view_factor: detail', code)
+    call expect(all(out == -7), 'polygon_view_factor: output kept', code)
+    code = rm_viewfactor_polygon_view_factor(spread(nan, 1, 9), 3_c_size_t, spread(nan, 1, 9), &
+        3_c_size_t, work, 8_c_size_t, nan, nan, 40_c_int32_t, 2048_c_int32_t, out(1))
+    call expect(rm_viewfactor_error_kind(code) == 1, 'polygon_view_factor: no detail', code)
+  end subroutine check_100
+
+  subroutine check_101()
+    real(c_float) :: a(9)
+    real(c_float) :: b(9)
+    real(c_float) :: work(24)
+    real(c_float) :: out(5), want(5), nan
+    type(rm_viewfactor_error_detail) :: detail
+    integer(c_int32_t) :: code, want_code
+    interface
+      function ref(res) bind(c, name='ref_polygon_view_factor_f32') result(c_code)
+        import
+        real(c_float), intent(inout) :: res(*)
+        integer(c_int32_t) :: c_code
+      end function ref
+    end interface
+    a = [real(0d0, c_float), real(0d0, c_float), real(0d0, c_float), real(1d0, c_float), &
+        real(0d0, c_float), real(0d0, c_float), real(0d0, c_float), real(1d0, c_float), real(0d0, &
+        c_float)]
+    b = [real(0d0, c_float), real(0d0, c_float), real(1d0, c_float), real(1d0, c_float), &
+        real(0d0, c_float), real(1d0, c_float), real(0d0, c_float), real(1d0, c_float), real(1d0, &
+        c_float)]
+    work = [real(0d0, c_float), real(0d0, c_float), real(0d0, c_float), real(0d0, c_float), &
+        real(0d0, c_float), real(0d0, c_float), real(0d0, c_float), real(0d0, c_float), real(0d0, &
+        c_float), real(0d0, c_float), real(0d0, c_float), real(0d0, c_float), real(0d0, c_float), &
+        real(0d0, c_float), real(0d0, c_float), real(0d0, c_float), real(0d0, c_float), real(0d0, &
+        c_float), real(0d0, c_float), real(0d0, c_float), real(0d0, c_float), real(0d0, c_float), &
+        real(0d0, c_float), real(0d0, c_float)]
+    out = 0
+    want = 0
+    want_code = ref(want)
+    code = rm_viewfactor_polygon_view_factor_f32(a, 3_c_size_t, b, 3_c_size_t, work, 8_c_size_t, &
+        real(0.00000001d0, c_float), real(0.0000000001d0, c_float), 40_c_int32_t, 2048_c_int32_t, &
+        out(1), detail)
+    call expect(code == 0 .and. want_code == 0, 'polygon_view_factor_f32: status', code)
+    call expect(all(out(1:5) == want(1:5)), 'polygon_view_factor_f32: value', code)
+    nan = ieee_value(nan, ieee_quiet_nan)
+    out = -7
+    code = rm_viewfactor_polygon_view_factor_f32(spread(nan, 1, 9), 3_c_size_t, spread(nan, 1, &
+        9), 3_c_size_t, work, 8_c_size_t, nan, nan, 40_c_int32_t, 2048_c_int32_t, out(1), detail)
+    call expect(rm_viewfactor_error_kind(code) == 1, 'polygon_view_factor_f32: rejected', code)
+    call expect(detail%code == code, 'polygon_view_factor_f32: detail', code)
+    call expect(all(out == -7), 'polygon_view_factor_f32: output kept', code)
+    code = rm_viewfactor_polygon_view_factor_f32(spread(nan, 1, 9), 3_c_size_t, spread(nan, 1, &
+        9), 3_c_size_t, work, 8_c_size_t, nan, nan, 40_c_int32_t, 2048_c_int32_t, out(1))
+    call expect(rm_viewfactor_error_kind(code) == 1, 'polygon_view_factor_f32: no detail', code)
+  end subroutine check_101
 
 end program test_c_parity

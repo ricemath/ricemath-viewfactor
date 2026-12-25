@@ -193,6 +193,8 @@ void coverage(void) {
         char *name = line + strlen(prefix); char *end = strchr(name,'(');
         if (end == NULL) { continue; } *end = 0;
         if (strstr(name,"_f32") != NULL || strcmp(name,"error_kind") == 0) { continue; }
+        /* Not offered in the XLL: it takes point lists, which a worksheet call does not pass; docs/excel-xll.md says so. */
+        if (strcmp(name,"polygon_view_factor") == 0) { continue; }
         size_t i = 0;
         while (i < registered_count && strcmp(name,registered_names[i]) != 0) { ++i; }
         if (i == registered_count) { (void)fprintf(stderr,"missing row: rm_viewfactor_%s\n",name); ++failures; }

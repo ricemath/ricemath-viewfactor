@@ -147,6 +147,8 @@ int32_t rm_viewfactor_gray_enclosure_heat_flows(size_t n, const double *f, size_
 int32_t rm_viewfactor_shielded_plates_exchange_f32(float e1, float e2, float e_shield, uint32_t shields, float *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_sphere_to_triangle_f32(const float *p0, const float *p1, const float *p2, float *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_gray_enclosure_heat_flows_f32(size_t n, const float *f, size_t f_len, const float *area, size_t area_len, const float *emissivity, size_t emissivity_len, const float *eb, size_t eb_len, float *work, size_t work_len, float *q, size_t q_len, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_polygon_view_factor(const double *a, size_t a_len, const double *b, size_t b_len, double *work, size_t work_len, double flat_tol, double rel_tol, uint32_t max_depth, uint32_t max_leaves, double *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_polygon_view_factor_f32(const float *a, size_t a_len, const float *b, size_t b_len, float *work, size_t work_len, float flat_tol, float rel_tol, uint32_t max_depth, uint32_t max_leaves, float *out, rm_viewfactor_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

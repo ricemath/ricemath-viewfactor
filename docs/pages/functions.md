@@ -303,6 +303,16 @@ Balls, and a ball that sits inside a larger ball.
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the solid angle of a triangle (the formula of Van Oosterom and Strackee).
 
+### polygon_view_factor
+
+**In plain words:** How much of the radiation that leaves one flat polygon lands on another flat polygon, in any position? Give the corners of each polygon in order; the front side is the side from which the corners run counterclockwise.
+
+**Inputs:** `a`, `b` (length, one unit): the corners `x`, `y`, `z` of each polygon in order, at least 3, flat, not on one line. `flat_tol`, `rel_tol`: tolerances above 0 (default 1e-8 and 1e-10; 1e-4 and 1e-5 for `f32`). `max_depth` 1 to 48 (default 40). `max_leaves` at least 1 (default 2048). The unit squares (0,0,0), (1,0,0), (1,1,0), (0,1,0) and (0,1,1), (1,1,1), (1,0,1), (0,0,1) give 0.199825.  
+**Result:** `F_ab`, `F_ba`, the area of `a`, the area of `b` and an error estimate. The view factors are numbers from 0 to 1 with no unit.  
+**Uncertain form:** None. The inputs are corner coordinates and there is no closed-form derivative in them.  
+**It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when a sum is not finite.  
+**Method:** It integrates around the edges of both polygons (Stokes' theorem) with an adaptive Gauss-Legendre rule. A polygon that crosses the plane of the other is cut at that plane.
+
 ## Strips and tubes (2D)
 
 Shapes that are very long and have the same cross-section along their length, so you can draw them as flat pictures.
