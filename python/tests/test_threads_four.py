@@ -31,7 +31,7 @@ def probe() -> None:
     if check is None or check():
         sys.exit(SKIPPED)
     importlib.import_module("pyrmathviewfactor")
-    sys.exit(1 if sys._is_gil_enabled() else 0)
+    sys.exit(1 if check() else 0)
 
 
 def test_import_keeps_gil_disabled() -> None:
