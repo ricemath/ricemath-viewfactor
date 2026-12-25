@@ -1,0 +1,30 @@
+# Works named by the specs and by PROVENANCE.md. No work in this file was read by the authors.
+# Where the year or the publisher was not read from the work, the field says "unknown".
+
+[siegel_nd]
+kind = "book"
+authors = ["Siegel, R.", "Howell, J. R."]
+title = "Thermal Radiation Heat Transfer"
+year = "unknown"
+checked = "no"
+
+[howell_nd]
+kind = "web"
+authors = ["Howell, J. R."]
+title = "A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)"
+year = "unknown"
+checked = "no"
+
+[hottel_nd]
+kind = "book"
+authors = ["Hottel, H. C.", "Sarofim, A. F."]
+title = "Radiative Transfer"
+year = "unknown"
+checked = "no"
+
+[polygon_request_nd]
+kind = "report"
+authors = ["unknown"]
+title = "Contour-integral form of the view factor between two flat polygons (the request text for this function; no publication is named)"
+year = "unknown"
+checked = "no"
