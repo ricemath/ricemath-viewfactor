@@ -64,6 +64,18 @@ static void run_row(HMODULE library, char *line) {
         check_row(function(&range[0], &range[1], x[8], &range[2], &range[3], u[8]), std_dev, fields[0]);
         return;
     }
+    if (strcmp(fields[0], "perpendicular_rectangles_offset") == 0) {
+        XLOPER12 cells[4][4];
+        for (size_t i = 0; i < 4; ++i) { fill(cells[i], i < 2 ? &x[4 * i] : &u[4 * (i - 2)]); }
+        XLOPER12 range[4];
+        for (size_t i = 0; i < 4; ++i) {
+            range[i] = (XLOPER12){.val.array = {cells[i], 1, 4}, .xltype = xltypeMulti};
+        }
+        typedef XLOPER12 *(__stdcall *Quad)(const XLOPER12 *, const XLOPER12 *, const XLOPER12 *, const XLOPER12 *);
+        Quad function = NULL; (void)memcpy((void *)&function, (const void *)&address, sizeof(function));
+        check_row(function(&range[0], &range[1], &range[2], &range[3]), std_dev, fields[0]);
+        return;
+    }
     const int counted = strcmp(fields[0], "shielded_plates_exchange") == 0;
     double args[10] = {0};
     size_t k = 0;
