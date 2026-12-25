@@ -254,11 +254,7 @@ fn f32_value_bits_and_rounding() {
         Measured::new(3.0, 0.01).unwrap(),
     )
     .unwrap();
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the f32 comparison rounds the f64 standard deviation on purpose; no checked conversion rounds f64 to f32"
-    )]
-    let rounded = d.std_dev as f32;
+    let rounded = <f32 as ricemath_viewfactor::Float>::from_f64(d.std_dev);
     assert_eq!(f.std_dev, rounded);
 }
 
