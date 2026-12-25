@@ -169,7 +169,7 @@ func polyEdgeLog[T Float](p, q, e Point3[T], length T) T {
 	return (polyGTerm(length-u, d) - polyGTerm(-u, d)) * 0.5
 }
 
-func polyGL8[T Float](f func(T) T, lo, hi T) (T, T) {
+func polyGL8[T Float](f func(T) T, lo, hi T) (integral, absIntegral T) {
 	mid, hw := (lo+hi)*0.5, (hi-lo)*0.5
 	var sum, absSum T
 	for i := range polyGLX {
@@ -214,7 +214,7 @@ func polyRefine[T Float](f func(T) T, lo, hi, whole T, depth uint32, ctx *polyCt
 	polyRefine(f, mid, hi, ri, depth+1, ctx, acc)
 }
 
-func polyContour[T Float](pa, pb []Point3[T], tolTotal T, o PolygonOptions[T]) (T, T) {
+func polyContour[T Float](pa, pb []Point3[T], tolTotal T, o PolygonOptions[T]) (value, errEstimate T) {
 	var perimeter T
 	for i := range pa {
 		perimeter += pNorm(pSub(pVtx(pa, i+1), pVtx(pa, i)))
