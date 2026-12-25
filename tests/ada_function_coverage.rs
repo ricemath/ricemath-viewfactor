@@ -108,7 +108,7 @@ fn a_folder_without_one_function_names_that_function() {
 fn an_f32_name_is_checked_by_its_base_name() {
     let header = "int rm_viewfactor_gray_enclosure_heat_flows_f32(int n);\n";
     let ada = "function Gray_Enclosure_Heat_Flows (N : Natural) return Real;\n";
-    assert!(missing_in_ada(header, ada).is_empty());
+    assert_eq!(missing_in_ada(header, ada), Vec::<String>::new());
     assert_eq!(
         missing_in_ada(header, "function Other return Real;"),
         vec!["gray_enclosure_heat_flows_f32".to_string()]
@@ -118,5 +118,5 @@ fn an_f32_name_is_checked_by_its_base_name() {
 #[test]
 fn an_exception_is_not_reported() {
     let header = "int rm_viewfactor_error_kind(int e);\n";
-    assert!(missing_in_ada(header, "").is_empty());
+    assert_eq!(missing_in_ada(header, ""), Vec::<String>::new());
 }
