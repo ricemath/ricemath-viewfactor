@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check and write the register of sources and methods of the public functions.
 
 Files (docs/bibliography/README.md explains the form):
@@ -23,6 +22,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+BLOB = "https://github.com/ricemath/ricemath-viewfactor/blob/main/"
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}
@@ -36,10 +36,11 @@ PLAIN = {
 BIB_TYPE = {"paper": "article", "book": "book", "report": "techreport"}
 FN_RE = re.compile(r"^(\s*)pub (?:const )?fn ([A-Za-z_][A-Za-z0-9_]*)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+([A-Za-z_][A-Za-z0-9_]*)(?:<[^>]*>)?\s*\{")
+FIX = "run python3 -I tools/bibliography.py --write"
 
 
 def slug(heading: str) -> str:
-    """Anchor of a heading: lower case, spaces to hyphens, only letters, digits, - and _."""
+    """Return the anchor of a heading: lower case, hyphens, only letters, digits, - and _."""
     text = heading.strip().replace("`", "").lower().replace(" ", "-")
     return re.sub(r"[^a-z0-9_-]", "", text)
 
@@ -52,7 +53,7 @@ def load_toml(path: Path) -> dict:
 
 
 def read_lines(path: Path) -> list[str]:
-    """Names of a list file: non-empty lines; the part before a tab is the name."""
+    """Return the non-empty lines of a list file that do not start with #."""
     if not path.is_file():
         return []
     rows = [x for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
@@ -83,21 +84,21 @@ def public_functions(root: Path, modules: list[str]) -> dict[str, tuple[str, int
 
 
 def entry_for(functions: dict, name: str) -> dict | None:
-    """The entry of a function: its own, or the `Type::*` entry of its type."""
+    """Return the entry of a function: its own, or the `Type::*` entry of its type."""
     if name in functions:
         return functions[name]
     if "::" in name:
-        return functions.get(name.split("::", maxsplit=1)[0] + "::*")
+        return functions.get(name.partition("::")[0] + "::*")
     return None
 
 
 def real_locator(ref: dict) -> bool:
-    """True when the reference has a locator that someone read."""
+    """Tell if the reference has a locator that someone read."""
     return str(ref.get("locator", "")).strip().lower() not in ("", "missing")
 
 
-def headings(root: Path, method: str) -> bool:
-    """True when `docs/methods/<module>.md#<anchor>` names an existing heading."""
+def has_heading(root: Path, method: str) -> bool:
+    """Tell if `docs/methods/<module>.md#<anchor>` names an existing heading."""
     path, _, anchor = method.partition("#")
     file = root / path
     if not (path.startswith("docs/methods/") and anchor and file.is_file()):
@@ -107,7 +108,7 @@ def headings(root: Path, method: str) -> bool:
 
 
 def complete(root: Path, functions: dict, name: str, seen: tuple = ()) -> bool:
-    """True when the function is complete by the rules of docs/bibliography/README.md."""
+    """Tell if the function is complete by the rules of docs/bibliography/README.md."""
     entry = entry_for(functions, name)
     if entry is None or name in seen:
         return False
@@ -115,14 +116,31 @@ def complete(root: Path, functions: dict, name: str, seen: tuple = ()) -> bool:
     if kind == "same-as":
         return complete(root, functions, entry.get("of", ""), (*seen, name))
     if kind in SELF_COMPLETE:
-        return headings(root, entry.get("method", ""))
-    return any(
-        r.get("read") in ("direct", "via") and real_locator(r) for r in entry.get("refs", [])
-    )
+        return has_heading(root, entry.get("method", ""))
+    refs = entry.get("refs", [])
+    return any(r.get("read") in ("direct", "via") and real_locator(r) for r in refs)
+
+
+def ref_problems(name: str, ref: dict, works: dict) -> list[str]:
+    """Return the problems of one ref of an entry."""
+    key = ref.get("work")
+    errs = []
+    if key not in works:
+        errs.append(f"{name}: ref names no work {key!r}; add [{key}] to works.toml")
+    if ref.get("role") not in ROLES:
+        errs.append(f"{name}: role of ref {key} must be one of {sorted(ROLES)}")
+    read = ref.get("read")
+    if read not in READS:
+        errs.append(f"{name}: read of ref {key} must be direct, via or none")
+    if read == "via" and ref.get("via") not in works:
+        errs.append(f"{name}: read = via needs via = the key of a work in works.toml")
+    if read in ("direct", "via") and not real_locator(ref):
+        errs.append(f"{name}: ref {key} is read but has no locator; write the page or section")
+    return errs
 
 
 def check_entry(root: Path, name: str, entry: dict, works: dict, pubs: dict) -> list[str]:
-    """Problems of one entry."""
+    """Return the problems of one entry."""
     errs = []
     kind = entry.get("kind")
     if kind not in KINDS:
@@ -133,31 +151,21 @@ def check_entry(root: Path, name: str, entry: dict, works: dict, pubs: dict) -> 
         if entry.get("refs"):
             errs.append(f"{name}: a same-as entry has no refs")
         return errs
-    if not headings(root, entry.get("method", "")):
+    if not has_heading(root, entry.get("method", "")):
         errs.append(f"{name}: method = docs/methods/<module>.md#<heading> with that heading")
     for ref in entry.get("refs", []):
-        key = ref.get("work")
-        if key not in works:
-            errs.append(f"{name}: ref names no work {key!r}; add [{key}] to works.toml")
-        if ref.get("role") not in ROLES:
-            errs.append(f"{name}: role of ref {key} must be one of {sorted(ROLES)}")
-        read = ref.get("read")
-        if read not in READS:
-            errs.append(f"{name}: read of ref {key} must be direct, via or none")
-        if read == "via" and ref.get("via") not in works:
-            errs.append(f"{name}: read = via needs via = the key of a work in works.toml")
-        if read in ("direct", "via") and not real_locator(ref):
-            errs.append(f"{name}: ref {key} is read but has no locator; write the page or section")
+        errs.extend(ref_problems(name, ref, works))
     return errs
 
 
 def spec_problems(root: Path, works: dict, functions: dict) -> list[str]:
-    """A spec citation with `work:` names a work, and its read does not say more than the register."""
+    """Check each spec citation that has `work:`: the work exists and read is not too high."""
     rank = {"none": 0, "via": 1, "direct": 2}
     best: dict[str, int] = {}
     for entry in functions.values():
         for ref in entry.get("refs", []):
-            best[ref.get("work")] = max(best.get(ref.get("work"), 0), rank.get(ref.get("read"), 0))
+            key = ref.get("work")
+            best[key] = max(best.get(key, 0), rank.get(ref.get("read"), 0))
     errs = []
     for spec in sorted((root / "spec").glob("*.yaml")):
         work = None
@@ -176,32 +184,15 @@ def spec_problems(root: Path, works: dict, functions: dict) -> list[str]:
     return errs
 
 
-def structure_problems(root: Path) -> list[str]:
-    """Every check except the comparison with the written files."""
-    bib = root / "docs/bibliography"
-    works = load_toml(bib / "works.toml")
-    functions = load_toml(bib / "functions.toml")
-    pubs = public_functions(root, read_lines(bib / "modules.txt"))
-    gaps = dict(
-        x.split("\t", 1) if "\t" in x else (x, "")
-        for x in read_lines(root / "docs/missing-citations.txt")
-    )
-    first = {x.split("\t")[0] for x in read_lines(bib / "first-gaps.txt")}
-    types = {n.split("::")[0] for n in pubs if "::" in n}
+def coverage_problems(root: Path, functions: dict, pubs: dict, gaps: dict) -> list[str]:
+    """Check that each public function has an entry and the gap list matches completeness."""
     errs = []
-    for key, work in works.items():
-        if work.get("kind") not in WORK_KINDS:
-            errs.append(f"work {key}: kind must be one of {sorted(WORK_KINDS)}")
-    for name in sorted(functions):
-        if name not in pubs and not (name.endswith("::*") and name[:-3] in types):
-            errs.append(f"{name}: no such public function in src/; remove the entry")
-        else:
-            errs.extend(check_entry(root, name, functions[name], works, pubs))
     for name in sorted(pubs):
         entry = entry_for(functions, name)
         if entry is None and name not in gaps:
             errs.append(
-                f'{name}: no entry; add ["{name}"] to functions.toml or name it in missing-citations.txt'
+                f'{name}: no entry; add ["{name}"] to functions.toml'
+                " or name it in missing-citations.txt"
             )
         elif entry is not None:
             done = complete(root, functions, name)
@@ -209,38 +200,76 @@ def structure_problems(root: Path) -> list[str]:
                 errs.append(f"{name}: is complete; remove it from docs/missing-citations.txt")
             if not done and name not in gaps:
                 errs.append(
-                    f"{name}: is not complete; add `{name}<TAB>reason` to docs/missing-citations.txt"
+                    f"{name}: is not complete; add `{name}<TAB>reason`"
+                    " to docs/missing-citations.txt"
                 )
+    return errs
+
+
+def gap_problems(pubs: dict, gaps: dict, first: set[str]) -> list[str]:
+    """Check the names and the reasons of the gap list."""
+    errs = []
     for name, reason in sorted(gaps.items()):
         if name not in pubs:
             errs.append(f"{name}: gap name does not exist in src/")
         if name not in first:
             errs.append(
-                f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the list only gets shorter)"
+                f"{name}: gap name is not in docs/bibliography/first-gaps.txt"
+                " (the list only gets shorter)"
             )
         if not reason.strip():
             errs.append(f"{name}: write the reason after a tab in docs/missing-citations.txt")
+    return errs
+
+
+def structure_problems(root: Path) -> list[str]:
+    """Return every problem except the comparison with the written files."""
+    bib = root / "docs/bibliography"
+    works = load_toml(bib / "works.toml")
+    functions = load_toml(bib / "functions.toml")
+    pubs = public_functions(root, read_lines(bib / "modules.txt"))
+    gaps = {}
+    for row in read_lines(root / "docs/missing-citations.txt"):
+        name, _, reason = row.partition("\t")
+        gaps[name] = reason
+    first = {x.split("\t")[0] for x in read_lines(bib / "first-gaps.txt")}
+    types = {n.split("::")[0] for n in pubs if "::" in n}
+    errs = [
+        f"work {key}: kind must be one of {sorted(WORK_KINDS)}"
+        for key, work in works.items()
+        if work.get("kind") not in WORK_KINDS
+    ]
+    for name in sorted(functions):
+        if name not in pubs and not (name.endswith("::*") and name[:-3] in types):
+            errs.append(f"{name}: no such public function in src/; remove the entry")
+        else:
+            errs.extend(check_entry(root, name, functions[name], works, pubs))
+    errs.extend(coverage_problems(root, functions, pubs, gaps))
+    errs.extend(gap_problems(pubs, gaps, first))
     return errs + spec_problems(root, works, functions)
 
 
 def author_text(work: dict) -> str:
-    """Authors in one line."""
+    """Return the authors of a work in one line."""
     return "; ".join(work.get("authors", [])) or "unknown"
 
 
 def render_bib(works: dict) -> str:
-    """The BibTeX file."""
+    """Return the BibTeX file."""
     out = ["% Written by tools/bibliography.py --write from works.toml. Do not edit.\n"]
     for key in sorted(works):
         w = works[key]
         kind = BIB_TYPE.get(w["kind"], "misc")
-        fields = [("author", " and ".join(w.get("authors", [])) or None), ("title", w.get("title"))]
         year = str(w.get("year", ""))
-        fields.append(("year", year if year.isdigit() else None))
-        container = w.get("container")
-        fields.append(("journal" if kind == "article" else "howpublished", container))
-        for k in ("volume", "number", "pages", "publisher", "edition", "doi", "url"):
-            fields.append((k, w.get(k.replace("number", "issue"))))
+        fields = [
+            ("author", " and ".join(w.get("authors", [])) or None),
+            ("title", w.get("title")),
+            ("year", year if year.isdigit() else None),
+            ("journal" if kind == "article" else "howpublished", w.get("container")),
+        ]
+        fields.extend((k, w.get(k)) for k in ("volume", "pages", "publisher", "edition"))
+        fields.extend((k, w.get(k)) for k in ("doi", "url"))
+        fields.append(("number", w.get("issue")))
         body = ",\n".join(f"  {k} = {{{v}}}" for k, v in fields if v)
         out.append(f"@{kind}{{{key},\n{body}\n}}\n")
     return "\n".join(out)
@@ -256,53 +285,61 @@ def users_of(functions: dict) -> dict[str, list[tuple[str, dict]]]:
 
 
 def render_page(works: dict, functions: dict, gaps: set[str]) -> str:
-    """docs/pages/bibliography.md."""
+    """Return docs/pages/bibliography.md."""
     use = users_of(functions)
     out = [
         "# Sources and methods of the public functions\n",
-        "Written by `tools/bibliography.py --write`. Each work below is listed with the functions "
-        "that use it and with the plain state of the reading. A function whose source nobody "
-        "read stays in [the gap list](../missing-citations.txt) until the gap is closed.\n",
+        (
+            "Written by `tools/bibliography.py --write`. Each work below is listed with the"
+            " functions that use it and with the plain state of the reading. A function whose"
+            " source nobody read stays in [the gap list](../missing-citations.txt) until the"
+            " gap is closed.\n"
+        ),
     ]
     for key in sorted(works):
         w = works[key]
         out.append(f"## {key}\n")
         out.append(
-            f"{author_text(w)}. *{w.get('title', '')}*. Kind: {w['kind']}. Year: {w.get('year', 'unknown')}.\n"
+            f"{author_text(w)}. *{w.get('title', '')}*. Kind: {w['kind']}."
+            f" Year: {w.get('year', 'unknown')}.\n"
         )
         out.append(f"Checked: {w.get('checked', 'no')}.\n")
         pairs = use.get(key, [])
         states = sorted({r["read"] for _, r in pairs})
-        out.append(
-            "Reading state: "
-            + (", ".join(PLAIN[s] for s in states) or "no function uses it")
-            + ".\n"
+        state = ", ".join(PLAIN[s] for s in states) or "no function uses it"
+        out.append(f"Reading state: {state}.\n")
+        out.extend(
+            f"- `{name}`: {ref['role']}, locator {ref.get('locator', 'missing')},"
+            f" {PLAIN[ref['read']]}."
+            for name, ref in pairs
         )
-        for name, ref in pairs:
-            where = ref.get("locator", "missing")
-            out.append(f"- `{name}`: {ref['role']}, locator {where}, {PLAIN[ref['read']]}.")
         out.append("")
     out.append(f"Functions in the gap list: {len(gaps)}.\n")
     return "\n".join(out)
 
 
-def reference_lines(name: str, entry: dict, works: dict, functions: dict) -> list[str]:
-    """The lines of the `# References` section (without the `///` mark)."""
+def reference_lines(entry: dict, works: dict) -> list[str]:
+    """Return the lines of the `# References` section (without the `///` mark)."""
     lines = ["# References", ""]
     if entry.get("kind") == "same-as":
         lines.append(
-            f"- Same method as `{entry['of']}`; see its entry in `docs/bibliography/functions.toml`."
+            f"- Same method as `{entry['of']}`;"
+            " see its entry in `docs/bibliography/functions.toml`."
         )
         return lines
     lines.append(f"- Method: `{entry['method']}`.")
     if not entry.get("refs"):
         lines.append(
-            "- No published source is named: the method is a definition or is derived in the method page."
+            "- No published source is named: the method is a definition or is derived"
+            " in the method page."
         )
     for r in entry.get("refs", []):
         w = works[r["work"]]
         via = f" through {r['via']}" if r["read"] == "via" else ""
-        text = f"- {author_text(w)}, {w.get('title', '')} ({r['role']}); locator {r.get('locator', 'missing')}; {PLAIN[r['read']]}{via}."
+        text = (
+            f"- {author_text(w)}, {w.get('title', '')} ({r['role']});"
+            f" locator {r.get('locator', 'missing')}; {PLAIN[r['read']]}{via}."
+        )
         lines.extend(textwrap.wrap(text, 92, subsequent_indent="  "))
     if entry.get("note"):
         lines.extend(textwrap.wrap(f"- Note: {entry['note']}", 92, subsequent_indent="  "))
@@ -325,11 +362,8 @@ def inject_references(text: str, wanted: dict[int, list[str]]) -> str:
         block = lines[start:end]
         mark = next((n for n, x in enumerate(block) if x.strip() == "/// # References"), None)
         if mark is not None:
-            block = (
-                block[: max(mark - 1, 0)]
-                if mark and block[mark - 1].strip() == "///"
-                else block[:mark]
-            )
+            cut = mark - 1 if mark and block[mark - 1].strip() == "///" else mark
+            block = block[:cut]
         if block:
             block.append(f"{indent}///")
         block += [f"{indent}///" + (f" {x}" if x else "") for x in wanted[i]]
@@ -338,7 +372,7 @@ def inject_references(text: str, wanted: dict[int, list[str]]) -> str:
 
 
 def expected_files(root: Path) -> dict[Path, str]:
-    """The text of each written file, as --write makes it."""
+    """Return the text of each written file, as --write makes it."""
     bib = root / "docs/bibliography"
     works = load_toml(bib / "works.toml")
     functions = load_toml(bib / "functions.toml")
@@ -354,7 +388,7 @@ def expected_files(root: Path) -> dict[Path, str]:
         wanted = {}
         for name, (m, i) in pubs.items():
             if m == mod and (entry := entry_for(functions, name)):
-                wanted[i] = reference_lines(name, entry, works, functions)
+                wanted[i] = reference_lines(entry, works)
         if path.is_file():
             out[path] = inject_references(path.read_text(encoding="utf-8"), wanted)
     page = root / "docs/pages/functions.md"
@@ -367,34 +401,41 @@ def expected_files(root: Path) -> dict[Path, str]:
     return out
 
 
+def sources_line(entry: dict, works: dict) -> str:
+    """Return the `**Sources:**` line of a function section."""
+    if entry["kind"] == "same-as":
+        return f"**Sources:** the same as `{entry['of']}`."
+    refs = ", ".join(
+        f"{works[r['work']].get('title', r['work'])} ({PLAIN[r['read']]})"
+        for r in entry.get("refs", [])
+    )
+    method = entry["method"]
+    return (
+        f"**Sources:** {refs or 'a definition or a derivation'}."
+        f" Method: [`{method}`](../../{method})."
+    )
+
+
 def update_functions_page(text: str, pubs: dict, functions: dict, works: dict) -> str:
-    """One `**Sources:**` line after the `**Method:**` line of each function section."""
+    """Put one `**Sources:**` line after the `**Method:**` line of each function section."""
     text = re.sub(r"^\*\*Sources:\*\*.*\n", "", text, flags=re.MULTILINE)
     for name in sorted(n for n in pubs if "::" not in n):
         entry = functions.get(name)
         if not entry:
             continue
-        if entry["kind"] == "same-as":
-            line = f"**Sources:** the same as `{entry['of']}`."
-        else:
-            refs = ", ".join(
-                f"{works[r['work']].get('title', r['work'])} ({PLAIN[r['read']]})"
-                for r in entry.get("refs", [])
-            )
-            line = f"**Sources:** {refs or 'a definition or a derivation'}. Method: [`{entry['method']}`](../../{entry['method']})."
-        pat = re.compile(
-            rf"(^###+ `?{re.escape(name)}`?\n.*?^\*\*Method:\*\*[^\n]*\n)", re.MULTILINE | re.DOTALL
-        )
-        text = pat.sub(lambda m: m.group(1) + line + "\n", text, count=1)
+        line = sources_line(entry, works)
+        head = rf"(^###+ `?{re.escape(name)}`?\n.*?^\*\*Method:\*\*[^\n]*\n)"
+        pat = re.compile(head, re.MULTILINE | re.DOTALL)
+        text = pat.sub(lambda m, ln=line: m.group(1) + ln + "\n", text, count=1)
     return text
 
 
 def update_readme(text: str, done: int, total: int, gaps: int) -> str:
-    """One line with the true counts, before the release notes."""
+    """Put one line with the true counts before the release notes."""
     line = (
         f"**Sources:** {done} of {total} checked public functions have a complete source or "
-        f"derivation; {gaps} are in the [gap list](docs/missing-citations.txt). "
-        "See [sources and methods](docs/pages/bibliography.md)."
+        f"derivation; {gaps} are in the [gap list]({BLOB}docs/missing-citations.txt). "
+        f"See [sources and methods]({BLOB}docs/pages/bibliography.md)."
     )
     text = re.sub(r"^\*\*Sources:\*\* \d+ of .*\n\n?", "", text, flags=re.MULTILINE)
     return text.replace("## Release notes", line + "\n\n## Release notes", 1)
@@ -416,9 +457,7 @@ def main(argv: list[str]) -> int:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
             elif not path.is_file() or path.read_text(encoding="utf-8") != text:
-                errs.append(
-                    f"{path.relative_to(root)}: differs from the --write output; run python3 -I tools/bibliography.py --write"
-                )
+                errs.append(f"{path.relative_to(root)}: differs from the --write output; {FIX}")
     if args.check or errs:
         print("\n".join(f"bibliography: {e}" for e in (*errs, "FAILED" if errs else "ok")))
     return 1 if errs else 0
