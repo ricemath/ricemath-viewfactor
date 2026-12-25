@@ -188,39 +188,48 @@ is
       R  : constant Real := Hypot (X.V, Z.V);
       Q  : constant Real := R * R + D.V * D.V;
       Lq : Real;
-      At : Real;
+      Atn : Real;
       Hr : Real;
       Hd : Real;
       Rx : Real := One;
       Rz : Real := One;
       Dr : Du.Dual;
+      Dh : Du.Dual;
    begin
       if Q = Zero then
          return Du.Const (Zero);
       end if;
       Lq := Log (Q);
       if R = Zero then
-         At := (if D.V > Zero then Pi / Two elsif D.V < Zero then -Pi / Two else Zero);
+         Atn :=
+           (if D.V > Zero
+            then Pi / Two
+            elsif D.V < Zero
+            then -Pi / Two
+            else Zero);
       else
-         At := Arctan (D.V / R);
+         Atn := Arctan (D.V / R);
          Rx := X.V / R;
          Rz := Z.V / R;
       end if;
       Hr :=
         -Half * R * Lq
         + Half * (D.V * D.V - R * R) * R / Q
-        + D.V * At
+        + D.V * Atn
         - R * D.V * D.V / Q;
       Hd :=
         Half * D.V * Lq
         + Half * (D.V * D.V - R * R) * D.V / Q
-        + R * At
+        + R * Atn
         + R * R * D.V / Q;
       Dr := Rx * X + Rz * Z;
+      Dh := Hr * Dr + Hd * D;
       return
         Du.Dual'
-          (V => Quarter * (D.V * D.V - R * R) * Lq + (if R = Zero then Zero else R * D.V * Arctan (D.V / R)),
-           G => (Hr * Dr + Hd * D).G);
+          (V =>
+             Quarter * (D.V * D.V - R * R) * Lq
+             + (if R = Zero then Zero else R * D.V * Atn),
+           G => Dh.G);
    end Perp_Corner_D;
 
    function Perpendicular_Rectangles_Offset
