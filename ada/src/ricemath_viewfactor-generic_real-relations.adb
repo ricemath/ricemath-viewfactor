@@ -173,8 +173,10 @@ is
       end if;
       for I in 0 .. N - 1 loop
          declare
+            X     : constant Real := Emissivity (Emissivity'First + I);
             Check : constant Result :=
-              Emissivity_Check ("emissivity", Emissivity (Emissivity'First + I));
+              Check_Positive ("emissivity", X)
+              and Require (X <= One, "emissivity", "must be at most 1");
          begin
             if Check.Kind /= Success then
                return Check;
@@ -202,7 +204,6 @@ is
          W     : Values (1 .. N * Width);
          Pivot : Natural;
          Mult, Diagonal, Rhs, Irr : Real;
-         Check : Result;
       begin
          for I in 0 .. N - 1 loop
             for J in 0 .. N - 1 loop
@@ -245,24 +246,31 @@ is
             for J in I + 1 .. N - 1 loop
                Rhs := Rhs - W (I * Width + J + 1) * W (J * Width + N + 1);
             end loop;
-            Check := Finite_Value (Rhs / W (I * Width + I + 1));
-            if Check.Kind /= Success then
-               return Check;
-            end if;
-            W (I * Width + N + 1) := Check.Value;
+            declare
+               Check : constant Result :=
+                 Finite_Value (Rhs / W (I * Width + I + 1));
+            begin
+               if Check.Kind /= Success then
+                  return Check;
+               end if;
+               W (I * Width + N + 1) := Check.Value;
+            end;
          end loop;
          for I in 0 .. N - 1 loop
             Irr := Zero;
             for J in 0 .. N - 1 loop
                Irr := Irr + F (F'First + I * N + J) * W (J * Width + N + 1);
             end loop;
-            Check :=
-              Finite_Value
-                (Area (Area'First + I) * (W (I * Width + N + 1) - Irr));
-            if Check.Kind /= Success then
-               return Check;
-            end if;
-            Q (Q'First + I) := Check.Value;
+            declare
+               Check : constant Result :=
+                 Finite_Value
+                   (Area (Area'First + I) * (W (I * Width + N + 1) - Irr));
+            begin
+               if Check.Kind /= Success then
+                  return Check;
+               end if;
+               Q (Q'First + I) := Check.Value;
+            end;
          end loop;
       end;
       return Ok (Zero);
