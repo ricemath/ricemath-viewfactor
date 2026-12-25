@@ -26,3 +26,4 @@ Start: run generated_files_match_the_generator test, fix generated files drift.
 - 2026-12-25T02:36:49Z launcher: no commit for 60 s; 1654 s elapsed. Files changed so far: docs/worker-notes/demand-d49b9b36ceb74cde851d4d5b331865be.md.
 gate fails at fortran/gen.py parity: SAMPLES lacks polygon_view_factor; fixing
 - 2026-12-25T02:38:55Z launcher: no commit for 62 s; 1780 s elapsed. Files changed so far: docs/worker-notes/demand-d49b9b36ceb74cde851d4d5b331865be.md, fortran/gen.py, fortran/src/ricemath_viewfactor.f90, fortran/test/c_reference.c, fortran/test/dispatch.inc, fortran/test/test_c_parity.f90.
+- 2026-12-25T02:39:56Z launcher: no commit for 60 s; 1841 s elapsed. Files changed so far: docs/worker-notes/demand-d49b9b36ceb74cde851d4d5b331865be.md, fortran/gen.py, fortran/src/ricemath_viewfactor.f90, fortran/test/c_reference.c, fortran/test/dispatch.inc, fortran/test/test_c_parity.f90.
