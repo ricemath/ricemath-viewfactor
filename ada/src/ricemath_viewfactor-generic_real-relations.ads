@@ -26,4 +26,15 @@ package Ricemath_Viewfactor.Generic_Real.Relations with SPARK_Mode => Off is
    --  with zero shields. No_Value: nonfinite arithmetic.
    function Shielded_Plates_Exchange
      (E1, E2, E_Shield : Real; Shields : Shield_Count) return Result;
+
+   --  Uncertain forms: one Measured for each input, in the plain order.
+   function Reciprocity (F12, A1, A2 : Measured) return Uncertain_Result;
+   function Two_Surface_Exchange
+     (E1, E2, A1, A2, F12 : Measured) return Uncertain_Result;
+   function Reradiating_Exchange
+     (E1, E2, A1, A2, F12 : Measured) return Uncertain_Result;
+   --  The shield count is exact; it has no standard deviation.
+   function Shielded_Plates_Exchange
+     (E1, E2, E_Shield : Measured; Shields : Shield_Count)
+      return Uncertain_Result;
 end Ricemath_Viewfactor.Generic_Real.Relations;
