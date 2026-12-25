@@ -2,9 +2,7 @@
 --  SPARK is off for floating-point arithmetic.
 
 generic
-package Ricemath_Viewfactor.Generic_Real.Polygons with
-    SPARK_Mode => Off
-is
+package Ricemath_Viewfactor.Generic_Real.Polygons with SPARK_Mode => Off is
    --  The view factor between two flat polygons in any position, by
    --  contour integration (Stokes' theorem). Nothing between the two
    --  polygons is taken into account.
@@ -31,8 +29,7 @@ is
    --  The number of work points that Polygon_View_Factor needs: Na + Nb + 2.
    function Polygon_Work_Len (Na, Nb : Natural) return Natural
    is (Na + Nb + 2)
-   with
-     Pre => Na <= Natural'Last / 2 - 2 and then Nb <= Natural'Last / 2 - 2;
+   with Pre => Na <= Natural'Last / 2 - 2 and then Nb <= Natural'Last / 2 - 2;
 
    --  Areas are in the square of the length unit; Error_Estimate is an
    --  absolute error estimate of F_Ab.
@@ -60,7 +57,6 @@ is
    --  area, not flat, or non-convex and crossing the plane of the other),
    --  "work" (too short) or "options". No_Value: the sum is not finite.
    function Polygon_View_Factor
-     (A, B    : Point_Array;
-      Work    : in out Point_Array;
-      Options : Polygon_Options) return Polygon_Result;
+     (A, B : Point_Array; Work : in out Point_Array; Options : Polygon_Options)
+      return Polygon_Result;
 end Ricemath_Viewfactor.Generic_Real.Polygons;

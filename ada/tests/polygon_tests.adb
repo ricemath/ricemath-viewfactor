@@ -42,8 +42,7 @@ package body Polygon_Tests is
    --  Given the mpmath rows, when each runs, then F_ab is within the tol.
    procedure Fixtures (Object : in out Test) is
       pragma Unreferenced (Object);
-      T      : constant Rd.Table :=
-        Rd.Read ("tests/fixtures/polygon.tsv");
+      T      : constant Rd.Table := Rd.Read ("tests/fixtures/polygon.tsv");
       Tol_C  : constant Natural := Rd.Col (T, "tol");
       A_C    : constant Natural := Rd.Col (T, "poly_a");
       B_C    : constant Natural := Rd.Col (T, "poly_b");
@@ -93,11 +92,12 @@ package body Polygon_Tests is
       Assert (Name_Of (Run (A (1 .. 2), B)) = "a", "short a");
       Bent (3) (3) := 1.5;
       Assert (Name_Of (Run (A, Bent)) = "b", "bent b");
-      Assert (Name_Of (D.Polygon_View_Factor (A, B, Work, Opts)) = "work",
-              "work");
+      Assert
+        (Name_Of (D.Polygon_View_Factor (A, B, Work, Opts)) = "work", "work");
       Opts.Max_Depth := 49;
-      Assert (Name_Of (D.Polygon_View_Factor (A, B, Good, Opts)) = "options",
-              "options");
+      Assert
+        (Name_Of (D.Polygon_View_Factor (A, B, Good, Opts)) = "options",
+         "options");
       Opts := D.Default_Options;
       declare
          R : constant D.Polygon_Result :=

@@ -6,12 +6,12 @@ package body Ricemath_Viewfactor.Generic_Real.Polygons
 is
    use Fn;
 
-   GL_X : constant array (1 .. 4) of Long_Float :=
+   GL_X          : constant array (1 .. 4) of Long_Float :=
      [0.183_434_642_495_649_78,
       0.525_532_409_916_329,
       0.796_666_477_413_626_7,
       0.960_289_856_497_536_2];
-   GL_W : constant array (1 .. 4) of Long_Float :=
+   GL_W          : constant array (1 .. 4) of Long_Float :=
      [0.362_683_783_378_361_66,
       0.313_706_645_877_886_9,
       0.222_381_034_453_374_5,
@@ -57,7 +57,8 @@ is
        A (1) * B (2) - A (2) * B (1)];
 
    function Norm (A : Point) return Real;
-   function Norm (A : Point) return Real is (Sqrt (Dot (A, A)));
+   function Norm (A : Point) return Real
+   is (Sqrt (Dot (A, A)));
 
    function Axpy (A : Point; S : Real; B : Point) return Point;
    function Axpy (A : Point; S : Real; B : Point) return Point
@@ -134,8 +135,7 @@ is
    function Dist (Pl : Plane; Q : Point) return Real
    is (Dot (Pl.N, Sub (Q, Pl.O)));
 
-   procedure Dist_Range
-     (Pl : Plane; P : Point_Array; Lo, Hi : out Real);
+   procedure Dist_Range (Pl : Plane; P : Point_Array; Lo, Hi : out Real);
    procedure Dist_Range (Pl : Plane; P : Point_Array; Lo, Hi : out Real) is
       D : Real;
    begin
@@ -177,9 +177,9 @@ is
             K := K + 1;
          end if;
       end Push;
-      C, Nx          : Point;
-      Dc, Dn, T      : Real;
-      In_C, In_N     : Boolean;
+      C, Nx      : Point;
+      Dc, Dn, T  : Real;
+      In_C, In_N : Boolean;
    begin
       K := 0;
       for I in 0 .. Src'Length - 1 loop
@@ -235,8 +235,10 @@ is
          Rv := Sub (Vtx (Pb, J + 1), R0);
          Rl := Norm (Rv);
          if Rl > Zero then
-            Sum := Sum + Dot (E, Scaled (Rv, Rl)) * Edge_Log
-                     (P, R0, Scaled (Rv, Rl), Rl);
+            Sum :=
+              Sum
+              + Dot (E, Scaled (Rv, Rl))
+                * Edge_Log (P, R0, Scaled (Rv, Rl), Rl);
          end if;
       end loop;
       return Sum;
@@ -244,20 +246,14 @@ is
 
    --  The 8-point rule on [Lo, Hi]: the integral and the absolute integral.
    procedure GL8
-     (Pb       : Point_Array;
-      Q0, E    : Point;
-      Lo, Hi   : Real;
-      Sum, Abs_Sum : out Real);
+     (Pb : Point_Array; Q0, E : Point; Lo, Hi : Real; Sum, Abs_Sum : out Real);
    procedure GL8
-     (Pb       : Point_Array;
-      Q0, E    : Point;
-      Lo, Hi   : Real;
-      Sum, Abs_Sum : out Real)
+     (Pb : Point_Array; Q0, E : Point; Lo, Hi : Real; Sum, Abs_Sum : out Real)
    is
-      Mid : constant Real := (Lo + Hi) * Half;
-      Hw  : constant Real := (Hi - Lo) * Half;
+      Mid           : constant Real := (Lo + Hi) * Half;
+      Hw            : constant Real := (Hi - Lo) * Half;
       Dx, W, Fp, Fm : Real;
-      S, A : Real := Zero;
+      S, A          : Real := Zero;
    begin
       for I in GL_X'Range loop
          Dx := Hw * Real (GL_X (I));
@@ -273,21 +269,21 @@ is
 
    --  Bisects [Lo, Hi] until the coarse rule Whole and the fine rule agree.
    procedure Refine
-     (Pb          : Point_Array;
-      Q0, E       : Point;
-      Lo, Hi      : Real;
-      Whole       : Real;
-      Depth       : Natural;
-      Ctx         : Context;
-      Acc         : in out Accum);
+     (Pb     : Point_Array;
+      Q0, E  : Point;
+      Lo, Hi : Real;
+      Whole  : Real;
+      Depth  : Natural;
+      Ctx    : Context;
+      Acc    : in out Accum);
    procedure Refine
-     (Pb          : Point_Array;
-      Q0, E       : Point;
-      Lo, Hi      : Real;
-      Whole       : Real;
-      Depth       : Natural;
-      Ctx         : Context;
-      Acc         : in out Accum)
+     (Pb     : Point_Array;
+      Q0, E  : Point;
+      Lo, Hi : Real;
+      Whole  : Real;
+      Depth  : Natural;
+      Ctx    : Context;
+      Acc    : in out Accum)
    is
       Mid            : constant Real := (Lo + Hi) * Half;
       Li, La, Ri, Ra : Real;
@@ -316,21 +312,21 @@ is
    --  The double contour sum and the sum of the error estimates, both with
    --  the factor 2 pi A_a still in them.
    procedure Contour
-     (Pa, Pb   : Point_Array;
-      Tol_Total : Real;
-      O        : Polygon_Options;
+     (Pa, Pb     : Point_Array;
+      Tol_Total  : Real;
+      O          : Polygon_Options;
       Total, Err : out Real);
    procedure Contour
-     (Pa, Pb   : Point_Array;
-      Tol_Total : Real;
-      O        : Polygon_Options;
+     (Pa, Pb     : Point_Array;
+      Tol_Total  : Real;
+      O          : Polygon_Options;
       Total, Err : out Real)
    is
-      Perimeter : Real := Zero;
-      Ctx       : Context;
-      Q0, Dv, E : Point;
-      Len       : Real;
-      Acc       : Accum;
+      Perimeter                   : Real := Zero;
+      Ctx                         : Context;
+      Q0, Dv, E                   : Point;
+      Len                         : Real;
+      Acc                         : Accum;
       Step, Lo, Hi, Whole, Unused : Real;
    begin
       for I in 0 .. Pa'Length - 1 loop
@@ -393,37 +389,38 @@ is
    function Check_Options (O : Polygon_Options) return Result
    is (Check_Finite ("options", O.Flat_Tol)
        and Check_Finite ("options", O.Rel_Tol)
-       and Require (O.Flat_Tol > Zero, "options",
-                    "flat_tol must be greater than 0")
-       and Require (O.Rel_Tol > Zero, "options",
-                    "rel_tol must be greater than 0")
-       and Require (O.Max_Depth in 1 .. Max_Depth_Cap, "options",
-                    "max_depth must be 1 to 48")
-       and Require (O.Max_Leaves >= 1, "options",
-                    "max_leaves must be at least 1"));
+       and Require
+             (O.Flat_Tol > Zero, "options", "flat_tol must be greater than 0")
+       and Require
+             (O.Rel_Tol > Zero, "options", "rel_tol must be greater than 0")
+       and Require
+             (O.Max_Depth in 1 .. Max_Depth_Cap,
+              "options",
+              "max_depth must be 1 to 48")
+       and Require
+             (O.Max_Leaves >= 1, "options", "max_leaves must be at least 1"));
 
    function Polygon_View_Factor
-     (A, B    : Point_Array;
-      Work    : in out Point_Array;
-      Options : Polygon_Options) return Polygon_Result
+     (A, B : Point_Array; Work : in out Point_Array; Options : Polygon_Options)
+      return Polygon_Result
    is
-      Pa, Pb          : Plane;
-      Chk             : constant Result := Check_Options (Options);
-      Ca              : constant Result :=
+      Pa, Pb     : Plane;
+      Chk        : constant Result := Check_Options (Options);
+      Ca         : constant Result :=
         (if Chk.Kind = Success
          then Analyse ("a", A, Options.Flat_Tol, Pa)
          else Chk);
-      Cb              : constant Result :=
+      Cb         : constant Result :=
         (if Ca.Kind = Success
          then Analyse ("b", B, Options.Flat_Tol, Pb)
          else Ca);
-      Eps, Size       : Real;
-      A_Lo, A_Hi      : Real;
-      B_Lo, B_Hi      : Real;
-      Ka, Kb          : Natural;
-      Two_Pi_A        : Real;
-      Sum, Err        : Real;
-      Fab, Fba        : Real;
+      Eps, Size  : Real;
+      A_Lo, A_Hi : Real;
+      B_Lo, B_Hi : Real;
+      Ka, Kb     : Natural;
+      Two_Pi_A   : Real;
+      Sum, Err   : Real;
+      Fab, Fba   : Real;
    begin
       if Chk.Kind /= Success then
          return Failed (Chk);
@@ -454,8 +451,8 @@ is
       end if;
       declare
          Wa_Last : constant Positive := Work'First + A'Length;
-         Wa : Point_Array renames Work (Work'First .. Wa_Last);
-         Wb : Point_Array renames Work (Wa_Last + 1 .. Work'Last);
+         Wa      : Point_Array renames Work (Work'First .. Wa_Last);
+         Wb      : Point_Array renames Work (Wa_Last + 1 .. Work'Last);
       begin
          Clip (A, Wa, Ka, Pb, Eps, Pa.O);
          Clip (B, Wb, Kb, Pa, Eps, Pa.O);
@@ -482,7 +479,6 @@ is
                  29,
                  (No_Value, 0, 29, "the contour sum is not finite")));
       end if;
-      return
-        (Success, 0, 0, Fab, Fba, Pa.Area, Pb.Area, Err / Two_Pi_A);
+      return (Success, 0, 0, Fab, Fba, Pa.Area, Pb.Area, Err / Two_Pi_A);
    end Polygon_View_Factor;
 end Ricemath_Viewfactor.Generic_Real.Polygons;
