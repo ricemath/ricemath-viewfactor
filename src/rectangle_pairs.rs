@@ -100,6 +100,14 @@ fn d_term<T: Float>(x: T, p: T, q: T) -> T {
 /// [`crate::parallel_rectangles_offset`] accepts arbitrary parallel rectangle positions.
 /// [`perpendicular_rectangles`] handles a common edge in perpendicular planes.
 /// [`crate::element_to_parallel_rectangle`] uses a differential source with its normal through a corner.
+///
+/// # References
+///
+/// - Method: `docs/methods/rectangle_pairs.md#parallel_rectangles`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
+///   catalogue) (formula); locator missing; not read by the authors.
 pub fn parallel_rectangles<T: Float>(a: T, b: T, c: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -182,6 +190,14 @@ fn log_part<T: Float>(u: T, v: T, r: T, r2: T) -> T {
 /// [`parallel_rectangles`] uses parallel, directly opposed planes.
 /// [`crate::reciprocity`] reverses direction using the areas `w * l` and `h * l`.
 /// [`crate::element_to_perpendicular_rectangle`] uses a differential source.
+///
+/// # References
+///
+/// - Method: `docs/methods/rectangle_pairs.md#perpendicular_rectangles`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
+///   catalogue) (formula); locator missing; not read by the authors.
 pub fn perpendicular_rectangles<T: Float>(w: T, h: T, l: T) -> Result<T, Error> {
     check_positive("w", w)?;
     check_positive("h", h)?;

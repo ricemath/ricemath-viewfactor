@@ -143,6 +143,11 @@ pub struct PolygonResult<T: Float> {
 /// use ricemath_viewfactor::polygon::polygon_work_len;
 /// assert_eq!(polygon_work_len(4, 3), 9);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/polygon.md#polygon_work_len`.
+/// - No published source is named: the method is a definition or is derived in the method page.
 #[must_use]
 pub const fn polygon_work_len(n_a: usize, n_b: usize) -> usize {
     n_a.saturating_add(n_b).saturating_add(2)
@@ -493,6 +498,15 @@ fn zero_result<T: Float>(area_a: T, area_b: T) -> PolygonResult<T> {
 /// let r = polygon_view_factor(&a, &b, &mut work, &PolygonOptions::<f64>::default()).unwrap();
 /// assert!((r.f_ab - parallel_rectangles(1.0, 1.0, 1.0).unwrap()).abs() < 1e-8);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/polygon.md#polygon_view_factor`.
+/// - unknown, Contour-integral form of the view factor between two flat polygons (the request
+///   text for this function; no publication is named) (algorithm); locator missing; not read by
+///   the authors.
+/// - Note: The spec says read: via and names the request text for this function; that text is
+///   not a publication, so it is a work here with read none.
 pub fn polygon_view_factor<T: Float>(
     a: &[[T; 3]],
     b: &[[T; 3]],

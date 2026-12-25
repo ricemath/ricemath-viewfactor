@@ -120,6 +120,7 @@ A closed can: a side wall and two flat ends.
 **Uncertain form:** `cylinder_end_to_end_u` takes one `Measured` (value and standard deviation) for each of `r`, `h`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form for two coaxial disks of the same radius.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/cylinder_enclosure.md#cylinder_end_to_end`](../../docs/methods/cylinder_enclosure.md#cylinder_end_to_end).
 **More detail:** The two flat ends of the can are two equal disks on one axis. Only the ratio r/h counts. With x = r/h, the code finds s = sqrt(1 + (2x)^2) and den = (1 + 2x^2) + s, and then F = 2x^2 / den. A tall thin can (small x) gives a value near 0, because the ends see mostly the side wall. A flat can (large x) gives a value near 1. For r = h = 1 the result is 0.381966011250105.  
 **How it fits:** Call [cylinder_end_to_side](#cylinder_end_to_side) for the rest of the end's view: the two results add up to 1. Use [coaxial_disks](#coaxial_disks) when the two disks have different radii.
 
@@ -132,6 +133,7 @@ A closed can: a side wall and two flat ends.
 **Uncertain form:** `cylinder_end_to_side_u` takes one `Measured` (value and standard deviation) for each of `r`, `h`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the summation rule: what does not reach the other end reaches the side.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/cylinder_enclosure.md#cylinder_end_to_side`](../../docs/methods/cylinder_enclosure.md#cylinder_end_to_side).
 **More detail:** Radiation that leaves one end lands on the other end or on the side wall, so the two shares add up to 1 (the [summation rule](https://en.wikipedia.org/wiki/View_factor)). The code does not subtract. It uses the same x, s and den as [cylinder_end_to_end](#cylinder_end_to_end) and gives F = (1 + s) / den. This keeps the digits for a long can (the result is near 1) and for a flat can (the result is small and positive). For r = h = 1 the result is 0.618033988749895.  
 **How it fits:** Add [cylinder_end_to_end](#cylinder_end_to_end) to get 1. Use [cylinder_side_to_end](#cylinder_side_to_end) for the reverse direction.
 
@@ -144,6 +146,7 @@ A closed can: a side wall and two flat ends.
 **Uncertain form:** `cylinder_side_to_end_u` takes one `Measured` (value and standard deviation) for each of `r`, `h`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses reciprocity with the area of the side and the area of the end.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/cylinder_enclosure.md#cylinder_side_to_end`](../../docs/methods/cylinder_enclosure.md#cylinder_side_to_end).
 **More detail:** This is the reverse of [cylinder_end_to_side](#cylinder_end_to_side). The side wall has more area than one end, so each end gets a smaller share. The code uses [reciprocity](https://en.wikipedia.org/wiki/View_factor) with the end area pi r^2 and the side area 2 pi r h. This gives F = (r/h / 2) times the end-to-side value. For r = h = 1 the result is 0.309016994374947.  
 **How it fits:** Start from [cylinder_end_to_side](#cylinder_end_to_side). Use [cylinder_side_to_self](#cylinder_side_to_self) for the rest of the side's view, and [reciprocity](#reciprocity) for the general rule.
 
@@ -156,6 +159,7 @@ A closed can: a side wall and two flat ends.
 **Uncertain form:** `cylinder_side_to_self_u` takes one `Measured` (value and standard deviation) for each of `r`, `h`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the summation rule: the side sees itself and the two ends.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/cylinder_enclosure.md#cylinder_side_to_self`](../../docs/methods/cylinder_enclosure.md#cylinder_side_to_self).
 **More detail:** The side wall curves, so part of what it sends out lands on the side wall again. Everything else lands on one of the two ends. The [summation rule](https://en.wikipedia.org/wiki/View_factor) says F = 1 - 2 times [cylinder_side_to_end](#cylinder_side_to_end). That subtraction loses digits for a flat can, so the code uses the equal form delta = 1 / (s + 2x) with delta = s - 2x. For r = h = 1 the result is 0.381966011250105.  
 **How it fits:** Compare it with [cylinder_side_to_end](#cylinder_side_to_end), which it uses in the sum. [summation_remainder](#summation_remainder) does the same sum for any enclosure.
 
@@ -172,6 +176,7 @@ Round flat surfaces that share one axis.
 **Uncertain form:** `coaxial_disks_u` takes one `Measured` (value and standard deviation) for each of `r1`, `r2`, `h`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form for two coaxial disks.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/disk_pairs.md#coaxial_disks`](../../docs/methods/disk_pairs.md#coaxial_disks).
 **More detail:** The two disks are parallel and share one axis. Let R1 = r1/h and R2 = r2/h. The result is F = 2 R2^2 / (1 + R1^2 + R2^2 + sqrt(1 + (R1 - R2)^2) sqrt(1 + (R1 + R2)^2)). The usual textbook form of this [closed form](https://en.wikipedia.org/wiki/Closed-form_expression) loses digits when the target disk is small. The code uses the rearranged form above, so a small target keeps its digits. For two disks of radius 1 at distance 1 the result is (3 - sqrt(5)) / 2, about 0.381966.  
 **How it fits:** Use [disk_to_coaxial_annulus](#disk_to_coaxial_annulus) when the target has a hole. [cylinder_end_to_end](#cylinder_end_to_end) is the case of equal radii. Use [element_to_coaxial_disk](#element_to_coaxial_disk) when the source is a small patch.
 
@@ -184,6 +189,7 @@ Round flat surfaces that share one axis.
 **Uncertain form:** `disk_to_coaxial_annulus_u` takes one `Measured` (value and standard deviation) for each of `r1`, `r_inner`, `r_outer`, `h`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It takes the view factor of the disk to a disk of the outer radius and removes the part for a disk of the inner radius.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/disk_pairs.md#disk_to_coaxial_annulus`](../../docs/methods/disk_pairs.md#disk_to_coaxial_annulus).
 **More detail:** An [annulus](https://en.wikipedia.org/wiki/Annulus_%28mathematics%29) is an outer disk with an inner disk taken away. So the result is [coaxial_disks](#coaxial_disks) from the source to the outer radius, minus [coaxial_disks](#coaxial_disks) from the source to the inner radius. An inner radius of 0 gives the full disk. A thin ring is a small difference of two close values, so it loses some digits: prefer `f64` for thin rings. For a disk of radius 1, an inner radius 0, an outer radius 1 and a distance 1, the result is (3 - sqrt(5)) / 2.  
 **How it fits:** It calls the same maths as [coaxial_disks](#coaxial_disks). Use [coaxial_disks](#coaxial_disks) directly when the target has no hole.
 
@@ -200,6 +206,7 @@ Flat four-sided surfaces.
 **Uncertain form:** `parallel_rectangles_u` takes one `Measured` (value and standard deviation) for each of `a`, `b`, `c`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form for equal, directly opposed rectangles, written so that it stays accurate for small and large rectangles.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/rectangle_pairs.md#parallel_rectangles`](../../docs/methods/rectangle_pairs.md#parallel_rectangles).
 **More detail:** Both rectangles are a by b, and each corner of one lies on the normal through a corner of the other. Let X = a/c and Y = b/c. The catalogue formula has a logarithm and two [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) terms. The code sums three positive terms, and it uses a series when X or Y is below 1/4, so it avoids [cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation). The result is accurate for small rectangles and for rectangles far apart, where F is close to X Y / pi. Two unit squares at distance 1 give 0.199824895698387.  
 **How it fits:** Use [parallel_rectangles_offset](#parallel_rectangles_offset) for different sizes or a sideways shift. Use [perpendicular_rectangles](#perpendicular_rectangles) when the rectangles share an edge. Use [element_to_parallel_rectangle](#element_to_parallel_rectangle) when the source is a small patch.
 
@@ -212,6 +219,7 @@ Flat four-sided surfaces.
 **Uncertain form:** `parallel_rectangles_offset_u` takes one `Rect` of `Measured` values (`x0`, `x1`, `y0`, `y1`) for each rectangle, then one `Measured` for the plane distance `z`. It gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It adds and subtracts the closed form for corner pieces of the two rectangles.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/offset_rectangles.md#parallel_rectangles_offset`](../../docs/methods/offset_rectangles.md#parallel_rectangles_offset).
 **More detail:** Each rectangle is a `Rect` with its corners. The code divides all lengths by z and adds or subtracts 16 corner terms, each with an [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) and a logarithm. A term is added when i + j + k + m is even and subtracted when it is odd. Two equal unit squares at distance 1 give 0.199824895698387, the same as [parallel_rectangles](#parallel_rectangles). The sum can lose digits when the rectangles are small or far apart, so prefer `f64` in that case.  
 **How it fits:** Use [parallel_rectangles](#parallel_rectangles) for equal rectangles that face each other straight on. Use [perpendicular_rectangles](#perpendicular_rectangles) when the planes meet at a right angle.
 
@@ -224,6 +232,7 @@ Flat four-sided surfaces.
 **Uncertain form:** `perpendicular_rectangles_u` takes one `Measured` (value and standard deviation) for each of `w`, `h`, `l`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form for two rectangles with a common edge at a right angle.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/rectangle_pairs.md#perpendicular_rectangles`](../../docs/methods/rectangle_pairs.md#perpendicular_rectangles).
 **More detail:** Rectangle 1 is w by l and rectangle 2 is h by l, and they share the edge of length l at a right angle. With W = w/l and H = h/l, the formula has [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) terms and a logarithm. The code writes them in forms that avoid [cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation). For a long common edge (small W and H) the result tends to the 2D value (w + h - sqrt(w^2 + h^2)) / (2 w), which [strips_common_edge](#strips_common_edge) gives at a right angle. Two unit squares give 0.200043776075403. If you swap w and h you get the reverse direction.  
 **How it fits:** Use [parallel_rectangles](#parallel_rectangles) for rectangles in parallel planes. Use [reciprocity](#reciprocity) with the areas w l and h l to get the other direction. Use [element_to_perpendicular_rectangle](#element_to_perpendicular_rectangle) for a small patch.
 
@@ -236,6 +245,7 @@ Flat four-sided surfaces.
 **Uncertain form:** None. The core has no uncertain form for this function, so there is no `_u` call and no COBOL record with a standard deviation.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It sums a corner function over the corners of the two rectangles with alternating signs.
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/offset_rectangles.md#perpendicular_rectangles_offset`](../../docs/methods/offset_rectangles.md#perpendicular_rectangles_offset).
 
 ## Polygons
 
@@ -250,6 +260,7 @@ Flat surfaces with any number of straight sides, in any position in space.
 **Uncertain form:** None. The inputs are many coordinates, and the function has no closed-form derivative in them. `f32` inputs use the same generic function.  
 **It fails when:** `Error::InvalidInput` (with the name `a`, `b`, `work` or `options`) when a polygon has fewer than 3 corners, a coordinate that is not finite, an area of 0 or is not flat, when a polygon that crosses the plane of the other is not convex, when `work` is too short, or when an option is outside its range. `Error::NoValue` when the sum is not a finite number.  
 **Method:** It writes the double area integral as a double line integral over the edges (Stokes' theorem). The inner integral has a closed form with a logarithm and an arc tangent. The outer integral uses Gauss-Legendre points with bisection and an error estimate.  
+**Sources:** Contour-integral form of the view factor between two flat polygons (the request text for this function; no publication is named) (not read by the authors). Method: [`docs/methods/polygon.md#polygon_view_factor`](../../docs/methods/polygon.md#polygon_view_factor).
 **More detail:** The fronts must face each other. A polygon that crosses the plane of the other is cut at the plane first, because the part behind the plane cannot see the other polygon. Polygons that face away from each other, or lie in one plane, give 0. Nothing between the two polygons is taken into account, so a third surface does not shade them. Far-apart polygons give an absolute error, not a relative one, because the logarithm terms cancel. Example: two unit squares at distance 1, `a = [[0,0,0],[1,0,0],[1,1,0],[0,1,0]]` and `b = [[0,0,1],[0,1,1],[1,1,1],[1,0,1]]`, with `let mut work = [[0.0; 3]; 10];` and `polygon_view_factor(&a, &b, &mut work, &PolygonOptions::<f64>::default())`, give `f_ab` equal to 0.199824895698387, the same as [parallel_rectangles](#parallel_rectangles).  
 **How it fits:** Use [parallel_rectangles](#parallel_rectangles) or [perpendicular_rectangles](#perpendicular_rectangles) when a closed form covers the position; they are faster. Use [reciprocity](#reciprocity) to check the second direction.
 
@@ -266,6 +277,7 @@ Balls, and a ball that sits inside a larger ball.
 **Uncertain form:** `sphere_to_coaxial_disk_u` takes one `Measured` (value and standard deviation) for each of `r`, `h`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form for a sphere and a coaxial disk.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/sphere_views.md#sphere_to_coaxial_disk`](../../docs/methods/sphere_views.md#sphere_to_coaxial_disk).
 **More detail:** A sphere sees a surface with the fraction of the [solid angle](https://en.wikipedia.org/wiki/Solid_angle) that the surface fills at the sphere centre, divided by 4 pi. The radius of the sphere does not count, but the sphere must not cut the plane of the disk. With R = r/h, the result is (1 - 1 / sqrt(1 + R^2)) / 2. The code writes the same value as x^2 / (s (1 + s)) / 2 with s = sqrt(1 + x^2), so a small disk keeps its digits (F is then close to R^2 / 4). A disk of radius 1 at distance 1 gives 0.146446609406726.  
 **How it fits:** Use [element_to_coaxial_disk](#element_to_coaxial_disk) when the source is a small flat patch. Use [sphere_to_rectangle_corner](#sphere_to_rectangle_corner) when the target is a rectangle.
 
@@ -278,6 +290,7 @@ Balls, and a ball that sits inside a larger ball.
 **Uncertain form:** `sphere_to_rectangle_corner_u` takes one `Measured` (value and standard deviation) for each of `a`, `b`, `h`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form with an arc tangent for a sphere and a rectangle.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/sphere_views.md#sphere_to_rectangle_corner`](../../docs/methods/sphere_views.md#sphere_to_rectangle_corner).
 **More detail:** The rule is the same as for [sphere_to_coaxial_disk](#sphere_to_coaxial_disk): the [solid angle](https://en.wikipedia.org/wiki/Solid_angle) of the rectangle at the sphere centre, divided by 4 pi. With X = a/h and Y = b/h, the result is atan(X Y / sqrt(1 + X^2 + Y^2)) / (4 pi), with an [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions). A unit square at distance 1 gives exactly 1/24. Four such squares around the foot of the normal make a 2 by 2 square under the sphere centre, with 4/24 = 1/6.  
 **How it fits:** Use [sphere_to_coaxial_disk](#sphere_to_coaxial_disk) for a round target. Use [element_to_parallel_rectangle](#element_to_parallel_rectangle) for a small patch instead of a sphere.
 
@@ -290,6 +303,7 @@ Balls, and a ball that sits inside a larger ball.
 **Uncertain form:** `concentric_spheres_u` takes one `Measured` (value and standard deviation) for each of `r_inner`, `r_outer`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It is the ratio of the two areas: the square of the inner radius over the square of the outer radius.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/sphere_views.md#concentric_spheres`](../../docs/methods/sphere_views.md#concentric_spheres).
 **More detail:** The inner sphere sees only the outer sphere, so its view factor to the outer sphere is 1. [reciprocity](https://en.wikipedia.org/wiki/View_factor) with the sphere areas then gives F = (r_inner / r_outer)^2 for the other direction. The code computes t = r_inner / r_outer and then t * t. The rest of the outer sphere's view, 1 - F, lands on the outer sphere itself. Radii 1 and 2 give 0.25.  
 **How it fits:** Use [reciprocity](#reciprocity) for other area pairs and [summation_remainder](#summation_remainder) for the share that is left. Use [concentric_cylinders](#concentric_cylinders) for long pipes.
 
@@ -302,6 +316,7 @@ Balls, and a ball that sits inside a larger ball.
 **Uncertain form:** None. The core has no uncertain form for this function, so there is no `_u` call and no COBOL record with a standard deviation.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the solid angle of a triangle (the formula of Van Oosterom and Strackee).
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/sphere_views.md#sphere_to_triangle`](../../docs/methods/sphere_views.md#sphere_to_triangle).
 
 ### polygon_view_factor
 
@@ -326,6 +341,7 @@ Shapes that are very long and have the same cross-section along their length, so
 **Uncertain form:** `crossed_strings_u` takes one `Measured` (value and standard deviation) for each of `crossed`, `uncrossed`, `w1`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` when an input is not a finite number greater than 0. `Error::NoValue` when the result is outside the range 0 to 1 (the lengths do not fit one real shape), or is not finite.  
 **Method:** It uses the crossed-strings rule of Hottel: crossed minus uncrossed, divided by two times the width.  
+**Sources:** Radiative Transfer (not read by the authors), Thermal Radiation Heat Transfer (not read by the authors). Method: [`docs/methods/strips_2d.md#crossed_strings`](../../docs/methods/strips_2d.md#crossed_strings).
 **More detail:** Imagine strings pulled tight between the ends of the two strips. Two of them cross and two do not. The rule of [Hottel](https://en.wikipedia.org/wiki/Hoyt_C._Hottel) says F = (crossed - uncrossed) / (2 w1), where `crossed` and `uncrossed` are the sums of the two lengths in each pair. The strips are very long, so the picture is flat (2D). A crossed length of 2, an uncrossed length of 1 and a width of 1 give 0.5.  
 **How it fits:** [parallel_strips_offset](#parallel_strips_offset) applies this rule to strips that you describe by size and position. [parallel_strips](#parallel_strips) is the case of equal strips that face each other.
 
@@ -338,6 +354,7 @@ Shapes that are very long and have the same cross-section along their length, so
 **Uncertain form:** `parallel_strips_u` takes one `Measured` (value and standard deviation) for each of `w`, `h`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form for two equal, directly opposed strips.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/strips_2d.md#parallel_strips`](../../docs/methods/strips_2d.md#parallel_strips).
 **More detail:** Both strips have width w, they are very long and they face each other at distance h. Let H = h/w. The textbook form is sqrt(1 + H^2) - H, which loses digits for small H. The code uses the equal form 1 / (hypot(1, H) + H). When the distance equals the width, the result is sqrt(2) - 1, about 0.41421356237. A smaller gap gives a larger share.  
 **How it fits:** Use [parallel_strips_offset](#parallel_strips_offset) for different widths or a sideways shift. Use [strips_common_edge](#strips_common_edge) for strips that meet at an angle.
 
@@ -350,6 +367,7 @@ Shapes that are very long and have the same cross-section along their length, so
 **Uncertain form:** `strips_common_edge_u` takes one `Measured` (value and standard deviation) for each of `w1`, `w2`, `angle`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form for two strips with a common edge.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/strips_2d.md#strips_common_edge`](../../docs/methods/strips_2d.md#strips_common_edge).
 **More detail:** The two strips are very long and share one long edge. The angle between them is in radian. The textbook form is (w1 + w2 - sqrt(w1^2 + w2^2 - 2 w1 w2 cos angle)) / (2 w1). The code uses a rearranged form with half angles that avoids [cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation). Two equal strips at a right angle give 1 - sqrt(2)/2, about 0.29289321881. If you swap two unequal widths, you get the reverse direction.  
 **How it fits:** Use [parallel_strips](#parallel_strips) for strips that face each other. Use [crossed_strings](#crossed_strings) when you know the string lengths of any 2D enclosure.
 
@@ -362,6 +380,7 @@ Shapes that are very long and have the same cross-section along their length, so
 **Uncertain form:** `parallel_strips_offset_u` takes one `Measured` (value and standard deviation) for each of `w1`, `w2`, `s`, `h`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the crossed-strings rule on the four distances between the strip ends.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/strips_2d.md#parallel_strips_offset`](../../docs/methods/strips_2d.md#parallel_strips_offset).
 **More detail:** Strip 1 covers 0 <= x <= w1. Strip 2 covers s <= x <= s + w2 and lies at distance h. The code finds the two crossed and the two uncrossed string lengths with `hypot`, then applies the crossed-strings rule of [Hottel](https://en.wikipedia.org/wiki/Hoyt_C._Hottel): F = (cross - uncross) / (2 w1). The shift s is measured between the starts of the strips, not their centres, and it may be negative. With equal widths 1, s = 0 and h = 1, the result is sqrt(2) - 1, the same as [parallel_strips](#parallel_strips).  
 **How it fits:** It applies the rule of [crossed_strings](#crossed_strings) to four distances. Use [parallel_strips](#parallel_strips) when the strips are equal and face each other.
 
@@ -374,6 +393,7 @@ Shapes that are very long and have the same cross-section along their length, so
 **Uncertain form:** `parallel_cylinders_u` takes one `Measured` (value and standard deviation) for each of `r`, `d`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable. At `d = 2 r` the slope is infinite: a nominal point inside the range near that edge gives the normal result with `near_limit`; at the edge itself the output is unavailable when an input has a standard deviation above 0.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form for two equal cylinders.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/tubes_2d.md#parallel_cylinders`](../../docs/methods/tubes_2d.md#parallel_cylinders).
 **More detail:** The two cylinders are very long, equal and parallel. Let X = d / (2 r). The result is F = (atan2(1, q) - 1 / (X + q)) / pi with q = sqrt((X - 1)(X + 1)). This equals the textbook form (sqrt(X^2 - 1) + asin(1/X) - X) / pi, but it keeps its digits when the cylinders nearly touch. The cylinders touch at d = 2 r, and then F = 1/2 - 1/pi.  
 **How it fits:** Use [concentric_cylinders](#concentric_cylinders) for a pipe inside a pipe. Use [plane_to_tube_row](#plane_to_tube_row) for a wall in front of a row of tubes.
 
@@ -386,6 +406,7 @@ Shapes that are very long and have the same cross-section along their length, so
 **Uncertain form:** `concentric_cylinders_u` takes one `Measured` (value and standard deviation) for each of `r_inner`, `r_outer`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It is the ratio of the two radii.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/tubes_2d.md#concentric_cylinders`](../../docs/methods/tubes_2d.md#concentric_cylinders).
 **More detail:** The inner pipe sees only the outer pipe. [reciprocity](https://en.wikipedia.org/wiki/View_factor) then gives F = r_inner / r_outer for the view from the outer pipe to the inner pipe. The rest of the outer pipe's view lands on the outer pipe itself. An outer radius that is twice the inner radius gives exactly 0.5.  
 **How it fits:** [concentric_spheres](#concentric_spheres) is the same idea for balls, with the ratio squared. Use [parallel_cylinders](#parallel_cylinders) for two pipes side by side.
 
@@ -398,6 +419,7 @@ Shapes that are very long and have the same cross-section along their length, so
 **Uncertain form:** `plane_to_tube_row_u` takes one `Measured` (value and standard deviation) for each of `d`, `s`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable. At `s = d` the slope is infinite: a nominal point inside the range near that edge gives the normal result with `near_limit`; at the edge itself the output is unavailable when an input has a standard deviation above 0.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form for one pitch of a tube row.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/tubes_2d.md#plane_to_tube_row`](../../docs/methods/tubes_2d.md#plane_to_tube_row).
 **More detail:** The plane is very large and the row of tubes is parallel to it. Let x = d / s and q = sqrt((1 - x)(1 + x)). The result is F = x^2 / (1 + q) + x atan2(q, x), with an [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions). The code writes 1 - q as x^2 / (1 + q), so it keeps its digits when the tubes nearly touch. Touching tubes (s = d) give exactly 1. Tubes far apart give about (pi/2)(d/s).  
 **How it fits:** Use [strip_to_cylinder](#strip_to_cylinder) for a strip of the wall and one tube. Use [parallel_cylinders](#parallel_cylinders) for two tubes without a wall.
 
@@ -410,6 +432,7 @@ Shapes that are very long and have the same cross-section along their length, so
 **Uncertain form:** `strip_to_cylinder_u` takes one `Measured` (value and standard deviation) for each of `r`, `b1`, `b2`, `c`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the difference of two arc tangents, divided by the width of the strip.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/tubes_2d.md#strip_to_cylinder`](../../docs/methods/tubes_2d.md#strip_to_cylinder).
 **More detail:** The strip covers b1 <= x <= b2 on the plane. The pipe axis is at distance c above x = 0. With rho = r/c, p1 = b1/c and p2 = b2/c, the result is F = rho atan2(p2 - p1, 1 + p1 p2) / (p2 - p1). This is r / (b2 - b1) times the difference of two [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) values, and it also works for a wide strip. A strip from 0 to 1, a radius 1 and an axis distance 2 give atan(1/2), about 0.4636.  
 **How it fits:** Use [plane_to_tube_row](#plane_to_tube_row) for a whole wall and a row of tubes. Use [parallel_strips_offset](#parallel_strips_offset) when the target is a strip.
 
@@ -426,6 +449,7 @@ A differential element is a very small flat patch. The functions give the view f
 **Uncertain form:** `element_to_parallel_rectangle_u` takes one `Measured` (value and standard deviation) for each of `a`, `b`, `c`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form for a small element and a parallel rectangle.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/element_views.md#element_to_parallel_rectangle`](../../docs/methods/element_views.md#element_to_parallel_rectangle).
 **More detail:** A differential element is a tiny flat patch. Its normal goes through one corner of the rectangle. With X = a/c and Y = b/c, the result is the sum of two [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) terms divided by 2 pi. A unit square at distance 1 gives 0.138531605994893. Four such rectangles around the foot of the normal give a rectangle that is centred over the patch.  
 **How it fits:** Use [parallel_rectangles](#parallel_rectangles) when the source is a whole rectangle. Use [element_to_perpendicular_rectangle](#element_to_perpendicular_rectangle) for a target at a right angle.
 
@@ -438,6 +462,7 @@ A differential element is a very small flat patch. The functions give the view f
 **Uncertain form:** `element_to_perpendicular_rectangle_u` takes one `Measured` (value and standard deviation) for each of `a`, `b`, `c`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses a closed form with two positive terms, so it stays accurate for a low rectangle.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/element_views.md#element_to_perpendicular_rectangle`](../../docs/methods/element_views.md#element_to_perpendicular_rectangle).
 **More detail:** The patch is at the origin and its normal points along +z. The rectangle lies in the plane y = c, with one edge of length a in the plane of the patch. The textbook form loses digits when the rectangle is low (small b). The code sums two positive terms with [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions), so it stays accurate. A unit square whose near edge is 1 from the patch gives 0.0557341970025535.  
 **How it fits:** Use [element_to_parallel_rectangle](#element_to_parallel_rectangle) for a target that is parallel to the patch. Use [perpendicular_rectangles](#perpendicular_rectangles) when the source is a rectangle that shares an edge with the target.
 
@@ -450,6 +475,7 @@ A differential element is a very small flat patch. The functions give the view f
 **Uncertain form:** `element_to_coaxial_disk_u` takes one `Measured` (value and standard deviation) for each of `r`, `h`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form: the square of the ratio r over h, divided by one plus that square.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/element_views.md#element_to_coaxial_disk`](../../docs/methods/element_views.md#element_to_coaxial_disk).
 **More detail:** The patch faces a disk whose axis goes through the patch. With R = r/h, the result is F = R^2 / (1 + R^2). A disk that is much wider than its distance (large R) gives a value near 1. A disk with r = h gives exactly 1/2.  
 **How it fits:** Use [coaxial_disks](#coaxial_disks) when the source is a whole disk. Use [sphere_to_coaxial_disk](#sphere_to_coaxial_disk) when the source is a ball.
 
@@ -462,6 +488,7 @@ A differential element is a very small flat patch. The functions give the view f
 **Uncertain form:** `element_to_sphere_u` takes one `Measured` (value and standard deviation) for each of `r`, `d`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It uses the closed form: the square of the ratio r over d.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors), A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (not read by the authors). Method: [`docs/methods/element_views.md#element_to_sphere`](../../docs/methods/element_views.md#element_to_sphere).
 **More detail:** The patch faces the centre of the ball. The result is F = (r/d)^2: the square of the radius over the distance to the centre. The patch must be outside the ball (d > r). A ball of radius 1 with its centre 2 away gives 1/4.  
 **How it fits:** Use [element_to_coaxial_disk](#element_to_coaxial_disk) for a flat round target. Use [concentric_spheres](#concentric_spheres) for a ball inside a ball.
 
@@ -478,6 +505,7 @@ Rules that link the view factors of one closed space. They help when you know so
 **Uncertain form:** `reciprocity_u` takes one `Measured` (value and standard deviation) for each of `f12`, `a1`, `a2`, in this order, and gives the value, the standard deviation and an optional warning. The warning `near_limit` names the first input whose value, plus or minus 2 standard deviations, leaves its range. Jumps: none, so no output is unavailable.  
 **It fails when:** `Error::InvalidInput` when an input is outside the range above. `Error::NoValue` when the result is greater than 1, because the three inputs do not fit one real shape.  
 **Method:** It uses reciprocity: F21 equals F12 times A1 over A2.  
+**Sources:** a definition or a derivation. Method: [`docs/methods/relations.md#reciprocity`](../../docs/methods/relations.md#reciprocity).
 **More detail:** The rule is A1 F12 = A2 F21, so F21 = F12 A1 / A2. Use the same area unit for both surfaces. In a 2D case, use the widths of the cross sections instead of areas. If F12 is 0, the result is 0. A result above 1 by no more than rounding error is set to exactly 1. A small sphere of area 1 inside a large one of area 4 (F12 = 1) gives F21 = 0.25.  
 **How it fits:** Call it after any function that gives F12 to get the other direction. Use [summation_remainder](#summation_remainder) when you need the last share of an enclosure instead.
 
@@ -490,6 +518,7 @@ Rules that link the view factors of one closed space. They help when you know so
 **Uncertain form:** none. `summation_remainder` takes plain numbers only.  
 **It fails when:** `Error::InvalidInput` when a value in the list is outside 0 to 1. `Error::NoValue` when the sum is clearly greater than 1.  
 **Method:** It uses the summation rule: all view factors from one surface in a closed space add up to 1.  
+**Sources:** a definition or a derivation. Method: [`docs/methods/relations.md#summation_remainder`](../../docs/methods/relations.md#summation_remainder).
 **More detail:** All the view factors from one surface of a closed space add up to 1. This function adds the known values and returns 1 minus that sum. Include the surface itself when it is curved inward. An empty list gives 1. A result that is below 0 by no more than rounding error is set to exactly 0. The list [0.5, 0.25] gives 0.25.  
 **How it fits:** Use it after you have found all but one view factor of a surface. Use [reciprocity](#reciprocity) when you know the reverse direction instead.
 
@@ -502,6 +531,7 @@ Rules that link the view factors of one closed space. They help when you know so
 **Uncertain form:** None. The core has no uncertain form for this function, so there is no `_u` call and no COBOL record with a standard deviation.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when a pivot is zero or the result is not a finite number.  
 **Method:** It solves the radiosity equations by Gaussian elimination with partial pivoting.  
+**Sources:** Thermal Radiation Heat Transfer (not read by the authors). Method: [`docs/methods/relations.md#gray_enclosure_heat_flows`](../../docs/methods/relations.md#gray_enclosure_heat_flows).
 **Not in every language:** every language on this page has it, the Ada page included.
 
 ## Batch functions
@@ -517,6 +547,7 @@ These functions take slices and write one result for each element. Each result h
 **Uncertain form:** none. `concentric_spheres_batch` takes plain numbers only.  
 **It fails when:** `BatchError::LengthMismatch` when the slice lengths differ. Nothing is written then.  
 **Method:** Each element runs the single-call function, in chunks of at most 64 elements.  
+**Sources:** the same as `concentric_spheres`.
 **More detail:** Each place in the slices is one "lane". Each lane gives the same bits, or the same error, as [concentric_spheres](#concentric_spheres) for that element. The code works in chunks of at most 64 lanes and allocates no memory. If a slice has the wrong length, the function returns a `BatchError` and writes nothing to `out`. Radii (1, 2) and (1, 4) give 0.25 and 0.0625.  
 **How it fits:** It repeats [concentric_spheres](#concentric_spheres). [reciprocity_batch](#reciprocity_batch) and [two_surface_exchange_batch](#two_surface_exchange_batch) work in the same way.
 
@@ -529,6 +560,7 @@ These functions take slices and write one result for each element. Each result h
 **Uncertain form:** none. `reciprocity_batch` takes plain numbers only.  
 **It fails when:** `BatchError::LengthMismatch` when the slice lengths differ. Nothing is written then.  
 **Method:** Each element runs the single-call function, in chunks of at most 64 elements.  
+**Sources:** the same as `reciprocity`.
 **More detail:** Each lane gives the same bits, or the same error, as [reciprocity](#reciprocity) for that element. The code works in chunks of at most 64 lanes and allocates no memory. If a slice has the wrong length, the function returns a `BatchError` and writes nothing to `out`. The values f12 = 1, a1 = 1 and a2 = 4 give 0.25.  
 **How it fits:** It repeats [reciprocity](#reciprocity). [concentric_spheres_batch](#concentric_spheres_batch) works in the same way.
 
@@ -541,6 +573,7 @@ These functions take slices and write one result for each element. Each result h
 **Uncertain form:** none. `two_surface_exchange_batch` takes plain numbers only.  
 **It fails when:** `BatchError::LengthMismatch` when the slice lengths differ. Nothing is written then.  
 **Method:** Each element runs the single-call function, in chunks of at most 64 elements.  
+**Sources:** the same as `two_surface_exchange`.
 **More detail:** The single-call function gives the exchange factor of two gray diffuse surfaces in a closed space: 1 / ((1 - e1)/e1 + 1/f12 + (1 - e2)/e2 * (a1/a2)). Here e1 and e2 are the [emissivities](https://en.wikipedia.org/wiki/Emissivity) and a1 and a2 are the areas. Multiply the result by sigma * a1 * (T1^4 - T2^4) to get the heat transfer (the [Stefan-Boltzmann law](https://en.wikipedia.org/wiki/Stefan%E2%80%93Boltzmann_law)). This batch function gives one factor for each lane, with the same bits or the same error. The values (1, 1, 1, 2, 0.5) give 0.5.  
 **How it fits:** It repeats `two_surface_exchange`, which takes its f12 from a function such as [parallel_rectangles](#parallel_rectangles). [reciprocity_batch](#reciprocity_batch) works in the same way.
 
@@ -553,6 +586,7 @@ These functions take slices and write one result for each element. Each result h
 **Uncertain form:** none. `batch_kernel` takes plain numbers only.  
 **It fails when:** It does not fail.  
 **Method:** It returns a name chosen at run time. Without the `simd` feature the name is always `scalar`. With it, the name is `scalar` when `batch::force_scalar_kernel(true)` is set, and otherwise it follows the processor as above.  
+**Sources:** a definition or a derivation. Method: [`docs/methods/batch.md#batch_kernel`](../../docs/methods/batch.md#batch_kernel).
 **More detail:** The batch functions run their lanes with a small piece of code called a kernel. This function gives its name: `scalar`, `avx2` or `neon`. The names `avx2` and `neon` need the cargo feature `simd` and a processor that has the matching [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) instructions. Without the feature `simd`, the answer is `scalar`. Each lane has the same bits as the single-call function, whatever the kernel is.  
 **How it fits:** Call it to see which code runs [concentric_spheres_batch](#concentric_spheres_batch), [reciprocity_batch](#reciprocity_batch) and [two_surface_exchange_batch](#two_surface_exchange_batch).
 

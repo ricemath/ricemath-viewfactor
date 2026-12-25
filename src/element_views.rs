@@ -57,6 +57,14 @@ use crate::float::Float;
 ///
 /// [`element_to_perpendicular_rectangle`] rotates the target plane.
 /// [`crate::parallel_rectangles`] averages over a finite source rectangle.
+///
+/// # References
+///
+/// - Method: `docs/methods/element_views.md#element_to_parallel_rectangle`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
+///   catalogue) (formula); locator missing; not read by the authors.
 pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -126,6 +134,14 @@ pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Er
 ///
 /// [`element_to_parallel_rectangle`] uses a parallel target plane.
 /// [`crate::perpendicular_rectangles`] uses a finite source sharing an edge with the target.
+///
+/// # References
+///
+/// - Method: `docs/methods/element_views.md#element_to_perpendicular_rectangle`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
+///   catalogue) (formula); locator missing; not read by the authors.
 pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -181,6 +197,14 @@ pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<
 ///
 /// [`crate::coaxial_disks`] averages over a finite source disk.
 /// [`crate::sphere_to_coaxial_disk`] uses a spherical source.
+///
+/// # References
+///
+/// - Method: `docs/methods/element_views.md#element_to_coaxial_disk`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
+///   catalogue) (formula); locator missing; not read by the authors.
 pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("h", h)?;
@@ -230,6 +254,14 @@ pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// [`element_to_coaxial_disk`] uses a disk target along the normal.
 /// [`crate::concentric_spheres`] uses an enclosing spherical source.
+///
+/// # References
+///
+/// - Method: `docs/methods/element_views.md#element_to_sphere`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
+///   catalogue) (formula); locator missing; not read by the authors.
 pub fn element_to_sphere<T: Float>(r: T, d: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("d", d)?;
@@ -270,6 +302,14 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
 /// ```
 /// # See also
 /// [`element_to_perpendicular_rectangle_offset`] for a rectangle facing the element sideways.
+///
+/// # References
+///
+/// - Method: `docs/methods/element_views.md#element_to_parallel_rectangle_offset`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
+///   catalogue) (formula); locator missing; not read by the authors.
 pub fn element_to_parallel_rectangle_offset<T: Float>(
     x0: T,
     x1: T,
@@ -308,6 +348,14 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
 /// ```
 /// # See also
 /// [`element_to_parallel_rectangle_offset`] for a rectangle parallel to the element.
+///
+/// # References
+///
+/// - Method: `docs/methods/element_views.md#element_to_perpendicular_rectangle_offset`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
+///   catalogue) (formula); locator missing; not read by the authors.
 pub fn element_to_perpendicular_rectangle_offset<T: Float>(
     d: T,
     y0: T,
@@ -361,6 +409,14 @@ fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
 /// ```
 /// # See also
 /// [`element_to_coaxial_disk`], [`element_to_parallel_annulus_offset`].
+///
+/// # References
+///
+/// - Method: `docs/methods/element_views.md#element_to_parallel_disk_offset`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
+///   catalogue) (formula); locator missing; not read by the authors.
 pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("h", h)?;
@@ -404,6 +460,14 @@ pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, 
 /// ```
 /// # See also
 /// [`element_to_parallel_disk_offset`] for the inner and outer disks.
+///
+/// # References
+///
+/// - Method: `docs/methods/element_views.md#element_to_parallel_annulus_offset`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online
+///   catalogue) (formula); locator missing; not read by the authors.
 pub fn element_to_parallel_annulus_offset<T: Float>(
     r_inner: T,
     r_outer: T,

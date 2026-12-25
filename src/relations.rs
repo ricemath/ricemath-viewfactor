@@ -56,6 +56,11 @@ use crate::float::Float;
 ///
 /// [`summation_remainder`] fills a missing contribution from one surface.
 /// [`crate::concentric_spheres`] gives a reverse factor directly from two radii.
+///
+/// # References
+///
+/// - Method: `docs/methods/relations.md#reciprocity`.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn reciprocity<T: Float>(f12: T, a1: T, a2: T) -> Result<T, Error> {
     check_fraction("f12", f12)?;
     check_positive("a1", a1)?;
@@ -120,6 +125,11 @@ pub fn reciprocity<T: Float>(f12: T, a1: T, a2: T) -> Result<T, Error> {
 ///
 /// [`reciprocity`] obtains a factor from its reverse direction and the areas.
 /// [`crate::cylinder_side_to_self`] directly computes one concave surface's self-view.
+///
+/// # References
+///
+/// - Method: `docs/methods/relations.md#summation_remainder`.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
     let mut sum = T::ZERO;
     let mut tol = T::ZERO;
@@ -159,6 +169,12 @@ pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`reradiating_exchange`] adds an adiabatic third surface; [`shielded_plates_exchange`] for plates.
+///
+/// # References
+///
+/// - Method: `docs/methods/relations.md#two_surface_exchange`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
 pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Error> {
     let ratio = exchange_inputs(e1, e2, a1, a2, f12)?;
     finite_value(T::ONE / ((T::ONE - e1) / e1 + T::ONE / f12 + (T::ONE - e2) / e2 * ratio))
@@ -184,6 +200,12 @@ pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 /// ```
 /// # See also
 /// [`two_surface_exchange`] for an enclosure of two surfaces only.
+///
+/// # References
+///
+/// - Method: `docs/methods/relations.md#reradiating_exchange`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
 pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Error> {
     let ratio = exchange_inputs(e1, e2, a1, a2, f12)?;
     let left = T::ONE - f12;
@@ -215,6 +237,12 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 /// ```
 /// # See also
 /// [`two_surface_exchange`] for finite surfaces with a known view factor.
+///
+/// # References
+///
+/// - Method: `docs/methods/relations.md#shielded_plates_exchange`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
 pub fn shielded_plates_exchange<T: Float>(
     e1: T,
     e2: T,
@@ -277,6 +305,12 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
 /// ```
 /// # See also
 /// [`two_surface_exchange`] gives the closed two-surface exchange factor.
+///
+/// # References
+///
+/// - Method: `docs/methods/relations.md#gray_enclosure_heat_flows`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (algorithm); locator missing;
+///   not read by the authors.
 pub fn gray_enclosure_heat_flows<T: Float>(
     n: usize,
     f: &[T],
@@ -516,6 +550,10 @@ fn grad_shielded(x: &[f64; 3], shields: u32) -> [f64; 3] {
 /// let f = shielded_plates_exchange_u(m(0.8_f32), m(0.8), m(0.1), 2).unwrap();
 /// assert!(f.std_dev > 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as `shielded_plates_exchange`; see its entry in `docs/bibliography/functions.toml`.
 pub fn shielded_plates_exchange_u<T: Float>(
     e1: Measured<T>,
     e2: Measured<T>,
@@ -556,6 +594,10 @@ pub fn shielded_plates_exchange_u<T: Float>(
 /// # See also
 ///
 /// [`shielded_plates_exchange_u`] takes measured numbers.
+///
+/// # References
+///
+/// - Same method as `shielded_plates_exchange`; see its entry in `docs/bibliography/functions.toml`.
 pub fn shielded_plates_exchange_propagate<T: Float>(
     x: [T; 3],
     u: [T; 3],
