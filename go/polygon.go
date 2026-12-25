@@ -106,12 +106,11 @@ func polyIsConvex[T Float](p []Point3[T], pl polyPlane[T], tol T) bool {
 func polyDist[T Float](pl polyPlane[T], q Point3[T]) T { return pDot(pl.n, pSub(q, pl.o)) }
 
 func polyDistRange[T Float](pl polyPlane[T], p []Point3[T]) (lo, hi T) {
-	lo, hi = T(math.MaxFloat32), -T(math.MaxFloat32)
-	if !is32[T]() {
-		lo, hi = T(math.MaxFloat64), -T(math.MaxFloat64)
-	}
-	for _, q := range p {
+	for i, q := range p {
 		d := polyDist(pl, q)
+		if i == 0 {
+			lo, hi = d, d
+		}
 		if d < lo {
 			lo = d
 		}
