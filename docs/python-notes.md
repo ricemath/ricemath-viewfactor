@@ -145,6 +145,10 @@ print(vf.BACKEND in ("pyo3", "ctypes"))
 The code prints `True`.
 `pyrmathviewfactor.__version__` is the version of the module or of the C library that the package loaded.
 
+## Source package and free-threaded Python
+
+The source package holds the Rust sources, and the pyo3 module file also holds the C functions, so `pip` builds it on any system with Rust and needs no built C library. Free-threaded Python 3.14t cannot use the abi3 wheels, so the workflow builds its own wheels with `--no-default-features --features free-threaded`. Both builds put `extra-` in the artifact name, so the publish job does not take them.
+
 ## Differences from the Rust API
 
 - The Rust functions are generic over `f64` and `f32`. Python has one function for each type: a plain name and an `_f32` name.
