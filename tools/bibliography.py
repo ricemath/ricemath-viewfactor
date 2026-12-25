@@ -440,13 +440,13 @@ def update_readme(text: str, done: int, total: int, gaps: int) -> str:
         f"derivation; {gaps} are in the [gap list]({BLOB}docs/missing-citations.txt). "
         f"See [sources and methods]({BLOB}docs/pages/bibliography.md)."
     )
-    old = re.compile(r"^\*\*Sources:\*\* \d+ of .*\n\n?", re.MULTILINE)
-    return old.sub("", text).replace("## Release notes", f"{line}\n\n## Release notes", 1)
+    stripped = re.sub(r"^\*\*Sources:\*\* \d+ of .*\n\n?", "", text, flags=re.MULTILINE)
+    return stripped.replace("## Release notes", f"{line}\n\n## Release notes", 1)
 
 
 def main(argv: list[str]) -> int:
     """Run --check or --write."""
-    ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", default=str(ROOT))
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
