@@ -1,0 +1,2 @@
+- Plan: edit matlab/tests/run_tests.m so a file with fewer passes than tests prints file name + counts and reruns test(file,'verbose'); return value unchanged. Then check gate step by hand with a temporary wrong expected value.
+- Hand check done: wrong expected value printed 'OCTAVE TEST FAILED: test_bad.m: 0 of 1 passed', verbose message, RETURN=1. Temp folder removed. Next: run gate.
