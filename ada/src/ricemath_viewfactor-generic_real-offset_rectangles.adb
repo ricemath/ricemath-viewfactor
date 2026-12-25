@@ -214,9 +214,7 @@ is
          return
            (Quarter * ((D * D - R * R) * Du.Log (Q)))
            + (if R.V = Zero
-              then
-                R
-                * Du.Const ((Pi / Two) * abs D.V)
+              then R * Du.Const ((Pi / Two) * abs D.V)
               else R * D * Du.Arctan (D, R));
       end Perp_Corner_D;
    begin
@@ -258,8 +256,7 @@ is
                end loop;
             end loop;
          end loop;
-         Area :=
-           ((Rx1 (1) - Rx1 (0)) / Scale) * ((Ry1 (1) - Ry1 (0)) / Scale);
+         Area := ((Rx1 (1) - Rx1 (0)) / Scale) * ((Ry1 (1) - Ry1 (0)) / Scale);
       end;
       return
         Du.Propagate
