@@ -97,4 +97,74 @@ is
            [1 .. 3 => (Zero, Max)],
            "crossed,uncrossed,w1");
    end Crossed_Strings;
+
+   function Parallel_Strips (W, H : Measured) return Uncertain_Result is
+      M     : constant Du.Measured_Array := [W, H];
+      Plain : constant Result := Parallel_Strips (W.Value, H.Value);
+      X     : Du.Dual;
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      X := Du.Var (H.Value, 2) / Du.Var (W.Value, 1);
+      return
+        Du.Propagate
+          (Plain,
+           Du.Const (One) / (Du.Hypot (Du.Const (One), X) + X),
+           M,
+           [1 .. 2 => (Zero, Max)],
+           "w,h");
+   end Parallel_Strips;
+
+   function Strips_Common_Edge
+     (W1, W2, Angle : Measured) return Uncertain_Result
+   is
+      M              : constant Du.Measured_Array := [W1, W2, Angle];
+      Plain          : constant Result :=
+        Strips_Common_Edge (W1.Value, W2.Value, Angle.Value);
+      V, A, Cs, Sn, Dv, Cc : Du.Dual;
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      V := Du.Var (W2.Value, 2) / Du.Var (W1.Value, 1);
+      A := Real (Half_64) * Du.Var (Angle.Value, 3);
+      Cs := Du.Cos (A);
+      Sn := Du.Sin (A);
+      Dv := Du.Const (One) - V;
+      Cc := Du.Sqrt (Dv * Dv + (Real (Four_64) * V) * (Sn * Sn));
+      return
+        Du.Propagate
+          (Plain,
+           (Two * V * (Cs * Cs)) / ((Du.Const (One) + V) + Cc),
+           M,
+           [(Zero, Max), (Zero, Max), (Zero, Pi)],
+           "w1,w2,angle");
+   end Strips_Common_Edge;
+
+   function Parallel_Strips_Offset
+     (W1, W2, S, H : Measured) return Uncertain_Result
+   is
+      M              : constant Du.Measured_Array := [W1, W2, S, H];
+      Plain          : constant Result :=
+        Parallel_Strips_Offset (W1.Value, W2.Value, S.Value, H.Value);
+      Dw1, Dw2, Ds, Dh, Cross, Uncross : Du.Dual;
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      Dw1 := Du.Var (W1.Value, 1);
+      Dw2 := Du.Var (W2.Value, 2);
+      Ds := Du.Var (S.Value, 3);
+      Dh := Du.Var (H.Value, 4);
+      Cross := Du.Hypot (Ds + Dw2, Dh) + Du.Hypot (Ds - Dw1, Dh);
+      Uncross := Du.Hypot (Ds, Dh) + Du.Hypot ((Ds + Dw2) - Dw1, Dh);
+      return
+        Du.Propagate
+          (Plain,
+           (Cross - Uncross) / (Two * Dw1),
+           M,
+           [(Zero, Max), (Zero, Max), (-Max, Max), (Zero, Max)],
+           "w1,w2,s,h");
+   end Parallel_Strips_Offset;
 end Ricemath_Viewfactor.Generic_Real.Strips_2D;
