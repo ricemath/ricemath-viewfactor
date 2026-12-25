@@ -85,6 +85,22 @@ is
    function Sin (A : Dual) return Dual
    is (Chain (Fn.Sin (A.V), A, Fn.Cos (A.V)));
 
+   function Cos (A : Dual) return Dual
+   is (Chain (Fn.Cos (A.V), A, -Fn.Sin (A.V)));
+
+   function Log (A : Dual) return Dual
+   is (Chain (Fn.Log (A.V), A, One / A.V));
+
+   function Hypot (A, B : Dual) return Dual is
+      H : constant Real := Hypot (A.V, B.V);
+      R : Dual := (V => H, G => [others => Zero]);
+   begin
+      for I in R.G'Range loop
+         R.G (I) := (A.V * A.G (I) + B.V * B.G (I)) / H;
+      end loop;
+      return R;
+   end Hypot;
+
    --  d atan2(y,x) = (x dy - y dx) / (x^2 + y^2).
    function Arctan (Y, X : Dual) return Dual is
       Den : constant Real := X.V * X.V + Y.V * Y.V;

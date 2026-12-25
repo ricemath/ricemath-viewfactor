@@ -10,6 +10,8 @@ with Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
 with Ricemath_Viewfactor.Generic_Real.Element_Views;
 with Ricemath_Viewfactor.Generic_Real.Sphere_Views;
 with Ricemath_Viewfactor.Generic_Real.Strips_2D;
+with Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs;
+with Ricemath_Viewfactor.Generic_Real.Offset_Rectangles;
 
 package body Uncertain_Tests is
    package D renames Ricemath_Viewfactor.Double;
@@ -20,6 +22,8 @@ package body Uncertain_Tests is
    package Elem is new D.Element_Views;
    package Spheres is new D.Sphere_Views;
    package Strips is new D.Strips_2D;
+   package Rect is new D.Rectangle_Pairs;
+   package Offs is new D.Offset_Rectangles;
    use Ricemath_Viewfactor;
    Reference : constant String := "tests/data/uncertain_reference.tsv";
    type Numbers is array (1 .. D.Max_Inputs) of Long_Float;
@@ -153,6 +157,100 @@ package body Uncertain_Tests is
               Measure (V, U, 2),
               Measure (V, U, 3),
               Measure (V, U, 4));
+      elsif Name = "parallel_strips" then
+         return Strips.Parallel_Strips (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "strips_common_edge" then
+         return
+           Strips.Strips_Common_Edge
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "parallel_strips_offset" then
+         return
+           Strips.Parallel_Strips_Offset
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4));
+      elsif Name = "parallel_rectangles" then
+         return
+           Rect.Parallel_Rectangles
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "perpendicular_rectangles" then
+         return
+           Rect.Perpendicular_Rectangles
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "sphere_to_coaxial_disk" then
+         return
+           Spheres.Sphere_To_Coaxial_Disk
+             (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "sphere_to_rectangle_corner" then
+         return
+           Spheres.Sphere_To_Rectangle_Corner
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "sphere_to_parallel_rectangle_offset" then
+         return
+           Spheres.Sphere_To_Parallel_Rectangle_Offset
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4),
+              Measure (V, U, 5));
+      elsif Name = "sphere_to_coaxial_annulus" then
+         return
+           Spheres.Sphere_To_Coaxial_Annulus
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "element_to_perpendicular_rectangle" then
+         return
+           Elem.Element_To_Perpendicular_Rectangle
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "element_to_sphere" then
+         return Elem.Element_To_Sphere (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "element_to_perpendicular_rectangle_offset" then
+         return
+           Elem.Element_To_Perpendicular_Rectangle_Offset
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4),
+              Measure (V, U, 5));
+      elsif Name = "coaxial_cylinders_outer_to_inner" then
+         return
+           Cyl.Coaxial_Cylinders_Outer_To_Inner
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "coaxial_cylinders_inner_to_outer" then
+         return
+           Cyl.Coaxial_Cylinders_Inner_To_Outer
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "coaxial_cylinders_outer_to_self" then
+         return
+           Cyl.Coaxial_Cylinders_Outer_To_Self
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "coaxial_cylinders_outer_to_end" then
+         return
+           Cyl.Coaxial_Cylinders_Outer_To_End
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "parallel_rectangles_offset" then
+         return
+           Offs.Parallel_Rectangles_Offset
+             ((Measure (V, U, 1),
+               Measure (V, U, 2),
+               Measure (V, U, 3),
+               Measure (V, U, 4)),
+              (Measure (V, U, 5),
+               Measure (V, U, 6),
+               Measure (V, U, 7),
+               Measure (V, U, 8)),
+              Measure (V, U, 9));
+      elsif Name = "perpendicular_rectangles_offset" then
+         return
+           Offs.Perpendicular_Rectangles_Offset
+             ((Measure (V, U, 1),
+               Measure (V, U, 2),
+               Measure (V, U, 3),
+               Measure (V, U, 4)),
+              (Measure (V, U, 5),
+               Measure (V, U, 6),
+               Measure (V, U, 7),
+               Measure (V, U, 8)));
       end if;
       raise Program_Error with Name;
    end Run;
@@ -183,7 +281,25 @@ package body Uncertain_Tests is
         | "element_to_coaxial_disk"
         | "element_to_parallel_rectangle_offset"
         | "element_to_parallel_disk_offset"
-        | "element_to_parallel_annulus_offset");
+        | "element_to_parallel_annulus_offset"
+        | "parallel_strips"
+        | "strips_common_edge"
+        | "parallel_strips_offset"
+        | "parallel_rectangles"
+        | "perpendicular_rectangles"
+        | "sphere_to_coaxial_disk"
+        | "sphere_to_rectangle_corner"
+        | "sphere_to_parallel_rectangle_offset"
+        | "sphere_to_coaxial_annulus"
+        | "element_to_perpendicular_rectangle"
+        | "element_to_sphere"
+        | "element_to_perpendicular_rectangle_offset"
+        | "coaxial_cylinders_outer_to_inner"
+        | "coaxial_cylinders_inner_to_outer"
+        | "coaxial_cylinders_outer_to_self"
+        | "coaxial_cylinders_outer_to_end"
+        | "parallel_rectangles_offset"
+        | "perpendicular_rectangles_offset");
 
    procedure Reference_Table (Object : in out Test) is
       pragma Unreferenced (Object);
@@ -221,7 +337,7 @@ package body Uncertain_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 52, "52 rows compared:" & Natural'Image (Seen));
+      Assert (Seen = 89, "89 rows compared:" & Natural'Image (Seen));
    end Reference_Table;
 
    procedure Plain_Literals (Object : in out Test) is

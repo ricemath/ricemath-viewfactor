@@ -21,4 +21,9 @@ package Ricemath_Viewfactor.Generic_Real.Strips_2D with SPARK_Mode => Off is
    --  Uncertain form: one Measured for each input, in the plain order.
    function Crossed_Strings
      (Crossed, Uncrossed, W1 : Measured) return Uncertain_Result;
+   function Parallel_Strips (W, H : Measured) return Uncertain_Result;
+   function Strips_Common_Edge
+     (W1, W2, Angle : Measured) return Uncertain_Result;
+   function Parallel_Strips_Offset
+     (W1, W2, S, H : Measured) return Uncertain_Result;
 end Ricemath_Viewfactor.Generic_Real.Strips_2D;

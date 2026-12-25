@@ -45,7 +45,7 @@ package Ricemath_Viewfactor.Generic_Real with SPARK_Mode => Off is
 
    --  Numbers with an uncertainty. A plain call does not use these types.
    --  The overloads take one Measured for each input, in the plain order.
-   Max_Inputs      : constant := 8;
+   Max_Inputs      : constant := 9;
    type Gradient_Array is array (1 .. Max_Inputs) of Real;
    type Measured is record
       Value   : Real;

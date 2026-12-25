@@ -44,6 +44,11 @@ is
    function Element_To_Parallel_Rectangle
      (A, B, C : Measured) return Uncertain_Result;
    function Element_To_Coaxial_Disk (R, H : Measured) return Uncertain_Result;
+   function Element_To_Perpendicular_Rectangle
+     (A, B, C : Measured) return Uncertain_Result;
+   function Element_To_Sphere (R, D : Measured) return Uncertain_Result;
+   function Element_To_Perpendicular_Rectangle_Offset
+     (D, Y0, Y1, Z0, Z1 : Measured) return Uncertain_Result;
    function Element_To_Parallel_Rectangle_Offset
      (X0, X1, Y0, Y1, C : Measured) return Uncertain_Result;
    function Element_To_Parallel_Disk_Offset

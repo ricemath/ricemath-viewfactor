@@ -1,6 +1,8 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because these formulas use floating-point arithmetic.
 
+with Ricemath_Viewfactor.Generic_Real.Duals;
+
 package body Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs
   with SPARK_Mode => Off
 is
@@ -97,5 +99,73 @@ is
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return Finite_Value (Nan);
+   end Perpendicular_Rectangles;
+
+   package Du is new Ricemath_Viewfactor.Generic_Real.Duals;
+   use type Du.Dual;
+
+   function Parallel_Rectangles (A, B, C : Measured) return Uncertain_Result is
+      M                              : constant Du.Measured_Array := [A, B, C];
+      Plain                          : constant Result :=
+        Parallel_Rectangles (A.Value, B.Value, C.Value);
+      One_D                          : constant Du.Dual := Du.Const (One);
+      X, Y, P, Q, Sx, Sy, Lg, T2, T3 : Du.Dual;
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      X := Du.Var (A.Value, 1) / Du.Var (C.Value, 3);
+      Y := Du.Var (B.Value, 2) / Du.Var (C.Value, 3);
+      P := X * X;
+      Q := Y * Y;
+      Sx := Du.Sqrt (One_D + P);
+      Sy := Du.Sqrt (One_D + Q);
+      Lg := Half * Du.Log (((One_D + P) * (One_D + Q)) / ((One_D + P) + Q));
+      T2 := X * (Sy * Du.Arctan (X / Sy) - Du.Arctan (X));
+      T3 := Y * (Sx * Du.Arctan (Y / Sx) - Du.Arctan (Y));
+      return
+        Du.Propagate
+          (Plain,
+           (Two / Pi) * ((Lg + T2 + T3) / (X * Y)),
+           M,
+           [1 .. 3 => (Zero, Max)],
+           "a,b,c");
+   end Parallel_Rectangles;
+
+   function Perpendicular_Rectangles
+     (W, H, L : Measured) return Uncertain_Result
+   is
+      M                                                 :
+        constant Du.Measured_Array := [W, H, L];
+      Plain                                             : constant Result :=
+        Perpendicular_Rectangles (W.Value, H.Value, L.Value);
+      One_D                                             : constant Du.Dual :=
+        Du.Const (One);
+      X, Y, Xx, Yy, R2, R, J, S, Ln_A, Ln_B, Ln_C, Lsum : Du.Dual;
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      X := Du.Var (W.Value, 1) / Du.Var (L.Value, 3);
+      Y := Du.Var (H.Value, 2) / Du.Var (L.Value, 3);
+      Xx := X * X;
+      Yy := Y * Y;
+      R2 := Xx + Yy;
+      R := Du.Sqrt (R2);
+      J :=
+        (X * Du.Arctan (One_D / X) + Y * Du.Arctan (One_D / Y))
+        - R * Du.Arctan (One_D / R);
+      S := (One_D + Xx) + Yy;
+      Ln_A := Du.Log (((One_D + Xx) * (One_D + Yy)) / S);
+      Ln_B := Du.Log ((Xx * S) / ((One_D + Xx) * R2));
+      Ln_C := Du.Log ((Yy * S) / ((One_D + Yy) * R2));
+      Lsum := (Ln_A + Xx * Ln_B) + Yy * Ln_C;
+      return
+        Du.Propagate
+          (Plain,
+           (J + Quarter * Lsum) / (Pi * X),
+           M,
+           [1 .. 3 => (Zero, Max)],
+           "w,h,l");
    end Perpendicular_Rectangles;
 end Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs;

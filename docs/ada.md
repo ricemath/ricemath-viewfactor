@@ -153,6 +153,106 @@ package P renames Ricemath_Viewfactor.Double_Cylinder_Enclosure;
 R : constant Ricemath_Viewfactor.Double.Result := P.Cylinder_Side_To_Self (1.0, 1.0);
 ```
 
+### Coaxial_Cylinders_Outer_To_Inner
+
+**In plain words:** How much of the radiation that leaves the inside of the outer pipe lands on the inner pipe? Both pipes share one centre line and one length.
+
+**Call:**
+
+```ada
+function Coaxial_Cylinders_Outer_To_Inner (R_Inner, R_Outer, L : Real) return Result;
+```
+
+The package is `Ricemath_Viewfactor.Double_Cylinder_Enclosure` for `Long_Float` and `Ricemath_Viewfactor.Single_Cylinder_Enclosure` for `Float`.
+
+**Units:** `r_inner`, `r_outer` and `l` (length, one unit for all lengths): the radii and the common length. Each is finite and greater than 0, and `r_outer` is greater than `r_inner`.
+
+**Result:** The view factor: a number from 0 to 1 with no unit. The `Result` holds it in `Value`.
+
+**Errors:** `Invalid_Input` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `No_Value` when the numbers are valid but the result is not a finite number.
+
+**Example:**
+
+```ada
+package P renames Ricemath_Viewfactor.Double_Cylinder_Enclosure;
+R : constant Ricemath_Viewfactor.Double.Result := P.Coaxial_Cylinders_Outer_To_Inner (1.0, 2.0, 1.0);
+```
+
+### Coaxial_Cylinders_Inner_To_Outer
+
+**In plain words:** How much of the radiation that leaves the outside of the inner pipe lands on the outer pipe?
+
+**Call:**
+
+```ada
+function Coaxial_Cylinders_Inner_To_Outer (R_Inner, R_Outer, L : Real) return Result;
+```
+
+The package is `Ricemath_Viewfactor.Double_Cylinder_Enclosure` for `Long_Float` and `Ricemath_Viewfactor.Single_Cylinder_Enclosure` for `Float`.
+
+**Units:** `r_inner`, `r_outer` and `l` (length, one unit for all lengths): the radii and the common length. Each is finite and greater than 0, and `r_outer` is greater than `r_inner`.
+
+**Result:** The view factor: a number from 0 to 1 with no unit. The `Result` holds it in `Value`.
+
+**Errors:** `Invalid_Input` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `No_Value` when the numbers are valid but the result is not a finite number.
+
+**Example:**
+
+```ada
+package P renames Ricemath_Viewfactor.Double_Cylinder_Enclosure;
+R : constant Ricemath_Viewfactor.Double.Result := P.Coaxial_Cylinders_Inner_To_Outer (1.0, 2.0, 1.0);
+```
+
+### Coaxial_Cylinders_Outer_To_Self
+
+**In plain words:** How much of the radiation that leaves the inside of the outer pipe lands on the outer pipe itself?
+
+**Call:**
+
+```ada
+function Coaxial_Cylinders_Outer_To_Self (R_Inner, R_Outer, L : Real) return Result;
+```
+
+The package is `Ricemath_Viewfactor.Double_Cylinder_Enclosure` for `Long_Float` and `Ricemath_Viewfactor.Single_Cylinder_Enclosure` for `Float`.
+
+**Units:** `r_inner`, `r_outer` and `l` (length, one unit for all lengths): the radii and the common length. Each is finite and greater than 0, and `r_outer` is greater than `r_inner`.
+
+**Result:** The view factor: a number from 0 to 1 with no unit. The `Result` holds it in `Value`.
+
+**Errors:** `Invalid_Input` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `No_Value` when the numbers are valid but the result is not a finite number.
+
+**Example:**
+
+```ada
+package P renames Ricemath_Viewfactor.Double_Cylinder_Enclosure;
+R : constant Ricemath_Viewfactor.Double.Result := P.Coaxial_Cylinders_Outer_To_Self (1.0, 2.0, 1.0);
+```
+
+### Coaxial_Cylinders_Outer_To_End
+
+**In plain words:** How much of the radiation that leaves the inside of the outer pipe lands on one of the two end rings?
+
+**Call:**
+
+```ada
+function Coaxial_Cylinders_Outer_To_End (R_Inner, R_Outer, L : Real) return Result;
+```
+
+The package is `Ricemath_Viewfactor.Double_Cylinder_Enclosure` for `Long_Float` and `Ricemath_Viewfactor.Single_Cylinder_Enclosure` for `Float`.
+
+**Units:** `r_inner`, `r_outer` and `l` (length, one unit for all lengths): the radii and the common length. Each is finite and greater than 0, and `r_outer` is greater than `r_inner`.
+
+**Result:** The view factor: a number from 0 to 1 with no unit. The `Result` holds it in `Value`.
+
+**Errors:** `Invalid_Input` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `No_Value` when the numbers are valid but the result is not a finite number.
+
+**Example:**
+
+```ada
+package P renames Ricemath_Viewfactor.Double_Cylinder_Enclosure;
+R : constant Ricemath_Viewfactor.Double.Result := P.Coaxial_Cylinders_Outer_To_End (1.0, 2.0, 1.0);
+```
+
 ### Coaxial_Disks
 
 **In plain words:** How much of the radiation that leaves one round plate lands on a second round plate that faces it, with the same centre line? Use it for two round plates in a furnace, or a lamp and a round target.
@@ -1184,7 +1284,7 @@ deviations of that input leaves its range. The result is complete and no excepti
 (Measured_Result)` gives the value and raises `Uncertain_Error` for a failed call or an unavailable output.
 A `Std_Dev` that is negative, infinite or NaN gives `Invalid_Input` with the name `std_dev`.
 
-The uncertain forms exist for the functions of `Tubes_2D` and `Cones`, for `Cylinder_End_To_End`, `Cylinder_End_To_Side`, `Cylinder_Side_To_End` and `Cylinder_Side_To_Self`, for the four `Disk_Pairs` functions, `Concentric_Spheres`, `Crossed_Strings`, `Element_To_Coaxial_Disk`, `Element_To_Parallel_Rectangle`, `Element_To_Parallel_Rectangle_Offset`, `Element_To_Parallel_Disk_Offset` and `Element_To_Parallel_Annulus_Offset`. The Ada library has no plain call for the four coaxial cylinder functions, so they have no uncertain form yet. The forms do not take a correlation matrix: the standard deviation uses the full gradient with uncorrelated inputs.
+The uncertain forms exist for every function that has a `_u` or `_propagate` form in the C header, with the same name and one `Measured` for each input. `Parallel_Rectangles_Offset` takes two `Measured_Rect` records (four `Measured` coordinates each) and a `Measured` `Z`. `Shielded_Plates_Exchange` takes an exact shield count. The check program `tools/ada/check_uncertain_forms.py` lists each C function that has no Ada form; it prints nothing now. The forms do not take a correlation matrix: the standard deviation uses the full gradient with uncorrelated inputs.
 
 Plain calls do not change.
 
@@ -1192,7 +1292,7 @@ The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath
 
 ## Release notes
 
-* Unreleased: the functions of `Tubes_2D`, `Cones` and part of the other packages have uncertain forms. See the section Uncertainty.
+* Unreleased: every function that has an uncertainty form in the C library has an uncertain form in Ada. The four coaxial cylinder functions are new. See the section Uncertainty.
 * 0.1.1: the first release of the Ada library. It has the 40 functions above for `Float` and `Long_Float`.
 
 ## Help
