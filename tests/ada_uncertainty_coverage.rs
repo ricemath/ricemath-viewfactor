@@ -66,12 +66,20 @@ fn copy_tree(from: &Path, to: &Path) {
 }
 
 #[test]
+#[cfg(unix)]
 fn every_form_is_in_ada_or_listed() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     coverage(&root().join("ada"), EXEMPT).unwrap();
 }
 
 #[test]
+#[cfg(unix)]
 fn removed_form_is_named() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let dir = std::env::temp_dir().join(format!("rm_ada_cov_{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     copy_tree(&root().join("ada"), &dir);
@@ -90,7 +98,11 @@ fn removed_form_is_named() {
 }
 
 #[test]
+#[cfg(unix)]
 fn bad_reason_is_named() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let ada = root().join("ada");
     for bad in ["", "  ", "Not written yet", "not written yet"] {
         let err = coverage(&ada, &[("some_function", bad)]).unwrap_err();
@@ -106,7 +118,11 @@ fn exempt_entries_have_reasons() {
 }
 
 #[test]
+#[cfg(unix)]
 fn user_page_has_each_function_and_both_examples() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let page = fs::read_to_string(root().join("docs/ada.md")).unwrap();
     let all = names(Path::new("/nonexistent-ada-dir"));
     assert!(all.len() > 40);
@@ -129,7 +145,11 @@ fn user_page_has_each_function_and_both_examples() {
 }
 
 #[test]
+#[cfg(unix)]
 fn generators_agree_with_committed_files() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     for tool in [
         "gen_capi.py",
         "gen_capi_propagate.py",

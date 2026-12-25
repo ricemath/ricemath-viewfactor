@@ -102,7 +102,11 @@ fn ada_covers_the_tubes_and_reports_the_rest_as_a_gap() {
 }
 
 #[test]
+#[cfg(unix)]
 fn generated_cobol_files_match_the_headers() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "cobol/gen_uncertain.py", "--check"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

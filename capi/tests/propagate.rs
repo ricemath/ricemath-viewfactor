@@ -9,7 +9,11 @@ fn root() -> PathBuf {
 }
 
 #[test]
+#[cfg(unix)]
 fn propagate_header_is_current() -> Fallible {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let status = Command::new("python3")
         .args(["-I", "tools/gen_capi_propagate.py", "--check"])
         .current_dir(root())

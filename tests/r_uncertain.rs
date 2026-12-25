@@ -64,7 +64,11 @@ fn build_shared_object(out: &Path) -> PathBuf {
 }
 
 #[test]
+#[cfg(unix)]
 fn generated_files_match_the_generator() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "r/gen.py", "--check"])
         .current_dir(root())

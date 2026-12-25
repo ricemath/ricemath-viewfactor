@@ -38,7 +38,11 @@ const HEADER: &str = "int32_t rm_viewfactor_alpha_u(rm_measured a, rm_measured_o
 int32_t rm_viewfactor_beta_propagate(const double *v, double *g);\n";
 
 #[test]
+#[cfg(unix)]
 fn missing_function_is_printed() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let dir = temp_dir("missing");
     let header = dir.join("h.h");
     fs::write(&header, HEADER).unwrap();
@@ -54,7 +58,11 @@ fn missing_function_is_printed() {
 }
 
 #[test]
+#[cfg(unix)]
 fn f32_and_f64_count_once() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let dir = temp_dir("f32");
     let header = dir.join("h.h");
     fs::write(
@@ -70,7 +78,11 @@ fn f32_and_f64_count_once() {
 }
 
 #[test]
+#[cfg(unix)]
 fn first_half_is_written() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // The first half (name order, rounded up) of the 41 functions that lacked an Ada form.
     let printed = run(&root().join("capi/include"), &root().join("ada"));
     let written = [
@@ -101,7 +113,11 @@ fn first_half_is_written() {
 }
 
 #[test]
+#[cfg(unix)]
 fn no_function_remains() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Every C function with an uncertainty form has an Ada form, including the four
     // coaxial cylinder functions that now have a plain Ada call too.
     let printed = run(&root().join("capi/include"), &root().join("ada"));
