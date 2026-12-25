@@ -31,8 +31,10 @@ type PolygonResult[T Float] struct {
 // PolygonWorkLen gives the number of work points that PolygonViewFactor needs: nA + nB + 2.
 func PolygonWorkLen(nA, nB int) int { return nA + nB + 2 }
 
-var polyGLX = [4]float64{0.18343464249564978, 0.525532409916329, 0.7966664774136267, 0.9602898564975362}
-var polyGLW = [4]float64{0.36268378337836166, 0.3137066458778869, 0.2223810344533745, 0.10122853629037706}
+var (
+	polyGLX = [4]float64{0.18343464249564978, 0.525532409916329, 0.7966664774136267, 0.9602898564975362}
+	polyGLW = [4]float64{0.36268378337836166, 0.3137066458778869, 0.2223810344533745, 0.10122853629037706}
+)
 
 const (
 	polyStartParts = 4
@@ -45,6 +47,7 @@ func pNorm[T Float](a Point3[T]) T           { return sqrt(pDot(a, a)) }
 func pAxpy[T Float](a Point3[T], s T, b Point3[T]) Point3[T] {
 	return Point3[T]{a[0] + s*b[0], a[1] + s*b[1], a[2] + s*b[2]}
 }
+
 func pCross[T Float](a, b Point3[T]) Point3[T] {
 	return Point3[T]{a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]}
 }

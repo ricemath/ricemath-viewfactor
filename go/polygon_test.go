@@ -51,8 +51,10 @@ func TestPolygonViewFactorFixture(t *testing.T) {
 	check(t, rows == 22, rows)
 }
 
-var polySquareA = []Point3[float64]{{0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {0, 1, 0}}
-var polySquareB = []Point3[float64]{{0, 0, 1}, {0, 1, 1}, {1, 1, 1}, {1, 0, 1}}
+var (
+	polySquareA = []Point3[float64]{{0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {0, 1, 0}}
+	polySquareB = []Point3[float64]{{0, 0, 1}, {0, 1, 1}, {1, 1, 1}, {1, 0, 1}}
+)
 
 // Given two unit squares facing each other, when run in float32, then the closed form holds within 2e-4.
 func TestPolygonViewFactorSinglePrecisionAndFacingAway(t *testing.T) {
