@@ -203,6 +203,24 @@ def propagate_adapter(name: str, params: list[str]) -> tuple[str, str]:
     return text, f"prop_{name}"
 
 
+def polygon_binding() -> tuple[str, str]:
+    """Render the polygon wrapper and its table entry; the MEX core evaluates it by name."""
+    usage = "a, b, flat_tol, rel_tol, max_depth, max_leaves"
+    text = (
+        f"function varargout = polygon_view_factor({usage})\n"
+        "% POLYGON_VIEW_FACTOR C library polygon binding.\n"
+        f"% Usage: [out, err] = polygon_view_factor({usage})\n"
+        "% Input a, b: real double 3-by-N point lists (x, y, z in one length unit).\n"
+        "% Input flat_tol, rel_tol: double scalars; max_depth, max_leaves: uint32 scalars.\n"
+        "% Output: 5-by-1 double [f_ab; f_ba; area_a; area_b; error_estimate].\n"
+        "% Errors: ricemath:viewfactor:<C kind name>, with C detail text.\n"
+        f"{COPYRIGHT}    [varargout{{1:nargout}}] = "
+        f"ricemath_viewfactor_call('polygon_view_factor', {usage});\nend\n"
+    )
+    entry = '    {"polygon_view_factor", NULL, NULL, 6, 0, NULL, ""},'
+    return text, entry
+
+
 def generate() -> tuple[dict[Path, str], list[str]]:
     """Parse declarations and emit typed adapters and wrappers, without upstream code."""
     header = (ROOT / "capi/include/ricemath_viewfactor.h").read_text()
@@ -211,6 +229,11 @@ def generate() -> tuple[dict[Path, str], list[str]]:
     adapters, entries, skipped = [], [], []
     for name, signature in declarations:
         if name.endswith("_f32") or name == "error_kind":
+            continue
+        if name == "polygon_view_factor":
+            text, entry = polygon_binding()
+            entries.append(entry)
+            files[DEST / "+ricemath/+viewfactor" / f"{name}.m"] = text
             continue
         params = signature.split(", ")[:-2]
         if name in {
