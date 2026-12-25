@@ -3,7 +3,7 @@
 
 import ctypes as ct
 import operator
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from inspect import Parameter, Signature
 from itertools import chain
 from typing import Any
@@ -54,16 +54,18 @@ DEFAULTS = {
 }
 
 
-def polygon(native: Callable, typ: type[ct.c_float] | type[ct.c_double]) -> Callable:
     """Build the polygon call: flat lists of points in, five numbers out."""
 
     names = ("a", "b", "flat_tol", "rel_tol", "max_depth", "max_leaves")
     defaults = (Parameter.empty, Parameter.empty, None, None, 40, 2048)
     signature = Signature(
-        [Parameter(n, Parameter.POSITIONAL_OR_KEYWORD, default=d) for n, d in zip(names, defaults)],
+        [
+            Parameter(n, Parameter.POSITIONAL_OR_KEYWORD, default=d)
+            for n, d in zip(names, defaults, strict=True)
+        ],
     )
 
-    def function(*args: Any, **named: Any) -> tuple[float, float, float, float, float]:
+    def function(*args: object, **named: object) -> tuple[float, float, float, float, float]:
         """Return (f_ab, f_ba, area_a, area_b, error_estimate); a and b are lists of [x, y, z]."""
         bound = signature.bind(*args, **named)
         bound.apply_defaults()
