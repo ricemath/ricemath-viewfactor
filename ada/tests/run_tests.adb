@@ -103,6 +103,10 @@ procedure Run_Tests is
       Result.Add_Test
         (UC.Create
            ("uncertain errors", Uncertain_Tests.Errors_Name_Reason'Access));
+      Result.Add_Test
+        (UC.Create
+           ("uncertain new forms bits and notes",
+            Uncertain_Tests.New_Forms_Bits_And_Notes'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

@@ -303,4 +303,37 @@ package body Uncertain_Tests is
         (Ada.Strings.Fixed.Index (D.Image (Bad), "std_dev") > 0,
          "Image names std_dev");
    end Errors_Name_Reason;
+
+   procedure New_Forms_Bits_And_Notes (Object : in out Test) is
+      pragma Unreferenced (Object);
+      C1  : constant D.Result := Cones.Cone_Lateral_To_Base (0.5);
+      C2  : constant D.Uncertain_Result :=
+        Cones.Cone_Lateral_To_Base ((0.5, 0.01));
+      Y1  : constant D.Result := Cyl.Cylinder_Side_To_Self (1.0, 2.0);
+      Y2  : constant D.Uncertain_Result :=
+        Cyl.Cylinder_Side_To_Self ((1.0, 0.01), (2.0, 0.02));
+      E1  : constant D.Result :=
+        Elem.Element_To_Parallel_Rectangle_Offset (-1.0, 2.0, 0.0, 3.0, 1.5);
+      E2  : constant D.Uncertain_Result :=
+        Elem.Element_To_Parallel_Rectangle_Offset
+          ((-1.0, 0.01), (2.0, 0.01), (0.0, 0.01), (3.0, 0.01), (1.5, 0.01));
+      N1  : constant D.Uncertain_Result :=
+        Disks.Coaxial_Disks ((1.0, 0.01), (1.0, 0.01), (0.01, 0.01));
+      N2  : constant D.Uncertain_Result :=
+        Cones.Cone_Lateral_To_Base ((0.01, 0.01));
+      Bad : constant D.Uncertain_Result :=
+        Cyl.Cylinder_End_To_End ((1.0, -1.0), (2.0, 0.1));
+   begin
+      --  Value bits equal the plain result; the seam at x = 0 is smooth.
+      Assert (C1.Value = C2.Value, "cone bits");
+      Assert (Y1.Value = Y2.Value, "cylinder bits");
+      Assert (E1.Value = E2.Value, "offset rectangle bits (corner at 0)");
+      Assert (D.Image (E2) = "none", "no note: " & D.Image (E2));
+      Assert (D.Image (N1) = "near_limit: h", "h note: " & D.Image (N1));
+      Assert
+        (D.Image (N2) = "near_limit: half_angle",
+         "half_angle note: " & D.Image (N2));
+      Assert (Bad.Kind = Invalid_Input, "bad std_dev refused");
+      Assert (Bad.Failure.Name = "std_dev", "names std_dev");
+   end New_Forms_Bits_And_Notes;
 end Uncertain_Tests;
