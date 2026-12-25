@@ -222,12 +222,14 @@ r"""e_len, pb, b_len, work,
 """)
 
 
-C_TYPEDEFS = r"""typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *,
+C_TYPEDEFS = (r"""typedef int32_t (*prop_fn)(const double *, const double *, const double *,"""
+    r""" double *,
                          double *, int32_t *, double *, rm_viewfactor_error_detail *);
 
-"""
+""")
 
-C_PROPAGATE = r"""/* Correlated propagation for numbers with an uncertainty. R builds the result from the gradient. */
+C_PROPAGATE = (r"""/* Correlated propagation for numbers with an uncertainty."""
+    r""" R builds the result from the gradient. */
 SEXP rmvf_propagate(SEXP fname, SEXP values, SEXP sigmas, SEXP corr, SEXP shields)
 {
     if (TYPEOF(fname) != STRSXP || XLENGTH(fname) != 1) {
@@ -283,7 +285,7 @@ SEXP rmvf_propagate(SEXP fname, SEXP values, SEXP sigmas, SEXP corr, SEXP shield
     return list;
 }
 
-"""
+""")
 
 
 def propagated_names() -> list[str]:
@@ -707,7 +709,10 @@ def make_readme(
     parts.append(
         f"Not in this language: {BATCH}\n\n## Release notes\n\n"
         f"* 0.1.1: the first release of the R package. It has {count} functions.\n"
-        "* Unreleased: the package has tests in `r/tests`. They compare the functions with stored reference values and check that a bad input gives an R error. After `R CMD INSTALL`, run them with `testthat`. The repository check builds the package and runs them.\n\n"
+        "* Unreleased: the package has tests in `r/tests`. They compare the functions with "
+        "stored reference values and check that a bad input gives an R error."
+        " After `R CMD INSTALL`, run them with `testthat`. "
+        "The repository check builds the package and runs them.\n\n"
         f"{pages.FOOTER}"
     )
     return "".join(parts)

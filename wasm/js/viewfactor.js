@@ -122,7 +122,9 @@ function isUncertainObject(o) {
  * @returns {{values: number[], deviations: number[]} | null}
  */
 function splitRecords(args, limit) {
+  /** @type {number[]} */
   const values = [];
+  /** @type {number[]} */
   const deviations = [];
   let found = false;
   /** @param {unknown} a */
