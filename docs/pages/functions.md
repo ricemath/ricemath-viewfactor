@@ -502,7 +502,7 @@ Rules that link the view factors of one closed space. They help when you know so
 **Uncertain form:** None. The core has no uncertain form for this function, so there is no `_u` call and no COBOL record with a standard deviation.  
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when a pivot is zero or the result is not a finite number.  
 **Method:** It solves the radiosity equations by Gaussian elimination with partial pivoting.  
-**Not in every language:** the Ada page names it as missing; COBOL, C and the other languages with a C binding have it.
+**Not in every language:** every language on this page has it, the Ada page included.
 
 ## Batch functions
 

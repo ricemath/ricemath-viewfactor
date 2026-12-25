@@ -780,6 +780,41 @@ package P renames Ricemath_Viewfactor.Double_Relations;
 R : constant Ricemath_Viewfactor.Double.Result := P.Shielded_Plates_Exchange (0.8, 0.8, 0.1, 2);
 ```
 
+### Gray_Enclosure_Heat_Flows
+
+**In plain words:** Heat flow in a closed gray enclosure. It solves the radiosity equations of all surfaces at once and gives the net heat flow of each surface.
+
+**Call:**
+
+```ada
+function Gray_Enclosure_Heat_Flows
+  (F, Area, Emissivity, Eb : Values; Q : out Values) return Result;
+```
+
+The package is `Ricemath_Viewfactor.Double_Relations` for `Long_Float` and `Ricemath_Viewfactor.Single_Relations` for `Float`. The number of surfaces `n` is `Area'Length`. `F` holds the view factors row by row, so it has `n*n` entries. `Q` has `n` entries and is set only on success.
+
+**Units:** Each row of `F` is a view factor, a number from 0 to 1 whose row sums to 1 within 2**-10. Areas are greater than 0 and use one area unit. Emissivities are in (0, 1]. Each `Eb` is a finite number that is not negative. `Q` has the units of `Eb` times the units of area.
+
+**Result:** The `Result` holds the value 0 on success. The heat flows are in `Q`.
+
+**Errors:** `Invalid_Input` names the first bad input, in the order `n`, `f`, `area`, `emissivity`, `eb`, `q`. `No_Value` when the system has a zero pivot or a result is not a finite number.
+
+**Example:**
+
+```ada
+declare
+   F    : constant Values := [0.0, 1.0, 1.0, 0.0];
+   Area : constant Values := [1.0, 1.0];
+   E    : constant Values := [1.0, 1.0];
+   Eb   : constant Values := [1000.0, 500.0];
+   Q    : Values (1 .. 2);
+   R    : constant Ricemath_Viewfactor.Double.Result :=
+     P.Gray_Enclosure_Heat_Flows (F, Area, E, Eb, Q);
+begin
+   null;
+end;
+```
+
 ### Sphere_To_Coaxial_Disk
 
 **In plain words:** How much of the radiation that leaves a ball lands on a round plate that faces it, with the plate centre on the line through the ball centre? Use it for a lamp or a heat source and a round target.
