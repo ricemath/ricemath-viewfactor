@@ -96,8 +96,8 @@ package body Relation_Tests is
    procedure Check_Gray (Path : String);
    procedure Check_Gray (Path : String) is
       package R is new V.Relations;
-      T     : constant Rd.Table := Rd.Read (Path);
-      Seen  : Natural := 0;
+      T    : constant Rd.Table := Rd.Read (Path);
+      Seen : Natural := 0;
       function Parse (S : String) return R.Values;
       function Parse (S : String) return R.Values is
          Count : Positive := 1;
@@ -124,16 +124,17 @@ package body Relation_Tests is
       for Row of T.Rows loop
          if Row (1) = "gray_enclosure_heat_flows" and then Row (9) = "-" then
             declare
-               F    : constant R.Values := Parse (Row (3));
-               Area : constant R.Values := Parse (Row (4));
-               E    : constant R.Values := Parse (Row (5));
-               Eb   : constant R.Values := Parse (Row (6));
-               O    : constant R.Values := Parse (Row (10));
+               F     : constant R.Values := Parse (Row (3));
+               Area  : constant R.Values := Parse (Row (4));
+               E     : constant R.Values := Parse (Row (5));
+               Eb    : constant R.Values := Parse (Row (6));
+               O     : constant R.Values := Parse (Row (10));
                Bound : constant Long_Float :=
-                 Rd.Number (Row (12)) * Long_Float (V.Epsilon)
+                 Rd.Number (Row (12))
+                 * Long_Float (V.Epsilon)
                  * Rd.Number (Row (11));
-               Q    : R.Values (1 .. Area'Length);
-               Got  : constant V.Result :=
+               Q     : R.Values (1 .. Area'Length);
+               Got   : constant V.Result :=
                  R.Gray_Enclosure_Heat_Flows (F, Area, E, Eb, Q);
             begin
                Seen := Seen + 1;
@@ -159,8 +160,8 @@ package body Relation_Tests is
       pragma Unreferenced (Object);
       package R is new Ricemath_Viewfactor.Double.Relations;
       E0, E1, E2, E3 : R.Values (1 .. 0);
-      Q0    : R.Values (1 .. 0);
-      Got   : constant Ricemath_Viewfactor.Double.Result :=
+      Q0             : R.Values (1 .. 0);
+      Got            : constant Ricemath_Viewfactor.Double.Result :=
         R.Gray_Enclosure_Heat_Flows (E0, E1, E2, E3, Q0);
    begin
       Gray_Double ("tests/data/gray_network.tsv");
