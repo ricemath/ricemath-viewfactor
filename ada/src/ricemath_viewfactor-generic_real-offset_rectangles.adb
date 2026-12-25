@@ -185,16 +185,16 @@ is
    --  both partials are 0 at q = 0, and dr/dx = dr/dz = 1 at r = 0.
    function Perp_Corner_D (X, Z, D : Du.Dual) return Du.Dual;
    function Perp_Corner_D (X, Z, D : Du.Dual) return Du.Dual is
-      R  : constant Real := Hypot (X.V, Z.V);
-      Q  : constant Real := R * R + D.V * D.V;
-      Lq : Real;
+      R   : constant Real := Hypot (X.V, Z.V);
+      Q   : constant Real := R * R + D.V * D.V;
+      Lq  : Real;
       Atn : Real;
-      Hr : Real;
-      Hd : Real;
-      Rx : Real := One;
-      Rz : Real := One;
-      Dr : Du.Dual;
-      Dh : Du.Dual;
+      Hr  : Real;
+      Hd  : Real;
+      Rx  : Real := One;
+      Rz  : Real := One;
+      Dr  : Du.Dual;
+      Dh  : Du.Dual;
    begin
       if Q = Zero then
          return Du.Const (Zero);
@@ -218,7 +218,9 @@ is
         + D.V * Atn
         - R * D.V * D.V / Q;
       Hd :=
-        Half * D.V * Lq
+        Half
+        * D.V
+        * Lq
         + Half * (D.V * D.V - R * R) * D.V / Q
         + R * Atn
         + R * R * D.V / Q;
@@ -227,7 +229,9 @@ is
       return
         Du.Dual'
           (V =>
-             Quarter * (D.V * D.V - R * R) * Lq
+             Quarter
+             * (D.V * D.V - R * R)
+             * Lq
              + (if R = Zero then Zero else R * D.V * Atn),
            G => Dh.G);
    end Perp_Corner_D;
