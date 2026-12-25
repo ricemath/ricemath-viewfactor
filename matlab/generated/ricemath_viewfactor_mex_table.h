@@ -710,4 +710,5 @@ static const Binding bindings[] = {
     {"shielded_plates_exchange", call_shielded_plates_exchange, NULL, 4, 0, prop_shielded_plates_exchange, "e1,e2,e_shield,shields"},
     {"sphere_to_triangle", NULL, vector_sphere_to_triangle, 3, 3, NULL, ""},
     {"gray_enclosure_heat_flows", NULL, vector_gray_enclosure_heat_flows, 5, 2, NULL, ""},
+    {"polygon_view_factor", NULL, NULL, 6, 0, NULL, ""},
 };

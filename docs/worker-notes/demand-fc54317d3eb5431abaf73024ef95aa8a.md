@@ -1,1 +1,2 @@
 - Plan: find C functions in capi header missing from matlab/; add polygon_view_factor replay test + function; coverage test; docs; CHANGELOG line.
+- turn ~10: edited gen_mex.py, mex_core.c (evaluate_polygon), call .m; next regen+octave test

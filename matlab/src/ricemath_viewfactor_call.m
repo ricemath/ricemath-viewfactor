@@ -2,7 +2,7 @@ function [out, err] = ricemath_viewfactor_call(name, varargin)
     % RICEMATH_VIEWFACTOR_CALL Broadcast real inputs and dispatch through the MEX gateway.
     % Copyright (c) 2026 Kevin J. Rice
     if any(strcmp(name, {'summation_remainder', 'gray_enclosure_heat_flows', ...
-                         'sphere_to_triangle'}))
+                         'sphere_to_triangle', 'polygon_view_factor'}))
         [out, err] = call_vectors(name, varargin{:});
         err = finish_error(err, nargout);
         return
@@ -46,7 +46,8 @@ end
 function [out, err] = call_vectors(name, varargin)
     % CALL_VECTORS Convert precision without broadcasting slice arguments.
     first = 1 + strcmp(name, 'gray_enclosure_heat_flows');
-    use_single = any(cellfun(@(x) isa(x, 'single'), varargin(first:end)));
+    use_single = any(cellfun(@(x) isa(x, 'single'), varargin(first:end))) && ...
+        ~strcmp(name, 'polygon_view_factor');
     for k = 1:numel(varargin)
         value = varargin{k};
         if ~isnumeric(value) || ~isreal(value) || issparse(value)

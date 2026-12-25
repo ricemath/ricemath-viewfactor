@@ -142,6 +142,54 @@ static mxArray *evaluate_vectors(const Binding *binding, int nrhs, const mxArray
     }
     return out;
 }
+static uint32_t polygon_count(const mxArray *v) {
+    if (!mxIsDouble(v) || mxIsComplex(v) || mxIsSparse(v) || mxGetNumberOfElements(v) != 1) {
+        mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "polygon: expected a real double scalar count");
+    }
+    const double value = mxGetScalar(v);
+    if (!isfinite(value) || value < 0 || value > UINT32_MAX || floor(value) != value) {
+        mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "polygon: expected a uint32 count");
+    }
+    return (uint32_t)value;
+}
+static mxArray *evaluate_polygon(int nrhs, const mxArray *prhs[], mxArray **err) {
+    // Points are real double 3-by-N matrices; the C layer reads them as N triples of doubles.
+    for (int k = 1; k <= 2; ++k) {
+        if (!mxIsDouble(prhs[k]) || mxIsComplex(prhs[k]) || mxIsSparse(prhs[k]) ||
+            mxGetNumberOfDimensions(prhs[k]) != 2 || mxGetM(prhs[k]) != 3 ||
+            mxGetN(prhs[k]) == 0) {
+            mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "polygon: points must be a real double 3-by-N matrix");
+        }
+    }
+    for (int k = 3; k <= 4; ++k) {
+        if (!mxIsDouble(prhs[k]) || mxIsComplex(prhs[k]) || mxIsSparse(prhs[k]) ||
+            mxGetNumberOfElements(prhs[k]) != 1) {
+            mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "polygon: tolerances must be real double scalars");
+        }
+    }
+    const uint32_t max_depth = polygon_count(prhs[5]);
+    const uint32_t max_leaves = polygon_count(prhs[6]);
+    const size_t na = mxGetN(prhs[1]);
+    const size_t nb = mxGetN(prhs[2]);
+    if (nb > SIZE_MAX - na - 2) {
+        mexErrMsgIdAndTxt("ricemath:viewfactor:invalid_input", "polygon: point counts are too large");
+    }
+    const size_t work_len = na + nb + 2;
+    mxArray *out = mxCreateDoubleMatrix(5, 1, mxREAL);
+    mxArray *work = mxCreateDoubleMatrix(3, (mwSize)work_len, mxREAL);
+    rm_viewfactor_error_detail detail = {0};
+    const int32_t status = rm_viewfactor_polygon_view_factor(mxGetPr(prhs[1]), na,
+        mxGetPr(prhs[2]), nb, mxGetPr(work), work_len, mxGetScalar(prhs[3]),
+        mxGetScalar(prhs[4]), max_depth, max_leaves, mxGetPr(out), &detail);
+    mxDestroyArray(work);
+    (void)nrhs;
+    if (status != 0) {
+        mxDestroyArray(out);
+        *err = failure(status, &detail);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return out;
+}
 static mxArray *label_cells(const char *labels) {
     size_t n = labels[0] == '\0' ? 0 : 1;
     for (const char *c = labels; *c != '\0'; ++c) { n += (*c == ',') ? 1U : 0U; }
@@ -224,6 +272,7 @@ static mxArray *dispatch(int nrhs, const mxArray *prhs[], mxArray **err) {
     }
     if (nrhs == 1 && strcmp(name, "functions") == 0) { return function_names(); }
     if (nrhs == 4 && strcmp(name, "propagate") == 0) { return dispatch_propagate(prhs, err); }
+    if (nrhs == 7 && strcmp(name, "polygon_view_factor") == 0) { return evaluate_polygon(nrhs, prhs, err); }
     const Binding *binding = find_binding(name);
     if (binding != NULL && nrhs == binding->count + 1) {
         return binding->vector ? evaluate_vectors(binding, nrhs, prhs, err) :
