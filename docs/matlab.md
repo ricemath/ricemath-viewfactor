@@ -75,7 +75,7 @@ error: message = invalid input r1: must be at least 0
 
 Call each function as `ricemath.viewfactor.<name>(...)`. The package has 45 functions and the function `ricemath.viewfactor.version()`, which returns the version text of the C library. Words used on this page: a *view factor* is the share of the radiation that leaves one surface and lands on another. It is a number from 0 to 1. A *length unit* L is one unit that you choose (for example metre) and use for all lengths of one call. Angles are in radian.
 
-`polygon_view_factor` is not offered in MATLAB and Octave yet. The MEX layer has no adapter for a list of corner points with tolerances. Use the C library or Python for it.
+`polygon_view_factor` is offered in MATLAB and Octave as `ricemath.viewfactor.polygon_view_factor(a, b, flat_tol, rel_tol, max_depth, max_leaves)`. `a` and `b` are 3-by-N lists of corner points, double input only; it returns `[f_ab; f_ba; area_a; area_b; error_estimate]`.
 
 | Function | Section |
 | --- | --- |
@@ -1495,6 +1495,7 @@ The gate does not run the MATLAB build, because it needs a MATLAB licence. Runni
 | `rm_viewfactor_parallel_rectangles_offset` | `parallel_rectangles_offset` | `r1, r2, z` (rectangle structs) | view factor |
 | `rm_viewfactor_parallel_strips` | `parallel_strips` | `w, h` | view factor |
 | `rm_viewfactor_parallel_strips_offset` | `parallel_strips_offset` | `w1, w2, s, h` | view factor |
+| `rm_viewfactor_polygon_view_factor` | `polygon_view_factor` | `a, b, flat_tol, rel_tol, max_depth, max_leaves` (3-by-N corner lists) | `[f_ab; f_ba; area_a; area_b; error_estimate]` |
 | `rm_viewfactor_perpendicular_rectangles` | `perpendicular_rectangles` | `w, h, l` | view factor |
 | `rm_viewfactor_perpendicular_rectangles_offset` | `perpendicular_rectangles_offset` | `r1, r2` (rectangle structs) | view factor |
 | `rm_viewfactor_plane_to_tube_row` | `plane_to_tube_row` | `d, s` | view factor |

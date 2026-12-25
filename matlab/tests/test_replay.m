@@ -7,10 +7,12 @@ function test_replay()
     table = regexp(source, 'FUNCTION_NAMES[^=]*=\s*\[([^;]+)\];', 'tokens', 'once');
     names = regexp(table{1}, 'c"([^"]+)"', 'tokens');
     names = cellfun(@(x) x{1}, names, 'UniformOutput', false);
-    % The polygon function is the last name and MATLAB does not offer it yet.
+    % The polygon function has no native R line; test_polygon.m replays its fixture rows.
     names = names(~strcmp(names, 'polygon_view_factor'));
     lines = strsplit(strtrim(fileread(path)), '\n');
-    assert(sort(names(:)), sort(ricemath_viewfactor_mex('functions')));
+    native = ricemath_viewfactor_mex('functions');
+    native = native(~strcmp(native, 'polygon_view_factor'));
+    assert(sort(names(:)), sort(native(:)));
     seen = false(size(names));
     counts = [0, 0];
     differences = {};
