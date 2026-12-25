@@ -200,9 +200,9 @@ is
          return Require (False, "q", "must have n entries");
       end if;
       declare
-         Width : constant Positive := N + 1;
-         W     : Values (1 .. N * Width);
-         Pivot : Natural;
+         Width                    : constant Positive := N + 1;
+         W                        : Values (1 .. N * Width);
+         Pivot                    : Natural;
          Mult, Diagonal, Rhs, Irr : Real;
       begin
          for I in 0 .. N - 1 loop
