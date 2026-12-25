@@ -120,7 +120,9 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., Any]:
     native = getattr(LIB, "rm_viewfactor_" + public_name)
 
     if name == "polygon_view_factor":
-        return polygon(native, typ)
+        function = polygon(native, typ)
+        function.__name__ = public_name
+        return function
 
     if native.argtypes is None:
         codes = {
