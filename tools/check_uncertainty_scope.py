@@ -33,8 +33,22 @@ def missing(page: str, propagate: str, measured: str) -> list[str]:
     return result
 
 
+def self_test() -> int:
+    """Return 0 when a removed form is found and a complete set passes."""
+    page = "| `m::f` | in scope | x | y |\n| `m::g` | not in scope: z | x | y |\n"
+    full_p = "rm_viewfactor_f_propagate(a); rm_viewfactor_f_propagate_f32(a);"
+    full_m = "rm_viewfactor_f_u(a); rm_viewfactor_f_f32_u(a);"
+    ok = not missing(page, full_p, full_m)
+    cut = missing(page, full_p.replace("rm_viewfactor_f_propagate(", ""), full_m)
+    cut_u = missing(page, full_p, full_m.replace("_f32_u(", "_x("))
+    return 0 if ok and cut == ["rm_viewfactor_f_propagate"] and len(cut_u) == 1 else 1
+
+
 def main() -> int:
     """Check the repository files."""
+    if self_test() != 0:
+        print("self-test of the scope check failed", file=sys.stderr)
+        return 1
     page = (ROOT / "docs/uncertainty-scope.md").read_text(encoding="utf-8")
     inc = ROOT / "capi/include"
     propagate = (inc / "ricemath_viewfactor_propagate.h").read_text(encoding="utf-8")
