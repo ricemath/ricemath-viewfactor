@@ -75,7 +75,7 @@ error: message = invalid input r1: must be at least 0
 
 Call each function as `ricemath.viewfactor.<name>(...)`. The package has 45 functions and the function `ricemath.viewfactor.version()`, which returns the version text of the C library. Words used on this page: a *view factor* is the share of the radiation that leaves one surface and lands on another. It is a number from 0 to 1. A *length unit* L is one unit that you choose (for example metre) and use for all lengths of one call. Angles are in radian.
 
-`polygon_view_factor` is not offered in MATLAB and Octave yet. The MEX layer has no adapter for a list of corner points with tolerances. Use the C library or Python for it.
+`polygon_view_factor` is offered in MATLAB and Octave as `ricemath.viewfactor.polygon_view_factor(a, b, flat_tol, rel_tol, max_depth, max_leaves)`. `a` and `b` are 3-by-N lists of corner points, double input only; it returns `[f_ab; f_ba; area_a; area_b; error_estimate]`.
 
 | Function | Section |
 | --- | --- |

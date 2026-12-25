@@ -1,0 +1,2 @@
+- start: plan = find C fns missing in matlab/, add polygon_view_factor + replay test, coverage test, docs, CHANGELOG line.
+- found: docs/matlab.md:78 still says polygon not offered; fixing. then run octave tests
