@@ -407,6 +407,21 @@ export function gray_enclosure_heat_flows(
     return (typeof result === "number" ? [result] : result).map((value): number[] => [value]);
   });
 }
+/** View factor between two flat polygons in any position, by contour integration; nothing between them is considered.
+ * @customfunction POLYGON_VIEW_FACTOR
+ * @param a Corner points of polygon a, one row of x, y, z for each corner, in order, in the shared length unit; at least 3 rows, finite, flat. The front is the side from which the corners run counterclockwise.
+ * @param b Corner points of polygon b, in the same form as a.
+ * @returns One row: F from a to b, F from b to a (dimensionless), area of a, area of b (squared length unit) and the absolute error estimate of F from a to b.
+ */
+export function polygon_view_factor(a: number[][], b: number[][]): number[][] {
+  return call(() => {
+    const result = engine().f64.polygonViewFactor(
+      a as [number, number, number][],
+      b as [number, number, number][],
+    );
+    return [[result.fAb, result.fBa, result.areaA, result.areaB, result.errorEstimate]];
+  });
+}
 /** View factor from a sphere to a coaxial disk; sphere clear of disk plane.
  * @customfunction SPHERE_TO_COAXIAL_DISK
  * @param r Disk radius in the shared length unit; finite and positive.

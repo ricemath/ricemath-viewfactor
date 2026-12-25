@@ -159,6 +159,7 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
 | `VIEWFACTOR.FRUSTUM_END_TO_LATERAL` | [FRUSTUM_END_TO_LATERAL](#viewfactorfrustum_end_to_lateral) |
 | `VIEWFACTOR.FRUSTUM_LATERAL_TO_END` | [FRUSTUM_LATERAL_TO_END](#viewfactorfrustum_lateral_to_end) |
 | `VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL` | [FRUSTUM_LATERAL_TO_LATERAL](#viewfactorfrustum_lateral_to_lateral) |
+| `VIEWFACTOR.POLYGON_VIEW_FACTOR` | [POLYGON_VIEW_FACTOR](#viewfactorpolygon_view_factor) |
 
 ### `VIEWFACTOR.CYLINDER_END_TO_END`
 
@@ -1322,6 +1323,22 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
   ```
 
 - **Method:** It uses summation: one minus the view factors to the two ends.
+
+### `VIEWFACTOR.POLYGON_VIEW_FACTOR`
+
+- **In plain words:** How much of the radiation that leaves one flat polygon lands on another flat polygon in any position? Nothing between the two polygons is taken into account.
+- **Call:** `=VIEWFACTOR.POLYGON_VIEW_FACTOR(a, b)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | range | L | Corner points of polygon a: one row of x, y, z for each corner, in order. The front is the side from which the corners run counterclockwise | at least 3 rows of 3 finite numbers; flat; area above zero |
+  | `b` | range | L | Corner points of polygon b, in the same form | as for `a` |
+
+- **Result:** one row of 5 cells (select 5 cells or let Excel spill it): the view factor from a to b and from b to a (no unit), the area of a and the area of b (L squared), and the absolute error estimate of the first value. A polygon that crosses the plane of the other is cut at the plane; polygons that face away from each other give 0.
+- **Errors:** `#NUM!`: fewer than 3 corners, a value that is not finite, a polygon with no area or not flat, or a non-convex polygon that crosses the plane of the other; hover over the cell to read the message that names `a` or `b`. `#VALUE!`: a range has the wrong shape; correct the argument.
+- **Example:** two unit squares at distance 1 that face each other, with `a` in `A1:C4` (0,0,0; 1,0,0; 1,1,0; 0,1,0) and `b` in `A6:C9` (0,0,1; 0,1,1; 1,1,1; 1,0,1). The first cell of the result is 0.199824895698. `excel/tests/polygon.test.ts` checks this function against the 22 reference rows in the polygon reference file of the tests folder.
+- **Method:** It uses Stokes' theorem to turn the area integrals into line integrals along the edges, with an adaptive Gauss-Legendre rule. The settings of the core (`flat_tol`, `rel_tol`, `max_depth`, `max_leaves`) and `polygon_work_len` are not offered in Excel: the function uses the defaults and makes its own work memory.
 
 ## Numbers with an uncertainty
 

@@ -88,7 +88,8 @@ if (end !== rows) {
   note(`END says ${end}, ${rows} R lines read`);
 }
 for (let n = 0; n < m.functionNames.length; n += 1) {
-  if (!seen.has(n)) {
+  // polygon.tsv has polygon columns, not argument columns: wasm/tests/polygon.mjs replays it.
+  if (!seen.has(n) && m.functionNames[n] !== 'polygon_view_factor') {
     failures += 1;
     note(`function ${n} (${m.functionNames[n]}) has no R line`);
   }

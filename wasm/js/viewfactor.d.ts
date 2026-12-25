@@ -159,6 +159,25 @@ export interface Functions {
   frustumLateralToEnd(r_end: Num | Measured, r_other: Num | Measured, h: Num | Measured): Uncertain;
   frustumLateralToLateral(r1: Num, r2: Num, h: Num): number;
   frustumLateralToLateral(r1: Num | Measured, r2: Num | Measured, h: Num | Measured): Uncertain;
+  /** View factor between two flat polygons (corner points [x, y, z] in order, front on the counterclockwise side). */
+  polygonViewFactor(a: ReadonlyArray<readonly [number, number, number]>, b: ReadonlyArray<readonly [number, number, number]>, options?: PolygonOptions): PolygonResult;
+}
+
+/** Settings of polygonViewFactor; the defaults are 1e-8, 1e-10, 40, 2048 (f32: 1e-4, 1e-5, 40, 2048). */
+export interface PolygonOptions {
+  flatTol?: number;
+  relTol?: number;
+  maxDepth?: number;
+  maxLeaves?: number;
+}
+
+/** Result of polygonViewFactor: both view factors, both areas and the absolute error estimate of fAb. */
+export interface PolygonResult {
+  readonly fAb: number;
+  readonly fBa: number;
+  readonly areaA: number;
+  readonly areaB: number;
+  readonly errorEstimate: number;
 }
 
 export interface Module {

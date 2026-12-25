@@ -296,6 +296,23 @@ function precision(ex, name, callName, uncertainName, names) {
   for (const [member, fname] of MEMBERS) {
     object[member] = (/** @type {unknown[]} */ ...args) => dispatch(fname, args);
   }
+  // Polygon view factor: the corner lists and the options are sent as one list of numbers.
+  const single = name === 'f32';
+  object.polygonViewFactor = (/** @type {unknown} */ a, /** @type {unknown} */ b, /** @type {Record<string, number>} */ options = {}) => {
+    if (!Array.isArray(a) || !Array.isArray(b)) {
+      throw new ViewfactorError(STATUS.BAD_CALL, 'bad_call', '', 'a and b must be arrays of [x, y, z] corner points');
+    }
+    const o = {
+      flatTol: single ? 1e-4 : 1e-8,
+      relTol: single ? 1e-5 : 1e-10,
+      maxDepth: 40,
+      maxLeaves: 2048,
+      ...options,
+    };
+    const list = call('polygon_view_factor', [a.length, b.length, o.flatTol, o.relTol, o.maxDepth, o.maxLeaves, a, b]);
+    const r = /** @type {number[]} */ (list);
+    return Object.freeze({ fAb: r[0], fBa: r[1], areaA: r[2], areaB: r[3], errorEstimate: r[4] });
+  };
   Object.defineProperty(object, 'precision', { value: name, enumerable: false });
   return Object.freeze(object);
 }

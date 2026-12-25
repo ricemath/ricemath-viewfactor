@@ -913,6 +913,29 @@
       }
     },
     {
+      "id": "POLYGON_VIEW_FACTOR",
+      "name": "POLYGON_VIEW_FACTOR",
+      "description": "View factor between two flat polygons in any position, by contour integration; nothing between them is considered.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Corner points of polygon a, one row of x, y, z for each corner, in order, in the shared length unit; at least 3 rows, finite, flat. The front is the side from which the corners run counterclockwise.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Corner points of polygon b, in the same form as a.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "SPHERE_TO_COAXIAL_DISK",
       "name": "SPHERE_TO_COAXIAL_DISK",
       "description": "View factor from a sphere to a coaxial disk; sphere clear of disk plane.",
