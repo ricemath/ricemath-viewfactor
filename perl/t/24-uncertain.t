@@ -35,7 +35,7 @@ sub call_args {
         my @k  = qw(x0 x1 y0 y1);
         my %r1 = map { ( $k[$_] => $in[$_] ) } 0 .. 3;
         my %r2 = map { ( $k[$_] => $in[ 4 + $_ ] ) } 0 .. 3;
-        return ( \%r1, \%r2, $in[8] );
+        return ( \%r1, \%r2, ( $name =~ /\Aperpendicular/msx ? () : $in[8] ) );
     }
     push @in, $shields if $name eq 'shielded_plates_exchange';
     return @in;
