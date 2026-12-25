@@ -82,8 +82,8 @@ end
 %!test
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
-%! % polygon_view_factor takes flat point lists and tolerances; the MEX layer does not offer it yet.
-%! assert(strtrim(skipped), 'polygon_view_factor');
+%! % Given the generator, no C function is skipped: polygon_view_factor has a MATLAB binding.
+%! assert(isempty(strtrim(skipped)));
 %! for n = [NaN, Inf, -1, 1e100]
 %!     try
 %!         ricemath.viewfactor.gray_enclosure_heat_flows(n, 1, 1, 1, 1);
