@@ -136,7 +136,7 @@ pub struct PolygonResult<T: Float> {
 /// The length of the work memory that [`polygon_view_factor`] needs for polygons with `n_a` and
 /// `n_b` corners: `n_a + n_b + 2` points.
 #[must_use]
-pub fn polygon_work_len(n_a: usize, n_b: usize) -> usize {
+pub const fn polygon_work_len(n_a: usize, n_b: usize) -> usize {
     n_a.saturating_add(n_b).saturating_add(2)
 }
 
