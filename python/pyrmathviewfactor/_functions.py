@@ -3,7 +3,7 @@
 
 import ctypes as ct
 import operator
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from inspect import Parameter, Signature
 
 from . import _common, _uncertain
@@ -46,6 +46,50 @@ def enclosure(native: Callable, values: list, typ: type[ct.c_float] | type[ct.c_
         target[:] = buffer[:]
 
 
+DEFAULTS = {
+    ct.c_double: (1e-8, 1e-10),
+    ct.c_float: (1e-4, 1e-5),
+}
+
+
+def polygon(public_name: str, native: Callable, typ: type[ct.c_float] | type[ct.c_double]):
+    """Build the polygon call: flat lists of points in, five numbers out."""
+
+    def function(
+        a: Sequence[Sequence[float]],
+        b: Sequence[Sequence[float]],
+        flat_tol: float | None = None,
+        rel_tol: float | None = None,
+        max_depth: int = 40,
+        max_leaves: int = 2048,
+    ) -> tuple[float, float, float, float, float]:
+        """Return (f_ab, f_ba, area_a, area_b, error_estimate); a and b are lists of [x, y, z]."""
+        flat = [[float(c) for p in poly for c in p] for poly in (a, b)]
+        if any(len(p) != 3 for poly in (a, b) for p in poly):
+            message = "points must have three coordinates"
+            raise ValueError(message)
+        for name, value in (("max_depth", max_depth), ("max_leaves", max_leaves)):
+            if not 0 <= operator.index(value) <= 0xFFFFFFFF:
+                message = f"{name} must fit uint32"
+                raise OverflowError(message)
+        default = DEFAULTS[typ]
+        tols = (default[0] if flat_tol is None else flat_tol,
+                default[1] if rel_tol is None else rel_tol)
+        buffers = [(typ * len(f))(*f) for f in flat]
+        count = len(a) + len(b) + 2
+        work = (typ * (3 * count))()
+        out, detail = (typ * 5)(), Detail()
+        code = native(
+            buffers[0], len(a), buffers[1], len(b), work, count,
+            tols[0], tols[1], max_depth, max_leaves, out, ct.byref(detail),
+        )
+        check(code, detail)
+        return tuple(out)
+
+    function.__name__ = public_name
+    return function
+
+
 def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | None]:
     """Create a checked call with the core's parameter names and C precision."""
     kind = Parameter.POSITIONAL_OR_KEYWORD
@@ -56,6 +100,9 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | N
     typ = ct.c_float if single else ct.c_double
     public_name = name + ("_f32" if single else "")
     native = getattr(LIB, "rm_viewfactor_" + public_name)
+
+    if name == "polygon_view_factor":
+        return polygon(public_name, native, typ)
 
     if native.argtypes is None:
         codes = {
