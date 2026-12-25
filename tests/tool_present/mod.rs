@@ -1,5 +1,7 @@
 //! Helper for tests that start another program.
 
+use std::io::Write;
+
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
 pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     let starts = std::process::Command::new(program)
@@ -11,7 +13,8 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
         "the gate needs {program}"
     );
     if !starts {
-        eprintln!("SKIP: {program} is not installed");
+        // A write to the stream, not a print macro: the lint standard denies `eprintln!`.
+        let _ = writeln!(std::io::stderr(), "SKIP: {program} is not installed");
     }
     starts
 }
