@@ -1,6 +1,8 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because these formulas use IEEE floating-point arithmetic.
 
+with Ricemath_Viewfactor.Generic_Real.Duals;
+
 package body Ricemath_Viewfactor.Generic_Real.Sphere_Views
   with SPARK_Mode => Off
 is
@@ -149,4 +151,31 @@ is
               + Dot (B, C) * Na)
            / (Two * Pi));
    end Sphere_To_Triangle;
+
+   package Du is new Ricemath_Viewfactor.Generic_Real.Duals;
+   use type Du.Dual;
+
+   function Concentric_Spheres
+     (R_Inner, R_Outer : Measured) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array := [R_Inner, R_Outer];
+      Plain : constant Result :=
+        Concentric_Spheres (R_Inner.Value, R_Outer.Value);
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      declare
+         T : constant Du.Dual :=
+           Du.Var (R_Inner.Value, 1) / Du.Var (R_Outer.Value, 2);
+      begin
+         return
+           Du.Propagate
+             (Plain,
+              T * T,
+              M,
+              [(Zero, R_Outer.Value), (R_Inner.Value, Max)],
+              "r_inner,r_outer");
+      end;
+   end Concentric_Spheres;
 end Ricemath_Viewfactor.Generic_Real.Sphere_Views;

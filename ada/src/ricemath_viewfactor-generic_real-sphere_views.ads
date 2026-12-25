@@ -25,4 +25,8 @@ package Ricemath_Viewfactor.Generic_Real.Sphere_Views with SPARK_Mode => Off is
    --  D=((na*nb*nc+ab*nc)+ac*nb)+bc*na; norms use nested hypot.
    --  Scale each vertex by max abs. Check finite p0,p1,p2; zero triple is p0.
    function Sphere_To_Triangle (P0, P1, P2 : Point) return Result;
+
+   --  Uncertain form: one Measured for each input, in the plain order.
+   function Concentric_Spheres
+     (R_Inner, R_Outer : Measured) return Uncertain_Result;
 end Ricemath_Viewfactor.Generic_Real.Sphere_Views;
