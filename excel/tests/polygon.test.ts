@@ -26,8 +26,9 @@ await test("Given the reference rows, when POLYGON_VIEW_FACTOR runs, then F from
     const f = line.split("\t");
     const row = functions.polygon_view_factor(corners(f[3] ?? ""), corners(f[4] ?? ""));
     assert.equal(row.length, 1);
-    assert.equal(row[0]?.length, 5);
-    assert.ok(Math.abs((row[0]?.[0] ?? Number.NaN) - Number(f[5])) <= Number(f[2]), f[1]);
+    const [values = []] = row;
+    assert.equal(values.length, 5);
+    assert.ok(Math.abs((values[0] ?? Number.NaN) - Number(f[5])) <= Number(f[2]), f[1]);
   }
 });
 
