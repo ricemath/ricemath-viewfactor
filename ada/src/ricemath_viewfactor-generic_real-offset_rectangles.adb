@@ -194,6 +194,7 @@ is
       Area  : Du.Dual;
 
       --  Radius with the one-sided derivative (1, 1) at x = z = 0.
+      function Radius (X, Z : Du.Dual) return Du.Dual;
       function Radius (X, Z : Du.Dual) return Du.Dual is
       begin
          if X.V = Zero and Z.V = Zero then
@@ -202,6 +203,7 @@ is
          return Du.Hypot (X, Z);
       end Radius;
 
+      function Perp_Corner_D (X, Z, D : Du.Dual) return Du.Dual;
       function Perp_Corner_D (X, Z, D : Du.Dual) return Du.Dual is
          R : constant Du.Dual := Radius (X, Z);
          Q : constant Du.Dual := R * R + D * D;
