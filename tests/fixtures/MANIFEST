@@ -6,3 +6,5 @@ d23596305359b860d4147c1ea72b853c35b694eb2cc95ce875c11d9e7dfd5931  1063  tests/fi
 6e3137b935d66d2306212e07b9b279fb579e2a14200394ad51b9e5d262d3951a  0  tools/oracle/gen_fixtures.py
 bc87719a1f523838c09ba4ec01c9c46caef54e4f97ac53f50412180cd8137de9  25  tests/fixtures/cones.tsv
 bd066d257eb1f107f558e200fc217cb23064d1085e9f729c46d7c7ebeb965493  0  tools/oracle/gen_cones.py
+887a17180f799a9b31fda55badf70c0758226538a9fd14a14d3495e740ffcdbc  22  tests/fixtures/polygon.tsv
+274af7e0660ae193659274a0d7f4f5f5173faaa6d16b4158feef8f42c1ebdc2b  0  tools/oracle/gen_polygon.py
