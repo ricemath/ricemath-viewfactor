@@ -1,3 +1,0 @@
-- start: find internal words in spec/polygon.yaml, src/polygon.rs, src/ comments; add tools/check_user_text.py + gate step
-- polygon spec/src already fixed at HEAD; remaining: ruff lint on tools/check_user_text.py
-- ruff fixed (annotations, docstrings); self-test and check run; committing
