@@ -9,7 +9,6 @@ version = "0.1.2"
 description = "Find how much heat radiation travels between plates, pipes, balls and other shapes."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
 keywords = ["radiation", "heat-transfer", "view-factor", "thermal", "geometry"]
@@ -48,7 +47,3 @@ manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathviewfactor"]
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]
-exclude = [
-    { path = "python/LICENSE-MIT", format = "sdist" },
-    { path = "python/LICENSE-APACHE", format = "sdist" },
-]
