@@ -92,6 +92,8 @@ def plain_args(name: str, xs: list[float]) -> list:
     """Arguments of the plain call; rectangles are built from nine numbers."""
     if name == "parallel_rectangles_offset":
         return [vf.Rect(*xs[:4]), vf.Rect(*xs[4:8]), xs[8]]
+    if name == "perpendicular_rectangles_offset":
+        return [vf.Rect(*xs[:4]), vf.Rect(*xs[4:8])]
     return [*xs, 2] if name == "shielded_plates_exchange" else xs
 
 
@@ -100,6 +102,8 @@ def uncertain_args(name: str, xs: list[float], us: list[float]) -> list:
     m = [Lin.source(x, u) for x, u in zip(xs, us, strict=True)]
     if name == "parallel_rectangles_offset":
         return [vf.Rect(*m[:4]), vf.Rect(*m[4:8]), m[8]]
+    if name == "perpendicular_rectangles_offset":
+        return [vf.Rect(*m[:4]), vf.Rect(*m[4:8])]
     return [*m, 2] if name == "shielded_plates_exchange" else m
 
 

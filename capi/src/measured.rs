@@ -2663,6 +2663,84 @@ pub unsafe extern "C" fn rm_viewfactor_parallel_rectangles_offset_f32_u(
 /// # Safety
 /// Pointers must be valid and aligned for one read or write of their type, without overlap.
 #[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset_u(
+    r1: *const CmRect<f64>,
+    r2: *const CmRect<f64>,
+    out: *mut CmOut<f64>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
+    // SAFETY: the caller guarantees a valid aligned struct or null.
+    let a = match unsafe { rect(r1, 0, "r1", detail) } {
+        Ok(a) => a,
+        Err(c) => return c,
+    };
+    // SAFETY: the caller guarantees a valid aligned struct or null.
+    let b = match unsafe { rect(r2, 1, "r2", detail) } {
+        Ok(a) => a,
+        Err(c) => return c,
+    };
+    let x = [a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3]];
+    // SAFETY: the caller meets the contract of this function.
+    unsafe {
+        run(
+            x,
+            [0, 0, 0, 0, 1, 1, 1, 1],
+            2,
+            out,
+            detail,
+            &[
+                "r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1",
+            ],
+            &["r1", "r2"],
+            ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset_propagate,
+        )
+    }
+}
+
+/// Measured call for the plain function of the same name (see the optional header).
+///
+/// # Safety
+/// Pointers must be valid and aligned for one read or write of their type, without overlap.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_viewfactor_perpendicular_rectangles_offset_f32_u(
+    r1: *const CmRect<f32>,
+    r2: *const CmRect<f32>,
+    out: *mut CmOut<f32>,
+    detail: *mut RmViewfactorErrorDetail,
+) -> i32 {
+    // SAFETY: the caller guarantees a valid aligned struct or null.
+    let a = match unsafe { rect(r1, 0, "r1", detail) } {
+        Ok(a) => a,
+        Err(c) => return c,
+    };
+    // SAFETY: the caller guarantees a valid aligned struct or null.
+    let b = match unsafe { rect(r2, 1, "r2", detail) } {
+        Ok(a) => a,
+        Err(c) => return c,
+    };
+    let x = [a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3]];
+    // SAFETY: the caller meets the contract of this function.
+    unsafe {
+        run(
+            x,
+            [0, 0, 0, 0, 1, 1, 1, 1],
+            2,
+            out,
+            detail,
+            &[
+                "r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1",
+            ],
+            &["r1", "r2"],
+            ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset_propagate,
+        )
+    }
+}
+
+/// Measured call for the plain function of the same name (see the optional header).
+///
+/// # Safety
+/// Pointers must be valid and aligned for one read or write of their type, without overlap.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_viewfactor_shielded_plates_exchange_u(
     e1: Cm<f64>,
     e2: Cm<f64>,

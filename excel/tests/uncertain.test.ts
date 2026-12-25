@@ -35,6 +35,11 @@ function excelArguments(
       plain: [[x.slice(0, 4)], [x.slice(4, 8)], x[8]],
       uncertain: [[x.slice(0, 4)], [x.slice(4, 8)], x[8], [u.slice(0, 4)], [u.slice(4, 8)], u[8]],
     };
+  if (name === "perpendicular_rectangles_offset")
+    return {
+      plain: [[x.slice(0, 4)], [x.slice(4, 8)]],
+      uncertain: [[x.slice(0, 4)], [x.slice(4, 8)], [u.slice(0, 4)], [u.slice(4, 8)]],
+    };
   if (name === "shielded_plates_exchange") return { plain: [...x, 2], uncertain: [...x, 2, ...u] };
   return { plain: x, uncertain: [...x, ...u] };
 }

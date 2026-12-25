@@ -6,7 +6,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer to each exported C function of the C crate.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 290] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 294] = [
     AtomicPtr::new(ricemath_viewfactor_capi::rm_viewfactor_annulus_to_coaxial_annulus as *mut ()),
     AtomicPtr::new(ricemath_viewfactor_capi::rm_viewfactor_annulus_to_coaxial_annulus_f32 as *mut ()),
     AtomicPtr::new(ricemath_viewfactor_capi::measured::rm_viewfactor_annulus_to_coaxial_annulus_f32_u as *mut ()),
@@ -221,6 +221,10 @@ pub(crate) static KEEP: [AtomicPtr<()>; 290] = [
     AtomicPtr::new(ricemath_viewfactor_capi::measured::rm_viewfactor_perpendicular_rectangles_f32_u as *mut ()),
     AtomicPtr::new(ricemath_viewfactor_capi::rm_viewfactor_perpendicular_rectangles_offset as *mut ()),
     AtomicPtr::new(ricemath_viewfactor_capi::rm_viewfactor_perpendicular_rectangles_offset_f32 as *mut ()),
+    AtomicPtr::new(ricemath_viewfactor_capi::measured::rm_viewfactor_perpendicular_rectangles_offset_f32_u as *mut ()),
+    AtomicPtr::new(ricemath_viewfactor_capi::propagate::rm_viewfactor_perpendicular_rectangles_offset_propagate as *mut ()),
+    AtomicPtr::new(ricemath_viewfactor_capi::propagate::rm_viewfactor_perpendicular_rectangles_offset_propagate_f32 as *mut ()),
+    AtomicPtr::new(ricemath_viewfactor_capi::measured::rm_viewfactor_perpendicular_rectangles_offset_u as *mut ()),
     AtomicPtr::new(ricemath_viewfactor_capi::propagate::rm_viewfactor_perpendicular_rectangles_propagate as *mut ()),
     AtomicPtr::new(ricemath_viewfactor_capi::propagate::rm_viewfactor_perpendicular_rectangles_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_viewfactor_capi::measured::rm_viewfactor_perpendicular_rectangles_u as *mut ()),

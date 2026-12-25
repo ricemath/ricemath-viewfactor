@@ -368,3 +368,233 @@ pub fn parallel_rectangles_offset_propagate<T: Float>(
         rect_limits(&xf),
     )
 }
+
+/// Partial derivatives `(dH/dr, dH/dd)` of the perpendicular corner primitive. At `q = 0` both
+/// are 0 (the limit). At `r = 0` and `d != 0`, `dH/dr = |d| pi/2`.
+fn perpendicular_corner_partials(r: f64, d: f64) -> (f64, f64) {
+    let q = r * r + d * d;
+    if q == 0.0 {
+        return (0.0, 0.0);
+    }
+    let lq = q.ln();
+    let at = if r == 0.0 {
+        core::f64::consts::FRAC_PI_2.copysign(d) * if d == 0.0 { 0.0 } else { 1.0 }
+    } else {
+        (d / r).atan()
+    };
+    let hr = -0.5 * r * lq + 0.5 * (d * d - r * r) * r / q + d * at - r * d * d / q;
+    let hd = 0.5 * d * lq + 0.5 * (d * d - r * r) * d / q + r * at + r * r * d / q;
+    (hr, hd)
+}
+
+/// Gradient of the view factor with respect to
+/// `r1.x0, r1.x1, r1.y0, r1.y1, r2.x0, r2.x1, r2.y0, r2.y1`. For a corner with `x = z = 0` the
+/// one-sided partial in `x` (or in `z`) holds the other one at 0, so `dr/dx = dr/dz = 1` there.
+fn grad_perpendicular_rectangles_offset(x: &[f64; 8], value: f64) -> [f64; 8] {
+    let mut scale = x[1].max(x[5]);
+    for e in [
+        x[3] - x[2],
+        x[7] - x[6],
+        (x[7] - x[2]).abs(),
+        (x[6] - x[3]).abs(),
+    ] {
+        scale = scale.max(e);
+    }
+    let s = x.map(|v| v / scale);
+    let area = (s[1] - s[0]) * (s[3] - s[2]);
+    let mut g = [0.0_f64; 8];
+    for (i, xi) in [s[0], s[1]].into_iter().enumerate() {
+        for (j, yj) in [s[2], s[3]].into_iter().enumerate() {
+            for (k, zk) in [s[4], s[5]].into_iter().enumerate() {
+                for (m, vm) in [s[6], s[7]].into_iter().enumerate() {
+                    let sign = if (i + j + k + m) % 2 == 0 { 1.0 } else { -1.0 };
+                    let r = xi.hypot(zk);
+                    let d = vm - yj;
+                    let (hr, hd) = perpendicular_corner_partials(r, d);
+                    let (rx, rz) = if r == 0.0 {
+                        (1.0, 1.0)
+                    } else {
+                        (xi / r, zk / r)
+                    };
+                    for (idx, add) in [
+                        (i, sign * hr * rx),
+                        (2 + j, -sign * hd),
+                        (4 + k, sign * hr * rz),
+                        (6 + m, sign * hd),
+                    ] {
+                        if let Some(slot) = g.get_mut(idx) {
+                            *slot += add;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let norm = 2.0 * core::f64::consts::PI * area;
+    for p in &mut g {
+        *p /= norm;
+    }
+    // The area depends on r1 only: F = S / (2 pi A).
+    g[0] += value / (s[1] - s[0]);
+    g[1] -= value / (s[1] - s[0]);
+    g[2] += value / (s[3] - s[2]);
+    g[3] -= value / (s[3] - s[2]);
+    g.map(|v| v / scale)
+}
+
+fn perpendicular_rect_limits(x: &[f64; 8]) -> [(f64, f64); 8] {
+    let n = f64::NEG_INFINITY;
+    let p = f64::INFINITY;
+    [
+        (0.0, x[1]),
+        (x[0], p),
+        (n, x[3]),
+        (x[2], p),
+        (0.0, x[5]),
+        (x[4], p),
+        (n, x[7]),
+        (x[6], p),
+    ]
+}
+
+/// [`perpendicular_rectangles_offset`] with uncertain coordinates.
+///
+/// The coordinates of each [`Rect`] are [`Measured`] numbers. The `_propagate` form takes the
+/// eight inputs in the order `r1.x0, r1.x1, r1.y0, r1.y1, r2.x0, r2.x1, r2.y0, r2.y1`. A
+/// warning `near_limit` names a bound that, plus or minus 2 standard deviations, reaches its
+/// partner (`x0` with `x1`, `y0` with `y1`) or an `x0` that reaches 0. The corner function is
+/// smooth in the interior, so there is no seam and no jump. At a corner with `r1.x = r2.x = 0`
+/// (domain boundary `x0 = 0`) the derivative is the one-sided one, the other coordinate fixed.
+///
+/// # Errors
+///
+/// [`UncertainError`]: a nominal value that the plain call refuses, or a bad standard deviation.
+///
+/// # Usage
+///
+/// Give each coordinate of both rectangles as a measured number.
+///
+/// # See also
+///
+/// [`perpendicular_rectangles_offset`] is the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_viewfactor::offset_rectangles::{Rect, perpendicular_rectangles_offset_u};
+/// use ricemath_viewfactor::uncertain::Measured;
+/// let m = |v| Measured::new(v, 0.01).unwrap();
+/// let r = Rect { x0: m(0.5_f64), x1: m(1.5), y0: m(0.0), y1: m(1.0) };
+/// let f = perpendicular_rectangles_offset_u(r, r).unwrap();
+/// assert!(f.std_dev > 0.0);
+/// ```
+pub fn perpendicular_rectangles_offset_u<T: Float>(
+    r1: Rect<Measured<T>>,
+    r2: Rect<Measured<T>>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let a = [r1.x0, r1.x1, r1.y0, r1.y1, r2.x0, r2.x1, r2.y0, r2.y1];
+    Ok(perpendicular_rectangles_offset_propagate(
+        a.map(|m| m.value()),
+        a.map(|m| m.std_dev()),
+        None,
+    )?
+    .output)
+}
+
+/// The lower-level form of [`perpendicular_rectangles_offset_u`]: arrays of values and standard
+/// deviations in the order `r1.x0, r1.x1, r1.y0, r1.y1, r2.x0, r2.x1, r2.y0, r2.y1`, an
+/// optional correlation matrix, and the full gradient (also for an exact input).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] for a nominal value that the plain call refuses;
+/// [`UncertainError::BadStdDev`]; [`UncertainError::BadCorrelation`].
+///
+/// # Usage
+///
+/// Use it for a gradient or a correlation matrix; `None` means no correlation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_viewfactor::offset_rectangles::perpendicular_rectangles_offset_propagate;
+/// let x = [0.5_f64, 1.5, 0.0, 1.0, 0.5, 1.5, 0.0, 1.0];
+/// let p = perpendicular_rectangles_offset_propagate(x, [0.0; 8], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`perpendicular_rectangles_offset_u`] takes measured numbers.
+pub fn perpendicular_rectangles_offset_propagate<T: Float>(
+    x: [T; 8],
+    u: [T; 8],
+    corr: Option<&[[T; 8]; 8]>,
+) -> Result<Propagated<T, 8>, UncertainError> {
+    let [a0, a1, a2, a3, a4, a5, a6, a7] = x;
+    let r1 = Rect {
+        x0: a0,
+        x1: a1,
+        y0: a2,
+        y1: a3,
+    };
+    let r2 = Rect {
+        x0: a4,
+        x1: a5,
+        y0: a6,
+        y1: a7,
+    };
+    let v = perpendicular_rectangles_offset(r1, r2)?;
+    let xf = x.map(Float::to_f64);
+    assemble(
+        v,
+        grad_perpendicular_rectangles_offset(&xf, v.to_f64()),
+        x,
+        u,
+        corr,
+        [
+            "r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1",
+        ],
+        perpendicular_rect_limits(&xf),
+    )
+}
+
+#[cfg(test)]
+mod perpendicular_uncertainty_tests {
+    use super::*;
+
+    #[test]
+    fn gradient_matches_central_difference() {
+        let x = [0.3_f64, 1.4, -0.2, 0.9, 0.2, 1.1, 0.1, 1.3];
+        let p = perpendicular_rectangles_offset_propagate(x, [0.01; 8], None).unwrap();
+        for i in 0..8 {
+            let h = 1e-6;
+            let (mut a, mut b) = (x, x);
+            a[i] += h;
+            b[i] -= h;
+            let f = |y: [f64; 8]| {
+                perpendicular_rectangles_offset(
+                    Rect {
+                        x0: y[0],
+                        x1: y[1],
+                        y0: y[2],
+                        y1: y[3],
+                    },
+                    Rect {
+                        x0: y[4],
+                        x1: y[5],
+                        y0: y[6],
+                        y1: y[7],
+                    },
+                )
+                .unwrap()
+            };
+            let fd = (f(a) - f(b)) / (2.0 * h);
+            assert!(
+                (p.gradient[i] - fd).abs() < 1e-7,
+                "{i}: {} {fd}",
+                p.gradient[i]
+            );
+        }
+    }
+}

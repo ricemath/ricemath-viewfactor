@@ -78,7 +78,7 @@ contains
     end do
     close (unit)
     call expect(rows > 90, 'all rows of the table were read')
-    call expect(count_words(seen) == 46, 'every in-scope function has a generic interface')
+    call expect(count_words(seen) == 47, 'every in-scope function has a generic interface')
   end subroutine reference_table
 
   integer function count_words(text)

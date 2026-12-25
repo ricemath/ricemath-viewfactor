@@ -469,6 +469,11 @@ static int32_t call_element_to_parallel_annulus_offset(const double *x, void *ou
         return rm_viewfactor_element_to_parallel_annulus_offset((double)x[0], (double)x[1], (double)x[2], (double)x[3], (double *)out, detail);
 }
 
+static int32_t prop_perpendicular_rectangles_offset(const double *x, const double *u, double *out,
+    int32_t *note, double *grad, rm_viewfactor_error_detail *detail) {
+    return rm_viewfactor_perpendicular_rectangles_offset_propagate(x, u, NULL,
+        &out[0], &out[1], note, grad, detail);
+}
 static int32_t call_perpendicular_rectangles_offset(const double *x, void *out,
     rm_viewfactor_error_detail *detail, int single) {
     if (single) {
@@ -691,7 +696,7 @@ static const Binding bindings[] = {
     {"element_to_perpendicular_rectangle_offset", call_element_to_perpendicular_rectangle_offset, NULL, 5, 0, prop_element_to_perpendicular_rectangle_offset, "d,y0,y1,z0,z1"},
     {"element_to_parallel_disk_offset", call_element_to_parallel_disk_offset, NULL, 3, 0, prop_element_to_parallel_disk_offset, "r,h,e"},
     {"element_to_parallel_annulus_offset", call_element_to_parallel_annulus_offset, NULL, 4, 0, prop_element_to_parallel_annulus_offset, "r_inner,r_outer,h,e"},
-    {"perpendicular_rectangles_offset", call_perpendicular_rectangles_offset, NULL, 8, 0, NULL, "r1.x0,r1.x1,r1.y0,r1.y1,r2.x0,r2.x1,r2.y0,r2.y1"},
+    {"perpendicular_rectangles_offset", call_perpendicular_rectangles_offset, NULL, 8, 0, prop_perpendicular_rectangles_offset, "r1.x0,r1.x1,r1.y0,r1.y1,r2.x0,r2.x1,r2.y0,r2.y1"},
     {"two_surface_exchange", call_two_surface_exchange, NULL, 5, 0, prop_two_surface_exchange, "e1,e2,a1,a2,f12"},
     {"reradiating_exchange", call_reradiating_exchange, NULL, 5, 0, prop_reradiating_exchange, "e1,e2,a1,a2,f12"},
     {"sphere_to_parallel_rectangle_offset", call_sphere_to_parallel_rectangle_offset, NULL, 5, 0, prop_sphere_to_parallel_rectangle_offset, "x0,x1,y0,y1,h"},
