@@ -18,6 +18,8 @@ Load only one route in an Excel session to avoid duplicate registrations.
 
 ## Functions
 
+`polygon_view_factor` is not offered in the XLL. A worksheet call does not pass lists of corner points with tolerances. Use the C library or Python for it.
+
 Enter formulas as `=VIEWFACTOR.<ID>(...)`. The table lists all 45 registered
 functions, their arguments in order, and their C entry points. These entry points
 have the `rm_viewfactor_` prefix; the XLL exports use `xll_` with the same suffix.
