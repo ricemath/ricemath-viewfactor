@@ -2,7 +2,7 @@ with Ada.Command_Line;
 with AUnit.Reporter.Text, AUnit.Run, AUnit.Test_Caller, AUnit.Test_Suites;
 with Foundation_Tests, Fixture_Tests, Cylinder_Tests, View_Tests;
 with Relation_Tests, Sphere_Tests, Two_D_Tests, Doc_Tests;
-with Cone_Tests, Uncertain_Tests;
+with Cone_Tests, Uncertain_Tests, Polygon_Tests;
 
 procedure Run_Tests is
    use type AUnit.Status;
@@ -15,6 +15,7 @@ procedure Run_Tests is
    package TC is new AUnit.Test_Caller (Two_D_Tests.Test);
    package DC is new AUnit.Test_Caller (Doc_Tests.Test);
    package KC is new AUnit.Test_Caller (Cone_Tests.Test);
+   package PC is new AUnit.Test_Caller (Polygon_Tests.Test);
    package UC is new AUnit.Test_Caller (Uncertain_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -87,6 +88,10 @@ procedure Run_Tests is
       Result.Add_Test
         (KC.Create ("cone fixtures", Cone_Tests.Fixtures'Access));
       Result.Add_Test (KC.Create ("cone errors", Cone_Tests.Errors'Access));
+      Result.Add_Test
+        (PC.Create ("polygon fixtures", Polygon_Tests.Fixtures'Access));
+      Result.Add_Test
+        (PC.Create ("polygon errors", Polygon_Tests.Errors'Access));
       Result.Add_Test
         (UC.Create
            ("uncertain reference", Uncertain_Tests.Reference_Table'Access));
