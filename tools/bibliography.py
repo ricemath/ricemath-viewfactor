@@ -14,6 +14,7 @@ Files (docs/bibliography/README.md explains the form):
 --check fails, with the name and what to write, when the register is wrong or a written file
 differs from what --write gives. Standard library only.
 """
+
 import argparse
 import re
 import sys
@@ -86,7 +87,7 @@ def entry_for(functions: dict, name: str) -> dict | None:
     if name in functions:
         return functions[name]
     if "::" in name:
-        return functions.get(name.split("::")[0] + "::*")
+        return functions.get(name.split("::", maxsplit=1)[0] + "::*")
     return None
 
 
@@ -168,7 +169,9 @@ def spec_problems(root: Path, works: dict, functions: dict) -> list[str]:
                     work = None
             elif (m := re.match(r"\s*read:\s*(\w+)", line)) and work:
                 if rank.get(m.group(1), 0) > best.get(work, 0):
-                    errs.append(f"{spec.name}: read: {m.group(1)} for {work} says more than the register")
+                    errs.append(
+                        f"{spec.name}: read: {m.group(1)} for {work} says more than the register"
+                    )
                 work = None
     return errs
 
@@ -179,7 +182,10 @@ def structure_problems(root: Path) -> list[str]:
     works = load_toml(bib / "works.toml")
     functions = load_toml(bib / "functions.toml")
     pubs = public_functions(root, read_lines(bib / "modules.txt"))
-    gaps = dict(x.split("\t", 1) if "\t" in x else (x, "") for x in read_lines(root / "docs/missing-citations.txt"))
+    gaps = dict(
+        x.split("\t", 1) if "\t" in x else (x, "")
+        for x in read_lines(root / "docs/missing-citations.txt")
+    )
     first = {x.split("\t")[0] for x in read_lines(bib / "first-gaps.txt")}
     types = {n.split("::")[0] for n in pubs if "::" in n}
     errs = []
@@ -194,18 +200,24 @@ def structure_problems(root: Path) -> list[str]:
     for name in sorted(pubs):
         entry = entry_for(functions, name)
         if entry is None and name not in gaps:
-            errs.append(f'{name}: no entry; add ["{name}"] to functions.toml or name it in missing-citations.txt')
+            errs.append(
+                f'{name}: no entry; add ["{name}"] to functions.toml or name it in missing-citations.txt'
+            )
         elif entry is not None:
             done = complete(root, functions, name)
             if done and name in gaps:
                 errs.append(f"{name}: is complete; remove it from docs/missing-citations.txt")
             if not done and name not in gaps:
-                errs.append(f"{name}: is not complete; add `{name}<TAB>reason` to docs/missing-citations.txt")
+                errs.append(
+                    f"{name}: is not complete; add `{name}<TAB>reason` to docs/missing-citations.txt"
+                )
     for name, reason in sorted(gaps.items()):
         if name not in pubs:
             errs.append(f"{name}: gap name does not exist in src/")
         if name not in first:
-            errs.append(f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the list only gets shorter)")
+            errs.append(
+                f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the list only gets shorter)"
+            )
         if not reason.strip():
             errs.append(f"{name}: write the reason after a tab in docs/missing-citations.txt")
     return errs + spec_problems(root, works, functions)
@@ -255,11 +267,17 @@ def render_page(works: dict, functions: dict, gaps: set[str]) -> str:
     for key in sorted(works):
         w = works[key]
         out.append(f"## {key}\n")
-        out.append(f"{author_text(w)}. *{w.get('title', '')}*. Kind: {w['kind']}. Year: {w.get('year', 'unknown')}.\n")
+        out.append(
+            f"{author_text(w)}. *{w.get('title', '')}*. Kind: {w['kind']}. Year: {w.get('year', 'unknown')}.\n"
+        )
         out.append(f"Checked: {w.get('checked', 'no')}.\n")
         pairs = use.get(key, [])
         states = sorted({r["read"] for _, r in pairs})
-        out.append("Reading state: " + (", ".join(PLAIN[s] for s in states) or "no function uses it") + ".\n")
+        out.append(
+            "Reading state: "
+            + (", ".join(PLAIN[s] for s in states) or "no function uses it")
+            + ".\n"
+        )
         for name, ref in pairs:
             where = ref.get("locator", "missing")
             out.append(f"- `{name}`: {ref['role']}, locator {where}, {PLAIN[ref['read']]}.")
@@ -272,11 +290,15 @@ def reference_lines(name: str, entry: dict, works: dict, functions: dict) -> lis
     """The lines of the `# References` section (without the `///` mark)."""
     lines = ["# References", ""]
     if entry.get("kind") == "same-as":
-        lines.append(f"- Same method as `{entry['of']}`; see its entry in `docs/bibliography/functions.toml`.")
+        lines.append(
+            f"- Same method as `{entry['of']}`; see its entry in `docs/bibliography/functions.toml`."
+        )
         return lines
     lines.append(f"- Method: `{entry['method']}`.")
     if not entry.get("refs"):
-        lines.append("- No published source is named: the method is a definition or is derived in the method page.")
+        lines.append(
+            "- No published source is named: the method is a definition or is derived in the method page."
+        )
     for r in entry.get("refs", []):
         w = works[r["work"]]
         via = f" through {r['via']}" if r["read"] == "via" else ""
@@ -303,7 +325,11 @@ def inject_references(text: str, wanted: dict[int, list[str]]) -> str:
         block = lines[start:end]
         mark = next((n for n, x in enumerate(block) if x.strip() == "/// # References"), None)
         if mark is not None:
-            block = block[: max(mark - 1, 0)] if mark and block[mark - 1].strip() == "///" else block[:mark]
+            block = (
+                block[: max(mark - 1, 0)]
+                if mark and block[mark - 1].strip() == "///"
+                else block[:mark]
+            )
         if block:
             block.append(f"{indent}///")
         block += [f"{indent}///" + (f" {x}" if x else "") for x in wanted[i]]
@@ -351,9 +377,14 @@ def update_functions_page(text: str, pubs: dict, functions: dict, works: dict) -
         if entry["kind"] == "same-as":
             line = f"**Sources:** the same as `{entry['of']}`."
         else:
-            refs = ", ".join(f"{works[r['work']].get('title', r['work'])} ({PLAIN[r['read']]})" for r in entry.get("refs", []))
+            refs = ", ".join(
+                f"{works[r['work']].get('title', r['work'])} ({PLAIN[r['read']]})"
+                for r in entry.get("refs", [])
+            )
             line = f"**Sources:** {refs or 'a definition or a derivation'}. Method: [`{entry['method']}`](../../{entry['method']})."
-        pat = re.compile(rf"(^###+ `?{re.escape(name)}`?\n.*?^\*\*Method:\*\*[^\n]*\n)", re.MULTILINE | re.DOTALL)
+        pat = re.compile(
+            rf"(^###+ `?{re.escape(name)}`?\n.*?^\*\*Method:\*\*[^\n]*\n)", re.MULTILINE | re.DOTALL
+        )
         text = pat.sub(lambda m: m.group(1) + line + "\n", text, count=1)
     return text
 
@@ -385,7 +416,9 @@ def main(argv: list[str]) -> int:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
             elif not path.is_file() or path.read_text(encoding="utf-8") != text:
-                errs.append(f"{path.relative_to(root)}: differs from the --write output; run python3 -I tools/bibliography.py --write")
+                errs.append(
+                    f"{path.relative_to(root)}: differs from the --write output; run python3 -I tools/bibliography.py --write"
+                )
     if args.check or errs:
         print("\n".join(f"bibliography: {e}" for e in (*errs, "FAILED" if errs else "ok")))
     return 1 if errs else 0

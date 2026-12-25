@@ -8,11 +8,12 @@ section is the entry itself: the page shows its kind and its refs.
 
 Usage: python3 -I tools/bibliography_methods.py --write | --check
 """
+
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import bibliography as bib  # noqa: E402
+import bibliography as bib
 
 DROP = {"examples", "see also", "usage", "references"}
 
@@ -28,7 +29,7 @@ def doc_of(lines: list[str], i: int) -> list[str]:
     out, skip, fence = [], False, False
     for raw in lines[k + 1 : j + 1]:
         text = raw.lstrip()[3:]
-        text = text[1:] if text.startswith(" ") else text
+        text = text.removeprefix(" ")
         if text.startswith("```"):
             fence = not fence
             continue
@@ -80,9 +81,15 @@ def render(root: Path) -> dict[Path, str]:
         for name, entry in functions.items():
             if name.endswith("::*") and entry["kind"] != "same-as":
                 typ = name[:-3]
-                members = [(n, p[1]) for n, p in pubs.items() if p[0] == mod and n.startswith(typ + "::") and n not in functions]
+                members = [
+                    (n, p[1])
+                    for n, p in pubs.items()
+                    if p[0] == mod and n.startswith(typ + "::") and n not in functions
+                ]
                 if members:
-                    sections.append(accessors(typ, entry, works, lines, sorted(members, key=lambda x: x[1])))
+                    sections.append(
+                        accessors(typ, entry, works, lines, sorted(members, key=lambda x: x[1]))
+                    )
         if sections:
             head = f"# Methods of the functions of `{mod}`\n\nWritten by `tools/bibliography_methods.py --write` from the doc comments of `src/{mod}.rs`.\n"
             pages[root / "docs/methods" / f"{mod}.md"] = head + "\n" + "\n".join(sections)
@@ -95,7 +102,11 @@ def source_line(entry: dict, works: dict) -> str:
         f"{works[r['work']].get('title', r['work'])} ({r['role']}, locator {r.get('locator', 'missing')}, {bib.PLAIN[r['read']]})"
         for r in entry.get("refs", [])
     )
-    text = f"Kind: {entry['kind']}. " + (f"Sources: {refs}." if refs else "No outside source: a definition or a derivation in this section.")
+    text = f"Kind: {entry['kind']}. " + (
+        f"Sources: {refs}."
+        if refs
+        else "No outside source: a definition or a derivation in this section."
+    )
     return text + (f" Note: {entry['note']}" if entry.get("note") else "")
 
 
