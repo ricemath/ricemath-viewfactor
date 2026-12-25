@@ -16,7 +16,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 C_FORM = re.compile(r"\brm_viewfactor_([a-z0-9_]+?)(?:_f32|_f64)?_(?:u|propagate)\s*\(")
 ADA_FORM = re.compile(
-    r"\bfunction\s+([A-Za-z0-9_]+)\s*(?:\([^;]*?\))?\s*return\s+(?:[A-Za-z0-9_.]*\.)?Uncertain_Result\b",
+    r"\bfunction\s+([A-Za-z0-9_]+)\s*(?:\((?:[^()]|\([^()]*\))*\))?\s*return\s+(?:[A-Za-z0-9_.]*\.)?Uncertain_Result\b",
     re.IGNORECASE | re.DOTALL,
 )
 
