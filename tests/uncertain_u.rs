@@ -445,5 +445,5 @@ fn replay_mpmath_reference() {
         assert!(near(std, s), "{}: std_dev {std} reference {s}", f[0]);
         rows += 1;
     }
-    assert_eq!(rows, 94);
+    assert_eq!(rows, 97);
 }

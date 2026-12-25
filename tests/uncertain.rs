@@ -378,9 +378,9 @@ fn perpendicular_rectangles_offset_near_limit_and_correlation() {
             .is_none()
     );
     // Correlation: the same shift of both y bounds of r1 (rho = 1) differs from no correlation.
-    let x = [0.5, 1.5, 0.0, 1.0, 0.25, 1.0, -0.5, 1.5];
-    let u = [0.0, 0.0, 0.05, 0.05, 0.0, 0.0, 0.0, 0.0];
-    let mut c = [[0.0; 8]; 8];
+    let x: [f64; 8] = [0.5, 1.5, 0.0, 1.0, 0.25, 1.0, -0.5, 1.5];
+    let u: [f64; 8] = [0.0, 0.0, 0.05, 0.05, 0.0, 0.0, 0.0, 0.0];
+    let mut c = [[0.0_f64; 8]; 8];
     for (i, row) in c.iter_mut().enumerate() {
         row[i] = 1.0;
     }
@@ -394,7 +394,7 @@ fn perpendicular_rectangles_offset_near_limit_and_correlation() {
     let want = (g2 * g2 + g3 * g3).sqrt() * 0.05;
     assert!((free.output.std_dev - want).abs() < 1e-12);
     // Domain boundary x0 = 0 with z0 = 0 gives a finite one-sided gradient.
-    let edge = [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0];
+    let edge: [f64; 8] = [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0];
     let p = perpendicular_rectangles_offset_propagate(edge, [0.0; 8], None).unwrap();
     assert!(p.gradient.iter().all(|g| g.is_finite()));
 }
