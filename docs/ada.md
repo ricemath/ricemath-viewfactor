@@ -1184,13 +1184,15 @@ deviations of that input leaves its range. The result is complete and no excepti
 (Measured_Result)` gives the value and raises `Uncertain_Error` for a failed call or an unavailable output.
 A `Std_Dev` that is negative, infinite or NaN gives `Invalid_Input` with the name `std_dev`.
 
+The uncertain forms exist for the functions of `Tubes_2D` and `Cones`, for `Cylinder_End_To_End`, `Cylinder_End_To_Side`, `Cylinder_Side_To_End` and `Cylinder_Side_To_Self`, for the four `Disk_Pairs` functions, `Concentric_Spheres`, `Crossed_Strings`, `Element_To_Coaxial_Disk`, `Element_To_Parallel_Rectangle`, `Element_To_Parallel_Rectangle_Offset`, `Element_To_Parallel_Disk_Offset` and `Element_To_Parallel_Annulus_Offset`. The Ada library has no plain call for the four coaxial cylinder functions, so they have no uncertain form yet. The forms do not take a correlation matrix: the standard deviation uses the full gradient with uncorrelated inputs.
+
 Plain calls do not change.
 
 The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
 
 ## Release notes
 
-* Unreleased: the functions of `Tubes_2D` have uncertain forms. See the section Uncertainty.
+* Unreleased: the functions of `Tubes_2D`, `Cones` and part of the other packages have uncertain forms. See the section Uncertainty.
 * 0.1.1: the first release of the Ada library. It has the 40 functions above for `Float` and `Long_Float`.
 
 ## Help
