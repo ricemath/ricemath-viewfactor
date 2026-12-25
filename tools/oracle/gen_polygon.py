@@ -51,7 +51,7 @@ def segment_log(p0: list[Num], da: list[Num], q0: list[Num], db: list[Num]) -> N
 
 
 def contour_s(a: list[list[Num]], b: list[list[Num]]) -> Num:
-    """Route S: F_ab = 1/(2 pi A) sum of the double line integrals of ln(r) e_i.e_j (nested quad)."""
+    """Route S: F_ab = 1/(2 pi A) sum of the double line integrals of ln(r) e_i.e_j (quad)."""
     n = len(a)
     area_vec = [mp.mpf(0)] * 3
     for i in range(n):
@@ -142,7 +142,7 @@ def rows() -> list[str]:
                 tri[2][0] - tri[0][0]
             )
             if turn > 0:
-                tri = tri[::-1]  # the front of b faces down towards a
+                tri.reverse()  # the front of b faces down towards a
             add("skew_triangle", exact, sq, tri, contour_s(sq, tri))
     return out
 
@@ -154,7 +154,7 @@ if __name__ == "__main__":
     stamp = f"date {date}; Python {platform.python_version()}; mpmath {mp.__version__}"
     header = [
         "# generator: tools/oracle/gen_fixtures.py 1.0 (polygon, by gen_polygon.py); " + stamp,
-        "# O: closed forms of formulas.py at 40 digits; S: nested mpmath integral of the contour form",
+        "# O: closed forms of formulas.py at 40 digits; S: nested mpmath integral, contour form",
         "function\tcase\ttol\tpoly_a\tpoly_b\tf_ab\tf_ab_dec",
     ]
     pathlib.Path("tests/fixtures/polygon.tsv").write_text(
