@@ -241,7 +241,7 @@ Flat four-sided surfaces.
 
 Flat surfaces with any number of straight sides, in any position in space.
 
-### polygon_view_factor
+#### polygon_view_factor
 
 **In plain words:** How much of the radiation that leaves one flat polygon lands on a second flat polygon, when the two walls stand in any position? Use it for two walls, panels or plates that no other function covers.
 
