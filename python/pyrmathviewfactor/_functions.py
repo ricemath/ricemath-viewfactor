@@ -5,6 +5,7 @@ import ctypes as ct
 import operator
 from collections.abc import Callable, Sequence
 from inspect import Parameter, Signature
+from itertools import chain
 from typing import Any
 
 from . import _common, _uncertain
@@ -53,7 +54,7 @@ DEFAULTS = {
 }
 
 
-def polygon(public_name: str, native: Callable, typ: type[ct.c_float] | type[ct.c_double]):
+def polygon(native: Callable, typ: type[ct.c_float] | type[ct.c_double]):
     """Build the polygon call: flat lists of points in, five numbers out."""
 
     def function(
@@ -65,7 +66,7 @@ def polygon(public_name: str, native: Callable, typ: type[ct.c_float] | type[ct.
         max_leaves: int = 2048,
     ) -> tuple[float, float, float, float, float]:
         """Return (f_ab, f_ba, area_a, area_b, error_estimate); a and b are lists of [x, y, z]."""
-        flat = [[c for p in poly for c in p] for poly in (a, b)]
+        flat = [list(chain.from_iterable(poly)) for poly in (a, b)]
         if any(len(p) != 3 for poly in (a, b) for p in poly):
             message = "points must have three coordinates"
             raise ValueError(message)
@@ -102,9 +103,7 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., Any]:
     native = getattr(LIB, "rm_viewfactor_" + public_name)
 
     if name == "polygon_view_factor":
-        built = polygon(public_name, native, typ)
-        built.__name__ = public_name
-        return built
+        return polygon(native, typ)
 
     if native.argtypes is None:
         codes = {
