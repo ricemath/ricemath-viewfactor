@@ -180,4 +180,112 @@ is
             (Zero, Max)],
            "r1_x0,r1_x1,r1_y0,r1_y1,r2_x0,r2_x1,r2_y0,r2_y1,z");
    end Parallel_Rectangles_Offset;
+   --  Perpendicular corner primitive in Dual arithmetic. The partials are
+   --  written out so that r = 0 and q = 0 keep the limits of the Rust core:
+   --  both partials are 0 at q = 0, and dr/dx = dr/dz = 1 at r = 0.
+   function Perp_Corner_D (X, Z, D : Du.Dual) return Du.Dual;
+   function Perp_Corner_D (X, Z, D : Du.Dual) return Du.Dual is
+      R  : constant Real := Hypot (X.V, Z.V);
+      Q  : constant Real := R * R + D.V * D.V;
+      Lq : Real;
+      At : Real;
+      Hr : Real;
+      Hd : Real;
+      Rx : Real := One;
+      Rz : Real := One;
+      Dr : Du.Dual;
+   begin
+      if Q = Zero then
+         return Du.Const (Zero);
+      end if;
+      Lq := Log (Q);
+      if R = Zero then
+         At := (if D.V > Zero then Pi / Two elsif D.V < Zero then -Pi / Two else Zero);
+      else
+         At := Arctan (D.V / R);
+         Rx := X.V / R;
+         Rz := Z.V / R;
+      end if;
+      Hr :=
+        -Half * R * Lq
+        + Half * (D.V * D.V - R * R) * R / Q
+        + D.V * At
+        - R * D.V * D.V / Q;
+      Hd :=
+        Half * D.V * Lq
+        + Half * (D.V * D.V - R * R) * D.V / Q
+        + R * At
+        + R * R * D.V / Q;
+      Dr := Rx * X + Rz * Z;
+      return
+        Du.Dual'
+          (V => Quarter * (D.V * D.V - R * R) * Lq + (if R = Zero then Zero else R * D.V * Arctan (D.V / R)),
+           G => (Hr * Dr + Hd * D).G);
+   end Perp_Corner_D;
+
+   function Perpendicular_Rectangles_Offset
+     (R1, R2 : Measured_Rect) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array :=
+        [R1.X0, R1.X1, R1.Y0, R1.Y1, R2.X0, R2.X1, R2.Y0, R2.Y1];
+      Pr1   : constant Rect :=
+        (R1.X0.Value, R1.X1.Value, R1.Y0.Value, R1.Y1.Value);
+      Pr2   : constant Rect :=
+        (R2.X0.Value, R2.X1.Value, R2.Y0.Value, R2.Y1.Value);
+      Plain : constant Result := Perpendicular_Rectangles_Offset (Pr1, Pr2);
+      Total : Du.Dual := Du.Const (Zero);
+      Area  : Du.Dual;
+      Scale : Real;
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      Scale := Real'Max (Pr1.X1, Pr2.X1);
+      Scale := Real'Max (Scale, Pr1.Y1 - Pr1.Y0);
+      Scale := Real'Max (Scale, Pr2.Y1 - Pr2.Y0);
+      Scale := Real'Max (Scale, abs (Pr2.Y1 - Pr1.Y0));
+      Scale := Real'Max (Scale, abs (Pr2.Y0 - Pr1.Y1));
+      declare
+         type Pair is array (0 .. 1) of Du.Dual;
+         Rx1 : constant Pair :=
+           [Du.Var (R1.X0.Value, 1) / Scale, Du.Var (R1.X1.Value, 2) / Scale];
+         Ry1 : constant Pair :=
+           [Du.Var (R1.Y0.Value, 3) / Scale, Du.Var (R1.Y1.Value, 4) / Scale];
+         Rx2 : constant Pair :=
+           [Du.Var (R2.X0.Value, 5) / Scale, Du.Var (R2.X1.Value, 6) / Scale];
+         Ry2 : constant Pair :=
+           [Du.Var (R2.Y0.Value, 7) / Scale, Du.Var (R2.Y1.Value, 8) / Scale];
+         G   : Du.Dual;
+      begin
+         for I in Pair'Range loop
+            for J in Pair'Range loop
+               for K in Pair'Range loop
+                  for L in Pair'Range loop
+                     G := Perp_Corner_D (Rx1 (I), Rx2 (K), Ry2 (L) - Ry1 (J));
+                     if (I + J + K + L) mod 2 = 0 then
+                        Total := Total + G;
+                     else
+                        Total := Total - G;
+                     end if;
+                  end loop;
+               end loop;
+            end loop;
+         end loop;
+         Area := (Rx1 (1) - Rx1 (0)) * (Ry1 (1) - Ry1 (0));
+      end;
+      return
+        Du.Propagate
+          (Plain,
+           Total / ((Two * Pi) * Area),
+           M,
+           [(Zero, Pr1.X1),
+            (Pr1.X0, Max),
+            (-Max, Pr1.Y1),
+            (Pr1.Y0, Max),
+            (Zero, Pr2.X1),
+            (Pr2.X0, Max),
+            (-Max, Pr2.Y1),
+            (Pr2.Y0, Max)],
+           "r1_x0,r1_x1,r1_y0,r1_y1,r2_x0,r2_x1,r2_y0,r2_y1");
+   end Perpendicular_Rectangles_Offset;
 end Ricemath_Viewfactor.Generic_Real.Offset_Rectangles;
