@@ -578,6 +578,44 @@ pub unsafe extern "C" fn rm_viewfactor_gray_enclosure_heat_flows_f32(n: usize, f
         ricemath_viewfactor::relations::gray_enclosure_heat_flows(n, f, area, emissivity, eb, work, q)
     }), detail)
 }
+#[doc = "View factor between two flat polygons by contour integration. Points are x, y, z in one length unit; a_len, b_len and work_len count points (three numbers each); work_len is at least a_len + b_len + 2. out holds five numbers: f_ab, f_ba, area_a, area_b, error_estimate.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements each; out: five elements). Mutable buffers and optional detail must not overlap any other argument."]
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_viewfactor_polygon_view_factor(a: *const f64, a_len: usize, b: *const f64, b_len: usize, work: *mut f64, work_len: usize, flat_tol: f64, rel_tol: f64, max_depth: u32, max_leaves: u32, out: *mut f64, detail: *mut RmViewfactorErrorDetail) -> i32 {
+    for (i, (p, name)) in [(a, "a"), (b, "b"), (work.cast_const(), "work")].into_iter().enumerate() {
+        if p.is_null() { return finish(Err(null_fault(2 * i, name)), detail); }
+    }
+    finish(run(out.cast::<[f64; 5]>(), 10, &["a", "a_len", "b", "b_len", "work", "work_len", "flat_tol", "rel_tol", "max_depth", "max_leaves"], || {
+        // SAFETY: a is aligned and valid for 3 * a_len elements, without mutable overlap.
+        let a = unsafe { core::slice::from_raw_parts(a.cast::<[f64; 3]>(), a_len) };
+        // SAFETY: b is aligned and valid for 3 * b_len elements, without mutable overlap.
+        let b = unsafe { core::slice::from_raw_parts(b.cast::<[f64; 3]>(), b_len) };
+        // SAFETY: work is aligned and valid for 3 * work_len elements, without overlap.
+        let work = unsafe { core::slice::from_raw_parts_mut(work.cast::<[f64; 3]>(), work_len) };
+        let options = ricemath_viewfactor::polygon::PolygonOptions { flat_tol, rel_tol, max_depth, max_leaves };
+        let r = ricemath_viewfactor::polygon::polygon_view_factor(a, b, work, &options)?;
+        Ok([r.f_ab, r.f_ba, r.area_a, r.area_b, r.error_estimate])
+    }), detail)
+}
+#[doc = "View factor between two flat polygons by contour integration. Points are x, y, z in one length unit; a_len, b_len and work_len count points (three numbers each); work_len is at least a_len + b_len + 2. out holds five numbers: f_ab, f_ba, area_a, area_b, error_estimate.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements each; out: five elements). Mutable buffers and optional detail must not overlap any other argument."]
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_viewfactor_polygon_view_factor_f32(a: *const f32, a_len: usize, b: *const f32, b_len: usize, work: *mut f32, work_len: usize, flat_tol: f32, rel_tol: f32, max_depth: u32, max_leaves: u32, out: *mut f32, detail: *mut RmViewfactorErrorDetail) -> i32 {
+    for (i, (p, name)) in [(a, "a"), (b, "b"), (work.cast_const(), "work")].into_iter().enumerate() {
+        if p.is_null() { return finish(Err(null_fault(2 * i, name)), detail); }
+    }
+    finish(run(out.cast::<[f32; 5]>(), 10, &["a", "a_len", "b", "b_len", "work", "work_len", "flat_tol", "rel_tol", "max_depth", "max_leaves"], || {
+        // SAFETY: a is aligned and valid for 3 * a_len elements, without mutable overlap.
+        let a = unsafe { core::slice::from_raw_parts(a.cast::<[f32; 3]>(), a_len) };
+        // SAFETY: b is aligned and valid for 3 * b_len elements, without mutable overlap.
+        let b = unsafe { core::slice::from_raw_parts(b.cast::<[f32; 3]>(), b_len) };
+        // SAFETY: work is aligned and valid for 3 * work_len elements, without overlap.
+        let work = unsafe { core::slice::from_raw_parts_mut(work.cast::<[f32; 3]>(), work_len) };
+        let options = ricemath_viewfactor::polygon::PolygonOptions { flat_tol, rel_tol, max_depth, max_leaves };
+        let r = ricemath_viewfactor::polygon::polygon_view_factor(a, b, work, &options)?;
+        Ok([r.f_ab, r.f_ba, r.area_a, r.area_b, r.error_estimate])
+    }), detail)
+}
 
 #[cfg(test)]
 mod tests {
