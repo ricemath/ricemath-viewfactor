@@ -18,3 +18,16 @@ Feature: AdaUncertaintyForms
     When the check program runs on the repository after the change
     Then no function from the first half of that list is printed, except one reported with a technical reason
     # tests/ada_uncertainty_forms.rs: first_half_is_written
+
+  Scenario: no function remains
+    Given the C header and ada/ after the change
+    When the check program runs on the repository
+    Then it prints no function
+    # tests/ada_uncertainty_forms.rs: no_function_remains
+
+  Scenario: the Ada tests compare each new form with the reference data
+    Given tests/data/uncertain_reference.tsv
+    When the Ada tests call each added form
+    Then the standard deviation and the gradient agree within 1e-12 and the plain value has the same bits
+    # ada/tests/uncertain_tests.adb: Reference_Table, run by tools/gate.sh
+

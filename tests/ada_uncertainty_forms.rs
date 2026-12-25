@@ -72,15 +72,7 @@ fn f32_and_f64_count_once() {
 #[test]
 fn first_half_is_written() {
     // The first half (name order, rounded up) of the 41 functions that lacked an Ada form.
-    // Only the four coaxial cylinder functions stay: the Ada library has no plain call for
-    // them, so an uncertain form cannot return the bits of a plain result.
     let printed = run(&root().join("capi/include"), &root().join("ada"));
-    let reported = [
-        "coaxial_cylinders_inner_to_outer",
-        "coaxial_cylinders_outer_to_end",
-        "coaxial_cylinders_outer_to_inner",
-        "coaxial_cylinders_outer_to_self",
-    ];
     let written = [
         "annulus_to_coaxial_annulus",
         "annulus_to_coaxial_disk",
@@ -106,10 +98,12 @@ fn first_half_is_written() {
             "{name} is still missing"
         );
     }
-    for name in reported {
-        assert!(
-            printed.iter().any(|p| p == name),
-            "{name} should be reported"
-        );
-    }
+}
+
+#[test]
+fn no_function_remains() {
+    // Every C function with an uncertainty form has an Ada form, including the four
+    // coaxial cylinder functions that now have a plain Ada call too.
+    let printed = run(&root().join("capi/include"), &root().join("ada"));
+    assert!(printed.is_empty(), "still missing: {printed:?}");
 }
