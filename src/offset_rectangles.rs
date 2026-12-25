@@ -392,7 +392,12 @@ fn perpendicular_corner_partials(r: f64, d: f64) -> (f64, f64) {
 /// one-sided partial in `x` (or in `z`) holds the other one at 0, so `dr/dx = dr/dz = 1` there.
 fn grad_perpendicular_rectangles_offset(x: &[f64; 8], value: f64) -> [f64; 8] {
     let mut scale = x[1].max(x[5]);
-    for e in [x[3] - x[2], x[7] - x[6], (x[7] - x[2]).abs(), (x[6] - x[3]).abs()] {
+    for e in [
+        x[3] - x[2],
+        x[7] - x[6],
+        (x[7] - x[2]).abs(),
+        (x[6] - x[3]).abs(),
+    ] {
         scale = scale.max(e);
     }
     let s = x.map(|v| v / scale);
@@ -406,7 +411,11 @@ fn grad_perpendicular_rectangles_offset(x: &[f64; 8], value: f64) -> [f64; 8] {
                     let r = xi.hypot(zk);
                     let d = vm - yj;
                     let (hr, hd) = perpendicular_corner_partials(r, d);
-                    let (rx, rz) = if r == 0.0 { (1.0, 1.0) } else { (xi / r, zk / r) };
+                    let (rx, rz) = if r == 0.0 {
+                        (1.0, 1.0)
+                    } else {
+                        (xi / r, zk / r)
+                    };
                     g[i] += sign * hr * rx;
                     g[2 + j] -= sign * hd;
                     g[4 + k] += sign * hr * rz;
@@ -478,14 +487,12 @@ pub fn perpendicular_rectangles_offset_u<T: Float>(
     r2: Rect<Measured<T>>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let a = [r1.x0, r1.x1, r1.y0, r1.y1, r2.x0, r2.x1, r2.y0, r2.y1];
-    Ok(
-        perpendicular_rectangles_offset_propagate(
-            a.map(|m| m.value()),
-            a.map(|m| m.std_dev()),
-            None,
-        )?
-        .output,
-    )
+    Ok(perpendicular_rectangles_offset_propagate(
+        a.map(|m| m.value()),
+        a.map(|m| m.std_dev()),
+        None,
+    )?
+    .output)
 }
 
 /// The lower-level form of [`perpendicular_rectangles_offset_u`]: arrays of values and standard
@@ -539,7 +546,9 @@ pub fn perpendicular_rectangles_offset_propagate<T: Float>(
         x,
         u,
         corr,
-        ["r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1"],
+        [
+            "r1_x0", "r1_x1", "r1_y0", "r1_y1", "r2_x0", "r2_x1", "r2_y0", "r2_y1",
+        ],
         perpendicular_rect_limits(&xf),
     )
 }
@@ -559,13 +568,27 @@ mod perpendicular_uncertainty_tests {
             b[i] -= h;
             let f = |y: [f64; 8]| {
                 perpendicular_rectangles_offset(
-                    Rect { x0: y[0], x1: y[1], y0: y[2], y1: y[3] },
-                    Rect { x0: y[4], x1: y[5], y0: y[6], y1: y[7] },
+                    Rect {
+                        x0: y[0],
+                        x1: y[1],
+                        y0: y[2],
+                        y1: y[3],
+                    },
+                    Rect {
+                        x0: y[4],
+                        x1: y[5],
+                        y0: y[6],
+                        y1: y[7],
+                    },
                 )
                 .unwrap()
             };
             let fd = (f(a) - f(b)) / (2.0 * h);
-            assert!((p.gradient[i] - fd).abs() < 1e-7, "{i}: {} {fd}", p.gradient[i]);
+            assert!(
+                (p.gradient[i] - fd).abs() < 1e-7,
+                "{i}: {} {fd}",
+                p.gradient[i]
+            );
         }
     }
 }
