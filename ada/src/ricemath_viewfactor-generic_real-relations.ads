@@ -26,6 +26,13 @@ package Ricemath_Viewfactor.Generic_Real.Relations with SPARK_Mode => Off is
    --  with zero shields. No_Value: nonfinite arithmetic.
    function Shielded_Plates_Exchange
      (E1, E2, E_Shield : Real; Shields : Shield_Count) return Result;
+   --  Gray enclosure. N is Area'Length; F is row-major N*N, the same
+   --  checks as the Rust function. Q(I) = A(I)*(J(I) - sum F(I,J)*J(J)),
+   --  W. Q must have N entries; Q is set only on success. The result
+   --  Value is zero on success. No_Value: zero pivot or nonfinite value.
+   --  Invalid_Input names n, f, area, emissivity, eb, q, in order.
+   function Gray_Enclosure_Heat_Flows
+     (F, Area, Emissivity, Eb : Values; Q : out Values) return Result;
 
    --  Uncertain forms: one Measured for each input, in the plain order.
    function Reciprocity (F12, A1, A2 : Measured) return Uncertain_Result;

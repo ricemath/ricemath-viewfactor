@@ -128,6 +128,154 @@ is
       return Finite_Value (One / (One / E1 + One / E2 - One + Extra));
    end Shielded_Plates_Exchange;
 
+   function Gray_Enclosure_Heat_Flows
+     (F, Area, Emissivity, Eb : Values; Q : out Values) return Result
+   is
+      N : constant Natural := Area'Length;
+   begin
+      if N = 0 then
+         return Require (False, "n", "must be at least 1");
+      elsif N > 46_340 or else F'Length /= N * N then
+         return Require (False, "f", "needs n*n entries");
+      end if;
+      for I in 0 .. N - 1 loop
+         declare
+            Sum : Real := Zero;
+         begin
+            for J in 0 .. N - 1 loop
+               declare
+                  Check : constant Result :=
+                    Fraction ("f", F (F'First + I * N + J));
+               begin
+                  if Check.Kind /= Success then
+                     return Check;
+                  end if;
+               end;
+               Sum := Sum + F (F'First + I * N + J);
+            end loop;
+            if abs (Sum - One) > One / 1024.0 then
+               return Require (False, "f", "row must sum to 1");
+            end if;
+         end;
+      end loop;
+      for I in 0 .. N - 1 loop
+         declare
+            Check : constant Result :=
+              Check_Positive ("area", Area (Area'First + I));
+         begin
+            if Check.Kind /= Success then
+               return Check;
+            end if;
+         end;
+      end loop;
+      if Emissivity'Length /= N then
+         return Require (False, "emissivity", "must have n entries");
+      end if;
+      for I in 0 .. N - 1 loop
+         declare
+            X     : constant Real := Emissivity (Emissivity'First + I);
+            Check : constant Result :=
+              Check_Positive ("emissivity", X)
+              and Require (X <= One, "emissivity", "must be at most 1");
+         begin
+            if Check.Kind /= Success then
+               return Check;
+            end if;
+         end;
+      end loop;
+      if Eb'Length /= N then
+         return Require (False, "eb", "must have n entries");
+      end if;
+      for I in 0 .. N - 1 loop
+         declare
+            Check : constant Result :=
+              Check_Non_Negative ("eb", Eb (Eb'First + I));
+         begin
+            if Check.Kind /= Success then
+               return Check;
+            end if;
+         end;
+      end loop;
+      if Q'Length /= N then
+         return Require (False, "q", "must have n entries");
+      end if;
+      declare
+         Width                    : constant Positive := N + 1;
+         W                        : Values (1 .. N * Width);
+         Pivot                    : Natural;
+         Mult, Diagonal, Rhs, Irr : Real;
+      begin
+         for I in 0 .. N - 1 loop
+            for J in 0 .. N - 1 loop
+               W (I * Width + J + 1) :=
+                 (if I = J then One else Zero)
+                 - (One - Emissivity (Emissivity'First + I))
+                   * F (F'First + I * N + J);
+            end loop;
+            W (I * Width + N + 1) :=
+              Emissivity (Emissivity'First + I) * Eb (Eb'First + I);
+         end loop;
+         for K in 0 .. N - 1 loop
+            Pivot := K;
+            for I in K + 1 .. N - 1 loop
+               if abs (W (I * Width + K + 1)) > abs (W (Pivot * Width + K + 1))
+               then
+                  Pivot := I;
+               end if;
+            end loop;
+            for J in 0 .. Width - 1 loop
+               Mult := W (K * Width + J + 1);
+               W (K * Width + J + 1) := W (Pivot * Width + J + 1);
+               W (Pivot * Width + J + 1) := Mult;
+            end loop;
+            Diagonal := W (K * Width + K + 1);
+            if Diagonal = Zero then
+               return Missing ("zero pivot");
+            end if;
+            for I in K + 1 .. N - 1 loop
+               Mult := W (I * Width + K + 1) / Diagonal;
+               W (I * Width + K + 1) := Zero;
+               for J in K + 1 .. Width - 1 loop
+                  W (I * Width + J + 1) :=
+                    W (I * Width + J + 1) - Mult * W (K * Width + J + 1);
+               end loop;
+            end loop;
+         end loop;
+         for I in reverse 0 .. N - 1 loop
+            Rhs := W (I * Width + N + 1);
+            for J in I + 1 .. N - 1 loop
+               Rhs := Rhs - W (I * Width + J + 1) * W (J * Width + N + 1);
+            end loop;
+            declare
+               Check : constant Result :=
+                 Finite_Value (Rhs / W (I * Width + I + 1));
+            begin
+               if Check.Kind /= Success then
+                  return Check;
+               end if;
+               W (I * Width + N + 1) := Check.Value;
+            end;
+         end loop;
+         for I in 0 .. N - 1 loop
+            Irr := Zero;
+            for J in 0 .. N - 1 loop
+               Irr := Irr + F (F'First + I * N + J) * W (J * Width + N + 1);
+            end loop;
+            declare
+               Check : constant Result :=
+                 Finite_Value
+                   (Area (Area'First + I) * (W (I * Width + N + 1) - Irr));
+            begin
+               if Check.Kind /= Success then
+                  return Check;
+               end if;
+               Q (Q'First + I) := Check.Value;
+            end;
+         end loop;
+      end;
+      return Ok (Zero);
+   end Gray_Enclosure_Heat_Flows;
+
    package Du is new Ricemath_Viewfactor.Generic_Real.Duals;
    use type Du.Dual;
    Unit_5 : constant Du.Limit_Array :=

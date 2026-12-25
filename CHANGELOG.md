@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Ada gray enclosure (unreleased)
+
+- Ada: `Gray_Enclosure_Heat_Flows` gives the net heat flow of each surface in a closed gray enclosure, the same as the Rust function `gray_enclosure_heat_flows`.
+
 ## MATLAB polygon view factor (unreleased)
 
 - MATLAB: `ricemath.viewfactor.polygon_view_factor(a, b, flat_tol, rel_tol, max_depth, max_leaves)` takes two 3-by-N point lists and gives `[f_ab; f_ba; area_a; area_b; error_estimate]`. Only double input is offered; the MATLAB coverage test (`matlab/tests/test_coverage.m`) fails when a C function has no MATLAB wrapper.

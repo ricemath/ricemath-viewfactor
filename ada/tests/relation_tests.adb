@@ -90,14 +90,95 @@ package body Relation_Tests is
    procedure Double_File is new
      Check_File (Long_Float, Ricemath_Viewfactor.Double);
    procedure Single_File is new Check_File (Float, Ricemath_Viewfactor.Single);
+   generic
+      type Number is digits <>;
+      with package V is new Ricemath_Viewfactor.Generic_Real (Number);
+   procedure Check_Gray (Path : String);
+   procedure Check_Gray (Path : String) is
+      package R is new V.Relations;
+      T    : constant Rd.Table := Rd.Read (Path);
+      Seen : Natural := 0;
+      function Parse (S : String) return R.Values;
+      function Parse (S : String) return R.Values is
+         Count : Positive := 1;
+         Start : Positive := S'First;
+         K     : Positive := 1;
+      begin
+         for C of S loop
+            if C = ',' then
+               Count := Count + 1;
+            end if;
+         end loop;
+         return A : R.Values (1 .. Count) do
+            for I in S'Range loop
+               if S (I) = ',' then
+                  A (K) := Number (Rd.Number (S (Start .. I - 1)));
+                  K := K + 1;
+                  Start := I + 1;
+               end if;
+            end loop;
+            A (K) := Number (Rd.Number (S (Start .. S'Last)));
+         end return;
+      end Parse;
+   begin
+      for Row of T.Rows loop
+         if Row (1) = "gray_enclosure_heat_flows" and then Row (9) = "-" then
+            declare
+               F     : constant R.Values := Parse (Row (3));
+               Area  : constant R.Values := Parse (Row (4));
+               E     : constant R.Values := Parse (Row (5));
+               Eb    : constant R.Values := Parse (Row (6));
+               O     : constant R.Values := Parse (Row (10));
+               Bound : constant Long_Float :=
+                 Rd.Number (Row (12))
+                 * Long_Float (V.Epsilon)
+                 * Rd.Number (Row (11));
+               Q     : R.Values (1 .. Area'Length);
+               Got   : constant V.Result :=
+                 R.Gray_Enclosure_Heat_Flows (F, Area, E, Eb, Q);
+            begin
+               Seen := Seen + 1;
+               Assert (Got.Kind = Success, Path & " gray status");
+               for I in Q'Range loop
+                  Assert
+                    (abs (Long_Float (Q (I)) - Long_Float (O (I))) <= Bound,
+                     Path & " gray q");
+               end loop;
+            end;
+         end if;
+      end loop;
+      Assert (Seen > 0, Path & " has gray rows");
+   end Check_Gray;
+
+   procedure Gray_Double is new
+     Check_Gray (Long_Float, Ricemath_Viewfactor.Double);
+   procedure Gray_Single is new Check_Gray (Float, Ricemath_Viewfactor.Single);
+
+   --  Given a gray network, when replayed, then q matches and n=0 is rejected.
+   procedure Gray_Heat_Flows (Object : in out Test);
+   procedure Gray_Heat_Flows (Object : in out Test) is
+      pragma Unreferenced (Object);
+      package R is new Ricemath_Viewfactor.Double.Relations;
+      E0, E1, E2, E3 : R.Values (1 .. 0);
+      Q0             : R.Values (1 .. 0);
+      Got            : constant Ricemath_Viewfactor.Double.Result :=
+        R.Gray_Enclosure_Heat_Flows (E0, E1, E2, E3, Q0);
+   begin
+      Gray_Double ("tests/data/gray_network.tsv");
+      Gray_Single ("tests/data/gray_network_f32.tsv");
+      Assert
+        (Got.Kind = Invalid_Input and then Got.Failure.Name = "n",
+         "gray n=0 error");
+   end Gray_Heat_Flows;
+
    --  Given generated rows, when replayed, then O/X and errors match.
    procedure Fixtures (Object : in out Test) is
-      pragma Unreferenced (Object);
    begin
       Double_File ("tests/fixtures/values.tsv", 97);
       Single_File ("tests/fixtures/values_f32.tsv", 97);
       Double_File ("tests/data/gray_exchange.tsv", 50);
       Single_File ("tests/data/gray_exchange_f32.tsv", 50);
+      Gray_Heat_Flows (Object);
    end Fixtures;
    generic
       type Number is digits <>;
