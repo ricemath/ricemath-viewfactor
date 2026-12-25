@@ -3101,8 +3101,8 @@ contains
     want = 0
     want_code = ref(want)
     code = rm_viewfactor_polygon_view_factor(a, 3_c_size_t, b, 3_c_size_t, work, 8_c_size_t, &
-        real(1e-8d0, c_double), real(1e-10d0, c_double), 40_c_int32_t, 2048_c_int32_t, out(1), &
-        detail)
+        real(0.00000001d0, c_double), real(0.0000000001d0, c_double), 40_c_int32_t, &
+        2048_c_int32_t, out(1), detail)
     call expect(code == 0 .and. want_code == 0, 'polygon_view_factor: status', code)
     call expect(all(out(1:5) == want(1:5)), 'polygon_view_factor: value', code)
     nan = ieee_value(nan, ieee_quiet_nan)
@@ -3147,7 +3147,8 @@ contains
     want = 0
     want_code = ref(want)
     code = rm_viewfactor_polygon_view_factor_f32(a, 3_c_size_t, b, 3_c_size_t, work, 8_c_size_t, &
-        real(1e-8d0, c_float), real(1e-10d0, c_float), 40_c_int32_t, 2048_c_int32_t, out(1), detail)
+        real(0.00000001d0, c_float), real(0.0000000001d0, c_float), 40_c_int32_t, 2048_c_int32_t, &
+        out(1), detail)
     call expect(code == 0 .and. want_code == 0, 'polygon_view_factor_f32: status', code)
     call expect(all(out(1:5) == want(1:5)), 'polygon_view_factor_f32: value', code)
     nan = ieee_value(nan, ieee_quiet_nan)

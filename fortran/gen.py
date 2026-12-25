@@ -68,7 +68,7 @@ SAMPLES = {
     "polygon_view_factor": (
         "0,0,0,1,0,0,0,1,0 3 0,0,1,1,0,1,0,1,1 3"
         " 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 8"
-        " 1e-8 1e-10 40 2048"
+        " 0.00000001 0.0000000001 40 2048"
     ),
     "sphere_to_triangle": "1,0,0 0,1,0 0,0,1",
     "gray_enclosure_heat_flows": "2 0,1,0.5,0.5 4 1,2 2 0.8,0.6 2 100,50 2 0,0,0,0,0,0,0,0 8 0,0 2",
@@ -316,6 +316,7 @@ def dispatch() -> str:
             if short in (
                 "shielded_plates_exchange",
                 "sphere_to_triangle",
+                "polygon_view_factor",
                 "gray_enclosure_heat_flows",
             ):
                 continue
