@@ -150,7 +150,7 @@ def check(path):
     publish = "\n".join(blocks["publish"])
     # A job whose artifacts are all named extra-* is not published, so publish need not wait for it.
     def only_extra(block):
-        names = re.findall(r"^\s+name:\s*(\S+)\s*$", "\n".join(block), re.M)
+        names = re.findall(r"^\s+name:\s*(\S.*?)\s*$", "\n".join(block), re.M)
         artifacts = [n for n in names if n.startswith(("wheels-", "extra-"))]
         return bool(artifacts) and all(n.startswith("extra-") for n in artifacts)
 
