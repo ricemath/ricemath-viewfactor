@@ -54,8 +54,8 @@ DEFAULTS = {
 }
 
 
+def polygon(native: Callable, typ: type[ct.c_float] | type[ct.c_double]) -> Callable:
     """Build the polygon call: flat lists of points in, five numbers out."""
-
     names = ("a", "b", "flat_tol", "rel_tol", "max_depth", "max_leaves")
     defaults = (Parameter.empty, Parameter.empty, None, None, 40, 2048)
     signature = Signature(
