@@ -112,6 +112,13 @@ fn corner<T: Float>(x: T, y: T) -> T {
 ///
 /// [`crate::parallel_rectangles`] uses a form without cancellation for equal opposed rectangles.
 /// [`crate::perpendicular_rectangles`] handles rectangles sharing an edge in perpendicular planes.
+///
+/// # References
+/// - Method: `docs/methods/offset_rectangles.md#parallel_rectangles_offset`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn parallel_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>, z: T) -> Result<T, Error> {
     check_rect("r1", r1)?;
     check_rect("r2", r2)?;
@@ -181,6 +188,13 @@ fn perpendicular_corner<T: Float>(x: T, z: T, d: T) -> T {
 ///
 /// # See also
 /// [`crate::perpendicular_rectangles`] for rectangles that share an edge and need no offset.
+///
+/// # References
+/// - Method: `docs/methods/offset_rectangles.md#perpendicular_rectangles_offset`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Result<T, Error> {
     check_rect("r1", r1)?;
     check_rect("r2", r2)?;
@@ -299,6 +313,9 @@ fn rect_limits(x: &[f64; 9]) -> [(f64, f64); 9] {
 /// assert!((f.value - 0.199_824_895_698_387).abs() < 1e-12);
 /// assert!(f.std_dev > 0.0);
 /// ```
+///
+/// # References
+/// - Same method as `parallel_rectangles_offset`; see its entry in `docs/bibliography/functions.toml`.
 pub fn parallel_rectangles_offset_u<T: Float>(
     r1: Rect<Measured<T>>,
     r2: Rect<Measured<T>>,
@@ -336,6 +353,9 @@ pub fn parallel_rectangles_offset_u<T: Float>(
 /// # See also
 ///
 /// [`parallel_rectangles_offset_u`] takes measured numbers.
+///
+/// # References
+/// - Same method as `parallel_rectangles_offset`; see its entry in `docs/bibliography/functions.toml`.
 pub fn parallel_rectangles_offset_propagate<T: Float>(
     x: [T; 9],
     u: [T; 9],
@@ -488,6 +508,9 @@ fn perpendicular_rect_limits(x: &[f64; 8]) -> [(f64, f64); 8] {
 /// let f = perpendicular_rectangles_offset_u(r, r).unwrap();
 /// assert!(f.std_dev > 0.0);
 /// ```
+///
+/// # References
+/// - Same method as `perpendicular_rectangles_offset`; see its entry in `docs/bibliography/functions.toml`.
 pub fn perpendicular_rectangles_offset_u<T: Float>(
     r1: Rect<Measured<T>>,
     r2: Rect<Measured<T>>,
@@ -526,6 +549,9 @@ pub fn perpendicular_rectangles_offset_u<T: Float>(
 /// # See also
 ///
 /// [`perpendicular_rectangles_offset_u`] takes measured numbers.
+///
+/// # References
+/// - Same method as `perpendicular_rectangles_offset`; see its entry in `docs/bibliography/functions.toml`.
 pub fn perpendicular_rectangles_offset_propagate<T: Float>(
     x: [T; 8],
     u: [T; 8],

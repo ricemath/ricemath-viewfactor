@@ -58,6 +58,10 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Self::exact`] constructs an input with zero standard deviation.
+    ///
+    /// # References
+    /// - Method: `docs/methods/uncertain.md#measurednew`.
+    /// - No published source is named: the method is a definition or is derived in the method page.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if !std_dev.is_finite() || std_dev < T::ZERO {
             return Err(UncertainError::BadStdDev { input: "" });
@@ -84,6 +88,10 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Self::new`] constructs an input with a checked standard deviation.
+    ///
+    /// # References
+    /// - Method: `docs/methods/uncertain.md#measuredexact`.
+    /// - No published source is named: the method is a definition or is derived in the method page.
     pub fn exact(value: T) -> Self {
         Self {
             value,
@@ -108,6 +116,10 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Self::std_dev`] reads the standard deviation.
+    ///
+    /// # References
+    /// - Method: `docs/methods/uncertain.md#measured-accessors`.
+    /// - No published source is named: the method is a definition or is derived in the method page.
     pub fn value(&self) -> T {
         self.value
     }
@@ -129,6 +141,10 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Self::exact`] constructs an input whose standard deviation is zero.
+    ///
+    /// # References
+    /// - Method: `docs/methods/uncertain.md#measured-accessors`.
+    /// - No published source is named: the method is a definition or is derived in the method page.
     pub fn std_dev(&self) -> T {
         self.std_dev
     }

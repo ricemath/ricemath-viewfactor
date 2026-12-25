@@ -48,6 +48,10 @@ fn check_half_angle<T: Float>(alpha: T) -> Result<(), Error> {
 /// let f = cone_lateral_to_base(core::f64::consts::FRAC_PI_6).unwrap();
 /// assert!((f - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # References
+/// - Method: `docs/methods/cones.md#cone_lateral_to_base`.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn cone_lateral_to_base<T: Float>(half_angle: T) -> Result<T, Error> {
     check_half_angle(half_angle)?;
     finite_value(half_angle.sin())
@@ -77,6 +81,10 @@ pub fn cone_lateral_to_base<T: Float>(half_angle: T) -> Result<T, Error> {
 /// let f = cone_lateral_to_lateral(core::f64::consts::FRAC_PI_6).unwrap();
 /// assert!((f - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # References
+/// - Method: `docs/methods/cones.md#cone_lateral_to_lateral`.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn cone_lateral_to_lateral<T: Float>(half_angle: T) -> Result<T, Error> {
     check_half_angle(half_angle)?;
     finite_value(T::ONE - half_angle.sin())
@@ -122,6 +130,12 @@ fn frustum_parts<T: Float>(r_end: T, r_other: T, h: T) -> Result<(T, T), Error> 
 /// let f = frustum_end_to_lateral(1.0_f64, 1.0, 1.0).unwrap();
 /// assert!((f - (5.0_f64.sqrt() - 1.0) / 2.0).abs() < 1e-14);
 /// ```
+///
+/// # References
+/// - Method: `docs/methods/cones.md#frustum_end_to_lateral`.
+/// - No published source is named: the method is a definition or is derived in the method page.
+/// - Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`;
+///   `coaxial_disks` is itself in the gap list.
 pub fn frustum_end_to_lateral<T: Float>(r_end: T, r_other: T, h: T) -> Result<T, Error> {
     let (f, _) = frustum_parts(r_end, r_other, h)?;
     finite_value(f)
@@ -153,6 +167,12 @@ pub fn frustum_end_to_lateral<T: Float>(r_end: T, r_other: T, h: T) -> Result<T,
 /// let f = frustum_lateral_to_end(1.0_f64, 1.0, 1.0).unwrap();
 /// assert!((f - (5.0_f64.sqrt() - 1.0) / 4.0).abs() < 1e-14);
 /// ```
+///
+/// # References
+/// - Method: `docs/methods/cones.md#frustum_lateral_to_end`.
+/// - No published source is named: the method is a definition or is derived in the method page.
+/// - Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`;
+///   `coaxial_disks` is itself in the gap list.
 pub fn frustum_lateral_to_end<T: Float>(r_end: T, r_other: T, h: T) -> Result<T, Error> {
     let (e, lateral) = frustum_parts(r_end, r_other, h)?;
     finite_value(r_end * r_end * e / lateral)
@@ -182,6 +202,12 @@ pub fn frustum_lateral_to_end<T: Float>(r_end: T, r_other: T, h: T) -> Result<T,
 /// let f = frustum_lateral_to_lateral(1.0_f64, 1.0, 1.0).unwrap();
 /// assert!((f - (1.0 - (5.0_f64.sqrt() - 1.0) / 2.0)).abs() < 1e-14);
 /// ```
+///
+/// # References
+/// - Method: `docs/methods/cones.md#frustum_lateral_to_lateral`.
+/// - No published source is named: the method is a definition or is derived in the method page.
+/// - Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`;
+///   `coaxial_disks` is itself in the gap list.
 pub fn frustum_lateral_to_lateral<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
     let (e1, lateral) = frustum_parts(r1, r2, h)?;
     let (e2, _) = frustum_parts(r2, r1, h)?;

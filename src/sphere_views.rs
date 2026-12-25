@@ -66,6 +66,13 @@ use crate::float::Float;
 ///
 /// [`crate::element_to_coaxial_disk`] uses a plane element on the disk axis.
 /// [`sphere_to_rectangle_corner`] uses a rectangular target instead.
+///
+/// # References
+/// - Method: `docs/methods/sphere_views.md#sphere_to_coaxial_disk`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("h", h)?;
@@ -128,6 +135,13 @@ pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// [`sphere_to_coaxial_disk`] uses a coaxial disk target.
 /// [`crate::element_to_parallel_rectangle`] uses a differential plane source above a corner.
+///
+/// # References
+/// - Method: `docs/methods/sphere_views.md#sphere_to_rectangle_corner`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -190,6 +204,13 @@ pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error
 /// [`crate::reciprocity`] converts a known factor using surface areas.
 /// [`crate::summation_remainder`] gives the outer sphere's remaining self-view.
 /// [`crate::concentric_cylinders`] handles infinitely long concentric cylinders.
+///
+/// # References
+/// - Method: `docs/methods/sphere_views.md#concentric_spheres`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> {
     check_positive("r_inner", r_inner)?;
     check_positive("r_outer", r_outer)?;
@@ -215,6 +236,13 @@ pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> 
 /// ```
 /// # See also
 /// [`sphere_to_rectangle_corner`], [`sphere_to_triangle`].
+///
+/// # References
+/// - Method: `docs/methods/sphere_views.md#sphere_to_parallel_rectangle_offset`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn sphere_to_parallel_rectangle_offset<T: Float>(
     x0: T,
     x1: T,
@@ -255,6 +283,13 @@ pub fn sphere_to_parallel_rectangle_offset<T: Float>(
 /// ```
 /// # See also
 /// [`sphere_to_coaxial_disk`].
+///
+/// # References
+/// - Method: `docs/methods/sphere_views.md#sphere_to_coaxial_annulus`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn sphere_to_coaxial_annulus<T: Float>(r_inner: T, r_outer: T, h: T) -> Result<T, Error> {
     check_non_negative("r_inner", r_inner)?;
     check_positive("r_outer", r_outer)?;
@@ -287,6 +322,13 @@ fn dot<T: Float>(a: [T; 3], b: [T; 3]) -> T {
 /// ```
 /// # See also
 /// [`sphere_to_parallel_rectangle_offset`].
+///
+/// # References
+/// - Method: `docs/methods/sphere_views.md#sphere_to_triangle`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn sphere_to_triangle<T: Float>(p0: [T; 3], p1: [T; 3], p2: [T; 3]) -> Result<T, Error> {
     for (name, p) in [("p0", p0), ("p1", p1), ("p2", p2)] {
         for v in p {

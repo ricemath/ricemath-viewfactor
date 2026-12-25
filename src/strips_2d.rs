@@ -62,6 +62,13 @@ use crate::float::Float;
 ///
 /// [`parallel_strips`] takes equal strip dimensions; [`parallel_strips_offset`]
 /// handles unequal widths and offsets.
+///
+/// # References
+/// - Method: `docs/methods/strips_2d.md#crossed_strings`.
+/// - Hottel, H. C.; Sarofim, A. F., Radiative Transfer (algorithm); locator missing; not read by
+///   the authors.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
 pub fn crossed_strings<T: Float>(crossed: T, uncrossed: T, w1: T) -> Result<T, Error> {
     check_positive("crossed", crossed)?;
     check_positive("uncrossed", uncrossed)?;
@@ -125,6 +132,13 @@ pub fn crossed_strings<T: Float>(crossed: T, uncrossed: T, w1: T) -> Result<T, E
 ///
 /// [`parallel_strips_offset`] allows unequal widths and offsets;
 /// [`strips_common_edge`] handles strips meeting at an angle.
+///
+/// # References
+/// - Method: `docs/methods/strips_2d.md#parallel_strips`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn parallel_strips<T: Float>(w: T, h: T) -> Result<T, Error> {
     check_positive("w", w)?;
     check_positive("h", h)?;
@@ -195,6 +209,13 @@ pub fn parallel_strips<T: Float>(w: T, h: T) -> Result<T, Error> {
 ///
 /// [`parallel_strips`] handles opposed strips; [`crossed_strings`] accepts
 /// string lengths for a general 2D enclosure.
+///
+/// # References
+/// - Method: `docs/methods/strips_2d.md#strips_common_edge`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn strips_common_edge<T: Float>(w1: T, w2: T, angle: T) -> Result<T, Error> {
     check_positive("w1", w1)?;
     check_positive("w2", w2)?;
@@ -267,6 +288,13 @@ pub fn strips_common_edge<T: Float>(w1: T, w2: T, angle: T) -> Result<T, Error> 
 ///
 /// [`parallel_strips`] specializes to equal opposed strips; [`crossed_strings`]
 /// accepts precomputed string sums.
+///
+/// # References
+/// - Method: `docs/methods/strips_2d.md#parallel_strips_offset`.
+/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
+///   read by the authors.
+/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
+///   (formula); locator missing; not read by the authors.
 pub fn parallel_strips_offset<T: Float>(w1: T, w2: T, s: T, h: T) -> Result<T, Error> {
     check_positive("w1", w1)?;
     check_positive("w2", w2)?;

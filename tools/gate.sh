@@ -69,6 +69,11 @@ cargo clippy --version >/dev/null 2>&1 || fail "required clippy component is not
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "bibliography: register of sources and methods (standard-library check and its tests)"
+python3 -I tests/bibliography/test_bibliography.py
+python3 -I tools/bibliography.py --check
+python3 -I tools/bibliography_methods.py --check
+
 step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
