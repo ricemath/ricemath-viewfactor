@@ -98,6 +98,7 @@ package body Relation_Tests is
       package R is new V.Relations;
       T     : constant Rd.Table := Rd.Read (Path);
       Seen  : Natural := 0;
+      function Parse (S : String) return R.Values;
       function Parse (S : String) return R.Values is
          Count : Positive := 1;
          Start : Positive := S'First;
@@ -148,16 +149,19 @@ package body Relation_Tests is
       Assert (Seen > 0, Path & " has gray rows");
    end Check_Gray;
 
-   procedure Gray_Double is new Check_Gray (Long_Float, Ricemath_Viewfactor.Double);
+   procedure Gray_Double is new
+     Check_Gray (Long_Float, Ricemath_Viewfactor.Double);
    procedure Gray_Single is new Check_Gray (Float, Ricemath_Viewfactor.Single);
 
    --  Given a gray network, when replayed, then q matches and n=0 is rejected.
+   procedure Gray_Heat_Flows (Object : in out Test);
    procedure Gray_Heat_Flows (Object : in out Test) is
       pragma Unreferenced (Object);
       package R is new Ricemath_Viewfactor.Double.Relations;
-      Empty : R.Values (1 .. 0);
+      E0, E1, E2, E3 : R.Values (1 .. 0);
+      Q0    : R.Values (1 .. 0);
       Got   : constant Ricemath_Viewfactor.Double.Result :=
-        R.Gray_Enclosure_Heat_Flows (Empty, Empty, Empty, Empty, Empty);
+        R.Gray_Enclosure_Heat_Flows (E0, E1, E2, E3, Q0);
    begin
       Gray_Double ("tests/data/gray_network.tsv");
       Gray_Single ("tests/data/gray_network_f32.tsv");
