@@ -100,4 +100,69 @@ is
    begin
       return (Two * (X2 * X2)) / (((O + X1 * X1) + X2 * X2) + Root);
    end Disk;
+
+   function Std_Devs (X : Measured_Array) return Gradient_Array is
+      U : Gradient_Array := [others => Zero];
+   begin
+      for I in X'Range loop
+         U (I) := X (I).Std_Dev;
+      end loop;
+      return U;
+   end Std_Devs;
+
+   function Can_Propagate (X : Measured_Array; Plain : Result) return Boolean
+   is (Bad_Std_Dev (Std_Devs (X), X'Length) = 0 and then Plain.Kind = Success);
+
+   function Early_Failure
+     (X : Measured_Array; Plain : Result) return Uncertain_Result
+   is
+      Bad : constant Natural := Bad_Std_Dev (Std_Devs (X), X'Length);
+   begin
+      if Bad > 0 then
+         return Std_Dev_Failure (Bad);
+      end if;
+      return Uncertain_Failure (Plain);
+   end Early_Failure;
+
+   function Propagate
+     (Plain  : Result;
+      F      : Dual;
+      X      : Measured_Array;
+      Limits : Limit_Array;
+      Names  : String) return Uncertain_Result
+   is
+      First : Positive := Names'First;
+      Near  : Natural := 0;
+      Stop  : Natural;
+   begin
+      --  Index of the first input within 2 std_dev of a limit.
+      for I in X'Range loop
+         if X (I).Std_Dev > Zero
+           and then Leaves (X (I), Limits (I).Lo, Limits (I).Hi, True, True)
+         then
+            Near := I;
+            exit;
+         end if;
+      end loop;
+      if Near = 0 then
+         return Make_Uncertain (Plain.Value, X'Length, F.G, Std_Devs (X), "");
+      end if;
+      for I in 2 .. Near loop
+         while Names (First) /= ',' loop
+            First := First + 1;
+         end loop;
+         First := First + 1;
+      end loop;
+      Stop := First;
+      while Stop < Names'Last and then Names (Stop + 1) /= ',' loop
+         Stop := Stop + 1;
+      end loop;
+      return
+        Make_Uncertain
+          (Plain.Value,
+           X'Length,
+           F.G,
+           Std_Devs (X),
+           Names (First .. Stop));
+   end Propagate;
 end Ricemath_Viewfactor.Generic_Real.Duals;
