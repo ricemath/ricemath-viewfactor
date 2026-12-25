@@ -6,7 +6,13 @@
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 fn read(path: &str) -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).unwrap()
@@ -102,7 +108,11 @@ fn ada_covers_the_tubes_and_reports_the_rest_as_a_gap() {
 }
 
 #[test]
+#[cfg(unix)]
 fn generated_cobol_files_match_the_headers() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "cobol/gen_uncertain.py", "--check"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
