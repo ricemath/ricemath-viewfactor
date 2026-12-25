@@ -1,7 +1,0 @@
-VIEWF-MORE-FUNCTIONS-IN-ADA: format the Ada coverage test (gate fmt fix)
-
-gray_enclosure_heat_flows already exists in Ada as Gray_Enclosure_Heat_Flows
-(ada/src/ricemath_viewfactor-generic_real-relations.ads and .adb) with a replay
-test in ada/tests/relation_tests.adb. The review failure was the cargo fmt
-check of tests/ada_function_coverage.rs; rustfmt reflowed one matches! call.
-The coverage test passes (4 tests).
