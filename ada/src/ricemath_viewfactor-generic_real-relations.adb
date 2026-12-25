@@ -143,7 +143,8 @@ is
       return
         Du.Propagate
           (Plain,
-           Du.Var (F12.Value, 1) * (Du.Var (A1.Value, 2) / Du.Var (A2.Value, 3)),
+           Du.Var (F12.Value, 1)
+           * (Du.Var (A1.Value, 2) / Du.Var (A2.Value, 3)),
            M,
            [(Zero, One), (Zero, Max), (Zero, Max)],
            "f12,a1,a2");
@@ -229,7 +230,8 @@ is
       return
         Du.Propagate
           (Plain,
-           O / (O / Du.Var (E1.Value, 1) + O / Du.Var (E2.Value, 2) - O + Extra),
+           O
+           / (O / Du.Var (E1.Value, 1) + O / Du.Var (E2.Value, 2) - O + Extra),
            M,
            [1 .. 3 => (Zero, One)],
            "e1,e2,e_shield");
