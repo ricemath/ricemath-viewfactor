@@ -205,6 +205,92 @@ is
    is (Rect_Parallel (Sign (A.V) * A, Sign (B.V) * B, C)
        * Du.Const (Sign (A.V) * Sign (B.V)));
 
+   function Rect_Perpendicular (A, B, C : Du.Dual) return Du.Dual;
+   function Rect_Perpendicular (A, B, C : Du.Dual) return Du.Dual is
+      O  : constant Du.Dual := Du.Const (One);
+      X  : constant Du.Dual := A / C;
+      Y  : constant Du.Dual := B / C;
+      Sy : constant Du.Dual := Du.Sqrt (O + Y * Y);
+      U  : constant Du.Dual := (Y * Y) / (O + Sy);
+   begin
+      return
+        (Du.Arctan ((X * U) / (Sy + X * X)) + Du.Arctan (X / Sy) * (U / Sy))
+        / (Two * Pi);
+   end Rect_Perpendicular;
+
+   function Signed_Corner_P (A, B, C : Du.Dual) return Du.Dual
+   is (Rect_Perpendicular (Sign (A.V) * A, B, C) * Du.Const (Sign (A.V)));
+
+   function Element_To_Perpendicular_Rectangle
+     (A, B, C : Measured) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array := [A, B, C];
+      Plain : constant Result :=
+        Element_To_Perpendicular_Rectangle (A.Value, B.Value, C.Value);
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      return
+        Du.Propagate
+          (Plain,
+           Rect_Perpendicular
+             (Du.Var (A.Value, 1), Du.Var (B.Value, 2), Du.Var (C.Value, 3)),
+           M,
+           Positive_3,
+           "a,b,c");
+   end Element_To_Perpendicular_Rectangle;
+
+   function Element_To_Sphere (R, D : Measured) return Uncertain_Result is
+      M     : constant Du.Measured_Array := [R, D];
+      Plain : constant Result := Element_To_Sphere (R.Value, D.Value);
+      Q     : Du.Dual;
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      Q := Du.Var (R.Value, 1) / Du.Var (D.Value, 2);
+      return
+        Du.Propagate
+          (Plain,
+           Q * Q,
+           M,
+           [(Zero, D.Value), (R.Value, Max)],
+           "r,d");
+   end Element_To_Sphere;
+
+   function Element_To_Perpendicular_Rectangle_Offset
+     (D, Y0, Y1, Z0, Z1 : Measured) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array := [D, Y0, Y1, Z0, Z1];
+      Plain : constant Result :=
+        Element_To_Perpendicular_Rectangle_Offset
+          (D.Value, Y0.Value, Y1.Value, Z0.Value, Z1.Value);
+      Dd, Dy0, Dy1, Dz0, Dz1 : Du.Dual;
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      Dd := Du.Var (D.Value, 1);
+      Dy0 := Du.Var (Y0.Value, 2);
+      Dy1 := Du.Var (Y1.Value, 3);
+      Dz0 := Du.Var (Z0.Value, 4);
+      Dz1 := Du.Var (Z1.Value, 5);
+      return
+        Du.Propagate
+          (Plain,
+           ((Signed_Corner_P (Dy1, Dz1, Dd) - Signed_Corner_P (Dy0, Dz1, Dd))
+            - Signed_Corner_P (Dy1, Dz0, Dd))
+           + Signed_Corner_P (Dy0, Dz0, Dd),
+           M,
+           [(Zero, Max),
+            (-Max, Y1.Value),
+            (Y0.Value, Max),
+            (Zero, Z1.Value),
+            (Z0.Value, Max)],
+           "d,y0,y1,z0,z1");
+   end Element_To_Perpendicular_Rectangle_Offset;
+
    function Element_To_Parallel_Rectangle
      (A, B, C : Measured) return Uncertain_Result
    is
