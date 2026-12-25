@@ -556,6 +556,9 @@ node --test wasm/tests/readme.mjs
 step "WebAssembly: { value, stdDev } records against tests/data/uncertain_reference.tsv"
 node --test wasm/tests/uncertain.mjs
 
+step "WebAssembly: polygonViewFactor against tests/fixtures/polygon.tsv"
+node --test wasm/tests/polygon.mjs
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 # A factory home can leave ~/.cache/go-build present but not writable.
