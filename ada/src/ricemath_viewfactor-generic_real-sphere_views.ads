@@ -29,4 +29,11 @@ package Ricemath_Viewfactor.Generic_Real.Sphere_Views with SPARK_Mode => Off is
    --  Uncertain form: one Measured for each input, in the plain order.
    function Concentric_Spheres
      (R_Inner, R_Outer : Measured) return Uncertain_Result;
+   function Sphere_To_Coaxial_Disk (R, H : Measured) return Uncertain_Result;
+   function Sphere_To_Rectangle_Corner
+     (A, B, H : Measured) return Uncertain_Result;
+   function Sphere_To_Parallel_Rectangle_Offset
+     (X0, X1, Y0, Y1, H : Measured) return Uncertain_Result;
+   function Sphere_To_Coaxial_Annulus
+     (R_Inner, R_Outer, H : Measured) return Uncertain_Result;
 end Ricemath_Viewfactor.Generic_Real.Sphere_Views;

@@ -178,4 +178,111 @@ is
               "r_inner,r_outer");
       end;
    end Concentric_Spheres;
+
+   function Corner_D (X, Y, H : Du.Dual) return Du.Dual is
+      Xh : constant Du.Dual := X / H;
+      Yh : constant Du.Dual := Y / H;
+   begin
+      return
+        (One / (Real (Four_64) * Pi))
+        * Du.Arctan
+            ((Xh * Yh)
+             / Du.Sqrt ((Du.Const (One) + Xh * Xh) + Yh * Yh));
+   end Corner_D;
+
+   function Sphere_To_Coaxial_Disk (R, H : Measured) return Uncertain_Result is
+      M     : constant Du.Measured_Array := [R, H];
+      Plain : constant Result := Sphere_To_Coaxial_Disk (R.Value, H.Value);
+      Q, S  : Du.Dual;
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      Q := Du.Var (R.Value, 1) / Du.Var (H.Value, 2);
+      S := Du.Sqrt (Du.Const (One) + Q * Q);
+      return
+        Du.Propagate
+          (Plain,
+           Half * ((Q * Q) / (S * (Du.Const (One) + S))),
+           M,
+           [1 .. 2 => (Zero, Max)],
+           "r,h");
+   end Sphere_To_Coaxial_Disk;
+
+   function Sphere_To_Rectangle_Corner
+     (A, B, H : Measured) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array := [A, B, H];
+      Plain : constant Result :=
+        Sphere_To_Rectangle_Corner (A.Value, B.Value, H.Value);
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      return
+        Du.Propagate
+          (Plain,
+           Corner_D
+             (Du.Var (A.Value, 1), Du.Var (B.Value, 2), Du.Var (H.Value, 3)),
+           M,
+           [1 .. 3 => (Zero, Max)],
+           "a,b,h");
+   end Sphere_To_Rectangle_Corner;
+
+   function Sphere_To_Parallel_Rectangle_Offset
+     (X0, X1, Y0, Y1, H : Measured) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array := [X0, X1, Y0, Y1, H];
+      Plain : constant Result :=
+        Sphere_To_Parallel_Rectangle_Offset
+          (X0.Value, X1.Value, Y0.Value, Y1.Value, H.Value);
+      Dx0, Dx1, Dy0, Dy1, Dh : Du.Dual;
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      Dx0 := Du.Var (X0.Value, 1);
+      Dx1 := Du.Var (X1.Value, 2);
+      Dy0 := Du.Var (Y0.Value, 3);
+      Dy1 := Du.Var (Y1.Value, 4);
+      Dh := Du.Var (H.Value, 5);
+      return
+        Du.Propagate
+          (Plain,
+           ((Corner_D (Dx1, Dy1, Dh) - Corner_D (Dx0, Dy1, Dh))
+            - Corner_D (Dx1, Dy0, Dh))
+           + Corner_D (Dx0, Dy0, Dh),
+           M,
+           [(-Max, X1.Value),
+            (X0.Value, Max),
+            (-Max, Y1.Value),
+            (Y0.Value, Max),
+            (Zero, Max)],
+           "x0,x1,y0,y1,h");
+   end Sphere_To_Parallel_Rectangle_Offset;
+
+   function Sphere_To_Coaxial_Annulus
+     (R_Inner, R_Outer, H : Measured) return Uncertain_Result
+   is
+      M      : constant Du.Measured_Array := [R_Inner, R_Outer, H];
+      Plain  : constant Result :=
+        Sphere_To_Coaxial_Annulus (R_Inner.Value, R_Outer.Value, H.Value);
+      Ri, Ro, Dh, Si, So : Du.Dual;
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      Ri := Du.Var (R_Inner.Value, 1);
+      Ro := Du.Var (R_Outer.Value, 2);
+      Dh := Du.Var (H.Value, 3);
+      Si := Du.Hypot (Dh, Ri);
+      So := Du.Hypot (Dh, Ro);
+      return
+        Du.Propagate
+          (Plain,
+           (Dh * (Ro - Ri) * (Ro + Ri)) / (Two * Si * So * (Si + So)),
+           M,
+           [(Zero, R_Outer.Value), (R_Inner.Value, Max), (Zero, Max)],
+           "r_inner,r_outer,h");
+   end Sphere_To_Coaxial_Annulus;
 end Ricemath_Viewfactor.Generic_Real.Sphere_Views;
