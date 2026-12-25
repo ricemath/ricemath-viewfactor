@@ -1,0 +1,39 @@
+# Milestone VIEWF-MS-RELEASE-cef6baf8: Release: the next version
+
+- VIEWF-CSHARP-1-BINDING-TESTS-AND-PAGE | viewfactor: C# binding in csharp/ over the C library, with replay tests and the user page | f555fd8087934de46d8592089776c660a91a6a57
+  - VIEWF-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | viewfactor: Java jar with the C library for each platform, and the Maven Central workflow | e0d05663e99073374f59980a1f82001dcb327ed1
+    - VIEWF-JAVA-1-BINDING-TESTS-AND-PAGE | viewfactor: Java binding in java/ over the C library, with replay tests and the user page | 9b19a2319a47ca8c94982b50cd7429191c6cf4de
+    - VIEWF-PLATFORM-TEMPLATE | ricemath-viewfactor: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | c64979f69ead934dea815d32f91bf89a6c289c55
+- VIEWF-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | viewfactor: NuGet package with the C library for each platform, and its publish workflow | 18563d20249114b4fe1210432b6771ce3fc3de73
+- VIEWF-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | viewfactor: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - VIEWF-UNCERTAIN-03-C-ABI | viewfactor: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+    - VIEWF-UNCERTAIN-02-PART-3-RUST-U-FUNCTIONS | viewfactor: Rust functions with _u take and return numbers with an uncertainty (part 3 of 3) | e3e7c5dbb87591b10c798fdac62e1fd0d951a3df
+      - VIEWF-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | viewfactor: Rust functions with _u take and return numbers with an uncertainty (part 2 of 3) | 8cac73cadcdee0b06d45f2784b3cbc9ed3c47f41
+        - VIEWF-UNCERTAIN-02-RUST-U-FUNCTIONS | viewfactor: Rust functions with _u take and return numbers with an uncertainty (part 1 of 3) | 874fb9554506ea3ac7a48da9e39a18e03c80c027
+          - VIEWF-UNCERTAIN-01-PLAIN-CALLS-PINNED | viewfactor: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | b5142994f13096dee2f9eecd6a74209686e7743e
+    - VIEWF-UNCERTAIN-03-C-ABI-1 | viewfactor: Define the optional C uncertainty types and note contract | 90bbac3a53224ab288d550c97703c8d2c328a775
+    - VIEWF-UNCERTAIN-03-C-ABI-2 | viewfactor: Export correlated C propagation for every in-scope function | 2b2f8d7b94e54daaf056501a2197a6168ef4f81a
+    - VIEWF-UNCERTAIN-03-C-ABI-3 | viewfactor: Complete measured C calls, release packaging and user documentation | 682a912ced97dd04e5bba741f81ce36e08674e03
+  - VIEWF-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | viewfactor JavaScript: functions accept { value, stdDev } records under the same name | 2013d956d86a404f100a3393da3107d0793d16b7
+  - VIEWF-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | viewfactor Perl: functions accept { value, std_dev } records under the same name | 3f606e4f3ba7fdc162652e57a7302a2d4a74db02
+  - VIEWF-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | viewfactor MATLAB: functions accept value and std_dev structs under the same name | 3beb9d7a6708be48a5c75e941d4318250674970f
+- VIEWF-UNCERTAIN-06-ADA-FORTRAN-COBOL | viewfactor: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - VIEWF-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | viewfactor Ada: Measured type and same-name overloads for uncertain numbers | 2dd1daaaeaf96f864d997710e5e950f04c916299
+    - VIEWF-ADA-TESTS-RUN-IN-THE-GATE-AND-PASS | The Ada tests run in the gate and all pass | d39d905c3c63dc2240d3d9889731e190a86c83d3
+  - VIEWF-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | viewfactor Fortran: measured type and generic interfaces for uncertain numbers | 815df247936e7700b03a33a6190862cd86fab046
+  - VIEWF-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | viewfactor COBOL: copybook entries ending in -U for uncertain numbers | bd7a9b50b8b4e6e409088f70b3fc613a05089b7b
+- VIEWF-UNCERTAIN-08-EXCEL | viewfactor: Excel functions with _U take values and standard deviations from cells | b95127af8f2df9d3c3a2a27c418e45ee27734fcc
+- VIEWF-UNCERTAIN-09-JAVA | viewfactor: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - VIEWF-UNCERTAIN-09-JAVA-1 | viewfactor java: Measured, result record, errors and the first in-scope function group | ed257a508c509f19ece3824c2b576c66a50ad0e3
+  - VIEWF-UNCERTAIN-09-JAVA-2 | viewfactor java: uncertain overloads for all remaining in-scope functions | 7d56bb8a4c0700bbb355f9d09db1537dbb0cd41d
+  - VIEWF-UNCERTAIN-09-JAVA-3 | viewfactor java: README, function pages and changelog for uncertain numbers | 3561f2e4534dbc8e3f6dfc67538e749890401e6e
+- VIEWF-UNCERTAIN-10-USER-DOCUMENTATION | viewfactor: user pages explain numbers with an uncertainty and that plain calls do not change | 9a769a8603adcfca117aa436d8f5e74809da618a
+  - VIEWF-UNCERTAIN-04-PYTHON-AND-R | viewfactor: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+    - VIEWF-UNCERTAIN-04-PYTHON-AND-R-1 | viewfactor Python: functions accept uncertain numbers under the same name | ec1ac3ba75d561d0f4a678449180e4d4bf79266e
+    - VIEWF-UNCERTAIN-04-PYTHON-AND-R-2 | viewfactor R: functions accept uncertain S3 objects under the same name | e85d538834b7e75e8a81a5040f7de1a50b83f046
+    - VIEWF-UNCERTAIN-04-PYTHON-AND-R-3 | viewfactor: user pages, changelog, scope file and gate for uncertain numbers | 482a0e81db98de91524222e1e2065937b0f08d00
+  - VIEWF-UNCERTAIN-07-GO | viewfactor: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+    - VIEWF-UNCERTAIN-07-GO-1 | viewfactor Go uncertainty 1 of 3: Measured type, propagation core and the functions without a seam | c2872a4de164901e43c53f12b4f78dfc1d233a8e
+    - VIEWF-UNCERTAIN-07-GO-2 | viewfactor Go uncertainty 2 of 3: seam rules, the remaining functions and full parity with Rust | c359aea6654e40a70fa7ea6e52f23831105b5526
+    - VIEWF-UNCERTAIN-07-GO-3 | viewfactor Go uncertainty 3 of 3: proof that plain calls do not change, user pages and the final gate | ad010ce655e96070b6bbc66041a37e0226513ff2
+- VIEWF-UNCERTAIN-11-CSHARP | viewfactor: C# methods accept uncertain numbers under the same name | 9f5ba06f6f6ba5cbe787d26d120a15d2b4645ac5
