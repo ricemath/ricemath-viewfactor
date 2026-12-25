@@ -26,6 +26,10 @@
     {"function": "element_to_coaxial_disk", "type": "f64", "rows": 21, "error_rows": 8, "x_rows": 8, "worst": 0.760},
     {"function": "element_to_sphere", "type": "f64", "rows": 19, "error_rows": 10, "x_rows": 0, "worst": 0.681},
     {"function": "parallel_rectangles_offset", "type": "f64", "rows": 25, "error_rows": 7, "x_rows": 0, "worst": 0.490},
+    {"function": "perpendicular_rectangles_offset", "type": "f64", "rows": 26, "error_rows": 9, "x_rows": 8, "worst": 14324.873},
+    {"function": "gray_enclosure_heat_flows", "type": "f64", "rows": 31, "error_rows": 15, "x_rows": 16, "worst": 0.512},
+    {"function": "sphere_to_triangle", "type": "f64", "rows": 8, "error_rows": 3, "x_rows": 5, "worst": 1.012},
+    {"function": "polygon_view_factor", "type": "f64", "rows": 22, "error_rows": 0, "x_rows": 0, "worst": 1236565471568.250},
     {"function": "reciprocity", "type": "f32", "rows": 79, "error_rows": 30, "x_rows": 0, "worst": 0.297},
     {"function": "summation_remainder", "type": "f32", "rows": 18, "error_rows": 7, "x_rows": 0, "worst": 0.362},
     {"function": "parallel_rectangles", "type": "f32", "rows": 83, "error_rows": 12, "x_rows": 0, "worst": 1.532},
@@ -51,6 +55,9 @@
     {"function": "element_to_perpendicular_rectangle", "type": "f32", "rows": 68, "error_rows": 12, "x_rows": 0, "worst": 1.562},
     {"function": "element_to_coaxial_disk", "type": "f32", "rows": 21, "error_rows": 8, "x_rows": 0, "worst": 0.745},
     {"function": "element_to_sphere", "type": "f32", "rows": 19, "error_rows": 10, "x_rows": 0, "worst": 0.344},
-    {"function": "parallel_rectangles_offset", "type": "f32", "rows": 25, "error_rows": 7, "x_rows": 0, "worst": 0.429}
+    {"function": "parallel_rectangles_offset", "type": "f32", "rows": 25, "error_rows": 7, "x_rows": 0, "worst": 0.429},
+    {"function": "perpendicular_rectangles_offset", "type": "f32", "rows": 26, "error_rows": 10, "x_rows": 0, "worst": 0.531},
+    {"function": "gray_enclosure_heat_flows", "type": "f32", "rows": 31, "error_rows": 15, "x_rows": 16, "worst": 0.704},
+    {"function": "sphere_to_triangle", "type": "f32", "rows": 8, "error_rows": 3, "x_rows": 0, "worst": 0.597}
   ]
 }

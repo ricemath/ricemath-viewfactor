@@ -1418,7 +1418,7 @@ The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath
 
 ## Accuracy
 
-The validation report compares 26 functions of the Rust core with reference values that mpmath calculates with 70 digits. It has 1,063 rows for each precision. The report is in [docs/validation-report.json](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json). Each MATLAB and Octave call returns the same bits as the Rust core for the same inputs, in `double` and in `single`. A replay test compares the bits of every test row.
+The validation report compares the functions of the Rust core that have reference rows with reference values that mpmath calculates with 70 digits. The 26 functions of the first release have 1,063 rows for each precision. The report is in [docs/validation-report.json](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json). Each MATLAB and Octave call returns the same bits as the Rust core for the same inputs, in `double` and in `single`. A replay test compares the bits of every test row.
 
 ## Release notes
 
