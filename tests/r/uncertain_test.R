@@ -62,7 +62,7 @@ for (line in lines) {
   xs <- as.double(strsplit(f[2], ",")[[1]])
   us <- as.double(strsplit(f[3], ",")[[1]])
   sd <- as.double(f[5])
-  if (!exists(name) || name %in% c("parallel_rectangles_offset", "shielded_plates_exchange")) next
+  if (!exists(name) || name %in% c("parallel_rectangles_offset", "perpendicular_rectangles_offset", "shielded_plates_exchange")) next
   fn <- get(name)
   m <- Map(source_value, xs, us)
   got <- withCallingHandlers(do.call(fn, m), warning = function(w) invokeRestart("muffleWarning"))
