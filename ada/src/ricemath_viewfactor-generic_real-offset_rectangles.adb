@@ -1,6 +1,8 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because these formulas use floating-point arithmetic.
 
+with Ricemath_Viewfactor.Generic_Real.Duals;
+
 package body Ricemath_Viewfactor.Generic_Real.Offset_Rectangles
   with SPARK_Mode => Off
 is
@@ -99,4 +101,81 @@ is
    is (View (R1, R2, Z, False));
    function Perpendicular_Rectangles_Offset (R1, R2 : Rect) return Result
    is (View (R1, R2, One, True));
+
+   package Du is new Ricemath_Viewfactor.Generic_Real.Duals;
+   use type Du.Dual;
+
+   function Corner_D (X, Y : Du.Dual) return Du.Dual is
+      O  : constant Du.Dual := Du.Const (One);
+      Hy : constant Du.Dual := Du.Sqrt (Y * Y + O);
+      Hx : constant Du.Dual := Du.Sqrt (X * X + O);
+   begin
+      return
+        (X * Hy * Du.Arctan (X / Hy) + Y * Hx * Du.Arctan (Y / Hx))
+        - Half * Du.Log ((O + X * X) + Y * Y);
+   end Corner_D;
+
+   function Parallel_Rectangles_Offset
+     (R1, R2 : Measured_Rect; Z : Measured) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array :=
+        [R1.X0, R1.X1, R1.Y0, R1.Y1, R2.X0, R2.X1, R2.Y0, R2.Y1, Z];
+      Plain : constant Result :=
+        Parallel_Rectangles_Offset
+          ((R1.X0.Value, R1.X1.Value, R1.Y0.Value, R1.Y1.Value),
+           (R2.X0.Value, R2.X1.Value, R2.Y0.Value, R2.Y1.Value),
+           Z.Value);
+      Dz    : Du.Dual;
+      Total : Du.Dual := Du.Const (Zero);
+      Area  : Du.Dual;
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      Dz := Du.Var (Z.Value, 9);
+      declare
+         type Pair is array (0 .. 1) of Du.Dual;
+         Rx1 : constant Pair :=
+           [Du.Var (R1.X0.Value, 1), Du.Var (R1.X1.Value, 2)];
+         Ry1 : constant Pair :=
+           [Du.Var (R1.Y0.Value, 3), Du.Var (R1.Y1.Value, 4)];
+         Rx2 : constant Pair :=
+           [Du.Var (R2.X0.Value, 5), Du.Var (R2.X1.Value, 6)];
+         Ry2 : constant Pair :=
+           [Du.Var (R2.Y0.Value, 7), Du.Var (R2.Y1.Value, 8)];
+         G   : Du.Dual;
+      begin
+         for I in Pair'Range loop
+            for J in Pair'Range loop
+               for K in Pair'Range loop
+                  for L in Pair'Range loop
+                     G := Corner_D ((Rx2 (K) - Rx1 (I)) / Dz,
+                                    (Ry2 (L) - Ry1 (J)) / Dz);
+                     if (I + J + K + L) mod 2 = 0 then
+                        Total := Total + G;
+                     else
+                        Total := Total - G;
+                     end if;
+                  end loop;
+               end loop;
+            end loop;
+         end loop;
+         Area := ((Rx1 (1) - Rx1 (0)) / Dz) * ((Ry1 (1) - Ry1 (0)) / Dz);
+      end;
+      return
+        Du.Propagate
+          (Plain,
+           Total / ((Two * Pi) * Area),
+           M,
+           [(-Max, R1.X1.Value),
+            (R1.X0.Value, Max),
+            (-Max, R1.Y1.Value),
+            (R1.Y0.Value, Max),
+            (-Max, R2.X1.Value),
+            (R2.X0.Value, Max),
+            (-Max, R2.Y1.Value),
+            (R2.Y0.Value, Max),
+            (Zero, Max)],
+           "r1_x0,r1_x1,r1_y0,r1_y1,r2_x0,r2_x1,r2_y0,r2_y1,z");
+   end Parallel_Rectangles_Offset;
 end Ricemath_Viewfactor.Generic_Real.Offset_Rectangles;
