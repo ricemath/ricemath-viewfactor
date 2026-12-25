@@ -108,6 +108,30 @@ fn value_bits_zero_std_dev_and_gradient() {
 }
 
 #[test]
+fn value_bits_zero_std_dev_and_gradient_perp_offset() {
+    case!(
+        perpendicular_rectangles_offset,
+        perpendicular_rectangles_offset_propagate,
+        8,
+        [0.5, 1.5, 0.0, 1.0, 0.25, 1.0, -0.5, 1.5],
+        |x| perpendicular_rectangles_offset(
+            Rect {
+                x0: x[0],
+                x1: x[1],
+                y0: x[2],
+                y1: x[3]
+            },
+            Rect {
+                x0: x[4],
+                x1: x[5],
+                y0: x[6],
+                y1: x[7]
+            }
+        )
+    );
+}
+
+#[test]
 fn value_bits_zero_std_dev_and_gradient_part2() {
     case!(
         element_to_parallel_disk_offset,
@@ -337,4 +361,44 @@ fn monte_carlo_independent_and_linked() {
         0.8,
     );
     assert!(rel(mc, s), "parallel rectangles linked {mc} {s}");
+}
+
+#[test]
+fn perpendicular_rectangles_offset_near_limit_and_correlation() {
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = |x0, x1, y0, y1| Rect { x0, x1, y0, y1 };
+    // r1.x0 within 2 standard deviations of the domain bound 0: a warning names it.
+    let a = r(m(0.05, 0.05), m(1.0, 0.0), m(0.0, 0.0), m(1.0, 0.0));
+    let b = r(m(0.5, 0.0), m(1.0, 0.0), m(0.0, 0.0), m(1.0, 0.0));
+    let f = perpendicular_rectangles_offset_u(a, b).unwrap();
+    assert_eq!(f.warning.unwrap().kind, WarningKind::NearLimit);
+    assert_eq!(f.warning.unwrap().input, "r1_x0");
+    // Far from every limit: no warning.
+    let a = r(m(0.5, 0.01), m(1.5, 0.01), m(0.0, 0.01), m(1.0, 0.01));
+    assert!(
+        perpendicular_rectangles_offset_u(a, a)
+            .unwrap()
+            .warning
+            .is_none()
+    );
+    // Correlation: the same shift of both y bounds of r1 (rho = 1) differs from no correlation.
+    let x: [f64; 8] = [0.5, 1.5, 0.0, 1.0, 0.25, 1.0, -0.5, 1.5];
+    let u: [f64; 8] = [0.0, 0.0, 0.05, 0.05, 0.0, 0.0, 0.0, 0.0];
+    let mut c = [[0.0_f64; 8]; 8];
+    for (i, row) in c.iter_mut().enumerate() {
+        row[i] = 1.0;
+    }
+    let free = perpendicular_rectangles_offset_propagate(x, u, None).unwrap();
+    c[2][3] = 1.0;
+    c[3][2] = 1.0;
+    let tied = perpendicular_rectangles_offset_propagate(x, u, Some(&c)).unwrap();
+    let (g2, g3) = (free.gradient[2], free.gradient[3]);
+    let want = ((g2 + g3) * 0.05).abs();
+    assert!((tied.output.std_dev - want).abs() < 1e-12);
+    let want = (g2 * g2 + g3 * g3).sqrt() * 0.05;
+    assert!((free.output.std_dev - want).abs() < 1e-12);
+    // Domain boundary x0 = 0 with z0 = 0 gives a finite one-sided gradient.
+    let edge: [f64; 8] = [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0];
+    let p = perpendicular_rectangles_offset_propagate(edge, [0.0; 8], None).unwrap();
+    assert!(p.gradient.iter().all(|g| g.is_finite()));
 }

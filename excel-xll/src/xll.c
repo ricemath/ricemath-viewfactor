@@ -153,6 +153,7 @@ static XLOPER12 *finish_u(int32_t code, const rm_measured_out *out) {
 #define UC_M4 UC_M3, (rm_measured){d, sd}
 #define UC_M5 UC_M4, (rm_measured){e, se}
 #define UP_MMMC double a, double b, double c, double d, double sa, double sb, double sc
+#define UP_LL const XLOPER12 *a, const XLOPER12 *b, const XLOPER12 *sa, const XLOPER12 *sb
 #define UP_LLM const XLOPER12 *a, const XLOPER12 *b, double z, const XLOPER12 *sa, const XLOPER12 *sb, double sz
 #define SHAPEU_SCALAR(name, shape) \
     __declspec(dllexport) XLOPER12 *__stdcall xll_##name##_u(UP_##shape); \
@@ -183,6 +184,16 @@ static rm_viewfactor_rect_measured measured_rect(const Slice *values, const Slic
                 const rm_viewfactor_rect_measured r1 = measured_rect(&v[0], &v[2]); \
                 const rm_viewfactor_rect_measured r2 = measured_rect(&v[1], &v[3]); \
                 code = rm_viewfactor_##name##_u(&r1, &r2, (rm_measured){z, sz}, &out, NULL); } } \
+        for (size_t i = 0; i < 4; ++i) { free(v[i].data); } return finish_u(code, &out); }
+#define SHAPEU_LL(name) \
+    __declspec(dllexport) XLOPER12 *__stdcall xll_##name##_u(UP_LL); \
+    XLOPER12 *__stdcall xll_##name##_u(UP_LL) { Slice v[4] = {0}; rm_measured_out out = {0}; int32_t code = 5; \
+        if (slice(a, &v[0]) && slice(b, &v[1]) && slice_with(sa, &v[2], 1) && slice_with(sb, &v[3], 1)) { \
+            code = 1; \
+            if (v[0].count == 4 && v[1].count == 4 && v[2].count == 4 && v[3].count == 4) { \
+                const rm_viewfactor_rect_measured r1 = measured_rect(&v[0], &v[2]); \
+                const rm_viewfactor_rect_measured r2 = measured_rect(&v[1], &v[3]); \
+                code = rm_viewfactor_##name##_u(&r1, &r2, &out, NULL); } } \
         for (size_t i = 0; i < 4; ++i) { free(v[i].data); } return finish_u(code, &out); }
 #define UDFU(name, id, shape, kind, help) SHAPEU_##kind(name)
 #include "udf_u_list.h"

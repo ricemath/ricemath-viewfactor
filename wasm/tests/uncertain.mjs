@@ -22,6 +22,7 @@ const rows = readFileSync(`${root}tests/data/uncertain_reference.tsv`, 'utf8')
 // The arguments of the plain call, for the values x (a record or a number for each real input).
 function shape(name, items) {
   if (name === 'parallel_rectangles_offset') return [items.slice(0, 4), items.slice(4, 8), items[8]];
+  if (name === 'perpendicular_rectangles_offset') return [items.slice(0, 4), items.slice(4, 8)];
   if (name === 'shielded_plates_exchange') return [...items, 2];
   return items;
 }

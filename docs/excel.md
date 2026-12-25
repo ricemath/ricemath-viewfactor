@@ -1363,6 +1363,7 @@ A cell holds one number, so the same name cannot return a value and a standard d
 | `VIEWFACTOR.ELEMENT_TO_PARALLEL_DISK_OFFSET_U` | [`VIEWFACTOR.ELEMENT_TO_PARALLEL_DISK_OFFSET`](#viewfactorelement_to_parallel_disk_offset) with a standard deviation for each input |
 | `VIEWFACTOR.ELEMENT_TO_PARALLEL_ANNULUS_OFFSET_U` | [`VIEWFACTOR.ELEMENT_TO_PARALLEL_ANNULUS_OFFSET`](#viewfactorelement_to_parallel_annulus_offset) with a standard deviation for each input |
 | `VIEWFACTOR.PARALLEL_RECTANGLES_OFFSET_U` | [`VIEWFACTOR.PARALLEL_RECTANGLES_OFFSET`](#viewfactorparallel_rectangles_offset) with a standard deviation for each input |
+| `VIEWFACTOR.PERPENDICULAR_RECTANGLES_OFFSET_U` | [`VIEWFACTOR.PERPENDICULAR_RECTANGLES_OFFSET`](#viewfactorperpendicular_rectangles_offset) with a standard deviation for each input |
 | `VIEWFACTOR.PARALLEL_RECTANGLES_U` | [`VIEWFACTOR.PARALLEL_RECTANGLES`](#viewfactorparallel_rectangles) with a standard deviation for each input |
 | `VIEWFACTOR.PERPENDICULAR_RECTANGLES_U` | [`VIEWFACTOR.PERPENDICULAR_RECTANGLES`](#viewfactorperpendicular_rectangles) with a standard deviation for each input |
 | `VIEWFACTOR.RECIPROCITY_U` | [`VIEWFACTOR.RECIPROCITY`](#viewfactorreciprocity) with a standard deviation for each input |
@@ -1389,7 +1390,7 @@ A cell holds one number, so the same name cannot return a value and a standard d
 | `VIEWFACTOR.FRUSTUM_LATERAL_TO_END_U` | [`VIEWFACTOR.FRUSTUM_LATERAL_TO_END`](#viewfactorfrustum_lateral_to_end) with a standard deviation for each input |
 | `VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL_U` | [`VIEWFACTOR.FRUSTUM_LATERAL_TO_LATERAL`](#viewfactorfrustum_lateral_to_lateral) with a standard deviation for each input |
 
-Not in this version, because they have no uncertain form: `VIEWFACTOR.PERPENDICULAR_RECTANGLES_OFFSET`, `VIEWFACTOR.SUMMATION_REMAINDER`, `VIEWFACTOR.GRAY_ENCLOSURE_HEAT_FLOWS` and `VIEWFACTOR.SPHERE_TO_TRIANGLE`. A function that Excel does not have today has no `_U` form either.
+Not in this version, because they have no uncertain form: `VIEWFACTOR.SUMMATION_REMAINDER`, `VIEWFACTOR.GRAY_ENCLOSURE_HEAT_FLOWS` and `VIEWFACTOR.SPHERE_TO_TRIANGLE`. A function that Excel does not have today has no `_U` form either.
 
 The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
 

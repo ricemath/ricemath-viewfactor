@@ -105,6 +105,8 @@ int32_t rm_viewfactor_frustum_lateral_to_lateral_u(rm_measured r1, rm_measured r
 int32_t rm_viewfactor_frustum_lateral_to_lateral_f32_u(rm_measured_f32 r1, rm_measured_f32 r2, rm_measured_f32 h, rm_measured_out_f32 *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_parallel_rectangles_offset_u(const rm_viewfactor_rect_measured *r1, const rm_viewfactor_rect_measured *r2, rm_measured z, rm_measured_out *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_parallel_rectangles_offset_f32_u(const rm_viewfactor_rect_measured_f32 *r1, const rm_viewfactor_rect_measured_f32 *r2, rm_measured_f32 z, rm_measured_out_f32 *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_perpendicular_rectangles_offset_u(const rm_viewfactor_rect_measured *r1, const rm_viewfactor_rect_measured *r2, rm_measured_out *out, rm_viewfactor_error_detail *detail);
+int32_t rm_viewfactor_perpendicular_rectangles_offset_f32_u(const rm_viewfactor_rect_measured_f32 *r1, const rm_viewfactor_rect_measured_f32 *r2, rm_measured_out_f32 *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_shielded_plates_exchange_u(rm_measured e1, rm_measured e2, rm_measured e_shield, uint32_t shields, rm_measured_out *out, rm_viewfactor_error_detail *detail);
 int32_t rm_viewfactor_shielded_plates_exchange_f32_u(rm_measured_f32 e1, rm_measured_f32 e2, rm_measured_f32 e_shield, uint32_t shields, rm_measured_out_f32 *out, rm_viewfactor_error_detail *detail);
 #ifdef __cplusplus

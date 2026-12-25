@@ -89,5 +89,7 @@
                PERFORM FRUSTUM-LATERAL-TO-LATERAL-U
            WHEN "parallel_rectangles_offset"
                PERFORM PARALLEL-RECTANGLES-OFFSET-U
+           WHEN "perpendicular_rectangles_offset"
+               PERFORM PERPENDICULAR-RECTANGLES-OFFSET-U
            WHEN "shielded_plates_exchange"
                PERFORM SHIELDED-PLATES-EXCHANGE-U

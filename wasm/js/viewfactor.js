@@ -98,7 +98,7 @@ const MEMBERS = [
 ];
 
 /** Functions with an array input or without an uncertain form in the core. */
-const NO_UNCERTAIN = new Set(['summation_remainder', 'gray_enclosure_heat_flows', 'sphere_to_triangle', 'perpendicular_rectangles_offset']);
+const NO_UNCERTAIN = new Set(['summation_remainder', 'gray_enclosure_heat_flows', 'sphere_to_triangle']);
 
 /**
  * @param {unknown} o

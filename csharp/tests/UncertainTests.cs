@@ -58,6 +58,11 @@ internal static class UncertainTests
                 plain = [new Rect(x[0], x[1], x[2], x[3]), new Rect(x[4], x[5], x[6], x[7]), x[8]];
             }
 
+            if (name == "PerpendicularRectanglesOffset")
+            {
+                plain = [new Rect(x[0], x[1], x[2], x[3]), new Rect(x[4], x[5], x[6], x[7])];
+            }
+
             MethodInfo? m = methods.FirstOrDefault(c => c.Name == name && c.ReturnType == typeof(MeasuredResult) && c.GetParameters().Length == measured.Length && c.GetParameters()[0].ParameterType == typeof(Measured));
             MethodInfo? p = methods.FirstOrDefault(c => c.Name == name && c.ReturnType == typeof(double) && c.GetParameters().Length == plain.Length);
             if (m == null || p == null)
