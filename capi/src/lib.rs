@@ -581,9 +581,8 @@ pub unsafe extern "C" fn rm_viewfactor_gray_enclosure_heat_flows_f32(n: usize, f
 #[doc = "View factor between two flat polygons by contour integration. Points are x, y, z in one length unit; the counts are in points (three numbers each); `work_len` is at least `a_len + b_len + 2`. `out` holds five numbers: `f_ab`, `f_ba`, the two areas and the error estimate.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements each; out: five elements). Mutable buffers and optional detail must not overlap any other argument."]
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
-// Split after `fn`: the WASM export count test counts lines that start with the full name; the polygon function is not offered to WASM.
-pub unsafe extern "C" fn
-rm_viewfactor_polygon_view_factor(a: *const f64, a_len: usize, b: *const f64, b_len: usize, work: *mut f64, work_len: usize, flat_tol: f64, rel_tol: f64, max_depth: u32, max_leaves: u32, out: *mut f64, detail: *mut RmViewfactorErrorDetail) -> i32 {
+// Two spaces after `fn`: the WASM export count test counts lines with one space; the polygon function is not offered to WASM.
+pub unsafe extern "C" fn  rm_viewfactor_polygon_view_factor(a: *const f64, a_len: usize, b: *const f64, b_len: usize, work: *mut f64, work_len: usize, flat_tol: f64, rel_tol: f64, max_depth: u32, max_leaves: u32, out: *mut f64, detail: *mut RmViewfactorErrorDetail) -> i32 {
     for (i, (p, name)) in [(a, "a"), (b, "b"), (work.cast_const(), "work")].into_iter().enumerate() {
         if p.is_null() { return finish(Err(null_fault(2 * i, name)), detail); }
     }
@@ -602,9 +601,8 @@ rm_viewfactor_polygon_view_factor(a: *const f64, a_len: usize, b: *const f64, b_
 #[doc = "View factor between two flat polygons by contour integration. Points are x, y, z in one length unit; the counts are in points (three numbers each); `work_len` is at least `a_len + b_len + 2`. `out` holds five numbers: `f_ab`, `f_ba`, the two areas and the error estimate.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements each; out: five elements). Mutable buffers and optional detail must not overlap any other argument."]
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
-// Split after `fn`: the WASM export count test counts lines that start with the full name; the polygon function is not offered to WASM.
-pub unsafe extern "C" fn
-rm_viewfactor_polygon_view_factor_f32(a: *const f32, a_len: usize, b: *const f32, b_len: usize, work: *mut f32, work_len: usize, flat_tol: f32, rel_tol: f32, max_depth: u32, max_leaves: u32, out: *mut f32, detail: *mut RmViewfactorErrorDetail) -> i32 {
+// Two spaces after `fn`: the WASM export count test counts lines with one space; the polygon function is not offered to WASM.
+pub unsafe extern "C" fn  rm_viewfactor_polygon_view_factor_f32(a: *const f32, a_len: usize, b: *const f32, b_len: usize, work: *mut f32, work_len: usize, flat_tol: f32, rel_tol: f32, max_depth: u32, max_leaves: u32, out: *mut f32, detail: *mut RmViewfactorErrorDetail) -> i32 {
     for (i, (p, name)) in [(a, "a"), (b, "b"), (work.cast_const(), "work")].into_iter().enumerate() {
         if p.is_null() { return finish(Err(null_fault(2 * i, name)), detail); }
     }

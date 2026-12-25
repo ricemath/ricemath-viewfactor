@@ -93,7 +93,7 @@ def structure(lines: Iterator[tuple[int, str]], declaration: str, number: int) -
 
 def function(signature: str, number: int) -> str:
     """Translate a complete explicit export and enforce its final detail argument."""
-    match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.+?)\s*\{', signature)
+    match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn\s+(\w+)\((.*?)\) -> (.+?)\s*\{', signature)
     if not match:
         reject(number, f"unknown export {signature}")
     name, args, result = match.groups()
@@ -153,7 +153,7 @@ def generate(source: str) -> str:
                 output.append(f"/* {label} */")
                 group = label
             output.extend(declarations)
-        elif re.match(r'pub (?:unsafe )?extern "C" fn ', text) and "_note_text" not in text:
+        elif re.match(r'pub (?:unsafe )?extern "C" fn\s', text) and "_note_text" not in text:
             output.extend(explicit(lines, text, number))
         docs = []
     return "\n".join(output) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
