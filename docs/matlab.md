@@ -1495,6 +1495,7 @@ The gate does not run the MATLAB build, because it needs a MATLAB licence. Runni
 | `rm_viewfactor_parallel_rectangles_offset` | `parallel_rectangles_offset` | `r1, r2, z` (rectangle structs) | view factor |
 | `rm_viewfactor_parallel_strips` | `parallel_strips` | `w, h` | view factor |
 | `rm_viewfactor_parallel_strips_offset` | `parallel_strips_offset` | `w1, w2, s, h` | view factor |
+| `rm_viewfactor_polygon_view_factor` | `polygon_view_factor` | `a, b, flat_tol, rel_tol, max_depth, max_leaves` (3-by-N corner lists) | `[f_ab; f_ba; area_a; area_b; error_estimate]` |
 | `rm_viewfactor_perpendicular_rectangles` | `perpendicular_rectangles` | `w, h, l` | view factor |
 | `rm_viewfactor_perpendicular_rectangles_offset` | `perpendicular_rectangles_offset` | `r1, r2` (rectangle structs) | view factor |
 | `rm_viewfactor_plane_to_tube_row` | `plane_to_tube_row` | `d, s` | view factor |

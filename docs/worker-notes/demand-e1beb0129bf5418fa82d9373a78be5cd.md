@@ -3,3 +3,5 @@
 - octave coverage PASS; polygon test run; docs/matlab.md fixed
 - built capi + mex for octave test
 - run_tests: see /tmp/mt.log
+- added C-export row for polygon to docs/matlab.md (test_docs)
+- check_pages run; committing
