@@ -108,6 +108,30 @@ fn value_bits_zero_std_dev_and_gradient() {
 }
 
 #[test]
+fn value_bits_zero_std_dev_and_gradient_perp_offset() {
+    case!(
+        perpendicular_rectangles_offset,
+        perpendicular_rectangles_offset_propagate,
+        8,
+        [0.5, 1.5, 0.0, 1.0, 0.25, 1.0, -0.5, 1.5],
+        |x| perpendicular_rectangles_offset(
+            Rect {
+                x0: x[0],
+                x1: x[1],
+                y0: x[2],
+                y1: x[3]
+            },
+            Rect {
+                x0: x[4],
+                x1: x[5],
+                y0: x[6],
+                y1: x[7]
+            }
+        )
+    );
+}
+
+#[test]
 fn value_bits_zero_std_dev_and_gradient_part2() {
     case!(
         element_to_parallel_disk_offset,
@@ -136,26 +160,6 @@ fn value_bits_zero_std_dev_and_gradient_part2() {
         3,
         [1.0, 2.0, 1.5],
         |x| perpendicular_rectangles(x[0], x[1], x[2])
-    );
-    case!(
-        perpendicular_rectangles_offset,
-        perpendicular_rectangles_offset_propagate,
-        8,
-        [0.5, 1.5, 0.0, 1.0, 0.25, 1.0, -0.5, 1.5],
-        |x| perpendicular_rectangles_offset(
-            Rect {
-                x0: x[0],
-                x1: x[1],
-                y0: x[2],
-                y1: x[3]
-            },
-            Rect {
-                x0: x[4],
-                x1: x[5],
-                y0: x[6],
-                y1: x[7]
-            }
-        )
     );
     case!(
         parallel_rectangles_offset,
