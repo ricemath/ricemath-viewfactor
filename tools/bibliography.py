@@ -298,21 +298,22 @@ def render_page(works: dict, functions: dict, gaps: set[str]) -> str:
     ]
     for key in sorted(works):
         w = works[key]
-        out.append(f"## {key}\n")
-        out.append(
-            f"{author_text(w)}. *{w.get('title', '')}*. Kind: {w['kind']}."
-            f" Year: {w.get('year', 'unknown')}.\n"
-        )
-        out.append(f"Checked: {w.get('checked', 'no')}.\n")
         pairs = use.get(key, [])
         states = sorted({r["read"] for _, r in pairs})
         state = ", ".join(PLAIN[s] for s in states) or "no function uses it"
-        out.append(f"Reading state: {state}.\n")
         out.extend(
-            f"- `{name}`: {ref['role']}, locator {ref.get('locator', 'missing')},"
-            f" {PLAIN[ref['read']]}."
-            for name, ref in pairs
+            (
+                f"## {key}\n",
+                f"{author_text(w)}. *{w.get('title', '')}*. Kind: {w['kind']}."
+                f" Year: {w.get('year', 'unknown')}. Checked: {w.get('checked', 'no')}."
+                f" Reading state: {state}.\n",
+            )
         )
+        groups: dict[str, list[str]] = {}
+        for name, ref in pairs:
+            head = f"{ref['role']}, locator {ref.get('locator', 'missing')}, {PLAIN[ref['read']]}"
+            groups.setdefault(head, []).append(f"`{name}`")
+        out.extend(f"- {head}: {', '.join(names)}." for head, names in groups.items())
         out.append("")
     out.append(f"Functions in the gap list: {len(gaps)}.\n")
     return "\n".join(out)
@@ -350,7 +351,7 @@ def inject_references(text: str, wanted: dict[int, list[str]]) -> str:
     """Put the References section at the end of the doc comment above each function line."""
     lines = text.split("\n")
     for i in sorted(wanted, reverse=True):
-        indent = re.match(r"\s*", lines[i]).group(0)
+        indent = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
         j = i - 1
         while j >= 0 and lines[j].lstrip().startswith("#["):
             j -= 1
@@ -438,7 +439,7 @@ def update_readme(text: str, done: int, total: int, gaps: int) -> str:
         f"See [sources and methods]({BLOB}docs/pages/bibliography.md)."
     )
     text = re.sub(r"^\*\*Sources:\*\* \d+ of .*\n\n?", "", text, flags=re.MULTILINE)
-    return text.replace("## Release notes", line + "\n\n## Release notes", 1)
+    return text.replace("## Release notes", f"{line}\n\n## Release notes", 1)
 
 
 def main(argv: list[str]) -> int:
