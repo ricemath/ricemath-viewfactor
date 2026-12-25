@@ -11,7 +11,13 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
         "the gate needs {program}"
     );
     if !starts {
-        eprintln!("SKIP: {program} is not installed");
+        #[expect(
+            clippy::print_stderr,
+            reason = "the SKIP line tells the user which test did not run"
+        )]
+        {
+            eprintln!("SKIP: {program} is not installed");
+        }
     }
     starts
 }
