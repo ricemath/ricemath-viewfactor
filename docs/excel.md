@@ -1428,7 +1428,7 @@ All arguments and results are double-precision numbers (64 bit). There is no sin
 
 ## Accuracy
 
-The validation report compares 26 functions of the Rust core with reference values that mpmath calculates with 70 digits. It has 1,063 rows for each precision. The report is in [docs/validation-report.json](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json). The worksheet functions return the same values as the library for `f64`. A replay test compares them with the test rows.
+The validation report compares the functions of the Rust core that have reference rows with reference values that mpmath calculates with 70 digits. The 26 functions of the first release have 1,063 rows for each precision. The report is in [docs/validation-report.json](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json). The worksheet functions return the same values as the library for `f64`. A replay test compares them with the test rows.
 
 ## Release notes
 

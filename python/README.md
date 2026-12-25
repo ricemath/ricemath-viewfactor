@@ -2274,7 +2274,7 @@ Use writable lists for `work` and `q`.
 ## Accuracy
 
 The package adds no arithmetic to the calculation results.
-The [validation report](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json) covers 26 functions, rather than the full API.
+The [validation report](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json) covers the functions of the Rust core that have reference rows, rather than the full API.
 It compares 765 calculated values and 298 error cases for each number type.
 The reference formulas were calculated with mpmath at 70 digits.
 Independent numerical integration also checked selected cases.

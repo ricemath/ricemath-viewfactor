@@ -1571,7 +1571,7 @@ Checks on the Perl side (the number of arguments, array references, the length o
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json) covers 26 functions of the Rust core, not all functions. It compares each function with 1,063 reference rows for each precision: 765 values and 298 error cases. The reference values are closed forms that the Python library mpmath calculates with 70 digits. A result passes when `|y - o| <= 16 * eps * scale`, where `y` is the result, `o` is the reference value and `eps` is the size of one step of the number type. The `scale` term accounts for cancellation, so the bound is not a relative error for all inputs. The Perl module adds no arithmetic: the results have the same bits as the C library and the Rust core.
+The [validation report](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json) covers the functions of the Rust core that have reference rows, not all functions. The 26 functions of the first release have 1,063 reference rows for each precision: 765 values and 298 error cases; the later functions have their own rows in the report. The reference values are closed forms that the Python library mpmath calculates with 70 digits. A result passes when `|y - o| <= 16 * eps * scale`, where `y` is the result, `o` is the reference value and `eps` is the size of one step of the number type. The `scale` term accounts for cancellation, so the bound is not a relative error for all inputs. The Perl module adds no arithmetic: the results have the same bits as the C library and the Rust core.
 
 ## Release notes
 
