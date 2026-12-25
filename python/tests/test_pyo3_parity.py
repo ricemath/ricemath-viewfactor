@@ -28,6 +28,7 @@ SPECIAL = {
     "shielded_plates_exchange",
     "sphere_to_triangle",
     "gray_enclosure_heat_flows",
+    "polygon_view_factor",
 }
 SCALARS = [n for n in NAMES if n.removesuffix("_f32") not in SPECIAL]
 # Small fixed inputs: each scalar function gets every tuple of its arity (some fail on purpose).
@@ -51,7 +52,8 @@ def outcome(function: Callable, *args: object) -> tuple:
         return ("error", type(error).__name__, str(error), fields)
     if value is None:
         return ("none",)
-    return ("value", struct.pack("<d", value))
+    numbers = value if isinstance(value, tuple) else (value,)
+    return ("value", b"".join(struct.pack("<d", v) for v in numbers))
 
 
 def same(native: ModuleType, name: str, *args: object) -> bool:
@@ -103,6 +105,17 @@ def test_special_outputs_and_errors(native: ModuleType) -> None:
         points = ([1.0, 0.0, 1.0], [0.0, 1.0, 1.0], [1.0, 1.0, 1.0])
         assert same(native, "sphere_to_triangle" + suffix, *points)
         same(native, "sphere_to_triangle" + suffix, [1.0, 0.0], *points[1:])
+
+
+def test_polygon_outputs_and_errors(native: ModuleType) -> None:
+    """Given two parallel unit squares, when called, then both layers agree, errors too."""
+    square = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]]
+    above = [[x, y, 1.0] for x, y, _ in square]
+    for suffix in ("", "_f32"):
+        assert same(native, "polygon_view_factor" + suffix, square, above)
+        same(native, "polygon_view_factor" + suffix, square, [[0.0, 0.0]])
+        same(native, "polygon_view_factor" + suffix, square, above, -1.0)
+        same(native, "polygon_view_factor" + suffix, square, above, None, None, 1 << 32)
 
 
 def enclosure_case(native: ModuleType, name: str, work_len: int) -> tuple:
