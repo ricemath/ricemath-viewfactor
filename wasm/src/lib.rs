@@ -4,9 +4,9 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_viewfactor::{
     Error, Float, Rect, cones as cn, cylinder_enclosure as cyl, disk_pairs as dp,
-    element_views as ev, offset_rectangles as off, rectangle_pairs as rp, relations as rel,
-    sphere_views as sv, strips_2d as st, tubes_2d as tb,
+    element_views as ev, offset_rectangles as off,
     polygon::{PolygonOptions, polygon_view_factor, polygon_work_len},
+    rectangle_pairs as rp, relations as rel, sphere_views as sv, strips_2d as st, tubes_2d as tb,
     uncertain::{Propagated, UncertainError},
 };
 use ricemath_viewfactor_capi::{RmViewfactorErrorDetail, fault_of};
@@ -146,9 +146,8 @@ fn polygon_sizes(args: &[f64]) -> Option<(usize, usize)> {
 // Polygon view factor: the results are `f_ab`, `f_ba`, both areas and the error estimate.
 fn polygon<T: Float>(args: &[f64], v: &[T], out: &mut Vec<f64>) -> Result<(), Error> {
     let (na, nb) = polygon_sizes(args).unwrap_or((0, 0));
-    let points = |from: usize, n: usize| -> Vec<[T; 3]> {
-        (0..n).map(|i| point(v, from + 3 * i)).collect()
-    };
+    let points =
+        |from: usize, n: usize| -> Vec<[T; 3]> { (0..n).map(|i| point(v, from + 3 * i)).collect() };
     let (a, b) = (points(6, na), points(6 + 3 * na, nb));
     let whole_u32 = |x: f64| whole(x, u16::MAX).map_or(u32::MAX, u32::from);
     let options = PolygonOptions {

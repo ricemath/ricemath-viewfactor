@@ -1337,7 +1337,7 @@ Type `=VIEWFACTOR.<NAME>(...)` in a cell. In the sections below, L is one length
 
 - **Result:** one row of 5 cells (select 5 cells or let Excel spill it): the view factor from a to b and from b to a (no unit), the area of a and the area of b (L squared), and the absolute error estimate of the first value. A polygon that crosses the plane of the other is cut at the plane; polygons that face away from each other give 0.
 - **Errors:** `#NUM!`: fewer than 3 corners, a value that is not finite, a polygon with no area or not flat, or a non-convex polygon that crosses the plane of the other; hover over the cell to read the message that names `a` or `b`. `#VALUE!`: a range has the wrong shape; correct the argument.
-- **Example:** two unit squares at distance 1 that face each other, with `a` in `A1:C4` (0,0,0; 1,0,0; 1,1,0; 0,1,0) and `b` in `A6:C9` (0,0,1; 0,1,1; 1,1,1; 1,0,1). The first cell of the result is 0.199824895698. `excel/tests/polygon.test.ts` checks this function against the 22 rows of `tests/fixtures/polygon.tsv`.
+- **Example:** two unit squares at distance 1 that face each other, with `a` in `A1:C4` (0,0,0; 1,0,0; 1,1,0; 0,1,0) and `b` in `A6:C9` (0,0,1; 0,1,1; 1,1,1; 1,0,1). The first cell of the result is 0.199824895698. `excel/tests/polygon.test.ts` checks this function against the 22 reference rows in the polygon reference file of the tests folder.
 - **Method:** It uses Stokes' theorem to turn the area integrals into line integrals along the edges, with an adaptive Gauss-Legendre rule. The settings of the core (`flat_tol`, `rel_tol`, `max_depth`, `max_leaves`) and `polygon_work_len` are not offered in Excel: the function uses the defaults and makes its own work memory.
 
 ## Numbers with an uncertainty
