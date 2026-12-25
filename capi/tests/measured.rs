@@ -1,6 +1,13 @@
 //! Builds and runs the C99 propagation test against the static library, and checks the generated header.
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 type Fallible = Result<(), Box<dyn core::error::Error>>;
 
@@ -23,6 +30,7 @@ fn measured_header_is_current() -> Fallible {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn c99_measured_calls_notes_errors_and_threads() -> Fallible {
     // A separate target folder keeps the static library at a known place.
     let target = std::env::temp_dir().join(format!("rm_measured_target_{}", std::process::id()));
@@ -41,6 +49,9 @@ fn c99_measured_calls_notes_errors_and_threads() -> Fallible {
     let library = target.join("debug/libricemath_viewfactor_capi.a");
     let program = std::env::temp_dir().join(format!("rm_measured_{}", std::process::id()));
     let r = root();
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let compile = Command::new("cc")
         .args([
             "-std=c99",

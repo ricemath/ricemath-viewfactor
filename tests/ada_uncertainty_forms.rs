@@ -3,7 +3,13 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -16,6 +22,7 @@ fn temp_dir(name: &str) -> PathBuf {
     dir
 }
 
+#[cfg(unix)]
 fn run(header: &Path, ada: &Path) -> Vec<String> {
     let out = Command::new("python3")
         .arg("-I")

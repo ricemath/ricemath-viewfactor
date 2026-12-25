@@ -2,7 +2,14 @@
 use ricemath_viewfactor_capi::rm_viewfactor_note_text;
 use std::ffi::CStr;
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 type Fallible = Result<(), Box<dyn core::error::Error>>;
 
@@ -10,10 +17,12 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+#[cfg(unix)]
 fn output(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!("rm_c_types_{}_{name}", std::process::id()))
 }
 
+#[cfg(unix)]
 fn compile(compiler: &str, args: &[&str], src: &str, name: &str) -> Fallible {
     let r = root();
     let status = Command::new(compiler)
@@ -38,10 +47,14 @@ fn text(note: i32) -> String {
 }
 
 #[test]
+#[cfg(unix)]
 fn plain_header_unchanged_and_standalone() -> Fallible {
     // Given the plain header, when compiled alone, then it needs no uncertainty types.
     let plain = std::fs::read_to_string(root().join("capi/include/ricemath_viewfactor.h"))?;
     assert!(!plain.contains("rm_measured") && !plain.contains("note_text"));
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     compile(
         "cc",
         &["-std=c99", "-Wall", "-Wextra", "-Werror", "-c"],
@@ -51,8 +64,12 @@ fn plain_header_unchanged_and_standalone() -> Fallible {
 }
 
 #[test]
+#[cfg(unix)]
 fn frozen_layouts_c99() -> Fallible {
     // Given the four types, when a C99 program checks size and offsets, then they match.
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     compile(
         "cc",
         &["-std=c99", "-Wall", "-Wextra", "-Wpedantic", "-Werror"],
@@ -64,8 +81,12 @@ fn frozen_layouts_c99() -> Fallible {
 }
 
 #[test]
+#[cfg(unix)]
 fn shared_guards_c_and_cpp_both_orders() -> Fallible {
     // Given a second header with the same guards, when both orders compile in C and C++, then no clash.
+    if !(tool_present("cc", "--version") && tool_present("c++", "--version")) {
+        return Ok(());
+    }
     for (i, order) in [None, Some("-DORDER_FIRST")].iter().enumerate() {
         let mut c = vec!["-std=c99", "-Wall", "-Wextra", "-Werror"];
         let mut cpp = vec!["-std=c++11", "-x", "c++", "-Wall", "-Wextra", "-Werror"];

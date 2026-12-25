@@ -4,7 +4,13 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
 
 /// Functions that cannot have an Ada uncertainty form: (name, reason). Empty today.
 const EXEMPT: &[(&str, &str)] = &[];
@@ -13,6 +19,7 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+#[cfg(unix)]
 fn names(ada: &Path) -> Vec<String> {
     let out = Command::new("python3")
         .arg("-I")
@@ -32,6 +39,7 @@ fn names(ada: &Path) -> Vec<String> {
 }
 
 /// Err with a message that names each bad entry or missing function.
+#[cfg(unix)]
 fn coverage(ada: &Path, exempt: &[(&str, &str)]) -> Result<(), String> {
     let mut problems = Vec::new();
     for (name, reason) in exempt {
@@ -52,6 +60,7 @@ fn coverage(ada: &Path, exempt: &[(&str, &str)]) -> Result<(), String> {
     }
 }
 
+#[cfg(unix)]
 fn copy_tree(from: &Path, to: &Path) {
     fs::create_dir_all(to).unwrap();
     for e in fs::read_dir(from).unwrap() {
