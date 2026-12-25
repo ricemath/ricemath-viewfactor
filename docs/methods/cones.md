@@ -53,7 +53,7 @@ Citation: textbook enclosure algebra, locator `missing`; read `none`.
 [`Error::InvalidInput`] naming `r_end`, `r_other` or `h` (checked in this order);
 [`Error::NoValue`] for a nonfinite result.
 
-Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and coaxial_disks; coaxial_disks is itself in the gap list.
+Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list.
 
 ## frustum_lateral_to_end
 
@@ -69,7 +69,7 @@ By reciprocity `F = r_end^2 F(end to lateral) / ((r_end + r_other) s)`, with sla
 
 [`Error::InvalidInput`] for an input outside the domain; [`Error::NoValue`] for a nonfinite result.
 
-Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and coaxial_disks; coaxial_disks is itself in the gap list.
+Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list.
 
 ## frustum_lateral_to_lateral
 
@@ -84,4 +84,4 @@ errors as for [`frustum_end_to_lateral`] (`r1`, `r2` in place of `r_end`, `r_oth
 
 [`Error::InvalidInput`] for an input outside the domain; [`Error::NoValue`] for a nonfinite result.
 
-Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and coaxial_disks; coaxial_disks is itself in the gap list.
+Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list.

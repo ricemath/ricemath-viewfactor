@@ -33,17 +33,17 @@ method = "docs/methods/cones.md#cone_lateral_to_lateral"
 ["frustum_end_to_lateral"]
 kind = "derived"
 method = "docs/methods/cones.md#frustum_end_to_lateral"
-note = "The derivation starts from reciprocity, the summation rule and coaxial_disks; coaxial_disks is itself in the gap list."
+note = "The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list."
 
 ["frustum_lateral_to_end"]
 kind = "derived"
 method = "docs/methods/cones.md#frustum_lateral_to_end"
-note = "The derivation starts from reciprocity, the summation rule and coaxial_disks; coaxial_disks is itself in the gap list."
+note = "The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list."
 
 ["frustum_lateral_to_lateral"]
 kind = "derived"
 method = "docs/methods/cones.md#frustum_lateral_to_lateral"
-note = "The derivation starts from reciprocity, the summation rule and coaxial_disks; coaxial_disks is itself in the gap list."
+note = "The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list."
 
 ["cylinder_end_to_end"]
 kind = "textbook"
