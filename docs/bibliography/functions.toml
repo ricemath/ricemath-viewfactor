@@ -1,0 +1,315 @@
+# One table for each public function of the modules in modules.txt. See README.md in this folder.
+# Every textbook entry cites the works that the specs name. None of them was read, so those
+# functions stay in docs/missing-citations.txt until a work is read and a locator is written.
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#force_scalar_kernel"
+
+["concentric_spheres_batch"]
+kind = "same-as"
+of = "concentric_spheres"
+
+["reciprocity_batch"]
+kind = "same-as"
+of = "reciprocity"
+
+["two_surface_exchange_batch"]
+kind = "same-as"
+of = "two_surface_exchange"
+
+["cone_lateral_to_base"]
+kind = "derived"
+method = "docs/methods/cones.md#cone_lateral_to_base"
+
+["cone_lateral_to_lateral"]
+kind = "derived"
+method = "docs/methods/cones.md#cone_lateral_to_lateral"
+
+["frustum_end_to_lateral"]
+kind = "derived"
+method = "docs/methods/cones.md#frustum_end_to_lateral"
+note = "The derivation starts from reciprocity, the summation rule and coaxial_disks; coaxial_disks is itself in the gap list."
+
+["frustum_lateral_to_end"]
+kind = "derived"
+method = "docs/methods/cones.md#frustum_lateral_to_end"
+note = "The derivation starts from reciprocity, the summation rule and coaxial_disks; coaxial_disks is itself in the gap list."
+
+["frustum_lateral_to_lateral"]
+kind = "derived"
+method = "docs/methods/cones.md#frustum_lateral_to_lateral"
+note = "The derivation starts from reciprocity, the summation rule and coaxial_disks; coaxial_disks is itself in the gap list."
+
+["cylinder_end_to_end"]
+kind = "textbook"
+method = "docs/methods/cylinder_enclosure.md#cylinder_end_to_end"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["cylinder_end_to_side"]
+kind = "textbook"
+method = "docs/methods/cylinder_enclosure.md#cylinder_end_to_side"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["cylinder_side_to_end"]
+kind = "textbook"
+method = "docs/methods/cylinder_enclosure.md#cylinder_side_to_end"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["cylinder_side_to_self"]
+kind = "textbook"
+method = "docs/methods/cylinder_enclosure.md#cylinder_side_to_self"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["coaxial_cylinders_outer_to_inner"]
+kind = "textbook"
+method = "docs/methods/cylinder_enclosure.md#coaxial_cylinders_outer_to_inner"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["coaxial_cylinders_inner_to_outer"]
+kind = "textbook"
+method = "docs/methods/cylinder_enclosure.md#coaxial_cylinders_inner_to_outer"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["coaxial_cylinders_outer_to_self"]
+kind = "textbook"
+method = "docs/methods/cylinder_enclosure.md#coaxial_cylinders_outer_to_self"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["coaxial_cylinders_outer_to_end"]
+kind = "textbook"
+method = "docs/methods/cylinder_enclosure.md#coaxial_cylinders_outer_to_end"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["coaxial_disks"]
+kind = "textbook"
+method = "docs/methods/disk_pairs.md#coaxial_disks"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["disk_to_coaxial_annulus"]
+kind = "textbook"
+method = "docs/methods/disk_pairs.md#disk_to_coaxial_annulus"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["annulus_to_coaxial_disk"]
+kind = "textbook"
+method = "docs/methods/disk_pairs.md#annulus_to_coaxial_disk"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["annulus_to_coaxial_annulus"]
+kind = "textbook"
+method = "docs/methods/disk_pairs.md#annulus_to_coaxial_annulus"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["element_to_parallel_rectangle"]
+kind = "textbook"
+method = "docs/methods/element_views.md#element_to_parallel_rectangle"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["element_to_perpendicular_rectangle"]
+kind = "textbook"
+method = "docs/methods/element_views.md#element_to_perpendicular_rectangle"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["element_to_coaxial_disk"]
+kind = "textbook"
+method = "docs/methods/element_views.md#element_to_coaxial_disk"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["element_to_sphere"]
+kind = "textbook"
+method = "docs/methods/element_views.md#element_to_sphere"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["element_to_parallel_rectangle_offset"]
+kind = "textbook"
+method = "docs/methods/element_views.md#element_to_parallel_rectangle_offset"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["element_to_perpendicular_rectangle_offset"]
+kind = "textbook"
+method = "docs/methods/element_views.md#element_to_perpendicular_rectangle_offset"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["element_to_parallel_disk_offset"]
+kind = "textbook"
+method = "docs/methods/element_views.md#element_to_parallel_disk_offset"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["element_to_parallel_annulus_offset"]
+kind = "textbook"
+method = "docs/methods/element_views.md#element_to_parallel_annulus_offset"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["parallel_rectangles_offset"]
+kind = "textbook"
+method = "docs/methods/offset_rectangles.md#parallel_rectangles_offset"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["perpendicular_rectangles_offset"]
+kind = "textbook"
+method = "docs/methods/offset_rectangles.md#perpendicular_rectangles_offset"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["parallel_rectangles_offset_u"]
+kind = "same-as"
+of = "parallel_rectangles_offset"
+
+["parallel_rectangles_offset_propagate"]
+kind = "same-as"
+of = "parallel_rectangles_offset"
+
+["perpendicular_rectangles_offset_u"]
+kind = "same-as"
+of = "perpendicular_rectangles_offset"
+
+["perpendicular_rectangles_offset_propagate"]
+kind = "same-as"
+of = "perpendicular_rectangles_offset"
+
+["polygon_work_len"]
+kind = "definition"
+method = "docs/methods/polygon.md#polygon_work_len"
+
+["polygon_view_factor"]
+kind = "algorithm"
+method = "docs/methods/polygon.md#polygon_view_factor"
+refs = [{ work = "polygon_request_nd", locator = "missing", read = "none", role = "algorithm" }]
+note = "The spec says read: via and names the request text for this function; that text is not a publication, so it is a work here with read none."
+
+["parallel_rectangles"]
+kind = "textbook"
+method = "docs/methods/rectangle_pairs.md#parallel_rectangles"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["perpendicular_rectangles"]
+kind = "textbook"
+method = "docs/methods/rectangle_pairs.md#perpendicular_rectangles"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["reciprocity"]
+kind = "definition"
+method = "docs/methods/relations.md#reciprocity"
+
+["summation_remainder"]
+kind = "definition"
+method = "docs/methods/relations.md#summation_remainder"
+
+["two_surface_exchange"]
+kind = "textbook"
+method = "docs/methods/relations.md#two_surface_exchange"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }]
+
+["reradiating_exchange"]
+kind = "textbook"
+method = "docs/methods/relations.md#reradiating_exchange"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }]
+
+["shielded_plates_exchange"]
+kind = "textbook"
+method = "docs/methods/relations.md#shielded_plates_exchange"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }]
+
+["gray_enclosure_heat_flows"]
+kind = "textbook"
+method = "docs/methods/relations.md#gray_enclosure_heat_flows"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "algorithm" }]
+
+["shielded_plates_exchange_u"]
+kind = "same-as"
+of = "shielded_plates_exchange"
+
+["shielded_plates_exchange_propagate"]
+kind = "same-as"
+of = "shielded_plates_exchange"
+
+["sphere_to_coaxial_disk"]
+kind = "textbook"
+method = "docs/methods/sphere_views.md#sphere_to_coaxial_disk"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["sphere_to_rectangle_corner"]
+kind = "textbook"
+method = "docs/methods/sphere_views.md#sphere_to_rectangle_corner"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["concentric_spheres"]
+kind = "textbook"
+method = "docs/methods/sphere_views.md#concentric_spheres"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["sphere_to_parallel_rectangle_offset"]
+kind = "textbook"
+method = "docs/methods/sphere_views.md#sphere_to_parallel_rectangle_offset"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["sphere_to_coaxial_annulus"]
+kind = "textbook"
+method = "docs/methods/sphere_views.md#sphere_to_coaxial_annulus"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["sphere_to_triangle"]
+kind = "textbook"
+method = "docs/methods/sphere_views.md#sphere_to_triangle"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["crossed_strings"]
+kind = "textbook"
+method = "docs/methods/strips_2d.md#crossed_strings"
+refs = [{ work = "hottel_nd", locator = "missing", read = "none", role = "algorithm" }, { work = "siegel_nd", locator = "missing", read = "none", role = "formula" }]
+
+["parallel_strips"]
+kind = "textbook"
+method = "docs/methods/strips_2d.md#parallel_strips"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["strips_common_edge"]
+kind = "textbook"
+method = "docs/methods/strips_2d.md#strips_common_edge"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["parallel_strips_offset"]
+kind = "textbook"
+method = "docs/methods/strips_2d.md#parallel_strips_offset"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["parallel_cylinders"]
+kind = "textbook"
+method = "docs/methods/tubes_2d.md#parallel_cylinders"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["concentric_cylinders"]
+kind = "textbook"
+method = "docs/methods/tubes_2d.md#concentric_cylinders"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["plane_to_tube_row"]
+kind = "textbook"
+method = "docs/methods/tubes_2d.md#plane_to_tube_row"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["strip_to_cylinder"]
+kind = "textbook"
+method = "docs/methods/tubes_2d.md#strip_to_cylinder"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["parallel_cylinders_unequal"]
+kind = "textbook"
+method = "docs/methods/tubes_2d.md#parallel_cylinders_unequal"
+refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured-accessors"
