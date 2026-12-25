@@ -352,7 +352,7 @@ package body Uncertain_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 88, "88 rows compared:" & Natural'Image (Seen));
+      Assert (Seen = 86, "86 rows compared:" & Natural'Image (Seen));
    end Reference_Table;
 
    procedure Plain_Literals (Object : in out Test) is

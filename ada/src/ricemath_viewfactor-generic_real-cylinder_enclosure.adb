@@ -98,8 +98,10 @@ is
    function Cylinder_Side_To_Self (R, H : Measured) return Uncertain_Result
    is (Uncertain_View (R, H, Side_Self));
    --  Plain coaxial parts: Which 1 = F21, 2 = r * F21, 3 = F22, 4 = end.
-   function Coaxial (R_Inner, R_Outer, L : Real; Which : Positive) return Result;
-   function Coaxial (R_Inner, R_Outer, L : Real; Which : Positive) return Result
+   function Coaxial
+     (R_Inner, R_Outer, L : Real; Which : Positive) return Result;
+   function Coaxial
+     (R_Inner, R_Outer, L : Real; Which : Positive) return Result
    is
       Checks : constant Result :=
         Check_Positive ("r_inner", R_Inner)
