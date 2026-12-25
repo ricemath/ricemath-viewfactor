@@ -360,6 +360,66 @@ special!(
     gray_enclosure_heat_flows_f32
 );
 
+/// The C input names of `polygon_view_factor` (positions as in the C interface).
+const POLYGON_INPUTS: [&str; 10] = [
+    "a",
+    "a_len",
+    "b",
+    "b_len",
+    "work",
+    "work_len",
+    "flat_tol",
+    "rel_tol",
+    "max_depth",
+    "max_leaves",
+];
+
+/// The points of a polygon: a sequence of three-coordinate points.
+fn polygon_points<T: Real>(obj: &Bound<'_, PyAny>) -> PyResult<Vec<[T; 3]>> {
+    obj.try_iter()?.map(|p| point::<T>(&p?)).collect()
+}
+
+/// The view factor between two flat polygons: `(f_ab, f_ba, area_a, area_b, error_estimate)`.
+fn polygon<T: Real>(
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+    options: [Option<T>; 2],
+    limits: [u32; 2],
+) -> PyResult<(T, T, T, T, T)> {
+    let py = a.py();
+    let (a, b) = (polygon_points::<T>(a)?, polygon_points::<T>(b)?);
+    let mut o = ricemath_viewfactor::polygon::PolygonOptions::<T>::default();
+    o.flat_tol = options[0].unwrap_or(o.flat_tol);
+    o.rel_tol = options[1].unwrap_or(o.rel_tol);
+    (o.max_depth, o.max_leaves) = (limits[0], limits[1]);
+    allow_threads(py, || {
+        let mut work = vec![[T::from_f64(0.0); 3]; ricemath_viewfactor::polygon::polygon_work_len(a.len(), b.len())];
+        ricemath_viewfactor::polygon::polygon_view_factor(&a, &b, &mut work, &o)
+    })
+    .map(|r| (r.f_ab, r.f_ba, r.area_a, r.area_b, r.error_estimate))
+    .map_err(|e| raise(py, &e, &POLYGON_INPUTS))
+}
+
+macro_rules! polygon_fn {
+    ($t:ty, $name:ident) => {
+        /// View factor between two flat polygons by contour integration.
+        #[pyfunction]
+        #[pyo3(signature = (a, b, flat_tol=None, rel_tol=None, max_depth=40, max_leaves=2048))]
+        fn $name(
+            a: &Bound<'_, PyAny>,
+            b: &Bound<'_, PyAny>,
+            flat_tol: Option<$t>,
+            rel_tol: Option<$t>,
+            max_depth: u32,
+            max_leaves: u32,
+        ) -> PyResult<($t, $t, $t, $t, $t)> {
+            polygon::<$t>(a, b, [flat_tol, rel_tol], [max_depth, max_leaves])
+        }
+    };
+}
+polygon_fn!(f64, polygon_view_factor);
+polygon_fn!(f32, polygon_view_factor_f32);
+
 /// Add the forms of `special!` to the module.
 fn add_special(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(parallel_rectangles_offset, m)?)?;
@@ -373,5 +433,7 @@ fn add_special(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(sphere_to_triangle, m)?)?;
     m.add_function(wrap_pyfunction!(sphere_to_triangle_f32, m)?)?;
     m.add_function(wrap_pyfunction!(gray_enclosure_heat_flows, m)?)?;
-    m.add_function(wrap_pyfunction!(gray_enclosure_heat_flows_f32, m)?)
+    m.add_function(wrap_pyfunction!(gray_enclosure_heat_flows_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(polygon_view_factor, m)?)?;
+    m.add_function(wrap_pyfunction!(polygon_view_factor_f32, m)?)
 }
