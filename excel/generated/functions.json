@@ -2480,6 +2480,41 @@
       }
     },
     {
+      "id": "PERPENDICULAR_RECTANGLES_OFFSET_U",
+      "name": "PERPENDICULAR_RECTANGLES_OFFSET_U",
+      "description": "View factor between offset perpendicular rectangles with parallel edges. With standard deviations: one row, value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Range read row by row: x0,x1,y0,y1 in one length unit; finite, x0<x1, y0<y1. x0>=0; r2 x denotes z.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r2",
+          "description": "Range read row by row: x0,x1,y0,y1 in one length unit; finite, x0<x1, y0<y1. x0>=0; r2 x denotes z.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r1_std_dev",
+          "description": "Standard deviation of r1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r2_std_dev",
+          "description": "Standard deviation of r2, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "PARALLEL_RECTANGLES_U",
       "name": "PARALLEL_RECTANGLES_U",
       "description": "View factor between equal directly opposed parallel rectangles. With standard deviations: one row, value, std_dev, note.",
