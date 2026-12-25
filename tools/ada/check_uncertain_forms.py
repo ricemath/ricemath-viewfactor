@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Print each C function that has an uncertainty form but none in the Ada specifications.
 
 Usage: check_uncertain_forms.py [--header PATH_OR_DIR] [--ada DIR]
@@ -22,7 +21,8 @@ ADA_FORM = re.compile(
 )
 
 
-def c_names(path: pathlib.Path) -> set:
+def c_names(path: pathlib.Path) -> set[str]:
+    """Names of the C functions that have an uncertainty form."""
     files = sorted(path.glob("*.h")) if path.is_dir() else [path]
     names = set()
     for f in files:
@@ -30,7 +30,8 @@ def c_names(path: pathlib.Path) -> set:
     return names
 
 
-def ada_names(path: pathlib.Path) -> set:
+def ada_names(path: pathlib.Path) -> set[str]:
+    """Lower-case names of the Ada functions that return Uncertain_Result."""
     names = set()
     for f in sorted(path.rglob("*.ads")):
         text = re.sub(r"--[^\n]*", "", f.read_text(encoding="utf-8"))
@@ -38,11 +39,13 @@ def ada_names(path: pathlib.Path) -> set:
     return names
 
 
-def missing(header: pathlib.Path, ada: pathlib.Path) -> list:
+def missing(header: pathlib.Path, ada: pathlib.Path) -> list[str]:
+    """C functions with no Ada uncertainty form, in name order."""
     return sorted(c_names(header) - ada_names(ada))
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
+    """Print the missing function names; return the exit status."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--header", default=str(ROOT / "capi" / "include"))
     p.add_argument("--ada", default=str(ROOT / "ada"))
