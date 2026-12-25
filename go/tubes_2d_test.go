@@ -44,12 +44,14 @@ func TestParallelCylindersUnequalEqualRadiiAndReciprocity(t *testing.T) {
 	check(t, errorMatches(e, "NoValue"), e)
 }
 
-// Given public Rust modules, when their top-level functions are read, then the Go map has exactly the same 47 names.
+// Given public Rust modules, when their top-level functions are read, then the Go map has exactly the same 45 names.
 // pendingGo lists the Rust functions with no Go function yet. The Go row for uncertain numbers
 // empties this list. A name in it must have no Go function and must still be in Rust.
 var pendingGo = []string{
 	"parallel_rectangles_offset_u",
 	"parallel_rectangles_offset_propagate",
+	"perpendicular_rectangles_offset_u",
+	"perpendicular_rectangles_offset_propagate",
 	"shielded_plates_exchange_u",
 	"shielded_plates_exchange_propagate",
 }
@@ -112,10 +114,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"plane_to_tube_row":                         PlaneToTubeRow[float64],
 		"strip_to_cylinder":                         StripToCylinder[float64],
 		"parallel_cylinders_unequal":                ParallelCylindersUnequal[float64],
-		"perpendicular_rectangles_offset_u":         PerpendicularRectanglesOffsetU[float64],
-		"perpendicular_rectangles_offset_propagate": PerpendicularRectanglesOffsetPropagate[float64],
 	}
-	check(t, len(ports) == 47, len(ports))
+	check(t, len(ports) == 45, len(ports))
 	pending := pendingMap(t, ports)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`)
 	for _, module := range []string{"cylinder_enclosure", "disk_pairs", "element_views", "offset_rectangles", "rectangle_pairs", "relations", "sphere_views", "strips_2d", "tubes_2d"} {

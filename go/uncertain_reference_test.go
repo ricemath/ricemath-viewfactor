@@ -92,6 +92,13 @@ var uncertainEntries = map[string]entry{
 			return SphereToParallelRectangleOffsetU(m[0], m[1], m[2], m[3], m[4])
 		},
 	},
+	"perpendicular_rectangles_offset": {
+		plain: perpendicularOffsetPlain[float64],
+		prop:  PerpendicularRectanglesOffsetPropagate[float64],
+		u: func(m []meas) (res, error) {
+			return PerpendicularRectanglesOffsetU(MeasuredRect[float64]{m[0], m[1], m[2], m[3]}, MeasuredRect[float64]{m[4], m[5], m[6], m[7]})
+		},
+	},
 	"parallel_rectangles_offset": {
 		plain: parallelRectanglesOffsetPlain[float64],
 		prop:  ParallelRectanglesOffsetPropagate[float64],
