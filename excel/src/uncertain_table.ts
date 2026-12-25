@@ -22,6 +22,7 @@ export const uncertainTable: readonly (readonly [string, string, string])[] = [
   ["ELEMENT_TO_PARALLEL_DISK_OFFSET_U", "elementToParallelDiskOffset", "mmm"],
   ["ELEMENT_TO_PARALLEL_ANNULUS_OFFSET_U", "elementToParallelAnnulusOffset", "mmmm"],
   ["PARALLEL_RECTANGLES_OFFSET_U", "parallelRectanglesOffset", "llm"],
+  ["PERPENDICULAR_RECTANGLES_OFFSET_U", "perpendicularRectanglesOffset", "ll"],
   ["PARALLEL_RECTANGLES_U", "parallelRectangles", "mmm"],
   ["PERPENDICULAR_RECTANGLES_U", "perpendicularRectangles", "mmm"],
   ["RECIPROCITY_U", "reciprocity", "mmm"],

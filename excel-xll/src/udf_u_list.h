@@ -21,6 +21,7 @@ UDFU(element_to_perpendicular_rectangle_offset, ELEMENT_TO_PERPENDICULAR_RECTANG
 UDFU(element_to_parallel_disk_offset, ELEMENT_TO_PARALLEL_DISK_OFFSET_U, BBBBBB, M3, "element to parallel disk offset with standard deviations. Inputs, then one std_dev for each input. Result: value, std_dev, note.")
 UDFU(element_to_parallel_annulus_offset, ELEMENT_TO_PARALLEL_ANNULUS_OFFSET_U, BBBBBBBB, M4, "element to parallel annulus offset with standard deviations. Inputs, then one std_dev for each input. Result: value, std_dev, note.")
 UDFU(parallel_rectangles_offset, PARALLEL_RECTANGLES_OFFSET_U, QQBQQB, LLM, "parallel rectangles offset with standard deviations. Inputs, then one std_dev for each input. Result: value, std_dev, note.")
+UDFU(perpendicular_rectangles_offset, PERPENDICULAR_RECTANGLES_OFFSET_U, QQQQ, M2, "perpendicular rectangles offset with standard deviations. Inputs, then one std_dev for each input. Result: value, std_dev, note.")
 UDFU(parallel_rectangles, PARALLEL_RECTANGLES_U, BBBBBB, M3, "parallel rectangles with standard deviations. Inputs, then one std_dev for each input. Result: value, std_dev, note.")
 UDFU(perpendicular_rectangles, PERPENDICULAR_RECTANGLES_U, BBBBBB, M3, "perpendicular rectangles with standard deviations. Inputs, then one std_dev for each input. Result: value, std_dev, note.")
 UDFU(reciprocity, RECIPROCITY_U, BBBBBB, M3, "reciprocity with standard deviations. Inputs, then one std_dev for each input. Result: value, std_dev, note.")
