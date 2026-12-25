@@ -92,7 +92,7 @@ is
    is (Chain (Fn.Log (A.V), A, One / A.V));
 
    function Hypot (A, B : Dual) return Dual is
-      H : constant Real := Fn.Hypot (A.V, B.V);
+      H : constant Real := Hypot (A.V, B.V);
       R : Dual := (V => H, G => [others => Zero]);
    begin
       for I in R.G'Range loop
