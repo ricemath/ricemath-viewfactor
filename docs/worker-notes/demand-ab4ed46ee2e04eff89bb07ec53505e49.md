@@ -2,3 +2,4 @@ Start: read AGENTS.md, run check tool, see remaining Ada forms.
 Plan: add Dual-based Uncertain forms per module (strips first), build with gprbuild, then tests. 18 missing from tools/ada/check_uncertain_forms.py
 strips_2d done (3 forms), committed. next rectangle_pairs, offset_rects, element_views, sphere_views, cylinders, relations
 rectangle_pairs done
+sphere_views done (4)
