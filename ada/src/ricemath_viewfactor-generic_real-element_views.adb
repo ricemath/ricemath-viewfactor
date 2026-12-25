@@ -239,7 +239,11 @@ is
       begin
          return
            Du.Propagate
-             (Plain, T / (Du.Const (One) + T), M, [1 .. 2 => (Zero, Max)], "r,h");
+             (Plain,
+              T / (Du.Const (One) + T),
+              M,
+              [1 .. 2 => (Zero, Max)],
+              "r,h");
       end;
    end Element_To_Coaxial_Disk;
 
@@ -269,8 +273,11 @@ is
               - Signed_Corner_D (A1, B0, Cc)
               + Signed_Corner_D (A0, B0, Cc),
               M,
-              [(-Max, X1.Value), (X0.Value, Max), (-Max, Y1.Value),
-               (Y0.Value, Max), (Zero, Max)],
+              [(-Max, X1.Value),
+               (X0.Value, Max),
+               (-Max, Y1.Value),
+               (Y0.Value, Max),
+               (Zero, Max)],
               "x0,x1,y0,y1,c");
       end;
    end Element_To_Parallel_Rectangle_Offset;
@@ -281,7 +288,8 @@ is
       A  : constant Du.Dual := Q - R * R;
       Dm : constant Du.Dual := R - E;
       Sp : constant Du.Dual := R + E;
-      S  : constant Du.Dual := Du.Sqrt (H * H + Dm * Dm) * Du.Sqrt (H * H + Sp * Sp);
+      S  : constant Du.Dual :=
+        Du.Sqrt (H * H + Dm * Dm) * Du.Sqrt (H * H + Sp * Sp);
    begin
       return
         (if A.V >= Zero
@@ -330,7 +338,9 @@ is
               Disk_Offset_D (Du.Var (R_Outer.Value, 2), Hh, Ee)
               - Disk_Offset_D (Du.Var (R_Inner.Value, 1), Hh, Ee),
               M,
-              [(Zero, R_Outer.Value), (R_Inner.Value, Max), (Zero, Max),
+              [(Zero, R_Outer.Value),
+               (R_Inner.Value, Max),
+               (Zero, Max),
                (Zero, Max)],
               "r_inner,r_outer,h,e");
       end;

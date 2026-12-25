@@ -1,6 +1,8 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because these formulas use IEEE floating-point arithmetic.
 
+with Ricemath_Viewfactor.Generic_Real.Duals;
+
 package body Ricemath_Viewfactor.Generic_Real.Strips_2D
   with SPARK_Mode => Off
 is
@@ -72,4 +74,27 @@ is
       Uncross := Hypot (S, H) + Hypot ((S + W2) - W1, H);
       return Finite_Value ((Cross - Uncross) / (Two * W1));
    end Parallel_Strips_Offset;
+
+   package Du is new Ricemath_Viewfactor.Generic_Real.Duals;
+   use type Du.Dual;
+
+   function Crossed_Strings
+     (Crossed, Uncrossed, W1 : Measured) return Uncertain_Result
+   is
+      M     : constant Du.Measured_Array := [Crossed, Uncrossed, W1];
+      Plain : constant Result :=
+        Crossed_Strings (Crossed.Value, Uncrossed.Value, W1.Value);
+   begin
+      if not Du.Can_Propagate (M, Plain) then
+         return Du.Early_Failure (M, Plain);
+      end if;
+      return
+        Du.Propagate
+          (Plain,
+           (Du.Var (Crossed.Value, 1) - Du.Var (Uncrossed.Value, 2))
+           / (Two * Du.Var (W1.Value, 3)),
+           M,
+           [1 .. 3 => (Zero, Max)],
+           "crossed,uncrossed,w1");
+   end Crossed_Strings;
 end Ricemath_Viewfactor.Generic_Real.Strips_2D;

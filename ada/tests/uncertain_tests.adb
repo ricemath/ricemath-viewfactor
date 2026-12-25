@@ -7,6 +7,9 @@ with Ricemath_Viewfactor.Generic_Real.Tubes_2D;
 with Ricemath_Viewfactor.Generic_Real.Cones;
 with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
 with Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
+with Ricemath_Viewfactor.Generic_Real.Element_Views;
+with Ricemath_Viewfactor.Generic_Real.Sphere_Views;
+with Ricemath_Viewfactor.Generic_Real.Strips_2D;
 
 package body Uncertain_Tests is
    package D renames Ricemath_Viewfactor.Double;
@@ -14,6 +17,9 @@ package body Uncertain_Tests is
    package Cones is new D.Cones;
    package Cyl is new D.Cylinder_Enclosure;
    package Disks is new D.Disk_Pairs;
+   package Elem is new D.Element_Views;
+   package Spheres is new D.Sphere_Views;
+   package Strips is new D.Strips_2D;
    use Ricemath_Viewfactor;
    Reference : constant String := "tests/data/uncertain_reference.tsv";
    type Numbers is array (1 .. D.Max_Inputs) of Long_Float;
@@ -114,6 +120,39 @@ package body Uncertain_Tests is
               Measure (V, U, 3),
               Measure (V, U, 4),
               Measure (V, U, 5));
+      elsif Name = "concentric_spheres" then
+         return
+           Spheres.Concentric_Spheres (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "crossed_strings" then
+         return
+           Strips.Crossed_Strings
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "element_to_parallel_rectangle" then
+         return
+           Elem.Element_To_Parallel_Rectangle
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "element_to_coaxial_disk" then
+         return
+           Elem.Element_To_Coaxial_Disk (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "element_to_parallel_rectangle_offset" then
+         return
+           Elem.Element_To_Parallel_Rectangle_Offset
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4),
+              Measure (V, U, 5));
+      elsif Name = "element_to_parallel_disk_offset" then
+         return
+           Elem.Element_To_Parallel_Disk_Offset
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "element_to_parallel_annulus_offset" then
+         return
+           Elem.Element_To_Parallel_Annulus_Offset
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4));
       end if;
       raise Program_Error with Name;
    end Run;
@@ -137,7 +176,14 @@ package body Uncertain_Tests is
         | "coaxial_disks"
         | "disk_to_coaxial_annulus"
         | "annulus_to_coaxial_disk"
-        | "annulus_to_coaxial_annulus");
+        | "annulus_to_coaxial_annulus"
+        | "concentric_spheres"
+        | "crossed_strings"
+        | "element_to_parallel_rectangle"
+        | "element_to_coaxial_disk"
+        | "element_to_parallel_rectangle_offset"
+        | "element_to_parallel_disk_offset"
+        | "element_to_parallel_annulus_offset");
 
    procedure Reference_Table (Object : in out Test) is
       pragma Unreferenced (Object);
@@ -175,7 +221,7 @@ package body Uncertain_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 36, "36 rows compared:" & Natural'Image (Seen));
+      Assert (Seen = 52, "52 rows compared:" & Natural'Image (Seen));
    end Reference_Table;
 
    procedure Plain_Literals (Object : in out Test) is
