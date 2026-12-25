@@ -1,8 +1,0 @@
-- start: plan = find C fns missing in matlab/, add polygon_view_factor + replay test, coverage test, docs, CHANGELOG line.
-- found: docs/matlab.md:78 still says polygon not offered; fixing. then run octave tests
-- octave coverage PASS; polygon test run; docs/matlab.md fixed
-- built capi + mex for octave test
-- run_tests: see /tmp/mt.log
-- added C-export row for polygon to docs/matlab.md (test_docs)
-- check_pages run; committing
-- last line: committed 1a56417d; stop
