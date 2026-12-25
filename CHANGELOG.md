@@ -6,6 +6,10 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 - MATLAB: `ricemath.viewfactor.polygon_view_factor(a, b, flat_tol, rel_tol, max_depth, max_leaves)` takes two 3-by-N point lists and gives `[f_ab; f_ba; area_a; area_b; error_estimate]`. Only double input is offered; the MATLAB coverage test (`matlab/tests/test_coverage.m`) fails when a C function has no MATLAB wrapper.
 
+## Ada tests use AUnit 26 (unreleased)
+
+- Ada tests: `ada/tests/alire.toml` asks for AUnit `^26.0.0`, because AUnit 27.0.0 crashes in its text reporter after the tests pass. The library's own manifest does not need AUnit.
+
 ## Ada uncertain forms (unreleased)
 
 - Ada: `Perpendicular_Rectangles_Offset` takes two `Measured_Rect` records and gives an `Uncertain_Result`; it was the last C function without an Ada form. The gate now runs a coverage test (`tests/ada_uncertainty_coverage.rs`) that fails when a function with an uncertainty form has none in `ada/`. The user page `docs/ada.md` names each function.
