@@ -43,7 +43,8 @@ is
       return R;
    end "-";
 
-   function "-" (A : Dual) return Dual is (Chain (-A.V, A, -One));
+   function "-" (A : Dual) return Dual
+   is (Chain (-A.V, A, -One));
 
    function "*" (A, B : Dual) return Dual is
       R : Dual := (V => A.V * B.V, G => [others => Zero]);
@@ -64,11 +65,16 @@ is
       return R;
    end "/";
 
-   function "+" (A : Dual; B : Real) return Dual is (A + Const (B));
-   function "-" (A : Dual; B : Real) return Dual is (A - Const (B));
-   function "-" (A : Real; B : Dual) return Dual is (Const (A) - B);
-   function "*" (A : Real; B : Dual) return Dual is (Chain (A * B.V, B, A));
-   function "/" (A : Dual; B : Real) return Dual is (Chain (A.V / B, A, One / B));
+   function "+" (A : Dual; B : Real) return Dual
+   is (A + Const (B));
+   function "-" (A : Dual; B : Real) return Dual
+   is (A - Const (B));
+   function "-" (A : Real; B : Dual) return Dual
+   is (Const (A) - B);
+   function "*" (A : Real; B : Dual) return Dual
+   is (Chain (A * B.V, B, A));
+   function "/" (A : Dual; B : Real) return Dual
+   is (Chain (A.V / B, A, One / B));
 
    function Sqrt (A : Dual) return Dual is
       S : constant Real := Fn.Sqrt (A.V);
@@ -101,6 +107,7 @@ is
       return (Two * (X2 * X2)) / (((O + X1 * X1) + X2 * X2) + Root);
    end Disk;
 
+   function Std_Devs (X : Measured_Array) return Gradient_Array;
    function Std_Devs (X : Measured_Array) return Gradient_Array is
       U : Gradient_Array := [others => Zero];
    begin
@@ -159,10 +166,6 @@ is
       end loop;
       return
         Make_Uncertain
-          (Plain.Value,
-           X'Length,
-           F.G,
-           Std_Devs (X),
-           Names (First .. Stop));
+          (Plain.Value, X'Length, F.G, Std_Devs (X), Names (First .. Stop));
    end Propagate;
 end Ricemath_Viewfactor.Generic_Real.Duals;

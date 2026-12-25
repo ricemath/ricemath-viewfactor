@@ -4,10 +4,12 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;
 with Ricemath_Viewfactor.Double;
 with Ricemath_Viewfactor.Generic_Real.Tubes_2D;
+with Ricemath_Viewfactor.Generic_Real.Cones;
 
 package body Uncertain_Tests is
    package D renames Ricemath_Viewfactor.Double;
    package Tubes is new D.Tubes_2D;
+   package Cones is new D.Cones;
    use Ricemath_Viewfactor;
    Reference : constant String := "tests/data/uncertain_reference.tsv";
    type Numbers is array (1 .. D.Max_Inputs) of Long_Float;
@@ -55,6 +57,22 @@ package body Uncertain_Tests is
          return
            Tubes.Parallel_Cylinders_Unequal
              (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "cone_lateral_to_base" then
+         return Cones.Cone_Lateral_To_Base (Measure (V, U, 1));
+      elsif Name = "cone_lateral_to_lateral" then
+         return Cones.Cone_Lateral_To_Lateral (Measure (V, U, 1));
+      elsif Name = "frustum_end_to_lateral" then
+         return
+           Cones.Frustum_End_To_Lateral
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "frustum_lateral_to_end" then
+         return
+           Cones.Frustum_Lateral_To_End
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "frustum_lateral_to_lateral" then
+         return
+           Cones.Frustum_Lateral_To_Lateral
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
       end if;
       raise Program_Error with Name;
    end Run;
@@ -65,7 +83,12 @@ package body Uncertain_Tests is
         | "concentric_cylinders"
         | "plane_to_tube_row"
         | "strip_to_cylinder"
-        | "parallel_cylinders_unequal");
+        | "parallel_cylinders_unequal"
+        | "cone_lateral_to_base"
+        | "cone_lateral_to_lateral"
+        | "frustum_end_to_lateral"
+        | "frustum_lateral_to_end"
+        | "frustum_lateral_to_lateral");
 
    procedure Reference_Table (Object : in out Test) is
       pragma Unreferenced (Object);
@@ -103,7 +126,7 @@ package body Uncertain_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 10, "ten tube rows compared:" & Natural'Image (Seen));
+      Assert (Seen = 20, "twenty rows compared:" & Natural'Image (Seen));
    end Reference_Table;
 
    procedure Plain_Literals (Object : in out Test) is

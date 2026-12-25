@@ -97,7 +97,8 @@ is
    end Frustum_Lateral_To_Lateral;
 
    --  Derivatives come from Dual arithmetic on the closed forms.
-   function Cone_Lateral_To_Base (Half_Angle : Measured) return Uncertain_Result
+   function Cone_Lateral_To_Base
+     (Half_Angle : Measured) return Uncertain_Result
    is
       X     : constant Du.Measured_Array := [1 => Half_Angle];
       Plain : constant Result := Cone_Lateral_To_Base (Half_Angle.Value);
@@ -133,8 +134,7 @@ is
    end Cone_Lateral_To_Lateral;
 
    --  (F(end to lateral), (r_end + r_other) * slant) with derivatives.
-   procedure Parts
-     (E, Lateral : out Du.Dual; R_End, R_Other, H : Du.Dual);
+   procedure Parts (E, Lateral : out Du.Dual; R_End, R_Other, H : Du.Dual);
    procedure Parts (E, Lateral : out Du.Dual; R_End, R_Other, H : Du.Dual) is
       Dr : constant Du.Dual := R_End - R_Other;
    begin
@@ -176,7 +176,8 @@ is
       end if;
       Parts (E, L, Re, Du.Var (R_Other.Value, 2), Du.Var (H.Value, 3));
       return
-        Du.Propagate (Plain, Re * Re * E / L, X, Length_Limits, "r_end,r_other,h");
+        Du.Propagate
+          (Plain, Re * Re * E / L, X, Length_Limits, "r_end,r_other,h");
    end Frustum_Lateral_To_End;
 
    function Frustum_Lateral_To_Lateral

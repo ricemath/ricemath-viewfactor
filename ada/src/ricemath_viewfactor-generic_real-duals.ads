@@ -1,9 +1,10 @@
 --  Copyright (c) 2026 Kevin J. Rice
 --  SPARK is off because these formulas use IEEE floating-point arithmetic.
 
---  Forward-mode derivatives. A Dual holds a value and its partial derivatives
---  for up to Max_Inputs inputs. The uncertain forms write each closed form once
---  in Dual arithmetic and read the gradient from the result.
+--  Forward-mode derivatives. A Dual holds a value and its partial
+--  derivatives for up to Max_Inputs inputs. The uncertain forms write each
+--  closed form once in Dual arithmetic and read the gradient from the result.
+
 generic
 package Ricemath_Viewfactor.Generic_Real.Duals with SPARK_Mode => Off is
    type Dual is record
