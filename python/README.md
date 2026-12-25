@@ -139,6 +139,7 @@ The `_f32` form in each section has the same input limits and result meaning.
 - [`sphere_to_rectangle_corner`](#sphere_to_rectangle_corner): sphere to a rectangle, with a corner on the normal from the center.
 - [`sphere_to_parallel_rectangle_offset`](#sphere_to_parallel_rectangle_offset): sphere to a rectangle with offsets.
 - [`sphere_to_triangle`](#sphere_to_triangle): sphere to a triangle.
+- [`polygon_view_factor`](#polygon_view_factor): two flat polygons in any position.
 - [`concentric_spheres`](#concentric_spheres): outer sphere to inner sphere.
 
 **Long strips, cylinders and tubes (2D)**
@@ -1299,6 +1300,49 @@ Output:
 ```
 
 **Method:** It calculates the unsigned solid angle from the three vertex vectors and divides by four pi.
+
+### polygon_view_factor
+
+**In plain words:** How much of the radiation that leaves one flat polygon lands on another flat polygon, in any position? Give the corners of each polygon in order; the front side is the side from which the corners run counterclockwise.
+
+**Call:**
+
+`polygon_view_factor(a: Sequence[Sequence[float]], b: Sequence[Sequence[float]], flat_tol: float | None, rel_tol: float | None, max_depth: int, max_leaves: int) -> tuple[float, float, float, float, float]`
+
+`polygon_view_factor_f32(a: Sequence[Sequence[float]], b: Sequence[Sequence[float]], flat_tol: float | None, rel_tol: float | None, max_depth: int, max_leaves: int) -> tuple[float, float, float, float, float]`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | `Sequence[Sequence[float]]` | lengths | Corners [x, y, z] of the first polygon, in order. | At least 3 finite corners; flat; not on one line. |
+| `b` | `Sequence[Sequence[float]]` | lengths | Corners [x, y, z] of the second polygon, in order. | At least 3 finite corners; flat; not on one line. If it crosses the plane of the other polygon it must be convex. |
+| `flat_tol` | `float | None` | none | Largest distance of a corner from the plane, as a fraction of the largest corner distance. | Greater than 0. Default 1e-8 (1e-4 for f32). |
+| `rel_tol` | `float | None` | none | Target absolute error of the result. | Greater than 0. Default 1e-10 (1e-5 for f32). |
+| `max_depth` | `int` | none | Largest depth of the bisection of an interval. | 1 to 48. Default 40. |
+| `max_leaves` | `int` | none | Largest number of accepted intervals for each edge of the first polygon. | At least 1. Default 2048. |
+
+**Result:** `tuple[float, float, float, float, float]`: `F_ab`, `F_ba`, the area of `a`, the area of `b` and an error estimate. The view factors run from 0 to 1 with no unit. Areas use the square of the length unit.
+
+**Errors:** `InvalidInputError` (`ValueError`) when an input is not finite or does not meet the limits in the table. `NoValueError` (`ArithmeticError`) when a sum is not finite. `ValueError` means that a corner does not have exactly three coordinates; supply [x, y, z].
+
+**Example:** Lengths below are in metres.
+
+```python
+import pyrmathviewfactor as vf
+
+a = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]]
+b = [[0, 1, 1], [1, 1, 1], [1, 0, 1], [0, 0, 1]]
+print(f"{vf.polygon_view_factor(a, b)[0]:.6f}")
+```
+
+Output:
+
+```text
+0.199825
+```
+
+**Method:** It integrates around the edges of both polygons (Stokes' theorem) with an adaptive Gauss-Legendre rule. A polygon that crosses the plane of the other is cut at that plane.
 
 ### concentric_spheres
 

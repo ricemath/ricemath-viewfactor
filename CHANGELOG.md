@@ -5,6 +5,7 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 ## Polygons (unreleased)
 
 - New `polygon::polygon_view_factor`: the view factor between two flat polygons in any position, by contour integration, with `PolygonOptions` and `PolygonResult`. Present functions do not change. See [docs/expansion/polygon-contour-integral.md](docs/expansion/polygon-contour-integral.md).
+- `polygon_view_factor` and `polygon_view_factor_f32` are now in the C library and in Python (ctypes and pyo3). See [python/README.md](python/README.md).
 
 ## COBOL (unreleased)
 
