@@ -63,6 +63,7 @@ pub mod cylinder_enclosure;
 pub mod disk_pairs;
 pub mod element_views;
 pub mod offset_rectangles;
+pub mod polygon;
 pub mod rectangle_pairs;
 pub mod relations;
 pub mod sphere_views;

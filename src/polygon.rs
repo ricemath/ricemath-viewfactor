@@ -314,9 +314,9 @@ fn gl8<T: Float, F: Fn(T) -> T>(f: &F, lo: T, hi: T) -> (T, T) {
     for (x, w) in GL_X.iter().zip(GL_W.iter()) {
         let dx = hw * T::from_f64(*x);
         let w = T::from_f64(*w);
-        let v = f(mid + dx) + f(mid - dx);
-        sum = sum + w * v;
-        abs_sum = abs_sum + w * (f(mid + dx).abs() + f(mid - dx).abs());
+        let (fp, fm) = (f(mid + dx), f(mid - dx));
+        sum = sum + w * (fp + fm);
+        abs_sum = abs_sum + w * (fp.abs() + fm.abs());
     }
     (hw * sum, hw.abs() * abs_sum)
 }
@@ -463,10 +463,11 @@ fn zero_result<T: Float>(area_a: T, area_b: T) -> PolygonResult<T> {
 ///
 /// # Example
 ///
-/// Two unit squares at the distance 1 that face each other (the closed form of the crate gives
-/// the same, 0.19982):
+/// Two unit squares at the distance 1 that face each other (the closed form of the crate,
+/// `parallel_rectangles`, gives the same value):
 ///
 /// ```
+/// use ricemath_viewfactor::parallel_rectangles;
 /// use ricemath_viewfactor::polygon::{PolygonOptions, polygon_view_factor, polygon_work_len};
 ///
 /// let a = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]];
@@ -475,7 +476,7 @@ fn zero_result<T: Float>(area_a: T, area_b: T) -> PolygonResult<T> {
 /// let mut work = [[0.0; 3]; 10];
 /// assert!(work.len() >= polygon_work_len(4, 4));
 /// let r = polygon_view_factor(&a, &b, &mut work, &PolygonOptions::new()).unwrap();
-/// assert!((r.f_ab - 0.199_825).abs() < 1e-5);
+/// assert!((r.f_ab - parallel_rectangles(1.0, 1.0, 1.0).unwrap()).abs() < 1e-8);
 /// ```
 pub fn polygon_view_factor<T: Float>(
     a: &[[T; 3]],
@@ -584,6 +585,7 @@ mod tests {
         let b = [[0.0, 0.0, 1.0], [0.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 0.0, 1.0]];
         let mut w = [[0.0; 3]; 10];
         let r = polygon_view_factor(&a, &b, &mut w, &PolygonOptions::new());
-        assert!(r.is_ok_and(|r| (r.f_ab - 0.199_825_2).abs() < 1e-5));
+        let want = crate::rectangle_pairs::parallel_rectangles(1.0_f64, 1.0, 1.0);
+        assert!(r.is_ok_and(|r| want.is_ok_and(|w| (r.f_ab - w).abs() < 1e-8)));
     }
 }
