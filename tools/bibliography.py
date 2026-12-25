@@ -382,6 +382,7 @@ def main(argv: list[str]) -> int:
     if not errs:
         for path, text in expected_files(root).items():
             if args.write:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
             elif not path.is_file() or path.read_text(encoding="utf-8") != text:
                 errs.append(f"{path.relative_to(root)}: differs from the --write output; run python3 -I tools/bibliography.py --write")
