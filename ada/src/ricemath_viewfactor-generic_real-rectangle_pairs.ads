@@ -16,4 +16,9 @@ is
    --  One unit; dimensionless F. Invalid_Input: finite w,h,l>0, in order.
    --  No_Value: nonfinite arithmetic.
    function Perpendicular_Rectangles (W, H, L : Real) return Result;
+
+   --  Uncertain forms: one Measured for each input, in the plain order.
+   function Parallel_Rectangles (A, B, C : Measured) return Uncertain_Result;
+   function Perpendicular_Rectangles
+     (W, H, L : Measured) return Uncertain_Result;
 end Ricemath_Viewfactor.Generic_Real.Rectangle_Pairs;
