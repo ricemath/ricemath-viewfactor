@@ -117,6 +117,11 @@ subroutine call_u(name, v, s, c, shields, o, code, detail, known)
   case ('element_to_parallel_annulus_offset')
     code = rm_viewfactor_element_to_parallel_annulus_offset(measured(v(1), s(1)), measured(v(2), &
         s(2)), measured(v(3), s(3)), measured(v(4), s(4)), o, detail, c)
+  case ('perpendicular_rectangles_offset')
+    code = rm_viewfactor_perpendicular_rectangles_offset(measured_rect(measured(v(1), s(1)), &
+        measured(v(2), s(2)), measured(v(3), s(3)), measured(v(4), s(4))), &
+        measured_rect(measured(v(5), s(5)), measured(v(6), s(6)), measured(v(7), s(7)), &
+        measured(v(8), s(8))), o, detail, c)
   case ('two_surface_exchange')
     code = rm_viewfactor_two_surface_exchange(measured(v(1), s(1)), measured(v(2), s(2)), &
         measured(v(3), s(3)), measured(v(4), s(4)), measured(v(5), s(5)), o, detail, c)
