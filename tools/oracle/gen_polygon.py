@@ -92,26 +92,26 @@ def rows() -> list[str]:
         for w, h, c in ((1, 1, 1), (2, 1, 0.5), (1, 3, 2), (0.25, 0.5, 4)):
             w, h, c = mp.mpf(w), mp.mpf(h), mp.mpf(c)
             v = FORMULAS["o_parallel_rectangles"](w, h, c)
-            add("parallel", "1e-8", rect_xy(0, w, 0, h, 0, True), rect_xy(0, w, 0, h, c, False), v)
-            add("parallel_rotated", "1e-8", rotate(rect_xy(0, w, 0, h, 0, True), [3, -2, 5]),
+            add("parallel", "1e-12", rect_xy(0, w, 0, h, 0, True), rect_xy(0, w, 0, h, c, False), v)
+            add("parallel_rotated", "1e-12", rotate(rect_xy(0, w, 0, h, 0, True), [3, -2, 5]),
                 rotate(rect_xy(0, w, 0, h, c, False), [3, -2, 5]), v)
         for w, h, el in ((1, 1, 1), (2, 1, 1), (0.5, 3, 2)):
             w, h, el = mp.mpf(w), mp.mpf(h), mp.mpf(el)
             a = rect_xy(0, w, 0, el, 0, True)
             b = [[0, 0, 0], [0, el, 0], [0, el, h], [0, 0, h]]
             v = FORMULAS["o_perpendicular_rectangles"](w, h, el)
-            add("perpendicular", "1e-8", a, b, v)
+            add("perpendicular", "1e-12", a, b, v)
             # b reaches below the plane of a, a reaches behind the plane of b: both are cut.
             b_low = [[0, 0, -one], [0, el, -one], [0, el, h], [0, 0, h]]
-            add("cut_b", "1e-8", a, b_low, v)
+            add("cut_b", "1e-12", a, b_low, v)
             a_back = rect_xy(-one, w, 0, el, 0, True)
-            add("cut_a", "1e-8", a_back, b, v * w / (w + one))
+            add("cut_a", "1e-12", a_back, b, v * w / (w + one))
         for off in ((0.5, 0.25), (-1.0, 0.75)):
             ox, oy = mp.mpf(off[0]), mp.mpf(off[1])
             r1 = (mp.mpf(0), one, mp.mpf(0), two)
             r2 = (ox, ox + two, oy, oy + one)
             v = FORMULAS["corner_sum"](r1, r2, one)[0]
-            add("parallel_offset", "1e-8", rect_xy(*r1, 0, True), rect_xy(*r2, one, False), v)
+            add("parallel_offset", "1e-12", rect_xy(*r1, 0, True), rect_xy(*r2, one, False), v)
         for n, r, h in ((64, 1, 1), (64, 1, 2)):
             v = FORMULAS["o_coaxial_disks"](mp.mpf(r), mp.mpf(r), mp.mpf(h))
             add("disk64", "2e-3", regular(n, mp.mpf(r), 0, True), regular(n, mp.mpf(r), mp.mpf(h), False), v)
@@ -121,7 +121,7 @@ def rows() -> list[str]:
                    [mp.mpf("0.6"), mp.mpf("1.2"), mp.mpf("1.8")]]
             if (lambda p, q, r: ((q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0])))(*tri) > 0:
                 tri = tri[::-1]  # the front of b faces down towards a
-            add("skew_triangle", "1e-8", sq, tri, contour_s(sq, tri))
+            add("skew_triangle", "1e-12", sq, tri, contour_s(sq, tri))
     return out
 
 

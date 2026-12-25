@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Polygons (unreleased)
+
+- New `polygon::polygon_view_factor`: the view factor between two flat polygons in any position, by contour integration, with `PolygonOptions` and `PolygonResult`. Present functions do not change. See [docs/expansion/polygon-contour-integral.md](docs/expansion/polygon-contour-integral.md).
+
 ## COBOL (unreleased)
 
 - The COBOL page shows how to call `perpendicular_rectangles_offset`, `sphere_to_triangle` and `gray_enclosure_heat_flows`, with an example and its output. The test program replays the rows of `tests/data` for them. See [cobol/README.md](cobol/README.md).
