@@ -85,7 +85,7 @@ def rows() -> list[str]:
     out = []
 
     def add(case: str, tol: str, a: list[list[Num]], b: list[list[Num]], v: Num) -> None:
-        out.append("\t".join([case, tol, poly(a), poly(b), repr(float(v)), mp.nstr(v, 30)]))
+        out.append("\t".join(["polygon_view_factor", case, tol, poly(a), poly(b), repr(float(v)), mp.nstr(v, 30)]))
 
     one, two, half = mp.mpf(1), mp.mpf(2), mp.mpf("0.5")
     with mp.workdps(40):
@@ -133,7 +133,7 @@ if __name__ == "__main__":
     header = [
         "# generator: tools/oracle/gen_fixtures.py 1.0 (polygon, by gen_polygon.py); " + stamp,
         "# O: closed forms of formulas.py at 40 digits; S: nested mpmath integral of the contour form",
-        "case\ttol\tpoly_a\tpoly_b\tf_ab\tf_ab_dec",
+        "function\tcase\ttol\tpoly_a\tpoly_b\tf_ab\tf_ab_dec",
     ]
     pathlib.Path("tests/fixtures/polygon.tsv").write_text(
         "\n".join(header + rows()) + "\n", encoding="utf-8"
