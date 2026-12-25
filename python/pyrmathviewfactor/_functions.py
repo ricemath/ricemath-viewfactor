@@ -72,7 +72,7 @@ def polygon(native: Callable, typ: type[ct.c_float] | type[ct.c_double]) -> Call
         a, b, flat_tol, rel_tol, max_depth, max_leaves = bound.args
         for name, value in (("max_depth", max_depth), ("max_leaves", max_leaves)):
             if not 0 <= operator.index(value) <= 0xFFFFFFFF:
-                message = f"{name} must fit uint32"
+                message = "number too large to fit in target type"
                 raise OverflowError(message)
         flat = [list(chain.from_iterable(poly)) for poly in (a, b)]
         if any(len(p) != 3 for poly in (a, b) for p in poly):
