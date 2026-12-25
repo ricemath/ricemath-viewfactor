@@ -416,10 +416,16 @@ fn grad_perpendicular_rectangles_offset(x: &[f64; 8], value: f64) -> [f64; 8] {
                     } else {
                         (xi / r, zk / r)
                     };
-                    g[i] += sign * hr * rx;
-                    g[2 + j] -= sign * hd;
-                    g[4 + k] += sign * hr * rz;
-                    g[6 + m] += sign * hd;
+                    for (idx, add) in [
+                        (i, sign * hr * rx),
+                        (2 + j, -sign * hd),
+                        (4 + k, sign * hr * rz),
+                        (6 + m, sign * hd),
+                    ] {
+                        if let Some(slot) = g.get_mut(idx) {
+                            *slot += add;
+                        }
+                    }
                 }
             }
         }
