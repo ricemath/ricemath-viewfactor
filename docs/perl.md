@@ -8,27 +8,24 @@ The Perl module is `Math::RiceMath::Viewfactor`. It calls the Rust core through 
 
 ## Install
 
-`cpanm` installs the C library through Alien::RiceMath, a runtime prerequisite of the Perl module. You can use your own C library by setting `RICEMATH_VIEWFACTOR_LIB` to its full path.
-
-Install the Perl module from CPAN:
-
-```sh
-cpanm Math::RiceMath::Viewfactor
-```
-
-See the [module page on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Viewfactor).
-
-Use Perl 5.20 or newer on Linux or macOS. The module needs FFI::Platypus 2.00 or newer and Alien::RiceMath.
-
-To build from source, clone the repository and run these commands from its root on Linux:
+Until then, build it from the source. The module is not on CPAN yet. From a copy of this repository, on Linux:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-viewfactor.git
 cd ricemath-viewfactor
 cargo build --release -p ricemath-viewfactor-capi
 export RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so"
-perl -Iperl/lib perl/examples/example.pl
+export PERL5LIB="$PWD/perl/lib"
+perl perl/examples/example.pl
 ```
+
+When the package is on CPAN, this command installs it. `cpanm` installs the C library through Alien::RiceMath, a runtime prerequisite of the Perl module. You can use your own C library by setting `RICEMATH_VIEWFACTOR_LIB` to its full path.
+
+```sh
+cpanm Math::RiceMath::Viewfactor
+```
+
+Use Perl 5.20 or newer on Linux or macOS. The module needs FFI::Platypus 2.00 or newer and Alien::RiceMath.
 
 - On macOS, use `target/release/libricemath_viewfactor_capi.dylib` instead.
 - Set `RICEMATH_VIEWFACTOR_LIB` to an absolute path before you load the module. Without it, the loader checks Alien::RiceMath, shared distribution files, FFI::CheckLib, system paths and the release library next to the source tree, in that order.
@@ -1571,7 +1568,7 @@ Checks on the Perl side (the number of arguments, array references, the length o
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json) covers 26 functions of the Rust core, not all functions. It compares each function with 1,063 reference rows for each precision: 765 values and 298 error cases. The reference values are closed forms that the Python library mpmath calculates with 70 digits. A result passes when `|y - o| <= 16 * eps * scale`, where `y` is the result, `o` is the reference value and `eps` is the size of one step of the number type. The `scale` term accounts for cancellation, so the bound is not a relative error for all inputs. The Perl module adds no arithmetic: the results have the same bits as the C library and the Rust core.
+The [validation report](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json) covers the functions of the Rust core that have reference rows, not all functions. The 26 functions of the first release have 1,063 reference rows for each precision: 765 values and 298 error cases; the later functions have their own rows in the report. The reference values are closed forms that the Python library mpmath calculates with 70 digits. A result passes when `|y - o| <= 16 * eps * scale`, where `y` is the result, `o` is the reference value and `eps` is the size of one step of the number type. The `scale` term accounts for cancellation, so the bound is not a relative error for all inputs. The Perl module adds no arithmetic: the results have the same bits as the C library and the Rust core.
 
 ## Release notes
 

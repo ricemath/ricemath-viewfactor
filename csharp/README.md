@@ -8,19 +8,29 @@ The assembly is `RiceMath.Viewfactor` (namespace `RiceMath.Viewfactor`, target `
 
 ## Install
 
-You need .NET 10 or later. Add the package. It holds the C library, so you install nothing else:
+You need .NET 10 or later.
+
+Until then, build it from the source. The package is not on NuGet yet. From a copy of this repository:
+
+1. Build the C library: `cargo build --release -p ricemath-viewfactor-capi`. This gives `target/release/libricemath_viewfactor_capi.so` on Linux, `libricemath_viewfactor_capi.dylib` on macOS, or `ricemath_viewfactor_capi.dll` on Windows.
+2. Build the project: `dotnet build csharp/src/RiceMath.Viewfactor.csproj`.
+3. Add a reference to the project from your own project: `dotnet add reference path/to/csharp/src/RiceMath.Viewfactor.csproj`.
+4. Set the environment variable `RICEMATH_VIEWFACTOR_LIB` to the full path of the C library file from step 1.
+
+```text
+cargo build --release -p ricemath-viewfactor-capi
+dotnet build csharp/src/RiceMath.Viewfactor.csproj
+dotnet add reference path/to/csharp/src/RiceMath.Viewfactor.csproj
+export RICEMATH_VIEWFACTOR_LIB=/path/to/target/release/libricemath_viewfactor_capi.so
+```
+
+When the package is on NuGet, this command installs it:
 
 ```text
 dotnet add package RiceMath.Viewfactor
 ```
 
 The package has the C library for these platforms (in `runtimes/<platform>/native/`): `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`. Every one of these platforms is built by the workflow `.github/workflows/nuget.yml` on a real runner and tested there. No platform is left out. On another platform (for example `linux-musl-x64`), build the C library yourself and set `RICEMATH_VIEWFACTOR_LIB`.
-
-To use the source and your own C library instead of the package, add a reference to the project, and make the C library file available: `libricemath_viewfactor_capi.so` on Linux, `libricemath_viewfactor_capi.dylib` on macOS, `ricemath_viewfactor_capi.dll` on Windows.
-
-```text
-dotnet add reference path/to/RiceMath.Viewfactor.csproj
-```
 
 The assembly looks for the C library in this order:
 
