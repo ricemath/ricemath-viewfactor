@@ -578,7 +578,7 @@ pub unsafe extern "C" fn rm_viewfactor_gray_enclosure_heat_flows_f32(n: usize, f
         ricemath_viewfactor::relations::gray_enclosure_heat_flows(n, f, area, emissivity, eb, work, q)
     }), detail)
 }
-#[doc = "View factor between two flat polygons by contour integration. Points are x, y, z in one length unit; a_len, b_len and work_len count points (three numbers each); work_len is at least a_len + b_len + 2. out holds five numbers: f_ab, f_ba, area_a, area_b, error_estimate.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements each; out: five elements). Mutable buffers and optional detail must not overlap any other argument."]
+#[doc = "View factor between two flat polygons by contour integration. Points are x, y, z in one length unit; the counts are in points (three numbers each); `work_len` is at least `a_len + b_len + 2`. `out` holds five numbers: `f_ab`, `f_ba`, the two areas and the error estimate.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements each; out: five elements). Mutable buffers and optional detail must not overlap any other argument."]
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_viewfactor_polygon_view_factor(a: *const f64, a_len: usize, b: *const f64, b_len: usize, work: *mut f64, work_len: usize, flat_tol: f64, rel_tol: f64, max_depth: u32, max_leaves: u32, out: *mut f64, detail: *mut RmViewfactorErrorDetail) -> i32 {
@@ -597,7 +597,7 @@ pub unsafe extern "C" fn rm_viewfactor_polygon_view_factor(a: *const f64, a_len:
         Ok([r.f_ab, r.f_ba, r.area_a, r.area_b, r.error_estimate])
     }), detail)
 }
-#[doc = "View factor between two flat polygons by contour integration. Points are x, y, z in one length unit; a_len, b_len and work_len count points (three numbers each); work_len is at least a_len + b_len + 2. out holds five numbers: f_ab, f_ba, area_a, area_b, error_estimate.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements each; out: five elements). Mutable buffers and optional detail must not overlap any other argument."]
+#[doc = "View factor between two flat polygons by contour integration. Points are x, y, z in one length unit; the counts are in points (three numbers each); `work_len` is at least `a_len + b_len + 2`. `out` holds five numbers: `f_ab`, `f_ba`, the two areas and the error estimate.\n# Safety\nPointers must be aligned and valid for their stated lengths (points: three elements each; out: five elements). Mutable buffers and optional detail must not overlap any other argument."]
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_viewfactor_polygon_view_factor_f32(a: *const f32, a_len: usize, b: *const f32, b_len: usize, work: *mut f32, work_len: usize, flat_tol: f32, rel_tol: f32, max_depth: u32, max_leaves: u32, out: *mut f32, detail: *mut RmViewfactorErrorDetail) -> i32 {
