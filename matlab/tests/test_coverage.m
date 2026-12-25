@@ -8,7 +8,8 @@ end
 %! header = fileread('capi/include/ricemath_viewfactor.h');
 %! names = regexp(header, 'int32_t rm_viewfactor_(\w+)\(', 'tokens');
 %! names = cellfun(@(x) x{1}, names, 'UniformOutput', false);
-%! % Exceptions: error_kind and error_kind_name are C error helpers; MATLAB reports the kind in err.kind_name.
+%! % Exceptions: error_kind and error_kind_name are C error helpers.
+%! % MATLAB reports the kind in err.kind_name.
 %! exceptions = {'error_kind', 'error_kind_name'};
 %! folder = 'matlab/generated/+ricemath/+viewfactor';
 %! checked = 0;

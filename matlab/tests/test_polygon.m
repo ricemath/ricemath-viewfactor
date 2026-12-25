@@ -4,7 +4,7 @@ function test_polygon()
 end
 
 %!test
-%! % Given each polygon fixture row, polygon_view_factor matches its reference within the row tolerance.
+%! % Given each polygon fixture row, polygon_view_factor matches its reference in tolerance.
 %! fid = fopen('tests/fixtures/polygon.tsv', 'r');
 %! assert(fid > 0);
 %! rows = 0;
