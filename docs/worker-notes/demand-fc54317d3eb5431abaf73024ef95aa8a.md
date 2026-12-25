@@ -1,0 +1,1 @@
+- Plan: find C functions in capi header missing from matlab/; add polygon_view_factor replay test + function; coverage test; docs; CHANGELOG line.
