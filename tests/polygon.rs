@@ -6,8 +6,10 @@ use ricemath_viewfactor::polygon::{
 };
 
 type P = Vec<[f64; 3]>;
+/// One fixture row: case, tolerance, polygon a, polygon b, reference `F_ab`.
+type Row = (String, f64, P, P, f64);
 
-fn parse(s: &str) -> Result<P, std::num::ParseFloatError> {
+fn parse(s: &str) -> Result<P, core::num::ParseFloatError> {
     let v = s
         .split(' ')
         .map(str::parse::<f64>)
@@ -20,14 +22,20 @@ fn run(a: &[[f64; 3]], b: &[[f64; 3]]) -> Result<PolygonResult<f64>, Error> {
     polygon_view_factor(a, b, &mut work, &PolygonOptions::new())
 }
 
-fn fixture() -> Result<Vec<(String, f64, P, P, f64)>, Box<dyn core::error::Error>> {
+fn fixture() -> Result<Vec<Row>, Box<dyn core::error::Error>> {
     let text = std::fs::read_to_string("tests/fixtures/polygon.tsv")?;
     let mut rows = Vec::new();
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
         assert_eq!(f.len(), 7);
         assert_eq!(f[0], "polygon_view_factor");
-        rows.push((f[1].to_string(), f[2].parse()?, parse(f[3])?, parse(f[4])?, f[5].parse()?));
+        rows.push((
+            f[1].to_string(),
+            f[2].parse()?,
+            parse(f[3])?,
+            parse(f[4])?,
+            f[5].parse()?,
+        ));
     }
     Ok(rows)
 }
@@ -55,7 +63,10 @@ fn reciprocity_by_swapping() -> Result<(), Box<dyn core::error::Error>> {
         let ab = run(&a, &b)?;
         let ba = run(&b, &a)?;
         assert!((ab.f_ba - ba.f_ab).abs() <= 1e-8, "{case}");
-        assert!((ab.f_ab * ab.area_a - ba.f_ab * ba.area_a).abs() <= 1e-8, "{case}");
+        assert!(
+            (ab.f_ab * ab.area_a - ba.f_ab * ba.area_a).abs() <= 1e-8,
+            "{case}"
+        );
     }
     Ok(())
 }
@@ -64,7 +75,7 @@ fn reciprocity_by_swapping() -> Result<(), Box<dyn core::error::Error>> {
 fn box_faces(l: [f64; 3]) -> Vec<P> {
     let mut faces = Vec::new();
     for axis in 0..3 {
-        for side in [0.0, 1.0] {
+        for (k, side) in [0.0, 1.0].into_iter().enumerate() {
             let (u, v) = ((axis + 1) % 3, (axis + 2) % 3);
             let mut face: P = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
                 .iter()
@@ -77,7 +88,7 @@ fn box_faces(l: [f64; 3]) -> Vec<P> {
                 })
                 .collect();
             // The normal u x v points to +axis: it is the inside for side 0, so reverse side 1.
-            if side == 1.0 {
+            if k == 1 {
                 face.reverse();
             }
             faces.push(face);
@@ -103,7 +114,12 @@ fn box_faces_sum_to_one() -> Result<(), Box<dyn core::error::Error>> {
 
 #[test]
 fn facing_away_and_coplanar_give_zero() -> Result<(), Box<dyn core::error::Error>> {
-    let a: P = vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]];
+    let a: P = vec![
+        [0.0, 0.0, 0.0],
+        [1.0, 0.0, 0.0],
+        [1.0, 1.0, 0.0],
+        [0.0, 1.0, 0.0],
+    ];
     let same_way: P = a.iter().map(|p| [p[0], p[1], 1.0]).collect(); // both fronts up
     let r = run(&a, &same_way)?;
     assert_eq!((r.f_ab, r.f_ba), (0.0, 0.0));
@@ -116,8 +132,18 @@ fn facing_away_and_coplanar_give_zero() -> Result<(), Box<dyn core::error::Error
 
 #[test]
 fn single_precision_agrees() -> Result<(), Box<dyn core::error::Error>> {
-    let a: Vec<[f32; 3]> = vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]];
-    let b: Vec<[f32; 3]> = vec![[0.0, 0.0, 1.0], [0.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 0.0, 1.0]];
+    let a: Vec<[f32; 3]> = vec![
+        [0.0, 0.0, 0.0],
+        [1.0, 0.0, 0.0],
+        [1.0, 1.0, 0.0],
+        [0.0, 1.0, 0.0],
+    ];
+    let b: Vec<[f32; 3]> = vec![
+        [0.0, 0.0, 1.0],
+        [0.0, 1.0, 1.0],
+        [1.0, 1.0, 1.0],
+        [1.0, 0.0, 1.0],
+    ];
     let mut work = vec![[0.0_f32; 3]; 10];
     let r = polygon_view_factor(&a, &b, &mut work, &PolygonOptions::new())?;
     let want = ricemath_viewfactor::parallel_rectangles(1.0_f32, 1.0, 1.0)?;
@@ -134,8 +160,18 @@ fn invalid(r: Result<PolygonResult<f64>, Error>, want: &str) {
 
 #[test]
 fn invalid_inputs() {
-    let a: P = vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]];
-    let b: P = vec![[0.0, 0.0, 1.0], [0.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 0.0, 1.0]];
+    let a: P = vec![
+        [0.0, 0.0, 0.0],
+        [1.0, 0.0, 0.0],
+        [1.0, 1.0, 0.0],
+        [0.0, 1.0, 0.0],
+    ];
+    let b: P = vec![
+        [0.0, 0.0, 1.0],
+        [0.0, 1.0, 1.0],
+        [1.0, 1.0, 1.0],
+        [1.0, 0.0, 1.0],
+    ];
     invalid(run(&a[..2], &b), "a");
     invalid(run(&a, &b[..2]), "b");
     let mut nan = a.clone();
@@ -147,14 +183,32 @@ fn invalid_inputs() {
     let line: P = vec![[0.0, 0.0, 1.0], [1.0, 0.0, 1.0], [2.0, 0.0, 1.0]];
     invalid(run(&a, &line), "b");
     let mut work = vec![[0.0; 3]; 9];
-    invalid(polygon_view_factor(&a, &b, &mut work, &PolygonOptions::new()), "work");
+    invalid(
+        polygon_view_factor(&a, &b, &mut work, &PolygonOptions::new()),
+        "work",
+    );
     let mut work = vec![[0.0; 3]; 10];
     for bad in [
-        PolygonOptions { flat_tol: 0.0, ..PolygonOptions::new() },
-        PolygonOptions { rel_tol: f64::NAN, ..PolygonOptions::new() },
-        PolygonOptions { max_depth: 0, ..PolygonOptions::new() },
-        PolygonOptions { max_depth: 49, ..PolygonOptions::new() },
-        PolygonOptions { max_leaves: 0, ..PolygonOptions::new() },
+        PolygonOptions {
+            flat_tol: 0.0,
+            ..PolygonOptions::new()
+        },
+        PolygonOptions {
+            rel_tol: f64::NAN,
+            ..PolygonOptions::new()
+        },
+        PolygonOptions {
+            max_depth: 0,
+            ..PolygonOptions::new()
+        },
+        PolygonOptions {
+            max_depth: 49,
+            ..PolygonOptions::new()
+        },
+        PolygonOptions {
+            max_leaves: 0,
+            ..PolygonOptions::new()
+        },
     ] {
         invalid(polygon_view_factor(&a, &b, &mut work, &bad), "options");
     }
@@ -162,7 +216,12 @@ fn invalid_inputs() {
 
 #[test]
 fn non_convex_polygon_that_crosses_is_refused() {
-    let a: P = vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]];
+    let a: P = vec![
+        [0.0, 0.0, 0.0],
+        [1.0, 0.0, 0.0],
+        [1.0, 1.0, 0.0],
+        [0.0, 1.0, 0.0],
+    ];
     // An L shape in the plane x = 0.5 that reaches below the plane of a.
     let l: P = vec![
         [0.5, 0.0, -1.0],

@@ -100,6 +100,22 @@ pub struct PolygonOptions<T: Float> {
 impl<T: Float> PolygonOptions<T> {
     /// The default settings for the float type: `flat_tol` 1e-8 and `rel_tol` 1e-10 for `f64`
     /// (1e-4 and 1e-5 for `f32`), `max_depth` 40 and `max_leaves` 2048.
+    ///
+    /// # Usage
+    ///
+    /// Start from these settings and change a field when you need a different tolerance.
+    ///
+    /// # See also
+    ///
+    /// [`polygon_view_factor`] takes the settings.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_viewfactor::polygon::PolygonOptions;
+    /// let o = PolygonOptions::<f64>::new();
+    /// assert_eq!(o.max_depth, 40);
+    /// ```
     #[must_use]
     pub fn new() -> Self {
         let single = T::MANTISSA_DIGITS <= 24;
@@ -135,6 +151,21 @@ pub struct PolygonResult<T: Float> {
 
 /// The length of the work memory that [`polygon_view_factor`] needs for polygons with `n_a` and
 /// `n_b` corners: `n_a + n_b + 2` points.
+///
+/// # Usage
+///
+/// Use it to size the `work` argument of [`polygon_view_factor`].
+///
+/// # See also
+///
+/// [`polygon_view_factor`] uses the work memory.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_viewfactor::polygon::polygon_work_len;
+/// assert_eq!(polygon_work_len(4, 3), 9);
+/// ```
 #[must_use]
 pub const fn polygon_work_len(n_a: usize, n_b: usize) -> usize {
     n_a.saturating_add(n_b).saturating_add(2)
@@ -167,9 +198,7 @@ fn axpy<T: Float>(a: V<T>, s: T, b: V<T>) -> V<T> {
 
 /// The corner `i` modulo the number of corners.
 fn vtx<T: Float>(p: &[V<T>], i: usize) -> V<T> {
-    p.get(i % p.len().max(1))
-        .copied()
-        .unwrap_or([T::ZERO; 3])
+    p.get(i % p.len().max(1)).copied().unwrap_or([T::ZERO; 3])
 }
 
 /// The plane and the size of a flat polygon.
@@ -207,12 +236,10 @@ fn analyse<T: Float>(name: &'static str, p: &[V<T>], flat_tol: T) -> Result<Plan
         name,
         "must have an area greater than 0",
     )?;
-    let n = [
-        nv[0] / twice_area,
-        nv[1] / twice_area,
-        nv[2] / twice_area,
-    ];
-    let flat = p.iter().all(|q| dot(n, sub(*q, o)).abs() <= flat_tol * size);
+    let n = [nv[0] / twice_area, nv[1] / twice_area, nv[2] / twice_area];
+    let flat = p
+        .iter()
+        .all(|q| dot(n, sub(*q, o)).abs() <= flat_tol * size);
     require(flat, name, "must be flat within flat_tol")?;
     Ok(Plane {
         n,
@@ -461,7 +488,18 @@ fn zero_result<T: Float>(area_a: T, area_b: T) -> PolygonResult<T> {
 /// `"options"` for `flat_tol` or `rel_tol` that is not finite and above 0, a `max_depth` outside
 /// 1 to 48, or `max_leaves` of 0. [`Error::NoValue`] when the sum is not finite.
 ///
-/// # Example
+/// # Usage
+///
+/// Use it for two walls, panels or plates in any position that no closed form of the crate
+/// covers.
+///
+/// # See also
+///
+/// [`crate::rectangle_pairs::parallel_rectangles`] and
+/// [`crate::rectangle_pairs::perpendicular_rectangles`] are closed forms for fixed shapes;
+/// [`crate::reciprocity`] gives the other direction.
+///
+/// # Examples
 ///
 /// Two unit squares at the distance 1 that face each other (the closed form of the crate,
 /// `parallel_rectangles`, gives the same value):
@@ -500,10 +538,18 @@ pub fn polygon_view_factor<T: Float>(
     }
     let tol = options.flat_tol;
     if b_lo < -eps {
-        require(is_convex(b, &pb, tol), "b", "crosses the plane of a and is not convex")?;
+        require(
+            is_convex(b, &pb, tol),
+            "b",
+            "crosses the plane of a and is not convex",
+        )?;
     }
     if a_lo < -eps {
-        require(is_convex(a, &pa, tol), "a", "crosses the plane of b and is not convex")?;
+        require(
+            is_convex(a, &pa, tol),
+            "a",
+            "crosses the plane of b and is not convex",
+        )?;
     }
     let origin = pa.o;
     let (wa, wb) = work
@@ -542,14 +588,26 @@ pub fn polygon_view_factor<T: Float>(
 fn check_options<T: Float>(o: &PolygonOptions<T>) -> Result<(), Error> {
     check_finite("options", o.flat_tol)?;
     check_finite("options", o.rel_tol)?;
-    require(o.flat_tol > T::ZERO, "options", "flat_tol must be greater than 0")?;
-    require(o.rel_tol > T::ZERO, "options", "rel_tol must be greater than 0")?;
+    require(
+        o.flat_tol > T::ZERO,
+        "options",
+        "flat_tol must be greater than 0",
+    )?;
+    require(
+        o.rel_tol > T::ZERO,
+        "options",
+        "rel_tol must be greater than 0",
+    )?;
     require(
         (1..=MAX_DEPTH_LIMIT).contains(&o.max_depth),
         "options",
         "max_depth must be 1 to 48",
     )?;
-    require(o.max_leaves >= 1, "options", "max_leaves must be at least 1")
+    require(
+        o.max_leaves >= 1,
+        "options",
+        "max_leaves must be at least 1",
+    )
 }
 
 #[cfg(test)]
@@ -581,8 +639,18 @@ mod tests {
 
     #[test]
     fn unit_squares_at_distance_one() {
-        let a = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]];
-        let b = [[0.0, 0.0, 1.0], [0.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 0.0, 1.0]];
+        let a = [
+            [0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0],
+            [1.0, 1.0, 0.0],
+            [0.0, 1.0, 0.0],
+        ];
+        let b = [
+            [0.0, 0.0, 1.0],
+            [0.0, 1.0, 1.0],
+            [1.0, 1.0, 1.0],
+            [1.0, 0.0, 1.0],
+        ];
         let mut w = [[0.0; 3]; 10];
         let r = polygon_view_factor(&a, &b, &mut w, &PolygonOptions::new());
         let want = crate::rectangle_pairs::parallel_rectangles(1.0_f64, 1.0, 1.0);
