@@ -69,7 +69,10 @@ fn read_ada_sources() -> String {
             let path = entry.expect("directory entry").path();
             if path.is_dir() {
                 stack.push(path);
-            } else if matches!(path.extension().and_then(|e| e.to_str()), Some("ads" | "adb")) {
+            } else if matches!(
+                path.extension().and_then(|e| e.to_str()),
+                Some("ads" | "adb")
+            ) {
                 text.push_str(&fs::read_to_string(&path).expect("Ada file is UTF-8"));
                 text.push('\n');
             }
