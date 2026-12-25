@@ -1,2 +1,4 @@
 - Plan: check whether gray_enclosure_heat_flows already exists in ada/ (commit 28d69cac says added), then add tests/coverage and docs if missing.
 - Found: Gray_Enclosure_Heat_Flows already in ada/ src+tests, docs and CHANGELOG done (commit 28d69cac). Checking for a per-folder Ada coverage test.
+- Added tests/ada_function_coverage.rs (header vs ada/src, reasoned exceptions). Running it.
+- Exception for version added (alire.toml). Coverage test passes; committing.
