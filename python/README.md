@@ -2275,13 +2275,14 @@ Use writable lists for `work` and `q`.
 
 The package adds no arithmetic to the calculation results.
 The [validation report](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/validation-report.json) covers the functions of the Rust core that have reference rows, rather than the full API.
-It compares 765 calculated values and 298 error cases for each number type.
+It covers 30 functions with 64-bit values (825 calculated values and 325 error cases) and 29 functions with 32-bit values (802 calculated values and 326 error cases).
 The reference formulas were calculated with mpmath at 70 digits.
 Independent numerical integration also checked selected cases.
 The largest measured error, rounded to three decimal places, was 1.831 times `eps * scale` for 64-bit values and 1.682 times `eps * scale` for 32-bit values.
 Here `eps` is the spacing of numbers near 1: `2**-52` or `2**-23`.
 `scale` is the reference magnitude or the size of terms that are subtracted.
-The allowed bound was 16 times `eps * scale`.
+These figures leave out `polygon_view_factor` and `perpendicular_rectangles_offset` in 64-bit values: their reference rows use a wider bound of their own.
+The allowed bound for the other functions was 16 times `eps * scale`.
 Subtraction can lose digits when terms are close, so these figures are not a relative-error guarantee for every input.
 
 ## Release notes

@@ -145,13 +145,17 @@ def test_sections_are_in_order() -> None:
     assert "0.1.1 (2026-12-11)" in README
 
 
+WIDE_BOUND = ("polygon_view_factor", "perpendicular_rectangles_offset")
+
+
 def test_accuracy_numbers_match_the_report() -> None:
     """Given the validation report, when read, then the page states its scope and largest errors."""
     report = json.loads((ROOT / "docs/validation-report.json").read_text(encoding="utf-8"))
     for kind in ("f64", "f32"):
         rows = [row for row in report["functions"] if row["type"] == kind]
         assert f"{len(rows)} functions" in README
-        assert f"{max(row['worst'] for row in rows):.3f} times `eps * scale`" in README
+        tight = [row for row in rows if row["function"] not in WIDE_BOUND]
+        assert f"{max(row['worst'] for row in tight):.3f} times `eps * scale`" in README
         errors = sum(row["error_rows"] for row in rows)
         values = sum(row["rows"] for row in rows) - errors
         assert f"{values} calculated values and {errors} error cases" in README
