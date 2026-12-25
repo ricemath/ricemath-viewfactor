@@ -101,16 +101,16 @@ def run() -> int:
 def self_test() -> int:
     """Run the built-in checks of the rules."""
     # Must fail: a plan row word, a task name, and a task word before a task name.
-    assert problems_in_line("see the plan row for this") != []
-    assert problems_in_line("the plan rows list") != []
-    assert problems_in_line("name VIEWF-POLYGON-CONTOUR-INTEGRAL-RS here") != []
-    assert problems_in_line("VIEWF-A-B-C") != []
-    assert problems_in_line("Row VIEWF-A-B-C writes this") != []
-    assert problems_in_line("task VIEWF-A-B-C asked") != []
+    assert problems_in_line("see the plan row for this")
+    assert problems_in_line("the plan rows list")
+    assert problems_in_line("name VIEWF-POLYGON-CONTOUR-INTEGRAL-RS here")
+    assert problems_in_line("VIEWF-A-B-C")
+    assert problems_in_line("Row VIEWF-A-B-C writes this")
+    assert problems_in_line("task VIEWF-A-B-C asked")
     # Must pass: a COBOL name, a plain citation, and a short VIEWF word with only two parts.
-    assert problems_in_line("COBOL name RM-ABC-OK is real") == []
-    assert problems_in_line("the text that asked for this function") == []
-    assert problems_in_line("VIEWF-A-B") == []
+    assert not problems_in_line("COBOL name RM-ABC-OK is real")
+    assert not problems_in_line("the text that asked for this function")
+    assert not problems_in_line("VIEWF-A-B")
     # Citation keys in a spec file are read by the same rules.
     assert CITATION_RE.match('  - source: "x"')
     assert not CITATION_RE.match("row: VIEWF-POLYGON-CONTOUR-INTEGRAL-RS")
