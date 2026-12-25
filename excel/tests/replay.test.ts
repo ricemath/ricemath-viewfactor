@@ -109,7 +109,9 @@ await test("Given native results, when replayed, then bound functions match bits
     )
       assert.ok(seen.has(at), at);
   }
-  for (const name of wrapper.functionNames) assert.ok(members.has(name), `No R lines for ${name}`);
+  // polygon.tsv has polygon columns, not argument columns: polygon.test.ts replays it.
+  for (const name of wrapper.functionNames)
+    assert.ok(members.has(name) || name === "polygon_view_factor", `No R lines for ${name}`);
   assert.equal(replayed, rows.length);
   t.diagnostic(`Replayed ${String(replayed)} f64 R lines across ${String(members.size)} functions`);
 });
