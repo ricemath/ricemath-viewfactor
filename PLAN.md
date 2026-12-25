@@ -56,7 +56,7 @@ Adjustments to the plan row BUILD-3 (2026-12-01; the owner can change each):
    the seed session.
 
 Later, not in 0.1: the Monte Carlo fallback, the radiation network (gray diffuse enclosure) solver,
-a numerical method for general polygons, perpendicular rectangles in any position, finite coaxial
+perpendicular rectangles in any position, finite coaxial
 cylinders, cones and other bodies of revolution, spectral and directional properties, units, the
 Python package (its own repository), calculator pages, other languages, a comparison
 with printed catalogue tables, the platform matrix of the owner decision of 2026-11-28 (a row of its

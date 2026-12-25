@@ -237,6 +237,22 @@ Flat four-sided surfaces.
 **It fails when:** `Error::InvalidInput` (with the name of the first bad input) when an input is not a finite number or is outside the range above. `Error::NoValue` when the numbers are valid but the result is not a finite number.  
 **Method:** It sums a corner function over the corners of the two rectangles with alternating signs.
 
+## Polygons
+
+Flat surfaces with any number of straight sides, in any position in space.
+
+#### polygon_view_factor
+
+**In plain words:** How much of the radiation that leaves one flat polygon lands on a second flat polygon, when the two walls stand in any position? Use it for two walls, panels or plates that no other function covers.
+
+**Inputs:** `a` (list of corner points `[x, y, z]`, one length unit for all lengths): First polygon, corners in order. At least 3 corners, finite, with an area above 0, flat within `flat_tol`. The front side is the side from which the corners run counterclockwise. `b` (same form): Second polygon, with the same rules. `work` (list of points): Work memory that you give, at least `polygon_work_len(a.len(), b.len())` points. `options` (`PolygonOptions`): `flat_tol` and `rel_tol` above 0, `max_depth` 1 to 48 and `max_leaves` at least 1. `PolygonOptions::default()` gives the defaults.  
+**Result:** A `PolygonResult` with `f_ab` (the view factor from `a` to `b`, from 0 to 1, no unit), `f_ba` (`f_ab` times the area of `a`, divided by the area of `b`), `area_a` and `area_b` (in the square of the length unit) and `error_estimate` (an estimate of the absolute error of `f_ab`).  
+**Uncertain form:** None. The inputs are many coordinates, and the function has no closed-form derivative in them. `f32` inputs use the same generic function.  
+**It fails when:** `Error::InvalidInput` (with the name `a`, `b`, `work` or `options`) when a polygon has fewer than 3 corners, a coordinate that is not finite, an area of 0 or is not flat, when a polygon that crosses the plane of the other is not convex, when `work` is too short, or when an option is outside its range. `Error::NoValue` when the sum is not a finite number.  
+**Method:** It writes the double area integral as a double line integral over the edges (Stokes' theorem). The inner integral has a closed form with a logarithm and an arc tangent. The outer integral uses Gauss-Legendre points with bisection and an error estimate.  
+**More detail:** The fronts must face each other. A polygon that crosses the plane of the other is cut at the plane first, because the part behind the plane cannot see the other polygon. Polygons that face away from each other, or lie in one plane, give 0. Nothing between the two polygons is taken into account, so a third surface does not shade them. Far-apart polygons give an absolute error, not a relative one, because the logarithm terms cancel. Example: two unit squares at distance 1, `a = [[0,0,0],[1,0,0],[1,1,0],[0,1,0]]` and `b = [[0,0,1],[0,1,1],[1,1,1],[1,0,1]]`, with `let mut work = [[0.0; 3]; 10];` and `polygon_view_factor(&a, &b, &mut work, &PolygonOptions::<f64>::default())`, give `f_ab` equal to 0.199824895698387, the same as [parallel_rectangles](#parallel_rectangles).  
+**How it fits:** Use [parallel_rectangles](#parallel_rectangles) or [perpendicular_rectangles](#perpendicular_rectangles) when a closed form covers the position; they are faster. Use [reciprocity](#reciprocity) to check the second direction.
+
 ## Spheres
 
 Balls, and a ball that sits inside a larger ball.

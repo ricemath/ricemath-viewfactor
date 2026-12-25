@@ -23,6 +23,7 @@ MODULES = [
     "tubes_2d",
     "element_views",
     "offset_rectangles",
+    "polygon",
 ]
 KEYS = [
     "name",
