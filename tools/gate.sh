@@ -354,6 +354,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user-facing text has no plan rows, task names or work words (standard-library check)"
+python3 -I tools/check_user_text.py
+
 step "each public function has Usage, Examples, See also (and Errors) rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py --self-test
 python3 -I tools/lint/check_fn_docs.py
