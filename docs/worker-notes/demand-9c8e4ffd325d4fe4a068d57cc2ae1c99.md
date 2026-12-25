@@ -2,3 +2,4 @@ Plan: remove expect(cast_possible_truncation) at tests/uncertain_u.rs:257, fix c
 Done: used Float::from_f64, baseline lowered, clippy+test ok. Running gate.
 - 2026-12-25T02:23:48Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-9c8e4ffd325d4fe4a068d57cc2ae1c99.md, tests/uncertain_u.rs, tools/lint/baseline.txt.
 - 2026-12-25T02:24:48Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-9c8e4ffd325d4fe4a068d57cc2ae1c99.md, tests/uncertain_u.rs, tools/lint/baseline.txt.
+- 2026-12-25T02:25:48Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-9c8e4ffd325d4fe4a068d57cc2ae1c99.md, tests/uncertain_u.rs, tools/lint/baseline.txt.
