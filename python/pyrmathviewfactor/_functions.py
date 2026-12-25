@@ -5,6 +5,8 @@ import ctypes as ct
 import operator
 from collections.abc import Callable
 from inspect import Parameter, Signature
+from itertools import chain
+from typing import Any
 
 from . import _common, _uncertain
 from ._errors import check
@@ -46,7 +48,67 @@ def enclosure(native: Callable, values: list, typ: type[ct.c_float] | type[ct.c_
         target[:] = buffer[:]
 
 
-def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | None]:
+DEFAULTS = {
+    ct.c_double: (1e-8, 1e-10),
+    ct.c_float: (1e-4, 1e-5),
+}
+
+
+def polygon(native: Callable, typ: type[ct.c_float] | type[ct.c_double]) -> Callable:
+    """Build the polygon call: flat lists of points in, five numbers out."""
+    names = ("a", "b", "flat_tol", "rel_tol", "max_depth", "max_leaves")
+    defaults = (Parameter.empty, Parameter.empty, None, None, 40, 2048)
+    signature = Signature(
+        [
+            Parameter(n, Parameter.POSITIONAL_OR_KEYWORD, default=d)
+            for n, d in zip(names, defaults, strict=True)
+        ],
+    )
+
+    def function(*args: object, **named: object) -> tuple[float, float, float, float, float]:
+        """Return (f_ab, f_ba, area_a, area_b, error_estimate); a and b are lists of [x, y, z]."""
+        bound = signature.bind(*args, **named)
+        bound.apply_defaults()
+        a, b, flat_tol, rel_tol, max_depth, max_leaves = bound.args
+        for value in (max_depth, max_leaves):
+            if not 0 <= operator.index(value) <= 0xFFFFFFFF:
+                message = "number too large to fit in target type"
+                raise OverflowError(message)
+        flat = [list(chain.from_iterable(poly)) for poly in (a, b)]
+        if any(len(p) != 3 for poly in (a, b) for p in poly):
+            message = "points must have three coordinates"
+            raise ValueError(message)
+        default = DEFAULTS[typ]
+        tols = (
+            default[0] if flat_tol is None else flat_tol,
+            default[1] if rel_tol is None else rel_tol,
+        )
+        buffers = [(typ * len(f))(*f) for f in flat]
+        count = len(a) + len(b) + 2
+        work = (typ * (3 * count))()
+        out, detail = (typ * 5)(), Detail()
+        code = native(
+            buffers[0],
+            len(a),
+            buffers[1],
+            len(b),
+            work,
+            count,
+            tols[0],
+            tols[1],
+            max_depth,
+            max_leaves,
+            out,
+            ct.byref(detail),
+        )
+        check(code, detail)
+        return tuple(out)
+
+    function.__dict__.update(__signature__=signature)
+    return function
+
+
+def make(name: str, parameters: str, *, single: bool) -> Callable[..., Any]:
     """Create a checked call with the core's parameter names and C precision."""
     kind = Parameter.POSITIONAL_OR_KEYWORD
     signature = Signature(
@@ -56,6 +118,11 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float | N
     typ = ct.c_float if single else ct.c_double
     public_name = name + ("_f32" if single else "")
     native = getattr(LIB, "rm_viewfactor_" + public_name)
+
+    if name == "polygon_view_factor":
+        function = polygon(native, typ)
+        function.__name__ = public_name
+        return function
 
     if native.argtypes is None:
         codes = {

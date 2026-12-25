@@ -526,3 +526,19 @@ int32_t ref_gray_enclosure_heat_flows_f32(float *out) {
   float work[] = {0, 0, 0, 0, 0, 0, 0, 0};
   return rm_viewfactor_gray_enclosure_heat_flows_f32(2, f, 4, area, 2, emissivity, 2, eb, 2, work, 8, out, 2, NULL);
 }
+
+int32_t ref_polygon_view_factor(double *out);
+int32_t ref_polygon_view_factor(double *out) {
+  double a[] = {0, 0, 0, 1, 0, 0, 0, 1, 0};
+  double b[] = {0, 0, 1, 1, 0, 1, 0, 1, 1};
+  double work[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+  return rm_viewfactor_polygon_view_factor(a, 3, b, 3, work, 8, 0.00000001, 0.0000000001, 40, 2048, out, NULL);
+}
+
+int32_t ref_polygon_view_factor_f32(float *out);
+int32_t ref_polygon_view_factor_f32(float *out) {
+  float a[] = {0, 0, 0, 1, 0, 0, 0, 1, 0};
+  float b[] = {0, 0, 1, 1, 0, 1, 0, 1, 1};
+  float work[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+  return rm_viewfactor_polygon_view_factor_f32(a, 3, b, 3, work, 8, (float)0.00000001, (float)0.0000000001, 40, 2048, out, NULL);
+}

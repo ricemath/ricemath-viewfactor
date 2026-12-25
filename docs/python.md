@@ -120,6 +120,7 @@ The `_f32` form calls the C f32 function. `parallel_rectangles_offset` and
 | `shielded_plates_exchange`, `shielded_plates_exchange_f32` | `rm_viewfactor_shielded_plates_exchange`, `rm_viewfactor_shielded_plates_exchange_f32` |
 | `sphere_to_triangle`, `sphere_to_triangle_f32` | `rm_viewfactor_sphere_to_triangle`, `rm_viewfactor_sphere_to_triangle_f32` |
 | `gray_enclosure_heat_flows`, `gray_enclosure_heat_flows_f32` | `rm_viewfactor_gray_enclosure_heat_flows`, `rm_viewfactor_gray_enclosure_heat_flows_f32` |
+| `polygon_view_factor`, `polygon_view_factor_f32` | `rm_viewfactor_polygon_view_factor`, `rm_viewfactor_polygon_view_factor_f32` |
 
 Result types: `float` (`None` for `gray_enclosure_heat_flows`). Other public names: `Rect`
 (fields `x0`, `x1`, `y0`, `y1`), `ErrorKind`, `LibraryNotFoundError`.

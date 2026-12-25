@@ -42,6 +42,7 @@ coaxial_cylinders_outer_to_end i dddDe;annulus_to_coaxial_disk i ddddDe
 annulus_to_coaxial_annulus i dddddDe;element_to_parallel_rectangle_offset i dddddDe
 element_to_perpendicular_rectangle_offset i dddddDe;element_to_parallel_disk_offset i dddDe
 element_to_parallel_annulus_offset i ddddDe;perpendicular_rectangles_offset i RRDe"""
+POLYGON = "DsDsDsddIIDe"
 PROTOTYPES = []
 for _name, _result, _args in (line.split() for line in DECLARATIONS.replace("\n", ";").split(";")):
     PROTOTYPES.append((_name, _result, _args.replace("-", "")))
@@ -49,10 +50,15 @@ for _name, _result, _args in (line.split() for line in DECLARATIONS.replace("\n"
         PROTOTYPES.append((_name + "_f32", _result, _args.translate(str.maketrans("dDR", "fFr"))))
 # Explicit rectangle and slice declarations interleave their two precisions in C.
 PROTOTYPES[51:55] = [PROTOTYPES[i] for i in (51, 53, 52, 54)]
+PROTOTYPES += [
+    ("polygon_view_factor", "i", POLYGON),
+    ("polygon_view_factor_f32", "i", POLYGON.translate(str.maketrans("dD", "fF"))),
+]
 
 KINDS = {"d": ct.c_double, "f": ct.c_float, "i": ct.c_int32, "s": ct.c_size_t, "c": ct.c_char_p}
 PTR = ct.POINTER
 KINDS.update({k.upper(): PTR(KINDS[k]) for k in "df"})
+KINDS["I"] = ct.c_uint32
 KINDS.update(
     R=ct.POINTER(RECTS[ct.c_double]),
     r=ct.POINTER(RECTS[ct.c_float]),
