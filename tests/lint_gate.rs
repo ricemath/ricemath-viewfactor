@@ -1,6 +1,10 @@
 //! Regression tests for the gate: JavaScript lint coverage and the Python package version.
+#![cfg(unix)]
 
 use std::process::Command;
+
+mod tool_present;
+use tool_present::tool_present;
 
 fn javascript_step(setup: &str) -> std::process::Output {
     let gate = include_str!("../tools/gate.sh");
@@ -19,6 +23,9 @@ fn javascript_step(setup: &str) -> std::process::Output {
 
 #[test]
 fn javascript_lint_reports_absent_files() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     // Given no JavaScript files, when the gate step runs, then it explains the skip.
     let output = javascript_step("find() { return 0; }");
     assert!(output.status.success(), "{output:?}");
@@ -27,6 +34,9 @@ fn javascript_lint_reports_absent_files() {
 
 #[test]
 fn javascript_lint_requires_node() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     // Given a JavaScript file without Node, when lint runs, then the step fails.
     let output = javascript_step(
         "find() { case \"$*\" in wasm\\ js\\ tools*) echo probe.js;; esac; }\n\
@@ -39,14 +49,7 @@ fn javascript_lint_requires_node() {
 
 /// True when `python3` runs. The tests of the gate tools skip with a reason when it does not.
 fn python_available() -> bool {
-    let found = Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_ok_and(|output| output.status.success());
-    if !found {
-        eprintln!("SKIPPED: python3 is not available");
-    }
-    found
+    tool_present("bash", "--version") && tool_present("python3", "--version")
 }
 
 fn python_version_step(name: &str, python_version: &str) -> std::process::Output {
