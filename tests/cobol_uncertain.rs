@@ -98,7 +98,7 @@ fn ada_covers_the_tubes_and_reports_the_rest_as_a_gap() {
             .map(|s| (*s).to_owned())
             .collect::<BTreeSet<_>>()
     );
-    assert_eq!(propagate_names().len() - covered.len(), 41);
+    assert_eq!(propagate_names().len() - covered.len(), 42);
 }
 
 #[test]
