@@ -1092,6 +1092,27 @@ The inside of a closed frustum: the share from the side wall to itself.\
 
 **Errors:** `Invalid_Input` names the first bad input. `No_Value` marks a result that is not finite.\
 **Example:** `Ricemath_Viewfactor.Double_Cones.Frustum_Lateral_To_Lateral (1.0, 2.0, 1.0)`
+### Polygon_View_Factor
+The view factor between two flat polygons in any position, by contour integration. Nothing between the two polygons is taken into account.\
+**Call:** `Polygon_View_Factor (A, B, Work, Options)` from `Ricemath_Viewfactor.Double_Polygons` or `Single_Polygons`. `A` and `B` are `Point_Array` values of corner points in order; the front is the side from which the corners run counterclockwise. `Work` is a `Point_Array` of at least `Polygon_Work_Len (A'Length, B'Length)` points. The result has `F_Ab`, `F_Ba`, `Area_A`, `Area_B` and `Error_Estimate`.\
+**Units:** All coordinates use one length unit. The areas are in its square. The view factors and the error estimate have no unit. A polygon that crosses the plane of the other is cut at the plane (convex only). Polygons that face away from each other give 0.
+
+**Errors:** `Invalid_Input` names `a` or `b` (fewer than 3 corners, a value that is not finite, no area, not flat, or not convex and crossing the plane of the other), `work` (too short) or `options`. `No_Value` marks a sum that is not finite.\
+**Example:** `Ricemath_Viewfactor.Double_Polygons.Polygon_View_Factor (A, B, Work, Default_Options)` for two unit squares at distance 1 that face each other gives `F_Ab` = 0.19982489569838738.
+### Default_Options
+The settings of `Polygon_View_Factor`.\
+**Call:** `Default_Options` from `Ricemath_Viewfactor.Double_Polygons` or `Single_Polygons`. The result has `Flat_Tol`, `Rel_Tol`, `Max_Depth` and `Max_Leaves`.\
+**Units:** `Flat_Tol` and `Rel_Tol` have no unit. `Long_Float`: 1.0E-8 and 1.0E-10. `Float`: 1.0E-4 and 1.0E-5. `Max_Depth` is 40 and `Max_Leaves` is 2048.
+
+**Errors:** None. `Polygon_View_Factor` reports `Invalid_Input` named `options` for a tolerance that is not above 0, `Max_Depth` outside 1 to 48 or `Max_Leaves` of 0.\
+**Example:** `Ricemath_Viewfactor.Double_Polygons.Default_Options.Max_Depth` gives 40.
+### Polygon_Work_Len
+The number of work points that `Polygon_View_Factor` needs.\
+**Call:** `Polygon_Work_Len (Na, Nb)` from `Ricemath_Viewfactor.Double_Polygons` or `Single_Polygons`. `Na` and `Nb` are the corner counts.\
+**Units:** The result is a count of points: `Na + Nb + 2`.
+
+**Errors:** None.\
+**Example:** `Ricemath_Viewfactor.Double_Polygons.Polygon_Work_Len (4, 3)` gives 9.
 
 ## Errors
 
