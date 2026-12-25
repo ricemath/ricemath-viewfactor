@@ -69,19 +69,18 @@ is
          return Du.Early_Failure (M, Plain);
       end if;
       declare
-         O     : constant Du.Dual := Du.Const (One);
-         X     : constant Du.Dual :=
-           Du.Var (R.Value, 1) / Du.Var (H.Value, 2);
-         Tr    : constant Du.Dual := Two * X;
-         S     : constant Du.Dual := Du.Sqrt (O + Tr * Tr);
-         Den   : constant Du.Dual := (O + Two * (X * X)) + S;
-         Delta : constant Du.Dual := O / (S + Two * X);
-         F     : constant Du.Dual :=
+         O   : constant Du.Dual := Du.Const (One);
+         X   : constant Du.Dual := Du.Var (R.Value, 1) / Du.Var (H.Value, 2);
+         Tr  : constant Du.Dual := Two * X;
+         S   : constant Du.Dual := Du.Sqrt (O + Tr * Tr);
+         Den : constant Du.Dual := (O + Two * (X * X)) + S;
+         Dlt : constant Du.Dual := O / (S + Two * X);
+         F   : constant Du.Dual :=
            (case Face is
               when End_End   => Two * (X * X) / Den,
               when End_Side  => (O + S) / Den,
               when Side_End  => (Half * X) * ((O + S) / Den),
-              when Side_Self => ((O + X) + Delta * (O - X)) / Den);
+              when Side_Self => ((O + X) + Dlt * (O - X)) / Den);
       begin
          return Du.Propagate (Plain, F, M, Limits, "r,h");
       end;

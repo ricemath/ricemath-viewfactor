@@ -5,11 +5,15 @@ with Fixture_Reader;
 with Ricemath_Viewfactor.Double;
 with Ricemath_Viewfactor.Generic_Real.Tubes_2D;
 with Ricemath_Viewfactor.Generic_Real.Cones;
+with Ricemath_Viewfactor.Generic_Real.Cylinder_Enclosure;
+with Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
 
 package body Uncertain_Tests is
    package D renames Ricemath_Viewfactor.Double;
    package Tubes is new D.Tubes_2D;
    package Cones is new D.Cones;
+   package Cyl is new D.Cylinder_Enclosure;
+   package Disks is new D.Disk_Pairs;
    use Ricemath_Viewfactor;
    Reference : constant String := "tests/data/uncertain_reference.tsv";
    type Numbers is array (1 .. D.Max_Inputs) of Long_Float;
@@ -73,6 +77,43 @@ package body Uncertain_Tests is
          return
            Cones.Frustum_Lateral_To_Lateral
              (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "cylinder_end_to_end" then
+         return Cyl.Cylinder_End_To_End (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "cylinder_end_to_side" then
+         return
+           Cyl.Cylinder_End_To_Side (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "cylinder_side_to_end" then
+         return
+           Cyl.Cylinder_Side_To_End (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "cylinder_side_to_self" then
+         return
+           Cyl.Cylinder_Side_To_Self (Measure (V, U, 1), Measure (V, U, 2));
+      elsif Name = "coaxial_disks" then
+         return
+           Disks.Coaxial_Disks
+             (Measure (V, U, 1), Measure (V, U, 2), Measure (V, U, 3));
+      elsif Name = "disk_to_coaxial_annulus" then
+         return
+           Disks.Disk_To_Coaxial_Annulus
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4));
+      elsif Name = "annulus_to_coaxial_disk" then
+         return
+           Disks.Annulus_To_Coaxial_Disk
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4));
+      elsif Name = "annulus_to_coaxial_annulus" then
+         return
+           Disks.Annulus_To_Coaxial_Annulus
+             (Measure (V, U, 1),
+              Measure (V, U, 2),
+              Measure (V, U, 3),
+              Measure (V, U, 4),
+              Measure (V, U, 5));
       end if;
       raise Program_Error with Name;
    end Run;
@@ -88,7 +129,15 @@ package body Uncertain_Tests is
         | "cone_lateral_to_lateral"
         | "frustum_end_to_lateral"
         | "frustum_lateral_to_end"
-        | "frustum_lateral_to_lateral");
+        | "frustum_lateral_to_lateral"
+        | "cylinder_end_to_end"
+        | "cylinder_end_to_side"
+        | "cylinder_side_to_end"
+        | "cylinder_side_to_self"
+        | "coaxial_disks"
+        | "disk_to_coaxial_annulus"
+        | "annulus_to_coaxial_disk"
+        | "annulus_to_coaxial_annulus");
 
    procedure Reference_Table (Object : in out Test) is
       pragma Unreferenced (Object);
@@ -126,7 +175,7 @@ package body Uncertain_Tests is
             end if;
          end;
       end loop;
-      Assert (Seen = 20, "twenty rows compared:" & Natural'Image (Seen));
+      Assert (Seen = 36, "36 rows compared:" & Natural'Image (Seen));
    end Reference_Table;
 
    procedure Plain_Literals (Object : in out Test) is

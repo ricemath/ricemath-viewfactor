@@ -22,4 +22,14 @@ package Ricemath_Viewfactor.Generic_Real.Disk_Pairs with SPARK_Mode => Off is
    --  Checks follow the arguments. No_Value: nonfinite arithmetic.
    function Annulus_To_Coaxial_Annulus
      (R1_Inner, R1_Outer, R2_Inner, R2_Outer, H : Real) return Result;
+
+   --  Uncertain forms: one Measured for each input, in the plain order.
+   function Coaxial_Disks (R1, R2, H : Measured) return Uncertain_Result;
+   function Disk_To_Coaxial_Annulus
+     (R1, R_Inner, R_Outer, H : Measured) return Uncertain_Result;
+   function Annulus_To_Coaxial_Disk
+     (R_Inner, R_Outer, R2, H : Measured) return Uncertain_Result;
+   function Annulus_To_Coaxial_Annulus
+     (R1_Inner, R1_Outer, R2_Inner, R2_Outer, H : Measured)
+      return Uncertain_Result;
 end Ricemath_Viewfactor.Generic_Real.Disk_Pairs;
