@@ -393,7 +393,10 @@ fn polygon<T: Real>(
     o.rel_tol = options[1].unwrap_or(o.rel_tol);
     (o.max_depth, o.max_leaves) = (limits[0], limits[1]);
     allow_threads(py, || {
-        let mut work = vec![[T::from_f64(0.0); 3]; ricemath_viewfactor::polygon::polygon_work_len(a.len(), b.len())];
+        let mut work = vec![
+            [T::from_f64(0.0); 3];
+            ricemath_viewfactor::polygon::polygon_work_len(a.len(), b.len())
+        ];
         ricemath_viewfactor::polygon::polygon_view_factor(&a, &b, &mut work, &o)
     })
     .map(|r| (r.f_ab, r.f_ba, r.area_a, r.area_b, r.error_estimate))

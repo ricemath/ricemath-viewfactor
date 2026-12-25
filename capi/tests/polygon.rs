@@ -53,7 +53,12 @@ fn fixture_rows_through_c() {
         let (code, out, detail) = call(&points(f[3]), &points(f[4]), [1e-8, 1e-10]);
         assert_eq!(code, 0, "{}", f[1]);
         assert_eq!(detail.code, 0);
-        assert!((out[0] - want).abs() <= tol, "{}: {} vs {want}", f[1], out[0]);
+        assert!(
+            (out[0] - want).abs() <= tol,
+            "{}: {} vs {want}",
+            f[1],
+            out[0]
+        );
         assert!(out[4] >= 0.0 && out[4] < 1e-8);
         n += 1;
     }
@@ -78,8 +83,18 @@ fn invalid_input_and_null() {
     // SAFETY: the null pointer is detected before any read; the other pointers are valid.
     let code = unsafe {
         rm_viewfactor_polygon_view_factor(
-            sq.as_ptr(), 4, null(), 4, work.as_mut_ptr(), 8, 1e-8, 1e-10, 40, 2048,
-            out.as_mut_ptr(), null_mut(),
+            sq.as_ptr(),
+            4,
+            null(),
+            4,
+            work.as_mut_ptr(),
+            8,
+            1e-8,
+            1e-10,
+            40,
+            2048,
+            out.as_mut_ptr(),
+            null_mut(),
         )
     };
     assert_eq!(code, 3 + 256 * 3);
@@ -87,15 +102,29 @@ fn invalid_input_and_null() {
 
 #[test]
 fn f32_unit_squares() {
-    let sq = [0.0_f32, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0];
-    let top = [0.0_f32, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0];
+    let sq = [
+        0.0_f32, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0,
+    ];
+    let top = [
+        0.0_f32, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0,
+    ];
     let mut work = [0.0_f32; 30];
     let mut out = [0.0_f32; 5];
     // SAFETY: All pointers refer to separate local buffers of the stated lengths.
     let code = unsafe {
         rm_viewfactor_polygon_view_factor_f32(
-            sq.as_ptr(), 4, top.as_ptr(), 4, work.as_mut_ptr(), 10, 1e-4, 1e-5, 40, 2048,
-            out.as_mut_ptr(), null_mut(),
+            sq.as_ptr(),
+            4,
+            top.as_ptr(),
+            4,
+            work.as_mut_ptr(),
+            10,
+            1e-4,
+            1e-5,
+            40,
+            2048,
+            out.as_mut_ptr(),
+            null_mut(),
         )
     };
     assert_eq!(code, 0);
