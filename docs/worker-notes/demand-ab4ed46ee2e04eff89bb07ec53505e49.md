@@ -4,3 +4,4 @@ strips_2d done (3 forms), committed. next rectangle_pairs, offset_rects, element
 rectangle_pairs done
 sphere_views done (4)
 element_views done. left: parallel_rectangles_offset, 4 coaxial cylinders, shielded_plates, then tests/feature/docs
+offset_rectangles done, Max_Inputs=9
