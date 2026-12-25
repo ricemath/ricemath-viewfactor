@@ -70,14 +70,14 @@ def polygon(native: Callable, typ: type[ct.c_float] | type[ct.c_double]) -> Call
         bound = signature.bind(*args, **named)
         bound.apply_defaults()
         a, b, flat_tol, rel_tol, max_depth, max_leaves = bound.args
-        flat = [list(chain.from_iterable(poly)) for poly in (a, b)]
-        if any(len(p) != 3 for poly in (a, b) for p in poly):
-            message = "points must have three coordinates"
-            raise ValueError(message)
         for name, value in (("max_depth", max_depth), ("max_leaves", max_leaves)):
             if not 0 <= operator.index(value) <= 0xFFFFFFFF:
                 message = f"{name} must fit uint32"
                 raise OverflowError(message)
+        flat = [list(chain.from_iterable(poly)) for poly in (a, b)]
+        if any(len(p) != 3 for poly in (a, b) for p in poly):
+            message = "points must have three coordinates"
+            raise ValueError(message)
         default = DEFAULTS[typ]
         tols = (
             default[0] if flat_tol is None else flat_tol,
