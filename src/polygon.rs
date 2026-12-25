@@ -1,6 +1,6 @@
 //! The view factor between two flat polygons in any position, by contour integration.
 //!
-//! Status: implemented (spec `spec/polygon.yaml`, row `VIEWF-POLYGON-CONTOUR-INTEGRAL-RS`).
+//! The specification is in spec/polygon.yaml and the tests are in tests/polygon.rs.
 //!
 //! # Method
 //!
