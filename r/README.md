@@ -818,3 +818,7 @@ Not in this language: batch_kernel, concentric_spheres_batch, reciprocity_batch,
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Not offered
+
+`polygon_view_factor` is not in the R package. It takes vertex lists of any length, and the R binding offers only calls with scalar arguments. Use the C library or Rust for it.

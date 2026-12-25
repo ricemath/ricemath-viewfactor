@@ -18,6 +18,9 @@ PKG = "ricemathviewfactor"
 BATCH = "batch_kernel, concentric_spheres_batch, reciprocity_batch, two_surface_exchange_batch"
 
 # Functions with a vector, matrix or whole-number argument: (R arguments, one-line call help).
+# Functions that take vertex lists; the R package does not offer them (see r/README or the R page).
+NOT_OFFERED = {"polygon_view_factor"}
+
 SPECIAL = {
     "parallel_rectangles_offset": ["r1", "r2", "z"],
     "perpendicular_rectangles_offset": ["r1", "r2"],
@@ -317,6 +320,8 @@ def parse_header() -> tuple[list[str], dict[str, list[str]]]:
     names = []
     for name, params in re.findall(r"int32_t rm_viewfactor_(\w+)\(([^)]*)\);", text):
         if name.endswith("_f32") or name.startswith("error_kind"):
+            continue
+        if name in NOT_OFFERED:
             continue
         names.append(name)
         items = [p.strip() for p in params.split(",")]
