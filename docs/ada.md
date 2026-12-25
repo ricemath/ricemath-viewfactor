@@ -1284,7 +1284,7 @@ deviations of that input leaves its range. The result is complete and no excepti
 (Measured_Result)` gives the value and raises `Uncertain_Error` for a failed call or an unavailable output.
 A `Std_Dev` that is negative, infinite or NaN gives `Invalid_Input` with the name `std_dev`.
 
-The uncertain forms exist for every function that has a `_u` or `_propagate` form in the C header, with the same name and one `Measured` for each input. `Parallel_Rectangles_Offset` takes two `Measured_Rect` records (four `Measured` coordinates each) and a `Measured` `Z`. `Shielded_Plates_Exchange` takes an exact shield count. The check program `tools/ada/check_uncertain_forms.py` lists each C function that has no Ada form; it prints nothing now. The forms do not take a correlation matrix: the standard deviation uses the full gradient with uncorrelated inputs.
+The uncertain forms exist for every function that has a `_u` or `_propagate` form in the C header, with the same name and one `Measured` for each input. `Perpendicular_Rectangles_Offset` takes two `Measured_Rect` records, like `Parallel_Rectangles_Offset`, but no `Z`. At a corner with `x = z = 0` its one-sided partial derivatives are the ones of the Rust core. `Parallel_Rectangles_Offset` takes two `Measured_Rect` records (four `Measured` coordinates each) and a `Measured` `Z`. `Shielded_Plates_Exchange` takes an exact shield count. The check program `tools/ada/check_uncertain_forms.py` lists each C function that has no Ada form; it prints nothing now, and the coverage test `tests/ada_uncertainty_coverage.rs` in `tools/gate.sh` fails when a function lacks a form. The forms do not take a correlation matrix: the standard deviation uses the full gradient with uncorrelated inputs.
 
 Plain calls do not change.
 
@@ -1292,7 +1292,7 @@ The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath
 
 ## Release notes
 
-* Unreleased: every function that has an uncertainty form in the C library has an uncertain form in Ada. The four coaxial cylinder functions are new. See the section Uncertainty.
+* Unreleased: every function that has an uncertainty form in the C library has an uncertain form in Ada, including `Perpendicular_Rectangles_Offset`. The four coaxial cylinder functions are new. See the section Uncertainty.
 * 0.1.1: the first release of the Ada library. It has the 40 functions above for `Float` and `Long_Float`.
 
 ## Help

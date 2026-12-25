@@ -4,6 +4,7 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 ## Ada uncertain forms (unreleased)
 
+- Ada: `Perpendicular_Rectangles_Offset` takes two `Measured_Rect` records and gives an `Uncertain_Result`; it was the last C function without an Ada form. The gate now runs a coverage test (`tests/ada_uncertainty_coverage.rs`) that fails when a function with an uncertainty form has none in `ada/`. The user page `docs/ada.md` names each function.
 - Ada: the remaining functions take a `Measured` for each input (strips, rectangle pairs, offset rectangles, sphere views, element views and the four coaxial cylinder functions, which also get a plain Ada call). `tools/ada/check_uncertain_forms.py` now prints nothing.
 - Ada: 17 more functions take a `Measured` for each input (cones, cylinder enclosure, disk pairs, concentric spheres, crossed strings, element views). `tools/ada/check_uncertain_forms.py` lists the C functions that still lack an Ada form. Plain calls do not change.
 

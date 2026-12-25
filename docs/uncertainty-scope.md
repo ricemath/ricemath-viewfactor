@@ -5,6 +5,8 @@ This page inventories the functions that take uncertain numbers. The Rust, Go, A
 JavaScript, Perl, MATLAB, Python and R functions that have a `_propagate` C form
 accept them;
 see the sections Uncertain numbers of docs/pages/functions.md. Plain calls do not change.
+In Ada every in-scope function has an uncertain form (a `Measured` for each input); the
+coverage test `tests/ada_uncertainty_coverage.rs` in the gate keeps it so.
 
 All real scalar geometry and exchange functions are in scope, including closed forms
 that are mathematically exact. Exact here does not mean integer-valued. Mixed count
