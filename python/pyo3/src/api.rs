@@ -6,6 +6,7 @@ use pyo3::buffer::{Element, PyBuffer};
 use pyo3::exceptions::{PyOverflowError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyFloat, PyList, PySlice};
+use ricemath_viewfactor::polygon::{polygon_view_factor as run, polygon_work_len as work_len};
 use ricemath_viewfactor::{Float, Rect};
 
 use crate::raise;
@@ -392,7 +393,6 @@ fn polygon<T: Real>(
     o.flat_tol = options[0].unwrap_or(o.flat_tol);
     o.rel_tol = options[1].unwrap_or(o.rel_tol);
     (o.max_depth, o.max_leaves) = (limits[0], limits[1]);
-    use ricemath_viewfactor::polygon::{polygon_view_factor as run, polygon_work_len as work_len};
     allow_threads(py, || {
         let mut work = vec![[T::from_f64(0.0); 3]; work_len(a.len(), b.len())];
         run(&a, &b, &mut work, &o)
