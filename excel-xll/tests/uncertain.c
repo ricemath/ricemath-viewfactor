@@ -34,6 +34,22 @@ static void check_row(const XLOPER12 *row, double std_dev, const char *name) {
     check(close_to(cells[1].val.num, std_dev), "std_dev agrees with the reference");
     check(cells[2].val.str[0] == 0, "empty note");
 }
+static void check_ranges(FARPROC address, const char *name, const double *x, const double *u, double std_dev) {
+    XLOPER12 cells[4][4];
+    XLOPER12 range[4];
+    for (size_t i = 0; i < 4; ++i) {
+        fill(cells[i], i < 2 ? &x[4 * i] : &u[4 * (i - 2)]);
+        range[i] = (XLOPER12){.val.array = {cells[i], 1, 4}, .xltype = xltypeMulti};
+    }
+    if (strcmp(name, "parallel_rectangles_offset") == 0) {
+        Ranges function = NULL; (void)memcpy((void *)&function, (const void *)&address, sizeof(function));
+        check_row(function(&range[0], &range[1], x[8], &range[2], &range[3], u[8]), std_dev, name);
+        return;
+    }
+    typedef XLOPER12 *(__stdcall *Quad)(const XLOPER12 *, const XLOPER12 *, const XLOPER12 *, const XLOPER12 *);
+    Quad function = NULL; (void)memcpy((void *)&function, (const void *)&address, sizeof(function));
+    check_row(function(&range[0], &range[1], &range[2], &range[3]), std_dev, name);
+}
 static void run_row(HMODULE library, char *line) {
     char *fields[5] = {0};
     size_t n = 0;
@@ -53,27 +69,9 @@ static void run_row(HMODULE library, char *line) {
     FARPROC address = GetProcAddress(library, procedure);
     check(address != NULL, "missing _U export");
     if (address == NULL) { return; }
-    if (strcmp(fields[0], "parallel_rectangles_offset") == 0) {
-        XLOPER12 cells[4][4];
-        for (size_t i = 0; i < 4; ++i) { fill(cells[i], i < 2 ? &x[4 * i] : &u[4 * (i - 2)]); }
-        XLOPER12 range[4];
-        for (size_t i = 0; i < 4; ++i) {
-            range[i] = (XLOPER12){.val.array = {cells[i], 1, 4}, .xltype = xltypeMulti};
-        }
-        Ranges function = NULL; (void)memcpy((void *)&function, (const void *)&address, sizeof(function));
-        check_row(function(&range[0], &range[1], x[8], &range[2], &range[3], u[8]), std_dev, fields[0]);
-        return;
-    }
-    if (strcmp(fields[0], "perpendicular_rectangles_offset") == 0) {
-        XLOPER12 cells[4][4];
-        for (size_t i = 0; i < 4; ++i) { fill(cells[i], i < 2 ? &x[4 * i] : &u[4 * (i - 2)]); }
-        XLOPER12 range[4];
-        for (size_t i = 0; i < 4; ++i) {
-            range[i] = (XLOPER12){.val.array = {cells[i], 1, 4}, .xltype = xltypeMulti};
-        }
-        typedef XLOPER12 *(__stdcall *Quad)(const XLOPER12 *, const XLOPER12 *, const XLOPER12 *, const XLOPER12 *);
-        Quad function = NULL; (void)memcpy((void *)&function, (const void *)&address, sizeof(function));
-        check_row(function(&range[0], &range[1], &range[2], &range[3]), std_dev, fields[0]);
+    if (strcmp(fields[0], "parallel_rectangles_offset") == 0 ||
+        strcmp(fields[0], "perpendicular_rectangles_offset") == 0) {
+        check_ranges(address, fields[0], x, u, std_dev);
         return;
     }
     const int counted = strcmp(fields[0], "shielded_plates_exchange") == 0;
