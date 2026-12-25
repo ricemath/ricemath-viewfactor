@@ -70,7 +70,11 @@ def test_pyo3_manifest() -> None:
     assert manifest["lib"]["name"] == "_native_pyo3"
     pyo3 = manifest["dependencies"]["pyo3"]
     assert re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"])
-    assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
+    assert set(pyo3["features"]) == {"extension-module"}
+    features = manifest["features"]
+    assert features["default"] == ["abi3"]
+    assert features["abi3"] == ["pyo3/abi3-py311"]
+    assert features["free-threaded"] == []
     assert manifest["workspace"]["lints"] == root["workspace"]["lints"]
     assert manifest["lints"] == {"workspace": True}
     lock = (PACKAGE / "Cargo.lock").read_text()
