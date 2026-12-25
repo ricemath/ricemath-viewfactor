@@ -9,6 +9,7 @@ Usage: python3 -I tools/bibliography_methods.py --write | --check
 """
 
 import sys
+from operator import itemgetter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -103,7 +104,7 @@ def module_sections(mod: str, ctx: tuple, lines: list[str]) -> list[str]:
             if p[0] == mod and n.startswith(typ + "::") and n not in functions
         ]
         if members:
-            members.sort(key=lambda x: x[1])
+            members.sort(key=itemgetter(1))
             sections.append(accessors(typ, entry, works, lines, members))
     return sections
 

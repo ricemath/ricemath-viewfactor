@@ -5,13 +5,20 @@ Each test builds a sample in a temporary folder, breaks one rule and expects the
 """
 
 import contextlib
+import importlib.util
 import io
 import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-import bibliography as bib
+_SPEC = importlib.util.spec_from_file_location(
+    "bibliography_tool", Path(__file__).resolve().parents[2] / "tools" / "bibliography.py"
+)
+assert _SPEC is not None
+assert _SPEC.loader is not None
+bib = importlib.util.module_from_spec(_SPEC)
+sys.modules["bibliography_tool"] = bib
+_SPEC.loader.exec_module(bib)
 
 WORKS = '[a1990]\nkind = "paper"\nauthors = ["A, B."]\ntitle = "T"\nyear = 1990\nchecked = "no"\n'
 FUNCS = (
@@ -35,7 +42,7 @@ FUNCS_FILE = "docs/bibliography/functions.toml"
 def sample(tmp: str, changes: dict[str, str]) -> Path:
     """Write the sample repository with some files changed and return its root."""
     root = Path(tmp)
-    for rel, text in {**FILES, **changes}.items():
+    for rel, text in (FILES | changes).items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
@@ -75,7 +82,7 @@ def test_gap_name_not_in_first_gaps() -> None:
     msg = "alpha: gap name is not in docs/bibliography/first-gaps.txt"
     assert msg in problems(gap)
     first = {"docs/bibliography/first-gaps.txt": "alpha\tno source\n"}
-    assert problems({**gap, **first}) == ""
+    assert problems(gap | first) == ""
 
 
 def test_complete_function_in_gap_list() -> None:
