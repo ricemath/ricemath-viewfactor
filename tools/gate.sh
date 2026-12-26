@@ -765,6 +765,7 @@ step "Python: source package (maturin sdist) holds the Rust sources, the lock fi
   python3 -I tools/gen_keep.py --check
   rm -rf target/sdist-out
   (cd python && maturin sdist --out ../target/sdist-out)
+  python3 -I tools/python/sdist_add_vendor.py target/sdist-out vendor/generated/num-core
   python3 -I - target/sdist-out <<'SDIST_CONTENT'
 import sys
 import tarfile

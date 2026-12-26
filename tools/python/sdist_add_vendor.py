@@ -1,14 +1,13 @@
-"""Add the checked ricemath-core copy to the Python source package.
+"""Check that the Python source package holds the checked shared number crate.
 
 Usage: sdist_add_vendor.py <folder with the .tar.gz> <vendor folder>
 
-maturin does not pack the folder named by `[patch.crates-io]`. Until version 0.1.3 of
-ricemath-core is published, this adds the checked copy to the Python source package, under the
-same relative path, so that the package builds offline. Standard library only.
+This script adds nothing to the package. maturin packs the folder named by the path dependency
+`ricemath-core` in python/pyo3/Cargo.toml (vendor/generated/num-core) by itself. The script stops
+with an error when the package has no vendor/generated/num-core/Cargo.toml, or when a file in that
+folder of the package differs from the same file in the vendor folder. Standard library only.
 """
 
-import gzip
-import io
 import sys
 import tarfile
 from pathlib import Path
@@ -17,25 +16,24 @@ dist = Path(sys.argv[1])
 vendor = Path(sys.argv[2]).resolve()
 archives = sorted(dist.glob("pyrmathviewfactor-*.tar.gz"))
 if len(archives) != 1:
-    message = "sdist_add_vendor: expected one source package"
-    raise SystemExit(message)
+    raise SystemExit("sdist_add_vendor: expected one source package")
 archive = archives[0]
-with tarfile.open(archive) as tar:
-    members = []
-    for m in tar.getmembers():
-        handle = tar.extractfile(m) if m.isfile() else None
-        members.append((m, handle.read() if handle else None))
-top = members[0][0].name.split("/", 1)[0]
 rel = "vendor/generated/num-core"
-if any(m.name.startswith(f"{top}/{rel}/") for m, _ in members):
-    raise SystemExit(0)
-buf = io.BytesIO()
-with tarfile.open(fileobj=buf, mode="w") as out:
-    for member, data in members:
-        out.addfile(member, io.BytesIO(data) if data is not None else None)
-    for path in sorted(vendor.rglob("*")):
-        if path.is_symlink() or not path.is_file():
-            continue
-        out.add(path, arcname=f"{top}/{rel}/{path.relative_to(vendor).as_posix()}", recursive=False)
-with gzip.GzipFile(archive, "wb", mtime=0) as handle:
-    handle.write(buf.getvalue())
+with tarfile.open(archive) as tar:
+    top = tar.getmembers()[0].name.split("/", 1)[0]
+    packed = {}
+    for m in tar.getmembers():
+        prefix = f"{top}/{rel}/"
+        if m.isfile() and m.name.startswith(prefix):
+            packed[m.name[len(prefix):]] = tar.extractfile(m).read()
+
+if "Cargo.toml" not in packed:
+    raise SystemExit(f"sdist_add_vendor: ERROR: the source package has no {rel}/Cargo.toml")
+for path in sorted(vendor.rglob("*")):
+    if path.is_symlink() or not path.is_file():
+        continue
+    key = path.relative_to(vendor).as_posix()
+    if key not in packed:
+        raise SystemExit(f"sdist_add_vendor: ERROR: the source package has no {rel}/{key}")
+    if packed[key] != path.read_bytes():
+        raise SystemExit(f"sdist_add_vendor: ERROR: {rel}/{key} in the source package differs from the vendor folder")
