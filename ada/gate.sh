@@ -7,6 +7,12 @@ export RICEMATH_ADA_BUILD="$ada_build"
 # RICEMATH_GPR_DEFAULT_DIRS replaces the default folders only in the gate's own regression test.
 export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}${RICEMATH_GPR_DEFAULT_DIRS:-/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr}"
 
+# The gnatcheck wrapper lives in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
+
 step "Ada: build with warnings as errors"
 command -v gprbuild >/dev/null 2>&1 || fail "required tool gprbuild is missing (Ada build and AUnit tests)"
 nice -n 10 gprbuild -p -j2 -P ada/ricemath_viewfactor.gpr
@@ -21,9 +27,17 @@ fi
 
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  # The rules file path is read from the project folder, so it is absolute. The findings are in
+  # gnatcheck.out, not on the screen: print them when the exit code is not 0.
+  rm -f "$ada_build/gnatcheck.out"
+  gnatcheck_status=0
   nice -n 10 gnatcheck -P ada/ricemath_viewfactor.gpr -U \
     -o "$ada_build/gnatcheck.out" \
-    -rules -from=ada/gnatcheck.rules
+    -rules -from="$PWD/ada/gnatcheck.rules" || gnatcheck_status=$?
+  if [ "$gnatcheck_status" -ne 0 ]; then
+    [ -f "$ada_build/gnatcheck.out" ] && cat "$ada_build/gnatcheck.out"
+    fail "gnatcheck exit code $gnatcheck_status (findings above, or the tool messages)"
+  fi
 else
   printf 'SKIPPED: gnatcheck\n'
 fi

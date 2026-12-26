@@ -128,16 +128,8 @@ is
       return Finite_Value (One / (One / E1 + One / E2 - One + Extra));
    end Shielded_Plates_Exchange;
 
-   function Gray_Enclosure_Heat_Flows
-     (F, Area, Emissivity, Eb : Values; Q : out Values) return Result
-   is
-      N : constant Natural := Area'Length;
+   function Check_Rows (F : Values; N : Natural) return Result is
    begin
-      if N = 0 then
-         return Require (False, "n", "must be at least 1");
-      elsif N > 46_340 or else F'Length /= N * N then
-         return Require (False, "f", "needs n*n entries");
-      end if;
       for I in 0 .. N - 1 loop
          declare
             Sum : Real := Zero;
@@ -158,22 +150,28 @@ is
             end if;
          end;
       end loop;
-      for I in 0 .. N - 1 loop
+      return Ok (Zero);
+   end Check_Rows;
+
+   function Check_Area (Area : Values) return Result is
+   begin
+      for I in Area'Range loop
          declare
-            Check : constant Result :=
-              Check_Positive ("area", Area (Area'First + I));
+            Check : constant Result := Check_Positive ("area", Area (I));
          begin
             if Check.Kind /= Success then
                return Check;
             end if;
          end;
       end loop;
-      if Emissivity'Length /= N then
-         return Require (False, "emissivity", "must have n entries");
-      end if;
-      for I in 0 .. N - 1 loop
+      return Ok (Zero);
+   end Check_Area;
+
+   function Check_Emissivities (Emissivity : Values) return Result is
+   begin
+      for I in Emissivity'Range loop
          declare
-            X     : constant Real := Emissivity (Emissivity'First + I);
+            X     : constant Real := Emissivity (I);
             Check : constant Result :=
               Check_Positive ("emissivity", X)
               and Require (X <= One, "emissivity", "must be at most 1");
@@ -183,95 +181,184 @@ is
             end if;
          end;
       end loop;
-      if Eb'Length /= N then
-         return Require (False, "eb", "must have n entries");
-      end if;
-      for I in 0 .. N - 1 loop
+      return Ok (Zero);
+   end Check_Emissivities;
+
+   function Check_Eb (Eb : Values) return Result is
+   begin
+      for I in Eb'Range loop
          declare
-            Check : constant Result :=
-              Check_Non_Negative ("eb", Eb (Eb'First + I));
+            Check : constant Result := Check_Non_Negative ("eb", Eb (I));
          begin
             if Check.Kind /= Success then
                return Check;
             end if;
          end;
       end loop;
-      if Q'Length /= N then
-         return Require (False, "q", "must have n entries");
+      return Ok (Zero);
+   end Check_Eb;
+
+   function Check_Gray_Inputs
+     (F, Area, Emissivity, Eb : Values; Q_Length : Natural) return Result
+   is
+      N     : constant Natural := Area'Length;
+      Check : Result;
+   begin
+      if N = 0 then
+         return Require (False, "n", "must be at least 1");
+      elsif N > 46_340 or else F'Length /= N * N then
+         return Require (False, "f", "needs n*n entries");
+      end if;
+      Check := Check_Rows (F, N);
+      if Check.Kind /= Success then
+         return Check;
+      end if;
+      Check := Check_Area (Area);
+      if Check.Kind /= Success then
+         return Check;
+      end if;
+      if Emissivity'Length /= N then
+         return Require (False, "emissivity", "must have n entries");
+      end if;
+      Check := Check_Emissivities (Emissivity);
+      if Check.Kind /= Success then
+         return Check;
+      end if;
+      if Eb'Length /= N then
+         return Require (False, "eb", "must have n entries");
+      end if;
+      Check := Check_Eb (Eb);
+      if Check.Kind /= Success then
+         return Check;
+      end if;
+      return Require (Q_Length = N, "q", "must have n entries");
+   end Check_Gray_Inputs;
+
+   procedure Build_System
+     (F, Emissivity, Eb : Values; N : Natural; W : out Values)
+   is
+      Width : constant Positive := N + 1;
+   begin
+      for I in 0 .. N - 1 loop
+         for J in 0 .. N - 1 loop
+            W (I * Width + J + 1) :=
+              (if I = J then One else Zero)
+              - (One - Emissivity (Emissivity'First + I))
+                * F (F'First + I * N + J);
+         end loop;
+         W (I * Width + N + 1) :=
+           Emissivity (Emissivity'First + I) * Eb (Eb'First + I);
+      end loop;
+   end Build_System;
+
+   function Eliminate (W : in out Values; N : Natural) return Result is
+      Width            : constant Positive := N + 1;
+      Pivot            : Natural;
+      Mult, Diagonal   : Real;
+   begin
+      for K in 0 .. N - 1 loop
+         Pivot := K;
+         for I in K + 1 .. N - 1 loop
+            if abs (W (I * Width + K + 1)) > abs (W (Pivot * Width + K + 1))
+            then
+               Pivot := I;
+            end if;
+         end loop;
+         for J in 0 .. Width - 1 loop
+            Mult := W (K * Width + J + 1);
+            W (K * Width + J + 1) := W (Pivot * Width + J + 1);
+            W (Pivot * Width + J + 1) := Mult;
+         end loop;
+         Diagonal := W (K * Width + K + 1);
+         if Diagonal = Zero then
+            return Missing ("zero pivot");
+         end if;
+         for I in K + 1 .. N - 1 loop
+            Mult := W (I * Width + K + 1) / Diagonal;
+            W (I * Width + K + 1) := Zero;
+            for J in K + 1 .. Width - 1 loop
+               W (I * Width + J + 1) :=
+                 W (I * Width + J + 1) - Mult * W (K * Width + J + 1);
+            end loop;
+         end loop;
+      end loop;
+      return Ok (Zero);
+   end Eliminate;
+
+   function Back_Substitute (W : in out Values; N : Natural) return Result is
+      Width : constant Positive := N + 1;
+      Rhs   : Real;
+   begin
+      for I in reverse 0 .. N - 1 loop
+         Rhs := W (I * Width + N + 1);
+         for J in I + 1 .. N - 1 loop
+            Rhs := Rhs - W (I * Width + J + 1) * W (J * Width + N + 1);
+         end loop;
+         declare
+            Check : constant Result :=
+              Finite_Value (Rhs / W (I * Width + I + 1));
+         begin
+            if Check.Kind /= Success then
+               return Check;
+            end if;
+            W (I * Width + N + 1) := Check.Value;
+         end;
+      end loop;
+      return Ok (Zero);
+   end Back_Substitute;
+
+   function Flows
+     (F, Area : Values; W : Values; N : Natural; Q : out Values) return Result
+   is
+      Width : constant Positive := N + 1;
+      Irr   : Real;
+   begin
+      for I in 0 .. N - 1 loop
+         Irr := Zero;
+         for J in 0 .. N - 1 loop
+            Irr := Irr + F (F'First + I * N + J) * W (J * Width + N + 1);
+         end loop;
+         declare
+            Check : constant Result :=
+              Finite_Value
+                (Area (Area'First + I) * (W (I * Width + N + 1) - Irr));
+         begin
+            if Check.Kind /= Success then
+               return Check;
+            end if;
+            Q (Q'First + I) := Check.Value;
+         end;
+      end loop;
+      return Ok (Zero);
+   end Flows;
+
+   function Gray_Enclosure_Heat_Flows
+     (F, Area, Emissivity, Eb : Values; Q : out Values) return Result
+   is
+      N     : constant Natural := Area'Length;
+      Check : constant Result :=
+        Check_Gray_Inputs (F, Area, Emissivity, Eb, Q'Length);
+   begin
+      if Check.Kind /= Success then
+         return Check;
       end if;
       declare
-         Width                    : constant Positive := N + 1;
-         W                        : Values (1 .. N * Width);
-         Pivot                    : Natural;
-         Mult, Diagonal, Rhs, Irr : Real;
+         W      : Values (1 .. N * (N + 1));
+         Solved : Result;
       begin
-         for I in 0 .. N - 1 loop
-            for J in 0 .. N - 1 loop
-               W (I * Width + J + 1) :=
-                 (if I = J then One else Zero)
-                 - (One - Emissivity (Emissivity'First + I))
-                   * F (F'First + I * N + J);
-            end loop;
-            W (I * Width + N + 1) :=
-              Emissivity (Emissivity'First + I) * Eb (Eb'First + I);
-         end loop;
-         for K in 0 .. N - 1 loop
-            Pivot := K;
-            for I in K + 1 .. N - 1 loop
-               if abs (W (I * Width + K + 1)) > abs (W (Pivot * Width + K + 1))
-               then
-                  Pivot := I;
-               end if;
-            end loop;
-            for J in 0 .. Width - 1 loop
-               Mult := W (K * Width + J + 1);
-               W (K * Width + J + 1) := W (Pivot * Width + J + 1);
-               W (Pivot * Width + J + 1) := Mult;
-            end loop;
-            Diagonal := W (K * Width + K + 1);
-            if Diagonal = Zero then
-               return Missing ("zero pivot");
-            end if;
-            for I in K + 1 .. N - 1 loop
-               Mult := W (I * Width + K + 1) / Diagonal;
-               W (I * Width + K + 1) := Zero;
-               for J in K + 1 .. Width - 1 loop
-                  W (I * Width + J + 1) :=
-                    W (I * Width + J + 1) - Mult * W (K * Width + J + 1);
-               end loop;
-            end loop;
-         end loop;
-         for I in reverse 0 .. N - 1 loop
-            Rhs := W (I * Width + N + 1);
-            for J in I + 1 .. N - 1 loop
-               Rhs := Rhs - W (I * Width + J + 1) * W (J * Width + N + 1);
-            end loop;
-            declare
-               Check : constant Result :=
-                 Finite_Value (Rhs / W (I * Width + I + 1));
-            begin
-               if Check.Kind /= Success then
-                  return Check;
-               end if;
-               W (I * Width + N + 1) := Check.Value;
-            end;
-         end loop;
-         for I in 0 .. N - 1 loop
-            Irr := Zero;
-            for J in 0 .. N - 1 loop
-               Irr := Irr + F (F'First + I * N + J) * W (J * Width + N + 1);
-            end loop;
-            declare
-               Check : constant Result :=
-                 Finite_Value
-                   (Area (Area'First + I) * (W (I * Width + N + 1) - Irr));
-            begin
-               if Check.Kind /= Success then
-                  return Check;
-               end if;
-               Q (Q'First + I) := Check.Value;
-            end;
-         end loop;
+         Build_System (F, Emissivity, Eb, N, W);
+         Solved := Eliminate (W, N);
+         if Solved.Kind /= Success then
+            return Solved;
+         end if;
+         Solved := Back_Substitute (W, N);
+         if Solved.Kind /= Success then
+            return Solved;
+         end if;
+         Solved := Flows (F, Area, W, N, Q);
+         if Solved.Kind /= Success then
+            return Solved;
+         end if;
       end;
       return Ok (Zero);
    end Gray_Enclosure_Heat_Flows;
