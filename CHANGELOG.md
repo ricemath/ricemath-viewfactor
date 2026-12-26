@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## GitHub gate runs only for shared branches (unreleased)
+
+- CI: the `gate` workflow runs on push only for `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated on the local machine before merge.
+
 ## Ada gray enclosure (unreleased)
 
 - Ada: `Gray_Enclosure_Heat_Flows` gives the net heat flow of each surface in a closed gray enclosure, the same as the Rust function `gray_enclosure_heat_flows`.
