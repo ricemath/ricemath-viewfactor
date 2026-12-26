@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Package is tested as the user gets it (unreleased)
+
+The release workflow `release-ci.yml` and the gate now test the crate package as a user gets it: `cargo package` makes the `.crate` file, it is unpacked in an empty folder and `cargo test` runs there. The core crate is patched in by `--config` and copied in only for this test. Tests of the repository itself (documents, generators, lint) stay out of the package and run in the gate.
+
 ## Python source package holds the shared number crate (unreleased)
 
 - The Python source package (`maturin sdist` in `python/`) now holds the shared number crate `ricemath-core` (folder `vendor/generated/num-core`), because `python/pyo3/Cargo.toml` names it as a path dependency. A user can build the package from the archive alone. The gate no longer adds the folder to the archive after it is made, and no longer calls `tools/python/sdist_add_vendor.py`; the gate checks that the archive holds `vendor/generated/num-core/Cargo.toml` and builds the unpacked archive with no file copied into it.

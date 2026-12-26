@@ -357,6 +357,41 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 CRATE_PACKAGE
 
+step "crates.io package: tests run from the unpacked package (no python3, node or git)"
+(
+  # ricemath-core 0.1.3 is not on crates.io yet and cargo ignores [patch.crates-io] of a package, so
+  # the core is patched by --config and copied into the unpacked folder. The copy is only for this test.
+  _pkg_cfg='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+  _pkg_root=$PWD
+  python3 -I -c "import pathlib, sys; [p.unlink() for p in pathlib.Path(sys.argv[1]).glob('ricemath-viewfactor-*.crate')]" "$_pkg_root/target/package" 2>/dev/null || true
+  cargo package --no-verify --allow-dirty --offline --config "$_pkg_cfg" >/dev/null 2>&1 \
+    || fail "cargo package failed"
+  _pkg_files=("$_pkg_root"/target/package/ricemath-viewfactor-*.crate)
+  [ "${#_pkg_files[@]}" -eq 1 ] || fail "expected one .crate file of ricemath-viewfactor, found ${#_pkg_files[@]}"
+  _pkg_tmp=$(mktemp -d)
+  trap 'python3 -I -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$_pkg_tmp"' EXIT
+  tar -xzf "${_pkg_files[0]}" -C "$_pkg_tmp"
+  _pkg_dir="$_pkg_tmp/$(basename "${_pkg_files[0]}" .crate)"
+  mkdir -p "$_pkg_dir/vendor/generated"
+  cp -R "$_pkg_root/vendor/generated/num-core" "$_pkg_dir/vendor/generated/num-core"
+  _pkg_bin="$_pkg_tmp/bin"
+  mkdir -p "$_pkg_bin"
+  for _tool in cargo rustc cc gcc ld as ar; do
+    _tool_path=$(command -v "$_tool" 2>/dev/null || true)
+    [ -n "$_tool_path" ] && ln -s "$_tool_path" "$_pkg_bin/$_tool"
+  done
+  mkdir -p "$_pkg_root/target/package-test"
+  cd "$_pkg_dir"
+  _pkg_out=$(env -i HOME="$HOME" PATH="$_pkg_bin" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" \
+    RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_NET_OFFLINE=true \
+    CARGO_TARGET_DIR="$_pkg_root/target/package-test" \
+    "$_pkg_bin/cargo" test --offline --config "$_pkg_cfg" 2>&1) || { printf '%s\n' "$_pkg_out" | tail -40; fail "tests of the unpacked package failed"; }
+  printf '%s\n' "$_pkg_out" | tail -3
+  _pkg_n=$(printf '%s\n' "$_pkg_out" | awk '/^test result: ok\./ { n += $4 } END { print n + 0 }')
+  [ "$_pkg_n" -gt 0 ] || fail "no test ran in the unpacked package"
+  echo "unpacked package: $_pkg_n tests passed"
+)
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
