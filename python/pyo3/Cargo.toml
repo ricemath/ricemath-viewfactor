@@ -59,3 +59,7 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+# Until version 0.1.3 of the shared number crate is published, it comes from the checked copy.
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }

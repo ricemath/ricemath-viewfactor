@@ -69,6 +69,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required clippy component is not
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "shared core copy: SNAPSHOT check (standard library) before Cargo"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "bibliography: register of sources and methods (standard-library check and its tests)"
 python3 -I tests/bibliography/test_bibliography.py
 python3 -I tools/bibliography.py --check
