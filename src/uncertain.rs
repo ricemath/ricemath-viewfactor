@@ -66,6 +66,20 @@ impl fmt::Display for UncertainError {
     }
 }
 
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        use num_core::measured::UncertainError as Shared;
+        match e {
+            Shared::BadStdDev { input } => Self::BadStdDev { input },
+            Shared::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            Shared::Unavailable(u) => Self::Unavailable(u),
+            // The shared enum is non-exhaustive; a later variant is a bad standard deviation
+            // with no known input.
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
+}
+
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
         Self::Plain(e)
