@@ -1,0 +1,6 @@
+Remove bibliography entries for Measured, now in num_core
+
+The type moved to ricemath-core, so src/ has no public Measured function.
+Regenerated the README bibliography section with tools/bibliography.py --write.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

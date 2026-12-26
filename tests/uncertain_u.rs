@@ -218,7 +218,7 @@ fn near_limit_names_the_input() {
 fn errors() {
     let m = Measured::exact;
     assert!(matches!(
-        Measured::new(1.0_f64, -0.1),
+        Measured::new(1.0_f64, -0.1).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { input: "" })
     ));
     assert!(matches!(

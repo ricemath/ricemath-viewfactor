@@ -69,6 +69,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required clippy component is not
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "shared core copy: SNAPSHOT check (standard library) before Cargo"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "bibliography: register of sources and methods (standard-library check and its tests)"
 python3 -I tests/bibliography/test_bibliography.py
 python3 -I tools/bibliography.py --check
@@ -761,6 +765,7 @@ step "Python: source package (maturin sdist) holds the Rust sources, the lock fi
   python3 -I tools/gen_keep.py --check
   rm -rf target/sdist-out
   (cd python && maturin sdist --out ../target/sdist-out)
+  python3 -I tools/python/sdist_add_vendor.py target/sdist-out vendor/generated/num-core
   python3 -I - target/sdist-out <<'SDIST_CONTENT'
 import sys
 import tarfile
@@ -776,7 +781,8 @@ for banned in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
     if found:
         raise SystemExit(f"gate: ERROR: the source package holds a built file: {found}")
 for part in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-             "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+             "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE",
+             "vendor/generated/num-core/Cargo.toml"):
     if part not in names:
         raise SystemExit(f"gate: ERROR: the source package has no {part}")
 SDIST_CONTENT
