@@ -4,7 +4,7 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 ## Python source package holds the shared number crate (unreleased)
 
-- The Python source package (`maturin sdist` in `python/`) now holds the shared number crate `ricemath-core` (folder `vendor/generated/num-core`), because `python/pyo3/Cargo.toml` names it as a path dependency. A user can build the package from the archive alone. The gate no longer adds the folder to the archive after it is made; `tools/python/sdist_add_vendor.py` is removed.
+- The Python source package (`maturin sdist` in `python/`) now holds the shared number crate `ricemath-core` (folder `vendor/generated/num-core`), because `python/pyo3/Cargo.toml` names it as a path dependency. A user can build the package from the archive alone. The gate no longer adds the folder to the archive after it is made, and no longer calls `tools/python/sdist_add_vendor.py`; the gate checks that the archive holds `vendor/generated/num-core/Cargo.toml` and builds the unpacked archive with no file copied into it.
 
 ## Ada coding rules check in the gate (unreleased)
 
