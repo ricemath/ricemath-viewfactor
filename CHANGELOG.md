@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Python source package holds the shared number crate (unreleased)
+
+- The Python source package (`maturin sdist` in `python/`) now holds the shared number crate `ricemath-core` (folder `vendor/generated/num-core`), because `python/pyo3/Cargo.toml` names it as a path dependency. A user can build the package from the archive alone. The gate no longer adds the folder to the archive after it is made; `tools/python/sdist_add_vendor.py` is removed.
+
 ## Ada coding rules check in the gate (unreleased)
 
 The gate now puts `$HOME/.local/opt/gnatcheck/gate-bin` on the PATH when it exists, so the Ada gnatcheck step runs there. The rule `Metrics_Cyclomatic_Complexity:20` had the wrong name and is fixed. A non-zero exit code of gnatcheck makes the gate red and prints the findings. `Gray_Enclosure_Heat_Flows` (Ada) is split into private helpers; its results are unchanged.
