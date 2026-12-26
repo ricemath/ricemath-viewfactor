@@ -14,6 +14,8 @@ crate-type = ["cdylib"]
 [dependencies]
 ricemath-viewfactor = { path = "../.." }
 ricemath-viewfactor-capi = { path = "../../capi" }
+# The shared number crate: named here so that maturin packs its folder into the source package.
+ricemath-core = { version = "0.1.3", path = "../../vendor/generated/num-core" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 
 [features]
