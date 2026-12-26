@@ -801,7 +801,10 @@ mod tests {
         no_result();
         STATE.with_borrow(|s| {
             assert_eq!(s.detail.code, 257);
-            assert_eq!(s.detail.field.first().map(|c| c.to_ne_bytes()[0]), Some(b'r'));
+            assert_eq!(
+                s.detail.field.first().map(|c| c.to_ne_bytes()[0]),
+                Some(b'r')
+            );
         });
         load(&[0.5, 1.0, -2.0]);
         assert_eq!(rm_viewfactor_wasm_call(26), 769);
@@ -820,8 +823,9 @@ mod tests {
 
     #[test]
     fn a_core_error_of_each_new_module_gives_its_code() {
-        let field =
-            |c: u8| STATE.with_borrow(|s| s.detail.field.first().map(|x| x.to_ne_bytes()[0]) == Some(c));
+        let field = |c: u8| {
+            STATE.with_borrow(|s| s.detail.field.first().map(|x| x.to_ne_bytes()[0]) == Some(c))
+        };
         for (f, x, code, name) in [
             (1_u32, &[1.0, -1.0, 1.0][..], 513, b'b'),
             (0, &[2.0, 1.0, 1.0], 257, b'f'),
