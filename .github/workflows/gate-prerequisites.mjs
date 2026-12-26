@@ -541,7 +541,7 @@ test('release workflow without the crates-io environment fails the check', () =>
 test('ci workflow runs the gate on push and pull request with pinned actions', () => {
   const text = readFileSync(join(repo, '.github', 'workflows', 'ci.yml'), 'utf8');
   assert.match(text, /^name:\s*gate\s*$/m);
-  assert.match(text, /^on:\n {2}push:\n {4}branches: \[main, 'dev-\*', 'release\/\*\*'\]\n {4}tags: \['\*\*'\]\n {2}pull_request:\n/m);
+  assert.match(text, /^on:\s*\[push,\s*pull_request\]\s*$/m);
   assert.match(text, /^ {2}contents:\s*read\s*$/m);
   assert.match(text, /runs-on:\s*ubuntu-24\.04/);
   assert.match(text, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
