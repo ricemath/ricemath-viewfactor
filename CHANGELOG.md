@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Package is tested as the user gets it (unreleased)
+
+The release workflow `release-ci.yml` and the gate now test the crate package as a user gets it: `cargo package` makes the `.crate` file, it is unpacked in an empty folder and `cargo test` runs there. The core crate is patched in by `--config` and copied in only for this test. Tests of the repository itself (documents, generators, lint) stay out of the package and run in the gate.
+
 ## Ada coding rules check in the gate (unreleased)
 
 The gate now puts `$HOME/.local/opt/gnatcheck/gate-bin` on the PATH when it exists, so the Ada gnatcheck step runs there. The rule `Metrics_Cyclomatic_Complexity:20` had the wrong name and is fixed. A non-zero exit code of gnatcheck makes the gate red and prints the findings. `Gray_Enclosure_Heat_Flows` (Ada) is split into private helpers; its results are unchanged.
