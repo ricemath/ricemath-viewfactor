@@ -47,3 +47,5 @@ manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathviewfactor"]
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+# The checked copy of the shared number crate: the patch in the Cargo.toml files points to it.
+include = [{ path = "../vendor/generated/num-core/**/*", format = "sdist" }]
