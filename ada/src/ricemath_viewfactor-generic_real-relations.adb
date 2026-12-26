@@ -128,6 +128,19 @@ is
       return Finite_Value (One / (One / E1 + One / E2 - One + Extra));
    end Shielded_Plates_Exchange;
 
+   function Check_Rows (F : Values; N : Natural) return Result;
+   function Check_Area (Area : Values) return Result;
+   function Check_Emissivities (Emissivity : Values) return Result;
+   function Check_Eb (Eb : Values) return Result;
+   function Check_Gray_Inputs
+     (F, Area, Emissivity, Eb : Values; Q_Length : Natural) return Result;
+   procedure Build_System
+     (F, Emissivity, Eb : Values; N : Natural; W : out Values);
+   function Eliminate (W : in out Values; N : Natural) return Result;
+   function Back_Substitute (W : in out Values; N : Natural) return Result;
+   function Flows
+     (F, Area : Values; W : Values; N : Natural; Q : out Values) return Result;
+
    function Check_Rows (F : Values; N : Natural) return Result is
    begin
       for I in 0 .. N - 1 loop
