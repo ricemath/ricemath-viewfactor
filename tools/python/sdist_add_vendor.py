@@ -26,7 +26,11 @@ with tarfile.open(archive) as tar:
     packed = {}
     for m in tar.getmembers():
         if m.isfile() and m.name.startswith(prefix):
-            packed[m.name[len(prefix):]] = tar.extractfile(m).read()
+            handle = tar.extractfile(m)
+            if handle is None:
+                message = f"sdist_add_vendor: ERROR: {m.name} cannot be read from the package"
+                raise SystemExit(message)
+            packed[m.name[len(prefix):]] = handle.read()
 
 if "Cargo.toml" not in packed:
     message = f"sdist_add_vendor: ERROR: the source package has no {rel}/Cargo.toml"
