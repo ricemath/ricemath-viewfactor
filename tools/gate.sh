@@ -785,6 +785,28 @@ for part in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/
     if part not in names:
         raise SystemExit(f"gate: ERROR: the source package has no {part}")
 SDIST_CONTENT
+  # The package is unpacked in an empty folder, with no file copied into it: the shared number
+  # crate must be there, and the pyo3 manifest must build from there.
+  python3 -I - target/sdist-out <<'SDIST_CRATE'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("pyrmathviewfactor-*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit("gate: ERROR: expected one source package in target/sdist-out")
+with tarfile.open(archives[0]) as tar:
+    names = tar.getnames()
+if not any(n.endswith("/vendor/generated/num-core/Cargo.toml") for n in names):
+    raise SystemExit("gate: ERROR: the source package does not hold vendor/generated/num-core/Cargo.toml")
+SDIST_CRATE
+  unpack_dir=$(mktemp -d)
+  python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' \
+    target/sdist-out/pyrmathviewfactor-*.tar.gz "$unpack_dir"
+  # no copy: the unpacked tree is only built, never edited
+  (cd "$unpack_dir"/pyrmathviewfactor-* && CARGO_NET_OFFLINE=true cargo check --offline --quiet --manifest-path pyo3/Cargo.toml) \
+    || fail "the unpacked source package does not build its pyo3 module"
+  python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$unpack_dir"
   timeout 120 env CARGO_NET_OFFLINE=true bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
   (cd python/pyo3 && cargo check --offline --locked --no-default-features --features free-threaded)
 }
