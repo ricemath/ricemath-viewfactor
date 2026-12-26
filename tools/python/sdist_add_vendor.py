@@ -1,9 +1,12 @@
-"""Usage: sdist_add_vendor.py <folder with the .tar.gz> <vendor folder>
+"""Add the checked ricemath-core copy to the Python source package.
+
+Usage: sdist_add_vendor.py <folder with the .tar.gz> <vendor folder>
 
 maturin does not pack the folder named by `[patch.crates-io]`. Until version 0.1.3 of
 ricemath-core is published, this adds the checked copy to the Python source package, under the
 same relative path, so that the package builds offline. Standard library only.
 """
+
 import gzip
 import io
 import sys
@@ -14,7 +17,8 @@ dist = Path(sys.argv[1])
 vendor = Path(sys.argv[2]).resolve()
 archives = sorted(dist.glob("pyrmathviewfactor-*.tar.gz"))
 if len(archives) != 1:
-    raise SystemExit("sdist_add_vendor: expected one source package")
+    message = "sdist_add_vendor: expected one source package"
+    raise SystemExit(message)
 archive = archives[0]
 with tarfile.open(archive) as tar:
     members = []
