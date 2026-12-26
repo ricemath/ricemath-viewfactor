@@ -1308,7 +1308,7 @@ let r = parallel_rectangles_u(side, side, Measured::exact(1.0))?; // r.value, r.
 
 The value of `r` has the bits of `plain`. The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) has the full example, the warnings and the rules.
 
-**Sources:** 15 of 67 checked public functions have a complete source or derivation; 52 are in the [gap list](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/missing-citations.txt). See [sources and methods](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/bibliography.md).
+**Sources:** 11 of 63 checked public functions have a complete source or derivation; 52 are in the [gap list](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/missing-citations.txt). See [sources and methods](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/bibliography.md).
 
 ## Release notes
 

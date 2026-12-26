@@ -301,15 +301,3 @@ refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formul
 kind = "textbook"
 method = "docs/methods/tubes_2d.md#parallel_cylinders_unequal"
 refs = [{ work = "siegel_nd", locator = "missing", read = "none", role = "formula" }, { work = "howell_nd", locator = "missing", read = "none", role = "formula" }]
-
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured-accessors"
