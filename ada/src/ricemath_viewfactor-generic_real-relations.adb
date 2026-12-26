@@ -202,7 +202,7 @@ is
      (F, Area, Emissivity, Eb : Values; Q_Length : Natural) return Result
    is
       N     : constant Natural := Area'Length;
-      Check : Result;
+      Check : Result := Ok (Zero);
    begin
       if N = 0 then
          return Require (False, "n", "must be at least 1");
@@ -252,9 +252,9 @@ is
    end Build_System;
 
    function Eliminate (W : in out Values; N : Natural) return Result is
-      Width            : constant Positive := N + 1;
-      Pivot            : Natural;
-      Mult, Diagonal   : Real;
+      Width          : constant Positive := N + 1;
+      Pivot          : Natural;
+      Mult, Diagonal : Real;
    begin
       for K in 0 .. N - 1 loop
          Pivot := K;
@@ -344,7 +344,7 @@ is
       end if;
       declare
          W      : Values (1 .. N * (N + 1));
-         Solved : Result;
+         Solved : Result := Ok (Zero);
       begin
          Build_System (F, Emissivity, Eb, N, W);
          Solved := Eliminate (W, N);
