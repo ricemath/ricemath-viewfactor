@@ -17,7 +17,10 @@ if len(archives) != 1:
     raise SystemExit("sdist_add_vendor: expected one source package")
 archive = archives[0]
 with tarfile.open(archive) as tar:
-    members = [(m, tar.extractfile(m).read() if m.isfile() else None) for m in tar.getmembers()]
+    members = []
+    for m in tar.getmembers():
+        handle = tar.extractfile(m) if m.isfile() else None
+        members.append((m, handle.read() if handle else None))
 top = members[0][0].name.split("/", 1)[0]
 rel = "vendor/generated/num-core"
 if any(m.name.startswith(f"{top}/{rel}/") for m, _ in members):
@@ -29,10 +32,6 @@ with tarfile.open(fileobj=buf, mode="w") as out:
     for path in sorted(vendor.rglob("*")):
         if path.is_symlink() or not path.is_file():
             continue
-        info = tarfile.TarInfo(f"{top}/{rel}/{path.relative_to(vendor).as_posix()}")
-        data = path.read_bytes()
-        info.size = len(data)
-        info.mode = 0o644
-        out.addfile(info, io.BytesIO(data))
+        out.add(path, arcname=f"{top}/{rel}/{path.relative_to(vendor).as_posix()}", recursive=False)
 with gzip.GzipFile(archive, "wb", mtime=0) as handle:
     handle.write(buf.getvalue())
