@@ -19,6 +19,13 @@ include = [
     "/docs/go.md", "/docs/matlab.md", "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
     "/docs/metadata.toml", "/docs/validation-report.json", "/tools/gate.sh",
     "/tools/oracle/README.md",
+    # Tests of the repository: they read documents outside the package or start python3.
+    # They run in tools/gate.sh, not in the package.
+    "!/tests/ada_function_coverage.rs", "!/tests/ada_uncertainty_coverage.rs",
+    "!/tests/ada_uncertainty_forms.rs", "!/tests/cobol_uncertain.rs", "!/tests/doc_examples.rs",
+    "!/tests/docs_uncertainty.rs", "!/tests/docs_uncertainty_guide.rs",
+    "!/tests/java_uncertain_docs.rs", "!/tests/plain_api_unchanged.rs", "!/tests/r_uncertain.rs",
+    "!/tests/validation_report_coverage.rs",
 ]
 
 [lib]
