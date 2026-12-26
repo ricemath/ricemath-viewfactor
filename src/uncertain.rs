@@ -10,6 +10,9 @@
 //! (identity when none is given). The derivatives are exact (forward mode, private to the
 //! crate); `f32` forms calculate the derivatives in `f64` and round once at the end.
 //!
+//! The types [`Measured`], [`Uncertain`], [`Warning`], [`WarningKind`], [`Unavailable`] and
+//! [`Field`] are shared by the ricemath libraries: they are those of `ricemath_core::measured`.
+//!
 //! A warning `near_limit` says that the nominal value of an input plus or minus two standard
 //! deviations leaves the range of that input. The result is complete in that case.
 
@@ -27,7 +30,7 @@ use crate::error::Error;
 use crate::float::Float;
 
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq)]

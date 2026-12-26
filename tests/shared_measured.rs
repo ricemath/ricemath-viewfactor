@@ -1,9 +1,9 @@
 //! The measured-value type is the one of the shared number crate.
 
 use num_core::measured::Measured;
-use ricemath_viewfactor::uncertain::{Fraction, UncertainError};
 use ricemath_viewfactor::Float;
 use ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_end_u;
+use ricemath_viewfactor::uncertain::{Fraction, UncertainError};
 
 #[test]
 fn shared_value_goes_into_u_function() {

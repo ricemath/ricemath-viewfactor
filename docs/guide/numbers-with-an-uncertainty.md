@@ -4,6 +4,8 @@
 
 Use this page when your inputs come from measurements and you want to know how much the view factor can change because of them. If you only need the view factor for numbers that you know, you do not need this page. Start with the [function guide](index.md).
 
+In Rust, the type `Measured` is shared by the ricemath libraries. It is the type of the crate `ricemath-core` (`ricemath_core::measured`), so a measured value of another ricemath library goes into a `_u` function with no conversion.
+
 ## When to use it, and what `std_dev` means
 
 Each measured number has a value and a standard deviation, `std_dev`. The standard deviation tells how far the true value is likely to be from the value you give. About two in three measurements fall within one standard deviation. A `std_dev` has the unit of its number. For a temperature it is a difference. A `std_dev` of 0 means that the number is exact.

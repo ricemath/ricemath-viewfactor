@@ -2,6 +2,12 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Shared measured-value types (unreleased, for release 0.2.0)
+
+- Rust API: `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `ricemath_viewfactor::uncertain` are now the types of `ricemath_core::measured`, shared by the ricemath libraries. A measured value of another ricemath library goes into a `_u` function with no conversion. `Fraction` is exported too, so `Measured::from_fraction` is usable.
+- Rust API: `Measured::new` gives `ricemath_core::measured::UncertainError`; `UncertainError` of this library has `From` for it, with the same texts. `WarningKind` has one more variant, `OutsideCalibration` (the enum is `non_exhaustive`).
+- No value, warning or error text changes. The C structs and headers and the packages of the other languages do not change.
+
 ## GitHub gate runs only for shared branches (unreleased)
 
 - CI: the `gate` workflow runs on push only for `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated on the local machine before merge.

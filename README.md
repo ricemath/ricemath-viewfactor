@@ -1298,7 +1298,7 @@ Each closed form was checked against an independent numerical integral of its de
 
 ## Numbers with an uncertainty
 
-You do not need this section for the calls above. Read it when your inputs are measured and you want the `+/-` of the result. Plain calls do not change. The uncertain call has one `Measured` (value, `std_dev`) for each input, in the same order:
+You do not need this section for the calls above. Read it when your inputs are measured and you want the `+/-` of the result. Plain calls do not change. The uncertain call has one `Measured` (value, `std_dev`) for each input, in the same order. The type is shared by the ricemath libraries: `Measured`, `Uncertain` and `Warning` are those of the crate `ricemath-core` (`ricemath_core::measured`), so a measured value of another ricemath library goes into a `_u` function with no conversion.
 
 ```rust,ignore
 let plain = parallel_rectangles(1.0_f64, 1.0, 1.0)?;
