@@ -103,6 +103,7 @@ name = "pyrmathviewfactor-pyo3"
 version = "0.1.2"
 dependencies = [
  "pyo3",
+ "ricemath-core",
  "ricemath-viewfactor",
  "ricemath-viewfactor-capi",
 ]
