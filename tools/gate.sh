@@ -804,7 +804,7 @@ SDIST_CRATE
   python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' \
     target/sdist-out/pyrmathviewfactor-*.tar.gz "$unpack_dir"
   # no copy: the unpacked tree is only built, never edited
-  (cd "$unpack_dir"/pyrmathviewfactor-* && CARGO_NET_OFFLINE=true cargo check --offline --quiet --manifest-path pyo3/Cargo.toml) \
+  (cd "$unpack_dir"/pyrmathviewfactor-* && CARGO_NET_OFFLINE=true cargo check --offline --quiet --manifest-path python/pyo3/Cargo.toml) \
     || fail "the unpacked source package does not build its pyo3 module"
   python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$unpack_dir"
   timeout 120 env CARGO_NET_OFFLINE=true bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
