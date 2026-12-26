@@ -157,15 +157,15 @@ jobs:
         env:
           CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml
         run: |
-      cargo package --no-verify --allow-dirty --locked --config "$LIB_CORE_PATCH"
-      crates=("${CARGO_TARGET_DIR:-target}"/package/"$LIB_CRATE"-*.crate)
-      [ "${#crates[@]}" -eq 1 ] && [ -f "${crates[0]}" ] || { echo "expected exactly one .crate file"; exit 1; }
-      unpack=$(mktemp -d)
-      if [[ "$RUNNER_OS" == Windows ]]; then unpack=$(cygpath -u "$unpack"); fi
-      tar -xzf "${crates[0]}" -C "$unpack"
-      dir="$unpack/$(basename "${crates[0]}" .crate)"
-      # The copy of the core crate is only for this test: cargo ignores [patch.crates-io] in a package.
-      mkdir -p "$dir/vendor/generated"
-      cp -R vendor/generated/num-core "$dir/vendor/generated/num-core"
+          cargo package --no-verify --allow-dirty --locked --config "$LIB_CORE_PATCH"
+          crates=("${CARGO_TARGET_DIR:-target}"/package/"$LIB_CRATE"-*.crate)
+          [ "${#crates[@]}" -eq 1 ] && [ -f "${crates[0]}" ] || { echo "expected exactly one .crate file"; exit 1; }
+          unpack=$(mktemp -d)
+          if [[ "$RUNNER_OS" == Windows ]]; then unpack=$(cygpath -u "$unpack"); fi
+          tar -xzf "${crates[0]}" -C "$unpack"
+          dir="$unpack/$(basename "${crates[0]}" .crate)"
+          # The copy of the core crate is only for this test: cargo ignores [patch.crates-io] in a package.
+          mkdir -p "$dir/vendor/generated"
+          cp -R vendor/generated/num-core "$dir/vendor/generated/num-core"
           cd "$dir"
           cross test --release --target ${{ matrix.target }} --config "$LIB_CORE_PATCH"
