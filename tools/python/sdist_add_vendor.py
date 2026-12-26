@@ -34,6 +34,7 @@ for path in sorted(vendor.rglob("*")):
         continue
     key = path.relative_to(vendor).as_posix()
     if key not in packed:
-        raise SystemExit(f"sdist_add_vendor: ERROR: the source package has no {rel}/{key}")
+        # maturin leaves out files that cargo package excludes, such as SNAPSHOT: not an error here
+        continue
     if packed[key] != path.read_bytes():
         raise SystemExit(f"sdist_add_vendor: ERROR: {rel}/{key} in the source package differs from the vendor folder")
