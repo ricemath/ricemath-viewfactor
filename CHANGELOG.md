@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Ada coding rules check in the gate (unreleased)
+
+The gate now puts `$HOME/.local/opt/gnatcheck/gate-bin` on the PATH when it exists, so the Ada gnatcheck step runs there. The rule `Metrics_Cyclomatic_Complexity:20` had the wrong name and is fixed. A non-zero exit code of gnatcheck makes the gate red and prints the findings. `Gray_Enclosure_Heat_Flows` (Ada) is split into private helpers; its results are unchanged.
+
 ## Shared measured-value types (unreleased, for release 0.2.0)
 
 - Rust API: `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `ricemath_viewfactor::uncertain` are now the types of `ricemath_core::measured`, shared by the ricemath libraries. A measured value of another ricemath library goes into a `_u` function with no conversion. `Fraction` is exported too, so `Measured::from_fraction` is usable.
