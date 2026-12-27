@@ -26,27 +26,18 @@ class ViewfactorError(Exception):
     """A C failure with the original status, field, reason and numeric detail."""
 
     status: int
+    kind: int
     kind_name: str
     name: str
     reason: str
-
-    @property
-    def kind(self) -> int:
-        """The low-byte status kind."""
-        return self._kind
-
-    @property
-    def position(self) -> int | None:
-        """The one-based input position encoded in the status, if present."""
-        return self._position
+    position: int | None
 
     def __init__(self, status: int, detail: Detail) -> None:
         """Copy the detail so later calls cannot change the exception."""
-        self.status = status
-        self._kind = status & 255
+        self.status, self.kind = status, status & 255
         self.kind_name = LIB.rm_viewfactor_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self._position = (status >> 8) - 1 if status >> 8 else None
+        self.position = (status >> 8) - 1 if status >> 8 else None
         for bit, spec in enumerate(Detail._fields_[2:7]):
             field = spec[0]
             setattr(self, field, getattr(detail, field) if detail.set & (1 << bit) else None)
