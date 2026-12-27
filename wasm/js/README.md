@@ -33,7 +33,7 @@ This package holds the ricemath-viewfactor WebAssembly module (`viewfactor.wasm`
 npm install @ricemath/viewfactor
 ```
 
-- Package: `@ricemath/viewfactor` on npm. The latest release is 0.1.1 (2026-12-12).
+- Package: `@ricemath/viewfactor` on npm.
 - Node 22 or later, or a browser that supports WebAssembly. The module has no native part, so it works on every platform that runs Node 22 or such a browser.
 - The package is an ES module only. Use `import`, not `require`.
 - Use one module instance for each thread.

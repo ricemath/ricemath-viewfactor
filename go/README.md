@@ -1776,7 +1776,7 @@ The [validation report](https://github.com/ricemath/ricemath-viewfactor/blob/mai
 
 - Each release is the git tag `go/v<version>`. Install with `go get ricemath.com/viewfactor@latest`.
 - The package gives all 45 functions for `float64` and `float32`. It uses only the Go standard library.
-- The Rust crate `ricemath-viewfactor` is on crates.io (0.1.0 and 0.1.1, both 2026-12-08). The Go package follows its functions.
+- The Rust crate `ricemath-viewfactor` is on crates.io. The Go package follows its functions.
 
 The full list is in [CHANGELOG.md](CHANGELOG.md). The notes for the Rust crate are in the [CHANGELOG.md of the repository](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).
 

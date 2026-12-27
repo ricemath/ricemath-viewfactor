@@ -1434,8 +1434,8 @@ The validation report compares the functions of the Rust core that have referenc
 
 No release of the Excel add-ins exists. They are in this repository and in no package registry. The library releases below use the same core. Newest first:
 
-- JavaScript and TypeScript 0.1.1 (2026-12-12): first release of the npm package `@ricemath/viewfactor`, with all 45 functions.
-- Python 0.1.1 (2026-12-11): first release of the PyPI package `pyrmathviewfactor`.
+- JavaScript and TypeScript: the npm package `@ricemath/viewfactor` has all 45 functions.
+- Python: the PyPI package `pyrmathviewfactor` has all 45 functions.
 - Rust 0.1.1 (2026-12-08): the README explains the library for a user. The functions are the same as in 0.1.0.
 - Rust 0.1.0 (2026-12-08): first release of the crate `ricemath-viewfactor` on crates.io.
 
