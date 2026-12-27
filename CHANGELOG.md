@@ -4,6 +4,8 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 ## Package is tested as the user gets it (unreleased)
 
+- Perl: the distribution's `LICENSE` now has the full Apache-2.0 text as well as the MIT text, so a copy of the Perl distribution carries both licences; the test `perl/t/26-licence.t` checks it.
+
 The release workflow `release-ci.yml` and the gate now test the crate package as a user gets it: `cargo package` makes the `.crate` file, it is unpacked in an empty folder and `cargo test` runs there. The core crate is patched in by `--config` and copied in only for this test. Tests of the repository itself (documents, generators, lint) stay out of the package and run in the gate.
 
 ## Python source package holds the shared number crate (unreleased)
