@@ -37,7 +37,7 @@ View factor from the lateral surface of a closed right circular cone to itself.
 ## frustum_end_to_lateral
 
 `pub fn frustum_end_to_lateral<T: Float>(r_end: T, r_other: T, h: T) -> Result<T, Error>`
-Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list.
+Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`.
 
 View factor from an end disk of a conical frustum to its lateral surface.
 
@@ -55,7 +55,7 @@ Citation: textbook enclosure algebra, locator `missing`; read `none`.
 ## frustum_lateral_to_end
 
 `pub fn frustum_lateral_to_end<T: Float>(r_end: T, r_other: T, h: T) -> Result<T, Error>`
-Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list.
+Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`.
 
 View factor from the lateral surface of a conical frustum to one of its end disks.
 
@@ -70,7 +70,7 @@ By reciprocity `F = r_end^2 F(end to lateral) / ((r_end + r_other) s)`, with sla
 ## frustum_lateral_to_lateral
 
 `pub fn frustum_lateral_to_lateral<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error>`
-Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`; `coaxial_disks` is itself in the gap list.
+Kind: derived. No outside source: a definition or a derivation in this section. Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`.
 
 View factor from the lateral surface of a conical frustum to itself.
 

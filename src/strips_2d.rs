@@ -75,10 +75,7 @@ use crate::float::Float;
 ///
 /// # References
 /// - Method: `docs/methods/strips_2d.md#crossed_strings`.
-/// - Hottel, H. C.; Sarofim, A. F., Radiative Transfer (algorithm); locator missing; not read by
-///   the authors.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn crossed_strings<T: Float>(crossed: T, uncrossed: T, w1: T) -> Result<T, Error> {
     check_positive("crossed", crossed)?;
     check_positive("uncrossed", uncrossed)?;
@@ -156,10 +153,7 @@ pub fn crossed_strings<T: Float>(crossed: T, uncrossed: T, w1: T) -> Result<T, E
 ///
 /// # References
 /// - Method: `docs/methods/strips_2d.md#parallel_strips`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn parallel_strips<T: Float>(w: T, h: T) -> Result<T, Error> {
     check_positive("w", w)?;
     check_positive("h", h)?;
@@ -245,10 +239,7 @@ pub fn parallel_strips<T: Float>(w: T, h: T) -> Result<T, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/strips_2d.md#strips_common_edge`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn strips_common_edge<T: Float>(w1: T, w2: T, angle: T) -> Result<T, Error> {
     check_positive("w1", w1)?;
     check_positive("w2", w2)?;
@@ -336,10 +327,7 @@ pub fn strips_common_edge<T: Float>(w1: T, w2: T, angle: T) -> Result<T, Error> 
 ///
 /// # References
 /// - Method: `docs/methods/strips_2d.md#parallel_strips_offset`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn parallel_strips_offset<T: Float>(w1: T, w2: T, s: T, h: T) -> Result<T, Error> {
     check_positive("w1", w1)?;
     check_positive("w2", w2)?;

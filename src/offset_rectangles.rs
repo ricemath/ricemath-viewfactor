@@ -126,10 +126,7 @@ fn corner<T: Float>(x: T, y: T) -> T {
 ///
 /// # References
 /// - Method: `docs/methods/offset_rectangles.md#parallel_rectangles_offset`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn parallel_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>, z: T) -> Result<T, Error> {
     check_rect("r1", r1)?;
     check_rect("r2", r2)?;
@@ -212,10 +209,7 @@ fn perpendicular_corner<T: Float>(x: T, z: T, d: T) -> T {
 ///
 /// # References
 /// - Method: `docs/methods/offset_rectangles.md#perpendicular_rectangles_offset`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Result<T, Error> {
     check_rect("r1", r1)?;
     check_rect("r2", r2)?;

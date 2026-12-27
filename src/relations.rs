@@ -177,8 +177,7 @@ pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/relations.md#two_surface_exchange`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Error> {
     let ratio = exchange_inputs(e1, e2, a1, a2, f12)?;
     finite_value(T::ONE / ((T::ONE - e1) / e1 + T::ONE / f12 + (T::ONE - e2) / e2 * ratio))
@@ -216,8 +215,7 @@ pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 ///
 /// # References
 /// - Method: `docs/methods/relations.md#reradiating_exchange`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Error> {
     let ratio = exchange_inputs(e1, e2, a1, a2, f12)?;
     let left = T::ONE - f12;
@@ -260,8 +258,7 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 ///
 /// # References
 /// - Method: `docs/methods/relations.md#shielded_plates_exchange`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn shielded_plates_exchange<T: Float>(
     e1: T,
     e2: T,
@@ -337,8 +334,7 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
 ///
 /// # References
 /// - Method: `docs/methods/relations.md#gray_enclosure_heat_flows`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (algorithm); locator missing; not
-///   read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn gray_enclosure_heat_flows<T: Float>(
     n: usize,
     f: &[T],

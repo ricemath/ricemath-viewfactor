@@ -5,7 +5,7 @@ Written by `tools/bibliography_methods.py --write` from the doc comments of `src
 ## cylinder_end_to_end
 
 `pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error>`
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
+Kind: derived. No outside source: a definition or a derivation in this section.
 
 The view factor from one end disk of a closed right circular cylinder to the other.
 Use it for a can-shaped oven, tank or cavity.
@@ -17,6 +17,11 @@ share one unit; only their ratio counts. Both must be finite and greater than 0.
 
 Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+
+Derivation: Start: `coaxial_disks` with r1 = r2 = `r` at the distance `h`, x = r / h, X = 1 +
+(1 + x^2) / x^2 = 2 + 1/x^2: F = (X - sqrt(X^2 - 4)) / 2 = 1 - (sqrt(1 + 4 x^2) - 1) / (2
+x^2). Multiplying the numerator and denominator by sqrt(1 + 4 x^2) + 1 removes the
+cancellation for small x: F = 2 x^2 / ((1 + 2 x^2) + sqrt(1 + 4 x^2)), the form of the code.
 
 ### Errors
 
@@ -33,7 +38,7 @@ Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
 ## cylinder_end_to_side
 
 `pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error>`
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
+Kind: derived. No outside source: a definition or a derivation in this section.
 
 The view factor from one end disk of a closed right circular cylinder to its side.
 Use it when you need the share of an end that reaches the wall.
@@ -46,6 +51,10 @@ than 0.
 
 Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+
+Derivation: Start: the closed enclosure of the cylinder (two flat ends and a side) and the
+summation rule. A flat end does not see itself, so F(end to side) = 1 - F(end to end), where
+F(end to end) is `cylinder_end_to_end` for `r` and `h`.
 
 ### Errors
 
@@ -61,7 +70,7 @@ direction. Background: [view factor](https://en.wikipedia.org/wiki/View_factor).
 ## cylinder_side_to_end
 
 `pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error>`
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
+Kind: derived. No outside source: a definition or a derivation in this section.
 
 The view factor from the side of a closed right circular cylinder to one end disk.
 Use it when you know the end-to-side value and need the reverse direction.
@@ -73,6 +82,10 @@ and greater than 0.
 
 Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+
+Derivation: Start: reciprocity A_end F(end to side) = A_side F(side to end). The area ratio is
+pi r^2 / (2 pi r h) = x / 2, x = r / h, so F(side to one end) = (x / 2) F(end to side) with
+`cylinder_end_to_side`.
 
 ### Errors
 
@@ -89,7 +102,7 @@ factor](https://en.wikipedia.org/wiki/View_factor).
 ## cylinder_side_to_self
 
 `pub fn cylinder_side_to_self<T: Float>(r: T, h: T) -> Result<T, Error>`
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
+Kind: derived. No outside source: a definition or a derivation in this section.
 
 The view factor from the side of a closed right circular cylinder to itself.
 
@@ -101,6 +114,10 @@ be finite and greater than 0.
 
 Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+
+Derivation: Start: the summation rule on the side of the closed cylinder: F(side to self) + 2
+F(side to one end) = 1, with `cylinder_side_to_end` for `r` and `h`. So F = 1 - 2 F(side to
+end).
 
 ### Errors
 

@@ -13,7 +13,7 @@ The length of the work memory that [`polygon_view_factor`] needs for polygons wi
 ## polygon_view_factor
 
 `pub fn polygon_view_factor<T: Float>( a: &[[T; 3]], b: &[[T; 3]], work: &mut [[T; 3]], options: &PolygonOptions<T>, ) -> Result<PolygonResult<T>, Error>`
-Kind: algorithm. Sources: Contour-integral form of the view factor between two flat polygons (the request text for this function; no publication is named) (algorithm, locator missing, not read by the authors). Note: The spec says read: via and names the request text for this function; that text is not a publication, so it is a work here with read none.
+Kind: derived. No outside source: a definition or a derivation in this section. Note: The spec says read: via and names the request text for this function; that text is not a publication, so it is a work here with read none.
 
 The view factor between two flat polygons `a` and `b` in any position.
 
@@ -26,6 +26,14 @@ The result has `F_ab`, `F_ba = F_ab A_a / A_b`, both areas and the error estimat
 that crosses the plane of the other is cut at the plane first (convex polygons only). Polygons
 that face away from each other, or lie in one plane, give 0. Nothing between the two polygons
 is taken into account. Lengths in one unit; areas in its square; angles do not occur.
+
+Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
+is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. Stokes'
+theorem applied twice gives A1 F12 = (1 / (2 pi)) double contour integral of ln(r) dr1.dr2
+over the edges of both polygons. For two edges the inner integral along one edge is
+elementary; the outer integral is done by quadrature in the code. Edges on a common line are a
+special case, taken as the limit. Parts of a polygon below the horizon of the other are
+clipped away first, so that only visible parts contribute.
 
 ### Errors
 
