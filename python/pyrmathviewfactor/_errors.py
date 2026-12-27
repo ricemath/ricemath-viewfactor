@@ -4,8 +4,20 @@
 from typing import Final
 
 from . import _common
-from ._common import ErrorKind as ErrorKind  # re-export: one class object per name
+from ._common import ErrorKind  # one class object per name, re-exported
 from ._native import LIB, Detail
+
+__all__ = [
+    "ERRORS",
+    "ErrorKind",
+    "InvalidInputError",
+    "NoValueError",
+    "NullPointerError",
+    "PanicError",
+    "UnknownError",
+    "ViewfactorError",
+    "check",
+]
 
 KINDS: Final[str] = _common.KINDS
 
