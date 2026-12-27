@@ -65,7 +65,9 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
         .filter(|line| line.contains("(NEEDED)"))
         .collect();
     assert!(
-        needed.iter().any(|line| line.contains(&format!("[{SHORT_NAME}]"))),
+        needed
+            .iter()
+            .any(|line| line.contains(&format!("[{SHORT_NAME}]"))),
         "NEEDED lacks {SHORT_NAME}: {needed:?}"
     );
     assert!(
