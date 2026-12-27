@@ -1,4 +1,5 @@
+"""Vulture whitelist for public exception properties consumed by package users."""
+
 from pyrmathviewfactor._errors import ViewfactorError
 
-ViewfactorError.kind
-ViewfactorError.position
+_ = (ViewfactorError.kind, ViewfactorError.position)
