@@ -141,7 +141,12 @@ fn parallel_rectangles_group() {
         sum / (2.0 * PI * xx * yy),
         1e-11,
     );
-    let r = Rect { x0: 0.0, x1: a, y0: 0.0, y1: b };
+    let r = Rect {
+        x0: 0.0,
+        x1: a,
+        y0: 0.0,
+        y1: b,
+    };
     close(
         parallel_rectangles_offset(r, r, c).unwrap(),
         parallel_rectangles(a, b, c).unwrap(),
@@ -155,7 +160,11 @@ fn h_corner(x: f64, z: f64, d: f64) -> f64 {
     if q == 0.0 {
         return 0.0;
     }
-    let atan_term = if r2 == 0.0 { 0.0 } else { r2.sqrt() * d * (d / r2.sqrt()).atan() };
+    let atan_term = if r2 == 0.0 {
+        0.0
+    } else {
+        r2.sqrt() * d * (d / r2.sqrt()).atan()
+    };
     (d * d - r2) * q.ln() / 4.0 + atan_term
 }
 
@@ -188,10 +197,18 @@ fn perpendicular_rectangles_group() {
 #[test]
 fn disks_group() {
     let (r, h, e) = (1.2_f64, 0.8_f64, 0.5_f64);
-    close(element_to_coaxial_disk(r, h).unwrap(), r * r / (r * r + h * h), 1e-14);
+    close(
+        element_to_coaxial_disk(r, h).unwrap(),
+        r * r / (r * r + h * h),
+        1e-14,
+    );
     let a = h * h + e * e - r * r;
     let s = ((h * h + e * e + r * r).powi(2) - 4.0 * e * e * r * r).sqrt();
-    close(element_to_parallel_disk_offset(r, h, e).unwrap(), (1.0 - a / s) / 2.0, 1e-12);
+    close(
+        element_to_parallel_disk_offset(r, h, e).unwrap(),
+        (1.0 - a / s) / 2.0,
+        1e-12,
+    );
     close(element_to_sphere(1.0, 4.0).unwrap(), 1.0 / 16.0, 1e-14);
     // coaxial disks: (X - sqrt(X^2 - 4 (r2/r1)^2)) / 2
     let (r1, r2, hh) = (1.0_f64, 1.5_f64, 2.0_f64);
@@ -206,7 +223,11 @@ fn disks_group() {
     let want = (ro * ro * coaxial_disks(ro, r2, hh).unwrap()
         - ri * ri * coaxial_disks(ri, r2, hh).unwrap())
         / (ro * ro - ri * ri);
-    close(annulus_to_coaxial_disk(ri, ro, r2, hh).unwrap(), want, 1e-11);
+    close(
+        annulus_to_coaxial_disk(ri, ro, r2, hh).unwrap(),
+        want,
+        1e-11,
+    );
 }
 
 #[test]
@@ -216,7 +237,11 @@ fn cylinder_and_sphere_group() {
     let fee = 2.0 * x * x / ((1.0 + 2.0 * x * x) + (1.0 + 4.0 * x * x).sqrt());
     close(cylinder_end_to_end(r, h).unwrap(), fee, 1e-13);
     close(cylinder_end_to_side(r, h).unwrap(), 1.0 - fee, 1e-13);
-    close(cylinder_side_to_end(r, h).unwrap(), x / 2.0 * (1.0 - fee), 1e-13);
+    close(
+        cylinder_side_to_end(r, h).unwrap(),
+        x / 2.0 * (1.0 - fee),
+        1e-13,
+    );
     close(
         cylinder_side_to_self(r, h).unwrap(),
         1.0 - 2.0 * (x / 2.0 * (1.0 - fee)),
@@ -246,7 +271,11 @@ fn exchange_group() {
     // reradiating: direct path in parallel with the two paths in series
     let par = a1 * f12 + 1.0 / (1.0 / (a1 * (1.0 - f12)) + 1.0 / (a2 - a1 * f12));
     let res = (1.0 - e1) / (e1 * a1) + 1.0 / par + (1.0 - e2) / (e2 * a2);
-    close(reradiating_exchange(e1, e2, a1, a2, f12).unwrap(), 1.0 / (a1 * res), 1e-13);
+    close(
+        reradiating_exchange(e1, e2, a1, a2, f12).unwrap(),
+        1.0 / (a1 * res),
+        1e-13,
+    );
     close(
         shielded_plates_exchange(0.8_f64, 0.6, 0.1, 3).unwrap(),
         1.0 / (1.0 / 0.8 + 1.0 / 0.6 - 1.0 + 3.0 * (2.0 / 0.1 - 1.0)),
