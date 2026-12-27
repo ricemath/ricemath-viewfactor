@@ -47,6 +47,11 @@ fn common_parts<T: Float>(r: T, h: T) -> Result<(T, T, T), Error> {
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
+/// Derivation: Start: `coaxial_disks` with r1 = r2 = `r` at the distance `h`, x = r / h, X = 1 +
+/// (1 + x^2) / x^2 = 2 + 1/x^2: F = (X - sqrt(X^2 - 4)) / 2 = 1 - (sqrt(1 + 4 x^2) - 1) / (2
+/// x^2). Multiplying the numerator and denominator by sqrt(1 + 4 x^2) + 1 removes the
+/// cancellation for small x: F = 2 x^2 / ((1 + 2 x^2) + sqrt(1 + 4 x^2)), the form of the code.
+///
 /// # Usage
 ///
 /// Use for radiation between the two end disks of a closed cylinder; use
@@ -82,10 +87,7 @@ fn common_parts<T: Float>(r: T, h: T) -> Result<(T, T, T), Error> {
 ///
 /// # References
 /// - Method: `docs/methods/cylinder_enclosure.md#cylinder_end_to_end`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
     let (x, _, den) = common_parts(r, h)?;
     finite_value(T::TWO * x * x / den)
@@ -102,6 +104,10 @@ pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: the closed enclosure of the cylinder (two flat ends and a side) and the
+/// summation rule. A flat end does not see itself, so F(end to side) = 1 - F(end to end), where
+/// F(end to end) is `cylinder_end_to_end` for `r` and `h`.
 ///
 /// # Usage
 ///
@@ -137,10 +143,7 @@ pub fn cylinder_end_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/cylinder_enclosure.md#cylinder_end_to_side`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
     let (_, s, den) = common_parts(r, h)?;
     finite_value((T::ONE + s) / den)
@@ -156,6 +159,10 @@ pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: reciprocity `A_end` F(end to side) = `A_side` F(side to end). The area
+/// ratio is pi r^2 / (2 pi r h) = x / 2, x = r / h, so F(side to one end) = (x / 2) F(end to
+/// side) with `cylinder_end_to_side`.
 ///
 /// # Usage
 ///
@@ -192,10 +199,7 @@ pub fn cylinder_end_to_side<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/cylinder_enclosure.md#cylinder_side_to_end`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
     let (x, s, den) = common_parts(r, h)?;
     finite_value((x * T::from_f64(0.5)) * ((T::ONE + s) / den))
@@ -211,6 +215,10 @@ pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: the summation rule on the side of the closed cylinder: F(side to self) + 2
+/// F(side to one end) = 1, with `cylinder_side_to_end` for `r` and `h`. So F = 1 - 2 F(side to
+/// end).
 ///
 /// # Usage
 ///
@@ -247,10 +255,7 @@ pub fn cylinder_side_to_end<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/cylinder_enclosure.md#cylinder_side_to_self`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn cylinder_side_to_self<T: Float>(r: T, h: T) -> Result<T, Error> {
     let (x, s, den) = common_parts(r, h)?;
     let delta = T::ONE / (s + T::TWO * x);

@@ -5,7 +5,7 @@ Written by `tools/bibliography_methods.py --write` from the doc comments of `src
 ## parallel_cylinders
 
 `pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error>`
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
+Kind: derived. No outside source: a definition or a derivation in this section.
 
 The view factor between two equal, infinitely long parallel cylinders of radius `r`
 whose axes are the distance `d` apart.
@@ -26,6 +26,15 @@ then `d >= 2 r`.
 Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 Domain and units: `r`, `d` finite and > 0, `d >= 2 r`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 
+Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
+is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. Two equal
+cylinders of radius `r` at the centre distance `d`, X = d / (2 r). Hottel's belts: each
+crossed string is 2 sqrt((d/2)^2 - r^2) = 2 r sqrt(X^2 - 1) plus arcs, each uncrossed string
+is d = 2 r X plus arcs; the arcs of the two belts differ by 2 r asin(1/X) for each of the two
+pairs of strings. Crossed belt minus uncrossed belt = 2 (2 r sqrt(X^2 - 1) - 2 r X) + 2 (2 r
+asin(1/X)) = 4 r (sqrt(X^2 - 1) + asin(1/X) - X). With A1 = 2 pi r per unit length, F12 =
+(crossed - uncrossed) / (2 A1) = (sqrt(X^2 - 1) + asin(1/X) - X) / pi.
+
 ### Errors
 
 [`Error::InvalidInput`] when `r` or `d` is not finite and greater than 0 (names `"r"`
@@ -41,7 +50,7 @@ factor](https://en.wikipedia.org/wiki/View_factor).
 ## concentric_cylinders
 
 `pub fn concentric_cylinders<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error>`
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
+Kind: derived. No outside source: a definition or a derivation in this section.
 
 The view factor from an outer infinitely long cylinder of radius `r_outer` to a
 concentric inner cylinder of radius `r_inner`.
@@ -54,6 +63,12 @@ and greater than 0, then `r_outer > r_inner`.
 
 Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 Domain and units: `r_inner`, `r_outer` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+
+Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
+is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. The inner
+cylinder `r_inner` is convex, so it sees only the outer one: F12 = 1. Reciprocity A1 F12 = A2
+F21 with the areas per unit length 2 pi `r_inner` and 2 pi `r_outer` gives F21 = `r_inner` /
+`r_outer`, the result; the outer surface sees itself with 1 - F21.
 
 ### Errors
 
@@ -70,7 +85,7 @@ squared. Use [`parallel_cylinders`] for two pipes side by side. Background:
 ## plane_to_tube_row
 
 `pub fn plane_to_tube_row<T: Float>(d: T, s: T) -> Result<T, Error>`
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
+Kind: derived. No outside source: a definition or a derivation in this section.
 
 The view factor from an infinite plane to one pitch of a parallel row of tubes.
 Use it for a boiler wall with a row of tubes, or a heat exchanger.
@@ -90,6 +105,15 @@ then `s >= d`.
 Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 Domain and units: `d`, `s` finite and > 0, `s >= d`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 
+Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
+is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. A plane
+sees one row of tubes of diameter `d` at the pitch `s`, p = d / s. For the direction at the
+angle t from the normal the blocked fraction of the rays is min(1, p / cos t), since the tubes
+of the row cover the width d of every pitch s seen in projection. With dF = cos(t) dt / 2 the
+factor is the integral over t in (-pi/2, pi/2) of (cos t / 2) min(1, p / cos t) dt. For |t| <
+acos(p) the integrand is p / 2, for larger |t| it is cos(t) / 2. So F = p acos(p) + (1 -
+sin(acos p)) = p acos(p) + 1 - sqrt(1 - p^2).
+
 ### Errors
 
 [`Error::InvalidInput`] when `d` or `s` is not finite and greater than 0 (names `"d"`
@@ -105,7 +129,7 @@ exchanger](https://en.wikipedia.org/wiki/Heat_exchanger).
 ## strip_to_cylinder
 
 `pub fn strip_to_cylinder<T: Float>(r: T, b1: T, b2: T, c: T) -> Result<T, Error>`
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
+Kind: derived. No outside source: a definition or a derivation in this section.
 
 The view factor from a strip of a plane to an infinitely long cylinder parallel to the
 strip.
@@ -127,6 +151,14 @@ Inputs are checked first, in order: `r` finite and greater than 0; `b1` and `b2`
 Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 Domain and units: `r`, `c` finite and > 0, `c > r`, finite `b1 < b2`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 
+Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
+is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. A cylinder
+of radius `r` sees a strip at the distance `c` from its axis, the strip running from `b1` to
+`b2` along the strip: by symmetry of the cylinder the strip is seen under the angle between
+the two lines from the axis to the ends, atan(b2/c) - atan(b1/c); the cylinder circumference
+gives F21 = (atan(b2/c) - atan(b1/c)) / (2 pi). Reciprocity with A1 = (b2 - b1) per unit
+length and A2 = 2 pi r gives F12 = r (atan(b2/c) - atan(b1/c)) / (b2 - b1).
+
 ### Errors
 
 [`Error::InvalidInput`] when `r` or `c` is not finite and greater than 0 (names `"r"` and
@@ -143,7 +175,7 @@ Background: [arc tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_fu
 ## parallel_cylinders_unequal
 
 `pub fn parallel_cylinders_unequal<T: Float>(r1: T, r2: T, d: T) -> Result<T, Error>`
-Kind: textbook. Sources: Thermal Radiation Heat Transfer (formula, locator missing, not read by the authors); A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue) (formula, locator missing, not read by the authors).
+Kind: derived. No outside source: a definition or a derivation in this section.
 
 The view factor from cylinder 1 (radius `r1`) to cylinder 2 (radius `r2`), two
 infinitely long parallel cylinders whose axes are the distance `d` apart.
@@ -161,6 +193,15 @@ touch (`d` near `s`). Equal radii give [`parallel_cylinders`].
 
 Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 Domain and units: `r1`, `r2`, `d` finite and > 0, `d >= r1 + r2`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+
+Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
+is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. Radii
+`r1`, `r2`, centre distance `d`. The crossed (inner tangent) belt has the straight parts 2
+sqrt(d^2 - (r1 + r2)^2) and wraps each cylinder by pi + 2 asin((r1 + r2)/d); the uncrossed
+(outer tangent) belt has the straight parts 2 sqrt(d^2 - (r1 - r2)^2) and wraps the larger
+cylinder by pi + 2 asin(|r1 - r2|/d), the smaller by pi - 2 asin(|r1 - r2|/d). The area of
+cylinder 1 per unit length is 2 pi r1, so F12 = (crossed - uncrossed) / (4 pi r1); for r1 = r2
+it reduces to `parallel_cylinders`.
 
 ### Errors
 

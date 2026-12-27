@@ -153,6 +153,13 @@ pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless exchange factor.
 ///
+/// Derivation: Start: a gray diffuse surface has the radiosity J = e Eb + (1 - e) G, G the
+/// irradiation, and the net flow Q = A (J - G) = (Eb - J) e A / (1 - e), a resistance (1 - e) /
+/// (e A) between Eb and J. Between surfaces Q12 = A1 F12 (J1 - J2), a resistance 1 / (A1 F12).
+/// Two surfaces `e1`, `e2`, `a1`, `a2`, `f12`: the three resistances are in series, Q = (Eb1 -
+/// Eb2) / ((1 - e1) / (e1 a1) + 1 / (a1 f12) + (1 - e2) / (e2 a2)). The code returns F with Q =
+/// sigma a1 F (T1^4 - T2^4), so F = 1 / ((1 - e1) / e1 + 1 / f12 + (1 - e2) / e2 (a1 / a2)).
+///
 /// # Usage
 /// Call it with the emissivities, the areas and the view factor `f12` of the two surfaces.
 /// Multiply the result by `sigma*a1*(T1^4-T2^4)` to get the heat transfer.
@@ -170,8 +177,7 @@ pub fn summation_remainder<T: Float>(known: &[T]) -> Result<T, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/relations.md#two_surface_exchange`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Error> {
     let ratio = exchange_inputs(e1, e2, a1, a2, f12)?;
     finite_value(T::ONE / ((T::ONE - e1) / e1 + T::ONE / f12 + (T::ONE - e2) / e2 * ratio))
@@ -181,6 +187,15 @@ pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless exchange factor.
+///
+/// Derivation: Start: a gray diffuse surface has the radiosity J = e Eb + (1 - e) G, G the
+/// irradiation, and the net flow Q = A (J - G) = (Eb - J) e A / (1 - e), a resistance (1 - e) /
+/// (e A) between Eb and J. Between surfaces Q12 = A1 F12 (J1 - J2), a resistance 1 / (A1 F12). A
+/// third surface that reradiates has no net flow, so J3 floats. For two flat or convex surfaces
+/// the direct path a1 f12 is in parallel with the two paths in series, 1 / (1 / (a1 (1 - f12)) +
+/// 1 / (a2 - a1 f12)), since F13 = 1 - f12 and a2 F23 = a2 - a1 f12. The sum of these two
+/// conductances replaces 1 / (a1 f12) in the series of `two_surface_exchange` with `e1`, `e2`,
+/// `a1`, `a2`.
 ///
 /// # Usage
 /// Same arguments as [`two_surface_exchange`]; `f12` is the direct view factor between the two
@@ -200,8 +215,7 @@ pub fn two_surface_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 ///
 /// # References
 /// - Method: `docs/methods/relations.md#reradiating_exchange`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Error> {
     let ratio = exchange_inputs(e1, e2, a1, a2, f12)?;
     let left = T::ONE - f12;
@@ -218,6 +232,14 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `e1`, `e2`, `e_shield` in `(0, 1]` (dimensionless); `shields` is a count. The result is a dimensionless exchange factor.
+///
+/// Derivation: Start: a gray diffuse surface has the radiosity J = e Eb + (1 - e) G, G the
+/// irradiation, and the net flow Q = A (J - G) = (Eb - J) e A / (1 - e), a resistance (1 - e) /
+/// (e A) between Eb and J. Between surfaces Q12 = A1 F12 (J1 - J2), a resistance 1 / (A1 F12).
+/// Parallel plates of equal area with F = 1: the series of `e1`, `e2` is 1/e1 + 1/e2 - 1 per
+/// area. Each adiabatic shield of emissivity `e_shield` adds two surface resistances (1 -
+/// `e_s`)/`e_s` each and one space resistance 1, in total 2 (1 - `e_s`) / `e_s` + 1 = 2 / `e_s` - 1.
+/// With `shields` shields F = 1 / (1/e1 + 1/e2 - 1 + shields (2 / `e_shield` - 1)).
 ///
 /// # Usage
 /// Pass the emissivities of the two plates, the emissivity of the shields and the shield count.
@@ -236,8 +258,7 @@ pub fn reradiating_exchange<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Res
 ///
 /// # References
 /// - Method: `docs/methods/relations.md#shielded_plates_exchange`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn shielded_plates_exchange<T: Float>(
     e1: T,
     e2: T,
@@ -280,6 +301,16 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `n >= 1`; `f` finite in `[0, 1]` (dimensionless), `area` finite and > 0 (area unit A), `emissivity` in `(0, 1]`, `eb` finite and >= 0 (power per area, unit E). Each `q` is a heat flow in units of E times A.
 ///
+/// Derivation: Start: a gray diffuse surface has the radiosity J = e Eb + (1 - e) G, G the
+/// irradiation, and the net flow Q = A (J - G) = (Eb - J) e A / (1 - e), a resistance (1 - e) /
+/// (e A) between Eb and J. Between surfaces Q12 = A1 F12 (J1 - J2), a resistance 1 / (A1 F12).
+/// For an enclosure of `n` surfaces, balance of the radiosity: `J_i` = `e_i` `Eb_i` + (1 - `e_i`)
+/// `sum_j` `F_ij` `J_j`, that is `J_i` - (1 - `e_i`) `sum_j` `F_ij` `J_j` = `e_i` `Eb_i`, a
+/// linear system. Its matrix has the diagonal 1 - (1 - `e_i`) `F_ii` and the off-diagonal sum of
+/// absolute values (1 - `e_i`)(1 - `F_ii`) at most, so for `e_i` > 0 the diagonal dominates and
+/// the system has one solution. The net flow is `Q_i` = `A_i` (`J_i` - `sum_j` `F_ij` `J_j`) =
+/// `A_i` `sum_j` `F_ij` (`J_i` - `J_j`), since the rows of F sum to 1.
+///
 /// # Usage
 /// Supply row-major `f` (n by n, finite in `[0,1]`), positive areas, emissivities in (0,1], and finite
 /// nonnegative black-body emissive powers `eb`. Reciprocity is the caller's responsibility.
@@ -303,8 +334,7 @@ fn exchange_inputs<T: Float>(e1: T, e2: T, a1: T, a2: T, f12: T) -> Result<T, Er
 ///
 /// # References
 /// - Method: `docs/methods/relations.md#gray_enclosure_heat_flows`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (algorithm); locator missing; not
-///   read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn gray_enclosure_heat_flows<T: Float>(
     n: usize,
     f: &[T],

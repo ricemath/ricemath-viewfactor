@@ -45,6 +45,17 @@ fn disk<T: Float>(r1: T, r2: T, h: T) -> T {
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `r1`, `r2`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
+/// Derivation: Start: two coaxial circles lie on one sphere of the radius R. On the inner side of
+/// a sphere cos(b1) = cos(b2) = s / (2 R), so dF = cos(b1) cos(b2) dA2 / (pi s^2) = dA2 / (4 pi
+/// R^2), a constant. All rays between the two disks are rays between the two caps behind them: A1
+/// F12 = K1 K2 / (4 pi R^2), K = 2 pi R c, c the height of a cap. With the disks `r1`, `r2` at z
+/// = 0 and z = `h`, R^2 = r1^2 + z0^2 and r1^2 + z0^2 = r2^2 + (h - z0)^2 fix the centre z0 and
+/// R; putting in the cap heights gives, with X = 1 + (1 + (r2/h)^2) / (r1/h)^2, F12 = (X -
+/// sqrt(X^2 - 4 (r2/r1)^2)) / 2. With x1 = r1/h and x2 = r2/h, X^2 - 4 (r2/r1)^2 = (1 + (x1 -
+/// x2)^2) (1 + (x1 + x2)^2) / x1^4. Multiplying by the conjugate (X + sqrt) removes the
+/// cancellation of X - sqrt: F12 = 2 x2^2 / ((1 + x1^2 + x2^2) + sqrt((1 + (x1 - x2)^2) (1 + (x1 +
+/// x2)^2))), the form of the code.
+///
 /// # Usage
 ///
 /// Use for two facing parallel disks sharing an axis; use
@@ -83,10 +94,7 @@ fn disk<T: Float>(r1: T, r2: T, h: T) -> T {
 ///
 /// # References
 /// - Method: `docs/methods/disk_pairs.md#coaxial_disks`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
     check_positive("r1", r1)?;
     check_positive("r2", r2)?;
@@ -111,6 +119,13 @@ pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `r1`, `h` finite and > 0, finite `0 <= r_inner < r_outer`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: two coaxial circles lie on one sphere of the radius R. On the inner side of
+/// a sphere cos(b1) = cos(b2) = s / (2 R), so dF = cos(b1) cos(b2) dA2 / (pi s^2) = dA2 / (4 pi
+/// R^2), a constant. All rays between the two disks are rays between the two caps behind them: A1
+/// F12 = K1 K2 / (4 pi R^2), K = 2 pi R c, c the height of a cap. F is additive over the
+/// receiver: F(disk `r1` to the annulus `r_inner`, `r_outer`) = F(r1 to disk `r_outer`) - F(r1 to
+/// disk `r_inner`), each from `coaxial_disks` at the distance `h`.
 ///
 /// # Usage
 ///
@@ -151,10 +166,7 @@ pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/disk_pairs.md#disk_to_coaxial_annulus`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) -> Result<T, Error> {
     check_positive("r1", r1)?;
     check_non_negative("r_inner", r_inner)?;
@@ -174,6 +186,14 @@ pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) ->
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: finite `0 <= r_inner < r_outer`, `r2`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: two coaxial circles lie on one sphere of the radius R. On the inner side of
+/// a sphere cos(b1) = cos(b2) = s / (2 R), so dF = cos(b1) cos(b2) dA2 / (pi s^2) = dA2 / (4 pi
+/// R^2), a constant. All rays between the two disks are rays between the two caps behind them: A1
+/// F12 = K1 K2 / (4 pi R^2), K = 2 pi R c, c the height of a cap. A F is symmetric and F is
+/// additive over the receiver: `A_ring` F(ring to disk) = `A_o` F(o to disk) - `A_i` F(i to
+/// disk), the two terms from `coaxial_disks` with `r_outer` and `r_inner`, divided by the ring
+/// area pi (`r_outer`^2 - `r_inner`^2).
 ///
 /// # Usage
 /// Finite lengths in one unit: `0 <= r_inner < r_outer`, `r2 > 0`, `h > 0`.
@@ -197,10 +217,7 @@ pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) ->
 ///
 /// # References
 /// - Method: `docs/methods/disk_pairs.md#annulus_to_coaxial_disk`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) -> Result<T, Error> {
     check_non_negative("r_inner", r_inner)?;
     check_positive("r_outer", r_outer)?;
@@ -222,6 +239,16 @@ pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) ->
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: finite `0 <= r1_inner < r1_outer`, `0 <= r2_inner < r2_outer`, `h > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: two coaxial circles lie on one sphere of the radius R. On the inner side of
+/// a sphere cos(b1) = cos(b2) = s / (2 R), so dF = cos(b1) cos(b2) dA2 / (pi s^2) = dA2 / (4 pi
+/// R^2), a constant. All rays between the two disks are rays between the two caps behind them: A1
+/// F12 = K1 K2 / (4 pi R^2), K = 2 pi R c, c the height of a cap. Annulus to annulus is four disk
+/// pairs: `A_ring1` F(ring1 to ring2) = `A_o` F(o to ring2) - `A_i` F(i to ring2), with o and i
+/// the outer and inner disk of ring 1 (the inner term is 0 for `r1_inner` = 0), and each F(disk
+/// to ring2) is the difference of two `coaxial_disks` values. The code divides by the area
+/// difference pi (`r1_outer` - `r1_inner`)(`r1_outer` + `r1_inner`), written as a product to keep
+/// precision.
 ///
 /// # Usage
 /// Finite lengths in one unit: `0 <= r1_inner < r1_outer`,
@@ -245,10 +272,7 @@ pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) ->
 ///
 /// # References
 /// - Method: `docs/methods/disk_pairs.md#annulus_to_coaxial_annulus`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn annulus_to_coaxial_annulus<T: Float>(
     r1_inner: T,
     r1_outer: T,

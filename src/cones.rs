@@ -134,8 +134,7 @@ fn frustum_parts<T: Float>(r_end: T, r_other: T, h: T) -> Result<(T, T), Error> 
 /// # References
 /// - Method: `docs/methods/cones.md#frustum_end_to_lateral`.
 /// - No published source is named: the method is a definition or is derived in the method page.
-/// - Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`;
-///   `coaxial_disks` is itself in the gap list.
+/// - Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`.
 pub fn frustum_end_to_lateral<T: Float>(r_end: T, r_other: T, h: T) -> Result<T, Error> {
     let (f, _) = frustum_parts(r_end, r_other, h)?;
     finite_value(f)
@@ -171,8 +170,7 @@ pub fn frustum_end_to_lateral<T: Float>(r_end: T, r_other: T, h: T) -> Result<T,
 /// # References
 /// - Method: `docs/methods/cones.md#frustum_lateral_to_end`.
 /// - No published source is named: the method is a definition or is derived in the method page.
-/// - Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`;
-///   `coaxial_disks` is itself in the gap list.
+/// - Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`.
 pub fn frustum_lateral_to_end<T: Float>(r_end: T, r_other: T, h: T) -> Result<T, Error> {
     let (e, lateral) = frustum_parts(r_end, r_other, h)?;
     finite_value(r_end * r_end * e / lateral)
@@ -206,8 +204,7 @@ pub fn frustum_lateral_to_end<T: Float>(r_end: T, r_other: T, h: T) -> Result<T,
 /// # References
 /// - Method: `docs/methods/cones.md#frustum_lateral_to_lateral`.
 /// - No published source is named: the method is a definition or is derived in the method page.
-/// - Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`;
-///   `coaxial_disks` is itself in the gap list.
+/// - Note: The derivation starts from reciprocity, the summation rule and `coaxial_disks`.
 pub fn frustum_lateral_to_lateral<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
     let (e1, lateral) = frustum_parts(r1, r2, h)?;
     let (e2, _) = frustum_parts(r2, r1, h)?;

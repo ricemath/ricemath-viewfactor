@@ -68,6 +68,17 @@ fn corner<T: Float>(x: T, y: T) -> T {
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: finite [`Rect`] bounds with `x0 < x1`, `y0 < y1`, and `z` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
+/// Derivation: Start: A1 F12 = double integral of z^2 / (pi q^2) dA1 dA2, q = x^2 + y^2 + z^2
+/// with x, y the coordinate differences; take the unit z. Let g(x, y) = x hy atan(x/hy) + y hx
+/// atan(y/hx) - ln(1 + x^2 + y^2) / 2, hx = sqrt(1 + x^2), hy = sqrt(1 + y^2). Then `g_x` = hy
+/// atan(x/hy) + (x y / hx) atan(y/hx) (the rational terms cancel), `g_xx` = 1/hx^2 + y atan(y/hx)
+/// / hx^3, and `g_xxyy` = 1/(hx^2 q) + (q - 2 y^2) / (hx^2 q^2) = 2 / q^2 with q - y^2 = hx^2. So
+/// `g_xxyy` is the kernel, up to the factor 1/(2 pi). Integration over the four coordinates,
+/// where the kernel depends only on differences, gives the 16-term sum of g with the signs
+/// (-1)^(i+j+k+m), and F12 = sum / (2 pi A1) in units of z. For `r1` and `r2` at the height `z`
+/// the four x ends and four y ends (differences x1 - x2 and y1 - y2) are the corners of the sum,
+/// so F12 = sum / (2 pi A1) with A1 the area of `r1`, the lengths scaled by `z`.
+///
 /// # Usage
 ///
 /// Use for facing parallel rectangles with parallel edges, including unequal or shifted ones.
@@ -115,10 +126,7 @@ fn corner<T: Float>(x: T, y: T) -> T {
 ///
 /// # References
 /// - Method: `docs/methods/offset_rectangles.md#parallel_rectangles_offset`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn parallel_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>, z: T) -> Result<T, Error> {
     check_rect("r1", r1)?;
     check_rect("r2", r2)?;
@@ -170,6 +178,16 @@ fn perpendicular_corner<T: Float>(x: T, z: T, d: T) -> T {
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: finite [`Rect`] bounds with `x0 < x1`, `y0 < y1`, and `x0 >= 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
+/// Derivation: Start: rectangle 1 in the plane z = 0 at the distance x from the common line,
+/// rectangle 2 in the plane x = 0 at the height z, d the difference of the positions along the
+/// line. The kernel is x z / (pi q^2), q = x^2 + z^2 + d^2. Let r^2 = x^2 + z^2 and H = (d^2 -
+/// r^2) ln(q) / 4 + r d atan(d/r). Then `H_d` = d ln(q) / 2 + d / 2 + r atan(d/r), `H_dd` = ln(q)
+/// / 2 + 3 / 2 and `H_ddxz` = -2 x z / q^2, which is -2 times the kernel numerator form. The
+/// integral over the two ends along the line changes the sign, so the 16-term signed sum of H
+/// over the corners divided by 2 pi A1 is F12. For `r1` and `r2` the corners are the end
+/// coordinates of the two rectangles (x, z from the distances to the common line, d from the
+/// differences along it), and A1 is the area of `r1`.
+///
 /// # Usage
 /// Pass the two [`Rect`] values: `r1` in the plane z = 0 and `r2` in the plane x = 0.
 ///
@@ -191,10 +209,7 @@ fn perpendicular_corner<T: Float>(x: T, z: T, d: T) -> T {
 ///
 /// # References
 /// - Method: `docs/methods/offset_rectangles.md#perpendicular_rectangles_offset`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn perpendicular_rectangles_offset<T: Float>(r1: Rect<T>, r2: Rect<T>) -> Result<T, Error> {
     check_rect("r1", r1)?;
     check_rect("r2", r2)?;

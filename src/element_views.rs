@@ -24,6 +24,15 @@ use crate::float::Float;
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `a`, `b`, `c` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
+/// Derivation: Start: Stokes' theorem changes the area integral of the kernel into a contour
+/// integral. For a small element with the normal n and a polygon whose corner vectors from the
+/// element are `p_i`, F = (1 / (2 pi)) sum over edges of `a_i` n.(`p_i` x p_(i+1)) / |`p_i` x
+/// p_(i+1)|, `a_i` the angle between `p_i` and p_(i+1). Rectangle a by b above a corner at
+/// distance `c`, x = a/c, y = b/c: the two edges that pass the normal line contribute zero (n.(p
+/// x p') = 0), the other two give `a_i` = atan(y / sqrt(1 + x^2)) with the weight x / sqrt(1 +
+/// x^2), and the same with x and y exchanged. So F = ((x / sqrt(1 + x^2)) atan(y / sqrt(1 + x^2)) +
+/// (y / sqrt(1 + y^2)) atan(x / sqrt(1 + y^2))) / (2 pi).
+///
 /// # Usage
 ///
 /// Use for a differential source with its normal through a corner of a parallel target.
@@ -60,10 +69,7 @@ use crate::float::Float;
 ///
 /// # References
 /// - Method: `docs/methods/element_views.md#element_to_parallel_rectangle`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -98,6 +104,14 @@ pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Er
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `a`, `b`, `c` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: Stokes' theorem changes the area integral of the kernel into a contour
+/// integral. For a small element with the normal n and a polygon whose corner vectors from the
+/// element are `p_i`, F = (1 / (2 pi)) sum over edges of `a_i` n.(`p_i` x p_(i+1)) / |`p_i` x
+/// p_(i+1)|, `a_i` the angle between `p_i` and p_(i+1). Rectangle in a plane perpendicular to the
+/// element, with a corner at the foot of the normal at distance `c`, x = a/c, y = b/c: the
+/// contour sum reduces to F = (atan(x) - atan(x / sqrt(1 + y^2)) / sqrt(1 + y^2)) / (2 pi). The
+/// code writes the difference of the two terms without cancellation.
 ///
 /// # Usage
 ///
@@ -136,10 +150,7 @@ pub fn element_to_parallel_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Er
 ///
 /// # References
 /// - Method: `docs/methods/element_views.md#element_to_perpendicular_rectangle`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -162,6 +173,12 @@ pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
+/// is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. A small
+/// element on the axis at the height `h` below a disk of radius `r`, normal to the axis: cos(b) =
+/// h / s for both ends of the ray, s^2 = h^2 + x^2. F = integral from 0 to r of 2 h^2 x / (h^2 +
+/// x^2)^2 dx = r^2 / (r^2 + h^2), the square of the sine of the half angle of the disk.
 ///
 /// # Usage
 ///
@@ -198,10 +215,7 @@ pub fn element_to_perpendicular_rectangle<T: Float>(a: T, b: T, c: T) -> Result<
 ///
 /// # References
 /// - Method: `docs/methods/element_views.md#element_to_coaxial_disk`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("h", h)?;
@@ -218,6 +232,12 @@ pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `r`, `d` finite and > 0, `d > r`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
+/// is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. A sphere
+/// of radius `r` at the distance `d`, element normal to its centre: the visible cap has the half
+/// angle asin(r / d); the rays are the same as the rays to the tangent disk at that angle, so F =
+/// sin^2(asin(r / d)) = (r / d)^2.
 ///
 /// # Usage
 ///
@@ -254,10 +274,7 @@ pub fn element_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/element_views.md#element_to_sphere`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn element_to_sphere<T: Float>(r: T, d: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("d", d)?;
@@ -283,6 +300,15 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: finite `x0 < x1`, `y0 < y1` (any sign), `c > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
+/// Derivation: Start: Stokes' theorem changes the area integral of the kernel into a contour
+/// integral. For a small element with the normal n and a polygon whose corner vectors from the
+/// element are `p_i`, F = (1 / (2 pi)) sum over edges of `a_i` n.(`p_i` x p_(i+1)) / |`p_i` x
+/// p_(i+1)|, `a_i` the angle between `p_i` and p_(i+1). The integral is additive over area. A
+/// rectangle [x0, x1] x [y0, y1] at the height `c` is the signed sum of four corner rectangles: F
+/// = F(x1, y1) - F(x0, y1) - F(x1, y0) + F(x0, y0), each corner term the closed form of
+/// `element_to_parallel_rectangle` with a = |x|, b = |y| and the sign of its coordinates (a
+/// corner term is odd in its sign).
+///
 /// # Usage
 /// Give the rectangle bounds `x0..x1`, `y0..y1` (any sign) and the height `c` above the element.
 /// Sum: `C(x1,y1,c)-C(x0,y1,c)-C(x1,y0,c)+C(x0,y0,c)`, with C the parallel corner form odd in x/y.
@@ -301,10 +327,7 @@ fn signed_corner<T: Float>(a: T, b: T, c: T, perpendicular: bool) -> Result<T, E
 ///
 /// # References
 /// - Method: `docs/methods/element_views.md#element_to_parallel_rectangle_offset`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn element_to_parallel_rectangle_offset<T: Float>(
     x0: T,
     x1: T,
@@ -328,6 +351,14 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: finite `d > 0`, `y0 < y1` (any sign), `0 <= z0 < z1`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
+/// Derivation: Start: Stokes' theorem changes the area integral of the kernel into a contour
+/// integral. For a small element with the normal n and a polygon whose corner vectors from the
+/// element are `p_i`, F = (1 / (2 pi)) sum over edges of `a_i` n.(`p_i` x p_(i+1)) / |`p_i` x
+/// p_(i+1)|, `a_i` the angle between `p_i` and p_(i+1). The integral is additive over area: the
+/// rectangle [y0, y1] x [z0, z1] at the distance `d` is the signed sum of four corner rectangles,
+/// F = F(y1, z1) - F(y0, z1) - F(y1, z0) + F(y0, z0), each term the closed form of
+/// `element_to_perpendicular_rectangle` (with the sign of its coordinates).
+///
 /// # Usage
 /// Give the distance `d` to the plane, then the bounds `y0..y1` (any sign) and `z0..z1` (`z0>=0`).
 /// Sum: `C(y1,z1,d)-C(y0,z1,d)-C(y1,z0,d)+C(y0,z0,d)`, with C the perpendicular corner form odd in y.
@@ -346,10 +377,7 @@ pub fn element_to_parallel_rectangle_offset<T: Float>(
 ///
 /// # References
 /// - Method: `docs/methods/element_views.md#element_to_perpendicular_rectangle_offset`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn element_to_perpendicular_rectangle_offset<T: Float>(
     d: T,
     y0: T,
@@ -384,6 +412,15 @@ fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: finite `r > 0`, `h > 0`, `e >= 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
+/// Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
+/// is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. Element at
+/// the distance `e` from the axis of a disk of radius `r` at the height `h`. The contour integral
+/// around the circle gives F = (1 - a / S) / 2 with a = h^2 + e^2 - r^2 and S = sqrt((h^2 + e^2 +
+/// r^2)^2 - 4 e^2 r^2) = sqrt(h^2 + (r - e)^2) sqrt(h^2 + (r + e)^2). Check: e = 0 gives a = h^2 -
+/// r^2, S = h^2 + r^2, F = r^2 / (r^2 + h^2), the coaxial result. Because S^2 - a^2 = 4 r^2
+/// h^2, the code uses the form 2 r^2 h^2 / (S (S + a)), which has no cancellation when a / S is
+/// near 1.
+///
 /// # Usage
 /// All lengths use one unit; `r,h > 0`, `e >= 0`, and all inputs are finite.
 /// Divide lengths by their maximum before squaring. Evaluate `a=q-r²`,
@@ -406,10 +443,7 @@ fn offset_parts<T: Float>(r: T, h: T, e: T) -> (T, T, T) {
 ///
 /// # References
 /// - Method: `docs/methods/element_views.md#element_to_parallel_disk_offset`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("h", h)?;
@@ -430,6 +464,12 @@ pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, 
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: finite `0 < r_inner < r_outer`, `h > 0`, `e >= 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
+/// is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. The factor
+/// is additive over the receiver: annulus = outer disk (`r_outer`) less inner disk (`r_inner`),
+/// each the result of `element_to_parallel_disk_offset` at the distance `e` and the height `h`.
+/// The code writes both in the form 2 r^2 h^2 / (S (S + a)) and subtracts.
 ///
 /// # Usage
 /// Radii and height are finite and positive, offset finite and nonnegative.
@@ -456,10 +496,7 @@ pub fn element_to_parallel_disk_offset<T: Float>(r: T, h: T, e: T) -> Result<T, 
 ///
 /// # References
 /// - Method: `docs/methods/element_views.md#element_to_parallel_annulus_offset`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn element_to_parallel_annulus_offset<T: Float>(
     r_inner: T,
     r_outer: T,

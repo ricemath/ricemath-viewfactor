@@ -33,6 +33,13 @@ use crate::float::Float;
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
+/// Derivation: Start: a uniform diffuse sphere emits equally in each direction (its projected
+/// area is the same from every direction) and each ray line outside the sphere counts one time.
+/// So F(sphere to surface) = (solid angle of the surface seen from the centre) / (4 pi), if no
+/// part of the surface is behind another part. Disk of radius `r` at the height `h`: the solid
+/// angle is 2 pi (1 - cos), cos = h / sqrt(h^2 + r^2), so F = 2 pi (1 - cos) / (4 pi) = (1 - h /
+/// sqrt(h^2 + r^2)) / 2.
+///
 /// # Usage
 ///
 /// Use for a sphere facing a disk whose axis passes through the sphere center.
@@ -69,10 +76,7 @@ use crate::float::Float;
 ///
 /// # References
 /// - Method: `docs/methods/sphere_views.md#sphere_to_coaxial_disk`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
     check_positive("r", r)?;
     check_positive("h", h)?;
@@ -100,6 +104,15 @@ pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `a`, `b`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: a uniform diffuse sphere emits equally in each direction (its projected
+/// area is the same from every direction) and each ray line outside the sphere counts one time.
+/// So F(sphere to surface) = (solid angle of the surface seen from the centre) / (4 pi), if no
+/// part of the surface is behind another part. Rectangle `a` by `b` with a corner on the axis at
+/// the height `h`: the solid angle is the integral of h / (x^2 + y^2 + h^2)^(3/2) dx dy over [0,
+/// a] x [0, b], and atan(a b / (h sqrt(a^2 + b^2 + h^2))) has this integral as its mixed
+/// derivative with respect to a and b (differentiate with respect to a and b). So F = atan(a b /
+/// (h sqrt(a^2 + b^2 + h^2))) / (4 pi).
 ///
 /// # Usage
 ///
@@ -138,10 +151,7 @@ pub fn sphere_to_coaxial_disk<T: Float>(r: T, h: T) -> Result<T, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/sphere_views.md#sphere_to_rectangle_corner`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error> {
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -168,6 +178,11 @@ pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: `r_inner`, `r_outer` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
+/// is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. The inner
+/// sphere `r_inner` is convex, so F12 = 1. Reciprocity with the areas 4 pi r^2 gives F21 =
+/// (`r_inner` / `r_outer`)^2, the result; the outer sphere sees itself with 1 - F21.
 ///
 /// # Usage
 ///
@@ -207,10 +222,7 @@ pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error
 ///
 /// # References
 /// - Method: `docs/methods/sphere_views.md#concentric_spheres`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> {
     check_positive("r_inner", r_inner)?;
     check_positive("r_outer", r_outer)?;
@@ -223,6 +235,13 @@ pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> 
 ///
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: finite `x0 < x1`, `y0 < y1`, `h > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
+///
+/// Derivation: Start: a uniform diffuse sphere emits equally in each direction (its projected
+/// area is the same from every direction) and each ray line outside the sphere counts one time.
+/// So F(sphere to surface) = (solid angle of the surface seen from the centre) / (4 pi), if no
+/// part of the surface is behind another part. The solid angle is additive over area: the
+/// rectangle [x0, x1] x [y0, y1] at the height `h` is the signed sum of four corner rectangles,
+/// each the closed form of `sphere_to_rectangle_corner` with the sign of its coordinates.
 ///
 /// # Usage
 /// Finite bounds: `x0 < x1`, `y0 < y1`, `h > 0`; sphere clear of plane. Use `C11-C01-C10+C00`,
@@ -239,10 +258,7 @@ pub fn concentric_spheres<T: Float>(r_inner: T, r_outer: T) -> Result<T, Error> 
 ///
 /// # References
 /// - Method: `docs/methods/sphere_views.md#sphere_to_parallel_rectangle_offset`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn sphere_to_parallel_rectangle_offset<T: Float>(
     x0: T,
     x1: T,
@@ -270,6 +286,15 @@ pub fn sphere_to_parallel_rectangle_offset<T: Float>(
 /// Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 /// Domain and units: finite `0 <= r_inner < r_outer`, `h > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 ///
+/// Derivation: Start: a uniform diffuse sphere emits equally in each direction (its projected
+/// area is the same from every direction) and each ray line outside the sphere counts one time.
+/// So F(sphere to surface) = (solid angle of the surface seen from the centre) / (4 pi), if no
+/// part of the surface is behind another part. Annulus: the solid angle is the difference of the
+/// two disk angles, so F = (h / sqrt(h^2 + `r_inner`^2) - h / sqrt(h^2 + `r_outer`^2)) / 2, which
+/// the code combines into one fraction, with si = sqrt(h^2 + `r_inner`^2) and so = sqrt(h^2 +
+/// `r_outer`^2): (1/si - 1/so) h / 2 = h (so - si) / (2 si so) and so - si = (`r_outer`^2 -
+/// `r_inner`^2) / (so + si), without cancellation.
+///
 /// # Usage
 /// Finite radii: `0 <= r_inner < r_outer`; `h > 0` from sphere center to the clear plane.
 /// Divide lengths by `max(h,r_outer)`, set `si=hypot(h,ri)`, `so=hypot(h,ro)`,
@@ -286,10 +311,7 @@ pub fn sphere_to_parallel_rectangle_offset<T: Float>(
 ///
 /// # References
 /// - Method: `docs/methods/sphere_views.md#sphere_to_coaxial_annulus`.
-/// - Siegel, R.; Howell, J. R., Thermal Radiation Heat Transfer (formula); locator missing; not
-///   read by the authors.
-/// - Howell, J. R., A Catalog of Radiation Heat Transfer Configuration Factors (online catalogue)
-///   (formula); locator missing; not read by the authors.
+/// - No published source is named: the method is a definition or is derived in the method page.
 pub fn sphere_to_coaxial_annulus<T: Float>(r_inner: T, r_outer: T, h: T) -> Result<T, Error> {
     check_non_negative("r_inner", r_inner)?;
     check_positive("r_outer", r_outer)?;
