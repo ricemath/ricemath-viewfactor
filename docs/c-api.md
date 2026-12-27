@@ -35,7 +35,7 @@ The C library is in no package registry. To build it from a checkout:
 cargo build --release -p ricemath-viewfactor-capi
 ```
 
-- Needs a Rust toolchain (1.85 or later) and a C99 compiler. The gate builds and runs the library on Linux.
+- Needs a Rust toolchain (1.85 or later) and a C99 compiler. It is built and tested on Linux.
 - The build gives `target/release/libricemath_viewfactor_capi.a` (static) and `target/release/libricemath_viewfactor_capi.so` (shared, on Linux).
 - The header is `capi/include/ricemath_viewfactor.h`. It has `extern "C"` guards, so a C++ program can include it too.
 

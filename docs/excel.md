@@ -1467,7 +1467,7 @@ TypeScript bindings flatten ranges and call only the wrapper's `f64` members. Th
 passes arguments to the Rust `wasm/` ABI; the core calculates results with `libm`.
 See [the WebAssembly document](wasm.md) for the ABI and wrapper details.
 
-### Build and sideload (owner steps)
+### Build and sideload
 
 These are **owner steps**, not Excel sideload actions performed by the gate. Use an Excel
 host that supports the manifest's `CustomFunctionsRuntime` and `SharedRuntime` requirements.

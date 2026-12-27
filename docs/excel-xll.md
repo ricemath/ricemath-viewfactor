@@ -1,11 +1,28 @@
 # Excel XLL
 
-## Status
+## Install
 
 The native XLL supports **64-bit Excel for Windows desktop only**. It is not
-signed and is not published. It calls the Rust core through the C static library;
+signed and is not published. The add-in is never code-signed. It calls the Rust core through the C static library;
 all worksheet calculations use double precision. Real Excel installation and
-host checks are owner steps.
+host checks are steps that you do by hand on your computer.
+
+Do these steps by hand on your computer, on Windows with 64-bit Excel:
+
+1. Copy `ricemath_viewfactor.xll` to a trusted folder that you control.
+2. For a downloaded file, right-click the copied XLL, select **Properties**,
+   tick **Unblock** on the General tab, then select **Apply** and **OK**.
+   If Unblock is absent, the file has no download block to remove.
+3. In Excel, select **File > Options > Add-ins**. In Manage, select
+   **Excel Add-ins**, select **Go**, then **Browse** and choose the XLL.
+   Keep its checkbox selected in the add-ins list.
+4. Enter one of the example formulas below. Load only this XLL or the Office.js
+   add-in because their function names are identical.
+
+Windows SmartScreen or Excel may warn about an unsigned add-in. Verify the
+file's origin before loading it. Organization policy can prevent loading even
+after Unblock; follow that policy. Unblock does not sign the
+file. The Wine test program does not prove installation in a real Excel host.
 
 ## Which route
 
@@ -186,16 +203,9 @@ not the Office.js error adapter. Correct a bad input before recalculating.
 
 ## Build
 
-From the repository root, run the declared gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The XLL steps require `x86_64-w64-mingw32-gcc`, Rust target
-`x86_64-pc-windows-gnu`, and Wine for execution. Missing optional tools are
-reported as skipped; a green gate alone does not prove a skipped XLL step.
-The gate builds the Windows C static library offline with:
+The XLL needs `x86_64-w64-mingw32-gcc`, the Rust target
+`x86_64-pc-windows-gnu`, and Wine to run the test program.
+Build the Windows C static library offline with:
 
 ```sh
 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-viewfactor-capi
@@ -205,27 +215,7 @@ cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p 
 It links `excel-xll/src/xll.c` with that library and the native libraries
 reported by Rust. The output is `target/xll/ricemath_viewfactor.xll`.
 It also builds `target/xll/harness.exe`. There is no signing step or certificate
-placeholder in the build. Do not publish these artifacts as part of the gate.
-
-## Install and unblock (owner steps)
-
-The add-in is **never code-signed**, by owner decision D55. These are owner
-steps on Windows with 64-bit Excel:
-
-1. Copy `ricemath_viewfactor.xll` to a trusted folder that you control.
-2. For a downloaded file, right-click the copied XLL, select **Properties**,
-   tick **Unblock** on the General tab, then select **Apply** and **OK**.
-   If Unblock is absent, the file has no download block to remove.
-3. In Excel, select **File > Options > Add-ins**. In Manage, select
-   **Excel Add-ins**, select **Go**, then **Browse** and choose the XLL.
-   Keep its checkbox selected in the add-ins list.
-4. Enter one of the example formulas below. Load only this XLL or the Office.js
-   add-in because their function names are identical.
-
-Windows SmartScreen or Excel may warn about an unsigned add-in. Verify the
-file's origin before loading it. Organization policy can prevent loading even
-after Unblock; the owner must follow that policy. Unblock does not sign the
-file. The Wine harness does not prove installation in a real Excel host.
+placeholder in the build. Do not publish these artifacts.
 
 ## The declarations
 
@@ -239,9 +229,39 @@ Compile-time size checks pin the Windows x64 layout: pointers are 8 bytes,
 `XCHAR` is 2 bytes, the `XLOPER12` type tag is at byte 24, and the complete
 operand occupies 32 bytes. The harness checks callbacks, registrations,
 lifecycle exports, numeric results, ranges, and error operands against these
-declarations. These checks do not replace owner tests in Excel.
+declarations. These checks do not replace tests in Excel that you run yourself.
 
-## Lint and tests
+## Example
+
+Enter `=VIEWFACTOR.CYLINDER_END_TO_END(2,3)`,
+`=VIEWFACTOR.SPHERE_TO_COAXIAL_DISK(2,3)`, and
+`=VIEWFACTOR.PARALLEL_STRIPS(2,3)` in separate cells, using one length unit.
+The negative-radius formula `=VIEWFACTOR.CYLINDER_END_TO_END(-1,3)` produces
+`#NUM!`. The harness prints these results with 12 significant digits (`%.12g`):
+
+<!-- expected output of the XLL harness example -->
+```text
+VIEWFACTOR.CYLINDER_END_TO_END(2,3) = 0.25
+VIEWFACTOR.SPHERE_TO_COAXIAL_DISK(2,3) = 0.0839748528311
+VIEWFACTOR.PARALLEL_STRIPS(2,3) = 0.302775637732
+VIEWFACTOR.CYLINDER_END_TO_END(-1,3) = #NUM!
+```
+
+## Technical notes
+
+### Build with the gate
+
+From the repository root, run the declared gate:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps require `x86_64-w64-mingw32-gcc`, Rust target
+`x86_64-pc-windows-gnu`, and Wine for execution. Missing optional tools are
+reported as skipped; a green gate alone does not prove a skipped XLL step.
+
+### Lint and tests
 
 The gate compiles both the XLL and harness with MinGW GCC, C11, `-O2`,
 `-Wall -Wextra -Wpedantic -Werror`, and these additional flags:
@@ -279,18 +299,3 @@ The Wine prefix is isolated in `target/xll/wine`. The DLL overrides disable
 `mscoree` and `mshtml` for this harness. A successful complete gate exits 0 with
 `GATE GREEN` as its last line.
 
-## Example
-
-Enter `=VIEWFACTOR.CYLINDER_END_TO_END(2,3)`,
-`=VIEWFACTOR.SPHERE_TO_COAXIAL_DISK(2,3)`, and
-`=VIEWFACTOR.PARALLEL_STRIPS(2,3)` in separate cells, using one length unit.
-The negative-radius formula `=VIEWFACTOR.CYLINDER_END_TO_END(-1,3)` produces
-`#NUM!`. The harness prints these results with 12 significant digits (`%.12g`):
-
-<!-- expected output of the XLL harness example -->
-```text
-VIEWFACTOR.CYLINDER_END_TO_END(2,3) = 0.25
-VIEWFACTOR.SPHERE_TO_COAXIAL_DISK(2,3) = 0.0839748528311
-VIEWFACTOR.PARALLEL_STRIPS(2,3) = 0.302775637732
-VIEWFACTOR.CYLINDER_END_TO_END(-1,3) = #NUM!
-```
