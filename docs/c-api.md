@@ -2265,14 +2265,6 @@ Not in this language: concentric_spheres_batch, reciprocity_batch, two_surface_e
 
 The batch functions are in the Rust library only.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-
 ## Technical notes
 
 - `capi/` has no formula of its own. Each successful result has the bits of the Rust result.
@@ -2430,3 +2422,10 @@ offset rectangles: 0.167210696884375
 disks f32: 0.381966
 error: 513 kind: 1 position: 1 name: invalid_input field: r_outer reason: must be greater than r_inner
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
