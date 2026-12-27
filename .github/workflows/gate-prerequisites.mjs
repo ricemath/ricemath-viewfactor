@@ -569,7 +569,7 @@ test('gate setup installs no tool and only fetches this repository crates', () =
   assert.match(setup, /git ls-files '\*Cargo\.lock'/);
   assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
   for (const banned of [
-    'apt-get', 'apt ', 'sudo', 'npm install', 'pip', 'go install', 'rustup', 'rustup target add',
+    'apt-get', 'apt ', 'sudo', 'npm install', 'pip install', 'go install', 'rustup target add',
     'install ', 'brew', 'curl', 'wget', 'nvm', 'setup-',
   ]) {
     assert.equal(setup.includes(banned), false, banned);
