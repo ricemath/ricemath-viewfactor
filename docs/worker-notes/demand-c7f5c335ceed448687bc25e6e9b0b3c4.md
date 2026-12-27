@@ -1,0 +1,2 @@
+- Plan: add capi/build.rs SONAME/install_name, a Linux readelf test in capi/tests/, workflow check steps, docs line + changelog.
+- Read AGENTS.md, capi/Cargo.toml, c-release.yml first.
