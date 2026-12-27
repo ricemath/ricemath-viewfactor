@@ -13,7 +13,8 @@ macro_rules! kernels {
             const GT: i32 = arch::_CMP_GT_OQ;
             const LT: i32 = arch::_CMP_LT_OQ;
             const LE: i32 = arch::_CMP_LE_OQ;
-            type Cols<const N: usize> = [[$t; $l]; N];
+            static ZERO: [$t; $l] = [0.0; $l];
+            type Cols<'a, const N: usize> = [&'a [$t; $l]; N];
             #[target_feature(enable = "avx2")]
             fn ld(a: &[$t; $l]) -> V {
                 // SAFETY: `a` is a reference to an array of the lane count; the load is unaligned.
@@ -43,7 +44,7 @@ macro_rules! kernels {
                 arch::$and(pos(x), cmp::<LE>(x, k(1.0)))
             }
             #[target_feature(enable = "avx2")]
-            fn spheres(c: &Cols<2>) -> ([$t; $l], i32) {
+            fn spheres(c: &Cols<'_, 2>) -> ([$t; $l], i32) {
                 let [a, b] = c;
                 let (ri, ro) = (ld(a), ld(b));
                 let t = arch::$div(ri, ro);
@@ -55,7 +56,7 @@ macro_rules! kernels {
                 (st(r), arch::$mask(ok))
             }
             #[target_feature(enable = "avx2")]
-            fn reciprocity(c: &Cols<3>) -> ([$t; $l], i32) {
+            fn reciprocity(c: &Cols<'_, 3>) -> ([$t; $l], i32) {
                 let [f, a1, a2] = c;
                 let (f, a1, a2) = (ld(f), ld(a1), ld(a2));
                 let r = arch::$mul(f, arch::$div(a1, a2));
@@ -66,7 +67,7 @@ macro_rules! kernels {
                 (st(r), arch::$mask(ok))
             }
             #[target_feature(enable = "avx2")]
-            fn exchange(c: &Cols<5>) -> ([$t; $l], i32) {
+            fn exchange(c: &Cols<'_, 5>) -> ([$t; $l], i32) {
                 let [e1, e2, a1, a2, f] = c;
                 let (e1, e2, a1, a2, f) = (ld(e1), ld(e2), ld(a1), ld(a2), ld(f));
                 let one = k(1.0);
@@ -86,6 +87,13 @@ macro_rules! kernels {
                 );
                 (st(r), arch::$mask(ok))
             }
+            /// Same float type as `T` (the dispatcher checked the sizes): copy the bits across.
+            #[inline(always)]
+            fn back<T: Float>(x: $t) -> T {
+                debug_assert_eq!(size_of::<T>(), size_of::<$t>());
+                // SAFETY: `T` and `$t` are the same float type (equal size, checked by `views`).
+                unsafe { core::ptr::read((&raw const x).cast::<T>()) }
+            }
             macro_rules! driver {
                 ($name:ident, $n:expr, $kernel:ident) => {
                     #[target_feature(enable = "avx2")]
@@ -94,29 +102,27 @@ macro_rules! kernels {
                         out: &mut [Result<T, Error>],
                         f: impl Fn([T; $n]) -> Result<T, Error>,
                     ) {
-                        let mut base = 0_usize;
-                        for chunk in out.chunks_mut($l) {
-                            let lo = base;
-                            base += chunk.len();
-                            let mut cols: Cols<$n> = [[<$t>::default(); $l]; $n];
-                            for (col, s) in cols.iter_mut().zip(inp) {
-                                for (d, v) in col.iter_mut().zip(s.iter().skip(lo)) {
-                                    *d = *v;
+                        let len = out.len();
+                        let mut lo = 0_usize;
+                        while lo < len {
+                            let hi = (lo + $l).min(len);
+                            let (v, m) = if hi - lo == $l {
+                                let mut cols: [&[$t; $l]; $n] = [&ZERO; $n];
+                                for (c, s) in cols.iter_mut().zip(&inp) {
+                                    *c = s[lo..hi].try_into().unwrap_or(&ZERO);
                                 }
-                            }
-                            let (v, m) = if chunk.len() == $l {
                                 $kernel(&cols)
                             } else {
                                 ([<$t>::default(); $l], 0)
                             };
-                            for (i, (o, x)) in chunk.iter_mut().zip(v).enumerate() {
-                                *o = if (m >> i) & 1 == 1 {
-                                    Ok(T::from_f64($w(x)))
+                            for i in 0..hi - lo {
+                                out[lo + i] = if (m >> i) & 1 == 1 {
+                                    Ok(back::<T>(v[i]))
                                 } else {
-                                    f(cols
-                                        .map(|c| c.get(i).map_or(T::ZERO, |x| T::from_f64($w(*x)))))
+                                    f(inp.map(|s| back::<T>(s[lo + i])))
                                 };
                             }
+                            lo = hi;
                         }
                     }
                 };
