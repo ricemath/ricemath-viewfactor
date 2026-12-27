@@ -52,7 +52,7 @@ check_workflow_actions_pinned() {
 for _tool in \
   c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint \
   java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \
-  maturin podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
+  maturin podchecker prove pyright python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
 do
   require_tool "$_tool"
 done
