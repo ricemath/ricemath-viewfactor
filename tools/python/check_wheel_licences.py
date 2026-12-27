@@ -24,6 +24,26 @@ def normalized(data: bytes) -> bytes:
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
+def check_wheel(wheel: Path, expected: dict[str, bytes]) -> None:
+    """Verify one wheel has every current licence file."""
+    with zipfile.ZipFile(wheel) as archive:
+        names = set(archive.namelist())
+        licence_dirs = {
+            name.rsplit("/", 1)[0]
+            for name in names
+            if name.endswith(".dist-info/licenses/" + LICENCE_NAMES[0])
+        }
+        if not licence_dirs:
+            fail(f"{wheel} has no .dist-info/licenses/ directory")
+        for directory in sorted(licence_dirs):
+            for name, contents in expected.items():
+                member = f"{directory}/{name}"
+                if member not in names:
+                    fail(f"{wheel} is missing {member}")
+                if normalized(archive.read(member)) != contents:
+                    fail(f"{wheel} has stale or changed {member}")
+
+
 def check(folder: Path, root: Path | None = None) -> None:
     """Verify each wheel in folder against the repository licence files."""
     if root is None:
@@ -39,22 +59,7 @@ def check(folder: Path, root: Path | None = None) -> None:
     if not wheels:
         fail(f"no wheel files found in {folder}")
     for wheel in wheels:
-        with zipfile.ZipFile(wheel) as archive:
-            names = set(archive.namelist())
-            licence_dirs = {
-                name.rsplit("/", 1)[0]
-                for name in names
-                if name.endswith(".dist-info/licenses/" + LICENCE_NAMES[0])
-            }
-            if not licence_dirs:
-                fail(f"{wheel} has no .dist-info/licenses/ directory")
-            for directory in sorted(licence_dirs):
-                for name, contents in expected.items():
-                    member = f"{directory}/{name}"
-                    if member not in names:
-                        fail(f"{wheel} is missing {member}")
-                    if normalized(archive.read(member)) != contents:
-                        fail(f"{wheel} has stale or changed {member}")
+        check_wheel(wheel, expected)
 
 
 def main() -> int:
