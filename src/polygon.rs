@@ -461,6 +461,14 @@ fn zero_result<T: Float>(area_a: T, area_b: T) -> PolygonResult<T> {
 /// that face away from each other, or lie in one plane, give 0. Nothing between the two polygons
 /// is taken into account. Lengths in one unit; areas in its square; angles do not occur.
 ///
+/// Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
+/// is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. Stokes'
+/// theorem applied twice gives A1 F12 = (1 / (2 pi)) double contour integral of ln(r) dr1.dr2
+/// over the edges of both polygons. For two edges the inner integral along one edge is
+/// elementary; the outer integral is done by quadrature in the code. Edges on a common line are a
+/// special case, taken as the limit. Parts of a polygon below the horizon of the other are
+/// clipped away first, so that only visible parts contribute.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with the name `"a"` or `"b"` for fewer than 3 corners, a coordinate
