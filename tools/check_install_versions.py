@@ -11,6 +11,10 @@ FILES = (
     "docs/python.md",
     "docs/python-install.md",
     "docs/wasm.md",
+    "docs/excel.md",
+    "docs/matlab.md",
+    "docs/perl.md",
+    "docs/go.md",
 )
 PIN = re.compile(r"(?:pip|npm)\s+install\b[^\n]*?(?:==|@)\s*v?\d+\.\d+(?:\.\d+)?")
 

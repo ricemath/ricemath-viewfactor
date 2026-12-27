@@ -1759,7 +1759,7 @@ The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).
 
 - **Unreleased:** no change for users after the last release.
-- **0.1.1 (2026-12-12):** first release of the npm package `@ricemath/viewfactor`. It gives all 45 functions for `f64` and `f32` numbers. It uses a WebAssembly module.
+- The npm package `@ricemath/viewfactor` gives all 45 functions for `f64` and `f32` numbers. It uses a WebAssembly module.
 
 
 ## Help
