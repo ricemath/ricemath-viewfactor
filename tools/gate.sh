@@ -73,6 +73,9 @@ step "shared core copy: SNAPSHOT check (standard library) before Cargo"
 python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_core_snapshot.py
 
+step "NOTICE: licence texts of the compiled crates are current (standard library check with cargo)"
+python3 -I tools/third_party_notices.py --check
+
 step "bibliography: register of sources and methods (standard-library check and its tests)"
 python3 -I tests/bibliography/test_bibliography.py
 python3 -I tools/bibliography.py --check
