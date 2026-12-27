@@ -750,7 +750,7 @@ ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 
 step "Python: public names have complete types (pyright --verifytypes, 100 percent)"
-command -v pyright >/dev/null 2>&1 || fail "pyright is not installed: the Python type-completeness step cannot run (pip install pyright)"
+command -v pyright >/dev/null 2>&1 || fail "pyright is not installed: the Python type-completeness step cannot run"
 verify_out=$(PYTHONPATH=python pyright --verifytypes pyrmathviewfactor --ignoreexternal 2>&1) ||
   { printf '%s\n' "$verify_out"; fail "pyright --verifytypes reports errors in the public Python types"; }
 printf '%s\n' "$verify_out" | grep -q '^Type completeness score: 100%$' ||
