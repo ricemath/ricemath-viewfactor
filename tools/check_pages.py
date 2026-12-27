@@ -11,7 +11,7 @@ LANGS = [
     for x in (
         "Rust|README.md;Go|go/README.md;Python|python/README.md;"
         "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;"
-        f"R|r/README.md;Perl|docs/perl.md;Java|java/README.md;"
+        "R|r/README.md;Perl|docs/perl.md;Java|java/README.md;"
         "Ada|docs/ada.md;"
         "Kotlin|kotlin/README.md;"
         "Fortran|fortran/README.md;COBOL|cobol/README.md;MATLAB and Octave|docs/matlab.md;"

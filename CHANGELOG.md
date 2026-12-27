@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Pages for Kotlin, PHP, Swift and Visual Basic (unreleased)
+
+The Languages line now links to a page for Kotlin, PHP, Swift and Visual Basic. Each page says that its package is in preparation and names the page to use now.
+
 ## Shared C library finds its own name (unreleased)
 
 The shared C library no longer names a folder of the build machine: a program that links with it finds it through its file name, not through the folder where it was built.
