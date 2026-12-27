@@ -1,13 +1,13 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Translate C status and caller-owned details into Python exceptions."""
 
-from typing import Final, TypeAlias
+from typing import Final
 
 from . import _common
+from ._common import ErrorKind as ErrorKind  # re-export: one class object per name
 from ._native import LIB, Detail
 
 KINDS: Final[str] = _common.KINDS
-ErrorKind: TypeAlias = _common.ErrorKind  # re-export of the IntEnum class: one class object per name
 
 
 class ViewfactorError(Exception):
