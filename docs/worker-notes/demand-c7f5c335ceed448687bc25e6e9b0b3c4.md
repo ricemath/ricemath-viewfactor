@@ -3,3 +3,4 @@
 - Wrote capi/build.rs and capi/tests/soname.rs; next: workflow steps, docs, changelog, then gate.
 - Workflow steps inserted; soname test passes. Next: docs page, changelog, gate.
 - Docs and changelog done. Next: run tools/gate.sh (log to /tmp), fix failures.
+- 2026-12-27T18:13:33Z launcher: no commit for 61 s; 224 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-c7f5c335ceed448687bc25e6e9b0b3c4.md.
