@@ -64,6 +64,8 @@ Get release archives from <https://github.com/ricemath/ricemath-viewfactor/relea
 Tags `v<version>` and `c-v<version>` build the C archives.
 A manual workflow run builds archives for inspection only.
 
+The shared library names itself by its file name (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program finds it through an rpath or a standard folder, not through the build folder.
+
 The archive name is `ricemath-viewfactor-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-viewfactor-capi-<version>-<target>.zip`.
 

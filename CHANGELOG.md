@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Shared C library finds its own name (unreleased)
+
+The shared C library no longer names a folder of the build machine: a program that links with it finds it through its file name, not through the folder where it was built.
+
 ## Package is tested as the user gets it (unreleased)
 
 - Perl: the distribution's `LICENSE` now has the full Apache-2.0 text as well as the MIT text, so a copy of the Perl distribution carries both licences; the test `perl/t/26-licence.t` checks it.
