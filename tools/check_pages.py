@@ -7,17 +7,13 @@ from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-viewfactor/blob/main/"
 LANGS = [
-    x.split("|")
-    for x in (
-        "Rust|README.md;Go|go/README.md;Python|python/README.md;"
-        "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;"
-        "R|r/README.md;Perl|docs/perl.md;Java|java/README.md;"
-        "Ada|docs/ada.md;"
-        "Kotlin|kotlin/README.md;"
-        "Fortran|fortran/README.md;COBOL|cobol/README.md;MATLAB and Octave|docs/matlab.md;"
-        "C# and .NET|csharp/README.md;Excel|docs/excel.md;"
-        "PHP|php/README.md;Swift|swift/README.md;Visual Basic|vb/README.md"
-    ).split(";")
+    ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
+    ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
+    ("R", "r/README.md"), ("Perl", "docs/perl.md"), ("Java", "java/README.md"),
+    ("Ada", "docs/ada.md"), ("Kotlin", "kotlin/README.md"), ("Fortran", "fortran/README.md"),
+    ("COBOL", "cobol/README.md"), ("MATLAB and Octave", "docs/matlab.md"),
+    ("C# and .NET", "csharp/README.md"), ("Excel", "docs/excel.md"), ("PHP", "php/README.md"),
+    ("Swift", "swift/README.md"), ("Visual Basic", "vb/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({B}{p})" for n, p in LANGS)
 MARK = "<!-- user-page -->"
