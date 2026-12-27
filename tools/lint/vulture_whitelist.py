@@ -1,0 +1,4 @@
+from pyrmathviewfactor._errors import ViewfactorError
+
+ViewfactorError.kind
+ViewfactorError.position
