@@ -782,7 +782,9 @@ step "Python: pyo3 module (python/pyo3): fmt, build, clippy, error-map and parit
 step "Python: wheel build (maturin, pyo3 abi3), install and replay through the pyo3 module"
 {
   rm -rf target/wheels target/wheel-venv target/wheel-run
+  ./tools/python/stage_licences.sh
   (cd python && maturin build --quiet --release --offline --locked $J -o ../target/wheels)
+  python3 -I tools/python/check_wheel_licences.py target/wheels
   wheels=(target/wheels/pyrmathviewfactor-0.1.2-cp311-abi3-*.whl)
   [ "${#wheels[@]}" -eq 1 ] && [ -f "${wheels[0]}" ] || fail "expected exactly one pyrmathviewfactor-0.1.2-cp311-abi3-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" -eq 1 ] || fail "target/wheels holds more than one wheel"
