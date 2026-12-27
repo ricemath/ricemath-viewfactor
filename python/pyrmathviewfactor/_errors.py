@@ -26,20 +26,27 @@ class ViewfactorError(Exception):
     """A C failure with the original status, field, reason and numeric detail."""
 
     status: int
-    kind: int
     kind_name: str
     name: str
     reason: str
-    position: int | None
+
+    @property
+    def kind(self) -> int:
+        """The low-byte status kind."""
+        return self._kind
+
+    @property
+    def position(self) -> int | None:
+        """The one-based input position encoded in the status, if present."""
+        return self._position
 
     def __init__(self, status: int, detail: Detail) -> None:
         """Copy the detail so later calls cannot change the exception."""
-        self.status, self.kind = status, status & 255
+        self.status = status
+        self._kind = status & 255
         self.kind_name = LIB.rm_viewfactor_error_kind_name(status).decode()
-        self.kind_name = f"{self.kind_name}" if self.kind >= 0 else self.kind_name
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >> 8 else None
-        self.position = self.position
+        self._position = (status >> 8) - 1 if status >> 8 else None
         for bit, spec in enumerate(Detail._fields_[2:7]):
             field = spec[0]
             setattr(self, field, getattr(detail, field) if detail.set & (1 << bit) else None)
@@ -77,5 +84,5 @@ ERRORS: dict[int, type[ViewfactorError]] = {
 
 def check(code: int, detail: Detail) -> None:
     """Raise the exception corresponding to a nonzero status."""
-    if code:
-        raise ERRORS.get(code & 255, ERRORS[5])(code, detail)
+    if code != ErrorKind.OK:
+        raise ERRORS.get(code & 255, ERRORS[ErrorKind.UNKNOWN_ERROR])(code, detail)
