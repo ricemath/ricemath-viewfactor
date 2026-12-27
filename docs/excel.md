@@ -1449,13 +1449,6 @@ Not in this language: concentric_spheres_batch, reciprocity_batch, two_surface_e
 
 The batch functions are in the Rust library only.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 This part is for maintainers.
@@ -1474,7 +1467,7 @@ TypeScript bindings flatten ranges and call only the wrapper's `f64` members. Th
 passes arguments to the Rust `wasm/` ABI; the core calculates results with `libm`.
 See [the WebAssembly document](wasm.md) for the ABI and wrapper details.
 
-### Build and sideload (owner steps)
+### Build and sideload
 
 These are **owner steps**, not Excel sideload actions performed by the gate. Use an Excel
 host that supports the manifest's `CustomFunctionsRuntime` and `SharedRuntime` requirements.
@@ -1565,3 +1558,10 @@ other range, with reciprocity between areas and factors supplied by the caller; 
 The runtime passes the wrapper message to `CustomFunctions.Error`. The adapter reserves `#N/A` but maps no wrapper failure to it. Unrelated JavaScript exceptions are rethrown; initialization and fetch failures are not converted by the wrapper error mapping. The wrapper kinds `invalid_input` and `no_value` give `#NUM!`; other wrapper failures, such as `bad_call`, give `#VALUE!`.
 
 The test `excel/tests/pages.test.ts` runs the example of each function section and compares its result with the page.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

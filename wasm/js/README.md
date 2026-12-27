@@ -1771,17 +1771,16 @@ Not in this language: concentric_spheres_batch, reciprocity_batch, two_surface_e
 
 The batch functions are in the Rust library only.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-
 ## Technical notes
 
 - The wrapper (`viewfactor.js`) computes nothing. Every number comes from the packaged .wasm file.
 - The module ABI, the wrapper rules and the build are in [docs/wasm.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/wasm.md).
 - The types are in `viewfactor.d.ts`, next to `viewfactor.js`.
 - The package is built by `wasm/build-npm.sh` from the Rust crate. The built .wasm file is not stored in git.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

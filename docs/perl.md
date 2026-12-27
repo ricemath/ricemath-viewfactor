@@ -1586,13 +1586,6 @@ Not in this language: concentric_spheres_batch, reciprocity_batch, two_surface_e
 
 The batch functions are in the Rust library only.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 These notes are for people who work on the binding.
@@ -1643,3 +1636,9 @@ To run only these checks after building the C library:
 prove -I perl/lib perl/t/20-docs.t perl/t/21-dist.t
 ```
 
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

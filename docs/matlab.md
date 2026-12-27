@@ -1439,13 +1439,6 @@ Not in this language: concentric_spheres_batch, reciprocity_batch, two_surface_e
 
 The batch functions are in the Rust library only.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 This part is for maintainers.
@@ -1527,3 +1520,10 @@ metric is `pragma Justify(mh_metric, "<metric>", "<reason>");`. The reason is re
 
 
 The test `matlab/tests/test_docs.m` runs the Quick start program and the example of each function section, and compares the output with the page.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

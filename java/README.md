@@ -586,13 +586,6 @@ The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath
 
 The notes for the Rust crate are in the [CHANGELOG.md of the repository](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md). The source of this package is at https://github.com/ricemath/ricemath-viewfactor/tree/main/java .
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Measured inputs
 
 The section Numbers with an uncertainty above shows the first steps. A caller who wants an uncertainty passes `Measured(value, stdDev)` for each input of a function, in the order of the plain method. `Measured.exact(x)` gives an exact input (stdDev 0). The result is a `MeasuredResult` with `value()`, `stdDev()`, `gradient()`, `warnings()` and `isAvailable()`. The value has the same bits as the plain call. When an input is within two standard deviations of its limit, the result has a `near_limit` warning that names the input, and one `System.Logger` WARNING is written. The C library does the calculation. This version covers every in-scope function of `docs/uncertainty-scope.md` that has a C `_propagate` export; `perpendicularRectanglesOffset` has no such export yet.
@@ -784,3 +777,10 @@ The section Numbers with an uncertainty above shows the first steps. A caller wh
 ### shieldedPlatesExchangePropagate
 
 **In plain words:** The lower-level form of `shieldedPlatesExchange` with `Measured` arguments. It takes the arrays `value` and `stdDev` (order `e1`, `e2`, `e_shield`) and a row-major correlation matrix, or `null` for the identity. The count `shields` follows the matrix; it has no uncertainty.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-viewfactor/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

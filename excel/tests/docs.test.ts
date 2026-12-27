@@ -45,7 +45,7 @@ await test("Given the document, when read, then required sections and all functi
     "Technical notes",
   ])
     assert.ok(document.includes(`## ${section}\n`), section);
-  assert.match(document, /owner steps/i);
+  assert.match(document, /Build and sideload/i);
   assert.match(document, /in no package registry/i);
   assert.ok(!document.includes("TODO"));
   const metadata = JSON.parse(
