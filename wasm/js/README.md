@@ -33,7 +33,7 @@ This package holds the ricemath-viewfactor WebAssembly module (`viewfactor.wasm`
 npm install @ricemath/viewfactor
 ```
 
-- Package: `@ricemath/viewfactor` on npm. The latest release is 0.1.1 (2026-12-12).
+- Package: `@ricemath/viewfactor` on npm.
 - Node 22 or later, or a browser that supports WebAssembly. The module has no native part, so it works on every platform that runs Node 22 or such a browser.
 - The package is an ES module only. Use `import`, not `require`.
 - Use one module instance for each thread.
@@ -1759,7 +1759,7 @@ The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).
 
 - **Unreleased:** no change for users after the last release.
-- **0.1.1 (2026-12-12):** first release of the npm package `@ricemath/viewfactor`. It gives all 45 functions for `f64` and `f32` numbers. It uses a WebAssembly module.
+- The npm package `@ricemath/viewfactor` gives all 45 functions for `f64` and `f32` numbers. It uses a WebAssembly module.
 
 
 ## Help

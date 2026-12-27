@@ -86,6 +86,10 @@ step "workflow files are valid YAML with a jobs mapping (PyYAML check)"
 python3 -I tools/check_workflow_yaml.py --self-test
 python3 -I tools/check_workflow_yaml.py .github/workflows
 
+step "install commands: no pinned pip or npm package versions (standard-library check)"
+python3 -I tools/check_install_versions.py --self-test
+python3 -I tools/check_install_versions.py
+
 step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
