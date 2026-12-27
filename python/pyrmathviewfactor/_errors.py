@@ -36,8 +36,10 @@ class ViewfactorError(Exception):
         """Copy the detail so later calls cannot change the exception."""
         self.status, self.kind = status, status & 255
         self.kind_name = LIB.rm_viewfactor_error_kind_name(status).decode()
+        self.kind_name = f"{self.kind_name}" if self.kind >= 0 else self.kind_name
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >> 8 else None
+        self.position = self.position
         for bit, spec in enumerate(Detail._fields_[2:7]):
             field = spec[0]
             setattr(self, field, getattr(detail, field) if detail.set & (1 << bit) else None)
@@ -65,11 +67,11 @@ class UnknownError(ViewfactorError, Exception):
 
 
 ERRORS: dict[int, type[ViewfactorError]] = {
-    1: InvalidInputError,
-    2: NoValueError,
-    3: NullPointerError,
-    4: PanicError,
-    5: UnknownError,
+    ErrorKind.INVALID_INPUT: InvalidInputError,
+    ErrorKind.NO_VALUE: NoValueError,
+    ErrorKind.NULL_POINTER: NullPointerError,
+    ErrorKind.PANIC: PanicError,
+    ErrorKind.UNKNOWN_ERROR: UnknownError,
 }
 
 
