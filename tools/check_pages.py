@@ -6,7 +6,6 @@ import tempfile
 from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-viewfactor/blob/main/"
-U = "docs/pages/under-construction.md#"
 LANGS = [
     x.split("|")
     for x in (
@@ -14,11 +13,10 @@ LANGS = [
         "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;"
         f"R|r/README.md;Perl|docs/perl.md;Java|java/README.md;"
         "Ada|docs/ada.md;"
-        f"Kotlin (under construction)|{U}kotlin;"
+        "Kotlin|kotlin/README.md;"
         "Fortran|fortran/README.md;COBOL|cobol/README.md;MATLAB and Octave|docs/matlab.md;"
         "C# and .NET|csharp/README.md;Excel|docs/excel.md;"
-        f"PHP (under construction)|{U}php;Swift (under construction)|{U}swift;"
-        f"Visual Basic (under construction)|{U}vb"
+        "PHP|php/README.md;Swift|swift/README.md;Visual Basic|vb/README.md"
     ).split(";")
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({B}{p})" for n, p in LANGS)
@@ -35,6 +33,7 @@ BANNED = [
 ]
 PAGES = ["README.md", "*/README.md", "wasm/js/README.md", "docs/*.md", "docs/pages/*.md",
          "docs/guide/numbers-with-an-uncertainty.md"]
+PREP = "<!-- package: in preparation -->"
 LABEL = "**In plain words:**"
 NOTE = "## Technical notes"
 FUNCS = "docs/pages/functions.md"
@@ -111,7 +110,7 @@ def check_page(rel: str, text: str, funcs: list[str], paras: dict[str, str | Non
     if MARK not in text:
         return []
     errs = check_frame(rel, text)
-    if Path(rel).name in NO_FUNCTIONS:
+    if Path(rel).name in NO_FUNCTIONS or PREP in text:
         return errs
     absent: set[str] = set()
     for m in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
@@ -174,6 +173,9 @@ def self_test() -> None:
     for name, (f, p, want) in cases.items():
         errs = errors_for(f, p)
         assert any(want in e for e in errs), (name, errs)
+    prep = page.replace("### RafterLength\n\n", "").replace(para, "")
+    assert any("not documented" in e for e in errors_for(fn, prep)), "page without marker"
+    assert not errors_for(fn, prep.replace("# P\n", f"# P\n\n{PREP}\n", 1))
     skip = page.replace("### RafterLength", "### Other") + "\nNot in this language: rafterLength\n"
     assert not errors_for(fn, skip)
     tech = page.replace(FOOTER, FOOTER + "\n## Technical notes\n\nSee PLAN.md.\n")
