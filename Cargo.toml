@@ -25,7 +25,7 @@ include = [
     "!/tests/ada_uncertainty_forms.rs", "!/tests/cobol_uncertain.rs", "!/tests/doc_examples.rs",
     "!/tests/docs_uncertainty.rs", "!/tests/docs_uncertainty_guide.rs",
     "!/tests/java_uncertain_docs.rs", "!/tests/plain_api_unchanged.rs", "!/tests/r_uncertain.rs",
-    "!/tests/validation_report_coverage.rs",
+    "!/tests/validation_report_coverage.rs", "!/tests/wheel_licences.rs",
 ]
 
 [lib]
