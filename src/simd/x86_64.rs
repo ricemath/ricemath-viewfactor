@@ -44,29 +44,6 @@ macro_rules! kernels {
                 arch::$and(pos(x), cmp::<LE>(x, k(1.0)))
             }
             #[target_feature(enable = "avx2")]
-            fn spheres(c: &Cols<'_, 2>) -> ([$t; $l], i32) {
-                let [a, b] = c;
-                let (ri, ro) = (ld(a), ld(b));
-                let t = arch::$div(ri, ro);
-                let r = arch::$mul(t, t);
-                let ok = arch::$and(
-                    arch::$and(pos(ri), pos(ro)),
-                    arch::$and(cmp::<GT>(ro, ri), cmp::<LT>(r, k(<$t>::INFINITY))),
-                );
-                (st(r), arch::$mask(ok))
-            }
-            #[target_feature(enable = "avx2")]
-            fn reciprocity(c: &Cols<'_, 3>) -> ([$t; $l], i32) {
-                let [f, a1, a2] = c;
-                let (f, a1, a2) = (ld(f), ld(a1), ld(a2));
-                let r = arch::$mul(f, arch::$div(a1, a2));
-                let ok = arch::$and(
-                    arch::$and(unit(f), arch::$and(pos(a1), pos(a2))),
-                    cmp::<LE>(r, k(1.0)),
-                );
-                (st(r), arch::$mask(ok))
-            }
-            #[target_feature(enable = "avx2")]
             fn exchange(c: &Cols<'_, 5>) -> ([$t; $l], i32) {
                 let [e1, e2, a1, a2, f] = c;
                 let (e1, e2, a1, a2, f) = (ld(e1), ld(e2), ld(a1), ld(a2), ld(f));
@@ -127,8 +104,6 @@ macro_rules! kernels {
                     }
                 };
             }
-            driver!(run2, 2, spheres);
-            driver!(run3, 3, reciprocity);
             driver!(run5, 5, exchange);
         }
     };
@@ -189,22 +164,23 @@ macro_rules! dispatch {
         }
     };
 }
-/// AVX2 kernel of `concentric_spheres`; false when the SIMD kernel is not in use.
+/// No AVX2 kernel of `concentric_spheres`: measured slower than the scalar kernel (one divide and
+/// one multiply per element; the `Result` write costs more). Always false: use the scalar kernel.
 pub(crate) fn lanes2<T: Float>(
-    a: &[T],
-    b: &[T],
-    out: &mut [Result<T, Error>],
-    f: fn(T, T) -> Result<T, Error>,
+    _a: &[T],
+    _b: &[T],
+    _out: &mut [Result<T, Error>],
+    _f: fn(T, T) -> Result<T, Error>,
 ) -> bool {
-    super::active() && dispatch!([a, b], out, |[x, y]| f(x, y), run2)
+    false
 }
-/// AVX2 kernel of `reciprocity`; false when the SIMD kernel is not in use.
+/// No AVX2 kernel of `reciprocity`: measured slower than the scalar kernel. Always false.
 pub(crate) fn lanes3<T: Float>(
-    inp: [&[T]; 3],
-    out: &mut [Result<T, Error>],
-    f: fn(T, T, T) -> Result<T, Error>,
+    _inp: [&[T]; 3],
+    _out: &mut [Result<T, Error>],
+    _f: fn(T, T, T) -> Result<T, Error>,
 ) -> bool {
-    super::active() && dispatch!(inp, out, |[x, y, z]| f(x, y, z), run3)
+    false
 }
 /// AVX2 kernel of `two_surface_exchange`; false when the SIMD kernel is not in use.
 pub(crate) fn lanes5<T: Float>(
