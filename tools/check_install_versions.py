@@ -20,6 +20,7 @@ PIN = re.compile(r"(?:pip|npm)\s+install\b[^\n]*?(?:==|@)\s*v?\d+\.\d+(?:\.\d+)?
 
 
 def check(root: Path) -> list[str]:
+    """Return pinned registry install commands found in the user-facing pages."""
     errors = []
     for name in FILES:
         path = root / name
