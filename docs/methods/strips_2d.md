@@ -25,7 +25,7 @@ Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2
 is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. For
 surfaces that are infinite in one direction the integral along that direction gives dF =
 cos(t) dt / 2, t the angle in the cross section. For a closed convex triangle with sides a, b,
-c the two rules give a F_ab = (a + b - c) / 2. For two strips with free ends, draw the two
+c the two rules give a `F_ab` = (a + b - c) / 2. For two strips with free ends, draw the two
 crossed and the two uncrossed strings; closing each strip with the strings gives triangles,
 and subtracting their rules leaves w1 F12 = (sum of crossed - sum of uncrossed) / 2. Here
 `crossed` and `uncrossed` are those two sums and `w1` the width, so F = (crossed - uncrossed)
@@ -65,7 +65,7 @@ Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2
 is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. For
 surfaces that are infinite in one direction the integral along that direction gives dF =
 cos(t) dt / 2, t the angle in the cross section. For a closed convex triangle with sides a, b,
-c the two rules give a F_ab = (a + b - c) / 2. For two strips with free ends, draw the two
+c the two rules give a `F_ab` = (a + b - c) / 2. For two strips with free ends, draw the two
 crossed and the two uncrossed strings; closing each strip with the strings gives triangles,
 and subtracting their rules leaves w1 F12 = (sum of crossed - sum of uncrossed) / 2. Equal
 strips of width `w` at distance `h` face each other: the crossed strings are the two diagonals
@@ -106,7 +106,7 @@ Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2
 is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. For
 surfaces that are infinite in one direction the integral along that direction gives dF =
 cos(t) dt / 2, t the angle in the cross section. For a closed convex triangle with sides a, b,
-c the two rules give a F_ab = (a + b - c) / 2. For two strips with free ends, draw the two
+c the two rules give a `F_ab` = (a + b - c) / 2. For two strips with free ends, draw the two
 crossed and the two uncrossed strings; closing each strip with the strings gives triangles,
 and subtracting their rules leaves w1 F12 = (sum of crossed - sum of uncrossed) / 2. Strips of
 widths `w1`, `w2` that share an edge at the opening `angle`: the crossed strings are the two
@@ -148,7 +148,7 @@ Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2
 is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. For
 surfaces that are infinite in one direction the integral along that direction gives dF =
 cos(t) dt / 2, t the angle in the cross section. For a closed convex triangle with sides a, b,
-c the two rules give a F_ab = (a + b - c) / 2. For two strips with free ends, draw the two
+c the two rules give a `F_ab` = (a + b - c) / 2. For two strips with free ends, draw the two
 crossed and the two uncrossed strings; closing each strip with the strings gives triangles,
 and subtracting their rules leaves w1 F12 = (sum of crossed - sum of uncrossed) / 2. Strip 1
 spans [0, w1], strip 2 spans [s, s + w2] at the distance `h`: the four strings are hypotenuses

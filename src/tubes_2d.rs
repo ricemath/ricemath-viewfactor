@@ -109,8 +109,8 @@ pub fn parallel_cylinders<T: Float>(r: T, d: T) -> Result<T, Error> {
 /// Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
 /// is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. The inner
 /// cylinder `r_inner` is convex, so it sees only the outer one: F12 = 1. Reciprocity A1 F12 = A2
-/// F21 with the areas per unit length 2 pi r_inner and 2 pi r_outer gives F21 = r_inner /
-/// r_outer, the result; the outer surface sees itself with 1 - F21.
+/// F21 with the areas per unit length 2 pi `r_inner` and 2 pi `r_outer` gives F21 = `r_inner` /
+/// `r_outer`, the result; the outer surface sees itself with 1 - F21.
 ///
 /// # Usage
 ///

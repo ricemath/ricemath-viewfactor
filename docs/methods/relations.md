@@ -119,8 +119,8 @@ irradiation, and the net flow Q = A (J - G) = (Eb - J) e A / (1 - e), a resistan
 (e A) between Eb and J. Between surfaces Q12 = A1 F12 (J1 - J2), a resistance 1 / (A1 F12).
 Parallel plates of equal area with F = 1: the series of `e1`, `e2` is 1/e1 + 1/e2 - 1 per
 area. Each adiabatic shield of emissivity `e_shield` adds two surface resistances (1 -
-e_s)/e_s each and one space resistance 1, in total 2 (1 - e_s) / e_s + 1 = 2 / e_s - 1. With
-`shields` shields F = 1 / (1/e1 + 1/e2 - 1 + shields (2 / e_shield - 1)).
+`e_s`)/`e_s` each and one space resistance 1, in total 2 (1 - `e_s`) / `e_s` + 1 = 2 / `e_s` - 1.
+With `shields` shields F = 1 / (1/e1 + 1/e2 - 1 + shields (2 / `e_shield` - 1)).
 
 ### Errors
 [`Error::InvalidInput`]: emissivities outside (0,1], in argument order, even with zero shields.
@@ -139,12 +139,12 @@ Domain and units: `n >= 1`; `f` finite in `[0, 1]` (dimensionless), `area` finit
 Derivation: Start: a gray diffuse surface has the radiosity J = e Eb + (1 - e) G, G the
 irradiation, and the net flow Q = A (J - G) = (Eb - J) e A / (1 - e), a resistance (1 - e) /
 (e A) between Eb and J. Between surfaces Q12 = A1 F12 (J1 - J2), a resistance 1 / (A1 F12).
-For an enclosure of `n` surfaces, balance of the radiosity: J_i = e_i Eb_i + (1 - e_i) sum_j
-F_ij J_j, that is J_i - (1 - e_i) sum_j F_ij J_j = e_i Eb_i, a linear system. Its matrix has
-the diagonal 1 - (1 - e_i) F_ii and the off-diagonal sum of absolute values (1 - e_i)(1 -
-F_ii) at most, so for e_i > 0 the diagonal dominates and the system has one solution. The net
-flow is Q_i = A_i (J_i - sum_j F_ij J_j) = A_i sum_j F_ij (J_i - J_j), since the rows of F sum
-to 1.
+For an enclosure of `n` surfaces, balance of the radiosity: `J_i` = `e_i` `Eb_i` + (1 - `e_i`)
+`sum_j` `F_ij` `J_j`, that is `J_i` - (1 - `e_i`) `sum_j` `F_ij` `J_j` = `e_i` `Eb_i`, a
+linear system. Its matrix has the diagonal 1 - (1 - `e_i`) `F_ii` and the off-diagonal sum of
+absolute values (1 - `e_i`)(1 - `F_ii`) at most, so for `e_i` > 0 the diagonal dominates and
+the system has one solution. The net flow is `Q_i` = `A_i` (`J_i` - `sum_j` `F_ij` `J_j`) =
+`A_i` `sum_j` `F_ij` (`J_i` - `J_j`), since the rows of F sum to 1.
 
 ### Errors
 [`Error::InvalidInput`] names `n` (>=1), `f`, `area`, `emissivity`, `eb`, `work`,

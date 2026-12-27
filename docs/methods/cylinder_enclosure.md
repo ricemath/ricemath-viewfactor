@@ -83,9 +83,9 @@ and greater than 0.
 Arithmetic: `f32` inputs use `f32` arithmetic and `f64` inputs use `f64` arithmetic; the result has the input type ([policy](crate#floating-point-arithmetic-policy)).
 Domain and units: `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor.
 
-Derivation: Start: reciprocity A_end F(end to side) = A_side F(side to end). The area ratio is
-pi r^2 / (2 pi r h) = x / 2, x = r / h, so F(side to one end) = (x / 2) F(end to side) with
-`cylinder_end_to_side`.
+Derivation: Start: reciprocity `A_end` F(end to side) = `A_side` F(side to end). The area
+ratio is pi r^2 / (2 pi r h) = x / 2, x = r / h, so F(side to one end) = (x / 2) F(end to
+side) with `cylinder_end_to_side`.
 
 ### Errors
 

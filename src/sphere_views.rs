@@ -182,7 +182,7 @@ pub fn sphere_to_rectangle_corner<T: Float>(a: T, b: T, h: T) -> Result<T, Error
 /// Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2); the kernel
 /// is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. The inner
 /// sphere `r_inner` is convex, so F12 = 1. Reciprocity with the areas 4 pi r^2 gives F21 =
-/// (r_inner / r_outer)^2, the result; the outer sphere sees itself with 1 - F21.
+/// (`r_inner` / `r_outer`)^2, the result; the outer sphere sees itself with 1 - F21.
 ///
 /// # Usage
 ///
@@ -290,10 +290,10 @@ pub fn sphere_to_parallel_rectangle_offset<T: Float>(
 /// area is the same from every direction) and each ray line outside the sphere counts one time.
 /// So F(sphere to surface) = (solid angle of the surface seen from the centre) / (4 pi), if no
 /// part of the surface is behind another part. Annulus: the solid angle is the difference of the
-/// two disk angles, so F = (h / sqrt(h^2 + r_inner^2) - h / sqrt(h^2 + r_outer^2)) / 2, which the
-/// code combines into one fraction, with si = sqrt(h^2 + r_inner^2) and so = sqrt(h^2 +
-/// r_outer^2): (1/si - 1/so) h / 2 = h (so - si) / (2 si so) and so - si = (r_outer^2 -
-/// r_inner^2) / (so + si), without cancellation.
+/// two disk angles, so F = (h / sqrt(h^2 + `r_inner`^2) - h / sqrt(h^2 + `r_outer`^2)) / 2, which
+/// the code combines into one fraction, with si = sqrt(h^2 + `r_inner`^2) and so = sqrt(h^2 +
+/// `r_outer`^2): (1/si - 1/so) h / 2 = h (so - si) / (2 si so) and so - si = (`r_outer`^2 -
+/// `r_inner`^2) / (so + si), without cancellation.
 ///
 /// # Usage
 /// Finite radii: `0 <= r_inner < r_outer`; `h > 0` from sphere center to the clear plane.

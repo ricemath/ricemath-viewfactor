@@ -27,11 +27,11 @@ Domain and units: `a`, `b`, `c` finite and > 0; lengths in one unit (only their 
 
 Derivation: Start: A1 F12 = double integral of z^2 / (pi q^2) dA1 dA2, q = x^2 + y^2 + z^2
 with x, y the coordinate differences; take the unit z. Let g(x, y) = x hy atan(x/hy) + y hx
-atan(y/hx) - ln(1 + x^2 + y^2) / 2, hx = sqrt(1 + x^2), hy = sqrt(1 + y^2). Then g_x = hy
-atan(x/hy) + (x y / hx) atan(y/hx) (the rational terms cancel), g_xx = 1/hx^2 + y atan(y/hx) /
-hx^3, and g_xxyy = 1/(hx^2 q) + (q - 2 y^2) / (hx^2 q^2) = 2 / q^2 with q - y^2 = hx^2. So
-g_xxyy is the kernel, up to the factor 1/(2 pi). Integration over the four coordinates, where
-the kernel depends only on differences, gives the 16-term sum of g with the signs
+atan(y/hx) - ln(1 + x^2 + y^2) / 2, hx = sqrt(1 + x^2), hy = sqrt(1 + y^2). Then `g_x` = hy
+atan(x/hy) + (x y / hx) atan(y/hx) (the rational terms cancel), `g_xx` = 1/hx^2 + y atan(y/hx)
+/ hx^3, and `g_xxyy` = 1/(hx^2 q) + (q - 2 y^2) / (hx^2 q^2) = 2 / q^2 with q - y^2 = hx^2. So
+`g_xxyy` is the kernel, up to the factor 1/(2 pi). Integration over the four coordinates,
+where the kernel depends only on differences, gives the 16-term sum of g with the signs
 (-1)^(i+j+k+m), and F12 = sum / (2 pi A1) in units of z. For two equal opposite rectangles `a`
 by `b` at the distance `c` (X = a/c, Y = b/c) the 16 terms combine to 4 (g(X, Y) - g(X, 0) -
 g(0, Y) + g(0, 0)), with g(0, 0) = 0, so F = 4 (g(X, Y) - g(X, 0) - g(0, Y)) / (2 pi X Y). The
@@ -78,12 +78,12 @@ Domain and units: `w`, `h`, `l` finite and > 0; lengths in one unit (only their 
 Derivation: Start: rectangle 1 in the plane z = 0 at the distance x from the common line,
 rectangle 2 in the plane x = 0 at the height z, d the difference of the positions along the
 line. The kernel is x z / (pi q^2), q = x^2 + z^2 + d^2. Let r^2 = x^2 + z^2 and H = (d^2 -
-r^2) ln(q) / 4 + r d atan(d/r). Then H_d = d ln(q) / 2 + d / 2 + r atan(d/r), H_dd = ln(q) / 2
-+ 3 / 2 and H_ddxz = -2 x z / q^2, which is -2 times the kernel numerator form. The integral
-over the two ends along the line changes the sign, so the 16-term signed sum of H over the
-corners divided by 2 pi A1 is F12. With the common edge x0 = z0 = 0, equal ends along the line
-(length `l`), and the widths `w` (in the plane z = 0) and `h`, the sum reduces to the closed
-form of the code with A1 = w l.
+r^2) ln(q) / 4 + r d atan(d/r). Then `H_d` = d ln(q) / 2 + d / 2 + r atan(d/r), `H_dd` = ln(q)
+/ 2 + 3 / 2 and `H_ddxz` = -2 x z / q^2, which is -2 times the kernel numerator form. The
+integral over the two ends along the line changes the sign, so the 16-term signed sum of H
+over the corners divided by 2 pi A1 is F12. With the common edge x0 = z0 = 0, equal ends along
+the line (length `l`), and the widths `w` (in the plane z = 0) and `h`, the sum reduces to the
+closed form of the code with A1 = w l.
 
 ### Errors
 

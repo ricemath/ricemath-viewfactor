@@ -53,8 +53,8 @@ fn disk<T: Float>(r1: T, r2: T, h: T) -> T {
 /// R; putting in the cap heights gives, with X = 1 + (1 + (r2/h)^2) / (r1/h)^2, F12 = (X -
 /// sqrt(X^2 - 4 (r2/r1)^2)) / 2. With x1 = r1/h and x2 = r2/h, X^2 - 4 (r2/r1)^2 = (1 + (x1 -
 /// x2)^2) (1 + (x1 + x2)^2) / x1^4. Multiplying by the conjugate (X + sqrt) removes the
-/// cancellation of X - sqrt: F12 = 2 x2^2 / ((1 + x1^2 + x2^2) + sqrt((1 + (x1 - x2)^2) (1 + (x1
-/// + x2)^2))), the form of the code.
+/// cancellation of X - sqrt: F12 = 2 x2^2 / ((1 + x1^2 + x2^2) + sqrt((1 + (x1 - x2)^2) (1 + (x1 +
+/// x2)^2))), the form of the code.
 ///
 /// # Usage
 ///
@@ -124,8 +124,8 @@ pub fn coaxial_disks<T: Float>(r1: T, r2: T, h: T) -> Result<T, Error> {
 /// a sphere cos(b1) = cos(b2) = s / (2 R), so dF = cos(b1) cos(b2) dA2 / (pi s^2) = dA2 / (4 pi
 /// R^2), a constant. All rays between the two disks are rays between the two caps behind them: A1
 /// F12 = K1 K2 / (4 pi R^2), K = 2 pi R c, c the height of a cap. F is additive over the
-/// receiver: F(disk `r1` to the annulus `r_inner`, `r_outer`) = F(r1 to disk r_outer) - F(r1 to
-/// disk r_inner), each from `coaxial_disks` at the distance `h`.
+/// receiver: F(disk `r1` to the annulus `r_inner`, `r_outer`) = F(r1 to disk `r_outer`) - F(r1 to
+/// disk `r_inner`), each from `coaxial_disks` at the distance `h`.
 ///
 /// # Usage
 ///
@@ -191,9 +191,9 @@ pub fn disk_to_coaxial_annulus<T: Float>(r1: T, r_inner: T, r_outer: T, h: T) ->
 /// a sphere cos(b1) = cos(b2) = s / (2 R), so dF = cos(b1) cos(b2) dA2 / (pi s^2) = dA2 / (4 pi
 /// R^2), a constant. All rays between the two disks are rays between the two caps behind them: A1
 /// F12 = K1 K2 / (4 pi R^2), K = 2 pi R c, c the height of a cap. A F is symmetric and F is
-/// additive over the receiver: A_ring F(ring to disk) = A_o F(o to disk) - A_i F(i to disk), the
-/// two terms from `coaxial_disks` with `r_outer` and `r_inner`, divided by the ring area pi
-/// (r_outer^2 - r_inner^2).
+/// additive over the receiver: `A_ring` F(ring to disk) = `A_o` F(o to disk) - `A_i` F(i to
+/// disk), the two terms from `coaxial_disks` with `r_outer` and `r_inner`, divided by the ring
+/// area pi (`r_outer`^2 - `r_inner`^2).
 ///
 /// # Usage
 /// Finite lengths in one unit: `0 <= r_inner < r_outer`, `r2 > 0`, `h > 0`.
@@ -244,10 +244,10 @@ pub fn annulus_to_coaxial_disk<T: Float>(r_inner: T, r_outer: T, r2: T, h: T) ->
 /// a sphere cos(b1) = cos(b2) = s / (2 R), so dF = cos(b1) cos(b2) dA2 / (pi s^2) = dA2 / (4 pi
 /// R^2), a constant. All rays between the two disks are rays between the two caps behind them: A1
 /// F12 = K1 K2 / (4 pi R^2), K = 2 pi R c, c the height of a cap. Annulus to annulus is four disk
-/// pairs: A_ring1 F(ring1 to ring2) = A_o F(o to ring2) - A_i F(i to ring2), with o and i the
-/// outer and inner disk of ring 1 (the inner term is 0 for `r1_inner` = 0), and each F(disk to
-/// ring2) is the difference of two `coaxial_disks` values. The code divides by the area
-/// difference pi (r1_outer - r1_inner)(r1_outer + r1_inner), written as a product to keep
+/// pairs: `A_ring1` F(ring1 to ring2) = `A_o` F(o to ring2) - `A_i` F(i to ring2), with o and i
+/// the outer and inner disk of ring 1 (the inner term is 0 for `r1_inner` = 0), and each F(disk
+/// to ring2) is the difference of two `coaxial_disks` values. The code divides by the area
+/// difference pi (`r1_outer` - `r1_inner`)(`r1_outer` + `r1_inner`), written as a product to keep
 /// precision.
 ///
 /// # Usage

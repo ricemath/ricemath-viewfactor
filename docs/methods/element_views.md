@@ -21,12 +21,12 @@ Domain and units: `a`, `b`, `c` finite and > 0; lengths in one unit (only their 
 
 Derivation: Start: Stokes' theorem changes the area integral of the kernel into a contour
 integral. For a small element with the normal n and a polygon whose corner vectors from the
-element are p_i, F = (1 / (2 pi)) sum over edges of a_i n.(p_i x p_(i+1)) / |p_i x p_(i+1)|,
-a_i the angle between p_i and p_(i+1). Rectangle a by b above a corner at distance `c`, x =
-a/c, y = b/c: the two edges that pass the normal line contribute zero (n.(p x p') = 0), the
-other two give a_i = atan(y / sqrt(1 + x^2)) with the weight x / sqrt(1 + x^2), and the same
-with x and y exchanged. So F = ((x / sqrt(1 + x^2)) atan(y / sqrt(1 + x^2)) + (y / sqrt(1 +
-y^2)) atan(x / sqrt(1 + y^2))) / (2 pi).
+element are `p_i`, F = (1 / (2 pi)) sum over edges of `a_i` n.(`p_i` x p_(i+1)) / |`p_i` x
+p_(i+1)|, `a_i` the angle between `p_i` and p_(i+1). Rectangle a by b above a corner at
+distance `c`, x = a/c, y = b/c: the two edges that pass the normal line contribute zero (n.(p
+x p') = 0), the other two give `a_i` = atan(y / sqrt(1 + x^2)) with the weight x / sqrt(1 +
+x^2), and the same with x and y exchanged. So F = ((x / sqrt(1 + x^2)) atan(y / sqrt(1 + x^2)) +
+(y / sqrt(1 + y^2)) atan(x / sqrt(1 + y^2))) / (2 pi).
 
 ### Errors
 
@@ -66,11 +66,11 @@ Domain and units: `a`, `b`, `c` finite and > 0; lengths in one unit (only their 
 
 Derivation: Start: Stokes' theorem changes the area integral of the kernel into a contour
 integral. For a small element with the normal n and a polygon whose corner vectors from the
-element are p_i, F = (1 / (2 pi)) sum over edges of a_i n.(p_i x p_(i+1)) / |p_i x p_(i+1)|,
-a_i the angle between p_i and p_(i+1). Rectangle in a plane perpendicular to the element, with
-a corner at the foot of the normal at distance `c`, x = a/c, y = b/c: the contour sum reduces
-to F = (atan(x) - atan(x / sqrt(1 + y^2)) / sqrt(1 + y^2)) / (2 pi). The code writes the
-difference of the two terms without cancellation.
+element are `p_i`, F = (1 / (2 pi)) sum over edges of `a_i` n.(`p_i` x p_(i+1)) / |`p_i` x
+p_(i+1)|, `a_i` the angle between `p_i` and p_(i+1). Rectangle in a plane perpendicular to the
+element, with a corner at the foot of the normal at distance `c`, x = a/c, y = b/c: the
+contour sum reduces to F = (atan(x) - atan(x / sqrt(1 + y^2)) / sqrt(1 + y^2)) / (2 pi). The
+code writes the difference of the two terms without cancellation.
 
 ### Errors
 
@@ -161,10 +161,10 @@ Domain and units: finite `x0 < x1`, `y0 < y1` (any sign), `c > 0`; lengths in on
 
 Derivation: Start: Stokes' theorem changes the area integral of the kernel into a contour
 integral. For a small element with the normal n and a polygon whose corner vectors from the
-element are p_i, F = (1 / (2 pi)) sum over edges of a_i n.(p_i x p_(i+1)) / |p_i x p_(i+1)|,
-a_i the angle between p_i and p_(i+1). The integral is additive over area. A rectangle [x0,
-x1] x [y0, y1] at the height `c` is the signed sum of four corner rectangles: F = F(x1, y1) -
-F(x0, y1) - F(x1, y0) + F(x0, y0), each corner term the closed form of
+element are `p_i`, F = (1 / (2 pi)) sum over edges of `a_i` n.(`p_i` x p_(i+1)) / |`p_i` x
+p_(i+1)|, `a_i` the angle between `p_i` and p_(i+1). The integral is additive over area. A
+rectangle [x0, x1] x [y0, y1] at the height `c` is the signed sum of four corner rectangles: F
+= F(x1, y1) - F(x0, y1) - F(x1, y0) + F(x0, y0), each corner term the closed form of
 `element_to_parallel_rectangle` with a = |x|, b = |y| and the sign of its coordinates (a
 corner term is odd in its sign).
 
@@ -184,10 +184,10 @@ Domain and units: finite `d > 0`, `y0 < y1` (any sign), `0 <= z0 < z1`; lengths 
 
 Derivation: Start: Stokes' theorem changes the area integral of the kernel into a contour
 integral. For a small element with the normal n and a polygon whose corner vectors from the
-element are p_i, F = (1 / (2 pi)) sum over edges of a_i n.(p_i x p_(i+1)) / |p_i x p_(i+1)|,
-a_i the angle between p_i and p_(i+1). The integral is additive over area: the rectangle [y0,
-y1] x [z0, z1] at the distance `d` is the signed sum of four corner rectangles, F = F(y1, z1)
-- F(y0, z1) - F(y1, z0) + F(y0, z0), each term the closed form of
+element are `p_i`, F = (1 / (2 pi)) sum over edges of `a_i` n.(`p_i` x p_(i+1)) / |`p_i` x
+p_(i+1)|, `a_i` the angle between `p_i` and p_(i+1). The integral is additive over area: the
+rectangle [y0, y1] x [z0, z1] at the distance `d` is the signed sum of four corner rectangles,
+F = F(y1, z1) - F(y0, z1) - F(y1, z0) + F(y0, z0), each term the closed form of
 `element_to_perpendicular_rectangle` (with the sign of its coordinates).
 
 ### Errors
@@ -208,8 +208,8 @@ Derivation: Start: for diffuse surfaces dF(1->2) = cos(b1) cos(b2) dA2 / (pi r^2
 is symmetric, so A1 F12 = A2 F21, and over a closed enclosure the factors sum to 1. Element at
 the distance `e` from the axis of a disk of radius `r` at the height `h`. The contour integral
 around the circle gives F = (1 - a / S) / 2 with a = h^2 + e^2 - r^2 and S = sqrt((h^2 + e^2 +
-r^2)^2 - 4 e^2 r^2) = sqrt(h^2 + (r - e)^2) sqrt(h^2 + (r + e)^2). Check: e = 0 gives a = h^2
-- r^2, S = h^2 + r^2, F = r^2 / (r^2 + h^2), the coaxial result. Because S^2 - a^2 = 4 r^2
+r^2)^2 - 4 e^2 r^2) = sqrt(h^2 + (r - e)^2) sqrt(h^2 + (r + e)^2). Check: e = 0 gives a = h^2 -
+r^2, S = h^2 + r^2, F = r^2 / (r^2 + h^2), the coaxial result. Because S^2 - a^2 = 4 r^2
 h^2, the code uses the form 2 r^2 h^2 / (S (S + a)), which has no cancellation when a / S is
 near 1.
 
