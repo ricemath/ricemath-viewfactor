@@ -5,3 +5,4 @@
 - 2026-12-27T21:03:28Z launcher: no commit for 62 s; 235 s elapsed. Files changed so far: docs/worker-notes/demand-6b54cff2a2ba4df28ee77adcf755ed24.md, r/src/Makevars.
 - 15:03 Makevars done (static .a). gen.py edited (h defined, install text); regenerated. Next: test file r/tests/testthat/test-readme-examples.R
 - 15:04 wrote r/tests/testthat/test-readme-examples.R; running it
+- 2026-12-27T21:05:50Z launcher: no commit for 61 s; 377 s elapsed. Files changed so far: docs/worker-notes/demand-6b54cff2a2ba4df28ee77adcf755ed24.md, r/README.md, r/gen.py, r/src/Makevars, r/tests/testthat/test-readme-examples.R.
