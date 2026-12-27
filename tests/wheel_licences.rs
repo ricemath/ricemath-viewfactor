@@ -63,7 +63,11 @@ fn each_wheel_build_stages_and_checks_licences_before_upload() {
     let text = fs::read_to_string(workflow).expect("wheel workflow must be readable");
     assert!(has_wheel_commands(&text));
 
-    let changed_copy = text.replacen("tools/python/stage_licences.sh", "tools/python/missing.sh", 1);
+    let changed_copy = text.replacen(
+        "tools/python/stage_licences.sh",
+        "tools/python/missing.sh",
+        1,
+    );
     assert_ne!(changed_copy, text);
     assert!(!has_wheel_commands(&changed_copy));
 }
