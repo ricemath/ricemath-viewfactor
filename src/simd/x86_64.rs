@@ -86,18 +86,25 @@ macro_rules! kernels {
                             let (v, m) = if hi - lo == $l {
                                 let mut cols: [&[$t; $l]; $n] = [&ZERO; $n];
                                 for (c, s) in cols.iter_mut().zip(&inp) {
-                                    *c = s[lo..hi].try_into().unwrap_or(&ZERO);
+                                    *c = s
+                                        .get(lo..hi)
+                                        .and_then(|g| g.try_into().ok())
+                                        .unwrap_or(&ZERO);
                                 }
                                 $kernel(&cols)
                             } else {
                                 ([<$t>::default(); $l], 0)
                             };
-                            for i in 0..hi - lo {
-                                out[lo + i] = if (m >> i) & 1 == 1 {
-                                    Ok(back::<T>(v[i]))
-                                } else {
-                                    f(inp.map(|s| back::<T>(s[lo + i])))
-                                };
+                            let group = out.get_mut(lo..hi).unwrap_or_default();
+                            for (i, (o, x)) in group.iter_mut().zip(v).enumerate() {
+                                *o =
+                                    if (m >> i) & 1 == 1 {
+                                        Ok(back::<T>(x))
+                                    } else {
+                                        f(inp.map(|s| {
+                                            s.get(lo + i).map_or(T::ZERO, |y| back::<T>(*y))
+                                        }))
+                                    };
                             }
                             lo = hi;
                         }

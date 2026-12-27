@@ -47,8 +47,9 @@ The `simd` feature is off by default. Enable it in your dependency:
 ricemath-viewfactor = { version = "0.1", features = ["simd"] }
 ```
 
-It adds AVX2 kernels on x86-64 and NEON kernels on AArch64 for
-`concentric_spheres_batch`, `reciprocity_batch`, and `two_surface_exchange_batch`.
+On x86-64 it adds an AVX2 kernel for `two_surface_exchange_batch`; the other two batch
+functions use the scalar kernel there, because AVX2 was not faster. On AArch64 it adds NEON kernels
+for all three.
 With `std`, x86-64 checks for AVX2 at run time. Other targets use the scalar kernel.
 On x86-64 without `std`, the batch kernel is scalar.
 Each result has the same bits as the scalar call for that element.
