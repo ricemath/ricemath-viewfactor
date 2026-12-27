@@ -1,15 +1,36 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Translate C status and caller-owned details into Python exceptions."""
 
+from typing import Final
+
 from . import _common
+from ._common import ErrorKind  # one class object per name, re-exported
 from ._native import LIB, Detail
 
-KINDS = _common.KINDS
-ErrorKind = _common.ErrorKind
+__all__ = [
+    "ERRORS",
+    "ErrorKind",
+    "InvalidInputError",
+    "NoValueError",
+    "NullPointerError",
+    "PanicError",
+    "UnknownError",
+    "ViewfactorError",
+    "check",
+]
+
+KINDS: Final[str] = _common.KINDS
 
 
 class ViewfactorError(Exception):
     """A C failure with the original status, field, reason and numeric detail."""
+
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
 
     def __init__(self, status: int, detail: Detail) -> None:
         """Copy the detail so later calls cannot change the exception."""
@@ -44,15 +65,15 @@ class UnknownError(ViewfactorError, Exception):
 
 
 ERRORS: dict[int, type[ViewfactorError]] = {
-    1: InvalidInputError,
-    2: NoValueError,
-    3: NullPointerError,
-    4: PanicError,
-    5: UnknownError,
+    ErrorKind.INVALID_INPUT: InvalidInputError,
+    ErrorKind.NO_VALUE: NoValueError,
+    ErrorKind.NULL_POINTER: NullPointerError,
+    ErrorKind.PANIC: PanicError,
+    ErrorKind.UNKNOWN_ERROR: UnknownError,
 }
 
 
 def check(code: int, detail: Detail) -> None:
     """Raise the exception corresponding to a nonzero status."""
-    if code:
-        raise ERRORS.get(code & 255, ERRORS[5])(code, detail)
+    if code != ErrorKind.OK:
+        raise ERRORS.get(code & 255, ERRORS[ErrorKind.UNKNOWN_ERROR])(code, detail)

@@ -5,9 +5,20 @@ import ast
 from dataclasses import dataclass
 from enum import IntEnum
 from pathlib import Path
+from typing import Final
 
-KINDS = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
-ErrorKind = IntEnum("ErrorKind", KINDS, start=0)
+KINDS: Final[str] = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
+
+
+class ErrorKind(IntEnum):
+    """The status kinds of the C ABI; the values are the numbers the library returns."""
+
+    OK = 0
+    INVALID_INPUT = 1
+    NO_VALUE = 2
+    NULL_POINTER = 3
+    PANIC = 4
+    UNKNOWN_ERROR = 5
 
 
 class LibraryNotFoundError(OSError):

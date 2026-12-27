@@ -14,7 +14,7 @@ const TOOLS = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'dotnet', 'g++', 'gcc', 'go', 'gofumpt',
   'goimports', 'golangci-lint', 'java', 'javac', 'javadoc', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile',
   'maturin', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove',
-  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
+  'pyright', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
 ];
 
 const TARGETS = [
