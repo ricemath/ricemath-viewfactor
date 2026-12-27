@@ -1,0 +1,2 @@
+- Plan: fix r/src/Makevars to link static lib (.a) with -ldl -lpthread -lm; fix README.md example h (define uncertain object); add r/tests/testthat test that runs README examples in order in one env.
+- Started: reading AGENTS.md, Makevars, README, tests.
