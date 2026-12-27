@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Shared C library finds its own name (unreleased)
+
+The shared C library no longer names a folder of the build machine: a program that links with it finds it through its file name, not through the folder where it was built.
+
 ## Package is tested as the user gets it (unreleased)
 
 The release workflow `release-ci.yml` and the gate now test the crate package as a user gets it: `cargo package` makes the `.crate` file, it is unpacked in an empty folder and `cargo test` runs there. The core crate is patched in by `--config` and copied in only for this test. Tests of the repository itself (documents, generators, lint) stay out of the package and run in the gate.

@@ -1,3 +1,5 @@
 - Plan: add capi/build.rs SONAME/install_name, a Linux readelf test in capi/tests/, workflow check steps, docs line + changelog.
 - Read AGENTS.md, capi/Cargo.toml, c-release.yml first.
 - Wrote capi/build.rs and capi/tests/soname.rs; next: workflow steps, docs, changelog, then gate.
+- Workflow steps inserted; soname test passes. Next: docs page, changelog, gate.
+- Docs and changelog done. Next: run tools/gate.sh (log to /tmp), fix failures.
