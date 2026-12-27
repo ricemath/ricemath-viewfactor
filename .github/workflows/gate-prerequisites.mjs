@@ -538,85 +538,40 @@ test('release workflow without the crates-io environment fails the check', () =>
   assert.throws(() => checkReleaseWorkflow(noEnv));
 });
 
-test('ci workflow runs the gate on push and pull request with pinned actions', () => {
+const gateImageDigest = 'sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+
+test('ci job runs the gate in the shared image by its sha256 digest', () => {
   const text = readFileSync(join(repo, '.github', 'workflows', 'ci.yml'), 'utf8');
   assert.match(text, /^name:\s*gate\s*$/m);
   assert.match(text, /^on:\n {2}push:\n {4}branches: \[main, 'dev-\*', 'release\/\*\*'\]\n {4}tags: \['\*\*'\]\n {2}pull_request:\n^concurrency:\n {2}group: gate-\$\{\{ github\.ref \}\}\n {2}cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}\n/m);
   assert.match(text, /^ {2}contents:\s*read\s*$/m);
-  assert.match(text, /runs-on:\s*ubuntu-24\.04/);
-  assert.match(text, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
-  assert.match(text, /rustup default 1\.100\.1/);
-  assert.equal(text.includes('dtolnay/rust-toolchain'), false);
-  assert.match(text, /node-version:\s*22\b/);
-  assert.match(text, /go-version:\s*'1\.26\.11'/);
-  assert.match(text, /cache:\s*false/);
-  assert.match(text, /bash \.github\/workflows\/gate-setup\.sh/);
-  assert.match(text, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
-  assert.match(text, /nice -n 10 tools\/gate\.sh/);
+  assert.match(text, /^ {4}runs-on:\s*ubuntu-24\.04\s*$/m);
+  assert.match(text, new RegExp(`^ {6}image: ghcr\\.io/ricemath/ricemath-gate@${gateImageDigest}\\s*$`, 'm'));
+  assert.equal((text.match(/ghcr\.io\/ricemath\/ricemath-gate/g) ?? []).length, 1);
+  assert.equal((text.match(/^ {4}container:/gm) ?? []).length, 1);
+  assert.match(text, /^ {6}- uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n {8}with:\n {10}fetch-depth: 0\n/m);
+  assert.match(text, /^ {6}- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\s*$/m);
+  assert.match(text, /^ {6}- run: bash \.github\/workflows\/gate-setup\.sh\s*$/m);
+  assert.match(text, /^ {6}- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\s*$/m);
+  assert.match(text, /^ {6}- run: nice -n 10 tools\/gate\.sh\s*$/m);
+  assert.equal(text.includes('rustup'), false);
+  assert.equal(text.includes('setup-node'), false);
+  assert.equal(text.includes('setup-go'), false);
   const uses = text.split('\n').filter((line) => /^\s*(- )?uses:/.test(line));
-  assert.equal(uses.length, 3);
+  assert.equal(uses.length, 1);
   for (const line of uses) {
     assert.match(line, /uses:\s*[\w.-]+(?:\/[\w.-]+)+@[0-9a-f]{40} # \S+\s*$/);
   }
-  assert.match(text, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1/);
-  assert.match(text, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7\.2\.0/);
-  assert.match(text, /actions\/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7\.1\.0/);
 });
 
-test('gate setup installs prerequisite tools outside tools/gate.sh', () => {
+test('gate setup installs no tool and only fetches this repository crates', () => {
   const setup = readFileSync(join(repo, '.github', 'workflows', 'gate-setup.sh'), 'utf8');
-  const gate = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');
-  const needles = [
-    'sudo apt-get install -y',
-    'build-essential',
-    'clang-tidy',
-    'cppcheck',
-    'gcc-mingw-w64-x86-64',
-    'libffi-platypus-perl',
-    'octave-dev',
-    'openjdk-22-jdk-headless',
-    'libperl-critic-perl',
-    'libtest2-suite-perl',
-    'octave',
-    'perltidy',
-    'wine64',
-    'rustup target add',
-    'thumbv7em-none-eabihf',
-    'wasm32-unknown-unknown',
-    'x86_64-pc-windows-gnu',
-    'sudo npm install --global typescript@5.9.3',
-    'ruff==0.17.6',
-    'pytest==9.2.0',
-    'miss_hit==0.9.44',
-    'maturin==1.16.0',
-    'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml',
-    '--break-system-packages',
-    'mvdan.cc/gofumpt@v0.8.0',
-    'golang.org/x/tools/cmd/goimports@v0.31.0',
-    'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
-    'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
-    'cargo fetch --locked',
-    'cargo fetch --locked --manifest-path capi/Cargo.toml',
-  ];
-  for (const needle of needles) {
-    assert.ok(setup.includes(needle), needle);
-  }
-  // Every tool that gate.sh requires must be in the setup, or be part of the runner image.
-  const runner = new Set(['c++', 'cc', 'g++', 'gcc', 'cargo', 'rustup', 'go', 'node', 'perl', 'python3', 'podchecker', 'prove']);
-  const alias = {
-    java: 'openjdk-22-jdk-headless', javac: 'openjdk-22-jdk-headless', javadoc: 'openjdk-22-jdk-headless',
-    mkoctfile: 'octave-dev', tsc: 'typescript', mh_lint: 'miss_hit', mh_metric: 'miss_hit',
-    mh_style: 'miss_hit', perlcritic: 'libperl-critic-perl',
-    'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-  };
-  const loop = gate.match(/for _tool in \\\n([\s\S]*?)\ndo\n/)[1].replace(/\\\n/g, ' ');
-  for (const tool of loop.split(/\s+/).filter(Boolean)) {
-    if (runner.has(tool)) continue;
-    assert.ok(setup.includes(alias[tool] ?? tool), `setup does not install ${tool}`);
-  }
-  assert.match(setup, /\bwine\b/);
-  assert.match(setup, /\bwine64\b/);
-  for (const banned of ['apt-get', 'npm install', 'pip install', 'go install', 'cargo fetch']) {
-    assert.equal(gate.includes(banned), false, banned);
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
+  for (const banned of [
+    'apt-get', 'apt ', 'sudo', 'npm install', 'pip install', 'go install', 'rustup target add',
+    'install ', 'brew', 'curl', 'wget', 'nvm', 'setup-',
+  ]) {
+    assert.equal(setup.includes(banned), false, banned);
   }
 });
