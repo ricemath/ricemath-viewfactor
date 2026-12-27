@@ -1,15 +1,24 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Translate C status and caller-owned details into Python exceptions."""
 
+from typing import Final, TypeAlias
+
 from . import _common
 from ._native import LIB, Detail
 
-KINDS = _common.KINDS
-ErrorKind = _common.ErrorKind
+KINDS: Final[str] = _common.KINDS
+ErrorKind: TypeAlias = _common.ErrorKind  # re-export of the IntEnum class: one class object per name
 
 
 class ViewfactorError(Exception):
     """A C failure with the original status, field, reason and numeric detail."""
+
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
 
     def __init__(self, status: int, detail: Detail) -> None:
         """Copy the detail so later calls cannot change the exception."""
