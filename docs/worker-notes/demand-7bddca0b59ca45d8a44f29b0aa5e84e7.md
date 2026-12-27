@@ -6,3 +6,5 @@ The first patch had an empty-hunk error and changed nothing; I applied the docum
 I added a checker for pinned pip/npm commands and wired it into the gate; next I am checking remaining matches and running the focused check.
 The first full gate run reached lint standard v1 and flagged a missing docstring on the new checker function.
 I added the required docstring; next I am rerunning the full gate.
+The repeated lint failure came from two additional public functions in the checker, not its module docstring.
+I added docstrings to both functions; next I am running lint and the gate to completion.

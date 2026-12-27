@@ -31,6 +31,7 @@ def check(root: Path) -> list[str]:
 
 
 def self_test() -> None:
+    """Check that pinned commands are caught and unpinned commands pass."""
     assert PIN.search("pip install package==0.0.0")
     assert PIN.search("npm install @scope/package@0.0.0")
     assert not PIN.search("pip install package")
@@ -38,6 +39,7 @@ def self_test() -> None:
 
 
 def main() -> int:
+    """Run the install command check or its self-test."""
     if "--self-test" in sys.argv:
         self_test()
         return 0
