@@ -1,0 +1,2 @@
+function	reason
+rm_viewfactor_error_kind_name	The package gives the kind as the ErrorKind enum, so the name text of a status code is not needed.
