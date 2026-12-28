@@ -12,7 +12,7 @@ The crate has these features:
 - Generic over `f32` and `f64`: one function works for both number types.
 - All transcendental math (logarithms, arctangents and the like) goes through the `libm` crate.
 - Every function returns `Result<T, Error>`.
-- The only dependency is `libm`.
+- Two dependencies: `libm`, for the elementary functions, and `ricemath-core`, the shared number crate that supplies the measured-value types (`Field`, `Measured`, `Uncertain`, `Fraction`) and the warning types.
 
 ## Install
 

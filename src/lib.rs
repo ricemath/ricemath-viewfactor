@@ -29,6 +29,9 @@
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! The crate has two dependencies: `libm`, for the elementary functions, and `ricemath-core`,
+//! the shared number crate that supplies the measured-value types and warnings used by the
+//! uncertainty module.
 //!
 //! ```
 //! use ricemath_viewfactor::{parallel_rectangles, reciprocity, summation_remainder};
