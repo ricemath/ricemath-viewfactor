@@ -183,8 +183,7 @@ def kdoc(method: Method, cnames: list[str]) -> str:
     out = ["/**"]
     out.extend(f" * {line}" for line in lines)
     if cnames:
-        out.append(" *")
-        out.append(" * C functions: " + ", ".join(f"`{c}`" for c in cnames))
+        out.extend((" *", " * C functions: " + ", ".join(f"`{c}`" for c in cnames)))
     out.append(" *")
     for key, value in method.tags:
         if key == "param":
