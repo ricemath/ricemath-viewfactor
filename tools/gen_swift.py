@@ -160,7 +160,7 @@ def real_param(plan: Plan, cname: str, swift: str) -> None:
     plan.args.append(name)
 
 
-def array_param(plan: Plan, cname: str, swift: str, counted: bool) -> None:
+def array_param(plan: Plan, cname: str, swift: str, *, counted: bool) -> None:
     """Add one array parameter with its pointer, and its length when the C function has one."""
     name = sname(cname)
     plan.sig.append(f"_ {name}: [{swift}]")
@@ -202,15 +202,15 @@ def direct_plan(func: CFunc) -> Plan:
             plan.nest.append(f"withUnsafePointer(to: {name}.c) {{ {name}P in")
             plan.args.append(f"{name}P")
         else:
-            array_param(plan, cname, swift, counted)
+            array_param(plan, cname, swift, counted=counted)
             if not counted:
-                plan.pre.append(f"try requireLength({name}.count, 3, \"{cname}\", {index})")
+                plan.pre.append(f'try requireLength({name}.count, 3, "{cname}", {index})')
         index += 2 if counted else 1
     return plan
 
 
 def gray_plan(func: CFunc) -> Plan:
-    """Build the plan of the gray enclosure heat flows (arrays in, a work buffer and an array out)."""
+    """Build the plan of the gray enclosure heat flows."""
     swift = "Float" if func.single else "Double"
     plan = Plan(ret=f"[{swift}]")
     plan.sig.append("_ n: Int")
@@ -239,7 +239,7 @@ def propagate_plan(func: CFunc) -> Plan:
     plan.sig.append(f"corr: [{swift}]? = nil")
     plan.pre = [
         'try requireLength(stdDev.count, value.count, "stdDev", 1)',
-        "if let corr { try requireLength(corr.count, value.count * value.count, \"corr\", 2) }",
+        'if let corr { try requireLength(corr.count, value.count * value.count, "corr", 2) }',
         f"var outValue: {swift} = 0",
         f"var outStdDev: {swift} = 0",
         "var outNote: Int32 = 0",
@@ -415,13 +415,15 @@ def replay_entry(func: CFunc) -> str | None:
         else:
             args.append(f"UInt32(v[{at}])" if ctype == "uint32_t" else f"v[{at}]")
             at += 1
-    return f'    "{func.stem}": {{ (v: [{swift}]) throws -> {swift} in try {func.swift_name}({", ".join(args)}) }},'
+    call = f"try {func.swift_name}({', '.join(args)})"
+    return f'    "{func.stem}": {{ (v: [{swift}]) throws -> {swift} in {call} }},'
 
 
 def replay_file(funcs: list[CFunc]) -> str:
     """Write the file with the replay tables of the tests."""
     parts = [BANNER + "@testable import RiceMathViewfactor\n"]
-    for form, swift, label in (("plain", "Double", "replayDouble"), ("f32", "Float", "replayFloat")):
+    kinds = (("plain", "Double", "replayDouble"), ("f32", "Float", "replayFloat"))
+    for form, swift, label in kinds:
         parts.append(f"let {label}: [String: @Sendable ([{swift}]) throws -> {swift}] = [")
         rows = [replay_entry(f) for f in funcs if f.form == form and f.stem not in BY_HAND]
         parts.extend(r for r in rows if r)
@@ -431,11 +433,7 @@ def replay_file(funcs: list[CFunc]) -> str:
 
 def missing_of(funcs: list[CFunc]) -> list[tuple[str, str]]:
     """Give the C functions with no Swift call and the reason for each."""
-    out = []
-    for func in funcs:
-        if func.stem in EXCLUDED:
-            out.append((func.name, EXCLUDED[func.stem]))
-    return out
+    return [(f.name, EXCLUDED[f.stem]) for f in funcs if f.stem in EXCLUDED]
 
 
 def tsv_text(funcs: list[CFunc]) -> str:
