@@ -99,8 +99,8 @@ Module Tests
         Console.WriteLine("replayed " & rows.ToString(CultureInfo.InvariantCulture) & " rows")
     End Sub
 
-    Private Function ReplayFile(file As String, single As Boolean) As Integer
-        Dim eps As Double = If(single, Math.Pow(2, -23), Math.Pow(2, -52))
+    Private Function ReplayFile(file As String, useF32 As Boolean) As Integer
+        Dim eps As Double = If(useF32, Math.Pow(2, -23), Math.Pow(2, -52))
         Dim header As List(Of String) = Nothing
         Dim rows As Integer = 0
         For Each line As String In File.ReadAllLines(file)
@@ -118,11 +118,11 @@ Module Tests
                 If cell <> "-" Then v.Add(Num(cell))
             Next
             rows += 1
-            Dim where As String = Path.GetFileName(file) & " " & fn
+            Dim place As String = Path.GetFileName(file) & " " & fn
             Dim y As Double = Double.NaN
             Dim thrown As ViewFactorException = Nothing
             Try
-                y = If(single, Call32(fn, v), Call64(fn, v))
+                y = If(useF32, Call32(fn, v), Call64(fn, v))
             Catch e As ViewFactorException
                 thrown = e
             End Try
@@ -134,14 +134,14 @@ Module Tests
                 ElseIf good AndAlso errText.StartsWith("InvalidInput:", StringComparison.Ordinal) Then
                     good = thrown.Kind = ErrorKind.InvalidInput AndAlso thrown.Field = errText.Substring("InvalidInput:".Length)
                 End If
-                Check(good, where & ": expected " & errText)
+                Check(good, place & ": expected " & errText)
                 Continue For
             End If
-            Check(thrown Is Nothing, where & ": unexpected exception")
+            Check(thrown Is Nothing, place & ": unexpected exception")
             If thrown IsNot Nothing Then Continue For
             Dim o As Double = Num(cells(header.IndexOf("o")))
             Dim bound As Double = Num(cells(header.IndexOf("k"))) * eps * Num(cells(header.IndexOf("scale")))
-            Check(Math.Abs(y - o) <= bound AndAlso Not Double.IsNaN(y), where & ": got " & y.ToString("R", CultureInfo.InvariantCulture))
+            Check(Math.Abs(y - o) <= bound AndAlso Not Double.IsNaN(y), place & ": got " & y.ToString("R", CultureInfo.InvariantCulture))
         Next
         Return rows
     End Function
@@ -187,10 +187,6 @@ Module Tests
             Check(caught.Field = "a", "field: " & caught.Field)
         End If
     End Sub
-
-    Private Function Pascal(snake As String) As String
-        Return String.Concat(snake.Split("_"c).Select(Function(p) Char.ToUpperInvariant(p(0)) & p.Substring(1)))
-    End Function
 
     ' Each function name on the page (a ### header) is a method of the assembly.
     Private Sub Page(root As String)
