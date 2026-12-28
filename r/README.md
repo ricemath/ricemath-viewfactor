@@ -30,7 +30,7 @@ R CMD INSTALL r
 
 3. In R, load it with `library(ricemathviewfactor)`.
 
-These commands are for Linux. The package remembers the folder of the C library.
+These commands are for Linux. The package links the static C library into itself at install time, so the build folder can be moved or deleted after `R CMD INSTALL`.
 
 ## Example
 
@@ -84,9 +84,13 @@ An argument that is not one number (or not a vector of the right size) also give
 
 A function also takes objects of the S3 class `uncertain`, mixed with plain numbers. The package knows the class name and three accessors only: `nominal(x)`, `std_dev(x)` and, if the class has it, `covariance(x, y)`. The result is `value + sum(g[i] * (x[i] - nominal(x[i])))`, made with the operators of the class, so the correlation between inputs stays. A nominal value within 2 `std_dev` of the range gives the full result and a warning of class `viewfactor_near_limit` that names the input (field `input`). A result field that is unavailable is `NA`, and `unavailable(result)` gives the reason for each field name. A result with no field left is an error. A negative, infinite or NaN `std_dev` is an error that names `std_dev`. An array argument takes plain numbers only. The plain call does not change.
 
-Plain call and uncertain call side by side (`h` is an object of class `uncertain`, made by your own code):
+Plain call and uncertain call side by side. Your own code makes `h`, an object of class `uncertain`: here the number 2.5 with a `std_dev` of 0.05. `is.numeric` must give FALSE for it, so the package takes the uncertain path:
 
 ```r
+h <- structure(2.5, class = "uncertain", sd = 0.05)
+is.numeric.uncertain <- function(x) FALSE
+nominal.uncertain <- function(x) as.numeric(unclass(x))
+std_dev.uncertain <- function(x) attr(x, "sd")
 cylinder_end_to_end(1.0, 2.5)  # plain call: a number
 cylinder_end_to_end(1.0, h)    # uncertain call: an `uncertain` result
 ```

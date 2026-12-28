@@ -652,7 +652,8 @@ def make_readme(
         'export RICEMATH_VIEWFACTOR_LIBDIR="$PWD/target/release"\n'
         "R CMD INSTALL r\n```\n\n"
         "3. In R, load it with `library(ricemathviewfactor)`.\n\n"
-        "These commands are for Linux. The package remembers the folder of the C library.\n\n"),
+        "These commands are for Linux. The package links the static C library into itself at "
+        "install time, so the build folder can be moved or deleted after `R CMD INSTALL`.\n\n"),
         (f"## Example\n\n```r\n{EXAMPLE}```\n\nIt prints:\n\n```text\n{OUTPUT}```\n\n"
         "You can run it in the `r` folder with `Rscript example/quickstart.R`.\n\n"),
         ("## How to read an error\n\nA function that gets an input that is not allowed stops with "
@@ -684,9 +685,14 @@ def make_readme(
         "`unavailable(result)` gives the reason for each field name. A result with no field left "
         "is an error. A negative, infinite or NaN `std_dev` is an error that names `std_dev`. An "
         "array argument takes plain numbers only. The plain call does not change.\n\n"
-        "Plain call and uncertain call side by side (`h` is an object of class `uncertain`, "
-        "made by your own code):\n\n"
+        "Plain call and uncertain call side by side. Your own code makes `h`, an object of class "
+        "`uncertain`: here the number 2.5 with a `std_dev` of 0.05. `is.numeric` must give FALSE "
+        "for it, so the package takes the uncertain path:\n\n"
         "```r\n"
+        'h <- structure(2.5, class = "uncertain", sd = 0.05)\n'
+        "is.numeric.uncertain <- function(x) FALSE\n"
+        "nominal.uncertain <- function(x) as.numeric(unclass(x))\n"
+        'std_dev.uncertain <- function(x) attr(x, "sd")\n'
         "cylinder_end_to_end(1.0, 2.5)  # plain call: a number\n"
         "cylinder_end_to_end(1.0, h)    # uncertain call: an `uncertain` result\n"
         "```\n\n"
