@@ -68,7 +68,11 @@ printf("uncertain: %.6f +- %.6f\n", $r->value, $r->stdDev);
 ```
 
 ```text
-OUTPUT
+parallel rectangles: 0.199825
+kind: InvalidInput
+field: a
+reason: must be at least 0
+uncertain: 0.199825 +- 0.003218
 ```
 
 ## How to read an error

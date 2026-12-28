@@ -227,7 +227,7 @@ def plain_method(f: Func, php_name: str) -> str:
         first, second, body, ret = SPECIAL_BODIES[base]
         elem = "float" if f.name.endswith("_f32") else "double"
         text = body.replace("{T}", elem).replace("{C}", c)
-        sig = f"{second}, {first}" if base == "polygon_view_factor" else f"{second}, {first}"
+        sig = f"{second}, {first}"
         return method(php_name, sig, ret, text, f"Call {c}.")
     b = Body()
     i = 0
@@ -235,7 +235,7 @@ def plain_method(f: Func, php_name: str) -> str:
         i += add_param(b, f.params, i)
     decl = ", ".join(b.decl)
     lines = ["        $ffi = Library::ffi();", "        $detail = $ffi->new('rm_viewfactor_error_detail');"]
-    lines += [f"        {p}".replace("{var}", "") for p in b.prep]
+    lines += [f"        {p}" for p in b.prep]
     lines += [
         f"        $code = $ffi->{c}({', '.join(b.args)});",
         "        if ($code !== 0) {", "            Support::fail($code, $detail);", "        }",
@@ -372,7 +372,7 @@ def replace_block(text: str, tag: str, block: str) -> str:
 def outputs(root: Path) -> dict[Path, str]:
     """Return the text of each file that this tool makes."""
     text = read_headers(root)
-    funcs = [f for f in parse_functions(text) if not f.name.endswith("_batch")]
+    funcs = parse_functions(text)
     plain, unc = build_classes(funcs)
     page = root / "php/README.md"
     table, sections = table_and_sections(funcs, functions_md(root))
