@@ -104,6 +104,7 @@ Functions of the C library without a PHP method:
 <!-- functions:begin -->
 | Function | Forms | Inputs, with unit | Result, with unit |
 |---|---|---|---|
+| `version` | `version` | none | version text of the C library |
 | `reciprocity` | `reciprocity`, `reciprocityF32`, `ViewFactorUncertain::reciprocity` | f12 (no unit), a1 (area), a2 (area) | The view factor from surface 2 to surface 1 |
 | `parallelRectangles` | `parallelRectangles`, `parallelRectanglesF32`, `ViewFactorUncertain::parallelRectangles` | a (length), b (length), c (length) | The view factor |
 | `perpendicularRectangles` | `perpendicularRectangles`, `perpendicularRectanglesF32`, `ViewFactorUncertain::perpendicularRectangles` | w (length), h (length), l (length) | The view factor |

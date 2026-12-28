@@ -294,7 +294,7 @@ def build_classes(funcs: list[Func]) -> tuple[str, str]:
             if f.name == "version":
                 plain.append(
                     method("version", "", "string",
-                           "        return FFI::string(Library::ffi()->rm_viewfactor_version());\n",
+                           "        return Library::ffi()->rm_viewfactor_version();\n",
                            f"Call {PREFIX}version."))
             continue
         name = camel(base)
@@ -341,6 +341,9 @@ def table_and_sections(funcs: list[Func], docs: dict[str, dict[str, str]]) -> tu
     rows = ["| Function | Forms | Inputs, with unit | Result, with unit |", "|---|---|---|---|"]
     sections = []
     for f in funcs:
+        if f.name == "version":
+            rows.append("| `version` | `version` | none | version text of the C library |")
+            continue
         if f.name in SPECIAL or classify(f.name)[1] != "plain":
             continue
         info = docs.get(f.name, {})

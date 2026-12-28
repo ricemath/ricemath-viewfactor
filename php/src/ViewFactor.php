@@ -13,7 +13,7 @@ final class ViewFactor
     /** Call rm_viewfactor_version. */
     public static function version(): string
     {
-        return FFI::string(Library::ffi()->rm_viewfactor_version());
+        return Library::ffi()->rm_viewfactor_version();
     }
 
     /** Call rm_viewfactor_reciprocity. */

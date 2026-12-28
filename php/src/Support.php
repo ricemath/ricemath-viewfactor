@@ -72,7 +72,7 @@ final class Support
         if ($note === 0) {
             return null;
         }
-        return FFI::string(Library::ffi()->rm_viewfactor_note_text($note));
+        return Library::ffi()->rm_viewfactor_note_text($note);
     }
 
     /** A result from a C measured output. */
