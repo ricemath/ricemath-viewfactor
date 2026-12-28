@@ -151,11 +151,6 @@ def is_real(t: str) -> bool:
     return t in {"double", "float"}
 
 
-def scalar_kind(f: Func) -> str:
-    """Return `double` or `float` for the precision of the function."""
-    return "float" if f.name.endswith("_f32") or "_f32_" in f.name or "_f32" in f.name else "double"
-
-
 class Body:
     """Collect the PHP lines of one wrapper method."""
 
