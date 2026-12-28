@@ -30,7 +30,7 @@ When the package is on NuGet, this command installs it:
 dotnet add package RiceMath.Viewfactor
 ```
 
-The package has the C library for these platforms (in `runtimes/<platform>/native/`): `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The workflow `.github/workflows/nuget.yml` builds each one on a real runner and replays the fixtures from the package on it. It uploads the package as the artifact `nuget-package` and publishes nothing. On another platform (for example `linux-musl-x64` or `win-arm64`), build the C library yourself and set `RICEMATH_VIEWFACTOR_LIB`.
+The package has the C library for these platforms (in `runtimes/<platform>/native/`): `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The workflow `.github/workflows/nuget.yml` builds each one on a real runner and runs the test replay on the package on it. It uploads the package as the artifact `nuget-package` and publishes nothing. On another platform (for example `linux-musl-x64` or `win-arm64`), build the C library yourself and set `RICEMATH_VIEWFACTOR_LIB`.
 
 To build and test the package on your machine, build the C library, then run `bash csharp/pack.sh`.
 
