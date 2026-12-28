@@ -138,12 +138,12 @@ def render(plan: Plan, name: str) -> str:
     """Write one Swift function from its plan."""
     head = f"public func {name}({', '.join(plan.sig)}) throws -> {plan.ret} {{"
     lines = list(plan.pre)
-    lines.append("try checked { d in")
+    lines.append("try checked { detailP in")
     depth = 1
     for opener in plan.nest:
         lines.extend(indent([opener], depth))
         depth += 1
-    call = f"rm_viewfactor_{{c}}({', '.join([*plan.args, 'd'])})"
+    call = f"rm_viewfactor_{{c}}({', '.join([*plan.args, 'detailP'])})"
     lines.extend(indent([call], depth))
     for level in range(depth - 1, 0, -1):
         lines.extend(indent(["}"], level))
