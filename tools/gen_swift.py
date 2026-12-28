@@ -11,6 +11,9 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_kotlin import camel
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = sorted((ROOT / "capi/include").glob("ricemath_viewfactor*.h"))
 OUT = ROOT / "swift/Sources/RiceMathViewfactor"
@@ -102,12 +105,6 @@ class Plan:
     post: str = ""
 
 
-def camel(snake: str) -> str:
-    """Turn a snake_case name into a camelCase name."""
-    head, *rest = snake.split("_")
-    return head + "".join(p[:1].upper() + p[1:] for p in rest)
-
-
 def sname(name: str) -> str:
     """Give the Swift name of a parameter."""
     text = camel(name)
@@ -137,7 +134,7 @@ def indent(lines: list[str], depth: int) -> list[str]:
 def render(plan: Plan, name: str) -> str:
     """Write one Swift function from its plan."""
     head = f"public func {name}({', '.join(plan.sig)}) throws -> {plan.ret} {{"
-    lines = list(plan.pre)
+    lines = plan.pre.copy()
     lines.append("try checked { detailP in")
     depth = 1
     for opener in plan.nest:
@@ -147,8 +144,7 @@ def render(plan: Plan, name: str) -> str:
     lines.extend(indent([call], depth))
     for level in range(depth - 1, 0, -1):
         lines.extend(indent(["}"], level))
-    lines.append("}")
-    lines.append(plan.post)
+    lines.extend(("}", plan.post))
     body = "\n".join(indent(lines, 1))
     return f"/// Calls the C function `{{c}}`.\n{head}\n{body}\n}}\n"
 
@@ -218,8 +214,10 @@ def gray_plan(func: CFunc) -> Plan:
     plan.pre.append('try requireRange(n, 1, 46340, "n", 0)')
     for cname in ("f", "area", "emissivity", "eb"):
         array_param(plan, cname, swift, counted=True)
-    plan.pre.append(f"var work = [{swift}](repeating: 0, count: n * (n + 1))")
-    plan.pre.append(f"var q = [{swift}](repeating: 0, count: n)")
+    plan.pre.extend((
+        f"var work = [{swift}](repeating: 0, count: n * (n + 1))",
+        f"var q = [{swift}](repeating: 0, count: n)",
+    ))
     for buffer in ("work", "q"):
         plan.nest.append(f"{buffer}.withUnsafeMutableBufferPointer {{ {buffer}P in")
         plan.args.extend([f"{buffer}P.baseAddress", f"{buffer}P.count"])
@@ -499,10 +497,10 @@ def page_region(funcs: list[CFunc]) -> str:
             rows.append(propagate_row(name))
         elif name in sections:
             rows.append(table_row(name, fix_line_all(sections[name]), labels))
-    rows.append("| `version` | none | the version text of the C library | text |")
-    rows.append(
-        "| `noteText` | `note` (note code, no unit) | the text of the note | text |"
-    )
+    rows.extend((
+        "| `version` | none | the version text of the C library | text |",
+        "| `noteText` | `note` (note code, no unit) | the text of the note | text |",
+    ))
     absent = "\n".join(f"- `{c}`: {r}." for c, r in missing_of(funcs))
     body = "\n\n".join(fix_line_all(sections[n]) for n in sections if n in {*forms, "version"})
     return (
@@ -536,20 +534,20 @@ def wanted_files() -> dict[Path, str]:
 
 
 def main(argv: list[str]) -> int:
-    """Write the files, or with --check compare them."""
+    """Write the generated files, or with --check report each difference."""
     check = "--check" in argv
-    bad = 0
-    for path, text in wanted_files().items():
-        have = path.read_text(encoding="utf-8") if path.is_file() else None
-        if have == text:
-            continue
+    stale = [
+        (path, text)
+        for path, text in wanted_files().items()
+        if not path.is_file() or path.read_text(encoding="utf-8") != text
+    ]
+    for path, text in stale:
         if check:
             print(f"gen_swift: {path.relative_to(ROOT)} differs from the generated text")
-            bad = 1
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
-    return bad
+    return int(check and bool(stale))
 
 
 if __name__ == "__main__":
