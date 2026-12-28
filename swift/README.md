@@ -2,6 +2,82 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-viewfactor/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-viewfactor/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-viewfactor/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-viewfactor/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-viewfactor/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-viewfactor/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-viewfactor/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-viewfactor/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-viewfactor/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-viewfactor/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-viewfactor/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-viewfactor/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-viewfactor/blob/main/vb/README.md)
 
+When two surfaces are at different temperatures, heat travels between them as radiation. A view factor tells you how much of the radiation that leaves one surface lands on the other. It is a number from 0 (the surfaces cannot see each other) to 1 (the first surface sees only the second one). This library gives that number for many common shapes, such as plates, pipes, balls and boxes.
+
+The Swift package is `RiceMathViewfactor`. It is a thin layer over the C library `ricemath_viewfactor_capi`. It does no calculation of its own. Each function throws an error when the input is not valid, and gives a `Double` or a `Float` result (`Float` uses single precision). It is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
+
+## Install
+
+You need Swift 6 or later on Linux and the Rust tool `cargo`. The package is not on a package index. Use the source folder of this repository:
+
+1. Build the C library: `cargo build --release -p ricemath-viewfactor-capi`. This gives the file `libricemath_viewfactor_capi.so` in `target/release/`.
+2. In the `Package.swift` of your program, add a path dependency on the folder `swift/` of this repository: `.package(path: "../ricemath-viewfactor/swift")`. Add the product to your target: `.product(name: "RiceMathViewfactor", package: "swift")`.
+3. Build your program with the folder of the C library given to the linker, and run it with the same folder in the library path:
+
+```text
+swift build -Xlinker -L/path/to/target/release -Xlinker -rpath -Xlinker /path/to/target/release
+```
+
+## Quick start
+
+Two squares of 1 metre by 1 metre face each other, 1 metre apart. The second call gives a side of -1, which is not allowed. The last call has an input with a standard deviation:
+
+```swift
+import Foundation
+import RiceMathViewfactor
+
+let f = try parallelRectangles(1.0, 1.0, 1.0)
+print(String(format: "parallel rectangles: %.6f", f))
+
+do {
+    _ = try parallelRectangles(-1.0, 1.0, 1.0)
+} catch let error as ViewFactorError {
+    print("kind: \(error.kind)")
+    print("field: \(error.field)")
+    print("reason: \(error.reason)")
+}
+
+let r = try parallelRectangles(
+    Measured(1.0, stdDev: 0.01), Measured(1.0, stdDev: 0.01), Measured(1.0))
+print(String(format: "uncertain: %.6f +- %.6f", r.value, r.stdDev))
+print("note: \(r.note ?? "none")")
+```
+
+```text
+parallel rectangles: 0.199825
+kind: invalidInput
+field: a
+reason: must be at least 0
+uncertain: 0.199825 +- 0.001858
+note: none
+```
+
+## How to read an error
+
+A function that gets bad input throws `ViewFactorError`. Its `kind` is an `ErrorKind`: `.invalidInput` when an input is not a finite number or is out of range, and `.noValue` when the numbers are valid but the result is not a finite number. `field` is the name of the bad input, `reason` says why, and `position` is the zero-based place of the bad input in the call (`nil` when no input is named). An array with the wrong length for the call also gives `.invalidInput`.
+
+```swift
+do {
+    _ = try parallelRectangles(-1.0, 1.0, 1.0)
+} catch let error as ViewFactorError {
+    print(error.kind, error.field)
+}
+```
+
+## Numbers with an uncertainty
+
+Read this section when your inputs come from measurements and you want to know how much the result can change. A call with `Measured` arguments has the same name as the plain call. Make an input with `Measured(value, stdDev: sd)`; `Measured(value)` is an exact input (standard deviation 0). The result is a `MeasuredResult`:
+
+- `value` is the nominal result.
+- `stdDev` is the standard deviation of the result. It has the unit of the result.
+- `note` is a text, or `nil` when there is no note. The note `near_limit` names an input that is within two standard deviations of its limit. The note `unavailable` means that the library gives no result for these inputs; then `value` and `stdDev` are not numbers. `noteCode` is the number of the note.
+
+The `Propagate` form of a function, for example `parallelRectanglesPropagate(value, stdDev, corr: nil)`, takes arrays of values and standard deviations, and a row-major matrix of correlations (`nil` for independent inputs). It gives a `PropagatedResult` with the same fields and a `gradient`: the partial derivatives of the result for each input.
+
+## Functions
+
+All lengths use one unit of your choice. Angles are in radian. A view factor has no unit. Each function takes `Double` arguments. A second function of the same name takes `Float` arguments (single precision), and a third takes `Measured` arguments (`MeasuredF32` for `Float`). `Rect` is a rectangle with the sides `x0`, `x1`, `y0` and `y1`. The `bulk` and `batch` calls of the Rust crate work on whole lists; the C library has no entry for them, so a Swift program calls the single-value function in a loop.
+
 <!-- swift-functions:begin -->
 
 ### Table of functions
