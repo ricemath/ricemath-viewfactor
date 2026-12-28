@@ -99,11 +99,11 @@ Module Tests
         Console.WriteLine("replayed " & rows.ToString(CultureInfo.InvariantCulture) & " rows")
     End Sub
 
-    Private Function ReplayFile(file As String, useF32 As Boolean) As Integer
+    Private Function ReplayFile(fixture As String, useF32 As Boolean) As Integer
         Dim eps As Double = If(useF32, Math.Pow(2, -23), Math.Pow(2, -52))
         Dim header As List(Of String) = Nothing
         Dim rows As Integer = 0
-        For Each line As String In File.ReadAllLines(file)
+        For Each line As String In File.ReadAllLines(fixture)
             If line.Length = 0 OrElse line(0) = "#"c Then Continue For
             Dim cells As String() = line.Split(ControlChars.Tab)
             If header Is Nothing Then
@@ -118,7 +118,7 @@ Module Tests
                 If cell <> "-" Then v.Add(Num(cell))
             Next
             rows += 1
-            Dim place As String = Path.GetFileName(file) & " " & fn
+            Dim place As String = Path.GetFileName(fixture) & " " & fn
             Dim y As Double = Double.NaN
             Dim thrown As ViewFactorException = Nothing
             Try
