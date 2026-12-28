@@ -72,9 +72,8 @@ final class ReplayTests: XCTestCase {
     }
 
     private func report(_ label: String, _ table: [String], _ seen: Set<String>) {
-        for name in table.sorted() where !seen.contains(name) {
-            print("no replay data: \(name) (\(label)): the replay files have no row for it")
-        }
+        let names = table.sorted().filter { !seen.contains($0) }
+        print("no replay data (\(label)): the replay files have no row for: \(names.joined(separator: ", "))")
     }
 
     func testReplayDouble() {

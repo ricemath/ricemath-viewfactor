@@ -6,7 +6,7 @@ public enum ErrorKind: Int32, Sendable, Equatable {
     case invalidInput = 1
     /// The inputs are valid, but the result is not a finite number.
     case noValue = 2
-    /// A required pointer was null (an empty array gives this kind).
+    /// A required pointer was null.
     case nullPointer = 3
     /// The computation stopped with a panic.
     case panic = 4

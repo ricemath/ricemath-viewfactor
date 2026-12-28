@@ -45,8 +45,9 @@ final class BehaviourTests: XCTestCase {
 
     func testArrayCallAndEmptyArray() throws {
         XCTAssertEqual(try summationRemainder([0.25, 0.25]), 0.5, accuracy: 1e-15)
-        XCTAssertThrowsError(try summationRemainder([Double]())) { error in
-            XCTAssertEqual((error as? ViewFactorError)?.kind, .nullPointer)
+        XCTAssertEqual(try summationRemainder([Double]()), 1.0, accuracy: 1e-15)
+        XCTAssertThrowsError(try summationRemainder([0.75, 0.75])) { error in
+            XCTAssertNotNil(error as? ViewFactorError)
         }
     }
 
