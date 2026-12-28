@@ -9,6 +9,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from gen_kotlin import camel  # type: ignore[import-not-found]
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = (
     "ricemath_viewfactor.h",
@@ -122,12 +126,6 @@ def declarations(text: str, funcs: list[Func]) -> str:
         ret = f.ret if f.ret.endswith("*") else f.ret + " "
         lines.append(f"{ret}{PREFIX}{f.name}({args or 'void'});")
     return "\n".join(lines) + "\n"
-
-
-def camel(snake: str) -> str:
-    """Make a lowerCamelCase name from a snake_case name."""
-    head, *rest = snake.split("_")
-    return head + "".join(p[:1].upper() + p[1:] for p in rest)
 
 
 def classify(name: str) -> tuple[str, str]:
