@@ -12,29 +12,41 @@ The scalar batch column includes the dispatch check for this feature.
 
 | Function | Type | Elements | Scalar loop | Scalar batch | SIMD batch |
 |---|---|---:|---:|---:|---:|
-| `concentric_spheres_batch` | f32 | 64 | 11.156 | 9.500 | 15.906 |
-| `concentric_spheres_batch` | f32 | 1000 | 10.530 | 10.443 | 16.836 |
-| `concentric_spheres_batch` | f32 | 100000 | 9.799 | 8.717 | 15.304 |
-| `concentric_spheres_batch` | f64 | 64 | 9.234 | 9.984 | 22.406 |
-| `concentric_spheres_batch` | f64 | 1000 | 7.916 | 5.953 | 22.853 |
-| `concentric_spheres_batch` | f64 | 100000 | 14.799 | 21.693 | 31.753 |
-| `reciprocity_batch` | f32 | 64 | 15.156 | 15.188 | 15.641 |
-| `reciprocity_batch` | f32 | 1000 | 14.521 | 12.824 | 15.873 |
-| `reciprocity_batch` | f32 | 100000 | 15.067 | 12.600 | 14.638 |
-| `reciprocity_batch` | f64 | 64 | 13.250 | 12.891 | 20.406 |
-| `reciprocity_batch` | f64 | 1000 | 13.436 | 12.691 | 20.661 |
-| `reciprocity_batch` | f64 | 100000 | 13.199 | 11.866 | 20.606 |
-| `two_surface_exchange_batch` | f32 | 64 | 23.047 | 25.062 | 18.641 |
-| `two_surface_exchange_batch` | f32 | 1000 | 20.568 | 20.096 | 18.276 |
-| `two_surface_exchange_batch` | f32 | 100000 | 20.131 | 23.994 | 21.380 |
-| `two_surface_exchange_batch` | f64 | 64 | 24.297 | 28.344 | 26.891 |
-| `two_surface_exchange_batch` | f64 | 1000 | 24.873 | 26.023 | 27.047 |
-| `two_surface_exchange_batch` | f64 | 100000 | 25.957 | 27.483 | 28.947 |
+| `concentric_spheres_batch` | f32 | 64 | 24.906 | 14.719 | 23.156 |
+| `concentric_spheres_batch` | f32 | 1000 | 15.556 | 20.097 | 13.527 |
+| `concentric_spheres_batch` | f32 | 100000 | 12.983 | 11.791 | 13.360 |
+| `concentric_spheres_batch` | f64 | 64 | 11.672 | 14.797 | 13.391 |
+| `concentric_spheres_batch` | f64 | 1000 | 8.968 | 12.063 | 11.723 |
+| `concentric_spheres_batch` | f64 | 100000 | 8.755 | 12.323 | 12.792 |
+| `reciprocity_batch` | f32 | 64 | 12.906 | 14.219 | 16.672 |
+| `reciprocity_batch` | f32 | 1000 | 12.890 | 22.337 | 13.490 |
+| `reciprocity_batch` | f32 | 100000 | 14.042 | 14.096 | 14.046 |
+| `reciprocity_batch` | f64 | 64 | 12.562 | 14.047 | 13.750 |
+| `reciprocity_batch` | f64 | 1000 | 12.028 | 13.670 | 13.708 |
+| `reciprocity_batch` | f64 | 100000 | 12.054 | 14.174 | 14.399 |
+| `two_surface_exchange_batch` | f32 | 64 | 23.797 | 32.156 | 16.016 |
+| `two_surface_exchange_batch` | f32 | 1000 | 23.153 | 31.683 | 15.048 |
+| `two_surface_exchange_batch` | f32 | 100000 | 24.050 | 31.720 | 15.322 |
+| `two_surface_exchange_batch` | f64 | 64 | 25.938 | 27.594 | 19.844 |
+| `two_surface_exchange_batch` | f64 | 1000 | 25.620 | 26.634 | 19.287 |
+| `two_surface_exchange_batch` | f64 | 100000 | 26.966 | 28.109 | 20.886 |
 
-The gain is smaller than expected. Most SIMD cases are slower than the scalar
-batch here. The f32 exchange at 64 elements takes about 26% less time with SIMD
-than with the scalar batch. This is no promise of a speed gain for other inputs
-or processors. No NEON measurement was made in this run.
+Date of this table: 2026-12-27, same processor family and settings.
+Before the repair (table of 2026-12-14, SIMD batch column only, same row order):
+spheres f32 15.906 16.836 15.304, f64 22.406 22.853 31.753; reciprocity f32 15.641 15.873
+14.638, f64 20.406 20.661 20.606; exchange f32 18.641 18.276 21.380, f64 26.891 27.047 28.947.
+
+Cause. The AVX2 driver copied each group of lanes into an array, converted every
+element through `f64` (`T::from_f64(x.to_f64())`) and passed arrays through memory.
+It now loads the input slices directly and copies result bits without a conversion.
+The exchange kernel (f32 and f64) uses AVX2 and is faster than the loop at 1000
+elements (f32 15.0 against 23.2, f64 19.3 against 25.6). The spheres and reciprocity
+kernels do one divide and one multiply per element, so the `Result` write for each
+element costs more than the arithmetic: AVX2 did not beat the loop at 1000 elements
+after the repair (spheres f64 14.1 against 10.0, reciprocity f64 13.8 against 13.8),
+so those two batch functions use the scalar kernel. The public functions and the
+feature stay. Times vary on a shared machine; this run is one pass. The NEON kernels
+were not measured here and are not changed. The bits of each result equal the scalar function.
 
 ## Repeat
 

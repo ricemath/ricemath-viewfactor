@@ -135,6 +135,7 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 | `tools/lint/` | Lint standard v1: configuration, baseline and `check_lints.py` |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+| `kotlin/`, `php/`, `swift/`, `vb/` | Each has its package, its tests, its page and its own `gate.sh`; a task of one language changes only its folder and its generator in `tools/` |
 
 ## C library error details
 Failing C functions take a caller-owned `detail` struct last; null is allowed.

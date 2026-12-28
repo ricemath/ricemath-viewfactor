@@ -13,7 +13,8 @@ macro_rules! kernels {
             const GT: i32 = arch::_CMP_GT_OQ;
             const LT: i32 = arch::_CMP_LT_OQ;
             const LE: i32 = arch::_CMP_LE_OQ;
-            type Cols<const N: usize> = [[$t; $l]; N];
+            static ZERO: [$t; $l] = [0.0; $l];
+            type Cols<'a, const N: usize> = [&'a [$t; $l]; N];
             #[target_feature(enable = "avx2")]
             fn ld(a: &[$t; $l]) -> V {
                 // SAFETY: `a` is a reference to an array of the lane count; the load is unaligned.
@@ -43,30 +44,7 @@ macro_rules! kernels {
                 arch::$and(pos(x), cmp::<LE>(x, k(1.0)))
             }
             #[target_feature(enable = "avx2")]
-            fn spheres(c: &Cols<2>) -> ([$t; $l], i32) {
-                let [a, b] = c;
-                let (ri, ro) = (ld(a), ld(b));
-                let t = arch::$div(ri, ro);
-                let r = arch::$mul(t, t);
-                let ok = arch::$and(
-                    arch::$and(pos(ri), pos(ro)),
-                    arch::$and(cmp::<GT>(ro, ri), cmp::<LT>(r, k(<$t>::INFINITY))),
-                );
-                (st(r), arch::$mask(ok))
-            }
-            #[target_feature(enable = "avx2")]
-            fn reciprocity(c: &Cols<3>) -> ([$t; $l], i32) {
-                let [f, a1, a2] = c;
-                let (f, a1, a2) = (ld(f), ld(a1), ld(a2));
-                let r = arch::$mul(f, arch::$div(a1, a2));
-                let ok = arch::$and(
-                    arch::$and(unit(f), arch::$and(pos(a1), pos(a2))),
-                    cmp::<LE>(r, k(1.0)),
-                );
-                (st(r), arch::$mask(ok))
-            }
-            #[target_feature(enable = "avx2")]
-            fn exchange(c: &Cols<5>) -> ([$t; $l], i32) {
+            fn exchange(c: &Cols<'_, 5>) -> ([$t; $l], i32) {
                 let [e1, e2, a1, a2, f] = c;
                 let (e1, e2, a1, a2, f) = (ld(e1), ld(e2), ld(a1), ld(a2), ld(f));
                 let one = k(1.0);
@@ -86,6 +64,13 @@ macro_rules! kernels {
                 );
                 (st(r), arch::$mask(ok))
             }
+            /// Same float type as `T` (the dispatcher checked the sizes): copy the bits across.
+            #[inline(always)]
+            fn back<T: Float>(x: $t) -> T {
+                debug_assert_eq!(size_of::<T>(), size_of::<$t>());
+                // SAFETY: `T` and `$t` are the same float type (equal size, checked by `views`).
+                unsafe { core::ptr::read((&raw const x).cast::<T>()) }
+            }
             macro_rules! driver {
                 ($name:ident, $n:expr, $kernel:ident) => {
                     #[target_feature(enable = "avx2")]
@@ -94,35 +79,38 @@ macro_rules! kernels {
                         out: &mut [Result<T, Error>],
                         f: impl Fn([T; $n]) -> Result<T, Error>,
                     ) {
-                        let mut base = 0_usize;
-                        for chunk in out.chunks_mut($l) {
-                            let lo = base;
-                            base += chunk.len();
-                            let mut cols: Cols<$n> = [[<$t>::default(); $l]; $n];
-                            for (col, s) in cols.iter_mut().zip(inp) {
-                                for (d, v) in col.iter_mut().zip(s.iter().skip(lo)) {
-                                    *d = *v;
+                        let len = out.len();
+                        let mut lo = 0_usize;
+                        while lo < len {
+                            let hi = (lo + $l).min(len);
+                            let (v, m) = if hi - lo == $l {
+                                let mut cols: [&[$t; $l]; $n] = [&ZERO; $n];
+                                for (c, s) in cols.iter_mut().zip(&inp) {
+                                    *c = s
+                                        .get(lo..hi)
+                                        .and_then(|g| g.try_into().ok())
+                                        .unwrap_or(&ZERO);
                                 }
-                            }
-                            let (v, m) = if chunk.len() == $l {
                                 $kernel(&cols)
                             } else {
                                 ([<$t>::default(); $l], 0)
                             };
-                            for (i, (o, x)) in chunk.iter_mut().zip(v).enumerate() {
-                                *o = if (m >> i) & 1 == 1 {
-                                    Ok(T::from_f64($w(x)))
-                                } else {
-                                    f(cols
-                                        .map(|c| c.get(i).map_or(T::ZERO, |x| T::from_f64($w(*x)))))
-                                };
+                            let group = out.get_mut(lo..hi).unwrap_or_default();
+                            for (i, (o, x)) in group.iter_mut().zip(v).enumerate() {
+                                *o =
+                                    if (m >> i) & 1 == 1 {
+                                        Ok(back::<T>(x))
+                                    } else {
+                                        f(inp.map(|s| {
+                                            s.get(lo + i).map_or(T::ZERO, |y| back::<T>(*y))
+                                        }))
+                                    };
                             }
+                            lo = hi;
                         }
                     }
                 };
             }
-            driver!(run2, 2, spheres);
-            driver!(run3, 3, reciprocity);
             driver!(run5, 5, exchange);
         }
     };
@@ -183,22 +171,23 @@ macro_rules! dispatch {
         }
     };
 }
-/// AVX2 kernel of `concentric_spheres`; false when the SIMD kernel is not in use.
+/// No AVX2 kernel of `concentric_spheres`: measured slower than the scalar kernel (one divide and
+/// one multiply per element; the `Result` write costs more). Always false: use the scalar kernel.
 pub(crate) fn lanes2<T: Float>(
-    a: &[T],
-    b: &[T],
-    out: &mut [Result<T, Error>],
-    f: fn(T, T) -> Result<T, Error>,
+    _a: &[T],
+    _b: &[T],
+    _out: &mut [Result<T, Error>],
+    _f: fn(T, T) -> Result<T, Error>,
 ) -> bool {
-    super::active() && dispatch!([a, b], out, |[x, y]| f(x, y), run2)
+    false
 }
-/// AVX2 kernel of `reciprocity`; false when the SIMD kernel is not in use.
+/// No AVX2 kernel of `reciprocity`: measured slower than the scalar kernel. Always false.
 pub(crate) fn lanes3<T: Float>(
-    inp: [&[T]; 3],
-    out: &mut [Result<T, Error>],
-    f: fn(T, T, T) -> Result<T, Error>,
+    _inp: [&[T]; 3],
+    _out: &mut [Result<T, Error>],
+    _f: fn(T, T, T) -> Result<T, Error>,
 ) -> bool {
-    super::active() && dispatch!(inp, out, |[x, y, z]| f(x, y, z), run3)
+    false
 }
 /// AVX2 kernel of `two_surface_exchange`; false when the SIMD kernel is not in use.
 pub(crate) fn lanes5<T: Float>(
