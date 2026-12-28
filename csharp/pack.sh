@@ -13,9 +13,7 @@ unset RICEMATH_VIEWFACTOR_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
 version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
 [ -n "$version" ] || { echo "csharp/pack.sh: no version in Cargo.toml" >&2; exit 1; }
 proj_version=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' csharp/src/RiceMath.Viewfactor.csproj)
-if [ -n "$proj_version" ] && [ "$proj_version" != "$version" ]; then
-  echo "csharp/pack.sh: csproj version $proj_version differs from Cargo.toml $version" >&2; exit 1
-fi
+[ "$proj_version" = "$version" ] || { echo "csharp/pack.sh: csproj version $proj_version differs from Cargo.toml $version" >&2; exit 1; }
 
 native="${1:-}"
 if [ -z "$native" ]; then

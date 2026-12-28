@@ -13,8 +13,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
-    <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoText), '(?m)^version = "([^"]+)"').Groups[1].Value)</Version>
+    <Version>0.1.2</Version>
     <PackageId>RiceMath.Viewfactor</PackageId>
     <Authors>Kevin J. Rice</Authors>
     <Description>Radiation view factors (configuration factors) for heat transfer. The package holds the C library for each platform, so no other install is needed.</Description>
@@ -29,7 +28,7 @@
 
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(NativeDir)/**/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
+    <None Include="$(NativeDir)/**/native/*" Pack="true" PackagePath="runtimes/" Visible="false" />
   </ItemGroup>
 
 </Project>
