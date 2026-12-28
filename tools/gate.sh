@@ -569,6 +569,18 @@ RICEMATH_VIEWFACTOR_LIB="$PWD/target/release/libricemath_viewfactor_capi.so" \
 
 step "C#: NuGet package for this platform, checks, replay against the package from a local folder only"
 bash csharp/pack.sh
+_cv=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) _nr=linux-x64 ;;
+  Linux-aarch64) _nr=linux-arm64 ;;
+  Darwin-x86_64) _nr=osx-x64 ;;
+  Darwin-arm64) _nr=osx-arm64 ;;
+esac
+test -n "$_nr"
+python3 -I csharp/tools/check_nuget_package.py "target/csharp/pkg/RiceMath.Viewfactor.$_cv.nupkg" Cargo.toml "$_nr"
+python3 -I csharp/tools/check_nuget_workflow.py --self-test
+python3 -I csharp/tools/check_nuget_workflow.py .github/workflows/nuget.yml
+unset _cv _nr
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm
