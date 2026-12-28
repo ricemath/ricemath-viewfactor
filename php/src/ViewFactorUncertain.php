@@ -7,7 +7,7 @@ namespace RiceMath\Viewfactor;
 
 use FFI;
 
-/** The functions that take inputs with a standard deviation. */
+/** The functions with inputs that have a std dev. */
 final class ViewFactorUncertain
 {
     /** Call rm_viewfactor_reciprocity_u. */

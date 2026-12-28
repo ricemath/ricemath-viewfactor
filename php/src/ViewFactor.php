@@ -7,7 +7,7 @@ namespace RiceMath\Viewfactor;
 
 use FFI;
 
-/** The view factor functions: double, and float with the suffix F32. */
+/** The view factor functions: double, and float as F32. */
 final class ViewFactor
 {
     /** Call rm_viewfactor_version. */

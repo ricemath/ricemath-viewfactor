@@ -234,7 +234,10 @@ def plain_method(f: Func, php_name: str) -> str:
     while i < len(f.params):
         i += add_param(b, f.params, i)
     decl = ", ".join(b.decl)
-    lines = ["        $ffi = Library::ffi();", "        $detail = $ffi->new('rm_viewfactor_error_detail');"]
+    lines = [
+        "        $ffi = Library::ffi();",
+        "        $detail = $ffi->new('rm_viewfactor_error_detail');",
+    ]
     lines += [f"        {p}" for p in b.prep]
     lines += [
         f"        $code = $ffi->{c}({', '.join(b.args)});",
@@ -274,7 +277,8 @@ def propagate_method(f: Func, php_name: str) -> str:
 
 def method(name: str, decl: str, ret: str, body: str, doc: str) -> str:
     """Return one static method."""
-    return f"    /** {doc} */\n    public static function {name}({decl}): {ret}\n    {{\n{body}    }}\n"
+    head = f"    /** {doc} */\n    public static function {name}({decl}): {ret}\n"
+    return f"{head}    {{\n{body}    }}\n"
 
 
 def php_class(name: str, methods: list[str], uses: str) -> str:
@@ -311,8 +315,8 @@ def build_classes(funcs: list[Func]) -> tuple[str, str]:
         else:
             unc.append(propagate_method(f, name + "PropagateF32"))
     return (
-        php_class("ViewFactor", plain, "The view factor functions: double, and float with the suffix F32."),
-        php_class("ViewFactorUncertain", unc, "The functions that take inputs with a standard deviation."),
+        php_class("ViewFactor", plain, "The view factor functions: double, and float as F32."),
+        php_class("ViewFactorUncertain", unc, "The functions with inputs that have a std dev."),
     )
 
 
@@ -320,10 +324,12 @@ def functions_md(root: Path) -> dict[str, dict[str, str]]:
     """Read the In plain words, Inputs and Result lines of each function of the shared page."""
     text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     out: dict[str, dict[str, str]] = {}
-    for m in re.finditer(r"^### `?(\w+)`?[^\n]*\n(.*?)(?=^#{1,3} |\Z)", text, re.M | re.S):
+    head = r"^### `?(\w+)`?[^\n]*\n(.*?)(?=^#{1,3} |\Z)"
+    for m in re.finditer(head, text, re.MULTILINE | re.DOTALL):
         fields = {}
         for key in ("In plain words", "Inputs", "Result"):
-            f = re.search(rf"^\*\*{key}:\*\*[ \t]*(.+?)(?:  \n|\n\s*\n|\Z)", m.group(2), re.M | re.S)
+            pat = rf"^\*\*{key}:\*\*[ \t]*(.+?)(?:  \n|\n\s*\n|\Z)"
+            f = re.search(pat, m.group(2), re.MULTILINE | re.DOTALL)
             if f:
                 fields[key] = " ".join(f.group(1).split())
         out[m.group(1)] = fields
