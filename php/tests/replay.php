@@ -52,7 +52,7 @@ function replay(string $file, bool $single): array
         }
         $seen[$function] = true;
         $rows++;
-        $where = "$file $function [" . implode(' ', array_map('strval', $values)) . ']';
+        $where = "$file $function [" . implode(' ', array_map(static fn (float $v): string => is_nan($v) ? 'nan' : (string) $v, $values)) . ']';
         $first = (new ReflectionMethod(ViewFactor::class, $method))->getParameters()[0];
         $args = $values;
         if ($first->getType()?->getName() === 'array') {
