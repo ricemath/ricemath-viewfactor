@@ -60,10 +60,10 @@ final class BehaviourTests: XCTestCase {
     }
 
     func testGrayEnclosureTwoSurfaces() throws {
-        let q = try grayEnclosureHeatFlows(2, [0, 1, 1, 0], [1, 1], [1, 1], [10, 0])
+        let q = try grayEnclosureHeatFlows(2, [0.0, 1, 1, 0], [1.0, 1], [1.0, 1], [10.0, 0])
         XCTAssertEqual(q.count, 2)
         XCTAssertEqual(q[0] + q[1], 0, accuracy: 1e-9)
-        XCTAssertThrowsError(try grayEnclosureHeatFlows(0, [], [], [], [])) { error in
+        XCTAssertThrowsError(try grayEnclosureHeatFlows(0, [Double](), [Double](), [Double](), [Double]())) { error in
             XCTAssertEqual((error as? ViewFactorError)?.field, "n")
         }
     }

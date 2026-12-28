@@ -475,6 +475,16 @@ def table_row(name: str, section: str, forms: list[str]) -> str:
     return f"| `{name}` | {cell} | {gives} | {', '.join(forms)} |"
 
 
+def propagate_row(name: str) -> str:
+    """Write the table line of a propagation function."""
+    plain = name.removesuffix("Propagate")
+    return (
+        f"| `{name}` | `value` and `stdDev` (arrays; the order and the units of `{plain}`); "
+        "`corr` (optional matrix of correlations, no unit) | value (unit of the result), "
+        "standard deviation (unit of the result), note and gradient | Double, Float |"
+    )
+
+
 def page_region(funcs: list[CFunc]) -> str:
     """Write the generated part of the page."""
     sections = java_sections()
@@ -485,11 +495,16 @@ def page_region(funcs: list[CFunc]) -> str:
         )
         forms.setdefault(func.swift_name, []).append(label)
     rows = ["| Function | Inputs (unit) | Result (unit) | Forms |", "|---|---|---|---|"]
+    props = [n for n in forms if n.endswith("Propagate")]
     for name, labels in forms.items():
-        if name in sections and not name.endswith("Propagate"):
+        if name in props:
+            rows.append(propagate_row(name))
+        elif name in sections:
             rows.append(table_row(name, fix_line_all(sections[name]), labels))
     rows.append("| `version` | none | the version text of the C library | text |")
-    props = [n for n in forms if n.endswith("Propagate")]
+    rows.append(
+        "| `noteText` | `note` (note code, no unit) | the text of the note | text |"
+    )
     absent = "\n".join(f"- `{c}`: {r}." for c, r in missing_of(funcs))
     body = "\n\n".join(fix_line_all(sections[n]) for n in sections if n in {*forms, "version"})
     return (
