@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## NuGet package build and test (unreleased)
+
+The script `csharp/pack.sh` builds the package RiceMath.Viewfactor and replays the C# fixtures against it. The workflow `.github/workflows/nuget.yml` does this on five platforms and keeps the package as an artifact. The package is not on nuget.org yet.
+
 ## SIMD batch is no longer slower (unreleased)
 
 The AVX2 kernel of `two_surface_exchange_batch` is faster than the loop. `concentric_spheres_batch` and `reciprocity_batch` use the scalar kernel on x86-64, because AVX2 was slower. Results are unchanged. See docs/benchmarks.md.
