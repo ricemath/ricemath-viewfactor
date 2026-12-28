@@ -61,7 +61,7 @@ private fun coverage() {
 }
 
 private fun find(name: String, single: Boolean): Method? =
-    facade.methods.firstOrNull { m ->
+    facade.declaredMethods.firstOrNull { m ->
         val first = m.parameterTypes.firstOrNull()
         m.name == name && first != null && m.returnType != MeasuredResult::class.java &&
             m.parameterTypes.any {
@@ -141,7 +141,7 @@ private fun replay() {
     var rows = replayFile("tests/fixtures/values.tsv", false, seen)
     rows += replayFile("tests/fixtures/values_f32.tsv", true, seen)
     check(rows > 1000) { "rows replayed: $rows" }
-    val plain = facade.methods.filter { m ->
+    val plain = facade.declaredMethods.filter { m ->
         m.returnType != MeasuredResult::class.java && !m.name.endsWith("Propagate") &&
             m.parameterTypes.none { it == com.ricemath.viewfactor.kotlin.Measured::class.java }
     }.map { it.name }.toSortedSet()
@@ -176,7 +176,7 @@ private fun page() {
     val page = File("kotlin/README.md").readText()
     check("<!-- package: in preparation -->" !in page) { "the page still says: in preparation" }
     check("## Release notes" in page) { "no Release notes" }
-    val source = sourceText()
+    val source = File("kotlin/src/main/kotlin/com/ricemath/viewfactor/kotlin/ViewFactorFunctions.kt").readText()
     val names = Regex("(?m)^fun (\\w+)\\(").findAll(source).map { it.groupValues[1] }.toSortedSet()
     check(names.isNotEmpty()) { "no function in the wrapper" }
     for (n in names) check("| `$n` |" in page) { "the table of the page has no line for $n" }
