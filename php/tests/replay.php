@@ -53,10 +53,10 @@ function replay(string $file, bool $single): array
         $seen[$function] = true;
         $rows++;
         $where = "$file $function [" . implode(' ', array_map(static fn (float $v): string => is_nan($v) ? 'nan' : (string) $v, $values)) . ']';
-        $first = (new ReflectionMethod(ViewFactor::class, $method))->getParameters()[0];
+        $reflection = new ReflectionMethod(ViewFactor::class, $method);
         $args = $values;
-        if ($first->getType()?->getName() === 'array') {
-            $args = count($values) === 9
+        if ($reflection->getParameters()[0]->getType()?->getName() === 'array') {
+            $args = $reflection->getNumberOfParameters() === 3
                 ? [array_slice($values, 0, 4), array_slice($values, 4, 4), $values[8]]
                 : [$values];
         }
