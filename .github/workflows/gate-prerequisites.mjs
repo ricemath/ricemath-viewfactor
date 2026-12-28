@@ -538,7 +538,7 @@ test('release workflow without the crates-io environment fails the check', () =>
   assert.throws(() => checkReleaseWorkflow(noEnv));
 });
 
-const gateImageDigest = 'sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+const gateImageDigest = 'sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9';
 
 test('ci job runs the gate in the shared image by its sha256 digest', () => {
   const text = readFileSync(join(repo, '.github', 'workflows', 'ci.yml'), 'utf8');
