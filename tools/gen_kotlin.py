@@ -76,7 +76,7 @@ class Method:
             return "propagate"
         if "Measured" in types:
             return "u"
-        if types and types[0] in ("float", "float[]", "RectF32"):
+        if any(t in ("float", "float[]", "RectF32") for t in types):
             return "f32"
         return "plain"
 

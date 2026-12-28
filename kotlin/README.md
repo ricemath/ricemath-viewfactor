@@ -141,7 +141,7 @@ All lengths use one unit of your choice. Angles are in radian. A view factor has
 | `frustumLateralToLateral` | `r1` (see the function); `r2` (see the function); `h` (see the function) | the result of the function (no unit for a view factor) | f32, plain, u |
 | `shieldedPlatesExchange` | `e1` (see the function); `e2` (see the function); `e_shield` (see the function); `shields` (see the function) | the result of the function (no unit for a view factor) | f32, plain, u |
 | `sphereToTriangle` | `p0` (see the function); `p1` (see the function); `p2` (see the function) | the result of the function (no unit for a view factor) | f32, plain |
-| `grayEnclosureHeatFlows` | `n` (see the function); `f` (see the function); `area` (see the function); `emissivity` (see the function); `eb` (see the function) | the heat flows, one per surface | plain |
+| `grayEnclosureHeatFlows` | `n` (see the function); `f` (see the function); `area` (see the function); `emissivity` (see the function); `eb` (see the function) | the heat flows, one per surface | f32, plain |
 | `reciprocityPropagate` | `value` (see the function); `stdDev` (see the function); `corr` (see the function) | the result; its value has the same bits as the plain method | propagate |
 | `parallelRectanglesPropagate` | `value` (see the function); `stdDev` (see the function); `corr` (see the function) | the result; its value has the same bits as the plain method | propagate |
 | `perpendicularRectanglesPropagate` | `value` (see the function); `stdDev` (see the function); `corr` (see the function) | the result; its value has the same bits as the plain method | propagate |
@@ -196,7 +196,6 @@ Functions of the C library without a Kotlin call:
 
 - `rm_viewfactor_error_kind`: it works on a status code, and a status code never goes back to a Kotlin caller; read ViewFactorException.kind instead.
 - `rm_viewfactor_error_kind_name`: it names a status code, and the package gives the kind as the ErrorKind enum instead.
-- `rm_viewfactor_gray_enclosure_heat_flows_f32`: the Java package has no method for this form of the function.
 - `rm_viewfactor_note_text`: it names a note code; the package gives the note as text in MeasuredResult.warnings.
 - `rm_viewfactor_polygon_view_factor`: it takes two vertex lists of any length and a work buffer; the Java package does not offer it, so this package does not.
 - `rm_viewfactor_polygon_view_factor_f32`: it takes two vertex lists of any length and a work buffer; the Java package does not offer it, so this package does not.

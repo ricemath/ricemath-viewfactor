@@ -1406,7 +1406,7 @@ fun grayEnclosureHeatFlows(n: Int, f: DoubleArray, area: DoubleArray, emissivity
 /**
  * Net outward heat flows of an n-surface gray diffuse enclosure. Uses single precision.
  *
- * C functions: `rm_viewfactor_gray_enclosure_heat_flows`
+ * C functions: `rm_viewfactor_gray_enclosure_heat_flows_f32`
  *
  * @param n Number of surfaces, at least 1.
  * @param f View factors, row by row, n by n.
