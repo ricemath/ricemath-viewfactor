@@ -76,7 +76,9 @@ The `Propagate` form of a function, for example `parallelRectanglesPropagate(val
 
 ## Functions
 
-All lengths use one unit of your choice. Angles are in radian. A view factor has no unit. Each function takes `Double` arguments. A second function of the same name takes `Float` arguments (single precision), and a third takes `Measured` arguments (`MeasuredF32` for `Float`). `Rect` is a rectangle with the sides `x0`, `x1`, `y0` and `y1`. The `bulk` and `batch` calls of the Rust crate work on whole lists; the C library has no entry for them, so a Swift program calls the single-value function in a loop.
+All lengths use one unit of your choice. Angles are in radian. A view factor has no unit. Each function takes `Double` arguments. A second function of the same name takes `Float` arguments (single precision), and a third takes `Measured` arguments (`MeasuredF32` for `Float`). `Rect` is a rectangle with the sides `x0`, `x1`, `y0` and `y1`.
+
+Not in this language: concentric_spheres_batch, reciprocity_batch, two_surface_exchange_batch, batch_kernel. The C library has no entry for them: they are batch functions of the Rust crate that work on whole lists, and a Swift program can call the single-value function in a loop.
 
 <!-- swift-functions:begin -->
 
