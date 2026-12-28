@@ -1,0 +1,4 @@
+rm_viewfactor_error_kind	it works on a status code; read ViewFactorError.kind instead
+rm_viewfactor_error_kind_name	it names a status code; the package gives the kind as the ErrorKind enum
+rm_viewfactor_polygon_view_factor	it takes two vertex lists of any length and a work buffer; this package does not offer it
+rm_viewfactor_polygon_view_factor_f32	it takes two vertex lists of any length and a work buffer; this package does not offer it
