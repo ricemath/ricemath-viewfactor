@@ -1,0 +1,8 @@
+module CRiceMathViewfactor [system] {
+    header "../../../capi/include/ricemath_viewfactor.h"
+    header "../../../capi/include/ricemath_viewfactor_uncertain.h"
+    header "../../../capi/include/ricemath_viewfactor_measured.h"
+    header "../../../capi/include/ricemath_viewfactor_propagate.h"
+    link "ricemath_viewfactor_capi"
+    export *
+}
