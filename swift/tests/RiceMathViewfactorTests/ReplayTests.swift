@@ -14,7 +14,7 @@ final class ReplayTests: XCTestCase {
 
     /// Replay one data file; give the number of rows and the functions that were replayed.
     private func replay<T: BinaryFloatingPoint>(
-        _ path: String, _ table: [String: ([T]) throws -> T], _ eps: Double
+        _ path: String, _ table: [String: @Sendable ([T]) throws -> T], _ eps: Double
     ) -> (rows: Int, seen: Set<String>) {
         var header: [String] = []
         var rows = 0

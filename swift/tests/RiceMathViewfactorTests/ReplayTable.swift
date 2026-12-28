@@ -3,7 +3,7 @@
 
 @testable import RiceMathViewfactor
 
-let replayDouble: [String: ([Double]) throws -> Double] = [
+let replayDouble: [String: @Sendable ([Double]) throws -> Double] = [
     "annulus_to_coaxial_annulus": { (v: [Double]) throws -> Double in try annulusToCoaxialAnnulus(v[0], v[1], v[2], v[3], v[4]) },
     "annulus_to_coaxial_disk": { (v: [Double]) throws -> Double in try annulusToCoaxialDisk(v[0], v[1], v[2], v[3]) },
     "coaxial_cylinders_inner_to_outer": { (v: [Double]) throws -> Double in try coaxialCylindersInnerToOuter(v[0], v[1], v[2]) },
@@ -55,7 +55,7 @@ let replayDouble: [String: ([Double]) throws -> Double] = [
     "two_surface_exchange": { (v: [Double]) throws -> Double in try twoSurfaceExchange(v[0], v[1], v[2], v[3], v[4]) },
 ]
 
-let replayFloat: [String: ([Float]) throws -> Float] = [
+let replayFloat: [String: @Sendable ([Float]) throws -> Float] = [
     "annulus_to_coaxial_annulus": { (v: [Float]) throws -> Float in try annulusToCoaxialAnnulus(v[0], v[1], v[2], v[3], v[4]) },
     "annulus_to_coaxial_disk": { (v: [Float]) throws -> Float in try annulusToCoaxialDisk(v[0], v[1], v[2], v[3]) },
     "coaxial_cylinders_inner_to_outer": { (v: [Float]) throws -> Float in try coaxialCylindersInnerToOuter(v[0], v[1], v[2]) },

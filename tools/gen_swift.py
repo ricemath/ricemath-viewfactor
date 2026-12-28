@@ -422,7 +422,7 @@ def replay_file(funcs: list[CFunc]) -> str:
     """Write the file with the replay tables of the tests."""
     parts = [BANNER + "@testable import RiceMathViewfactor\n"]
     for form, swift, label in (("plain", "Double", "replayDouble"), ("f32", "Float", "replayFloat")):
-        parts.append(f"let {label}: [String: ([{swift}]) throws -> {swift}] = [")
+        parts.append(f"let {label}: [String: @Sendable ([{swift}]) throws -> {swift}] = [")
         rows = [replay_entry(f) for f in funcs if f.form == form and f.stem not in BY_HAND]
         parts.extend(r for r in rows if r)
         parts.append("]\n")
