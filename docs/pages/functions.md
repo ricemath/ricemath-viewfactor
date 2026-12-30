@@ -645,11 +645,11 @@ In JavaScript, each function above that has an uncertain form in the core accept
 
 ## Uncertain numbers (Perl)
 
-In Perl, each function above that has an uncertain form in the core accepts a record `{ value => ..., std_dev => ... }` in place of a number, mixed with plain numbers. The result is a hash reference with `value`, `std_dev`, `gradient` and `unavailable`. The value has the bits of the plain result. The inputs count as independent. A point near a limit gives the full result and a `carp` warning with `near_limit`. See [docs/perl.md](perl.md). The function `perpendicular_rectangles_offset` has no uncertain form yet.
+In Perl, each function above that has an uncertain form in the core accepts a record `{ value => ..., std_dev => ... }` in place of a number, mixed with plain numbers. The result is a hash reference with `value`, `std_dev`, `gradient` and `unavailable`. The value has the bits of the plain result. The inputs count as independent. A point near a limit gives the full result and a `carp` warning with `near_limit`. See [docs/perl.md](../perl.md). The function `perpendicular_rectangles_offset` has no uncertain form yet.
 
 ## Uncertain numbers (Excel)
 
-In Excel, a cell holds one number, so the same name cannot work. Each function above that has an uncertain form in the core has a sibling with `_U` at the end, in the add-in and in the XLL. The arguments are the inputs in the same order, then one standard deviation for each input. The result is a row: value, std_dev, note. The value has the bits of the plain result. A point near a limit gives the full result and the text `near_limit` in the note cell. Plain formulas do not change. See [docs/excel.md](excel.md) and [docs/excel-xll.md](excel-xll.md).
+In Excel, a cell holds one number, so the same name cannot work. Each function above that has an uncertain form in the core has a sibling with `_U` at the end, in the add-in and in the XLL. The arguments are the inputs in the same order, then one standard deviation for each input. The result is a row: value, std_dev, note. The value has the bits of the plain result. A point near a limit gives the full result and the text `near_limit` in the note cell. Plain formulas do not change. See [docs/excel.md](../excel.md) and [docs/excel-xll.md](../excel-xll.md).
 
 ## Uncertain numbers (MATLAB)
 

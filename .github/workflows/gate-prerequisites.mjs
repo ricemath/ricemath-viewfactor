@@ -494,9 +494,9 @@ function checkReleaseWorkflow(text) {
     publish,
     /\n {6}- run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/,
   );
-  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 2);
+  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 3);
   const uses = text.split('\n').filter((line) => /^\s*(- )?uses:/.test(line));
-  assert.equal(uses.length, 5);
+  assert.equal(uses.length, 8);
   for (const line of uses) {
     assert.match(line, /uses:\s*[\w.-]+(?:\/[\w.-]+)+@[0-9a-f]{40} # \S+\s*$/);
   }
