@@ -26,8 +26,8 @@ def test_import_keeps_the_lock_state() -> None:
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
     assert compare(before=before, after=after, free_threaded=free), done.stdout
     if free:
-        assert before is False
-        assert after is False
+        assert not before
+        assert not after
 
 
 def test_compare_rejects_a_wrong_pair() -> None:

@@ -32,7 +32,7 @@ def probe() -> tuple[bool, bool]:
 def compare(*, before: bool, after: bool, free_threaded: bool) -> bool:
     """Return True when the import did not turn the lock on, and a free-threaded build has none."""
     if free_threaded:
-        return before is False and after is False
+        return not (before or after)
     return before == after
 
 
