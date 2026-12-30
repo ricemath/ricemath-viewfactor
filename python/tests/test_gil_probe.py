@@ -16,7 +16,7 @@ SOURCE = str(Path(pyrmathviewfactor.__file__).resolve().parent.parent)
 
 def test_import_keeps_the_lock_state() -> None:
     """A fresh process gives the same pair, and a free-threaded Python gives False and False."""
-    env = {**os.environ, "PYTHONPATH": SOURCE, "PYTHONDONTWRITEBYTECODE": "1"}
+    env = os.environ | {"PYTHONPATH": SOURCE} | {"PYTHONDONTWRITEBYTECODE": "1"}
     done = subprocess.run(
         [sys.executable, "-m", "gil_probe"],
         cwd=PROBE.parent,
