@@ -9,9 +9,10 @@ Files (docs/bibliography/README.md explains the form):
   docs/methods/<module>.md           one section for each function that is not same-as
 
 --write makes works.bib, docs/pages/bibliography.md, the "# References" part of each rustdoc, the
-"Sources" line of each function in docs/pages/functions.md and one line of README.md.
+"Sources" line of each function in docs/pages/functions.md.
 --check fails, with the name and what to write, when the register is wrong or a written file
-differs from what --write gives. Standard library only.
+differs from what --write gives; it writes works.bib and bibliography.md and does not compare them,
+because they are not in git. Standard library only.
 """
 
 import argparse
@@ -22,7 +23,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BLOB = "https://github.com/ricemath/ricemath-viewfactor/blob/main/"
+MADE_NAMES = {"works.bib", "bibliography.md"}
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}
@@ -397,10 +398,6 @@ def expected_files(root: Path) -> dict[Path, str]:
     page = root / "docs/pages/functions.md"
     if page.is_file():
         out[page] = update_functions_page(page.read_text(encoding="utf-8"), pubs, functions, works)
-    readme = root / "README.md"
-    if readme.is_file():
-        done = sum(complete(root, functions, n) for n in pubs)
-        out[readme] = update_readme(readme.read_text(encoding="utf-8"), done, len(pubs), len(gaps))
     return out
 
 
@@ -433,17 +430,6 @@ def update_functions_page(text: str, pubs: dict, functions: dict, works: dict) -
     return text
 
 
-def update_readme(text: str, done: int, total: int, gaps: int) -> str:
-    """Put one line with the true counts before the release notes."""
-    line = (
-        f"**Sources:** {done} of {total} checked public functions have a complete source or "
-        f"derivation; {gaps} are in the [gap list]({BLOB}docs/missing-citations.txt). "
-        f"See [sources and methods]({BLOB}docs/pages/bibliography.md)."
-    )
-    stripped = re.sub(r"^\*\*Sources:\*\* \d+ of .*\n\n?", "", text, flags=re.MULTILINE)
-    return stripped.replace("## Release notes", f"{line}\n\n## Release notes", 1)
-
-
 def main(argv: list[str]) -> int:
     """Run --check or --write."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -456,7 +442,7 @@ def main(argv: list[str]) -> int:
     errs = structure_problems(root)
     if not errs:
         for path, text in expected_files(root).items():
-            if args.write:
+            if args.write or path.name in MADE_NAMES:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
             elif not path.is_file() or path.read_text(encoding="utf-8") != text:

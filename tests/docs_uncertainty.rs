@@ -6,6 +6,17 @@ fn read(path: &str) -> String {
     fs::read_to_string(format!("{}/{}", env!("CARGO_MANIFEST_DIR"), path)).expect("page exists")
 }
 
+/// A joined file: its text comes from `tools/parts.py`, because a fresh clone has only the parts.
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs");
+    assert!(out.status.success(), "parts.py --show {name} failed");
+    String::from_utf8(out.stdout).expect("utf-8 text")
+}
+
 const HEADING: &str = "## Numbers with an uncertainty";
 const PAGES: [&str; 3] = ["python/README.md", "docs/python.md", "r/README.md"];
 
@@ -71,6 +82,6 @@ fn scope_and_changelog_match() {
         count += 1;
     }
     assert!(count > 0);
-    let log = read("CHANGELOG.md");
+    let log = joined("CHANGELOG.md");
     assert!(log.contains("## Python (unreleased)") && log.contains("## R (unreleased)"));
 }

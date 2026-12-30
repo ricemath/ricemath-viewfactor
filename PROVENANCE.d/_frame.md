@@ -11,6 +11,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Siegel, R. and Howell, J. R., Thermal Radiation Heat Transfer | as published | book (cite, no text copied) | text | not read for the seed (`read: none`), not on the machine of the seed session |
 | Hottel, H. C. and Sarofim, A. F., Radiative Transfer | as published | book (cite, no text copied) | text | the crossed-strings method; not read for the seed (`read: none`) |
 | The original papers that the catalogue entries cite | as published | papers (cite, no text copied) | text | the plan says "use the papers"; none read for the seed |
+<!-- parts -->
 
 The Rust code is written new from the closed forms as the textbooks give them. No upstream code is
 ported, and no code of another view-factor library was read. The closed forms were written from
