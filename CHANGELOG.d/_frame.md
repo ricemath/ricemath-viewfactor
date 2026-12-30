@@ -4,6 +4,8 @@ This file lists what is new for a user of `ricemath-viewfactor`, release by rele
 
 ## Review runs only the gate steps of the changed languages (unreleased)
 
+<!-- parts -->
+
 With `SKYBUILD_REVIEW_BASE` set to the base commit, `tools/gate.sh` leaves out the steps of the languages that the change does not touch. The merge gate does not set the variable and runs every step. If a step of the shorter gate fails, the whole gate runs.
 
 ## NuGet package build and test (unreleased)
