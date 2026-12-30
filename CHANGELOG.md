@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-viewfactor`, release by release. The newest release is first. For the full list of functions, see [docs/pages/functions.md](docs/pages/functions.md).
 
+## Review runs only the gate steps of the changed languages (unreleased)
+
+With `SKYBUILD_REVIEW_BASE` set to the base commit, `tools/gate.sh` leaves out the steps of the languages that the change does not touch. The merge gate does not set the variable and runs every step. If a step of the shorter gate fails, the whole gate runs.
+
 ## NuGet package build and test (unreleased)
 
 The script `csharp/pack.sh` builds the package RiceMath.Viewfactor and replays the C# fixtures against it. The workflow `.github/workflows/nuget.yml` does this on five platforms and keeps the package as an artifact. The package is not on nuget.org yet.
