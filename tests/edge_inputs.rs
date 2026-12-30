@@ -24,6 +24,7 @@ use std::panic::catch_unwind;
 // not here: note_text: C function that gives a text for a note code; tested in capi/tests/c_types.rs
 // not here: version: C function that gives a text and has no argument
 // not here: polygon_view_factor: pinned by tests/polygon.rs (it takes lists and a structure)
+// not here: polygon_work_len: helper for the work length; its saturating sum is tested below
 
 const SPECIAL: [f64; 12] = [
     f64::NAN,
@@ -243,7 +244,7 @@ fn polygons() {
     }
     for n in [0, 1, 3, usize::MAX] {
         assert!(polygon_work_len(n, n) >= n.min(2), "polygon_work_len({n})");
-        assert!(polygon_work_len(n, usize::MAX) == usize::MAX);
+        assert_eq!(polygon_work_len(n, usize::MAX), usize::MAX);
     }
 }
 
@@ -255,10 +256,10 @@ fn empty_lists_and_wrong_lengths() {
     for n in [0, 1, 3, usize::MAX] {
         for len in [0, 1, 2, 3, 4, 5] {
             let list = vec![0.5; len];
-            run("gray_enclosure_heat_flows", &[n as f64], || {
+            run("gray_enclosure_heat_flows", &[], || {
                 gray_enclosure_heat_flows(n, &list, &ok, &ok, &ok, &mut work, &mut q)
             });
-            run("gray_enclosure_heat_flows", &[n as f64], || {
+            run("gray_enclosure_heat_flows", &[], || {
                 gray_enclosure_heat_flows(
                     2,
                     &[0.0, 1.0, 1.0, 0.0],
