@@ -13,8 +13,8 @@ PROBE = Path(__file__).with_name("gil_probe.py")
 
 def test_import_keeps_the_lock_state() -> None:
     """A fresh process gives the same pair, and a free-threaded Python gives False and False."""
-    options = {"capture_output": True, "text": True, "check": True, "timeout": 60}
-    done = subprocess.run([sys.executable, "-I", str(PROBE)], **options)
+    opts = {"capture_output": True, "text": True, "timeout": 60}
+    done = subprocess.run([sys.executable, str(PROBE)], check=True, **opts)
     before, after = (word == "True" for word in done.stdout.split())
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
     assert compare(before=before, after=after, free_threaded=free), done.stdout
