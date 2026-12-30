@@ -136,8 +136,20 @@ def test_written_file_differs() -> None:
         assert bib.main(["--root", tmp, "--write"]) == 0
         assert "# References" in (root / "src/m.rs").read_text(encoding="utf-8")
         assert bib.main(["--root", tmp, "--check"]) == 0
-        (root / "docs/bibliography/works.bib").write_text("changed\n", encoding="utf-8")
+        (root / "src/m.rs").write_text("changed\n", encoding="utf-8")
         assert bib.main(["--root", tmp, "--check"]) == 1
+
+
+def test_made_files_are_written_not_compared() -> None:
+    """Given works.bib edited by hand, then --check writes it again and passes."""
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        root = sample(tmp, {})
+        assert bib.main(["--root", tmp, "--write"]) == 0
+        made = root / "docs/bibliography/works.bib"
+        good = made.read_text(encoding="utf-8")
+        made.write_text("changed\n", encoding="utf-8")
+        assert bib.main(["--root", tmp, "--check"]) == 0
+        assert made.read_text(encoding="utf-8") == good
 
 
 def main() -> int:
