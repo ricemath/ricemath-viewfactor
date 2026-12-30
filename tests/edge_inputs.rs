@@ -3,20 +3,18 @@
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
-use ricemath_viewfactor::offset_rectangles::{
-    Rect, parallel_rectangles_offset, perpendicular_rectangles_offset,
-};
-use ricemath_viewfactor::polygon::{
-    PolygonOptions, polygon_view_factor, polygon_work_len,
-};
-use ricemath_viewfactor::*;
 use ricemath_viewfactor::cones::*;
 use ricemath_viewfactor::cylinder_enclosure::*;
 use ricemath_viewfactor::disk_pairs::*;
 use ricemath_viewfactor::element_views::*;
+use ricemath_viewfactor::offset_rectangles::{
+    Rect, parallel_rectangles_offset, perpendicular_rectangles_offset,
+};
+use ricemath_viewfactor::polygon::{PolygonOptions, polygon_view_factor, polygon_work_len};
 use ricemath_viewfactor::relations::*;
 use ricemath_viewfactor::sphere_views::*;
 use ricemath_viewfactor::tubes_2d::*;
+use ricemath_viewfactor::*;
 use std::panic::catch_unwind;
 
 // not here: batch_kernel: gives a text and has no number argument
@@ -261,20 +259,45 @@ fn empty_lists_and_wrong_lengths() {
                 gray_enclosure_heat_flows(n, &list, &ok, &ok, &ok, &mut work, &mut q)
             });
             run("gray_enclosure_heat_flows", &[n as f64], || {
-                gray_enclosure_heat_flows(2, &[0.0, 1.0, 1.0, 0.0], &list, &list, &list, &mut work, &mut q)
+                gray_enclosure_heat_flows(
+                    2,
+                    &[0.0, 1.0, 1.0, 0.0],
+                    &list,
+                    &list,
+                    &list,
+                    &mut work,
+                    &mut q,
+                )
             });
         }
     }
     let (mut short, mut short2) = ([0.0; 0], [0.0; 0]);
     run("gray_enclosure_heat_flows", &[], || {
-        gray_enclosure_heat_flows(2, &[0.0, 1.0, 1.0, 0.0], &ok, &ok, &ok, &mut short, &mut short2)
+        gray_enclosure_heat_flows(
+            2,
+            &[0.0, 1.0, 1.0, 0.0],
+            &ok,
+            &ok,
+            &ok,
+            &mut short,
+            &mut short2,
+        )
     });
-    run("summation_remainder", &[], || summation_remainder::<f64>(&[]));
-    run("summation_remainder", &[], || summation_remainder(&[0.5; 1000]));
+    run("summation_remainder", &[], || {
+        summation_remainder::<f64>(&[])
+    });
+    run("summation_remainder", &[], || {
+        summation_remainder(&[0.5; 1000])
+    });
     let mut small = [[0.0; 3]; 1];
     let tri = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]];
     let options = PolygonOptions::default();
-    for (a, b) in [(&tri[..0], &tri[..]), (&tri[..], &tri[..0]), (&tri[..1], &tri[..2]), (&tri[..2], &tri[..2])] {
+    for (a, b) in [
+        (&tri[..0], &tri[..]),
+        (&tri[..], &tri[..0]),
+        (&tri[..1], &tri[..2]),
+        (&tri[..2], &tri[..2]),
+    ] {
         run("polygon_view_factor", &[], || {
             polygon_view_factor(a, b, &mut small, &options)
         });
