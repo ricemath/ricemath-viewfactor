@@ -15,6 +15,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-viewfactor-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl test dependencies
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build and test the distribution tarball
@@ -60,14 +65,18 @@ jobs:
           test "${#archives[@]}" -eq 1
           archive_version=$(basename "${archives[0]}" .tar.gz | sed 's/^Math-RiceMath-Viewfactor-//')
           tag_version="${GITHUB_REF_NAME#perl-}"
-          tag_version="${tag_version#v}"
-          [ "$tag_version" = "$archive_version" ] || { echo "tag version $tag_version does not match tarball version $archive_version" >&2; exit 1; }
+          [ "${tag_version#v}" = "${archive_version#v}" ] || { echo "tag version $tag_version does not match tarball version $archive_version" >&2; exit 1; }
           status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Viewfactor-$archive_version")
           if [ "$status" = 200 ]; then
             echo "Math-RiceMath-Viewfactor-$archive_version already exists on MetaCPAN; skipping upload."
             exit 0
           fi
           [ "$status" = 404 ] || { echo "MetaCPAN returned HTTP $status" >&2; exit 1; }
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN uploader
         run: cpanm --notest CPAN::Uploader
       - name: Upload to CPAN
