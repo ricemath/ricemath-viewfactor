@@ -235,3 +235,17 @@ fn missing_result_pins_name_function() -> Fallible<()> {
     );
     Ok(())
 }
+
+#[test]
+fn libm_version_is_exact() -> Fallible<()> {
+    // Given the manifest, when read, then libm has the exact version of all ricemath libraries.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let text = fs::read_to_string(root.join("Cargo.toml"))?;
+    let line = text
+        .lines()
+        .find(|line| line.starts_with("libm"))
+        .ok_or("no libm line")?;
+    assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
+    assert!(!line.contains("force-soft-floats"), "force-soft-floats set");
+    Ok(())
+}
