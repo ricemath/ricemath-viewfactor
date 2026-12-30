@@ -1,21 +1,26 @@
 # Copyright (c) 2026 Kevin J. Rice
 """The import of the package does not turn the interpreter lock on or off."""
 
+import os
 import subprocess
 import sys
 import sysconfig
 from pathlib import Path
 
+import pyrmathviewfactor
 from gil_probe import compare
 
 PROBE = Path(__file__).with_name("gil_probe.py")
+SOURCE = str(Path(pyrmathviewfactor.__file__).resolve().parent.parent)
 
 
 def test_import_keeps_the_lock_state() -> None:
     """A fresh process gives the same pair, and a free-threaded Python gives False and False."""
+    env = {**os.environ, "PYTHONPATH": SOURCE, "PYTHONDONTWRITEBYTECODE": "1"}
     done = subprocess.run(
         [sys.executable, "-m", "gil_probe"],
         cwd=PROBE.parent,
+        env=env,
         capture_output=True,
         text=True,
         timeout=60,
