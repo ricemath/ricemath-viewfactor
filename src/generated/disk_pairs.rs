@@ -79,4 +79,11 @@ mod tests {
         let big = annulus_to_coaxial_disk_ratio(9_007_199_254_740_993_i64, 1_i64, 2_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("r_inner")));
     }
+
+    #[test]
+    fn annulus_to_coaxial_annulus_forms() {
+        assert_eq!(annulus_to_coaxial_annulus_ratio((1, 2), 1_i64, (1, 2), 1_i64, 1_i64), super::super::annulus_to_coaxial_annulus(0.5, 1.0, 0.5, 1.0, 1.0));
+        let big = annulus_to_coaxial_annulus_ratio(9_007_199_254_740_993_i64, 1_i64, (1, 2), 1_i64, 1_i64);
+        assert_eq!(big.err(), Some(number::refused("r1_inner")));
+    }
 }

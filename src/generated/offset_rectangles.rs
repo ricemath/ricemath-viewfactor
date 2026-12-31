@@ -20,4 +20,10 @@ pub fn parallel_rectangles_offset_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn parallel_rectangles_offset_forms() {
+        assert_eq!(parallel_rectangles_offset_ratio(Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 }, Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 }, 1_i64), super::super::parallel_rectangles_offset(Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 }, Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 }, 1.0));
+        let big = parallel_rectangles_offset_ratio(Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 }, Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
 }

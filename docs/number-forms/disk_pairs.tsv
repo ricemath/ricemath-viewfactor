@@ -2,4 +2,4 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 coaxial_disks	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
 disk_to_coaxial_annulus	yes	native	yes	rounded	yes		1.0_f64, 0.0, 1.0, 1.0	
 annulus_to_coaxial_disk	yes	native	yes	rounded	yes		0.5_f64, 1.0, 2.0, 1.0	
-annulus_to_coaxial_annulus	yes	native	yes	rounded	yes		?	
+annulus_to_coaxial_annulus	yes	native	yes	rounded	yes		0.5_f64, 1.0, 0.5, 1.0, 1.0	

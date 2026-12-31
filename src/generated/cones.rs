@@ -60,6 +60,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn cone_lateral_to_base_forms() {
+        assert_eq!(cone_lateral_to_base_ratio((1, 2)), super::super::cone_lateral_to_base(0.5));
+        let big = cone_lateral_to_base_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("half_angle")));
+    }
+
+    #[test]
+    fn cone_lateral_to_lateral_forms() {
+        assert_eq!(cone_lateral_to_lateral_ratio((1, 2)), super::super::cone_lateral_to_lateral(0.5));
+        let big = cone_lateral_to_lateral_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("half_angle")));
+    }
+
+    #[test]
     fn frustum_end_to_lateral_forms() {
         assert_eq!(frustum_end_to_lateral_ratio(1_i64, 1_i64, 1_i64), super::super::frustum_end_to_lateral(1.0, 1.0, 1.0));
         let big = frustum_end_to_lateral_ratio(9_007_199_254_740_993_i64, 1_i64, 1_i64);

@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 reciprocity	yes	native	yes	rounded	yes		1.0_f64, 1.0, 4.0	
-summation_remainder	yes	native	-	rounded	yes		&[0.5_f64, 0.25]	?
+summation_remainder	yes	native	-	rounded	yes		&[0.5_f64, 0.25]	uncertain: the argument is a slice, not a plain number
 two_surface_exchange	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 2.0, 0.5	
 reradiating_exchange	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0, 0.5	
-shielded_plates_exchange	yes	native	yes	rounded	yes		?	
-gray_enclosure_heat_flows	yes	native	-	rounded	yes		?	?
+shielded_plates_exchange	yes	native	yes	rounded	yes		0.5_f64, 0.5, 0.5, 2	
+gray_enclosure_heat_flows	yes	native	-	rounded	yes		1, &[1.0_f64], &[1.0], &[1.0], &[10.0], &mut [0.0; 2], &mut [0.0]	uncertain, ratio and integer: the arguments are slices and the result is written to a buffer
