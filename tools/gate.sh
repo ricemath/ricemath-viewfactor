@@ -4,21 +4,10 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/opt/gnatcheck/gate-bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 _gate_src=${BASH_SOURCE[0]:-$0}
 cd "${_gate_src%/*}/.."
-# A review names the base commit of the change: the steps of the languages that the change does not
-# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
-if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
-  mkdir -p target
-  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
-    SCOPED=$(cat target/gate-scoped.sh)
-    if env -u SKYBUILD_REVIEW_BASE bash -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
-    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
-  fi
-  unset SKYBUILD_REVIEW_BASE
-fi
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -26,14 +15,25 @@ step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 
+missing_tool() { printf 'MISSING TOOL: %s\n' "$*" >&2; return 1; }
+
 require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+  command -v "$1" >/dev/null 2>&1 || missing_tool "$1"
+}
+
+# Collect every missing executable before returning, even with set -e enabled.
+require_tools() {
+  local tool missing=0
+  for tool in "$@"; do
+    require_tool "$tool" || missing=1
+  done
+  return "$missing"
 }
 
 require_target() {
   local name="$1" installed line found=0
   if ! installed=$(rustup target list --installed 2>/dev/null); then
-    fail "cannot list installed Rust targets"
+    missing_tool "rustup (cannot list installed Rust targets)"; return 1
   fi
   while IFS= read -r line || [ -n "$line" ]; do
     if [ "$line" = "$name" ]; then
@@ -43,7 +43,7 @@ require_target() {
   done <<EOF
 $installed
 EOF
-  [ "$found" -eq 1 ] || fail "required Rust target $name is not installed (rustup target add $name)"
+  [ "$found" -eq 1 ] || missing_tool "$name"
 }
 
 check_workflow_actions_pinned() {
@@ -60,23 +60,60 @@ check_workflow_actions_pinned() {
   return 0
 }
 
-for _tool in \
-  c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint \
-  java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy \
-  maturin podchecker prove pyright python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
-do
-  require_tool "$_tool"
-done
-unset _tool
-require_target thumbv7em-none-eabihf
-require_target wasm32-unknown-unknown
-require_target x86_64-pc-windows-gnu
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required rustfmt component is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required clippy component is not installed"
+# These are executables started by the gate or its called scripts, not Python build backends.
+_missing=0
+require_tools \
+  aarch64-linux-gnu-gcc ar as awk basename bash c++ cargo cat cc clang-tidy cmp cobc cp \
+  cppcheck cut diff dirname dotnet env eslint find fpm g++ gcc gfortran git gnatcheck \
+  gnatformat gnatprove go gofmt gofumpt goimports golangci-lint gprbuild gprls grep head \
+  jar java javac javadoc kotlinc ld ln make maturin mh_lint mh_metric mh_style mkdir \
+  mkoctfile mktemp nm nice node octave perl perlcritic perltidy php pkg-config podchecker \
+  prettier prove pyright python3 qemu-aarch64 R Rscript readlink rm ruff rustc rustfmt \
+  rustup sed sh sort staticcheck swift tail tar tee timeout touch tsc wine \
+  x86_64-w64-mingw32-gcc || _missing=1
+if command -v rustup >/dev/null 2>&1; then
+  for _target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
+    require_target "$_target" || _missing=1
+  done
+fi
+if command -v perl >/dev/null 2>&1; then
+  for _module in FFI::Platypus Test2::V0; do
+    perl -M"$_module" -e1 >/dev/null 2>&1 || { missing_tool "$_module" || :; _missing=1; }
+  done
+fi
+if command -v python3 >/dev/null 2>&1; then
+  for _module in pytest yaml pip venv; do
+    python3 -c "import $_module" >/dev/null 2>&1 || { missing_tool "$_module" || :; _missing=1; }
+  done
+fi
+if command -v Rscript >/dev/null 2>&1; then
+  for _module in testthat codetools; do
+    Rscript -e "quit(status = if (requireNamespace(\"$_module\", quietly = TRUE)) 0 else 1)" \
+      >/dev/null 2>&1 || { missing_tool "$_module" || :; _missing=1; }
+  done
+fi
+if command -v php >/dev/null 2>&1; then
+  php -r 'exit(extension_loaded("ffi") ? 0 : 1);' >/dev/null 2>&1 || { missing_tool 'PHP ffi' || :; _missing=1; }
+fi
+if command -v cargo >/dev/null 2>&1; then
+  cargo fmt --version >/dev/null 2>&1 || { missing_tool rustfmt || :; _missing=1; }
+  cargo clippy --version >/dev/null 2>&1 || { missing_tool clippy || :; _missing=1; }
+fi
+[ "$_missing" -eq 0 ] || exit 1
+unset _missing _target _module
+export RICEMATH_REPO_TESTS=1
 
+# A review names the base commit of the change: the steps of the languages that the change does not
+# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
+if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
+  mkdir -p target
+  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
+    SCOPED=$(cat target/gate-scoped.sh)
+    if env -u SKYBUILD_REVIEW_BASE bash -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
+    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
+  fi
+  unset SKYBUILD_REVIEW_BASE
+fi
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
@@ -395,7 +432,8 @@ step "crates.io package: tests run from the unpacked package (no python3, node o
   mkdir -p "$_pkg_bin"
   for _tool in cargo rustc cc gcc ld as ar; do
     _tool_path=$(command -v "$_tool" 2>/dev/null || true)
-    [ -n "$_tool_path" ] && ln -s "$_tool_path" "$_pkg_bin/$_tool"
+    [ -n "$_tool_path" ] || missing_tool "$_tool"
+    ln -s "$_tool_path" "$_pkg_bin/$_tool"
   done
   mkdir -p "$_pkg_root/target/package-test"
   cd "$_pkg_dir"
@@ -433,7 +471,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "No input: no C files"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -446,14 +484,14 @@ fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then
-  echo "SKIPPED: no JavaScript files"
+  echo "No input: no JavaScript files"
 else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then
   tsc -p tools/lint/tsconfig.lint.json
 else
-  echo "SKIPPED: no wasm/js JavaScript files for TypeScript checking"
+  echo "No input: no wasm/js JavaScript files for TypeScript checking"
 fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
@@ -471,15 +509,10 @@ cargo test --offline --locked $J --features simd --test batch
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 
 step "ARM64 NEON kernels (clippy, and the batch tests under qemu-aarch64)"
-if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1 \
-  && [ -d "$(rustc --print target-libdir --target aarch64-unknown-linux-gnu 2>/dev/null)" ]; then
-  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
-  cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch \
-    --config 'target.aarch64-unknown-linux-gnu.linker="aarch64-linux-gnu-gcc"' \
-    --config 'target.aarch64-unknown-linux-gnu.runner="qemu-aarch64 -L /usr/aarch64-linux-gnu"'
-else
-  echo "SKIPPED: ARM64 step needs qemu-aarch64, aarch64-linux-gnu-gcc and the aarch64-unknown-linux-gnu target"
-fi
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch \
+  --config 'target.aarch64-unknown-linux-gnu.linker="aarch64-linux-gnu-gcc"' \
+  --config 'target.aarch64-unknown-linux-gnu.runner="qemu-aarch64 -L /usr/aarch64-linux-gnu"'
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -754,7 +787,7 @@ ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 
 step "Python: public names have complete types (pyright --verifytypes, 100 percent)"
-command -v pyright >/dev/null 2>&1 || fail "pyright is not installed: the Python type-completeness step cannot run"
+require_tool pyright
 verify_out=$(PYTHONPATH=python pyright --verifytypes pyrmathviewfactor --ignoreexternal 2>&1) ||
   { printf '%s\n' "$verify_out"; fail "pyright --verifytypes reports errors in the public Python types"; }
 printf '%s\n' "$verify_out" | grep -q '^Type completeness score: 100%$' ||
@@ -917,7 +950,7 @@ grep -q 'skipped: C library not found: set RICEMATH_VIEWFACTOR_LIB' "$perl_unpac
 step "R: build and install r/ into a temporary library, then testthat"
 require_tool Rscript
 require_tool R
-Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0 else 1)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0 else 1)' >/dev/null 2>&1 || missing_tool testthat
 cargo build --offline --locked $J --release -p ricemath-viewfactor-capi
 r_build=$(mktemp -d)
 r_lib=$(mktemp -d)
@@ -954,7 +987,7 @@ step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 else
-  echo "SKIPPED: excel/tools/addin.mjs is not present"
+  echo "No input: excel/tools/addin.mjs is not present"
 fi
 step "Excel: generated _U table and XLL list, plain pages first"
 node tools/gen_excel_uncertain.mjs --check
@@ -1001,7 +1034,7 @@ step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
 else
-  echo "SKIPPED: excel/manifest.xml is not present"
+  echo "No input: excel/manifest.xml is not present"
 fi
 step "Excel: custom functions under Node over the wasm module"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-viewfactor-wasm
@@ -1014,7 +1047,7 @@ step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs build target/excel/dist
 else
-  echo "SKIPPED: excel/tools/addin.mjs is not present"
+  echo "No input: excel/tools/addin.mjs is not present"
 fi
 printf 'Excel steps: %s seconds\n' "$((SECONDS - excel_start))"
 XLL_CC=x86_64-w64-mingw32-gcc
