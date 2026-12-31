@@ -152,6 +152,12 @@ Many tasks run side by side, and two tasks never write the same file. The folder
 Never commit a joined file and never change a `_frame` file: write your own part. WRITER is the name of your module or language;
 a later task for the same module uses the last part of its own task name. A part that says the same key as the frame replaces it.
 
+`tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
+`python3 -I tools/check_language_functions.py --write`. After a merge conflict in
+`tools/language_gaps.txt` or in this folder: take the version of the base (when the base does not
+have the file, `git rm` it), then run the same command. Never join both sides: this brings back
+lines of finished functions.
+
 | For | Your file |
 |---|---|
 | a source that was read | `PROVENANCE.d/WRITER.KEY.md` (one table row) and `docs/bibliography/works.d/WRITER.KEY.toml` |
