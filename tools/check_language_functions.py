@@ -219,23 +219,23 @@ def gap_self_test() -> None:
         legacy = path.with_suffix(".txt")
         legacy.write_text("alpha: go\n", encoding="utf-8")
         for action in (lambda: read_gaps(path), lambda: write_gaps(path, pairs, [])):
+            diagnostic = ""
             try:
                 action()
             except ValueError as error:
-                assert "git rm tools/language_gaps.txt" in str(error)
-                assert "python3 -I tools/check_language_functions.py --write" in str(error)
-            else:
-                raise AssertionError("legacy gap file was accepted")
+                diagnostic = str(error)
+            assert "git rm tools/language_gaps.txt" in diagnostic
+            assert "python3 -I tools/check_language_functions.py --write" in diagnostic
 
 
 def gap_error_test(path: Path, message: str) -> None:
     """Given invalid gap data, require a diagnostic instead of silently dropping it."""
+    diagnostic = ""
     try:
         read_gaps(path)
     except ValueError as error:
-        assert message in str(error)
-    else:
-        raise AssertionError(f"invalid gap data accepted: {message}")
+        diagnostic = str(error)
+    assert message in diagnostic
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
