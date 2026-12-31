@@ -69,28 +69,6 @@ pub fn shielded_plates_exchange_ratio(
     super::shielded_plates_exchange(number::real(e1, "e1")?, number::real(e2, "e2")?, number::real(e_shield, "e_shield")?, shields)
 }
 
-/// [`gray_enclosure_heat_flows`](super::gray_enclosure_heat_flows) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn gray_enclosure_heat_flows_ratio(
-    n: usize,
-    f: &[impl ExactNumber],
-    area: &[impl ExactNumber],
-    emissivity: &[impl ExactNumber],
-    eb: &[impl ExactNumber],
-    work: &mut [f64],
-    q: &mut [f64],
-    work_f64: &mut [f64],
-) -> Result<(), Error> {
-    let (f_f64, work_f64) = number::fill(f, work_f64, "f")?;
-    let (area_f64, work_f64) = number::fill(area, work_f64, "area")?;
-    let (emissivity_f64, work_f64) = number::fill(emissivity, work_f64, "emissivity")?;
-    let (eb_f64, _work_f64) = number::fill(eb, work_f64, "eb")?;
-    super::gray_enclosure_heat_flows(n, f_f64, area_f64, emissivity_f64, eb_f64, work, q)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -126,14 +104,5 @@ mod tests {
         assert_eq!(shielded_plates_exchange_ratio((1, 2), (1, 2), (1, 2), 2), super::super::shielded_plates_exchange(0.5, 0.5, 0.5, 2));
         let big = shielded_plates_exchange_ratio(9_007_199_254_740_993_i64, (1, 2), (1, 2), 2);
         assert_eq!(big.err(), Some(number::refused("e1")));
-    }
-
-    #[test]
-    fn gray_enclosure_heat_flows_forms() {
-        let (mut work_f64, mut work_f32) = ([0.0; 2], [0.0; 2]);
-        let (mut q_f64, mut q_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(gray_enclosure_heat_flows_ratio(1, &[1_i64], &[1_i64], &[1_i64], &[10_i64], &mut work_f64, &mut q_f64, &mut [0.0; 64]), super::super::gray_enclosure_heat_flows(1, &[1.0], &[1.0], &[1.0], &[10.0], &mut work_f64, &mut q_f64));
-        let big = gray_enclosure_heat_flows_ratio(1, &[9_007_199_254_740_993_i64], &[1_i64], &[1_i64], &[10_i64], &mut work_f64, &mut q_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("f")));
     }
 }
