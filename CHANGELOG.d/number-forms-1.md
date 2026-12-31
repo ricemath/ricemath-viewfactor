@@ -1,1 +1,2 @@
 - Add f32, ratio and integer forms for the cones, cylinder, disk, element, offset rectangle, polygon, rectangle, relation, sphere, strip and tube modules.
+- Keep generated number forms out of the handwritten rustdoc section check; verify handwritten suffix names still require every section.

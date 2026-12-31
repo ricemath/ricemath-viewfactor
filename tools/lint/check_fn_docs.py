@@ -1,4 +1,4 @@
-"""Check that every public function in src/**/*.rs has its rustdoc sections.
+"""Check that every handwritten public function in src/**/*.rs has its rustdoc sections.
 
 Required: `# Usage`, `# Examples`, `# See also`, and `# Errors` when the function returns a
 Result. Prints `file:line: name: missing ...` and exits 1 when any is missing.
@@ -57,6 +57,9 @@ def main() -> int:
     """Scan src/ and report every public function with missing sections."""
     bad = 0
     for path in sorted(Path("src").rglob("*.rs")):
+        # Generated number forms inherit documentation from their plain functions.
+        if path.is_relative_to(Path("src/generated")):
+            continue
         for lineno, name, missing in check_text(path.read_text(encoding="utf-8")):
             print(f"{path}:{lineno}: {name}: missing # " + ", # ".join(missing))
             bad += 1
