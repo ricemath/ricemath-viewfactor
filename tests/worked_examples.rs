@@ -79,6 +79,11 @@ fn worked_examples_match_the_rust_results() {
         return;
     }
     let page = fs::read_to_string(folder.join("examples.md")).unwrap();
+    let readme = fs::read_to_string(root.join("README.md")).unwrap();
+    let page_link =
+        "https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/examples.md";
+    assert!(readme.contains(&format!("[worked examples]({page_link})")));
+    assert!(readme.find("## Install").unwrap() < readme.find(page_link).unwrap());
     let rust = code_blocks(&page, "rust");
     let python = code_blocks(&page, "python");
     let shown = code_blocks(&page, "text");
