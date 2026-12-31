@@ -51,7 +51,7 @@ ENDINGS = {
     "_f32": ("f32", "float32", "single", "f"),
 }
 BAD_REASON = re.compile(
-    r"\b(?:not written|to ?do|tbd|later|missing|not done|under construction)\b", re.IGNORECASE
+    r"not written|to ?do|tbd|\blater\b|missing|not done|under construction", re.IGNORECASE
 )
 Row = tuple[str, str, str]
 

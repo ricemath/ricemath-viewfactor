@@ -2,7 +2,8 @@
 
 Each language package gives you the same functions as the C header. If a language does not have a
 function, this page says why. A function that is only not written yet is not listed here: it is
-in `tools/language_gaps/LANGUAGE.txt`, and a later change writes it. The table also records functions provided under another name in a language.
+in `tools/language_gaps/LANGUAGE.txt`, and a later change writes it. The table also records
+functions provided under another name in a language.
 
 | language | function | reason |
 | --- | --- | --- |
