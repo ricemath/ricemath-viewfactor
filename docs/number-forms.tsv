@@ -1,0 +1,58 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	force_scalar_kernel	-	-	-	-	-			no real number
+batch	concentric_spheres_batch	yes	native	-	rounded	yes		&[1.0_f64, 1.0], &[2.0, 4.0], &mut out	uncertain: slice inputs are not measured numbers
+batch	reciprocity_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0], &[4.0], &mut out	uncertain: slice inputs are not measured numbers
+batch	two_surface_exchange_batch	yes	native	-	-	-			uncertain: slice inputs are not measured numbers; ratio and integer: output-buffer forms are not generated
+cones	cone_lateral_to_base	yes	native	yes	rounded	yes		0.5_f64	
+cones	cone_lateral_to_lateral	yes	native	yes	rounded	yes		0.5_f64	
+cones	frustum_end_to_lateral	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+cones	frustum_lateral_to_end	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+cones	frustum_lateral_to_lateral	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+cylinder_enclosure	cylinder_end_to_end	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+cylinder_enclosure	cylinder_end_to_side	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+cylinder_enclosure	cylinder_side_to_end	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+cylinder_enclosure	cylinder_side_to_self	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+cylinder_enclosure	coaxial_cylinders_outer_to_inner	yes	native	yes	rounded	yes		1.0_f64, 2.0, 1.0	
+cylinder_enclosure	coaxial_cylinders_inner_to_outer	yes	native	yes	rounded	yes		1.0_f64, 2.0, 1.0	
+cylinder_enclosure	coaxial_cylinders_outer_to_self	yes	native	yes	rounded	yes		1.0_f64, 2.0, 1.0	
+cylinder_enclosure	coaxial_cylinders_outer_to_end	yes	native	yes	rounded	yes		1.0_f64, 2.0, 1.0	
+disk_pairs	coaxial_disks	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+disk_pairs	disk_to_coaxial_annulus	yes	native	yes	rounded	yes		1.0_f64, 0.0, 1.0, 1.0	
+disk_pairs	annulus_to_coaxial_disk	yes	native	yes	rounded	yes		0.5_f64, 1.0, 2.0, 1.0	
+disk_pairs	annulus_to_coaxial_annulus	yes	native	yes	rounded	yes		0.5_f64, 1.0, 0.5, 1.0, 1.0	
+element_views	element_to_parallel_rectangle	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+element_views	element_to_perpendicular_rectangle	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+element_views	element_to_coaxial_disk	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+element_views	element_to_sphere	yes	native	yes	rounded	yes		1.0_f64, 2.0	
+element_views	element_to_parallel_rectangle_offset	yes	native	yes	rounded	yes		-1.0_f64, 1.0, -1.0, 1.0, 1.0	
+element_views	element_to_perpendicular_rectangle_offset	yes	native	yes	rounded	yes		1.0_f64, -1.0, 1.0, 0.0, 1.0	
+element_views	element_to_parallel_disk_offset	yes	native	yes	rounded	yes		1.0_f64, 1.0, 0.0	
+element_views	element_to_parallel_annulus_offset	yes	native	yes	rounded	yes		0.5_f64, 1.0, 1.0, 0.0	
+offset_rectangles	parallel_rectangles_offset	yes	native	yes	rounded	yes		Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 }, Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 }, 1.0	
+offset_rectangles	perpendicular_rectangles_offset	yes	native	yes	-	-		Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 }, Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 }	ratio and integer: the arguments are Rect structs, not plain numbers
+polygon	polygon_work_len	-	-	-	-	-			no real number
+polygon	polygon_view_factor	yes	native	-	-	-		&[[0.0_f64, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]], &[[0.0, 0.0, 1.0], [0.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 0.0, 1.0]], &mut [[0.0; 3]; 10], &PolygonOptions::<f64>::default()	uncertain, ratio and integer: the arguments are point lists and work buffers with options, not plain numbers
+rectangle_pairs	parallel_rectangles	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+rectangle_pairs	perpendicular_rectangles	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+relations	reciprocity	yes	native	yes	rounded	yes		1.0_f64, 1.0, 4.0	
+relations	summation_remainder	yes	native	-	rounded	yes		&[0.5_f64, 0.25]	uncertain: the argument is a slice, not a plain number
+relations	two_surface_exchange	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 2.0, 0.5	
+relations	reradiating_exchange	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0, 0.5	
+relations	shielded_plates_exchange	yes	native	yes	rounded	yes		0.5_f64, 0.5, 0.5, 2	
+relations	gray_enclosure_heat_flows	yes	-	-	-	-		1, &[1.0_f64], &[1.0], &[1.0], &[10.0], &mut [0.0; 2], &mut [0.0; 1]	f32, ratio and integer: the generated forms of a function with output buffers do not compile clean; uncertain: the arguments are slices
+sphere_views	sphere_to_coaxial_disk	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+sphere_views	sphere_to_rectangle_corner	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+sphere_views	concentric_spheres	yes	native	yes	rounded	yes		1.0_f64, 2.0	
+sphere_views	sphere_to_parallel_rectangle_offset	yes	native	yes	rounded	yes		-1., 1., -1., 1., 1.	
+sphere_views	sphere_to_coaxial_annulus	yes	native	yes	rounded	yes		1., 2., 1.	
+sphere_views	sphere_to_triangle	yes	native	-	-	-			uncertain, ratio and integer: the arguments are point arrays, not plain numbers
+strips_2d	crossed_strings	yes	native	yes	rounded	yes		2.0_f64, 1.0, 1.0	
+strips_2d	parallel_strips	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+strips_2d	strips_common_edge	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+strips_2d	parallel_strips_offset	yes	native	yes	rounded	yes		1.0_f64, 1.0, 0.0, 1.0	
+tubes_2d	parallel_cylinders	yes	native	yes	rounded	yes		1.0_f64, 2.0	
+tubes_2d	concentric_cylinders	yes	native	yes	rounded	yes		1.0_f64, 2.0	
+tubes_2d	plane_to_tube_row	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+tubes_2d	strip_to_cylinder	yes	native	yes	rounded	yes		1.0_f64, 0.0, 1.0, 2.0	
+tubes_2d	parallel_cylinders_unequal	yes	native	yes	rounded	yes		1.0_f64, 1.0, 4.0	
