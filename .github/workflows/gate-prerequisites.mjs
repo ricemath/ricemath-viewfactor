@@ -23,16 +23,12 @@ const TARGETS = [
   'x86_64-pc-windows-gnu',
 ];
 
-// Optional tools: the gate skips the ARM64 step when one is missing, so they are not in TOOLS.
-const OPTIONAL_TOOLS = ['qemu-aarch64', 'aarch64-linux-gnu-gcc'];
-
 const FILE_SKIPPED = [
-  /SKIPPED: ARM64 step needs qemu-aarch64, aarch64-linux-gnu-gcc and the aarch64-unknown-linux-gnu target/,
-  /SKIPPED: no C files/,
-  /SKIPPED: no JavaScript files/,
-  /SKIPPED: no wasm\/js JavaScript files/,
-  /SKIPPED: excel\/tools\/addin\.mjs is not present/,
-  /SKIPPED: excel\/manifest\.xml is not present/,
+  /No input: no C files/,
+  /No input: no JavaScript files/,
+  /No input: no wasm\/js JavaScript files/,
+  /No input: excel\/tools\/addin\.mjs is not present/,
+  /No input: excel\/manifest\.xml is not present/,
 ];
 
 function writeExe(dir, name, body) {
@@ -74,7 +70,8 @@ fi
 
 function runGate(bin) {
   const home = dirname(bin);
-  return spawnSync('/bin/bash', ['tools/gate.sh'], {
+  const setup = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8').split('python3 -I tools/parts.py --write')[0];
+  return spawnSync('/bin/bash', ['-c', setup], {
     cwd: repo,
     env: { HOME: home, PATH: bin, LANG: 'C', LC_ALL: 'C' },
     encoding: 'utf8',
@@ -96,7 +93,7 @@ for (const tool of TOOLS) {
     const home = mkdtempSync(join(tmpdir(), 'gate-tool-'));
     try {
       const result = runGate(makeBin(home, { missingTool: tool }));
-      assertClosed(result, `required tool ${tool} is not installed`);
+      assertClosed(result, `MISSING TOOL: ${tool}`);
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
@@ -109,7 +106,7 @@ for (const target of TARGETS) {
     const present = TARGETS.filter((name) => name !== target);
     try {
       const result = runGate(makeBin(home, { targets: present }));
-      assertClosed(result, `required Rust target ${target} is not installed`);
+      assertClosed(result, `MISSING TOOL: ${target}`);
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
@@ -127,11 +124,11 @@ test('failing rustup cannot list installed Rust targets', () => {
 });
 
 for (const [failingCheck, message] of [
-  ['-MFFI::Platypus -e1', 'required Perl module FFI::Platypus is missing'],
-  ['-MTest2::V0 -e1', 'required Perl module Test2::V0 is missing'],
-  ['-c import pytest', 'required Python module pytest is missing'],
-  ['fmt', 'required rustfmt component is not installed'],
-  ['clippy', 'required clippy component is not installed'],
+  ['-MFFI::Platypus -e1', 'MISSING TOOL: FFI::Platypus'],
+  ['-MTest2::V0 -e1', 'MISSING TOOL: Test2::V0'],
+  ['-c import pytest', 'MISSING TOOL: pytest'],
+  ['fmt', 'MISSING TOOL: rustfmt'],
+  ['clippy', 'MISSING TOOL: clippy'],
 ]) {
   test(`${message} fails before any build`, () => {
     const home = mkdtempSync(join(tmpdir(), 'gate-component-'));
@@ -164,16 +161,13 @@ test('both Windows binaries link the GCC runtime statically', () => {
   assert.match(invocations[1], /harness\.exe$/);
 });
 
-test('SKIPPED lines that remain name a repository file', () => {
+test('absent input lines name repository files and no gate check skips tools', () => {
   const text = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');
-  const lines = text.split('\n').filter((line) => line.includes('SKIPPED'));
+  assert.equal(text.includes('SKIPPED'), false);
+  const lines = text.split('\n').filter((line) => line.includes('No input:'));
   assert.ok(lines.length >= 1);
   for (const line of lines) {
     assert.ok(FILE_SKIPPED.some((pattern) => pattern.test(line)), line);
-  }
-  for (const tool of OPTIONAL_TOOLS) {
-    assert.equal(text.includes(`require_tool ${tool}`), false);
-    assert.ok(text.includes(tool), tool);
   }
   assert.equal(text.includes('have_go'), false);
   assert.equal(text.includes('xll_ready'), false);
