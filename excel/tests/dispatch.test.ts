@@ -82,7 +82,7 @@ assert.ok(policy, "Excel lint exception checker must be present");
 
 await test("Given missing lint dependencies, when gate checks run, then the gate fails", (): void => {
   const section = gate.slice(
-    gate.indexOf('step "Excel: tsc'),
+    gate.indexOf('step "Excel: eslint'),
     gate.indexOf('step "Excel: manifest'),
   );
   const result = spawnSync(
@@ -91,7 +91,7 @@ await test("Given missing lint dependencies, when gate checks run, then the gate
       "-c",
       `set -eu
 step() { :; }
-tsc() { :; }
+
 fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
 JS_TOOLS=/nonexistent
 ${section}
@@ -101,7 +101,7 @@ printf '\\nGATE GREEN\\n'
     { encoding: "utf8" },
   );
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stderr, /gate: ERROR: required Node module @types\/node is missing/);
+  assert.match(result.stderr, /gate: ERROR: required Node module typescript-eslint is missing/);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
 });
 
