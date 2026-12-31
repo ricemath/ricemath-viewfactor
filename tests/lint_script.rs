@@ -55,6 +55,10 @@ fn setup(name: &str) -> Option<Setup> {
             Some(path) => symlink(path, bin.join(tool)).unwrap(),
             None if tool == "test" => {}
             None => {
+                assert!(
+                    std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                    "MISSING TOOL: {tool}"
+                );
                 eprintln!("lint_script: tool {tool} is absent; test skipped");
                 return None;
             }

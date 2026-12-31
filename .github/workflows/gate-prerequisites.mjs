@@ -10,7 +10,17 @@ import { fileURLToPath } from 'node:url';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const TOOLS = ['aarch64-linux-gnu-gcc', 'ar', 'as', 'awk', 'basename', 'bash', 'c++', 'cargo', 'cat', 'cc', 'clang-tidy', 'cmp', 'cobc', 'cp', 'cppcheck', 'cut', 'diff', 'dirname', 'dotnet', 'env', 'eslint', 'find', 'fpm', 'g++', 'gcc', 'gfortran', 'git', 'gnatcheck', 'gnatformat', 'gnatprove', 'go', 'gofmt', 'gofumpt', 'goimports', 'golangci-lint', 'gprbuild', 'gprls', 'grep', 'head', 'jar', 'java', 'javac', 'javadoc', 'kotlinc', 'ld', 'ln', 'make', 'maturin', 'mh_lint', 'mh_metric', 'mh_style', 'mkdir', 'mkoctfile', 'mktemp', 'nm', 'nice', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'php', 'pkg-config', 'podchecker', 'prettier', 'prove', 'pyright', 'python3', 'qemu-aarch64', 'R', 'Rscript', 'readlink', 'rm', 'ruff', 'rustc', 'rustfmt', 'rustup', 'sed', 'sh', 'sort', 'staticcheck', 'swift', 'tail', 'tar', 'tee', 'timeout', 'touch', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
+const TOOLS = [
+  'aarch64-linux-gnu-gcc', 'ar', 'as', 'awk', 'basename', 'bash', 'c++', 'cargo', 'cat', 'cc',
+  'clang-tidy', 'cmp', 'cobc', 'cp', 'cppcheck', 'cut', 'diff', 'dirname', 'dotnet', 'env', 'eslint',
+  'find', 'fpm', 'g++', 'gcc', 'gfortran', 'git', 'gnatcheck', 'gnatformat', 'gnatprove', 'go', 'gofmt',
+  'gofumpt', 'goimports', 'golangci-lint', 'gprbuild', 'gprls', 'grep', 'head', 'jar', 'java', 'javac',
+  'javadoc', 'kotlinc', 'ld', 'ln', 'make', 'maturin', 'mh_lint', 'mh_metric', 'mh_style', 'mkdir',
+  'mkoctfile', 'mktemp', 'nm', 'nice', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'php',
+  'pkg-config', 'podchecker', 'prettier', 'prove', 'pyright', 'python3', 'qemu-aarch64', 'R', 'Rscript',
+  'readelf', 'readlink', 'rm', 'ruff', 'rustc', 'rustfmt', 'rustup', 'sed', 'sh', 'sort', 'staticcheck',
+  'swift', 'tail', 'tar', 'tee', 'timeout', 'touch', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
+];
 
 const TARGETS = [
   'aarch64-unknown-linux-gnu',
@@ -19,7 +29,7 @@ const TARGETS = [
   'x86_64-pc-windows-gnu',
 ];
 
-const FILE_SKIPPED = [
+const ABSENT_INPUT = [
   /No input: no C files/,
   /No input: no JavaScript files/,
   /No input: no wasm\/js JavaScript files/,
@@ -212,7 +222,7 @@ test('absent input lines name repository files and no gate check skips tools', (
   const lines = text.split('\n').filter((line) => line.includes('No input:'));
   assert.ok(lines.length >= 1);
   for (const line of lines) {
-    assert.ok(FILE_SKIPPED.some((pattern) => pattern.test(line)), line);
+    assert.ok(ABSENT_INPUT.some((pattern) => pattern.test(line)), line);
   }
   assert.equal(text.includes('have_go'), false);
   assert.equal(text.includes('xll_ready'), false);

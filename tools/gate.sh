@@ -68,7 +68,7 @@ require_tools \
   gnatformat gnatprove go gofmt gofumpt goimports golangci-lint gprbuild gprls grep head \
   jar java javac javadoc kotlinc ld ln make maturin mh_lint mh_metric mh_style mkdir \
   mkoctfile mktemp nm nice node octave perl perlcritic perltidy php pkg-config podchecker \
-  prettier prove pyright python3 qemu-aarch64 R Rscript readlink rm ruff rustc rustfmt \
+  prettier prove pyright python3 qemu-aarch64 R Rscript readelf readlink rm ruff rustc rustfmt \
   rustup sed sh sort staticcheck swift tail tar tee timeout touch tsc wine \
   x86_64-w64-mingw32-gcc || _missing=1
 if command -v rustup >/dev/null 2>&1; then

@@ -225,6 +225,10 @@ fn step_script(workflow: &str, step_name: &str) -> String {
 
 fn run_tag_check(script: &str, tag: &str) -> Option<bool> {
     if Command::new("bash").arg("--version").output().is_err() {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: bash"
+        );
         eprintln!("skipped: bash is not installed");
         return None;
     }
