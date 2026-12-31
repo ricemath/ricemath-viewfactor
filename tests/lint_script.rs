@@ -165,11 +165,7 @@ fn missing_tool_is_an_error() {
     let Some(s) = setup("missing") else { return };
     let out = run(&s, &["cobol"]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out));
-    assert!(
-        text(&out).contains("MISSING TOOL: cobc"),
-        "{}",
-        text(&out)
-    );
+    assert!(text(&out).contains("MISSING TOOL: cobc"), "{}", text(&out));
 }
 
 #[test]
