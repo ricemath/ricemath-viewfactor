@@ -8,12 +8,12 @@ const SHORT_NAME: &str = "libricemath_viewfactor_capi.so";
 fn built_library() -> Option<PathBuf> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let target = std::env::var_os("CARGO_TARGET_DIR").map_or(root.join("target"), PathBuf::from);
-    let triple = env!("TARGET");
+    let triple = env!("CARGO_TEST_TARGET");
     ["release", "debug"]
         .iter()
         .flat_map(|profile| {
             let mut paths = Vec::with_capacity(2);
-            paths.push(target.join(triple).join(profile).join(SHORT_NAME));
+            paths.push(target.join(&triple).join(profile).join(SHORT_NAME));
             paths.push(target.join(profile).join(SHORT_NAME));
             paths
         })
@@ -25,7 +25,7 @@ fn may_skip_missing_library() -> bool {
     if cfg!(target_env = "musl") {
         return true;
     }
-    option_env!("HOST") != option_env!("TARGET")
+    env!("CARGO_TEST_HOST") != env!("CARGO_TEST_TARGET")
 }
 
 fn library_or_skip() -> Option<PathBuf> {
