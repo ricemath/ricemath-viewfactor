@@ -13,6 +13,7 @@ import sys
 from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
@@ -153,8 +154,61 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
     path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
 
 
+def gap_self_test() -> None:
+    """Given gap lists, check independent writes, strict reads and monotone updates."""
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "tools/language_gaps"
+        pairs = {("python", "alpha"), ("go", "alpha"), ("go", "zeta")}
+        write_gaps(path, pairs, [])
+        assert read_gaps(path) == pairs
+        assert {p.name for p in path.iterdir()} == {"python.txt", "go.txt"}
+        other = path / "go.txt"
+        before, stamp = other.read_bytes(), other.stat().st_mtime_ns
+        lost = pairs - {("python", "alpha")}
+        assert check(lost, [], pairs) == ["python: alpha is there: run --write"]
+        write_gaps(path, lost | {("python", "new")}, [])
+        assert not (path / "python.txt").exists()
+        assert other.read_bytes() == before
+        assert other.stat().st_mtime_ns == stamp
+        assert read_gaps(path) == lost
+        assert check(lost | {("python", "new")}, [], read_gaps(path)) == [
+            "python: new is absent"
+        ]
+        write_gaps(path, lost, [("go", "alpha", "unsupported type")])
+        assert read_gaps(path) == {("go", "zeta")}
+        write_gaps(path, set(), [])
+        assert not list(path.iterdir())
+        write_gaps(path, pairs, [])
+        assert not list(path.iterdir())
+        bad = path / "unknown.txt"
+        bad.write_text("alpha\n", encoding="utf-8")
+        gap_error_test(path, "unknown.txt")
+        bad.unlink()
+        legacy = path.with_suffix(".txt")
+        legacy.write_text("alpha: go\n", encoding="utf-8")
+        for action in (lambda: read_gaps(path), lambda: write_gaps(path, pairs, [])):
+            try:
+                action()
+            except ValueError as error:
+                assert "git rm tools/language_gaps.txt" in str(error)
+                assert "python3 -I tools/check_language_functions.py --write" in str(error)
+            else:
+                raise AssertionError("legacy gap file was accepted")
+
+
+def gap_error_test(path: Path, message: str) -> None:
+    """Given invalid gap data, require a diagnostic instead of silently dropping it."""
+    try:
+        read_gaps(path)
+    except ValueError as error:
+        assert message in str(error)
+    else:
+        raise AssertionError(f"invalid gap data accepted: {message}")
+
+
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     """Take one function away from each language; the check must name it."""
+    gap_self_test()
     out = []
     for language, there in have.items():
         name = next((n for n in all_names if spellings(n) & there), None)
