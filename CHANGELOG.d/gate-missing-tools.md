@@ -1,0 +1,1 @@
+- Fail the gate before builds with all missing tools named; require cross-target, Ada and language checks instead of skipping them.

@@ -88,6 +88,10 @@ fn generated_files_match_the_generator() {
 #[test]
 fn r_scenarios_pass() {
     if !has_r() {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: R or Rscript"
+        );
         eprintln!("R is not installed: the R scenarios are skipped");
         return;
     }
