@@ -262,7 +262,7 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     # COBOL names can contain LATERAL; this is a name, not a deferred implementation.
     lost = {("cobol", "cone_lateral_to_base_u")}
     alias = ("cobol", "cone_lateral_to_base_u", "the name is CONE-LATERAL-TO-BASE-U")
-    assert check(lost, [alias], set()) == []
+    assert not check(lost, [alias], set())
     for reason in ("later", "not written", "to do", "todo", "tbd", "missing",
                    "not done", "under construction"):
         row = ("cobol", "cone_lateral_to_base_u", reason)
