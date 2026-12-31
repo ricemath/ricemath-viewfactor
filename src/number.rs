@@ -224,6 +224,12 @@ mod tests {
     }
 
     #[test]
+    fn a_pair_and_a_fraction_are_equal() {
+        assert_eq!((1, 3).to_fraction(), Fraction::new(1, 3));
+        assert_eq!((1, 0).to_fraction(), None);
+    }
+
+    #[test]
     fn lists_and_single_precision() {
         let mut work = [0.0; 3];
         let (list, rest) = widen(&[0.5, 0.25], &mut work).unwrap();
