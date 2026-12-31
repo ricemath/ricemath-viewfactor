@@ -993,6 +993,8 @@ CHECK
 if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
   fail "required Node module typescript-eslint is missing"
 fi
+require_tool eslint
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 require_tool prettier
 prettier --config excel/package.json --check excel
 step "Excel: manifest check"

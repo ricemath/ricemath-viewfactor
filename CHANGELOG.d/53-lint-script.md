@@ -1,3 +1,5 @@
 ## Lint script for the other languages (unreleased)
 
 The new script `tools/lint.sh` lints the languages other than Rust and Python in one run. With no argument it takes only the languages that the branch changed; the gate runs it with `--all`. A missing tool is an error.
+
+- Restore the direct Excel strict ESLint gate check and test that a finding stops the step before formatting.
