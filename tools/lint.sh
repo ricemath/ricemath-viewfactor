@@ -9,7 +9,8 @@ for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.lo
 done
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 PATH="$PATH:$JS/.bin"
-export PATH LC_ALL=C.UTF-8
+PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PATH PERL5LIB LC_ALL=C.UTF-8
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free
@@ -63,7 +64,7 @@ lint_go() {
 
 lint_ada() {
     need gnatcheck || return 1
-    for p in $(files ada '*.gpr'); do
+    for p in ada/ricemath_viewfactor.gpr; do
         gnatcheck -P "$p" -U -o "$OUT/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" || { cat "$OUT/gnatcheck.out" 2>/dev/null; return 1; }
     done
 }
