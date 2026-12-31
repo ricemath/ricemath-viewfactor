@@ -1,0 +1,1 @@
+- Add a generator and gate check for the f32 and ratio forms of public functions.
