@@ -580,3 +580,8 @@ uncertain_fn! {
     sphere_to_coaxial_annulus_u, sphere_to_coaxial_annulus_propagate, 3,
     sphere_to_coaxial_annulus, grad_sphere_to_coaxial_annulus, limits_sphere_to_coaxial_annulus, [r_inner, r_outer, h]
 }
+
+#[rustfmt::skip]
+#[path = "generated/sphere_views.rs"]
+mod forms;
+pub use forms::*;

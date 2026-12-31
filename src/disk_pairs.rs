@@ -493,3 +493,8 @@ uncertain_fn! {
     annulus_to_coaxial_annulus, grad_annulus_annulus, limits_annulus_annulus,
     [r1_inner, r1_outer, r2_inner, r2_outer, h]
 }
+
+#[rustfmt::skip]
+#[path = "generated/disk_pairs.rs"]
+mod forms;
+pub use forms::*;
