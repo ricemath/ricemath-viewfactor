@@ -1592,8 +1592,7 @@ These notes are for people who work on the binding.
 
 ### Status
 
-`Math::RiceMath::Viewfactor` version 0.1.2 is in `perl/`. It is not on CPAN.
-The distribution is licensed MIT OR Apache-2.0. Build and use a local checkout;
+`Math::RiceMath::Viewfactor` version 0.1.2 is in `perl/`. Install with `cpanm Math::RiceMath::Viewfactor`. If the registry does not have this version, build and use a local checkout;
 the distribution tarball contains Perl sources and requires a separately built C library.
 
 ### Why this route
