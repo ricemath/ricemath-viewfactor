@@ -7,11 +7,11 @@ use std::process::Command;
 #[test]
 fn documentation_reader_skips_only_generated_sources() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !root.join("tools").is_dir() {
-        eprintln!("skipped: tools/ is not in this package");
+    let script = root.join("tools/lint/check_fn_docs.py");
+    if !script.is_file() {
+        eprintln!("skipped: tools/lint/check_fn_docs.py is not in this package");
         return;
     }
-    let script = root.join("tools/lint/check_fn_docs.py");
     let dir = std::env::temp_dir().join(format!(
         "viewfactor-number-form-docs-{}",
         std::process::id()
