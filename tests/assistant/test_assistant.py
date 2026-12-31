@@ -6,13 +6,12 @@ import json
 import runpy
 from pathlib import Path
 
-import pyrmathviewfactor as vf
-
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def main() -> None:
     """Given metadata and package, when checked, then coverage, examples and search agree."""
+    vf = importlib.import_module("pyrmathviewfactor")
     checker = runpy.run_path(str(ROOT / "tools/check_assistant.py"))
     data = json.loads((ROOT / checker["DATA"]).read_text(encoding="utf-8"))
     questions = [
