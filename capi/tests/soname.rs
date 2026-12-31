@@ -8,10 +8,33 @@ const SHORT_NAME: &str = "libricemath_viewfactor_capi.so";
 fn built_library() -> Option<PathBuf> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let target = std::env::var_os("CARGO_TARGET_DIR").map_or(root.join("target"), PathBuf::from);
+    let triple = env!("TARGET");
     ["release", "debug"]
         .iter()
-        .map(|profile| target.join(profile).join(SHORT_NAME))
+        .flat_map(|profile| {
+            let mut paths = Vec::with_capacity(2);
+            paths.push(target.join(triple).join(profile).join(SHORT_NAME));
+            paths.push(target.join(profile).join(SHORT_NAME));
+            paths
+        })
+        .chain([root.join("release").join(SHORT_NAME)])
         .find(|path| path.is_file())
+}
+
+fn may_skip_missing_library() -> bool {
+    if cfg!(target_env = "musl") {
+        return true;
+    }
+    option_env!("HOST") != option_env!("TARGET")
+}
+
+fn library_or_skip() -> Option<PathBuf> {
+    let library = built_library();
+    if library.is_none() && may_skip_missing_library() {
+        eprintln!("shared library absent for musl or cross target; SONAME checks skipped");
+        return None;
+    }
+    library
 }
 
 fn needed_and_soname(file: &std::path::Path) -> String {
@@ -23,7 +46,10 @@ fn needed_and_soname(file: &std::path::Path) -> String {
 
 #[test]
 fn soname_is_the_short_name() {
-    let Some(library) = built_library() else {
+    let Some(library) = library_or_skip() else {
+        if may_skip_missing_library() {
+            return;
+        }
         panic!("build the library first: cargo build --release -p ricemath-viewfactor-capi");
     };
     let text = needed_and_soname(&library);
@@ -39,7 +65,10 @@ fn soname_is_the_short_name() {
 
 #[test]
 fn program_linked_by_full_path_needs_only_the_short_name() {
-    let Some(library) = built_library() else {
+    let Some(library) = library_or_skip() else {
+        if may_skip_missing_library() {
+            return;
+        }
         panic!("build the library first: cargo build --release -p ricemath-viewfactor-capi");
     };
     let dir = std::env::temp_dir().join(format!("soname-test-{}", std::process::id()));

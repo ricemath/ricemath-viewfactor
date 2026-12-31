@@ -151,6 +151,8 @@ jobs:
         run: |
           docker run --privileged --rm tonistiigi/binfmt --install all
           cargo install cross --locked
+      - name: Build the C library
+        run: cross build --release --locked --target ${{ matrix.target }} -p "$LIB_CAPI_PACKAGE"
       - run: cargo fetch --locked
       - name: Test the unpacked package
         env:
