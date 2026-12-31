@@ -15,6 +15,7 @@ internal static class Program
         string root = FindRoot();
         Run("coverage", () => Coverage(root));
         Run("replay", () => Replay(root));
+        Run("polygon", () => Polygon(root));
         Run("uncertain", () => Uncertain(root));
         Run("errors", Errors);
         Run("direct", Direct);
@@ -233,6 +234,27 @@ internal static class Program
         Ok(rows == 97, $"uncertain rows replayed: {rows}");
         string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
         Ok(readme.Contains(UncertainTests.ReadmeOutput().ReplaceLineEndings("\n"), StringComparison.Ordinal), "README output equals the example output:\n" + UncertainTests.ReadmeOutput());
+    }
+
+    // Given oracle polygons, when called through C#, then results meet the fixture bounds.
+    private static void Polygon(string root)
+    {
+        int rows = 0;
+        foreach (string line in File.ReadLines(Path.Combine(root, "tests", "fixtures", "polygon.tsv")))
+        {
+            if (!line.StartsWith("polygon_view_factor\t", StringComparison.Ordinal)) continue;
+            string[] fields = line.Split('\t');
+            double[] a = fields[3].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            double[] b = fields[4].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            double expected = double.Parse(fields[5], CultureInfo.InvariantCulture);
+            double tolerance = double.Parse(fields[2], CultureInfo.InvariantCulture);
+            double actual = ViewFactor.PolygonViewFactor(a, b, new double[3 * (a.Length + b.Length)], 1e-10, 1e-10, 20, 100000);
+            Ok(Math.Abs(actual - expected) <= tolerance, "polygon " + fields[1]);
+            rows++;
+        }
+        Ok(rows == 22, "polygon row count");
+        ViewFactorException error = Assert.Throws(() => ViewFactor.PolygonViewFactor(new double[2], new double[9], new double[1], 1e-10, 1e-10, 20, 100000));
+        Ok(error.Kind == ErrorKind.InvalidInput, "polygon malformed coordinates");
     }
 
     private static void Errors()
