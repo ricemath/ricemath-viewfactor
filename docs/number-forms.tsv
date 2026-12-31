@@ -1,9 +1,9 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch	batch_kernel	-	-	-	-	-			no real number
 batch	force_scalar_kernel	-	-	-	-	-			no real number
-batch	concentric_spheres_batch	yes	native	-	rounded	yes		&[1.0_f64, 1.0], &[2.0, 4.0], &mut [0.0; 2]	uncertain: slice inputs are not measured numbers; ratio and integer: output-buffer forms are not generated
-batch	reciprocity_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0], &[4.0], &mut [0.0; 1]	uncertain: slice inputs are not measured numbers; ratio and integer: output-buffer forms are not generated
-batch	two_surface_exchange_batch	yes	native	-	-	-			uncertain: slice inputs are not measured numbers; ratio and integer: output-buffer forms are not generated
+batch	concentric_spheres_batch	yes	-	-	-	-		&[1.0_f64, 1.0], &[2.0, 4.0], &mut [0.0; 2]	f32, ratio and integer: output-buffer forms are not generated; uncertain: slice inputs are not measured numbers
+batch	reciprocity_batch	yes	-	-	-	-		&[1.0_f64], &[1.0], &[4.0], &mut [0.0; 1]	f32, ratio and integer: output-buffer forms are not generated; uncertain: slice inputs are not measured numbers
+batch	two_surface_exchange_batch	yes	-	-	-	-			f32, ratio and integer: output-buffer forms are not generated; uncertain: slice inputs are not measured numbers
 cones	cone_lateral_to_base	yes	native	yes	rounded	yes		0.5_f64	
 cones	cone_lateral_to_lateral	yes	native	yes	rounded	yes		0.5_f64	
 cones	frustum_end_to_lateral	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
