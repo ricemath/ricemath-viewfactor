@@ -1,0 +1,2 @@
+# Lint standard v1 baseline part for src/number.rs.
+src/number.rs 1
