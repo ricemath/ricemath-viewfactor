@@ -283,7 +283,7 @@ Functions of the C library without a PHP method:
 
 ## Release notes
 
-No release yet.
+Install with `composer require ricemath/viewfactor`. If the registry does not have this version, build it from a copy of this repository using the steps above.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

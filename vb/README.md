@@ -552,7 +552,7 @@ The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath
 
 ## Release notes
 
-No release yet.
+Install with `dotnet add package RiceMath.Viewfactor`. If the registry does not have this version, build it from the source using the steps above.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
