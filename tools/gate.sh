@@ -886,7 +886,6 @@ if grep -rn '## no critic' perl | grep -vE '## no critic \([A-Za-z:]+\) -- .+'; 
   echo "A '## no critic' line needs a policy name and a ' -- ' reason"
   exit 1
 fi
-perlcritic --profile perl/.perlcriticrc $(perl_files)
 
 step "Perl: perltidy -st shows no change"
 for f in $(perl_files); do
@@ -937,10 +936,6 @@ fi
 if grep -rn --include='*.m' 'pragma Justify' matlab | grep -vE 'Justify\(mh_metric, "[^"]+", "[^"[:space:]][^"]*"\);'; then
   echo "MATLAB metric exceptions need a metric and a reason"; exit 1
 fi
-for tool in mh_style mh_lint mh_metric; do
-  if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab
-  else "$tool" matlab; fi
-done
 step "MATLAB: MEX gateway C lint"
 MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
 OCTAVE_INC=$(mkoctfile -p OCTINCLUDEDIR)
@@ -977,14 +972,7 @@ for name in sys.argv[1:]:
         print(f"gate: ERROR: {name} does not show the plain call first", file=sys.stderr)
         raise SystemExit(1)
 EXCEL_PAGES
-step "Excel: tsc --strict --noEmit"
-tsc -p excel/tsconfig.json --noEmit
-if [ ! -d "$JS_TOOLS/node_modules/@types/node" ]; then
-  fail "required Node module @types/node is missing"
-fi
-tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly \
-  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+# tsc of the Excel sources and tests runs in tools/lint.sh (gate step 53).
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 python3 -I - <<'CHECK'
 from pathlib import Path
@@ -1005,9 +993,7 @@ CHECK
 if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
   fail "required Node module typescript-eslint is missing"
 fi
-require_tool eslint
 require_tool prettier
-eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then

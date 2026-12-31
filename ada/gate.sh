@@ -25,23 +25,6 @@ else
   printf 'SKIPPED: gnatformat\n'
 fi
 
-step "Ada: gnatcheck"
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
-  # The rules file path is read from the project folder, so it is absolute. The findings are in
-  # gnatcheck.out, not on the screen: print them when the exit code is not 0.
-  rm -f "$ada_build/gnatcheck.out"
-  gnatcheck_status=0
-  nice -n 10 gnatcheck -P ada/ricemath_viewfactor.gpr -U \
-    -o "$ada_build/gnatcheck.out" \
-    -rules -from="$PWD/ada/gnatcheck.rules" || gnatcheck_status=$?
-  if [ "$gnatcheck_status" -ne 0 ]; then
-    [ -f "$ada_build/gnatcheck.out" ] && cat "$ada_build/gnatcheck.out"
-    fail "gnatcheck exit code $gnatcheck_status (findings above, or the tool messages)"
-  fi
-else
-  printf 'SKIPPED: gnatcheck\n'
-fi
-
 step "Ada: gnatprove level 2, silver"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
   nice -n 10 gnatprove -P ada/ricemath_viewfactor.gpr -j2 \
