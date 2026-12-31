@@ -173,7 +173,9 @@ fn missing_tool_is_an_error() {
 #[test]
 fn excel_uses_configured_javascript_tools() {
     // Given an older system ESLint, when Excel lint runs, then it uses the configured JS tools.
-    let Some(s) = setup("excel-tools") else { return };
+    let Some(s) = setup("excel-tools") else {
+        return;
+    };
     fs::create_dir_all(s.repo.join("excel")).unwrap();
     let js_bin = s.home.join("none/node_modules/.bin");
     fs::create_dir_all(&js_bin).unwrap();
