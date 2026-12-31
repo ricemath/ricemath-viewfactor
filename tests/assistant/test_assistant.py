@@ -5,14 +5,22 @@ import importlib.resources
 import json
 import runpy
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+class Record(NamedTuple):
+    """Exercise conversion of nested records to JSON objects."""
+
+    value: object
 
 
 def main() -> None:
     """Given metadata and package, when checked, then coverage, examples and search agree."""
     vf = importlib.import_module("pyrmathviewfactor")
     checker = runpy.run_path(str(ROOT / "tools/check_assistant.py"))
+    assert checker["simple"](Record([Record(1.0), None])) == {"value": [{"value": 1.0}, None]}
     data = json.loads((ROOT / checker["DATA"]).read_text(encoding="utf-8"))
     questions = [
         line.split("\t")
