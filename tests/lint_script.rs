@@ -233,7 +233,11 @@ fn ada_lint_uses_project_rules_and_temporary_report() {
     let Some(s) = setup("ada-rules") else { return };
     fs::create_dir_all(s.repo.join("ada")).unwrap();
     let checker = s.bin.join("gnatcheck");
-    fs::write(&checker, "#!/bin/sh\nprintf '%s\\n' \"$@\" > ada/check-arguments\n").unwrap();
+    fs::write(
+        &checker,
+        "#!/bin/sh\nprintf '%s\\n' \"$@\" > ada/check-arguments\n",
+    )
+    .unwrap();
     fs::set_permissions(&checker, fs::Permissions::from_mode(0o755)).unwrap();
     let out = run(&s, &["ada"]);
     assert!(out.status.success(), "{}", text(&out));
