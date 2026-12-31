@@ -35,7 +35,7 @@ fn correlation_validation_stays_exact() {
 #[test]
 fn variance_bits_keep_row_and_product_order() -> Result<(), UncertainError> {
     // Given linked inputs, the variance keeps the original i-then-j summation order.
-    let x = [1.0, 2.0, 1.5];
+    let x = [1.0_f64, 2.0, 1.5];
     let u = [0.001, 0.02, 0.3];
     for matrix in [
         [[1.0, -0.0, 0.0], [0.0, 1.0, 0.0], [-0.0, 0.0, 1.0]],
