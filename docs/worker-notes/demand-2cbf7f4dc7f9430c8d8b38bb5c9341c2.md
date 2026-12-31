@@ -1,0 +1,1 @@
+Plan: add tools/check_language_functions.py as given, gap list, docs page, gate.d step 52, changelog. Done; running exports/gate checks. Plain absent functions >15 (cobol 21 + 2), so they stay in the gap list.
