@@ -1,0 +1,1 @@
+- Add assistant descriptions for every plain Python function, natural-language search questions, executable examples, and matching metadata in Python wheels.
