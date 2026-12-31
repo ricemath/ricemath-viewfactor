@@ -21,8 +21,15 @@ def main() -> None:
     ]
     functions = checker["public"](vf)
     assert functions
+    assert data["library"] == "pyrmathviewfactor"
     assert not checker["check"](data, questions, functions)
     assert not checker["self_test"](data, questions, functions)
+    for entry in data["functions"]:
+        forms = [entry["function"] + suffix for suffix in checker["FORMS"]]
+        assert sorted(entry["forms"]) == sorted(n for n in forms if hasattr(vf, n))
+        arguments = copy.deepcopy(entry["example"]["arguments"])
+        checker["run"](functions[entry["function"]], entry)
+        assert arguments == entry["example"]["arguments"]
     for name in functions:
         lost = copy.deepcopy(data)
         lost["functions"] = [e for e in lost["functions"] if e["function"] != name]
