@@ -1,7 +1,7 @@
 //! Names the shared library so that a program finds it where it is installed, not in the build folder.
 use std::env;
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     // Given a Linux build, when the library is linked, then it has the SONAME lib<name>.so;
     // given a macOS build, then its install name is @rpath/lib<name>.dylib.
     let name = env::var("CARGO_PKG_NAME")

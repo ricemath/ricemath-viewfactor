@@ -1,7 +1,7 @@
 //! Linux only: the built shared library has the SONAME lib<name>.so, and a program linked with
 //! its full path needs only the short name. The gate builds the release library before the tests.
 #![cfg(target_os = "linux")]
-use std::{path::PathBuf, process::Command};
+use std::{io::Write, path::PathBuf, process::Command};
 
 const SHORT_NAME: &str = "libricemath_viewfactor_capi.so";
 
@@ -11,9 +11,9 @@ fn built_library() -> Option<PathBuf> {
     let triple = env!("CARGO_TEST_TARGET");
     [
         target.join("release").join(SHORT_NAME),
-        target.join(&triple).join("release").join(SHORT_NAME),
+        target.join(triple).join("release").join(SHORT_NAME),
         target.join("debug").join(SHORT_NAME),
-        target.join(&triple).join("debug").join(SHORT_NAME),
+        target.join(triple).join("debug").join(SHORT_NAME),
         root.join("release").join(SHORT_NAME),
     ]
     .into_iter()
@@ -30,7 +30,10 @@ fn may_skip_missing_library() -> bool {
 fn library_or_skip() -> Option<PathBuf> {
     let library = built_library();
     if library.is_none() && may_skip_missing_library() {
-        eprintln!("shared library absent for musl or cross target; SONAME checks skipped");
+        let _ = writeln!(
+            std::io::stdout(),
+            "shared library absent for musl or cross target; SONAME checks skipped"
+        );
         return None;
     }
     library
