@@ -336,7 +336,7 @@ def parse_header() -> tuple[list[str], dict[str, list[str]]]:
 
 def make_c(names: list[str], plain: dict[str, list[str]]) -> str:
     """Build the C source."""
-    out = [C_HEAD]
+    out = [C_HEAD, "SEXP rmvf_version(void)\n{\n    return Rf_mkString(rm_viewfactor_version());\n}\n\n"]
     for name, args in plain.items():
         params = ", ".join(f"SEXP {a}" for a in args)
         call = ", ".join(f'num({a}, "{a}")' for a in args)
@@ -354,6 +354,7 @@ def make_c(names: list[str], plain: dict[str, list[str]]) -> str:
                  else {"gray_enclosure_heat_flows": 5}.get(name, len(SPECIAL[name])))
         table.append((name, count))
     table.append(("propagate", 5))
+    table.append(("version", 0))
     entries = "".join(f'    {{"rmvf_{n}", (DL_FUNC)&rmvf_{n}, {c}}},\n' for n, c in table)
     out.append(
         "static const R_CallMethodDef call_methods[] = {\n"
@@ -561,13 +562,13 @@ def make_r(names: list[str], plain: dict[str, list[str]]) -> str:
         else:
             body = f"  .Call(C_rmvf_{name}, {sig})\n"
         out.append(wrapper(name, args, body))
-    return "".join(out).rstrip("\n") + "\n"
+    return "".join(out).rstrip("\n") + "\n\nversion <- function() {\n  .Call(C_rmvf_version)\n}\n"
 
 
 def make_rd(names: list[str], plain: dict[str, list[str]]) -> str:
     """Build the manual page."""
-    aliases = "".join(f"\\alias{{{n}}}\n" for n in names)
-    usage = "".join(f"{n}({', '.join(signature(n, plain))})\n" for n in names)
+    aliases = "\\alias{version}\n" + "".join(f"\\alias{{{n}}}\n" for n in names)
+    usage = "version()\n" + "".join(f"{n}({', '.join(signature(n, plain))})\n" for n in names)
     return (
         f"\\name{{{PKG}}}\n\\alias{{{PKG}}}\n{aliases}"
         "\\title{Radiation view factors}\n"
@@ -578,6 +579,7 @@ def make_rd(names: list[str], plain: dict[str, list[str]]) -> str:
         "gives an R error with the kind, the name of the input and the reason.\n}\n"
         f"\\usage{{\n{usage}}}\n"
         "\\value{\nA number (the view factor or the exchange). "
+        "\\code{version} gives the native library version as one string. "
         "\\code{gray_enclosure_heat_flows} gives a "
         "vector with one net heat flow for each wall.\n}\n"
         "\\examples{\nparallel_rectangles(2, 2, 1)\nconcentric_spheres(1, 2)\n}\n"
@@ -701,6 +703,8 @@ def make_readme(
         "numbers-with-an-uncertainty.md) shows the same example in each language.\n\n"),
         "## Functions\n\nEach function takes numbers and gives one number.\n\n",
     ]
+    parts.append("### version\n\n**Call:** `version()` (no arguments).\n\n"
+                 "**Result:** The version text of the native C library.\n\n")
     for name in names:
         info = blocks.get(name) or {
             "In plain words": (
@@ -743,7 +747,7 @@ def main() -> int:
         "R/viewfactor.R": make_r(names, plain),
         "R/uncertain.R": R_UNCERTAIN,
         "NAMESPACE": (f'useDynLib({PKG}, .registration = TRUE, .fixes = "C_")\n{exports}'
-                      "export(unavailable)\nS3method(print, viewfactor_result)\n"),
+                      "export(version)\nexport(unavailable)\nS3method(print, viewfactor_result)\n"),
         f"man/{PKG}.Rd": make_rd(names, plain),
         "README.md": make_readme(names, plain, pages),
         "example/quickstart.R": EXAMPLE,
