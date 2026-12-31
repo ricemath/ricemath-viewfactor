@@ -1,6 +1,21 @@
 //! Executable checks for the worked examples page.
 
+use core::{cell::RefCell, fmt::Write as _};
 use std::{fs, path::Path};
+
+thread_local! {
+    static OUTPUT: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+fn take_output() -> String {
+    OUTPUT.with(RefCell::take)
+}
+
+macro_rules! println {
+    ($($arg:tt)*) => {
+        OUTPUT.with(|out| writeln!(out.borrow_mut(), $($arg)*).unwrap())
+    };
+}
 
 fn code_blocks(markdown: &str, language: &str) -> Vec<String> {
     let mut blocks = Vec::new();
@@ -21,6 +36,40 @@ fn code_blocks(markdown: &str, language: &str) -> Vec<String> {
     blocks
 }
 
+// BEGIN GENERATED WORKED EXAMPLES: a verbatim copy of each Rust block
+
+fn example_0() -> String {
+    use ricemath_viewfactor::{parallel_rectangles, reciprocity, summation_remainder};
+
+    let f12 = parallel_rectangles(1.0_f64, 1.0, 1.0).unwrap();
+    let f21 = reciprocity(f12, 1.0, 1.0).unwrap();
+    let side = summation_remainder(&[f12]).unwrap() / 4.0;
+    println!("F12 = {f12:.6}");
+    println!("F21 = {f21:.6}");
+    println!("each side face = {side:.6}");
+    take_output()
+}
+
+fn example_1() -> String {
+    use ricemath_viewfactor::parallel_strips;
+
+    let factor = parallel_strips(1.0_f64, 1.0).unwrap();
+    println!("F12 = {factor:.6}");
+    take_output()
+}
+
+fn example_2() -> String {
+    use ricemath_viewfactor::{cylinder_end_to_end, cylinder_end_to_side};
+
+    let end = cylinder_end_to_end(1.0_f64, 1.0).unwrap();
+    let side = cylinder_end_to_side(1.0_f64, 1.0).unwrap();
+    println!("opposite end = {end:.6}");
+    println!("cylinder side = {side:.6}");
+    take_output()
+}
+
+// END GENERATED WORKED EXAMPLES
+
 #[test]
 fn worked_examples_match_the_rust_results() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -33,28 +82,18 @@ fn worked_examples_match_the_rust_results() {
     let rust = code_blocks(&page, "rust");
     let python = code_blocks(&page, "python");
     let shown = code_blocks(&page, "text");
-    assert_eq!(rust.len(), 3, "one Rust block for each example");
-    assert_eq!(python.len(), rust.len(), "one Python block for each example");
-    assert_eq!(shown.len(), rust.len(), "one output block for each example");
+    let runs: [fn() -> String; 3] = [example_0, example_1, example_2];
+    assert_eq!(rust.len(), runs.len(), "one Rust block for each example");
+    assert_eq!(python.len(), runs.len(), "one Python block for each example");
+    assert_eq!(shown.len(), runs.len(), "one output block for each example");
 
-    let outputs = [
-        {
-            use ricemath_viewfactor::{parallel_rectangles, reciprocity, summation_remainder};
-            let f12 = parallel_rectangles(1.0_f64, 1.0, 1.0).unwrap();
-            let f21 = reciprocity(f12, 1.0, 1.0).unwrap();
-            let side = summation_remainder(&[f12]).unwrap() / 4.0;
-            format!("F12 = {f12:.6}\nF21 = {f21:.6}\neach side face = {side:.6}\n")
-        },
-        {
-            let factor = ricemath_viewfactor::parallel_strips(1.0_f64, 1.0).unwrap();
-            format!("F12 = {factor:.6}\n")
-        },
-        {
-            use ricemath_viewfactor::{cylinder_end_to_end, cylinder_end_to_side};
-            let end = cylinder_end_to_end(1.0_f64, 1.0).unwrap();
-            let side = cylinder_end_to_side(1.0_f64, 1.0).unwrap();
-            format!("opposite end = {end:.6}\ncylinder side = {side:.6}\n")
-        },
-    ];
-    assert_eq!(shown, outputs, "printed results must match the Rust functions");
+    let tests = include_str!("worked_examples.rs");
+    for (i, ((program, expected), run)) in rust.iter().zip(&shown).zip(runs).enumerate() {
+        let indented: String = program
+            .lines()
+            .map(|line| if line.is_empty() { "\n".to_owned() } else { format!("    {line}\n") })
+            .collect();
+        assert!(tests.contains(&indented), "Rust block {i} must be copied verbatim");
+        assert_eq!(&run(), expected, "printed result of Rust block {i}");
+    }
 }
