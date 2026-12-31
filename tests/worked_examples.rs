@@ -23,7 +23,7 @@ fn code_blocks(markdown: &str, language: &str) -> Vec<String> {
     for line in markdown.lines() {
         if let Some(text) = current.as_mut() {
             if line == "```" {
-                blocks.push(std::mem::take(text));
+                blocks.push(core::mem::take(text));
                 current = None;
             } else {
                 text.push_str(line);
