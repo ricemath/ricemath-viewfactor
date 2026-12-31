@@ -46,7 +46,7 @@ await test("Given the document, when read, then required sections and all functi
   ])
     assert.ok(document.includes(`## ${section}\n`), section);
   assert.match(document, /Build and sideload/i);
-  assert.match(document, /Build the add-in from a checkout/i);
+  assert.match(document, /Choose the Office add-in or XLL for your Excel host/i);
   assert.doesNotMatch(document, /not\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)/i);
   assert.ok(!document.includes("TODO"));
   const metadata = JSON.parse(
