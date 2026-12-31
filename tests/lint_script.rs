@@ -226,3 +226,28 @@ fn excel_gate_stops_on_strict_eslint_findings() {
     assert!(text(&out).contains("fake eslint"), "{}", text(&out));
     assert!(!text(&out).contains("fake prettier"), "{}", text(&out));
 }
+
+#[test]
+fn ada_lint_uses_project_rules_and_temporary_report() {
+    // Given Ada, when the shared lint script runs, then GNATcheck uses the project and its rules.
+    let Some(s) = setup("ada-rules") else { return };
+    fs::create_dir_all(s.repo.join("ada")).unwrap();
+    let checker = s.bin.join("gnatcheck");
+    fs::write(&checker, "#!/bin/sh\nprintf '%s\\n' \"$@\" > ada/check-arguments\n").unwrap();
+    fs::set_permissions(&checker, fs::Permissions::from_mode(0o755)).unwrap();
+    let out = run(&s, &["ada"]);
+    assert!(out.status.success(), "{}", text(&out));
+    let args = fs::read_to_string(s.repo.join("ada/check-arguments")).unwrap();
+    let args: Vec<_> = args.lines().collect();
+    assert_eq!(args.first(), Some(&"-P"));
+    assert!(args.contains(&"ada/ricemath_viewfactor.gpr"));
+    assert!(args.contains(&"-U"));
+    assert!(args.contains(&"-rules"));
+    let rules = format!("-from={}/ada/gnatcheck.rules", s.repo.display());
+    assert!(args.contains(&rules.as_str()));
+    let report = args.windows(2).find(|pair| pair.first() == Some(&"-o"));
+    let report = Path::new(report.unwrap().get(1).unwrap());
+    assert!(report.is_absolute());
+    assert!(!report.starts_with(&s.repo));
+    assert!(text(&out).contains("lint: ada is done"), "{}", text(&out));
+}

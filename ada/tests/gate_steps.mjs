@@ -53,7 +53,6 @@ test('available tools run with strict proof settings and an external build direc
   const result = run(`
 gprbuild() { printf 'build %s: %s\\n' "$RICEMATH_ADA_BUILD" "$*"; }
 gnatformat() { printf 'format %s\\n' "$*"; }
-gnatcheck() { printf 'check %s\\n' "$*"; }
 gnatprove() { printf 'prove %s\\n' "$*"; }
 gprls() { return 0; }
 rm() { :; }
@@ -63,7 +62,6 @@ timeout() { printf 'test %s\\n' "$*"; }
   assert.doesNotMatch(result.stdout, /SKIPPED/);
   assert.match(result.stdout, /build .*\/target\/ada: -p -j2 -P ada\/tests\/tests.gpr/);
   assert.match(result.stdout, /format --check/);
-  assert.match(result.stdout, /check .*gnatcheck.rules/);
   assert.match(result.stdout, /--level=2 --mode=silver --checks-as-errors=on --warnings=error/);
   assert.match(result.stdout, /test 60 .*\/target\/ada\/bin\/run_tests/);
 });
