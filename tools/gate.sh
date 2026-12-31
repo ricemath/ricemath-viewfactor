@@ -99,6 +99,14 @@ if command -v cargo >/dev/null 2>&1; then
   cargo fmt --version >/dev/null 2>&1 || { missing_tool rustfmt || :; _missing=1; }
   cargo clippy --version >/dev/null 2>&1 || { missing_tool clippy || :; _missing=1; }
 fi
+# Check the AUnit project before any compilation, using the same search folders as Ada.
+_aunit_found=0
+IFS=: read -r -a _gpr_dirs <<<"${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}${RICEMATH_GPR_DEFAULT_DIRS:-/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr}"
+for _gpr_dir in "${_gpr_dirs[@]}"; do
+  if [ -n "$_gpr_dir" ] && [ -f "$_gpr_dir/aunit.gpr" ]; then _aunit_found=1; break; fi
+done
+[ "$_aunit_found" -eq 1 ] || { missing_tool AUnit || :; _missing=1; }
+unset _aunit_found _gpr_dirs _gpr_dir
 [ "$_missing" -eq 0 ] || exit 1
 unset _missing _target _module
 export RICEMATH_REPO_TESTS=1

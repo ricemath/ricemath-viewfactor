@@ -163,6 +163,28 @@ test('all installed prerequisites pass without starting a build', () => {
   }
 });
 
+test('the standalone language gates fail when their compiler is missing', () => {
+  for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+    const result = spawnSync('/bin/bash', [join(repo, folder, 'gate.sh')], {
+      cwd: repo,
+      env: { PATH: '/nonexistent' },
+      encoding: 'utf8',
+      timeout: 1000,
+    });
+    assertClosed(result, `MISSING TOOL: ${tool}`);
+  }
+});
+
+test('gate and called scripts do not report missing tools as skipped', () => {
+  for (const file of ['tools/gate.sh', 'tools/lint.sh', 'ada/gate.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'csharp/pack.sh']) {
+    assert.doesNotMatch(readFileSync(join(repo, file), 'utf8'), /SKIPPED/);
+  }
+  const preflight = readFileSync(join(repo, 'tools/gate.sh'), 'utf8').split('python3 -I tools/parts.py --write')[0];
+  assert.doesNotMatch(preflight, /import (maturin|build)/);
+  assert.match(preflight, /gnatcheck\/gate-bin/);
+  assert.match(preflight, /export RICEMATH_REPO_TESTS=1/);
+});
+
 test('both Windows binaries link the GCC runtime statically', () => {
   const text = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');
   const flags = text.match(/^XLL_FLAGS=.*$/m)?.[0];
@@ -204,7 +226,7 @@ test('absent input lines name repository files and no gate check skips tools', (
 function pinHelpers() {
   const text = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');
   const start = text.indexOf('fail()');
-  const end = text.indexOf('for _tool in');
+  const end = text.indexOf('# These are executables');
   assert.ok(start >= 0 && end > start);
   return text.slice(start, end);
 }
