@@ -11,7 +11,7 @@ There are two add-ins. Both give the same 45 functions with the same names. **Ch
 - **Office add-in (Office.js).** It runs in Excel on the web, on Mac and on Windows. It needs a small web server that serves the add-in files over HTTPS. Choose it when you do not use Windows desktop Excel, or when you can not load a native file.
 - **XLL add-in.** It is a native file for **64-bit Excel for Windows desktop only**. It needs no web server. Choose it for Windows desktop Excel. The details are on the [XLL page](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/excel-xll.md).
 
-The add-ins have no registry install command. Build the add-in from a checkout of the repository. The calculations use double precision. There is no single-precision worksheet function. No real Excel host is tested in this repository: the tests call the same code that Excel calls.
+There is no Excel registry package. Build the add-in from a checkout of the repository. The calculations use double precision. There is no single-precision worksheet function. No real Excel host is tested in this repository: the tests call the same code that Excel calls.
 
 To install the Office add-in, you need Rust with the target `wasm32-unknown-unknown` and Node with support for TypeScript (`--experimental-strip-types`).
 
