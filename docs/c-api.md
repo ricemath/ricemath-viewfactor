@@ -2255,7 +2255,7 @@ The lower-level form is `rm_viewfactor_<name>_propagate` (and `_propagate_f32`),
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).
 
 - **Unreleased:** no change for users after the last release.
-- The C library has no release of its own. It is built from a checkout of this repository.
+- Build the C library from a checkout of this repository.
 
 
 ## Help

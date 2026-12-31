@@ -3,7 +3,7 @@
 ## Install
 
 The native XLL supports **64-bit Excel for Windows desktop only**. It is not
-signed and is not published. The add-in is never code-signed. It calls the Rust core through the C static library;
+signed. It calls the Rust core through the C static library;
 all worksheet calculations use double precision. Real Excel installation and
 host checks are steps that you do by hand on your computer.
 

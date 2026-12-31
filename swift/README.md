@@ -635,8 +635,6 @@ Functions of the C library without a Swift call:
 
 ## Release notes
 
-No release yet.
-
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
