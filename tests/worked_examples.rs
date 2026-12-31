@@ -95,6 +95,33 @@ fn worked_examples_match_the_rust_results() {
         "one Python block for each example"
     );
     assert_eq!(shown.len(), runs.len(), "one output block for each example");
+    let expected_python = [
+        r#"import pyrmathviewfactor as vf
+
+f12 = vf.parallel_rectangles(1.0, 1.0, 1.0)
+f21 = vf.reciprocity(f12, 1.0, 1.0)
+side = vf.summation_remainder([f12]) / 4.0
+print(f"F12 = {f12:.6f}")
+print(f"F21 = {f21:.6f}")
+print(f"each side face = {side:.6f}")
+"#,
+        r#"import pyrmathviewfactor as vf
+
+factor = vf.parallel_strips(1.0, 1.0)
+print(f"F12 = {factor:.6f}")
+"#,
+        r#"import pyrmathviewfactor as vf
+
+end = vf.cylinder_end_to_end(1.0, 1.0)
+side = vf.cylinder_end_to_side(1.0, 1.0)
+print(f"opposite end = {end:.6f}")
+print(f"cylinder side = {side:.6f}")
+"#,
+    ];
+    assert_eq!(
+        python, expected_python,
+        "Python examples must retain checked inputs and outputs"
+    );
 
     let tests = include_str!("worked_examples.rs");
     for (i, ((program, expected), run)) in rust.iter().zip(&shown).zip(runs).enumerate() {
