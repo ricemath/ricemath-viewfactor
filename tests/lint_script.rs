@@ -169,3 +169,39 @@ fn missing_tool_is_an_error() {
         text(&out)
     );
 }
+
+#[test]
+fn excel_gate_stops_on_strict_eslint_findings() {
+    // Given an ESLint finding, when the Excel gate step runs, then it fails before formatting.
+    let Some(s) = setup("excel-gate") else { return };
+    let gate = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"))
+        .expect("tools/gate.sh is absent");
+    let section = gate
+        .split("step \"Excel: eslint (typescript-eslint strict) and prettier --check\"")
+        .nth(1)
+        .expect("Excel lint gate step is absent")
+        .split("step \"Excel: manifest check\"")
+        .next()
+        .unwrap();
+    fs::create_dir_all(s.home.join("node_modules/typescript-eslint")).unwrap();
+    fake_linter(&s, "python3", 0);
+    fake_linter(&s, "eslint", 1);
+    fake_linter(&s, "prettier", 0);
+    let out = Command::new(s.bin.join("sh"))
+        .args([
+            "-c",
+            &format!(
+                "set -eu\nfail() {{ echo \"$*\"; exit 1; }}\n\
+                 require_tool() {{ command -v \"$1\" >/dev/null; }}\n{section}"
+            ),
+        ])
+        .current_dir(&s.repo)
+        .env_clear()
+        .env("PATH", &s.bin)
+        .env("JS_TOOLS", &s.home)
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out));
+    assert!(text(&out).contains("fake eslint"), "{}", text(&out));
+    assert!(!text(&out).contains("fake prettier"), "{}", text(&out));
+}
