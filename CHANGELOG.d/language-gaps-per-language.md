@@ -1,0 +1,1 @@
+- Store unfinished function lists separately for each language; preserve strict parity checks and shorten only changed lists.
