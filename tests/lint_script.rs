@@ -171,6 +171,23 @@ fn missing_tool_is_an_error() {
 }
 
 #[test]
+fn excel_uses_configured_javascript_tools() {
+    // Given an older system ESLint, when Excel lint runs, then it uses the configured JS tools.
+    let Some(s) = setup("excel-tools") else { return };
+    fs::create_dir_all(s.repo.join("excel")).unwrap();
+    let js_bin = s.home.join("none/node_modules/.bin");
+    fs::create_dir_all(&js_bin).unwrap();
+    fake_linter(&s, "node", 0);
+    fake_linter(&s, "tsc", 0);
+    fake_linter(&s, "eslint", 1);
+    fake_linter(&s, "configured-eslint", 0);
+    symlink(s.bin.join("configured-eslint"), js_bin.join("eslint")).unwrap();
+    let out = run(&s, &["excel"]);
+    assert!(out.status.success(), "{}", text(&out));
+    assert!(text(&out).contains("lint: excel is done"), "{}", text(&out));
+}
+
+#[test]
 fn excel_gate_stops_on_strict_eslint_findings() {
     // Given an ESLint finding, when the Excel gate step runs, then it fails before formatting.
     let Some(s) = setup("excel-gate") else { return };
