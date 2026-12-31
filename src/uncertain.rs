@@ -16,13 +16,6 @@
 //! A warning `near_limit` says that the nominal value of an input plus or minus two standard
 //! deviations leaves the range of that input. The result is complete in that case.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    clippy::needless_range_loop,
-    reason = "fixed-size derivative arrays and matrices are indexed by loop bounds that equal their length; exact float comparison checks the stated unit diagonal and symmetry"
-)]
-
 use core::fmt;
 use core::ops::{Add, Div, Mul, Sub};
 
