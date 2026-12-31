@@ -120,4 +120,20 @@ mod tests {
         let big = reradiating_exchange_ratio(9_007_199_254_740_993_i64, 1_i64, 1_i64, 1_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("e1")));
     }
+
+    #[test]
+    fn shielded_plates_exchange_forms() {
+        assert_eq!(shielded_plates_exchange_ratio((1, 2), (1, 2), (1, 2), 2), super::super::shielded_plates_exchange(0.5, 0.5, 0.5, 2));
+        let big = shielded_plates_exchange_ratio(9_007_199_254_740_993_i64, (1, 2), (1, 2), 2);
+        assert_eq!(big.err(), Some(number::refused("e1")));
+    }
+
+    #[test]
+    fn gray_enclosure_heat_flows_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 2], [0.0; 2]);
+        let (mut q_f64, mut q_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(gray_enclosure_heat_flows_ratio(1, &[1_i64], &[1_i64], &[1_i64], &[10_i64], &mut work_f64, &mut q_f64, &mut [0.0; 64]), super::super::gray_enclosure_heat_flows(1, &[1.0], &[1.0], &[1.0], &[10.0], &mut work_f64, &mut q_f64));
+        let big = gray_enclosure_heat_flows_ratio(1, &[9_007_199_254_740_993_i64], &[1_i64], &[1_i64], &[10_i64], &mut work_f64, &mut q_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("f")));
+    }
 }

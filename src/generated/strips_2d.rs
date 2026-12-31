@@ -67,6 +67,13 @@ mod tests {
     }
 
     #[test]
+    fn strips_common_edge_forms() {
+        assert_eq!(strips_common_edge_ratio(1_i64, 1_i64, 1_i64), super::super::strips_common_edge(1.0, 1.0, 1.0));
+        let big = strips_common_edge_ratio(9_007_199_254_740_993_i64, 1_i64, 1_i64);
+        assert_eq!(big.err(), Some(number::refused("w1")));
+    }
+
+    #[test]
     fn parallel_strips_offset_forms() {
         assert_eq!(parallel_strips_offset_ratio(1_i64, 1_i64, 0_i64, 1_i64), super::super::parallel_strips_offset(1.0, 1.0, 0.0, 1.0));
         let big = parallel_strips_offset_ratio(9_007_199_254_740_993_i64, 1_i64, 0_i64, 1_i64);
