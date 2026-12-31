@@ -29,7 +29,9 @@ def main() -> None:
         assert f"{name}: no entry" in checker["check"](lost, questions, functions)
     resource = importlib.resources.files("pyrmathviewfactor").joinpath("assistant.json")
     assert resource.read_bytes() == (ROOT / checker["DATA"]).read_bytes()
-    print(f"assistant acceptance: good, {len(functions)} missing-entry checks, package resource equal")
+    print(
+        f"assistant acceptance: good, {len(functions)} missing-entry checks, package resource equal"
+    )
 
 
 if __name__ == "__main__":
