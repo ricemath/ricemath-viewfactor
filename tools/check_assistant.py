@@ -202,8 +202,11 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        # Compact JSON keeps both copies within the task's added-line limit.
-        text = json.dumps(data, ensure_ascii=False) + "\n"
+        # One function per line keeps the two copies readable within the added-line limit.
+        text = (
+            json.dumps(data, ensure_ascii=False).replace('}, {"function":', '},\n {"function":')
+            + "\n"
+        )
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
