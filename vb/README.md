@@ -8,7 +8,7 @@ This page is for VB.NET on .NET 10 or later. A Visual Basic program calls the as
 
 ## Install
 
-You need .NET 10 or later. The package is not on NuGet. Build it from the source. From a copy of this repository:
+You need .NET 10 or later. Install with `dotnet add package RiceMath.Viewfactor`. If the registry does not have this version, build it from the source. From a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-viewfactor-capi`. This gives `target/release/libricemath_viewfactor_capi.so` on Linux, `libricemath_viewfactor_capi.dylib` on macOS, or `ricemath_viewfactor_capi.dll` on Windows.
 2. Add a project reference to `csharp/src/RiceMath.Viewfactor.csproj` in your `.vbproj` file:

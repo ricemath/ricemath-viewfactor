@@ -10,7 +10,7 @@ The assembly is `RiceMath.Viewfactor` (namespace `RiceMath.Viewfactor`, target `
 
 You need .NET 10 or later.
 
-Until then, build it from the source. The package is not on NuGet yet. From a copy of this repository:
+Install with `dotnet add package RiceMath.Viewfactor`. If the registry does not have this version, build it from the source. From a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-viewfactor-capi`. This gives `target/release/libricemath_viewfactor_capi.so` on Linux, `libricemath_viewfactor_capi.dylib` on macOS, or `ricemath_viewfactor_capi.dll` on Windows.
 2. Build the project: `dotnet build csharp/src/RiceMath.Viewfactor.csproj`.
@@ -24,7 +24,7 @@ dotnet add reference path/to/csharp/src/RiceMath.Viewfactor.csproj
 export RICEMATH_VIEWFACTOR_LIB=/path/to/target/release/libricemath_viewfactor_capi.so
 ```
 
-When the package is on NuGet, this command installs it:
+Install the package with this command:
 
 ```text
 dotnet add package RiceMath.Viewfactor
