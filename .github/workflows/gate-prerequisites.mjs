@@ -79,7 +79,7 @@ fi
 function runGate(bin) {
   const home = dirname(bin);
   const setup = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8').split('python3 -I tools/parts.py --write')[0];
-  return spawnSync('/bin/bash', ['-c', setup], {
+  return spawnSync('/bin/bash', ['-c', setup, join(repo, 'tools', 'gate.sh')], {
     cwd: repo,
     env: { HOME: home, PATH: bin, LANG: 'C', LC_ALL: 'C' },
     encoding: 'utf8',
