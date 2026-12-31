@@ -166,7 +166,8 @@ fn readme_has_a_full_section_for_each_root_function() {
             continue;
         };
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
-            if name.is_empty() || name == "Rect" {
+            // This README table documents functions; these root exports are input types.
+            if name.is_empty() || matches!(name, "Rect" | "ExactNumber" | "Fraction") {
                 continue;
             }
             let prefix = format!("- [`{name}`](#{name}):");
