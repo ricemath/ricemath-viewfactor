@@ -1,5 +1,5 @@
 //! Tests of `tools/lint.sh` in a temporary git repository with a small PATH and a false linter.
-//! The unpacked crate file has no `tools/` folder: then each test prints a message and passes.
+//! The unpacked crate omits `tools/lint.sh`: then each test prints a message and passes.
 #![cfg(unix)]
 
 use std::fs;
@@ -31,8 +31,10 @@ fn find_tool(name: &str) -> Option<PathBuf> {
 fn setup(name: &str) -> Option<Setup> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let script = root.join("tools/lint.sh");
-    if !root.join("tools").is_dir() {
-        eprintln!("lint_script: no tools/ folder in this tree; test skipped");
+    let repository = root.join(".git").exists();
+    assert!(script.is_file() || !repository, "tools/lint.sh is missing");
+    if !script.is_file() {
+        eprintln!("lint_script: tools/lint.sh is not in this package; test skipped");
         return None;
     }
     let text = fs::read_to_string(&script).expect("tools/lint.sh is absent");
