@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+crossed_strings	yes	native	yes	rounded	yes		2.0_f64, 1.0, 1.0	
+parallel_strips	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+strips_common_edge	yes	native	yes	rounded	yes		?	
+parallel_strips_offset	yes	native	yes	rounded	yes		1.0_f64, 1.0, 0.0, 1.0	

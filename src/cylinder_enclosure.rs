@@ -674,3 +674,8 @@ uncertain_fn! {
     coaxial_cylinders_outer_to_end, grad_outer_to_end, limits_coaxial,
     [r_inner, r_outer, l]
 }
+
+#[rustfmt::skip]
+#[path = "generated/cylinder_enclosure.rs"]
+mod forms;
+pub use forms::*;

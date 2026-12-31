@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+sphere_to_coaxial_disk	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+sphere_to_rectangle_corner	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+concentric_spheres	yes	native	yes	rounded	yes		1.0_f64, 2.0	
+sphere_to_parallel_rectangle_offset	yes	native	yes	rounded	yes		-1., 1., -1., 1., 1.	
+sphere_to_coaxial_annulus	yes	native	yes	rounded	yes		1., 2., 1.	
+sphere_to_triangle	yes	native	-	-	-			?

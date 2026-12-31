@@ -380,3 +380,8 @@ uncertain_fn! {
     frustum_lateral_to_lateral_u, frustum_lateral_to_lateral_propagate, 3,
     frustum_lateral_to_lateral, grad_lateral_to_lateral, frustum_limits, [r1, r2, h]
 }
+
+#[rustfmt::skip]
+#[path = "generated/cones.rs"]
+mod forms;
+pub use forms::*;
