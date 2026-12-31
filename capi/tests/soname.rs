@@ -9,16 +9,15 @@ fn built_library() -> Option<PathBuf> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let target = std::env::var_os("CARGO_TARGET_DIR").map_or(root.join("target"), PathBuf::from);
     let triple = env!("CARGO_TEST_TARGET");
-    ["release", "debug"]
-        .iter()
-        .flat_map(|profile| {
-            let mut paths = Vec::with_capacity(2);
-            paths.push(target.join(&triple).join(profile).join(SHORT_NAME));
-            paths.push(target.join(profile).join(SHORT_NAME));
-            paths
-        })
-        .chain([root.join("release").join(SHORT_NAME)])
-        .find(|path| path.is_file())
+    [
+        target.join("release").join(SHORT_NAME),
+        target.join(&triple).join("release").join(SHORT_NAME),
+        target.join("debug").join(SHORT_NAME),
+        target.join(&triple).join("debug").join(SHORT_NAME),
+        root.join("release").join(SHORT_NAME),
+    ]
+    .into_iter()
+    .find(|path| path.is_file())
 }
 
 fn may_skip_missing_library() -> bool {
