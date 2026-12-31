@@ -1,0 +1,1 @@
+- Add f32, ratio and integer forms for the cones, cylinder, disk, element, offset rectangle, polygon, rectangle, relation, sphere, strip and tube modules.
