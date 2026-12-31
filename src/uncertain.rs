@@ -106,13 +106,19 @@ fn check_corr<T: Float, const N: usize>(r: &[[T; N]; N]) -> Result<[[f64; N]; N]
         }
     }
     for (i, row) in a.iter().enumerate() {
-        if row.get(i).copied().unwrap_or_default().partial_cmp(&1.0) != Some(Ordering::Equal) {
+        if row
+            .get(i)
+            .is_none_or(|entry| entry.partial_cmp(&1.0) != Some(Ordering::Equal))
+        {
             return Err(UncertainError::BadCorrelation {
                 reason: "has a diagonal other than 1",
             });
         }
         for (entry, other) in row.iter().zip(&a).take(i) {
-            if entry.partial_cmp(other.get(i).unwrap_or(&f64::NAN)) != Some(Ordering::Equal) {
+            if other
+                .get(i)
+                .is_none_or(|other| entry.partial_cmp(other) != Some(Ordering::Equal))
+            {
                 return Err(UncertainError::BadCorrelation {
                     reason: "is not symmetric",
                 });
@@ -176,8 +182,8 @@ pub(crate) fn assemble<T: Float, const N: usize>(
         *dest = value.to_f64();
     }
     let r = match corr {
-        Some(m) => Some(check_corr(m)?),
-        None => None,
+        Some(m) => check_corr(m)?,
+        None => core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 })),
     };
     if g.iter().any(|d| !d.is_finite()) {
         return Err(UncertainError::Unavailable(Unavailable {
@@ -185,17 +191,8 @@ pub(crate) fn assemble<T: Float, const N: usize>(
         }));
     }
     let mut var = 0.0_f64;
-    for (i, (&gi, &ui)) in g.iter().zip(&uf).enumerate() {
-        for (j, (&gj, &uj)) in g.iter().zip(&uf).enumerate() {
-            let rij = match &r {
-                Some(m) => m
-                    .get(i)
-                    .and_then(|row| row.get(j))
-                    .copied()
-                    .unwrap_or_default(),
-                None if i == j => 1.0,
-                None => 0.0,
-            };
+    for ((&gi, &ui), row) in g.iter().zip(&uf).zip(&r) {
+        for ((&gj, &uj), &rij) in g.iter().zip(&uf).zip(row) {
             var += gi * gj * ui * uj * rij;
         }
     }
