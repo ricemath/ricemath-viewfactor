@@ -214,6 +214,7 @@ def gap_self_test() -> None:
         bad.write_text("alpha\n", encoding="utf-8")
         gap_error_test(path, "unknown.txt")
         bad.unlink()
+        gap_format_self_test(path)
         legacy = path.with_suffix(".txt")
         legacy.write_text("alpha: go\n", encoding="utf-8")
         for action in (lambda: read_gaps(path), lambda: write_gaps(path, pairs, [])):
@@ -224,6 +225,25 @@ def gap_self_test() -> None:
                 diagnostic = str(error)
             assert "git rm tools/language_gaps.txt" in diagnostic
             assert "python3 -I tools/check_language_functions.py --write" in diagnostic
+
+
+def gap_format_self_test(path: Path) -> None:
+    """Given malformed language files, reject every format that could hide a gap."""
+    file = path / "python.txt"
+    for text in (
+        "alpha\n",
+        GAP_HEADER,
+        GAP_HEADER + "alpha\nalpha\n",
+        GAP_HEADER + "zeta\nalpha\n",
+        GAP_HEADER + "alpha: go\n",
+        GAP_HEADER + "alpha\n\n",
+    ):
+        file.write_text(text, encoding="utf-8")
+        gap_error_test(path, "sorted unique function names")
+    file.unlink()
+    file.mkdir()
+    gap_error_test(path, "unknown language gap file")
+    file.rmdir()
 
 
 def gap_error_test(path: Path, message: str) -> None:
