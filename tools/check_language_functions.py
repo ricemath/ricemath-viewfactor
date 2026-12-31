@@ -203,9 +203,7 @@ def gap_self_test() -> None:
         assert other.read_bytes() == before
         assert other.stat().st_mtime_ns == stamp
         assert read_gaps(path) == lost
-        assert check(lost | {("python", "new")}, [], read_gaps(path)) == [
-            "python: new is absent"
-        ]
+        assert check(lost | {("python", "new")}, [], read_gaps(path)) == ["python: new is absent"]
         write_gaps(path, lost, [("go", "alpha", "unsupported type")])
         assert read_gaps(path) == {("go", "zeta")}
         write_gaps(path, set(), [])
