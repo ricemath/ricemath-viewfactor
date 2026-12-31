@@ -248,12 +248,16 @@ internal static class Program
             double[] b = fields[4].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
             double expected = double.Parse(fields[5], CultureInfo.InvariantCulture);
             double tolerance = double.Parse(fields[2], CultureInfo.InvariantCulture);
-            double actual = ViewFactor.PolygonViewFactor(a, b, new double[3 * (a.Length + b.Length)], 1e-10, 1e-10, 20, 100000);
+            double[] result = ViewFactor.PolygonViewFactor(a, b);
+            double actual = result[0];
+            Ok(Math.Abs(result[0] * result[2] - result[1] * result[3]) < 1e-10, "polygon reciprocity");
+            float[] single = ViewFactor.PolygonViewFactor(a.Select(x => (float)x).ToArray(), b.Select(x => (float)x).ToArray());
+            Ok(Math.Abs(single[0] - expected) < 1e-4, "polygon single " + fields[1]);
             Ok(Math.Abs(actual - expected) <= tolerance, "polygon " + fields[1]);
             rows++;
         }
         Ok(rows == 22, "polygon row count");
-        ViewFactorException error = Assert.Throws(() => ViewFactor.PolygonViewFactor(new double[2], new double[9], new double[1], 1e-10, 1e-10, 20, 100000));
+        ViewFactorException error = Assert.Throws(() => ViewFactor.PolygonViewFactor(new double[3], new double[9])[0]);
         Ok(error.Kind == ErrorKind.InvalidInput, "polygon malformed coordinates");
     }
 
