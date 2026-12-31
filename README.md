@@ -16,6 +16,8 @@ The crate has these features:
 
 ## Install
 
+See the [worked examples](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/pages/examples.md).
+
 Run this command in your project:
 
 ```sh
