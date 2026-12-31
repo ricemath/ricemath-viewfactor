@@ -236,3 +236,8 @@ pub fn two_surface_exchange_batch<T: Float>(
     kernel::lanes5(inputs, out, two_surface_exchange::<T>);
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
