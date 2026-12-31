@@ -4,3 +4,5 @@ I will preserve lint strength and test the repository and unpacked-crate behavio
 I will run focused checks and the standalone all-language lint; the factory owns the whole gate run.
 Reproduced the stale Ada GNATcheck assertion; moved coverage to the shared lint script test instead of duplicating the lint command.
 The seven lint-script tests and six Ada gate regression tests pass; all-language lint and unpacked-crate verification are running.
+Unpacked-crate lint tests pass (seven expected skips); focused Clippy passes. Rust formatting was corrected and is being checked again.
+The final focused Rust and Ada regression runs pass; the all-language lint has passed through MATLAB and is finishing Excel.

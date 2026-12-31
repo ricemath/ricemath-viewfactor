@@ -49,6 +49,7 @@ timeout() { :; }
   assert.match(result.stdout, /path .*\/usr\/share\/gpr:\/usr\/local\/share\/gpr:.*\.local\/share\/gpr/);
 });
 
+// GNATcheck runs in tools/lint.sh; tests/lint_script.rs checks its project and rule arguments.
 test('available tools run with strict proof settings and an external build directory', () => {
   const result = run(`
 gprbuild() { printf 'build %s: %s\\n' "$RICEMATH_ADA_BUILD" "$*"; }
