@@ -18,8 +18,8 @@ macro_rules! println {
 }
 
 fn code_blocks(markdown: &str, language: &str) -> Vec<String> {
-    let mut blocks = Vec::new();
-    let mut current = None;
+    let mut blocks: Vec<String> = Vec::new();
+    let mut current: Option<String> = None;
     for line in markdown.lines() {
         if let Some(text) = current.as_mut() {
             if line == "```" {
@@ -84,16 +84,29 @@ fn worked_examples_match_the_rust_results() {
     let shown = code_blocks(&page, "text");
     let runs: [fn() -> String; 3] = [example_0, example_1, example_2];
     assert_eq!(rust.len(), runs.len(), "one Rust block for each example");
-    assert_eq!(python.len(), runs.len(), "one Python block for each example");
+    assert_eq!(
+        python.len(),
+        runs.len(),
+        "one Python block for each example"
+    );
     assert_eq!(shown.len(), runs.len(), "one output block for each example");
 
     let tests = include_str!("worked_examples.rs");
     for (i, ((program, expected), run)) in rust.iter().zip(&shown).zip(runs).enumerate() {
         let indented: String = program
             .lines()
-            .map(|line| if line.is_empty() { "\n".to_owned() } else { format!("    {line}\n") })
+            .map(|line| {
+                if line.is_empty() {
+                    "\n".to_owned()
+                } else {
+                    format!("    {line}\n")
+                }
+            })
             .collect();
-        assert!(tests.contains(&indented), "Rust block {i} must be copied verbatim");
+        assert!(
+            tests.contains(&indented),
+            "Rust block {i} must be copied verbatim"
+        );
         assert_eq!(&run(), expected, "printed result of Rust block {i}");
     }
 }
