@@ -10,14 +10,10 @@ import { fileURLToPath } from 'node:url';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const TOOLS = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'dotnet', 'g++', 'gcc', 'go', 'gofumpt',
-  'goimports', 'golangci-lint', 'java', 'javac', 'javadoc', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile',
-  'maturin', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove',
-  'pyright', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
-];
+const TOOLS = ['aarch64-linux-gnu-gcc', 'ar', 'as', 'awk', 'basename', 'bash', 'c++', 'cargo', 'cat', 'cc', 'clang-tidy', 'cmp', 'cobc', 'cp', 'cppcheck', 'cut', 'diff', 'dirname', 'dotnet', 'env', 'eslint', 'find', 'fpm', 'g++', 'gcc', 'gfortran', 'git', 'gnatcheck', 'gnatformat', 'gnatprove', 'go', 'gofmt', 'gofumpt', 'goimports', 'golangci-lint', 'gprbuild', 'gprls', 'grep', 'head', 'jar', 'java', 'javac', 'javadoc', 'kotlinc', 'ld', 'ln', 'make', 'maturin', 'mh_lint', 'mh_metric', 'mh_style', 'mkdir', 'mkoctfile', 'mktemp', 'nm', 'nice', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'php', 'pkg-config', 'podchecker', 'prettier', 'prove', 'pyright', 'python3', 'qemu-aarch64', 'R', 'Rscript', 'readlink', 'rm', 'ruff', 'rustc', 'rustfmt', 'rustup', 'sed', 'sh', 'sort', 'staticcheck', 'swift', 'tail', 'tar', 'tee', 'timeout', 'touch', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
 
 const TARGETS = [
+  'aarch64-unknown-linux-gnu',
   'thumbv7em-none-eabihf',
   'wasm32-unknown-unknown',
   'x86_64-pc-windows-gnu',
@@ -37,15 +33,15 @@ function writeExe(dir, name, body) {
   chmodSync(path, 0o755);
 }
 
-function makeBin(home, { missingTool = null, targets = TARGETS, rustupExit = 0, failingCheck = null } = {}) {
+function makeBin(home, { missingTool = null, missingTools = [], targets = TARGETS, rustupExit = 0, failingCheck = null } = {}) {
   const bin = join(home, 'bin');
   mkdirSync(bin);
   for (const tool of TOOLS) {
-    if (tool === missingTool) {
+    if (tool === missingTool || missingTools.includes(tool)) {
       continue;
     }
     if (tool === 'cargo') {
-      const versionChecks = failingCheck === null ? '' : `
+      const versionChecks = `
 if [ "$2" = --version ]; then
   [ "$1" != '${failingCheck}' ]
   exit $?
@@ -59,12 +55,14 @@ fi
         const quoted = targets.map((name) => `'${name}'`).join(' ');
         writeExe(bin, tool, `#!/bin/sh\nprintf '%s\\n' ${quoted}\n`);
       }
-    } else if (tool === 'perl' || tool === 'python3') {
+    } else if (tool === 'perl' || tool === 'python3' || tool === 'Rscript' || tool === 'php') {
       writeExe(bin, tool, `#!/bin/sh\n[ "$*" != '${failingCheck}' ]\n`);
     } else {
       writeExe(bin, tool, '#!/bin/sh\nexit 0\n');
     }
   }
+  mkdirSync(join(home, '.local', 'share', 'gpr'), { recursive: true });
+  writeFileSync(join(home, '.local', 'share', 'gpr', 'aunit.gpr'), '');
   return bin;
 }
 
@@ -127,6 +125,10 @@ for (const [failingCheck, message] of [
   ['-MFFI::Platypus -e1', 'MISSING TOOL: FFI::Platypus'],
   ['-MTest2::V0 -e1', 'MISSING TOOL: Test2::V0'],
   ['-c import pytest', 'MISSING TOOL: pytest'],
+  ['-c import yaml', 'MISSING TOOL: yaml'],
+  ['-e quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0 else 1)', 'MISSING TOOL: testthat'],
+  ['-e quit(status = if (requireNamespace("codetools", quietly = TRUE)) 0 else 1)', 'MISSING TOOL: codetools'],
+  ['-r exit(extension_loaded("ffi") ? 0 : 1);', 'MISSING TOOL: PHP ffi'],
   ['fmt', 'MISSING TOOL: rustfmt'],
   ['clippy', 'MISSING TOOL: clippy'],
 ]) {
@@ -139,6 +141,27 @@ for (const [failingCheck, message] of [
     }
   });
 }
+
+test('all missing executables are reported in one preflight', () => {
+  const home = mkdtempSync(join(tmpdir(), 'gate-tools-'));
+  try {
+    const result = runGate(makeBin(home, { missingTools: ['cc', 'node', 'swift'] }));
+    for (const tool of ['cc', 'node', 'swift']) assertClosed(result, `MISSING TOOL: ${tool}`);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('all installed prerequisites pass without starting a build', () => {
+  const home = mkdtempSync(join(tmpdir(), 'gate-ready-'));
+  try {
+    const result = runGate(makeBin(home));
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, '');
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
 
 test('both Windows binaries link the GCC runtime statically', () => {
   const text = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');

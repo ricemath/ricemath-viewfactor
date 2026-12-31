@@ -10,6 +10,8 @@ set -euo pipefail
 step() { :; }
 fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
 nice() { shift 2; "$@"; }
+gnatformat() { return 0; }
+gnatprove() { return 0; }
 `;
 
 function run(stubs = '') {
