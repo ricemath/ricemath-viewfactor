@@ -44,15 +44,15 @@ mod tests {
 
     #[test]
     fn concentric_spheres_batch_forms() {
-        assert_eq!(concentric_spheres_batch_ratio(&[1_i64, 1_i64], &[2_i64, 4_i64], &mut out, &mut [0.0; 64]), super::super::concentric_spheres_batch(&[1.0, 1.0], &[2.0, 4.0], &mut out));
-        let big = concentric_spheres_batch_ratio(&[9_007_199_254_740_993_i64, 1_i64], &[2_i64, 4_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(concentric_spheres_batch_ratio(&[1_i64, 1_i64], &[2_i64, 4_i64], &mut [0.0; 2], &mut [0.0; 64]), super::super::concentric_spheres_batch(&[1.0, 1.0], &[2.0, 4.0], &mut [0.0; 2]));
+        let big = concentric_spheres_batch_ratio(&[9_007_199_254_740_993_i64, 1_i64], &[2_i64, 4_i64], &mut [0.0; 2], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("r_inner")));
     }
 
     #[test]
     fn reciprocity_batch_forms() {
-        assert_eq!(reciprocity_batch_ratio(&[1_i64], &[1_i64], &[4_i64], &mut out, &mut [0.0; 64]), super::super::reciprocity_batch(&[1.0], &[1.0], &[4.0], &mut out));
-        let big = reciprocity_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[4_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(reciprocity_batch_ratio(&[1_i64], &[1_i64], &[4_i64], &mut [0.0; 1], &mut [0.0; 64]), super::super::reciprocity_batch(&[1.0], &[1.0], &[4.0], &mut [0.0; 1]));
+        let big = reciprocity_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[4_i64], &mut [0.0; 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("f12")));
     }
 }

@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch_kernel	-	-	-	-	-			no real number
 force_scalar_kernel	-	-	-	-	-			no real number
-concentric_spheres_batch	yes	native	-	rounded	yes		&[1.0_f64, 1.0], &[2.0, 4.0], &mut out	uncertain: slice inputs are not measured numbers
-reciprocity_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0], &[4.0], &mut out	uncertain: slice inputs are not measured numbers
+concentric_spheres_batch	yes	native	-	rounded	yes		&[1.0_f64, 1.0], &[2.0, 4.0], &mut [0.0; 2]	uncertain: slice inputs are not measured numbers; ratio and integer: output-buffer forms are not generated
+reciprocity_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0], &[4.0], &mut [0.0; 1]	uncertain: slice inputs are not measured numbers; ratio and integer: output-buffer forms are not generated
 two_surface_exchange_batch	yes	native	-	-	-			uncertain: slice inputs are not measured numbers; ratio and integer: output-buffer forms are not generated
