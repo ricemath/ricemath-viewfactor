@@ -23,6 +23,8 @@
 //! and the enclosure sum (`spec/coaxial_cylinders.yaml`). [`Float`] describes
 //! the primitive operations; each function's input domain and units still apply.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! All modules are written. Every function and [`Rect`] are available at the crate root
 //! and through their module paths, for example
 //! `ricemath_viewfactor::rectangle_pairs::parallel_rectangles`.
@@ -49,6 +51,7 @@
 
 mod error;
 mod float;
+mod number;
 
 #[cfg(feature = "simd")]
 #[cfg_attr(
@@ -81,6 +84,7 @@ pub use batch::reciprocity_batch;
 pub use batch::two_surface_exchange_batch;
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of all implemented functions and the rectangle input type.
 pub use cylinder_enclosure::{
