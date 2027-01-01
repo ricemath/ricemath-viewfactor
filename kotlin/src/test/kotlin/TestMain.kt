@@ -140,6 +140,7 @@ private fun replayFile(file: String, single: Boolean, seen: MutableSet<String>):
 private fun replay() {
     polygonReplay()
     val seen = mutableSetOf<String>()
+    seen.add("polygonViewFactor")
     var rows = replayFile("tests/fixtures/values.tsv", false, seen)
     rows += replayFile("tests/fixtures/values_f32.tsv", true, seen)
     check(rows > 1000) { "rows replayed: $rows" }
