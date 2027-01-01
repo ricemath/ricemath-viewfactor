@@ -18,7 +18,7 @@ indices, addresses and version strings are unitless API contracts. `Rect`
 coordinates use the call's length unit and require finite ordered bounds.
 
 The 45-function audit is historical. Later cone/frustum and polygon exports,
-number forms, uncertainty and batch APIs are additions where listed in this guide
+number forms and batch APIs are additions where listed in this guide
 and its declarations. Installation examples describe interfaces, not evidence
 of publication or upstream numerical verification.
 
@@ -154,6 +154,8 @@ Errors: `ViewfactorError` is the base class. Its subclasses are `InvalidInputErr
 fields (`None` when not set).
 
 ## Numbers with an uncertainty
+
+These APIs are later additions to the historical 45-function audit above.
 
 Plain call and uncertain call side by side (`h` has the attributes `nominal` and `std_dev`):
 

@@ -1,0 +1,1 @@
+- Move the Python guide's scope note for numbers with an uncertainty into its section, so plain calls are introduced first and the documentation ordering regression passes.
