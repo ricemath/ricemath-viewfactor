@@ -29,18 +29,32 @@ def render() -> dict[str, str]:
     members = {value: key for key, value in members.items()}
     members["polygon_view_factor"] = "polygonViewFactor"
     declarations = (ROOT / "wasm/js/viewfactor.d.ts").read_text()
-    signatures = dict(re.findall(r"^  (\w+)\(([^\n]+)\): (?:number|Result|PolygonResult);", declarations, re.M))
-    js = [BANNER, "/**\n * @param {Record<string, (...args: never[]) => unknown>} object\n * @param {(name: string, args: unknown[]) => unknown} single\n * @param {(name: string, args: unknown[]) => unknown} ratio\n */\nexport function installNumberForms(object, single, ratio) {"]
-    dts = [BANNER, 'import type { List, Rect, PolygonOptions, PolygonResult } from "./viewfactor.js";',
-           "export type Ratio = { num: bigint; den: bigint };",
-           "export type RatioInput = bigint | Ratio;",
-           "export type RatioList = ReadonlyArray<RatioInput>;",
-           "export type RatioRect = { x0: RatioInput; x1: RatioInput; y0: RatioInput; y1: RatioInput } | RatioList;",
-           "export interface NumberForms {"]
-    tests = [BANNER, "import assert from 'node:assert/strict';",
-             "import { readFileSync } from 'node:fs';", "import { test } from 'node:test';",
-             "import { load } from '../js/viewfactor.js';",
-             "const module = await load(readFileSync(new URL('../../target/wasm32-unknown-unknown/release/ricemath_viewfactor_wasm.wasm', import.meta.url)));" ]
+    signatures = dict(
+        re.findall(
+            r"^  (\w+)\(([^\n]+)\): (?:number|Result|PolygonResult);", declarations, re.MULTILINE
+        )
+    )
+    js = [
+        BANNER,
+        "/**\n * @param {Record<string, (...args: never[]) => unknown>} object\n * @param {(name: string, args: unknown[]) => unknown} single\n * @param {(name: string, args: unknown[]) => unknown} ratio\n */\nexport function installNumberForms(object, single, ratio) {",
+    ]
+    dts = [
+        BANNER,
+        'import type { Num, List, Rect, PolygonOptions, PolygonResult } from "./viewfactor.js";',
+        "export type Ratio = { num: bigint; den: bigint };",
+        "export type RatioInput = bigint | Ratio;",
+        "export type RatioList = ReadonlyArray<RatioInput>;",
+        "export type RatioRect = { x0: RatioInput; x1: RatioInput; y0: RatioInput; y1: RatioInput } | RatioList;",
+        "export interface NumberForms {",
+    ]
+    tests = [
+        BANNER,
+        "import assert from 'node:assert/strict';",
+        "import { readFileSync } from 'node:fs';",
+        "import { test } from 'node:test';",
+        "import { load } from '../js/viewfactor.js';",
+        "const module = await load(readFileSync(new URL('../../target/wasm32-unknown-unknown/release/ricemath_viewfactor_wasm.wasm', import.meta.url)));",
+    ]
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
             member = members.get(row["function"])
@@ -59,7 +73,9 @@ def render() -> dict[str, str]:
                 if column == "ratio" and row[column] != "rounded":
                     message = f"{member}: exact output requires an exact binding"
                     raise ValueError(message)
-                js.append(f"  object.{member}{suffix} = (/** @type {{unknown[]}} */ ...args) => {callback}('{row['function']}', args);")
+                js.append(
+                    f"  object.{member}{suffix} = (/** @type {{unknown[]}} */ ...args) => {callback}('{row['function']}', args);"
+                )
                 typed = signature
                 if column == "ratio":
                     typed = re.sub(r"\bNum\b", "RatioInput", typed)
@@ -73,27 +89,33 @@ def render() -> dict[str, str]:
                 if member == "shieldedPlatesExchange" and column == "ratio":
                     args = ", ".join([*(js_value(x, True) for x in values[:-1]), str(values[-1])])
                 expected = "f32" if column == "f32" else "f64"
-                tests.append(f"test('{member}{suffix}: index example', () => {{\n"
-                             f"  assert.deepEqual(module.f64.{member}{suffix}({args}), module.{expected}.{member}({plain}));\n"
-                             f"  assert.deepEqual(module.f32.{member}{suffix}({args}), module.{expected}.{member}({plain}));\n"
-                             "});")
+                tests.append(
+                    f"test('{member}{suffix}: index example', () => {{\n"
+                    f"  assert.deepEqual(module.f64.{member}{suffix}({args}), module.{expected}.{member}({plain}));\n"
+                    f"  assert.deepEqual(module.f32.{member}{suffix}({args}), module.{expected}.{member}({plain}));\n"
+                    "});"
+                )
     js.append("}")
     dts.append("}")
-    return {"wasm/js/number-forms.js": "\n".join(js) + "\n",
-            "wasm/js/number-forms.d.ts": "\n".join(dts) + "\n",
-            "wasm/tests/number-forms-generated.mjs": "\n".join(tests) + "\n"}
+    return {
+        "wasm/js/number-forms.js": "\n".join(js) + "\n",
+        "wasm/js/number-forms.d.ts": "\n".join(dts) + "\n",
+        "wasm/tests/number-forms-generated.mjs": "\n".join(tests) + "\n",
+    }
 
 
 def main() -> None:
     """Write generated files or check that they match the index."""
     if sys.argv[1:] not in (["--write"], ["--check"]):
-        raise SystemExit("usage: gen_wasm_number_forms.py --write | --check")
+        msg = "usage: gen_wasm_number_forms.py --write | --check"
+        raise SystemExit(msg)
     for name, text in render().items():
         path = ROOT / name
         if sys.argv[1] == "--write":
             path.write_text(text)
         elif not path.exists() or path.read_text() != text:
-            raise SystemExit(f"{name}: stale; run tools/gen_wasm_number_forms.py --write")
+            msg = f"{name}: stale; run tools/gen_wasm_number_forms.py --write"
+            raise SystemExit(msg)
     print("WASM number forms: ok")
 
 

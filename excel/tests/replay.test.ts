@@ -12,9 +12,12 @@ assert.ok(wasmPath, "RICEMATH_VIEWFACTOR_WASM must name the wasm module");
 const wrapper = await load(readFileSync(wasmPath));
 setEngine(wrapper);
 const bound = functions as Record<string, (...args: never[]) => unknown>;
+// Excel cells carry double precision numbers, with no bigint or explicit precision type.
+// Named WASM number forms are covered by the existing plain custom function.
+const numberForm = /(?:F32|Ratio)$/;
 const docs = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
 function coverage(api: typeof wrapper.f64, bindings: typeof bound, source: string): void {
-  for (const member of Object.keys(api).filter((name): boolean => name !== "call")) {
+  for (const member of Object.keys(api).filter((name): boolean => name !== "call" && !numberForm.test(name))) {
     const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
     assert.equal(typeof bindings[name], "function", `Missing custom function for ${member}`);
     const blocks = [...source.matchAll(/\/\*\*([\s\S]*?)\*\/\s*export function (\w+)/g)];
@@ -33,7 +36,7 @@ await test("Given f64 members, when inspected, then every member has one custom 
   coverage(wrapper.f64, bound, docs);
 });
 await test("Given a missing binding, when coverage runs, then it names the member", (): void => {
-  for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call")) {
+  for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call" && !numberForm.test(name))) {
     const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
     const missing = Object.fromEntries(
       Object.entries(bound).filter(([key]): boolean => key !== name),
