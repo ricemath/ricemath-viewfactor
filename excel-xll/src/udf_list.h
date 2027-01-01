@@ -49,3 +49,4 @@ UDF(frustum_lateral_to_lateral, FRUSTUM_LATERAL_TO_LATERAL, BBB, "frustum latera
 UDF(shielded_plates_exchange, SHIELDED_PLATES_EXCHANGE, BBBI, "shielded plates exchange. Lengths share one unit; view factors unitless; angles radians; areas squared units; emissivities unitless.")
 UDF(sphere_to_triangle, SPHERE_TO_TRIANGLE, QQQ, "sphere to triangle. Lengths share one unit; view factors unitless; angles radians; areas squared units; emissivities unitless.")
 UDF(gray_enclosure_heat_flows, GRAY_ENCLOSURE_HEAT_FLOWS, BQQQQQQ, "gray enclosure heat flows. Lengths share one unit; view factors unitless; angles radians; areas squared units; emissivities unitless.")
+UDF(version, VERSION, , "Version text of the native C library. No arguments.")

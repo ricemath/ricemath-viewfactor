@@ -123,8 +123,21 @@ Functions of the C library without a C# method:
 
 - `rm_viewfactor_error_kind`: it works on a status code, and a status code never goes back to a C# caller. Read `ViewFactorException.Kind` instead.
 - `rm_viewfactor_error_kind_name`: it names a status code, and the package gives the kind as the `ErrorKind` enum instead.
-- `rm_viewfactor_polygon_view_factor`: it takes two vertex lists of any length and a work buffer. The C# package does not offer it yet. Use the C library or Rust.
-- `rm_viewfactor_polygon_view_factor_f32`: the single precision form of the same function. The C# package does not offer it yet.
+
+### PolygonViewFactor
+
+**In plain words:** Integrates radiation between two flat polygons.
+
+**Inputs:** Two arrays of packed `x, y, z` coordinates in one length unit, planarity
+and integration tolerances, maximum depth and maximum accepted intervals per edge.
+The last four arguments default to `1e-8`, `1e-10`, `40`, `2048` for double
+precision, and `1e-4`, `1e-5`, `40`, `2048` for single precision.
+
+**Result:** An array with five numbers: the two view factors, the two polygon areas
+(in squared length units), and the integration error estimate.
+Scratch space is private to each call. Complete coordinate triples are required;
+the native library checks polygon shape and integration controls and reports errors
+through the usual exception type. Both double and single precision are available.
 
 ### Version
 

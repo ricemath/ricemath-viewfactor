@@ -1,0 +1,1 @@
+- Add polygon bindings and replay tests for C#, Java and Perl, version queries for R and XLL, and documented polygon interface limits for R and XLL.

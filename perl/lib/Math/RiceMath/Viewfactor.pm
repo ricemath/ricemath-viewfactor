@@ -640,6 +640,17 @@ From the side wall of a closed frustum to itself. Call: C<< frustum_lateral_to_l
 
 C<< frustum_lateral_to_lateral_f32($r1, $r2, $h) >>. Single precision: use the inputs, limits, return type and errors of L</frustum_lateral_to_lateral>.
 
+=head2 polygon_view_factor / polygon_view_factor_f32
+
+Call C<polygon_view_factor(\@a, \@b, \@work, $flat_tol, $rel_tol, $max_depth, $max_leaves)>.
+Vertex arrays contain packed x, y, z triples in one length unit. The scratch array
+needs at least C<@a + @b + 6> numbers and is changed in place. Both polygons must
+be flat. The return array reference contains C<f_ab, f_ba, area_a, area_b,
+error_estimate>; areas use squared length units. The tolerances are relative,
+and the depth and leaf limits are nonnegative integers that fit uint32.
+The usual error classes report invalid geometry and integration controls.
+These functions require a C library that exports the polygon entry points.
+
 =head1 ERRORS
 
 Catch exceptions with C<eval>. Save C<$@> at once. Use C<< ->isa >> to test the class. Each class below is under C<Math::RiceMath::Viewfactor::Error>: C<Math::RiceMath::Viewfactor::Error::InvalidInput>: an input is outside its domain. The first bad argument is named. C<Math::RiceMath::Viewfactor::Error::NoValue>: the inputs together give no valid result. Examples are overflow and a sum above one. The solver also throws this for a zero pivot. C<Math::RiceMath::Viewfactor::Error::NullPointer>: the C library received a null pointer. C<Math::RiceMath::Viewfactor::Error::Panic>: the Rust core panicked. C<Math::RiceMath::Viewfactor::Error::UnknownError>: the C library returned an unknown error kind. These faults should not occur with valid use. C<Math::RiceMath::Viewfactor::Error::LibraryNotFound>: the loader did not find the shared library. Its message gives the release page or names the invalid C<RICEMATH_VIEWFACTOR_LIB> path. This error has no C detail fields. Errors stringify to their message. C errors have hash fields and methods named C<status>, C<kind>, C<kind_name>, C<position>, C<field> and C<reason>. C<status> preserves the C status code. C<kind> is its low byte. C<kind_name> is the C error name. C<position> is the C argument position, counted from zero, or C<undef>. C<field> preserves the core input name. C<reason> explains the failure. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> are present only when the C detail sets them. Otherwise their methods return C<undef>. C<throw> throws a blessed field hash. C<from_detail> builds the subclass from a C status, detail record and kind name. Each call uses separate detail storage. There is no stored last error. Wrong argument counts, non-array inputs, points without three coordinates and invalid whole numbers throw plain text before C runs. Missing FFI::Platypus causes a plain-text error when a function is called. Pass on exceptions that you do not handle.
