@@ -1,5 +1,28 @@
 # ricemath-viewfactor, for C
 
+## Units, domains and method basis
+
+Every mapped view-factor function uses its Rust mathematical contract: all lengths
+in one call use one unit, areas use its square, and 2D areas mean cross-section
+lengths per unit axial length. Angles are radians; view factors, exchange factors
+and emissivities are dimensionless. `gray_enclosure_heat_flows` takes emissive
+power per area and returns outward heat flow in that unit times the area unit.
+
+The [public-item audit](sverif/report.md) records each of the original 45 functions'
+geometry constraints and spec/test mapping. Finite-input and argument-order rules
+apply to both precisions. Invalid inputs and arithmetic failures follow this
+binding's error representation described below. Exact geometric forms have no
+empirical validity interval. Methods use local derivations and spec provenance;
+original sources marked unread remain unread. Names, records, statuses, counts,
+indices, addresses and version strings are unitless API contracts. `Rect`
+coordinates use the call's length unit and require finite ordered bounds.
+
+The 45-function audit is historical. Later cone/frustum and polygon exports,
+number forms, uncertainty and batch APIs are additions where listed in this guide
+and its declarations. Installation examples describe interfaces, not evidence
+of publication or upstream numerical verification.
+
+
 **Languages:** [Rust](https://github.com/ricemath/ricemath-viewfactor/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-viewfactor/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-viewfactor/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-viewfactor/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-viewfactor/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-viewfactor/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-viewfactor/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-viewfactor/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-viewfactor/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-viewfactor/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-viewfactor/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-viewfactor/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-viewfactor/blob/main/vb/README.md)
 
 When two surfaces are at different temperatures, heat travels between them as radiation. A view factor tells you how much of the radiation that leaves one surface lands on the other. It is a number from 0 (the surfaces cannot see each other) to 1 (the first surface sees only the second one). This library gives that number for many common shapes, such as plates, pipes, balls and boxes. Engineers use it to design ovens, furnaces, boilers, heaters, lamps and spacecraft. Scientists and students use it to check their own work. For example, you have two square walls, each 1 metre by 1 metre, that face each other 1 metre apart. You call `parallel_rectangles` with 1, 1 and 1. The answer is about 0.2. This means that one fifth of the radiation that leaves one wall lands on the other wall. You can use any length unit, but you must use the same unit for all lengths in one call.
@@ -25,7 +48,8 @@ When two surfaces are at different temperatures, heat travels between them as ra
 - **Radian:** A unit of angle. A half turn is about 3.14159 radian (pi).
 - **Closed form:** A formula that gives the answer in one step, with no repeat loop.
 
-`capi/` is a thin C layer over the Rust library. It has 45 functions for `double` and for `float` numbers. It allocates no memory and keeps no state. The header also works in C++.
+`capi/` is a thin C layer over the Rust library. Its original verification scope has 45 functions for `double` and for `float`;
+cone/frustum and polygon functions are later additions. It allocates no memory and keeps no state. The header also works in C++.
 
 ## Install
 

@@ -154,3 +154,106 @@ as enforced by generated_f64. No fixture was enlarged or its bound weakened.
 The matrix is checked by tests/sverif_audit.rs
 `every_spec_has_a_route_and_property_audit`; it fails if a spec or named test
 loses its evidence row. It does not claim that text matching proves the physics.
+
+D6 public-item audit
+
+This inventory covers the original D1/D5 checklist. D6.1/D6.2: the 45 rows
+below transcribe each function's Domain and units line. Every function has an
+Errors section naming InvalidInput and NoValue; tests/sverif.rs and the named
+module replays check argument order and boundaries. Exact forms have no empirical
+validity interval. D6.3: local method pages provide derivations/API contracts;
+original book/catalogue citations retain read:none and missing locators. Finite
+coaxial-cylinder and triangle formulas are spec-supplied forms with O/S/X checks,
+not evidence of reading a publication. Their original-source citation gap cannot
+be closed from repository sources. D6.3 remains SKIPPED for those unread sources;
+honest provenance and helper API-contract documentation are repaired.
+
+| Public function | Documented domain and units |
+| --- | --- |
+| `annulus_to_coaxial_disk` | finite `0 <= r_inner < r_outer`, `r2`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `annulus_to_coaxial_annulus` | finite `0 <= r1_inner < r1_outer`, `0 <= r2_inner < r2_outer`, `h > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `coaxial_cylinders_outer_to_inner` | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `coaxial_cylinders_inner_to_outer` | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `coaxial_cylinders_outer_to_self` | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `coaxial_cylinders_outer_to_end` | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `cylinder_end_to_end` | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `cylinder_end_to_side` | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `cylinder_side_to_end` | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `cylinder_side_to_self` | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `coaxial_disks` | `r1`, `r2`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `disk_to_coaxial_annulus` | `r1`, `h` finite and > 0, finite `0 <= r_inner < r_outer`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_parallel_disk_offset` | finite `r > 0`, `h > 0`, `e >= 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_parallel_annulus_offset` | finite `0 < r_inner < r_outer`, `h > 0`, `e >= 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_parallel_rectangle_offset` | finite `x0 < x1`, `y0 < y1` (any sign), `c > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_perpendicular_rectangle_offset` | finite `d > 0`, `y0 < y1` (any sign), `0 <= z0 < z1`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_parallel_rectangle` | `a`, `b`, `c` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_perpendicular_rectangle` | `a`, `b`, `c` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_coaxial_disk` | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_sphere` | `r`, `d` finite and > 0, `d > r`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `two_surface_exchange` | `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless exchange factor. |
+| `reradiating_exchange` | `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless exchange factor. |
+| `shielded_plates_exchange` | `e1`, `e2`, `e_shield` in `(0, 1]` (dimensionless); `shields` is a count. The result is a dimensionless exchange factor. |
+| `gray_enclosure_heat_flows` | `n >= 1`; `f` finite in `[0, 1]` (dimensionless), `area` finite and > 0 (area unit A), `emissivity` in `(0, 1]`, `eb` finite and >= 0 (power per area, unit E). Each `q` is a heat flow in units of E times A. |
+| `parallel_rectangles_offset` | finite [`Rect`] bounds with `x0 < x1`, `y0 < y1`, and `z` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `perpendicular_rectangles_offset` | finite [`Rect`] bounds with `x0 < x1`, `y0 < y1`, and `x0 >= 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `parallel_rectangles` | `a`, `b`, `c` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `perpendicular_rectangles` | `w`, `h`, `l` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `reciprocity` | `f12` finite in `[0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless view factor. |
+| `summation_remainder` | each item finite in `[0, 1]` (dimensionless view factors). The result is a dimensionless view factor. |
+| `sphere_to_parallel_rectangle_offset` | finite `x0 < x1`, `y0 < y1`, `h > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `sphere_to_coaxial_annulus` | finite `0 <= r_inner < r_outer`, `h > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `sphere_to_triangle` | finite vertex coordinates of a nondegenerate triangle whose plane is clear of the center; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `sphere_to_coaxial_disk` | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `sphere_to_rectangle_corner` | `a`, `b`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `concentric_spheres` | `r_inner`, `r_outer` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `crossed_strings` | `crossed`, `uncrossed`, `w1` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `parallel_strips` | `w`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `strips_common_edge` | `w1`, `w2` finite and > 0 in one length unit; `angle` in radians, strictly between 0 and pi. The result is a dimensionless view factor. |
+| `parallel_strips_offset` | `w1`, `w2`, `h` finite and > 0, `s` finite (any sign); lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `parallel_cylinders` | `r`, `d` finite and > 0, `d >= 2 r`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `concentric_cylinders` | `r_inner`, `r_outer` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `plane_to_tube_row` | `d`, `s` finite and > 0, `s >= d`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `strip_to_cylinder` | `r`, `c` finite and > 0, `c > r`, finite `b1 < b2`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `parallel_cylinders_unequal` | `r1`, `r2`, `d` finite and > 0, `d >= r1 + r2`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+
+Helper audit (D1.19/D1.20, Rect and VERSION):
+
+| Item | Units, domain, errors and basis |
+| --- | --- |
+| Float | Caller-assigned units, f32/f64 only. C1 arithmetic contract; mathematical exceptions yield IEEE values rather than Error. Trait rustdoc now states this. |
+| ZERO, ONE, TWO, HALF, PI | Dimensionless nearest representable constants. C1 contract. No errors. |
+| NAN | Quiet NaN sentinel; no physical units or physical domain. C1 contract. |
+| EPSILON, MAX, MIN_POSITIVE, MANTISSA_DIGITS | Dimensionless type metadata; the last is a bit count. C1 contract. No errors. |
+| from_f64, to_f64 | Preserve units. Conversion rounding/overflow explicit; to_f64 exact. C1 contract. |
+| abs, sqrt, hypot | Absolute value preserves units; sqrt takes square-root units; hypot accepts matching units. Negative sqrt, NaN/infinity behavior explicit. C1/libm primitive contract. |
+| atan, atan2, asin | Radians out; atan/asin dimensionless in, atan2 matching input units. asin requires [-1,1]. Exceptional values explicit. C1/libm contract. |
+| sin, cos | Finite radians in, dimensionless out; nonfinite input gives NaN. C1/libm contract. |
+| exp_m1, ln, ln_1p | Dimensionless; real exponential inputs, positive logarithm inputs, ln_1p input greater than -1. Boundaries/overflow/NaN explicit. C1/libm contract; false exact-small-input claims removed. |
+| is_nan, is_finite | All values accepted, unitless boolean results. C1 contract; no errors. |
+| Error, InvalidInput, NoValue | Unitless diagnostics. InvalidInput names a bad argument; NoValue includes relations, overflow and singular solves. C3 contract; non-exhaustive example compiles. |
+| InvalidInput.name, InvalidInput.reason, NoValue.reason | Unitless static text; argument identifier or reason for failure. C3 contract. |
+| Rect, x0, x1, y0, y1 | Finite coordinates in one length unit, ordered bounds. Construction stores values; consumers report r1/r2 InvalidInput or arithmetic NoValue. Cartesian/API-contract basis now explicit. |
+| VERSION | Unitless semantic-version metadata from Cargo; reading cannot fail. API-contract basis now explicit. |
+
+D6.4/D6.5: existing VERSION/Float examples and per-function arithmetic statements
+are retained. Error/Rect now also have executable examples. Finite coaxial f32
+promotion and intermediate rounding remain unchanged. tests/sverif_audit.rs
+public_numeric_helpers_document_units_domains_and_basis guards the helper fixes;
+Rust doctests exercise their examples. This does not claim a new example audit
+of all later binding exports.
+
+D6 binding-doc audit: docs/c-api.md, docs/wasm.md, docs/python.md and docs/go.md
+map D5 function names to Rust names. Their shared contract section now carries
+units, domain, errors and method basis to every mapped function. Existing sections
+state pointer/list/slice constraints and binding error representations. Rect fields
+inherit length units; statuses, counts, indices, addresses, names and version text
+have no physical units. Bindings are API contracts, not radiation equations.
+Numerical evidence remains the D5 C, Node, Python and Go replays above.
+
+D6.6: PLAN.md and docs/release-checklist-0.1.md describe the original 26-function
+release. Nineteen later spec-defined functions bring the historical check to 45.
+The current checkout further contains cones/frusta and polygon integration,
+number forms, uncertainty and batch APIs. These do not enlarge the historical
+numerical check retroactively. C, WebAssembly, Python and Go exist despite original
+PLAN deferrals. The release checklist and binding guides now make this distinction.
+Publication and upstream verification are not implied by installation examples.

@@ -1,5 +1,12 @@
 # Release 0.1.0 checklist
 
+This historical checklist concerns the original 26-function release in PLAN.md.
+Later implemented specs and C, WebAssembly, Python and Go bindings are present.
+The independent check covers the original scope plus 19 additions; cone/frustum,
+polygon and other later APIs are separate additions. See [the verification
+audit](sverif/report.md) for that scope and unavailable upstream verification.
+Historical commands below do not establish current publication status.
+
 ## crates.io package
 
 ### Gate step

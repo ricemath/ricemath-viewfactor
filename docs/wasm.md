@@ -1,5 +1,28 @@
 # WebAssembly module and JavaScript wrapper
 
+## Units, domains and method basis
+
+Every mapped view-factor function uses its Rust mathematical contract: all lengths
+in one call use one unit, areas use its square, and 2D areas mean cross-section
+lengths per unit axial length. Angles are radians; view factors, exchange factors
+and emissivities are dimensionless. `gray_enclosure_heat_flows` takes emissive
+power per area and returns outward heat flow in that unit times the area unit.
+
+The [public-item audit](sverif/report.md) records each of the original 45 functions'
+geometry constraints and spec/test mapping. Finite-input and argument-order rules
+apply to both precisions. Invalid inputs and arithmetic failures follow this
+binding's error representation described below. Exact geometric forms have no
+empirical validity interval. Methods use local derivations and spec provenance;
+original sources marked unread remain unread. Names, records, statuses, counts,
+indices, addresses and version strings are unitless API contracts. `Rect`
+coordinates use the call's length unit and require finite ordered bounds.
+
+The 45-function audit is historical. Later cone/frustum and polygon exports,
+number forms, uncertainty and batch APIs are additions where listed in this guide
+and its declarations. Installation examples describe interfaces, not evidence
+of publication or upstream numerical verification.
+
+
 The workspace member `wasm/` builds a `WebAssembly` module with a plain C ABI (no wasm-bindgen).
 It has no import. It is not published.
 
@@ -62,8 +85,8 @@ Status codes: 0 is success; 1 to 5 with the argument position in the upper bits 
 core error; 100 (`bad_call`) is a wrong argument count, an unknown function number, a number that a
 later part adds, or a list above 16777216 values. After a status other than 0 the result list is empty.
 
-Function numbers: 0 to 25 follow the C export order of `capi/src/lib.rs`; 26 to 44 are core functions
-without a C export yet, in module order. All 51 numbers are called (number 50 is the polygon function, see Polygon view factor). A number above 50 gives status 100.
+Function numbers: 0 to 25 retain the original C export order; 26 to 44 retain the
+later core-function order. These functions now also have C exports. All 51 numbers are called (number 50 is the polygon function, see Polygon view factor). A number above 50 gives status 100.
 
 | No. | Function | Arguments | Result |
 | --- | --- | --- | --- |

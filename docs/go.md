@@ -1,6 +1,30 @@
 # Go package
 
-`go/` ports all 45 public Rust functions as package `viewfactor`, using only the Go standard library.
+## Units, domains and method basis
+
+Every mapped view-factor function uses its Rust mathematical contract: all lengths
+in one call use one unit, areas use its square, and 2D areas mean cross-section
+lengths per unit axial length. Angles are radians; view factors, exchange factors
+and emissivities are dimensionless. `gray_enclosure_heat_flows` takes emissive
+power per area and returns outward heat flow in that unit times the area unit.
+
+The [public-item audit](sverif/report.md) records each of the original 45 functions'
+geometry constraints and spec/test mapping. Finite-input and argument-order rules
+apply to both precisions. Invalid inputs and arithmetic failures follow this
+binding's error representation described below. Exact geometric forms have no
+empirical validity interval. Methods use local derivations and spec provenance;
+original sources marked unread remain unread. Names, records, statuses, counts,
+indices, addresses and version strings are unitless API contracts. `Rect`
+coordinates use the call's length unit and require finite ordered bounds.
+
+The 45-function audit is historical. Later cone/frustum and polygon exports,
+number forms, uncertainty and batch APIs are additions where listed in this guide
+and its declarations. Installation examples describe interfaces, not evidence
+of publication or upstream numerical verification.
+
+
+`go/` ports the original 45-function verification scope and later additions as package
+`viewfactor`, using only the Go standard library.
 The module is installed with `go get ricemath.com/viewfactor@latest`.
 
 ## Status
