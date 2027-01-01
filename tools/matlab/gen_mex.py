@@ -229,7 +229,13 @@ def generate() -> tuple[dict[Path, str], list[str]]:
     adapters, entries, skipped = [], [], []
     for name, signature in declarations:
         # The forms of this language come with its own task.
-        if name.endswith(("_f32", "_ratio", "_i64")) or name == "error_kind":
+        if any(
+            name.endswith(suffix)
+            and any(base == name.removesuffix(suffix) for base, _ in declarations)
+            for suffix in ("_ratio", "_i64")
+        ):
+            continue
+        if name.endswith("_f32") or name == "error_kind":
             continue
         if name == "polygon_view_factor":
             text, entry = polygon_binding()

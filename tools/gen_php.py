@@ -286,7 +286,9 @@ def build_classes(funcs: list[Func]) -> tuple[str, str]:
     """Return the text of ViewFactor.php and of ViewFactorUncertain.php."""
     plain, unc = [], []
     for f in funcs:
-        if f.name.endswith(("_ratio", "_i64")):
+        if any(f.name.endswith(suffix) and any(
+            other.name == f.name.removesuffix(suffix) for other in funcs
+        ) for suffix in ("_ratio", "_i64")):
             continue
         base, variant = classify(f.name)
         if f.name in SPECIAL:
@@ -345,7 +347,9 @@ def table_and_sections(funcs: list[Func], docs: dict[str, dict[str, str]]) -> tu
         if f.name == "version":
             rows.append("| `version` | `version` | none | version text of the C library |")
             continue
-        if f.name.endswith(("_ratio", "_i64")):
+        if any(f.name.endswith(suffix) and any(
+            other.name == f.name.removesuffix(suffix) for other in funcs
+        ) for suffix in ("_ratio", "_i64")):
             continue
         if f.name in SPECIAL or classify(f.name)[1] != "plain":
             continue
