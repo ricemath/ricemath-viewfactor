@@ -55,8 +55,9 @@ def dispatch() -> str:
 
 def rows() -> Iterator[tuple[str, list[float], int, float, float, float]]:
     """Yield (name, args, kind, expected, scale, k) from the fixtures."""
-    known = {n for n, _ in scalar_functions()} | SPECIAL
-    for fixture in ("values", "cones"):
+    known = {n for n, _ in scalar_functions()} | SPECIAL | {"shielded_plates_exchange"}
+    for fixture in ("values", "cones", "../data/element_offset", "../data/sphere_offset",
+                    "../data/unequal_tubes", "../data/gray_exchange"):
         cols = None
         for line in (ROOT / f"tests/fixtures/{fixture}.tsv").read_text().splitlines():
             if line.startswith("#"):
