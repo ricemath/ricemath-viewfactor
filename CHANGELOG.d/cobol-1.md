@@ -1,0 +1,1 @@
+- Document the COBOL CALL forms for eleven additional geometries and register their existing measured entries; retain the fixture replay for both forms.
