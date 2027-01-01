@@ -55,6 +55,11 @@ CORE = re.compile(
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Pages that no language step reads; the checks that read them still run.
+PAGES = ("AGENTS.md", "README.md", "docs/")
+# A file of these folders belongs to the language that its file name names.
+PARTS = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
+ALIASES = {"golangci": "go", "ruff": "python", "clang-tidy": "cobol_none", "tsconfig": "wasm"}
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
@@ -71,11 +76,34 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(PARTS):
+        return part_language(name)
+    if name.startswith(PAGES):
+        return ""
     return None
+
+
+def part_language(name: str) -> str | None:
+    """Return the language that a gate part, language gap or lint file names, or None."""
+    base = re.split(r"[./]", name.rsplit("/", 1)[1])[0]
+    words = re.split(r"[-_]", re.sub(r"^\d+-", "", base))
+    for word in [base, *words]:
+        word = ALIASES.get(word, word)
+        for lang, (_, _, stems) in LANGUAGES.items():
+            if word == lang or word in stems:
+                return lang
+    return None
+
+
+def core_only(changed: list[str]) -> bool:
+    """Tell whether the change is in tests/ (with neutral files) and needs the Rust steps only."""
+    return bool(changed) and all(n.startswith("tests/") for n in changed)
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
+    if core_only(changed):
+        return set()
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
@@ -153,14 +181,16 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
+def shorten(
+    text: str, langs: set[str], core: bool = False
+) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (language(title) not in {None, *langs} or (CORE.match(title) and not core) or TOGETHER.search(title))
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -211,6 +241,19 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/a.rs"], set()),
+            (["tests/a.rs", "src/lib.rs"], None),
+            (["capi/a.rs"], None),
+            (["tools/gate.d/55-cobol-2.sh"], {"cobol"}),
+            (["tools/language_gaps/perl.txt"], {"perl"}),
+            (["tools/lint/golangci.yml"], {"go"}),
+            (["tools/gate.d/50-basics.sh"], None),
+            (["tools/lint/check_lints.py"], None),
+            (["AGENTS.md", "docs/x.md", "perl/a.pm"], {"perl"}),
+            (["README.md"], None),
+            (["unknown.bin"], None),
+            (["perl/a.pm", "unknown.bin"], None),
+            (["excel/a.txt"], {"excel", "wasm"}),
         )
         if kept(files) != want
     ]
@@ -222,6 +265,9 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    short, left_out = shorten(text, set(), True)
+    if any(CORE.match(title) for title in left_out) or not valid(short):
+        errors.append("tests only: a Rust step is left out")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
@@ -230,10 +276,11 @@ def main() -> int:
     """Write the shorter gate."""
     if sys.argv[1:] == ["--self-test"]:
         return self_test()
-    langs = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
+    changed = changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", ""))
+    langs = kept(changed)
     if langs is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), langs)
+    short, left_out = shorten(GATE.read_text(), langs, core_only(changed))
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
