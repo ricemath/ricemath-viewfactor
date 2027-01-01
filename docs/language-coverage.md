@@ -2,8 +2,8 @@
 
 Each language package gives you the same functions as the C header. If a language does not have a
 function, this page says why. A function that is only not written yet is not listed here: it is
-<<<<<<< HEAD
-in `tools/language_gaps/LANGUAGE.txt`, and a later change writes it. C number forms are implemented separately in each language.
+in `tools/language_gaps/LANGUAGE.txt`, and a later change writes it. C number forms are implemented separately in each language. The table also records
+functions provided under another name in a language.
 
 | language | function | reason |
 | --- | --- | --- |
@@ -31,12 +31,6 @@ in `tools/language_gaps/LANGUAGE.txt`, and a later change writes it. C number fo
 | excel | *_i64 | the forms of this language come with its own task |
 | excel-xll | *_ratio | the forms of this language come with its own task |
 | excel-xll | *_i64 | the forms of this language come with its own task |
-=======
-in `tools/language_gaps/LANGUAGE.txt`, and a later change writes it. The table also records
-functions provided under another name in a language.
-
-| language | function | reason |
-| --- | --- | --- |
 | cobol | annulus_to_coaxial_annulus_u | the name is ANNULUS-TO-COAXIAL-ANNULUS-U |
 | cobol | annulus_to_coaxial_disk_u | the name is ANNULUS-TO-COAXIAL-DISK-U |
 | cobol | coaxial_cylinders_inner_to_outer_u | the name is COAXIAL-CYLINDERS-INNER-TO-OUTER-U |
@@ -48,7 +42,7 @@ functions provided under another name in a language.
 | cobol | element_to_parallel_annulus_offset_u | the name is ELEMENT-TO-PARALLEL-ANNULUS-OFFSET-U |
 | cobol | element_to_parallel_disk_offset_u | the name is ELEMENT-TO-PARALLEL-DISK-OFFSET-U |
 | cobol | element_to_parallel_rectangle_offset_u | the name is ELEMENT-TO-PARALLEL-RECTANGLE-OFFSET-U |
->>>>>>> 32705635cba675bbd763fd7c36b2160fc04ea47c
+
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in

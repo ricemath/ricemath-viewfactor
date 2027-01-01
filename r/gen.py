@@ -320,7 +320,13 @@ def parse_header() -> tuple[list[str], dict[str, list[str]]]:
     text = HEADER.read_text(encoding="utf-8")
     plain = {}
     names = []
-    for name, params in re.findall(r"int32_t rm_viewfactor_(\w+)\(([^)]*)\);", text):
+    declarations = re.findall(r"int32_t rm_viewfactor_(\w+)\(([^)]*)\);", text)
+    exported = {name for name, _ in declarations}
+    for name, params in declarations:
+        # The forms of this language come with its own task.
+        if any(name.endswith(suffix) and name.removesuffix(suffix) in exported
+               for suffix in ("_ratio", "_i64")):
+            continue
         if name.endswith("_f32") or name.startswith("error_kind"):
             continue
         if name in NOT_OFFERED:
@@ -669,7 +675,9 @@ def make_readme(
         "error.\n\n"),
         ("## Not offered\n\n`polygon_view_factor` is not in the R package. It takes vertex lists "
         "of any length, and the R binding offers only calls with scalar arguments. Use the C "
-        "library or Rust for it.\n\n"),
+        "library or Rust for it.\n\n"
+        "The C `_ratio` and `_i64` forms are not offered: the forms of this language "
+        "come with its own task.\n\n"),
         ("## Types\n\n* Numbers are R numbers (double precision). The single precision forms of "
         "the C "
         "library are not in this package.\n"
