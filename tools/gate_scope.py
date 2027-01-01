@@ -108,9 +108,12 @@ def kept(changed: list[str]) -> set[str] | None:
     if None in owners or not any(owners):
         return None
     langs = {str(x) for x in owners if x}
+    own = langs.copy()
+    for _ in NEEDS:
+        own |= {lang for lang, uses in NEEDS.items() if own.intersection(uses)}
+    langs = own.copy()
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
-        langs |= {lang for lang, uses in NEEDS.items() if langs.intersection(uses)}
     return langs
 
 
