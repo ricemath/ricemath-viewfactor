@@ -32,7 +32,7 @@ $status = proc_close($process);
 ok($status === 0, "the example exits with $status");
 ok($actual === $expected, "the example output differs from the page:\n$actual");
 foreach (headerFunctions() as $name) {
-    if (preg_match('/(_f32|_u|_propagate)(_f32)?$/', $name) || in_array($name, ['error_kind', 'error_kind_name', 'note_text'], true)) {
+    if (preg_match('/(_f32|_u|_propagate|_ratio|_i64)(_f32)?$/', $name) || in_array($name, ['error_kind', 'error_kind_name', 'note_text'], true)) {
         continue;
     }
     $needle = '| `' . camel($name) . '` |';

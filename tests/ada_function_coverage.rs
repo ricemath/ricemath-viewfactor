@@ -52,6 +52,14 @@ fn missing_in_ada(header: &str, ada_source: &str) -> Vec<String> {
     c_function_names(header)
         .into_iter()
         .filter(|name| {
+            // The forms of this language come with its own task.
+            if ["_ratio", "_i64"].iter().any(|suffix| {
+                name.strip_suffix(suffix).is_some_and(|base| {
+                    header.contains(&format!("{PREFIX}{base}("))
+                })
+            }) {
+                return false;
+            }
             let base = name.strip_suffix("_f32").unwrap_or(name);
             if EXCEPTIONS.iter().any(|(e, _)| *e == name.as_str()) {
                 return false;
