@@ -18,11 +18,14 @@ map. No new grade is assigned. The original checklist in dod.md is unchanged.
 | F1: D7.5 per-spec O/X/P audit | Repaired audit: report.md maps all 18 historical specs plus the current polygon spec to O tests, X disposition and named P tests. tests/doc_examples/sverif_audit.rs every_spec_has_a_route_and_property_audit guards the mapping. Every named module target passed. The report explicitly discloses unavailable X, polygon's narrower f32 closed-form check, and missing independent reverse-strip reciprocity; the audit does not claim those unavailable comparisons passed. |
 | F1: D7.8 full gate | The previous recheck records exit 0 / GATE GREEN. This session runs focused tests only, as required by the work packet's session rules; a current-head full-gate result remains for factory validation. No current-head GATE GREEN is claimed here. |
 | Retained review: Python guide ordering | Repaired by moving the later-addition scope note for numbers with an uncertainty into that section in docs/python.md. `cargo test --offline --locked -j 2 --test docs_uncertainty`: all three tests pass. Before this repair, plain_call_comes_first failed at the scope paragraph; its assertion is unchanged. Full-gate confirmation remains for the factory. |
+| Retained review: WebAssembly guide ordering | Repaired on the supplied head: the scope note before the section no longer mentions uncertainty. `node --test wasm/tests/uncertain.mjs`, scenario `pages and types show the plain call first`, checks both guides and the declarations. |
+| Retained review: Go guide ordering | Repaired by moving the scope note for these APIs into `## Uncertainty` in docs/go.md. `go test -count=1 -run '^TestDocsGo' .` in go/ checks ordering and the examples. `TestDocsGoPlainCallComesFirst` rejects the original base guide because its scope note says "uncertainty" before that section. |
 | F2/F3: D6.4 examples and D6.5 arithmetic policy | Repaired by the existing VERSION/Float examples and all 45 per-function arithmetic policies. This repair adds Error/Rect examples and removes the false claim that libm exp_m1/ln_1p results are exact for small inputs. `cargo test --doc --offline --locked -j 2`: 112 passed, zero ignored. The finite coaxial-cylinder f32 promotion/rounding exception is unchanged. |
 | F3: D5.1–D5.3 later-function C replay, null and mutation gaps | Repaired by capi/tests/replay.rs replay_later_functions_both_types and later_null_and_mutation_both_types, as the latest report records. These tests cover all 19 additions without changing C implementation. |
 
 No test in tests/sverif.rs is ignored, so there was no ignore attribute to remove.
-The two new tests in tests/doc_examples/sverif_audit.rs fail against the base documentation
-(missing route matrix and helper contracts), and pass against the repair. Tests
+The two audit tests in tests/doc_examples/sverif_audit.rs guard the route matrix
+and helper contracts already present on the supplied head. The Go ordering test
+fails against the supplied base guide and passes against this repair. Tests
 finish below one minute. This repair changes documentation and its regressions;
 it does not change any numerical implementation, fixture value or error result.

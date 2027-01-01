@@ -1,0 +1,1 @@
+- Move the Go guide's later-addition scope note into its uncertainty section, so plain calls are introduced first and the retained ordering regression passes.
