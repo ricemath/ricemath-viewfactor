@@ -163,6 +163,49 @@ fn check_positive_semidefinite<const N: usize>(a: &[[f64; N]; N]) -> Result<(), 
     Ok(())
 }
 
+/// The combined standard deviation `sqrt(sum g_i g_j u_i u_j r_ij)` in `f64`.
+///
+/// A term with a zero deviation or a zero correlation adds nothing and is skipped, so an
+/// infinite slope times zero does not make a NaN. When the plain sum is not finite, the sum is
+/// taken again from the scaled terms `g_i u_i / m` with `m` the largest `|g_i u_i|`, and the
+/// result is `m * sqrt(sum)`. When `m` is not finite, the result is NaN, which the caller
+/// reports as an error.
+fn combined_std<const N: usize>(g: &[f64; N], u: &[f64; N], r: &[[f64; N]; N]) -> f64 {
+    let mut var = 0.0_f64;
+    for ((&gi, &ui), row) in g.iter().zip(u).zip(r) {
+        for ((&gj, &uj), &rij) in g.iter().zip(u).zip(row) {
+            if ui == 0.0 || uj == 0.0 || rij == 0.0 {
+                continue;
+            }
+            var += gi * gj * ui * uj * rij;
+        }
+    }
+    if var.is_finite() {
+        return libm::sqrt(var.max(0.0));
+    }
+    let mut m = 0.0_f64;
+    for (&gi, &ui) in g.iter().zip(u) {
+        let p = gi * ui;
+        let a = if p < 0.0 { -p } else { p };
+        if a > m {
+            m = a;
+        }
+    }
+    if !m.is_finite() || m == 0.0 {
+        return f64::NAN;
+    }
+    let mut scaled = 0.0_f64;
+    for ((&gi, &ui), row) in g.iter().zip(u).zip(r) {
+        for ((&gj, &uj), &rij) in g.iter().zip(u).zip(row) {
+            if ui == 0.0 || uj == 0.0 || rij == 0.0 {
+                continue;
+            }
+            scaled += (gi * ui / m) * (gj * uj / m) * rij;
+        }
+    }
+    m * libm::sqrt(scaled.max(0.0))
+}
+
 /// Builds the result from the plain value `v`, the gradient `g` (in `f64`), the inputs and
 /// the open range `(lo, hi)` of each input.
 pub(crate) fn assemble<T: Float, const N: usize>(
@@ -190,13 +233,7 @@ pub(crate) fn assemble<T: Float, const N: usize>(
             reason: "the slope of the output is not finite at this point",
         }));
     }
-    let mut var = 0.0_f64;
-    for ((&gi, &ui), row) in g.iter().zip(&uf).zip(&r) {
-        for ((&gj, &uj), &rij) in g.iter().zip(&uf).zip(row) {
-            var += gi * gj * ui * uj * rij;
-        }
-    }
-    let std = libm::sqrt(var.max(0.0));
+    let std = combined_std(&g, &uf, &r);
     if !std.is_finite() {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "the standard deviation is not finite",
@@ -407,5 +444,37 @@ mod tests {
         assert!(Measured::new(1.0_f64, f64::NAN).is_err());
         assert!(Measured::new(1.0_f64, f64::INFINITY).is_err());
         assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    }
+
+    const OPEN: [(f64, f64); 2] = [(f64::NEG_INFINITY, f64::INFINITY); 2];
+    const NAMES: [&str; 2] = ["a", "b"];
+
+    fn std_of(g: [f64; 2], u: [f64; 2], corr: Option<&[[f64; 2]; 2]>) -> f64 {
+        assemble(0.0_f64, g, [1.0, 1.0], u, corr, NAMES, OPEN)
+            .expect("finite inputs give a result")
+            .output
+            .std_dev
+    }
+
+    #[test]
+    fn overflowing_product_with_zero_deviation_gives_true_std() {
+        // slopes [1e200, 1], deviations [0, 1], no correlation: the true value is 1.
+        assert_eq!(std_of([1e200, 1.0], [0.0, 1.0], None), 1.0);
+    }
+
+    #[test]
+    fn overflowing_negative_correlation_is_not_zero() {
+        // slopes [1e200, 1e200], deviations [1, 1], correlation -0.5: the true value is 1e200.
+        let r = [[1.0, -0.5], [-0.5, 1.0]];
+        let s = std_of([1e200, 1e200], [1.0, 1.0], Some(&r));
+        assert!(s.is_finite());
+        assert!(libm::fabs(s - 1e200) <= 1e-12 * 1e200, "got {s}");
+    }
+
+    #[test]
+    fn ordinary_case_is_unchanged() {
+        // slopes [3, 4], deviations [1, 2], no correlation: sqrt(9 + 64).
+        let s = std_of([3.0, 4.0], [1.0, 2.0], None);
+        assert!(libm::fabs(s - libm::sqrt(73.0)) <= 1e-15, "got {s}");
     }
 }
