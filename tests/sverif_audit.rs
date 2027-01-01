@@ -22,7 +22,10 @@ fn every_spec_has_a_route_and_property_audit() {
         for column in [3, 5] {
             assert!(!cells[column].is_empty());
             for test in cells[column].split('`').skip(1).step_by(2) {
-                assert!(source.contains(&format!("fn {test}(")), "{name}: missing {test}");
+                assert!(
+                    source.contains(&format!("fn {test}(")),
+                    "{name}: missing {test}"
+                );
             }
             assert!(cells[column].contains('`'), "{name}: name the test");
         }
@@ -35,9 +38,30 @@ fn public_numeric_helpers_document_units_domains_and_basis() {
     // Given helper rustdoc, when inspected, then numerical domains and API basis are explicit.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     for (path, phrases) in [
-        ("src/float.rs", &["API-contract basis", "Units:", "Domain:", "negative input", "[-1, 1]", "Overflow"][..]),
-        ("src/error.rs", &["API-contract basis", "Units:", "Domain:", "arithmetic"][..]),
-        ("src/offset_rectangles.rs", &["API-contract basis", "Units:", "Domain:", "finite coordinates"][..]),
+        (
+            "src/float.rs",
+            &[
+                "API-contract basis",
+                "Units:",
+                "Domain:",
+                "negative input",
+                "[-1, 1]",
+                "Overflow",
+            ][..],
+        ),
+        (
+            "src/error.rs",
+            &["API-contract basis", "Units:", "Domain:", "arithmetic"][..],
+        ),
+        (
+            "src/offset_rectangles.rs",
+            &[
+                "API-contract basis",
+                "Units:",
+                "Domain:",
+                "finite coordinates",
+            ][..],
+        ),
     ] {
         let text = fs::read_to_string(root.join(path)).unwrap();
         for phrase in phrases {
