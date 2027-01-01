@@ -2748,3 +2748,35 @@ fun shieldedPlatesExchange(e1: Measured, e2: Measured, e_shield: Measured, shiel
  */
 fun shieldedPlatesExchangePropagate(value: DoubleArray, stdDev: DoubleArray, corr: DoubleArray? = null, shields: Int): MeasuredResult =
     JavaViewFactor.shieldedPlatesExchangePropagate(value, stdDev, corr, shields)
+
+/**
+ * Integrates two flat polygons, with coordinates packed as x, y, z triples in one unit. Scratch space is private to this call.
+ *
+ * C functions: `rm_viewfactor_polygon_view_factor`
+ *
+ * @param a coordinates of the first polygon
+ * @param b coordinates of the second polygon
+ * @param flatTol relative planarity tolerance
+ * @param relTol relative integration tolerance
+ * @param maxDepth maximum integration depth (unsigned C integer)
+ * @param maxLeaves maximum accepted intervals per edge (unsigned C integer)
+ * @return F_ab, F_ba, area_a, area_b, error estimate
+ */
+fun polygonViewFactor(a: DoubleArray, b: DoubleArray, flatTol: Double, relTol: Double, maxDepth: Int, maxLeaves: Int): DoubleArray =
+    JavaViewFactor.polygonViewFactor(a, b, flatTol, relTol, maxDepth, maxLeaves)
+
+/**
+ * Integrates two flat polygons, with coordinates packed as x, y, z triples in one unit. Scratch space is private to this call.
+ *
+ * C functions: `rm_viewfactor_polygon_view_factor_f32`
+ *
+ * @param a coordinates of the first polygon
+ * @param b coordinates of the second polygon
+ * @param flatTol relative planarity tolerance
+ * @param relTol relative integration tolerance
+ * @param maxDepth maximum integration depth (unsigned C integer)
+ * @param maxLeaves maximum accepted intervals per edge (unsigned C integer)
+ * @return F_ab, F_ba, area_a, area_b, error estimate
+ */
+fun polygonViewFactor(a: FloatArray, b: FloatArray, flatTol: Float, relTol: Float, maxDepth: Int, maxLeaves: Int): FloatArray =
+    JavaViewFactor.polygonViewFactor(a, b, flatTol, relTol, maxDepth, maxLeaves)

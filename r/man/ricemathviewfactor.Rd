@@ -1,5 +1,6 @@
 \name{ricemathviewfactor}
 \alias{ricemathviewfactor}
+\alias{version}
 \alias{reciprocity}
 \alias{parallel_rectangles}
 \alias{perpendicular_rectangles}
@@ -55,6 +56,7 @@
 Each function gives a view factor between two shapes, or a heat exchange that uses view factors. Lengths use one unit, areas use its square and angles are in radian. A view factor is a number from 0 to 1 with no unit. An input that the library does not allow gives an R error with the kind, the name of the input and the reason.
 }
 \usage{
+version()
 reciprocity(f12, a1, a2)
 parallel_rectangles(a, b, c)
 perpendicular_rectangles(w, h, l)
@@ -107,7 +109,7 @@ sphere_to_triangle(p0, p1, p2)
 gray_enclosure_heat_flows(f, area, emissivity, eb)
 }
 \value{
-A number (the view factor or the exchange). \code{gray_enclosure_heat_flows} gives a vector with one net heat flow for each wall.
+A number (the view factor or the exchange). \code{version} gives the native library version as one string. \code{gray_enclosure_heat_flows} gives a vector with one net heat flow for each wall.
 }
 \examples{
 parallel_rectangles(2, 2, 1)

@@ -12,7 +12,7 @@ DATA DIVISION.
 FILE SECTION.
 FD CASES.
 01 CASE-REC.
-   05 CASE-NAME   PIC X(40).
+   05 CASE-NAME   PIC X(48).
    05 CASE-N      PIC S9(18) COMP-5.
    05 CASE-KIND   PIC S9(18) COMP-5.
    05 CASE-ARG    COMP-2 OCCURS 9.
@@ -30,6 +30,7 @@ COPY RMVFDET.
 01 EPS         COMP-2 VALUE 2.220446049250313E-16.
 01 TOL         COMP-2.
 01 DIFF        COMP-2.
+01 SHIELDS     PIC 9(9) COMP-5.
 01 CASE-LEN    PIC 9(18) COMP-5.
 01 TOTAL       PIC 9(9) VALUE 0.
 01 FAILED      PIC 9(9) VALUE 0.
@@ -66,6 +67,11 @@ RUN-CASE.
     MOVE CASE-N TO CASE-LEN
     EVALUATE CASE-NAME
         COPY dispatch.
+        WHEN "shielded_plates_exchange"
+            MOVE CASE-ARG(4) TO SHIELDS
+            CALL "rm_viewfactor_shielded_plates_exchange"
+                USING BY VALUE CASE-ARG(1) CASE-ARG(2) CASE-ARG(3) SHIELDS
+                BY REFERENCE CASE-OUT RM-DETAIL RETURNING CASE-RC
         WHEN "summation_remainder"
             CALL "rm_viewfactor_summation_remainder"
                 USING BY REFERENCE CASE-ARG(1) BY VALUE CASE-LEN

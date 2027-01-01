@@ -18,6 +18,7 @@ public final class ReplayTest {
     }
 
     public static void main(String[] args) throws Exception {
+        PolygonTest.run();
         int rows = replay("tests/fixtures/values.tsv", false);
         rows += replay("tests/fixtures/values_f32.tsv", true);
         Check.ok(rows > 1000, "rows replayed: " + rows);

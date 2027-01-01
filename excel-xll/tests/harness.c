@@ -133,6 +133,13 @@ int main(int argc, char **argv) {
     test_udf(library, "xll_cylinder_end_to_end", rm_viewfactor_cylinder_end_to_end);
     edge_cases(library);
     test_uncertain(library);
+    /* Given the native version, when the worksheet function runs, then its text agrees. */
+    typedef XLOPER12 * (__stdcall *Version)(void);
+    Version version = NULL;
+    address = GetProcAddress(library, "xll_version");
+    (void)memcpy((void *)&version, (const void *)&address, sizeof(version));
+    check(version != NULL, "version export");
+    if (version != NULL) { check(text_is(version(), rm_viewfactor_version()), "version text"); }
     coverage();
     test_docs(library);
     replay(library, argv[2]);

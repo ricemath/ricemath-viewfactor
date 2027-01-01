@@ -50,6 +50,7 @@ Sphere-to-plane calls omit the sphere radius; the sphere must clear the plane.
 
 | Excel name | Arguments, units and ranges | C function |
 | --- | --- | --- |
+| `VIEWFACTOR.VERSION` | `=VIEWFACTOR.VERSION()` takes no arguments and returns the native C library version text. |
 | `VIEWFACTOR.CYLINDER_END_TO_END` | `r`: Radius in L; finite and greater than zero.<br>`h`: Axial height in L; finite and greater than zero. | `rm_viewfactor_cylinder_end_to_end` |
 | `VIEWFACTOR.CYLINDER_END_TO_SIDE` | `r`: Radius in L; finite and greater than zero.<br>`h`: Axial height in L; finite and greater than zero. | `rm_viewfactor_cylinder_end_to_side` |
 | `VIEWFACTOR.CYLINDER_SIDE_TO_END` | `r`: Radius in L; finite and greater than zero.<br>`h`: Axial height in L; finite and greater than zero. | `rm_viewfactor_cylinder_side_to_end` |

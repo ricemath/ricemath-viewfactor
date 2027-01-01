@@ -110,8 +110,6 @@ perpendicular_rectangles_u
 plane_to_tube_row_f32_u
 plane_to_tube_row_propagate_f32
 plane_to_tube_row_u
-polygon_view_factor
-polygon_view_factor_f32
 reciprocity_f32_u
 reciprocity_propagate_f32
 reciprocity_u

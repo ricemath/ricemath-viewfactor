@@ -453,3 +453,7 @@ gray_enclosure_heat_flows <- function(f, area, emissivity, eb) {
   .Call(C_rmvf_gray_enclosure_heat_flows, nrow(f), as.double(t(f)),
         as.double(area), as.double(emissivity), as.double(eb))
 }
+
+version <- function() {
+  .Call(C_rmvf_version)
+}

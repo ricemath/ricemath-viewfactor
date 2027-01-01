@@ -15,6 +15,7 @@ internal static class Program
         string root = FindRoot();
         Run("coverage", () => Coverage(root));
         Run("replay", () => Replay(root));
+        Run("polygon", () => Polygon(root));
         Run("uncertain", () => Uncertain(root));
         Run("errors", Errors);
         Run("direct", Direct);
@@ -233,6 +234,35 @@ internal static class Program
         Ok(rows == 97, $"uncertain rows replayed: {rows}");
         string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
         Ok(readme.Contains(UncertainTests.ReadmeOutput().ReplaceLineEndings("\n"), StringComparison.Ordinal), "README output equals the example output:\n" + UncertainTests.ReadmeOutput());
+    }
+
+    // Given oracle polygons, when called through C#, then results meet the fixture bounds.
+    private static void Polygon(string root)
+    {
+        int rows = 0;
+        foreach (string line in File.ReadLines(Path.Combine(root, "tests", "fixtures", "polygon.tsv")))
+        {
+            if (!line.StartsWith("polygon_view_factor\t", StringComparison.Ordinal)) continue;
+            string[] fields = line.Split('\t');
+            double[] a = fields[3].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            double[] b = fields[4].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            double expected = double.Parse(fields[5], CultureInfo.InvariantCulture);
+            double tolerance = double.Parse(fields[2], CultureInfo.InvariantCulture);
+            double[] result = ViewFactor.PolygonViewFactor(a, b);
+            double actual = result[0];
+            Ok(Math.Abs(result[0] * result[2] - result[1] * result[3]) < 1e-10, "polygon reciprocity");
+            // Disk oracle coordinates are f64; replay the other shapes after float rounding.
+            if (fields[1] != "disk64")
+            {
+                float[] single = ViewFactor.PolygonViewFactor(a.Select(x => (float)x).ToArray(), b.Select(x => (float)x).ToArray());
+                Ok(Math.Abs(single[0] - expected) < 1e-4, "polygon single " + fields[1]);
+            }
+            Ok(Math.Abs(actual - expected) <= tolerance, "polygon " + fields[1]);
+            rows++;
+        }
+        Ok(rows == 22, "polygon row count");
+        ViewFactorException error = Assert.Throws(() => ViewFactor.PolygonViewFactor(new double[3], new double[9])[0]);
+        Ok(error.Kind == ErrorKind.InvalidInput, "polygon malformed coordinates");
     }
 
     private static void Errors()
