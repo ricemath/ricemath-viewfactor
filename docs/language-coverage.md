@@ -6,13 +6,6 @@ in `tools/language_gaps/LANGUAGE.txt`, and a later change writes it. C number fo
 
 | language | function | reason |
 | --- | --- | --- |
-
-`tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
-`python3 -I tools/check_language_functions.py --write`. After a merge conflict in
-`tools/language_gaps.txt` or in this folder: take the version of the base (when the base does not
-have the file, `git rm` it), then run the same command. Never join both sides: this brings back
-lines of finished functions.
-
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
@@ -37,3 +30,9 @@ lines of finished functions.
 | excel | *_i64 | the forms of this language come with its own task |
 | excel-xll | *_ratio | the forms of this language come with its own task |
 | excel-xll | *_i64 | the forms of this language come with its own task |
+
+`tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
+`python3 -I tools/check_language_functions.py --write`. After a merge conflict in
+`tools/language_gaps.txt` or in this folder: take the version of the base (when the base does not
+have the file, `git rm` it), then run the same command. Never join both sides: this brings back
+lines of finished functions.
