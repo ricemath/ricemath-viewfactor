@@ -182,7 +182,7 @@ def self_test() -> None:
     assert check_text("case.rs", "\n0.3333333333333333") == [
         "case.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
     ]
-    assert check_text("case.rs", "1.0 / 3.0") == []
+    assert not check_text("case.rs", "1.0 / 3.0")
     print("check_exact_numbers self-test: ok")
 
 
