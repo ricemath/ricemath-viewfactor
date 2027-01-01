@@ -363,6 +363,10 @@ Final finding dispositions
 | F3 later-function C replay, null and mutation checks (D5.1–D5.3) | CLOSED | A | C replay target: all 4 tests pass, including both later-function regressions. |
 | F4 current-head full gate (D7.8) | OPEN, factory validation pending | B | Whole-gate execution was prohibited for this session. Factory must observe exit 0 and final line GATE GREEN on this head. |
 
+Final consistency check: all 111 checklist statements appear exactly once in
+the current table; the five open grades are B and agree with the final line and
+follow-ups. The rerunnable generator block above also passed verbatim.
+
 The lowest grade among the five open findings is B. No A result is assigned
 by accepting a repair label, by waiving a source restriction, or by treating a
 focused check as a current-head full gate. The current follow-ups contain only
