@@ -3,7 +3,7 @@
 
 import math
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 from functools import wraps
 from inspect import signature
@@ -18,11 +18,20 @@ def _is_float32(value: object) -> bool:
     return scalar is not None and isinstance(value, scalar)
 
 
+def _is_sequence(value: object) -> bool:
+    """Recognize supported sequences and already-loaded NumPy arrays."""
+    numpy = sys.modules.get("numpy")
+    array = getattr(numpy, "ndarray", None)
+    return (isinstance(value, Sequence) and not isinstance(value, (str, bytes, bytearray))) or (
+        array is not None and isinstance(value, array)
+    )
+
+
 def _leaves(value: object) -> list[object]:
     """Collect real values from the structures supported by the binding."""
     if isinstance(value, Rect):
         return [value.x0, value.x1, value.y0, value.y1]
-    if isinstance(value, (list, tuple)):
+    if _is_sequence(value):
         return [leaf for part in value for leaf in _leaves(part)]
     return [] if value is None else [value]
 
@@ -51,7 +60,7 @@ def _map(value: object, *, single: bool) -> object:
     """Preserve supported argument shapes while checking their numeric values."""
     if isinstance(value, Rect):
         return Rect(*[_map(v, single=single) for v in _leaves(value)])
-    if isinstance(value, (list, tuple)):
+    if _is_sequence(value):
         return [_map(v, single=single) for v in value]
     result = _real(value)
     if (

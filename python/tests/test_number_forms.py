@@ -225,3 +225,12 @@ def test_integer_buffers_keep_outputs() -> None:
     vf.gray_enclosure_heat_flows(1, [1], [1], [1], [10], work, q)
     assert q == [0.0]
     assert work != [0.0, 0.0]
+
+
+def test_float32_array() -> None:
+    """Given a float32 array, when passed as a list input, then the f32 backend runs."""
+    numpy = pytest.importorskip("numpy")
+    values = numpy.array([0.1, 0.2], dtype=numpy.float32)
+    actual = vf.summation_remainder(values)
+    expected = vf.summation_remainder_f32([float(v) for v in values])
+    assert actual.hex() == expected.hex()
