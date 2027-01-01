@@ -87,8 +87,8 @@ def part_language(name: str) -> str | None:
     """Return the language that a gate part, language gap or lint file names, or None."""
     base = re.split(r"[./]", name.rsplit("/", 1)[1])[0]
     words = re.split(r"[-_]", re.sub(r"^\d+-", "", base))
-    for word in (base, *words):
-        word = ALIASES.get(word, word)
+    for raw in (base, *words):
+        word = ALIASES.get(raw, raw)
         for lang, (_, _, stems) in LANGUAGES.items():
             if word == lang or word in stems:
                 return lang
@@ -185,7 +185,7 @@ def folders(body: str) -> set[str]:
 
 
 def shorten(
-    text: str, langs: set[str], core: bool = False
+    text: str, langs: set[str], *, core: bool = False
 ) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
@@ -193,7 +193,11 @@ def shorten(
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and not core) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and not core)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -268,7 +272,7 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
-    short, left_out = shorten(text, set(), True)
+    short, left_out = shorten(text, set(), core=True)
     if any(CORE.match(title) for title in left_out) or not valid(short):
         errors.append("tests only: a Rust step is left out")
     print("\n".join(errors) or "gate_scope self-test: ok")
@@ -283,7 +287,7 @@ def main() -> int:
     langs = kept(changed)
     if langs is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), langs, core_only(changed))
+    short, left_out = shorten(GATE.read_text(), langs, core=core_only(changed))
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
