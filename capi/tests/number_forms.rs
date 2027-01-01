@@ -81,6 +81,35 @@ fn float_out_of_range_is_an_error_without_writing_output() {
 }
 
 #[test]
+fn representable_large_integers_and_signed_ratios_succeed() {
+    let mut out = -1.0;
+    // SAFETY: output is an aligned writable local; null detail is allowed.
+    let code = unsafe {
+        rm_viewfactor_reciprocity_i64(
+            1,
+            9_007_199_254_740_994,
+            9_007_199_254_740_994,
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out, 1.0);
+    // SAFETY: output is an aligned writable local; null detail is allowed.
+    let code = unsafe {
+        rm_viewfactor_reciprocity_ratio(
+            RmRatio { num: -1, den: -4 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out, 0.25);
+}
+
+#[test]
 fn every_indexed_form_is_generated_or_has_a_reason() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
