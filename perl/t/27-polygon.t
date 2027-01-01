@@ -25,6 +25,8 @@ for my $line (@lines) {
     my @a      = split /[ ]/msx, $fields[3];
     my @b      = split /[ ]/msx, $fields[4];
     for my $single ( 0, 1 ) {
+
+        # Disk oracle coordinates are f64; replay other shapes after float rounding.
         next if $single && $fields[1] eq 'disk64';
         my $name = 'polygon_view_factor' . ( $single ? '_f32' : q{} );
         my $call = Math::RiceMath::Viewfactor->can($name);

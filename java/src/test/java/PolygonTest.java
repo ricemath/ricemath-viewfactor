@@ -25,6 +25,7 @@ public final class PolygonTest {
             for (int i = 0; i < a.length; i++) af[i] = (float) a[i];
             for (int i = 0; i < b.length; i++) bf[i] = (float) b[i];
             float[] single = ViewFactor.polygonViewFactor(af, bf, 1e-4f, 1e-5f, 40, 2048);
+            // Disk oracle coordinates are f64; replay the other shapes after float rounding.
             if (!fields[1].equals("disk64")) {
                 Check.ok(Math.abs(single[0] - expected) < 1e-4, "single " + fields[1]);
             }

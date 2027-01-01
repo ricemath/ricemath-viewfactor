@@ -99,7 +99,7 @@ for my $row (@functions) {
                 [   @types,
                     (   $enclosure
                         ? ()
-                        : ( $base eq 'polygon_view_factor' ? "$type\[5]" : "$type*" )
+                        : output_type( $base, $type )
                     ),
                     'detail'
                 ],
@@ -178,6 +178,11 @@ sub argument_types {
         push @types, $type;
     }
     return @types;
+}
+
+sub output_type {
+    my ( $name, $type ) = @_;
+    return $name eq 'polygon_view_factor' ? $type . '[5]' : $type . '*';
 }
 
 sub output_buffer {
