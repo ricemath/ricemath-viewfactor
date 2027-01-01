@@ -15,6 +15,15 @@ mod private {
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
+/// Units: primitive values have the units assigned by the calling function; constants
+/// and predicates are dimensionless. Angles passed to trigonometric operations and
+/// returned by inverse trigonometric operations are in radians.
+/// Domain: all binary32/binary64 values can be represented, including NaN and infinities.
+/// Operations return IEEE floating values rather than [`crate::Error`]. Individual
+/// mathematical domains and exceptional results are stated below.
+/// API-contract basis: design point C1 in `PLAN.md`; these are arithmetic primitives,
+/// not radiation formulas and not citations of a catalogue.
+///
 /// The trait is sealed: other crates cannot implement it.
 /// Its operations use the caller's type: `f32` operations use the single-precision
 /// `libm` functions, and `f64` operations use their double-precision counterparts.
@@ -69,42 +78,53 @@ pub trait Float:
     /// The number of significand bits, the hidden bit included (24 or 53).
     const MANTISSA_DIGITS: u32;
 
-    /// The value nearest to `v`.
+    /// The value nearest to `v`, in the same units; all f64 values are accepted.
+    /// Overflow when converting to f32 gives signed infinity; NaN remains NaN.
     fn from_f64(v: f64) -> Self;
-    /// The value as `f64` (exact).
+    /// The value as `f64` (exact), preserving units, infinities and NaN.
     fn to_f64(self) -> f64;
-    /// The absolute value.
+    /// The absolute value, preserving units; NaN gives NaN and infinities give infinity.
     #[must_use]
     fn abs(self) -> Self;
-    /// The square root (libm).
+    /// The square root (libm), with square-root input units.
+    /// A negative input gives NaN; zero and positive infinity are accepted.
     #[must_use]
     fn sqrt(self) -> Self;
     /// `sqrt(self^2 + other^2)` without overflow or underflow of the squares (libm).
+    /// Both arguments have the same units as the result. All signs are accepted;
+    /// an infinite argument gives infinity, otherwise NaN propagates.
     #[must_use]
     fn hypot(self, other: Self) -> Self;
-    /// The arc tangent, in radians (libm).
+    /// The arc tangent, in radians (libm); any real dimensionless input, including infinity.
     #[must_use]
     fn atan(self) -> Self;
     /// The angle of the point `(other, self)`: the arc tangent of `self / other` in the
     /// quadrant of the point, in radians, in `[-pi, pi]` (libm).
+    /// Inputs have matching units; signed zeros and infinities select limiting angles;
+    /// NaN gives NaN.
     #[must_use]
     fn atan2(self, other: Self) -> Self;
-    /// The arc sine, in radians (libm).
+    /// The arc sine, in radians (libm); dimensionless input in `[-1, 1]`, otherwise NaN.
     #[must_use]
     fn asin(self) -> Self;
-    /// The sine of an angle in radians (libm).
+    /// The dimensionless sine of a finite angle in radians (libm); nonfinite input gives NaN.
     #[must_use]
     fn sin(self) -> Self;
-    /// The cosine of an angle in radians (libm).
+    /// The dimensionless cosine of a finite angle in radians (libm); nonfinite input gives NaN.
     #[must_use]
     fn cos(self) -> Self;
-    /// `exp(self) - 1`, exact also for small `self` (libm).
+    /// `exp(self) - 1`, avoiding cancellation for small dimensionless `self` (libm).
+    /// All real inputs are accepted; overflow gives infinity, negative infinity gives -1;
+    /// NaN propagates. The result is dimensionless.
     #[must_use]
     fn exp_m1(self) -> Self;
-    /// The natural logarithm (libm).
+    /// The dimensionless natural logarithm of a positive dimensionless input (libm).
+    /// Zero gives negative infinity; negative input gives NaN; infinity and NaN propagate.
     #[must_use]
     fn ln(self) -> Self;
-    /// `ln(1 + self)`, exact also for small `self` (libm).
+    /// `ln(1 + self)`, avoiding cancellation for small dimensionless `self` (libm).
+    /// Input must exceed -1; -1 gives negative infinity and input below -1 gives NaN.
+    /// Infinity and NaN propagate. The result is dimensionless.
     #[must_use]
     fn ln_1p(self) -> Self;
     /// True for NaN.

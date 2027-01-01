@@ -3,3 +3,4 @@ I will close remaining findings with reproducible focused tests and documented e
 I will preserve generated-file provenance and use the relevant generators.
 The full gate is reserved for the factory; this run will execute focused checks.
 The latest recheck leaves documentation and route-audit findings; I added failing audit regressions before editing the documentation, including the later polygon spec.
+The initial mw-test file-only invocation produced invalid cargo arguments; retrying with an explicit focused cargo command. The audit also found stale binding counts and ambiguous primitive-domain wording.
