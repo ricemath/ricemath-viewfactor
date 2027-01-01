@@ -38,15 +38,16 @@ const dtsValues = all(
 same('value exports of viewfactor.js and viewfactor.d.ts', jsValues, dtsValues);
 
 // `Functions` has the members of `f64`, `call` included.
-const body = /export interface Functions \{([\s\S]*?)\n\}/.exec(declarations);
-const declared = body ? all(body[1], /^\s+([A-Za-z_$][\w$]*)\s*[(:]/gm) : [];
+const body = /export interface Functions extends NumberForms \{([\s\S]*?)\n\}/.exec(declarations);
+const forms = readFileSync(here('number-forms.d.ts'), 'utf8');
+const declared = body ? all(body[1] + forms, /^\s+([A-Za-z_$][\w$]*)\s*[(:]/gm) : [];
 if (!body) problems.push('viewfactor.d.ts has no interface Functions');
 const m = await namespace.load(readFileSync(wasmPath));
 same('Functions of viewfactor.d.ts and the members of f64', declared, Object.keys(m.f64));
 same('members of f64 and f32', Object.keys(m.f64), Object.keys(m.f32));
 
-// The package file: private, no dependency.
-if (pack.private !== true) problems.push('package.json is not private');
+// The package declares public access and has no runtime dependency.
+if (pack.publishConfig?.access !== "public") problems.push("package.json has no public access declaration");
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   if (pack[key] !== undefined) problems.push(`package.json has ${key}`);
 }
@@ -56,5 +57,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `types check: ${jsValues.length} value exports, ${declared.length} members of Functions, package.json private`,
+  `types check: ${jsValues.length} value exports, ${declared.length} members of Functions, no package dependencies`,
 );

@@ -8,8 +8,7 @@ another name in a language.
 
 | language | function | reason |
 | --- | --- | --- |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
+| wasm | *_i64 | Integers use the corresponding Ratio method with bigint inputs; no separate I64 method is exposed. |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |

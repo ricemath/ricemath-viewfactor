@@ -1,4 +1,6 @@
-// Declarations of wasm/js/viewfactor.js (hand-written).
+// Declarations of wasm/js/viewfactor.js; number forms are generated separately.
+import type { NumberForms } from "./number-forms.js";
+export type { Ratio, RatioInput, RatioList, RatioRect } from "./number-forms.js";
 
 export type Num = number;
 /** A list of numbers (an array or a typed array). */
@@ -61,7 +63,7 @@ export class ViewfactorError extends Error {
   readonly detail?: ErrorDetail;
 }
 
-export interface Functions {
+export interface Functions extends NumberForms {
   call(name: string, args?: List): Result;
   reciprocity(f12: Num, a1: Num, a2: Num): number;
   reciprocity(f12: Num | Measured, a1: Num | Measured, a2: Num | Measured): Uncertain;
