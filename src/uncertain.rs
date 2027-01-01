@@ -445,4 +445,36 @@ mod tests {
         assert!(Measured::new(1.0_f64, f64::INFINITY).is_err());
         assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
     }
+
+    const OPEN: [(f64, f64); 2] = [(f64::NEG_INFINITY, f64::INFINITY); 2];
+    const NAMES: [&str; 2] = ["a", "b"];
+
+    fn std_of(g: [f64; 2], u: [f64; 2], corr: Option<&[[f64; 2]; 2]>) -> f64 {
+        assemble(0.0_f64, g, [1.0, 1.0], u, corr, NAMES, OPEN)
+            .expect("finite inputs give a result")
+            .output
+            .std_dev
+    }
+
+    #[test]
+    fn overflowing_product_with_zero_deviation_gives_true_std() {
+        // slopes [1e200, 1], deviations [0, 1], no correlation: the true value is 1.
+        assert_eq!(std_of([1e200, 1.0], [0.0, 1.0], None), 1.0);
+    }
+
+    #[test]
+    fn overflowing_negative_correlation_is_not_zero() {
+        // slopes [1e200, 1e200], deviations [1, 1], correlation -0.5: the true value is 1e200.
+        let r = [[1.0, -0.5], [-0.5, 1.0]];
+        let s = std_of([1e200, 1e200], [1.0, 1.0], Some(&r));
+        assert!(s.is_finite());
+        assert!(libm::fabs(s - 1e200) <= 1e-12 * 1e200, "got {s}");
+    }
+
+    #[test]
+    fn ordinary_case_is_unchanged() {
+        // slopes [3, 4], deviations [1, 2], no correlation: sqrt(9 + 64).
+        let s = std_of([3.0, 4.0], [1.0, 2.0], None);
+        assert!(libm::fabs(s - libm::sqrt(73.0)) <= 1e-15, "got {s}");
+    }
 }
