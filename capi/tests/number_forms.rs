@@ -2,10 +2,24 @@
 use core::ptr::null_mut;
 use ricemath_viewfactor_capi::*;
 
+fn empty_detail() -> RmViewfactorErrorDetail {
+    RmViewfactorErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+
 #[test]
 fn rounded_forms_refuse_inexact_integers_and_zero_denominators() {
     let mut out = -1.0;
-    let mut detail = RmViewfactorErrorDetail::from_zero();
+    let mut detail = empty_detail();
     // SAFETY: separate aligned writable locals.
     let code = unsafe {
         rm_viewfactor_reciprocity_i64(1, 9_007_199_254_740_993, 1, &raw mut out, &raw mut detail)
@@ -42,7 +56,7 @@ fn rounded_forms_refuse_inexact_integers_and_zero_denominators() {
 
 #[test]
 fn null_output_precedes_conversion_and_detail_is_cleared_on_success() {
-    let mut detail = RmViewfactorErrorDetail::from_zero();
+    let mut detail = empty_detail();
     // SAFETY: null output is allowed and detail is an aligned writable local.
     let code =
         unsafe { rm_viewfactor_reciprocity_i64(1, i64::MAX, 1, null_mut(), &raw mut detail) };
@@ -52,7 +66,7 @@ fn null_output_precedes_conversion_and_detail_is_cleared_on_success() {
     let code = unsafe { rm_viewfactor_reciprocity_i64(1, 1, 4, &raw mut out, &raw mut detail) };
     assert_eq!(code, 0);
     assert_eq!(out, 0.25);
-    assert_eq!(detail, RmViewfactorErrorDetail::from_zero());
+    assert_eq!(detail, empty_detail());
 }
 
 #[test]

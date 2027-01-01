@@ -1,3 +1,5 @@
+rm_viewfactor_error_kind	it works on a status code; PHP callers receive an exception
+rm_viewfactor_error_kind_name	it names a status code; PHP callers receive an exception
 rm_viewfactor_cone_lateral_to_base_ratio	the forms of this language come with its own task
 rm_viewfactor_cone_lateral_to_base_i64	the forms of this language come with its own task
 rm_viewfactor_cone_lateral_to_lateral_ratio	the forms of this language come with its own task

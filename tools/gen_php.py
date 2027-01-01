@@ -389,7 +389,10 @@ def outputs(root: Path) -> dict[Path, str]:
         root / "php/src/ViewFactor.php": plain,
         root / "php/src/ViewFactorUncertain.php": unc,
         page: readme,
-        root / "php/not-in-this-package.tsv": "".join(
+        root / "php/not-in-this-package.tsv": (
+            "rm_viewfactor_error_kind\tit works on a status code; PHP callers receive an exception\n"
+            "rm_viewfactor_error_kind_name\tit names a status code; PHP callers receive an exception\n"
+        ) + "".join(
             f"{PREFIX}{f.name}\tthe forms of this language come with its own task\n"
             for f in funcs if f.name.endswith(("_ratio", "_i64"))
         ),

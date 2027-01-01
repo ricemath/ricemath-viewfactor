@@ -109,11 +109,15 @@ fn {name}_forms() {{
     let mut expected = -9.0;
     let mut actual = -9.0;
         // SAFETY: outputs are aligned writable locals; null detail is allowed.
-        assert_eq!(unsafe {{
+        assert_eq!(
+            // SAFETY: outputs are separate aligned writable locals.
+            unsafe {{
             rm_viewfactor_{name}({wide}, &raw mut expected, core::ptr::null_mut())
         }}, 0);
         // SAFETY: outputs are aligned writable locals; null detail is allowed.
-        assert_eq!(unsafe {{
+        assert_eq!(
+            // SAFETY: outputs are separate aligned writable locals.
+            unsafe {{
             rm_viewfactor_{name}_ratio({ratio}, &raw mut actual, core::ptr::null_mut())
         }}, 0);
         assert_eq!(actual.to_bits(), expected.to_bits());
@@ -124,15 +128,21 @@ fn {name}_forms() {{
             rm_viewfactor_{name}({iw}, &raw mut expected, core::ptr::null_mut())
         }};
         // SAFETY: outputs are aligned writable locals; null detail is allowed.
-        assert_eq!(unsafe {{
+        assert_eq!(
+            // SAFETY: outputs are separate aligned writable locals.
+            unsafe {{
             rm_viewfactor_{name}_i64({ints}, &raw mut actual, core::ptr::null_mut())
         }}, code);
         assert_eq!(actual.to_bits(), expected.to_bits());
         let mut single = -9.0_f32;
         // SAFETY: outputs are aligned writable locals; null detail is allowed.
-        assert_eq!(unsafe {{
+        assert_eq!(
+            // SAFETY: outputs are separate aligned writable locals.
+            unsafe {{
             rm_viewfactor_{name}_f32({wide}, &raw mut single, core::ptr::null_mut())
         }}, 0);
+        let narrow = ricemath_viewfactor::{row["module"]}::{name}({wide}).unwrap();
+        assert_eq!(single.to_bits(), narrow.to_bits());
 }}
 """)
     return {
