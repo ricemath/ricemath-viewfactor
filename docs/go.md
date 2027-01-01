@@ -18,7 +18,7 @@ indices, addresses and version strings are unitless API contracts. `Rect`
 coordinates use the call's length unit and require finite ordered bounds.
 
 The 45-function audit is historical. Later cone/frustum and polygon exports,
-number forms, uncertainty and batch APIs are additions where listed in this guide
+number forms and batch APIs are additions where listed in this guide
 and its declarations. Installation examples describe interfaces, not evidence
 of publication or upstream numerical verification.
 
@@ -253,6 +253,8 @@ reason: the reciprocity result is greater than 1
 ```
 
 ## Uncertainty
+
+These APIs are later additions to the historical 45-function audit above.
 
 Every function above has a second form with the ending `U`, for inputs that have a standard deviation.
 This section shows the plain call and the uncertain call side by side. Plain calls do not change: their
