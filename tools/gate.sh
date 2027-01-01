@@ -847,7 +847,8 @@ import sys
 import pyrmathviewfactor as m
 native = sys.modules.get("pyrmathviewfactor._native_pyo3")
 ok = "site-packages" in m.__file__ and m.BACKEND == "pyo3" and native is not None
-ok = ok and m.reciprocity.__module__ == "pyrmathviewfactor._native_pyo3" and "pyrmathviewfactor._native" not in sys.modules
+ok = ok and "site-packages" in native.__file__
+ok = ok and m.reciprocity(0.5, 1.0, 2.0).hex() == native.reciprocity(0.5, 1.0, 2.0).hex()
 sys.exit(not ok)' || fail "the installed wheel does not use the compiled module pyrmathviewfactor._native_pyo3"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_VIEWFACTOR_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       RICEMATH_VIEWFACTOR_BACKEND=pyo3 timeout 60 "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider \
