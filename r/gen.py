@@ -353,8 +353,7 @@ def make_c(names: list[str], plain: dict[str, list[str]]) -> str:
         count = (len(plain[name]) if name in plain
                  else {"gray_enclosure_heat_flows": 5}.get(name, len(SPECIAL[name])))
         table.append((name, count))
-    table.append(("propagate", 5))
-    table.append(("version", 0))
+    table.extend((("propagate", 5), ("version", 0)))
     entries = "".join(f'    {{"rmvf_{n}", (DL_FUNC)&rmvf_{n}, {c}}},\n' for n, c in table)
     out.append(
         "static const R_CallMethodDef call_methods[] = {\n"
