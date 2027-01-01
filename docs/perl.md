@@ -8,7 +8,7 @@ The Perl module is `Math::RiceMath::Viewfactor`. It calls the Rust core through 
 
 ## Install
 
-Until then, build it from the source. The module is not on CPAN yet. From a copy of this repository, on Linux:
+Install with `cpanm Math::RiceMath::Viewfactor`. If the registry does not have this version, build it from the source. From a copy of this repository, on Linux:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-viewfactor.git
@@ -19,7 +19,7 @@ export PERL5LIB="$PWD/perl/lib"
 perl perl/examples/example.pl
 ```
 
-When the package is on CPAN, this command installs it. `cpanm` installs the C library through Alien::RiceMath, a runtime prerequisite of the Perl module. You can use your own C library by setting `RICEMATH_VIEWFACTOR_LIB` to its full path.
+`cpanm` installs the C library through Alien::RiceMath, a runtime prerequisite of the Perl module. You can use your own C library by setting `RICEMATH_VIEWFACTOR_LIB` to its full path.
 
 ```sh
 cpanm Math::RiceMath::Viewfactor
@@ -1572,7 +1572,7 @@ The [validation report](https://github.com/ricemath/ricemath-viewfactor/blob/mai
 
 ## Release notes
 
-- Perl is not released, and the module is not on CPAN. Build from a copy of the repository.
+- Perl install command: `cpanm Math::RiceMath::Viewfactor`. If the registry does not have this version, build it from the source using the steps above.
 - `Math::RiceMath::Viewfactor` gives all 45 functions for `f64` and `f32`. It calls the Rust core through the C library.
 - The Rust crate `ricemath-viewfactor` is on crates.io. The Perl module follows its functions.
 
@@ -1592,8 +1592,7 @@ These notes are for people who work on the binding.
 
 ### Status
 
-`Math::RiceMath::Viewfactor` version 0.1.2 is in `perl/`. It is not on CPAN.
-The distribution is licensed MIT OR Apache-2.0. Build and use a local checkout;
+`Math::RiceMath::Viewfactor` version 0.1.2 is in `perl/`. Install with `cpanm Math::RiceMath::Viewfactor`. If the registry does not have this version, build and use a local checkout;
 the distribution tarball contains Perl sources and requires a separately built C library.
 
 ### Why this route

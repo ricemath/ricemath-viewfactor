@@ -10,13 +10,13 @@ A view factor is the share of the radiation that leaves one surface and lands on
 
 ## Install
 
-Make a copy of this repository first. The crate is not in the Alire index yet, so `alr with` needs the path of the copy:
+Install with `alr with ricemath_viewfactor`. If the registry does not have this version, build it from the source. Make a copy of this repository first; `alr with` can use the path of the copy:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-viewfactor
 ```
 
-Then use Alire. In your own crate, add the crate `ricemath_viewfactor` (the name in `ada/alire.toml`) from the copy:
+In your own crate, add the crate `ricemath_viewfactor` (the name in `ada/alire.toml`) from the copy:
 
 ```sh
 alr with ricemath_viewfactor --use=path/to/ricemath-viewfactor/ada

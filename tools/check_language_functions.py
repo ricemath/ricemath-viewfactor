@@ -51,7 +51,7 @@ ENDINGS = {
     "_f32": ("f32", "float32", "single", "f"),
 }
 BAD_REASON = re.compile(
-    r"not written|to ?do|tbd|later|missing|not done|under construction", re.IGNORECASE
+    r"not written|to ?do|tbd|\blater\b|missing|not done|under construction", re.IGNORECASE
 )
 Row = tuple[str, str, str]
 
@@ -259,6 +259,14 @@ def gap_error_test(path: Path, message: str) -> None:
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     """Take one function away from each language; the check must name it."""
     gap_self_test()
+    # COBOL names can contain LATERAL; this is a name, not a deferred implementation.
+    lost = {("cobol", "cone_lateral_to_base_u")}
+    alias = ("cobol", "cone_lateral_to_base_u", "the name is CONE-LATERAL-TO-BASE-U")
+    assert not check(lost, [alias], set())
+    for reason in ("later", "not written", "to do", "todo", "tbd", "missing",
+                   "not done", "under construction"):
+        row = ("cobol", "cone_lateral_to_base_u", reason)
+        assert any("this is no reason" in line for line in check(lost, [row], set()))
     out = []
     for language, there in have.items():
         name = next((n for n in all_names if spellings(n) & there), None)

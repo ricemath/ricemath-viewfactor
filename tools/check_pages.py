@@ -35,6 +35,10 @@ NOTE = "## Technical notes"
 FUNCS = "docs/pages/functions.md"
 SPECIAL = ("functions.md", "under-construction.md")
 NO_FUNCTIONS = (*SPECIAL, "numbers-with-an-uncertainty.md")
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 
 
 def norm(s: str) -> str:
@@ -106,6 +110,8 @@ def check_page(rel: str, text: str, funcs: list[str], paras: dict[str, str | Non
     if MARK not in text:
         return []
     errs = check_frame(rel, text)
+    if REGISTRY_ABSENCE.search(text):
+        errs.append(f"{rel}: registry absence wording is not allowed")
     if Path(rel).name in NO_FUNCTIONS or PREP in text:
         return errs
     absent: set[str] = set()
@@ -165,6 +171,11 @@ def self_test() -> None:
         "missing languages": (fn, page.replace(LANGUAGES, ""), "Languages line"),
         "missing notes": (fn, page.replace("## Release", "## Other"), "Release notes"),
         "banned text": (fn, page.replace("None.", "See PLAN.md."), "banned text 'PLAN.md'"),
+        "registry absence": (
+            fn,
+            page.replace("None.", "The package is not on NuGet yet."),
+            "README.md: registry absence wording",
+        ),
     }
     for name, (f, p, want) in cases.items():
         errs = errors_for(f, p)

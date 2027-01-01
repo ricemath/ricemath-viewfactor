@@ -6,7 +6,7 @@
 
 ## Install
 
-The package is **not in a package registry** and has no File Exchange upload. Build it from a checkout of the repository. You need Rust (`cargo`) and either Octave (`mkoctfile`) or MATLAB (`mex`) with a C compiler.
+The package has no registry install command. Build it from a checkout of the repository. You need Rust (`cargo`) and either Octave (`mkoctfile`) or MATLAB (`mex`) with a C compiler.
 
 From the repository root, build the C library and the MEX file for Octave:
 
@@ -1422,7 +1422,7 @@ The validation report compares the functions of the Rust core that have referenc
 
 ## Release notes
 
-No release of the MATLAB and Octave package exists. It is in this repository and in no package registry. The library releases below use the same core. Newest first:
+The library releases below use the same core. Newest first:
 
 - JavaScript and TypeScript: the npm package `@ricemath/viewfactor` has all 45 functions.
 - Python: the PyPI package `pyrmathviewfactor` has all 45 functions.
