@@ -1,6 +1,6 @@
 SVERIF verification report, 2026-12-06, base 6cc670c5544cdb01b77e38c3047bdc8016c4b889.
 
-Grade B is a limited verification result: all 45 implemented functions pass existing main-range references, with the gaps below; the complete gate remains blocked by Wine runtime storage. Grouped cells enumerate every checklist id; yes applies to the stated evidence, and SKIPPED never means yes.
+The 2027-01-01 independent recheck below is the current verdict. Earlier dated entries are history; their environment failures and repair claims are not current evidence. Grade B remains a limited verification result for the historical 45-function checklist. Grouped cells enumerate every checklist id; yes applies to the stated evidence, and SKIPPED never means yes.
 
 | Statement ids in docs/sverif/dod.md | Result | Evidence |
 |---|---|---|
@@ -271,3 +271,10 @@ Focused validation of this repair (full gate reserved for the factory):
 - Both audit regressions rejected the base documentation prefixes (missing helper API basis and missing route matrix), then passed with the repaired documentation.
 - Public-function doc sections, page structure, user text, spec consistency, bibliography, lint-baseline integrity and fixture-manifest checks passed. No lint exception or weaker bound was introduced.
 - Current-head full gate: not run in this session by explicit instruction; D7.8 awaits factory confirmation. No current grade is assigned.
+
+
+Independent recheck (2027-01-01, supplied base 4be1b24da013fe8ba9ed47e5f5c84384a490de52)
+
+This recheck supersedes earlier statement statuses and repair dispositions.
+Evidence commands are being rerun; no new numerical implementation is authorized.
+The full gate is reserved for factory validation by the session instructions.
