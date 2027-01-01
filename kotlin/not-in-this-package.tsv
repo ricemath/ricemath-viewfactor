@@ -1,5 +1,3 @@
 rm_viewfactor_error_kind	it works on a status code, and a status code never goes back to a Kotlin caller; read ViewFactorException.kind instead
 rm_viewfactor_error_kind_name	it names a status code, and the package gives the kind as the ErrorKind enum instead
 rm_viewfactor_note_text	it names a note code; the package gives the note as text in MeasuredResult.warnings
-rm_viewfactor_polygon_view_factor	it takes two vertex lists of any length and a work buffer; the Java package does not offer it, so this package does not
-rm_viewfactor_polygon_view_factor_f32	it takes two vertex lists of any length and a work buffer; the Java package does not offer it, so this package does not
