@@ -2,8 +2,9 @@
 
 Each language package gives you the same functions as the C header. If a language does not have a
 function, this page says why. A function that is only not written yet is not listed here: it is
-in `tools/language_gaps/LANGUAGE.txt`, and a later change writes it. C number forms are implemented separately in each language. The table also records
-functions provided under another name in a language.
+in `tools/language_gaps/LANGUAGE.txt`, and a later change writes it. C number forms are implemented
+separately in each language. The table also records functions provided under another name in a
+language.
 
 | language | function | reason |
 | --- | --- | --- |
@@ -42,7 +43,6 @@ functions provided under another name in a language.
 | cobol | element_to_parallel_annulus_offset_u | the name is ELEMENT-TO-PARALLEL-ANNULUS-OFFSET-U |
 | cobol | element_to_parallel_disk_offset_u | the name is ELEMENT-TO-PARALLEL-DISK-OFFSET-U |
 | cobol | element_to_parallel_rectangle_offset_u | the name is ELEMENT-TO-PARALLEL-RECTANGLE-OFFSET-U |
-
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
