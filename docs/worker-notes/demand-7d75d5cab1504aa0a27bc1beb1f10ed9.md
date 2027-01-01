@@ -1,0 +1,3 @@
+I will inspect the Python bindings and number-form generators against the fixed work packet.
+I will preserve the existing plain API and use the shared table for dispatch coverage.
+I will run focused Python, generator, assistant and lint checks; the full gate is reserved for the factory.
