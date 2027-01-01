@@ -20,7 +20,7 @@ fn every_spec_has_a_route_and_property_audit() {
         let target = cells[2].trim_matches('`');
         let source = fs::read_to_string(root.join("tests").join(format!("{target}.rs"))).unwrap();
         for column in [3, 5] {
-            assert!(!cells[column].is_empty());
+            assert_ne!(cells[column], "");
             for test in cells[column].split('`').skip(1).step_by(2) {
                 assert!(
                     source.contains(&format!("fn {test}(")),
@@ -50,6 +50,13 @@ fn public_numeric_helpers_document_units_domains_and_basis() {
             ][..],
         ),
         (
+            "src/lib.rs",
+            &[
+                "Units: unitless package metadata",
+                "Domain: the package's semantic-version string",
+            ][..],
+        ),
+        (
             "src/error.rs",
             &["API-contract basis", "Units:", "Domain:", "arithmetic"][..],
         ),
@@ -67,5 +74,9 @@ fn public_numeric_helpers_document_units_domains_and_basis() {
         for phrase in phrases {
             assert!(text.contains(phrase), "{path}: missing {phrase}");
         }
+        assert!(
+            !text.contains("exact also for small"),
+            "{path}: small arguments do not make libm results exact"
+        );
     }
 }
