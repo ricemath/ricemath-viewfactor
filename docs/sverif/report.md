@@ -279,3 +279,65 @@ Independent recheck (2027-01-01, supplied base 4be1b24da013fe8ba9ed47e5f5c84384a
 This recheck supersedes earlier statement statuses and repair dispositions.
 The evidence below was rerun independently; no numerical implementation changed.
 The full gate is reserved for factory validation by the session instructions.
+
+Focused evidence from this independent recheck
+
+All Cargo commands used `nice -n 10`, `--offline --locked -j 2`. Commands below
+are focused targets, not a substitute for the factory gate.
+
+| Command / inspection | Observed result | Disposition |
+| --- | --- | --- |
+| `cargo test --offline --locked -j 2 --test sverif --test doc_examples --test docs_uncertainty --test replay_guard` | 12 + 14 + 3 + 12 passed; zero failures and ignored tests | Closes fresh-reference, input-boundary, helper-contract, route-mapping and Python guide-ordering repair claims within their stated scope. |
+| `cargo test --offline --locked -j 2 --test annulus_pairs --test coaxial_cylinders --test cylinder_enclosure --test disk_pairs --test element_disk_offset --test element_offset --test element_views --test gray_exchange --test gray_network --test offset_rectangles --test perp_offset --test rectangle_pairs --test relations --test sphere_offset --test sphere_views --test strips_2d --test tubes_2d --test unequal_tubes --test polygon` | All 19 targets passed; zero failed or ignored; slowest target 0.63 s | Closes missing route-matrix execution (D7.5); does not prove properties absent from the tests. |
+| `cargo test --offline --locked -j 2 -p ricemath-viewfactor-capi --test replay` | 4 passed, zero failed or ignored; 0.05 s | F3 C replay/null/mutation repair closed (D5.1–D5.3). |
+| `cargo test --doc --offline --locked -j 2` | 112 passed, zero failed or ignored | VERSION, Float, Error and Rect example repairs verified; D6.4 remains incomplete for the full inventory. |
+| In `go/`: `go test -count=1 -run '^TestDocsGo' .` | exit 0; package passed in 0.016 s | Retained Go guide-ordering finding closed. |
+| `python3 -I tools/bibliography.py --check` and `python3 -I tools/bibliography_methods.py --check` | exit 0; bibliography: ok | Honest citation/method disclosure verified; original-source gaps remain open. |
+| `python3 -I tools/check_specs.py` | 19 specs, 46 functions, 46 implemented, all consistent | Current inventory consistent; historical numerical scope remains 45. |
+| `python3 -I tools/check_fixtures.py` | 9 files match tests/fixtures/MANIFEST | No protected fixture changed. |
+| `python3 -I tools/lint/check_fn_docs.py`, `python3 -I tools/check_pages.py`, `python3 -I tools/check_user_text.py`, `python3 -I tools/lint/check_lints.py`, `python3 -I tools/check_basics.py` | all exit 0; pages, user text, lint standard v1 and basics report ok | Documentation structure and fixed lint baseline retained. |
+| Source inventory: `docs/sources/`, `PROVENANCE.md`, `docs/missing-citations.txt`, joined bibliography function entries | Only CI template sources are present; five formulas retain read:none and missing locators | F1a/F1c remain named source limits at B. No prohibited source was opened. |
+| `src/float.rs` trait rustdoc and public constants | The example uses hypot/from_f64/to_f64; MANTISSA_DIGITS is documented but absent from that example | F2/F3 D6.4 remains partly open at B. Internal unit assertions are not public usage examples. |
+| `tests/tubes_2d.rs` symmetric_strip and fresh forward O/X integration | Strip splitting and forward integration, with no independent reverse-emitter integration | F1b D4.7 remains partly open at B; the earlier yes overstated the evidence. |
+
+The fresh generator was run with its destination write intercepted in memory,
+so the dated header could be compared without rewriting a generated fixture.
+The exact rerunnable check is:
+
+```python
+from pathlib import Path
+from unittest.mock import patch
+import runpy
+import sys
+
+path = Path("tests/sverif/generated/fresh_points.tsv")
+committed = path.read_text()
+captured = []
+original_write = Path.write_text
+
+def capture(target, data, *args, **kwargs):
+    if target.resolve() == path.resolve():
+        captured.append(data)
+        return len(data)
+    return original_write(target, data, *args, **kwargs)
+
+sys.argv = ["tools/sverif/fresh_points.py"]
+with patch.object(Path, "write_text", capture):
+    runpy.run_path("tools/sverif/fresh_points.py", run_name="__main__")
+assert len(captured) == 1
+rows = lambda text: [line for line in text.splitlines() if not line.startswith("#")]
+assert rows(committed) == rows(captured[0])
+assert len(rows(captured[0])) - 1 == 438
+print("PASS: 438 fresh reference rows reproduced; committed table unchanged")
+```
+
+Run that block with Python 3; `python3 -I -c 'import mpmath'` succeeds here.
+Installed versions: Python 3.14.4, mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3.
+The generated header date is 2027-01-01 instead of the committed 2026-12-07;
+all remaining header metadata matches. scipy emits a maximum-subdivision warning
+on quadrature; the independently screened X values and every O/scale/k row still
+reproduce exactly. This does not upgrade coarse X quadrature to an upstream proof.
+
+The mw-test wrapper was attempted twice but selected Python test paths as Cargo
+arguments and exited 1 before running tests. The explicit focused Cargo commands
+above then passed. No whole-gate command was run.
