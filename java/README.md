@@ -10,15 +10,6 @@ The Java package is `com.ricemath.viewfactor`. Its class `ViewFactor` has 50 sta
 
 You need Java 22 or later.
 
-Until then, build it from the source. The package is not on Maven Central yet. From a copy of this repository:
-
-1. Build the C library: `cargo build --release -p ricemath-viewfactor-capi`. This gives the file `libricemath_viewfactor_capi.so` (`.dylib` on macOS, `ricemath_viewfactor_capi.dll` on Windows) in `target/release/`.
-2. Compile the classes: `javac --release 22 -d classes java/src/main/java/com/ricemath/viewfactor/*.java`.
-3. Make a jar: `jar --create --file ricemath-viewfactor.jar -C classes .`.
-4. Set the system property `ricemath.viewfactor.lib` to the full path of the C library file. The environment variable `RICEMATH_VIEWFACTOR_LIB` also works.
-
-When the package is on Maven Central, this command installs it. The jar then holds the C library for each platform, so you install no library.
-
 Maven:
 
 ```xml
@@ -34,6 +25,15 @@ Gradle:
 ```text
 implementation("com.ricemath:ricemath-viewfactor:0.1.2")
 ```
+
+If the registry does not have this version, build it from the source. From a copy of this repository:
+
+1. Build the C library: `cargo build --release -p ricemath-viewfactor-capi`. This gives the file `libricemath_viewfactor_capi.so` (`.dylib` on macOS, `ricemath_viewfactor_capi.dll` on Windows) in `target/release/`.
+2. Compile the classes: `javac --release 22 -d classes java/src/main/java/com/ricemath/viewfactor/*.java`.
+3. Make a jar: `jar --create --file ricemath-viewfactor.jar -C classes .`.
+4. Set the system property `ricemath.viewfactor.lib` to the full path of the C library file. The environment variable `RICEMATH_VIEWFACTOR_LIB` also works.
+
+The jar holds the C library for each platform, so you install no separate library.
 
 Platforms in the jar (folder `native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.viewfactor.lib`.
 
