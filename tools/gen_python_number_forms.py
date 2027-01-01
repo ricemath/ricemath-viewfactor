@@ -2,6 +2,7 @@
 
 import ast
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -39,7 +40,18 @@ def render() -> str:
                 raise ValueError(message)
             ratio = row["ratio"] != "-" and name + "_ratio" in signatures
             single = row["f32"] != "-" and name + "_f32" in signatures
-            lines.append(f"    {name!r}: ({reals!r}, {single!r}, {ratio!r}),")
+            names = ", ".join(json.dumps(n) for n in reals)
+            if len(reals) == 1:
+                names += ","
+            lines.extend(
+                [
+                    f"    {json.dumps(name)}: (",
+                    f"        ({names}),",
+                    f"        {single!r},",
+                    f"        {ratio!r},",
+                    "    ),",
+                ]
+            )
     return "\n".join(lines) + "\n}\n"
 
 

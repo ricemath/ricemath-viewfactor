@@ -16,3 +16,164 @@ def test_large_integer_is_rejected() -> None:
 def test_ratio_inputs() -> None:
     """Given exact inputs, when dispatched, then the rounded result matches plain floats."""
     assert vf.concentric_spheres(Fraction(1, 2), 1) == vf.concentric_spheres(0.5, 1.0)
+
+
+# The index examples are inputs, not reference values; the backend supplies the comparison.
+import csv
+import inspect
+import re
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+from pyrmathviewfactor import _number_forms
+
+ROOT = Path(__file__).resolve().parents[2]
+with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
+    ROWS = {row["function"]: row for row in csv.DictReader(stream, delimiter="\t")}
+
+
+def _arguments(name: str) -> tuple:
+    """Translate each indexed example to the shapes of the existing Python binding."""
+    text = ROWS[name]["example"].replace("_f64", "")
+    numbers = [float(v) for v in re.findall(r"(?<![\w.])-?\d+(?:\.\d*)?(?:e[+-]?\d+)?", text)]
+    if "rectangles_offset" in name:
+        # Field names contain digits, so only parse the values after colons.
+        coords = [float(v) for v in re.findall(r":\s*(-?\d+(?:\.\d*)?)", text)]
+        return (vf.Rect(*coords[:4]), vf.Rect(*coords[4:8]), *numbers[len(coords) :])
+    if name == "summation_remainder":
+        return (numbers,)
+    if name == "sphere_to_triangle":
+        return ([1.0, 0.0, 1.0], [0.0, 1.0, 1.0], [1.0, 1.0, 1.0])
+    if name == "polygon_view_factor":
+        return (
+            [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]],
+            [[0.0, 0.0, 1.0], [0.0, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 0.0, 1.0]],
+        )
+    if name == "gray_enclosure_heat_flows":
+        return (1, [1.0], [1.0], [1.0], [10.0], [0.0, 0.0], [0.0])
+    if name == "shielded_plates_exchange":
+        return (*numbers[:-1], int(numbers[-1]))
+    return tuple(numbers)
+
+
+def _convert(value: object, convert: object) -> object:
+    """Convert supported example shapes without changing integer counts."""
+    if isinstance(value, vf.Rect):
+        return vf.Rect(*[convert(v) for v in (value.x0, value.x1, value.y0, value.y1)])
+    if isinstance(value, list):
+        return [_convert(v, convert) for v in value]
+    return convert(value) if isinstance(value, float) else value
+
+
+def _outcome(function: object, args: tuple) -> tuple:
+    """Compare result bits and error kinds, including examples invalid after truncation."""
+    try:
+        result = function(*args)
+    except (ValueError, ArithmeticError) as error:
+        return ("error", type(error).__name__)
+    if isinstance(result, tuple):
+        return tuple(struct.pack("d", v) for v in result)
+    return (result,) if result is None else (struct.pack("d", result),)
+
+
+def test_table_coverage() -> None:
+    """Given the index, when coverage runs, then every Python form exists or has a reason."""
+    page = (ROOT / "python/README.md").read_text(encoding="utf-8")
+    for name, row in ROWS.items():
+        if row["f64"] == "-":
+            continue
+        if name not in _number_forms.FORMS:
+            assert f"`{name}`" in page, name
+            continue
+        _, single, ratio = _number_forms.FORMS[name]
+        for column, supported in (("f32", single), ("ratio", ratio), ("integer", ratio)):
+            if row[column] != "-" and not supported:
+                assert f"`{name}`" in page and column in page, (name, column)
+        assert row["f32"] != "-" or not single
+        assert row["ratio"] != "-" or not ratio
+        assert callable(getattr(vf, name))
+
+
+@pytest.mark.parametrize("name", _number_forms.FORMS)
+def test_plain_example(name: str) -> None:
+    """Given the indexed example, when passed as floats, then backend bits do not change."""
+    function = getattr(vf, name)
+    assert _outcome(function, _arguments(name)) == _outcome(function.__wrapped__, _arguments(name))
+
+
+@pytest.mark.parametrize("name", [n for n, (_, _, r) in _number_forms.FORMS.items() if r])
+@pytest.mark.parametrize("kind", [Fraction, int])
+def test_exact_input_example(name: str, kind: type) -> None:
+    """Given an indexed scalar form, when exact inputs are used, then rounded results agree."""
+    args = tuple(_convert(v, kind) for v in _arguments(name))
+    plain = tuple(_convert(v, lambda x: float(kind(x))) for v in _arguments(name))
+    assert _outcome(getattr(vf, name), args) == _outcome(getattr(vf, name).__wrapped__, plain)
+
+
+@pytest.mark.parametrize("name", [n for n, (_, s, _) in _number_forms.FORMS.items() if s])
+def test_float32_example(name: str) -> None:
+    """Given an indexed f32 form, when all real inputs are float32, then narrow bits agree."""
+    numpy = pytest.importorskip("numpy")
+    args = tuple(_convert(v, numpy.float32) for v in _arguments(name))
+    plain = tuple(_convert(v, lambda x: float(numpy.float32(x))) for v in _arguments(name))
+    narrow = getattr(vf, name + "_f32").__wrapped__
+    assert _outcome(getattr(vf, name), args) == _outcome(narrow, plain)
+
+
+@pytest.mark.parametrize("name", [n for n, (_, _, r) in _number_forms.FORMS.items() if r])
+def test_large_integer_each_form(name: str) -> None:
+    """Given 2^53+1, when any rounded ratio form receives it, then it is rejected."""
+    args = list(_arguments(name))
+    args[0] = 2**53 + 1
+    with pytest.raises((ValueError, OverflowError)):
+        getattr(vf, name)(*args)
+
+
+def test_mixed_inputs_and_keywords() -> None:
+    """Given mixed types and keywords, when dispatched, then exact integers are checked."""
+    assert vf.concentric_spheres(r1=Fraction(1, 2), r2=1.0) == 0.25
+    assert vf.concentric_spheres(1, 2.0) == 0.25
+    with pytest.raises(ValueError, match="exactly representable"):
+        vf.concentric_spheres(2**53 + 1, float(2**54))
+
+
+def test_bool_and_zero_denominator() -> None:
+    """Given bool or a zero denominator, when called, then neither becomes a real input."""
+    with pytest.raises(TypeError, match="bool"):
+        vf.concentric_spheres(True, 2.0)
+    with pytest.raises(TypeError, match="bool"):
+        vf.summation_remainder([True])
+    with pytest.raises(ZeroDivisionError):
+        vf.concentric_spheres(Fraction(1, 0), 2)
+
+
+def test_float32_range() -> None:
+    """Given a number above f32 range, when the narrow form receives it, then it raises."""
+    with pytest.raises(OverflowError, match="range of f32"):
+        vf.concentric_spheres_f32(1.0, 1e40)
+
+
+def test_numpy_is_optional() -> None:
+    """Given a fresh interpreter, when a plain function runs, then numpy stays unloaded."""
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys, pyrmathviewfactor as v; "
+            "v.concentric_spheres(1.0, 2.0); assert 'numpy' not in sys.modules",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_dispatch_keeps_signature() -> None:
+    """Given dispatch wrappers, when inspected, then existing parameter names are kept."""
+    for name in _number_forms.FORMS:
+        function = getattr(vf, name)
+        assert inspect.signature(function) == inspect.signature(function.__wrapped__)
