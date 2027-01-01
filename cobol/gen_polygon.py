@@ -22,7 +22,8 @@ def cases(path: Path) -> int:
             fields = line.split("\t")
             a, b = ([float(x) for x in field.split()] for field in fields[3:5])
             if any(len(p) % 3 or len(p) > 192 for p in (a, b)):
-                raise ValueError("polygon replay buffer cannot hold the reference vertices")
+                message = "polygon replay buffer cannot hold the reference vertices"
+                raise ValueError(message)
             out.write(struct.pack("<2Q386d", len(a) // 3, len(b) // 3,
                                   *a, *([0.0] * (192 - len(a))),
                                   *b, *([0.0] * (192 - len(b))),
