@@ -286,6 +286,10 @@ def build_classes(funcs: list[Func]) -> tuple[str, str]:
     """Return the text of ViewFactor.php and of ViewFactorUncertain.php."""
     plain, unc = [], []
     for f in funcs:
+        if any(f.name.endswith(suffix) and any(
+            other.name == f.name.removesuffix(suffix) for other in funcs
+        ) for suffix in ("_ratio", "_i64")):
+            continue
         base, variant = classify(f.name)
         if f.name in SPECIAL:
             if f.name == "version":
@@ -343,6 +347,10 @@ def table_and_sections(funcs: list[Func], docs: dict[str, dict[str, str]]) -> tu
         if f.name == "version":
             rows.append("| `version` | `version` | none | version text of the C library |")
             continue
+        if any(f.name.endswith(suffix) and any(
+            other.name == f.name.removesuffix(suffix) for other in funcs
+        ) for suffix in ("_ratio", "_i64")):
+            continue
         if f.name in SPECIAL or classify(f.name)[1] != "plain":
             continue
         info = docs.get(f.name, {})
@@ -385,6 +393,14 @@ def outputs(root: Path) -> dict[Path, str]:
         root / "php/src/ViewFactor.php": plain,
         root / "php/src/ViewFactorUncertain.php": unc,
         page: readme,
+        root / "php/not-in-this-package.tsv": (
+            "function\treason\n"
+            "rm_viewfactor_error_kind_name\tThe package gives the kind as the ErrorKind enum, "
+            "so the name text of a status code is not needed.\n"
+        ) + "".join(
+            f"{PREFIX}{f.name}\tthe forms of this language come with its own task\n"
+            for f in funcs if f.name.endswith(("_ratio", "_i64"))
+        ),
     }
 
 
