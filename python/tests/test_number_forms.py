@@ -3,6 +3,7 @@
 
 # The index examples are inputs, not reference values; the backend supplies the comparison.
 import csv
+import ctypes as ct
 import inspect
 import re
 import struct
@@ -13,7 +14,7 @@ from pathlib import Path
 
 import pyrmathviewfactor as vf
 import pytest
-from pyrmathviewfactor import _number_forms
+from pyrmathviewfactor import _native, _number_forms
 
 ROOT = Path(__file__).resolve().parents[2]
 with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
@@ -177,3 +178,43 @@ def test_dispatch_keeps_signature() -> None:
     for name in _number_forms.FORMS:
         function = getattr(vf, name)
         assert inspect.signature(function) == inspect.signature(function.__wrapped__)
+
+
+@pytest.mark.parametrize("name", [n for n, (_, _, r) in _number_forms.FORMS.items() if r])
+def test_ratio_matches_c(name: str) -> None:
+    """Given exact inputs, when Python and C ratio forms run, then result bits agree."""
+    class Ratio(ct.Structure):
+        """The two signed integer fields of the public C ratio ABI."""
+
+        _fields_ = [("num", ct.c_int64), ("den", ct.c_int64)]
+
+    args = _arguments(name)
+    real_names = _number_forms.FORMS[name][0]
+    parameters = inspect.signature(getattr(vf, name)).parameters
+    types = [Ratio if p in real_names else ct.c_uint32 for p in parameters]
+    native = ct.CFUNCTYPE(ct.c_int32, *types, ct.POINTER(ct.c_double), ct.POINTER(_native.Detail))(
+        ("rm_viewfactor_" + name + "_ratio", _native.LIB)
+    )
+    values = [Fraction(v) if p in real_names else v for p, v in zip(parameters, args, strict=True)]
+    converted = [
+        Ratio(v.numerator, v.denominator) if isinstance(v, Fraction) else v for v in values
+    ]
+    result, detail = ct.c_double(), _native.Detail()
+    assert native(*converted, ct.byref(result), ct.byref(detail)) == 0
+    assert struct.pack("d", getattr(vf, name)(*values)) == struct.pack("d", result.value)
+
+
+def test_mixed_float32_uses_plain() -> None:
+    """Given mixed precisions, when dispatched, then the float64 backend supplies the bits."""
+    numpy = pytest.importorskip("numpy")
+    function = vf.parallel_rectangles
+    args = (numpy.float32(0.3), 0.7, 1.0)
+    assert function(*args).hex() == function.__wrapped__(float(args[0]), 0.7, 1.0).hex()
+
+
+def test_integer_buffers_keep_outputs() -> None:
+    """Given integer input arrays, when solving, then the original output buffers are filled."""
+    work, q = [0.0, 0.0], [0.0]
+    vf.gray_enclosure_heat_flows(1, [1], [1], [1], [10], work, q)
+    assert q == [0.0]
+    assert work != [0.0, 0.0]
