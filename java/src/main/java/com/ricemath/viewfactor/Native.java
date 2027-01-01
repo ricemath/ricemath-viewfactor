@@ -210,7 +210,7 @@ final class Native {
      *
      * @param name the C name
      * @param in the inputs in the order of the C signature, with a length after each slice
-     * @param outKind 0 for no scalar result, 1 for a double result, 2 for a float result
+     * @param outKind 0 for no scalar result, 1/2 for double/float, 3/4 for five doubles/floats
      * @return the scalar result, or null
      */
     static Object invoke(String name, Object[] in, int outKind) {
@@ -280,6 +280,8 @@ final class Native {
                 result = arena.allocate(ValueLayout.JAVA_DOUBLE);
             } else if (outKind == 2) {
                 result = arena.allocate(ValueLayout.JAVA_FLOAT);
+            } else if (outKind == 3 || outKind == 4) {
+                result = arena.allocate(outKind == 3 ? 40 : 20, 8);
             }
             if (result != null) {
                 layouts.add(ValueLayout.ADDRESS);
@@ -309,6 +311,12 @@ final class Native {
             }
             if (outKind == 2) {
                 return result.get(ValueLayout.JAVA_FLOAT, 0);
+            }
+            if (outKind == 3) {
+                return result.toArray(ValueLayout.JAVA_DOUBLE);
+            }
+            if (outKind == 4) {
+                return result.toArray(ValueLayout.JAVA_FLOAT);
             }
             return null;
         }

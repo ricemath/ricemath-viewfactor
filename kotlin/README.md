@@ -189,6 +189,7 @@ All lengths use one unit of your choice. Angles are in radian. A view factor has
 | `parallelRectanglesOffsetPropagate` | `value` (see the function); `stdDev` (see the function); `corr` (see the function) | the result; its value has the same bits as the plain method | propagate |
 | `perpendicularRectanglesOffsetPropagate` | `value` (see the function); `stdDev` (see the function); `corr` (see the function) | the result; its value has the same bits as the plain method | propagate |
 | `shieldedPlatesExchangePropagate` | `value` (see the function); `stdDev` (see the function); `corr` (see the function); `shields` (see the function) | the result; its value has the same bits as the plain method | propagate |
+| `polygonViewFactor` | `a` (see the function); `b` (see the function); `flatTol` (see the function); `relTol` (see the function); `maxDepth` (unsigned C integer); `maxLeaves` (unsigned C integer) | F_ab, F_ba, area_a, area_b, error estimate | f32, plain |
 
 Not in this language: concentric_spheres_batch, reciprocity_batch, two_surface_exchange_batch, batch_kernel. The C library has no entry for them: they are batch functions of the Rust crate that work on whole lists, and a Java program can call the single-value method in a loop.
 
@@ -253,6 +254,7 @@ Functions of the C library without a Kotlin call:
 - `rm_viewfactor_frustum_lateral_to_lateral_i64`: the forms of this language come with its own task.
 - `rm_viewfactor_frustum_lateral_to_lateral_ratio`: the forms of this language come with its own task.
 - `rm_viewfactor_note_text`: it names a note code; the package gives the note as text in MeasuredResult.warnings.
+<<<<<<< HEAD
 - `rm_viewfactor_parallel_cylinders_i64`: the forms of this language come with its own task.
 - `rm_viewfactor_parallel_cylinders_ratio`: the forms of this language come with its own task.
 - `rm_viewfactor_parallel_cylinders_unequal_i64`: the forms of this language come with its own task.
@@ -289,6 +291,8 @@ Functions of the C library without a Kotlin call:
 - `rm_viewfactor_strips_common_edge_ratio`: the forms of this language come with its own task.
 - `rm_viewfactor_two_surface_exchange_i64`: the forms of this language come with its own task.
 - `rm_viewfactor_two_surface_exchange_ratio`: the forms of this language come with its own task.
+=======
+>>>>>>> 63fb755474c251c76f41f550d2d67e27b52df29a
 
 ### Each function
 

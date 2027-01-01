@@ -103,6 +103,12 @@ The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath
 
 Each function takes numbers and gives one number.
 
+### version
+
+**Call:** `version()` (no arguments).
+
+**Result:** The version text of the native C library.
+
 ### reciprocity
 
 **In plain words:** You know how much surface 1 sends to surface 2, and you need the reverse: how much surface 2 sends to surface 1. This function gives it when you also know the two areas.

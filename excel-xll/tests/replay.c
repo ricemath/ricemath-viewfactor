@@ -77,6 +77,8 @@ static const char *const function_names[] = {
     "sphere_to_triangle",
     "parallel_cylinders_unequal",
 };
+#define PARAM_ void
+#define CALL_
 #define UDF(name, id, shape, help) \
     static XLOPER12 *invoke_##name(HMODULE library, const double *a, const XLOPER12 *v) { \
         (void)a; (void)v; \

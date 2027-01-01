@@ -1,0 +1,1 @@
+- Document the remaining COBOL geometry, exchange and polygon CALL forms and the existing measured entry names; replay offset, unequal-cylinder, exchange and polygon reference cases with workspace error checks.

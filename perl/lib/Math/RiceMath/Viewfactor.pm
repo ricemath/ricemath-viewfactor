@@ -19,10 +19,11 @@ my $ffi
 my $kind_name = $ffi && $ffi->function( 'rm_viewfactor_error_kind_name', ['sint32'], 'string' );
 my %available;    # name => true when the installed C library has its function
 my @functions = (
-    [ 'cylinder_end_to_end',                       'r h' ],
-    [ 'cylinder_end_to_side',                      'r h' ],
-    [ 'cylinder_side_to_end',                      'r h' ],
-    [ 'cylinder_side_to_self',                     'r h' ],
+    [ 'polygon_view_factor',   'vertices_a vertices_b work flat_tol rel_tol max_depth max_leaves' ],
+    [ 'cylinder_end_to_end',   'r h' ],
+    [ 'cylinder_end_to_side',  'r h' ],
+    [ 'cylinder_side_to_end',  'r h' ],
+    [ 'cylinder_side_to_self', 'r h' ],
     [ 'coaxial_cylinders_outer_to_inner',          'r_inner r_outer l' ],
     [ 'coaxial_cylinders_inner_to_outer',          'r_inner r_outer l' ],
     [ 'coaxial_cylinders_outer_to_self',           'r_inner r_outer l' ],
@@ -84,7 +85,8 @@ for my $row (@functions) {
             next;
         }
         my @args  = split /\s+/msx, $arguments;
-        my $maybe = grep { $_ !~ /\A(?:n|known|f|area|emissivity|eb|work|q|p[012])\z/msx } @args;
+        my $maybe = $base ne 'polygon_view_factor'
+            && grep { $_ !~ /\A(?:n|known|f|area|emissivity|eb|work|q|p[012])\z/msx } @args;
         my $rectangle = $name =~ /rectangles_offset/msx;
         my $type      = $suffix ? 'float' : 'double';
         my @types     = argument_types( $type, $suffix, $rectangle, @args );
@@ -92,8 +94,17 @@ for my $row (@functions) {
 
         # An older C library lacks some functions: a missing one must not stop the load.
         my $call = eval {
-            $ffi->function( "rm_viewfactor_$name",
-                [ @types, ( $enclosure ? () : ("$type*") ), 'detail' ], 'sint32' );
+            $ffi->function(
+                "rm_viewfactor_$name",
+                [   @types,
+                    (   $enclosure
+                        ? ()
+                        : output_type( $base, $type )
+                    ),
+                    'detail'
+                ],
+                'sint32'
+            );
         };
         $available{$name} = $call ? 1 : 0;
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined public functions.
@@ -112,9 +123,11 @@ for my $row (@functions) {
                     = 'Math::RiceMath::Viewfactor::FFI::' . ( $suffix ? 'RectF32' : 'Rect' );
                 @values[ 0, 1 ] = map { $record_class->new( %{$_} ) } @values[ 0, 1 ];
             }
-            my $detail = Math::RiceMath::Viewfactor::FFI::Detail->new();
-            my $out    = 0;
-            my $status = $call->call( @values, ( $enclosure ? () : ( \$out ) ), $detail );
+            my $detail  = Math::RiceMath::Viewfactor::FFI::Detail->new();
+            my $polygon = $base eq 'polygon_view_factor';
+            my $out     = output_buffer($base);
+            my $status  = $call->call( @values, ( $enclosure ? () : ( $polygon ? $out : \$out ) ),
+                $detail );
             croak(
                 Math::RiceMath::Viewfactor::Error->from_detail(
                     $status, $detail, $kind_name->call($status)
@@ -150,15 +163,15 @@ sub argument_types {
             push @types, "rect$suffix";
             next;
         }
-        if ( $arg eq 'shields' || $arg eq 'n' ) {
-            push @types, $arg eq 'shields' ? 'uint32' : 'size_t';
+        if ( $arg eq 'shields' || $arg eq 'n' || $arg =~ /\Amax_(?:depth|leaves)\z/msx ) {
+            push @types, $arg eq 'n' ? 'size_t' : 'uint32';
             next;
         }
         if ( $arg =~ /\Ap[012]\z/msx ) {
             push @types, $type . '[3]';
             next;
         }
-        if ( $arg =~ /\A(?:known|f|area|emissivity|eb|work|q)\z/msx ) {
+        if ( $arg =~ /\A(?:known|f|area|emissivity|eb|work|q|vertices_[ab])\z/msx ) {
             push @types, $type . '[]', 'size_t';
             next;
         }
@@ -167,17 +180,35 @@ sub argument_types {
     return @types;
 }
 
+sub output_type {
+    my ( $name, $type ) = @_;
+    return $name eq 'polygon_view_factor' ? $type . '[5]' : $type . '*';
+}
+
+sub output_buffer {
+    my ($name) = @_;
+    return $name eq 'polygon_view_factor' ? [ (0) x 5 ] : 0;
+}
+
+sub polygon_count {
+    my ($values) = @_;
+    croak 'polygon arrays need complete x, y, z triples' if @{$values} % 3;
+    return @{$values} / 3;
+}
+
 sub prepare_values {
     my ( $names, $values ) = @_;
     my @prepared;
     for my $i ( 0 .. $#{$names} ) {
         my ( $name, $value ) = ( $names->[$i], $values->[$i] );
-        if ( $name eq 'shields' || $name eq 'n' ) {
+        if ( $name eq 'shields' || $name eq 'n' || $name =~ /\Amax_(?:depth|leaves)\z/msx ) {
             croak "$name must be a non-negative integer"
                 if !defined $value || $value !~ /\A[0-9]+\z/msx;
-            croak 'shields must fit uint32' if $name eq 'shields' && $value > 4_294_967_295;
+            croak "$name must fit uint32" if $name ne 'n' && $value > 4_294_967_295;
         }
-        if ( $name =~ /\A(?:known|f|area|emissivity|eb|work|q|p[012])\z/msx ) {
+        if (   $name =~ /\A(?:known|f|area|emissivity|eb|work|q|p[012])\z/msx
+            || $name =~ /\Avertices_[ab]\z/msx )
+        {
             croak "$name must be an array reference" if ref $value ne 'ARRAY';
             if ( $name =~ /\Ap[012]\z/msx ) {
                 croak "$name needs three coordinates" if @{$value} != 3;
@@ -186,7 +217,8 @@ sub prepare_values {
             else {
                 # Keep a non-null pointer even for a valid empty slice.
                 my $buffer = $name eq 'work' || $name eq 'q' ? $value : [ @{$value} ];
-                push @prepared, ( @{$buffer} ? $buffer : [0] ), scalar @{$value};
+                push @prepared, ( @{$buffer} ? $buffer : [0] ),
+                    ( $names->[0] eq 'vertices_a' ? polygon_count($value) : scalar @{$value} );
             }
         }
         else { push @prepared, $value; }
@@ -631,6 +663,23 @@ From the side wall of a closed frustum to itself. Call: C<< frustum_lateral_to_l
 =head2 frustum_lateral_to_lateral_f32
 
 C<< frustum_lateral_to_lateral_f32($r1, $r2, $h) >>. Single precision: use the inputs, limits, return type and errors of L</frustum_lateral_to_lateral>.
+
+=head2 polygon_view_factor
+
+Call C<polygon_view_factor(\@a, \@b, \@work, $flat_tol, $rel_tol, $max_depth, $max_leaves)>.
+Vertex arrays contain packed x, y, z triples in one length unit. The scratch array
+needs at least C<@a + @b + 6> numbers and is changed in place. Both polygons must
+be flat. The return array reference contains C<f_ab, f_ba, area_a, area_b,
+error_estimate>; areas use squared length units. The tolerances are relative,
+and the depth and leaf limits are nonnegative integers that fit uint32.
+The usual error classes report invalid geometry and integration controls.
+These functions require a C library that exports the polygon entry points.
+
+=head2 polygon_view_factor_f32
+
+Call C<polygon_view_factor_f32(\@a, \@b, \@work, $flat_tol, $rel_tol, $max_depth, $max_leaves)>.
+The single precision form of C<polygon_view_factor>, with the same arrays, controls
+and five-element result. Inputs are converted to float before the native call.
 
 =head1 ERRORS
 

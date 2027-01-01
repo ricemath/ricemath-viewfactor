@@ -1,0 +1,2 @@
+- Add an exact-number gate check with in-memory Rust lexical tests and explicit citation and tolerance marks.
+- Check 19 hand-written Rust source files; leave the 15 existing refused literals in polygon and uncertain unchanged and document their exclusions.

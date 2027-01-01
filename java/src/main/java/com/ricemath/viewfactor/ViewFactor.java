@@ -2580,4 +2580,50 @@ public final class ViewFactor {
     public static MeasuredResult shieldedPlatesExchangePropagate(double[] value, double[] stdDev, double[] corr, int shields) {
         return Native.propagate("rm_viewfactor_shielded_plates_exchange_propagate", new String[] {"e1", "e2", "e_shield"}, value, stdDev, corr, shields);
     }
+    /**
+     * Integrates two flat polygons, with coordinates packed as x, y, z triples in one unit.
+     * Scratch space is private to this call.
+     * @param a coordinates of the first polygon
+     * @param b coordinates of the second polygon
+     * @param flatTol relative planarity tolerance
+     * @param relTol relative integration tolerance
+     * @param maxDepth maximum integration depth (unsigned C integer)
+     * @param maxLeaves maximum accepted intervals per edge (unsigned C integer)
+     * @return F_ab, F_ba, area_a, area_b, error estimate
+     */
+    public static double[] polygonViewFactor(double[] a, double[] b, double flatTol,
+            double relTol, int maxDepth, int maxLeaves) {
+        if (a.length % 3 != 0 || b.length % 3 != 0) {
+            throw new IllegalArgumentException("Polygon coordinates need complete x, y, z triples");
+        }
+        double[] work = new double[Math.addExact(Math.addExact(a.length, b.length), 6)];
+        return (double[]) Native.invoke("rm_viewfactor_polygon_view_factor", new Object[] {
+            new Native.Ptr(a), (long) a.length / 3, new Native.Ptr(b), (long) b.length / 3,
+            new Native.Ptr(work), (long) work.length / 3, flatTol, relTol, maxDepth, maxLeaves
+        }, 3);
+    }
+
+    /**
+     * Integrates two flat polygons, with coordinates packed as x, y, z triples in one unit.
+     * Scratch space is private to this call.
+     * @param a coordinates of the first polygon
+     * @param b coordinates of the second polygon
+     * @param flatTol relative planarity tolerance
+     * @param relTol relative integration tolerance
+     * @param maxDepth maximum integration depth (unsigned C integer)
+     * @param maxLeaves maximum accepted intervals per edge (unsigned C integer)
+     * @return F_ab, F_ba, area_a, area_b, error estimate
+     */
+    public static float[] polygonViewFactor(float[] a, float[] b, float flatTol,
+            float relTol, int maxDepth, int maxLeaves) {
+        if (a.length % 3 != 0 || b.length % 3 != 0) {
+            throw new IllegalArgumentException("Polygon coordinates need complete x, y, z triples");
+        }
+        float[] work = new float[Math.addExact(Math.addExact(a.length, b.length), 6)];
+        return (float[]) Native.invoke("rm_viewfactor_polygon_view_factor_f32", new Object[] {
+            new Native.Ptr(a), (long) a.length / 3, new Native.Ptr(b), (long) b.length / 3,
+            new Native.Ptr(work), (long) work.length / 3, flatTol, relTol, maxDepth, maxLeaves
+        }, 4);
+    }
+
 }
