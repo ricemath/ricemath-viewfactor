@@ -17,7 +17,7 @@ def cases(path: Path) -> int:
     total = 0
     with path.open("wb") as out:
         for line in (ROOT / "tests/fixtures/polygon.tsv").read_text().splitlines():
-            if line.startswith("#") or line.startswith("function\t"):
+            if line.startswith(("#", "function\t")):
                 continue
             fields = line.split("\t")
             a, b = ([float(x) for x in field.split()] for field in fields[3:5])
