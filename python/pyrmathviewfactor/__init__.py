@@ -34,5 +34,8 @@ else:
         for _single in (False, True):
             _function = _functions.make(_name, _parameters, single=_single)
             _exports[_function.__name__] = _function
+from . import _number_dispatch, _number_forms
+
+_number_dispatch._install(_exports, _number_forms.FORMS)
 globals().update(_exports)
 __all__ = list(_exports)  # pyright: ignore[reportUnsupportedDunderAll] -- names are built at import time
