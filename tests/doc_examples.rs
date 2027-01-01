@@ -669,3 +669,6 @@ fn guide_reciprocity_and_summation_rule_block_1() {
         Err(Error::NoValue { .. })
     ));
 }
+
+#[path = "doc_examples/sverif_audit.rs"]
+mod sverif_audit;

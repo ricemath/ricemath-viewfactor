@@ -94,3 +94,180 @@ F1 (B) narrowed: D2.x, D3.x, D4.7, D4.18 to D4.20 and D7.4 are closed by the evi
 D7.8 yes: `TMPDIR` and `XDG_CACHE_HOME` set to run-local folders under target/, `bash tools/gate.sh` on the head of this row: exit 0, last line `GATE GREEN` (Wine stage passed). D7.8 is closed.
 Lowest open grade: B (F1: D1.23, D6.1 to D6.3, D6.6, D7.5 still SKIPPED). Follow-up rows are in docs/sverif/followups.md.
 SVERIF: B 2026-12-07 a38f399
+
+
+Repair audit (VIEWF-SVERIF-FIX-OPEN-FINDINGS)
+
+This section supersedes the historical open-status descriptions above. It does not
+assign a grade. The original checklist and historical measurements remain unchanged.
+The checklist covers 45 functions in 18 specs. The current checkout also has the
+polygon spec, so the route matrix includes it without enlarging the original claim.
+
+D1.23: unavailable for inventory. There is no authorized upstream view-factor
+implementation or public API documentation snapshot in `docs/sources/`. The only
+permitted package documentation in PROVENANCE.md concerns mpmath, numpy and scipy
+as numerical tools; their numerical integrators are not upstream view-factor APIs.
+The Howell catalogue has unchecked terms and must not be opened. No public function
+names from it can honestly be enumerated here. PLAN.md exclusions (Monte Carlo,
+networks in the original release, general polygons, finite coaxial cylinders,
+cones, spectral/directional physics and units infrastructure) classify project
+scope, not an unread upstream API. Thus D1.23 remains SKIPPED with this named
+repository/source-authorization limitation. No upstream comparison is claimed.
+
+D7.5 route audit: each row below names its spec stem, Rust integration-test target,
+O replay tests, X disposition and P tests. Both precisions are replayed unless a
+cell says otherwise. O uses the generator's k*eps*scale bound, with cancellation
+component scales retained. X is an independent integral or linear solve, checked
+in addition to O; it is never an upstream implementation comparison. A missing X
+column is unavailable, not a passing comparison. Original fixtures are replayed
+by tests/common; later data files have their own column readers.
+
+| Spec | Test target | O tests | X disposition | P tests |
+| --- | --- | --- | --- | --- |
+| `annulus_pairs` | `annulus_pairs` | `generated_f64`, `generated_f32` | present: scipy quadrature, four rows per function in f64 (eight total); unavailable in f32 | `reciprocity_splitting_and_disk_limits` |
+| `coaxial_cylinders` | `coaxial_cylinders` | `references_enclosure_reciprocity_limits_precision_and_errors` | present: scipy quadrature, eight per function in f64; unavailable in f32 | `references_enclosure_reciprocity_limits_precision_and_errors` (enclosure, reciprocity, concentric limit, scale and precision) |
+| `cylinder_enclosure` | `cylinder_enclosure` | `replay_f64`, `replay_f32` | unavailable: x is absent; O/S derives from disks and enclosure identities | `end_sums_to_one`, `side_sums_to_one`, `reciprocity_of_end_and_side`, `long_and_flat_limits`, `f32_agrees_with_f64` |
+| `disk_pairs` | `disk_pairs` | `replay_f64`, `replay_f32` | present: scipy integral for coaxial_disks, eight f64 rows; unavailable for annulus and f32 | `reciprocity_of_coaxial_disks`, `annulus_with_zero_inner_radius_is_the_disk`, `adjacent_annuli_sum_to_the_span`, `view_factor_rises_with_target_radius`, `f32_agrees_with_f64` |
+| `element_disk_offset` | `element_disk_offset` | `generated_f64`, `generated_f32` | present: scipy surface integrals, eight f64 rows per function; unavailable in f32 | `coaxial_additivity_decay_and_precision`, `nonfinite_and_argument_order` |
+| `element_offset` | `element_offset` | `generated_f64`, `generated_f32` | present: scipy surface integrals, eight f64 rows per function; unavailable in f32 | `corners_tiles_symmetry_and_precision` (corners, tiles, mirrors, height split and precision) |
+| `element_views` | `element_views` | `replay_f64`, `replay_f32` | present: scipy integral for perpendicular rectangle and disk, eight each in f64; unavailable for parallel rectangle, sphere and f32 | `four_large_parallel_rectangles_sum_to_one`, `large_coaxial_disk_tends_to_one`, `large_perpendicular_rectangle_near_the_element`, `f32_agrees_with_f64` |
+| `gray_exchange` | `gray_exchange` | `generated_f64`, `generated_f32` | present: independent numpy linear solves in both precisions | `black_reciprocity_shields_and_precision` (black limit, reciprocity, shield order, precision and disappearing path) |
+| `gray_network` | `gray_network` | `generated_f64`, `generated_f32` | present: independent numpy linear solves in both precisions | `generated_f64`, `generated_f32` (per-component conservation, black surfaces, equal eb and two-surface identity) |
+| `offset_rectangles` | `offset_rectangles` | `replay_f64`, `replay_f32` | unavailable: fixture x is absent; mpmath source-area quadrature is S | `equal_opposed_matches_parallel_rectangles`, `reciprocity_of_areas`, `translation_does_not_change_f`, `target_halves_sum_to_the_whole`, `f32_agrees_with_f64` |
+| `perp_offset` | `perp_offset` | `generated_f64`, `generated_f32` | present: scipy quadrature, eight f64 rows; unavailable in f32 | `common_edge`, `splitting_reciprocity_and_precision` |
+| `rectangle_pairs` | `rectangle_pairs` | `replay_f64`, `replay_f32` | present: scipy integral for parallel rectangles, eight f64 rows; unavailable for perpendicular rectangles and f32 | `cube_faces_sum_to_one`, `box_faces_sum_to_one`, `symmetry_and_reciprocity`, `limits`, `f32_agrees_with_f64` |
+| `relations` | `relations` | `replay_f64`, `replay_f32` | unavailable: exact algebraic relations, no independent package comparison | `reciprocity_round_trip`, `reciprocity_limits`, `summation_limits`, `inputs_are_checked_in_order` |
+| `sphere_offset` | `sphere_offset` | `generated_rows` | present: scipy surface integrals on f64 value rows; unavailable in f32 | `geometric_properties` (corners, tiling, disk limit, triangle splits, reflection and winding), `nonfinite_vertices_and_check_order` |
+| `sphere_views` | `sphere_views` | `replay_f64`, `replay_f32` | present: scipy solid-angle integral for disk, eight f64 rows; unavailable for other functions and f32 | `large_targets_tend_to_one_half`, `small_disk_is_the_far_limit`, `concentric_ratio_is_exact`, `f32_agrees_with_f64` |
+| `strips_2d` | `strips_2d` | `replay_f64`, `replay_f32` | present: scipy integral for parallel strips, eight f64 rows; unavailable for other functions and f32 | `offset_strips_obey_reciprocity`, `common_edge_at_right_angle_matches_perpendicular`, `offset_zero_matches_parallel_strips`, `f32_agrees_with_f64` |
+| `tubes_2d` | `tubes_2d` | `replay_f64`, `replay_f32` | present: scipy strip integral, eight f64 rows; unavailable for other functions and f32 | `touching_cylinders`, `touching_tubes`, `symmetric_strip`, `f32_agrees_with_f64`; reverse cylinder-to-strip reciprocity is unavailable as an independent public API (see limitation below) |
+| `unequal_tubes` | `unequal_tubes` | `rows_f64`, `rows_f32` | present: scipy surface integral, eight f64 rows; unavailable in f32 | `equal_radii_match_parallel_cylinders`, `reciprocity`, `falls_with_distance`, `f32_near_f64` |
+| `polygon` | `polygon` | `fixture_rows_match_mpmath` (f64); `single_precision_agrees` checks f32 closed forms | unavailable: no general polygon X; nested mpmath contour integral is S | `reciprocity_by_swapping`, `box_faces_sum_to_one`, `facing_away_and_coplanar_give_zero`, `single_precision_agrees`, `invalid_inputs` |
+
+The spec's strip/cylinder reciprocity property has no reverse public function;
+`symmetric_strip` proves splitting, not reverse reciprocity. Its independent
+strip integral is checked in O/S/X and tests/sverif.rs fresh_points_f64/f32.
+A true independent reverse-emitter integration is not asserted by the named
+module test. D7.5 has a completed audit, with this explicit coverage limitation.
+The annulus spec says eight f64 rows: that is eight total (four per function),
+as enforced by generated_f64. No fixture was enlarged or its bound weakened.
+The matrix is checked by tests/doc_examples/sverif_audit.rs
+`every_spec_has_a_route_and_property_audit`; it fails if a spec or named test
+loses its evidence row. It does not claim that text matching proves the physics.
+
+D6 public-item audit
+
+This inventory covers the original D1/D5 checklist. D6.1/D6.2: the 45 rows
+below transcribe each function's Domain and units line. Every function has an
+Errors section naming InvalidInput and NoValue; tests/sverif.rs and the named
+module replays check argument order and boundaries. Exact forms have no empirical
+validity interval. D6.3: local method pages provide derivations/API contracts;
+original book/catalogue citations retain read:none and missing locators. Finite
+coaxial-cylinder and triangle formulas are spec-supplied forms with O/S/X checks,
+not evidence of reading a publication. Their original-source citation gap cannot
+be closed from repository sources. D6.3 remains SKIPPED for those unread sources;
+honest provenance and helper API-contract documentation are repaired.
+
+| Public function | Documented domain and units |
+| --- | --- |
+| `annulus_to_coaxial_disk` | finite `0 <= r_inner < r_outer`, `r2`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `annulus_to_coaxial_annulus` | finite `0 <= r1_inner < r1_outer`, `0 <= r2_inner < r2_outer`, `h > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `coaxial_cylinders_outer_to_inner` | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `coaxial_cylinders_inner_to_outer` | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `coaxial_cylinders_outer_to_self` | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `coaxial_cylinders_outer_to_end` | `r_inner`, `r_outer`, `l` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `cylinder_end_to_end` | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `cylinder_end_to_side` | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `cylinder_side_to_end` | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `cylinder_side_to_self` | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `coaxial_disks` | `r1`, `r2`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `disk_to_coaxial_annulus` | `r1`, `h` finite and > 0, finite `0 <= r_inner < r_outer`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_parallel_disk_offset` | finite `r > 0`, `h > 0`, `e >= 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_parallel_annulus_offset` | finite `0 < r_inner < r_outer`, `h > 0`, `e >= 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_parallel_rectangle_offset` | finite `x0 < x1`, `y0 < y1` (any sign), `c > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_perpendicular_rectangle_offset` | finite `d > 0`, `y0 < y1` (any sign), `0 <= z0 < z1`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_parallel_rectangle` | `a`, `b`, `c` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_perpendicular_rectangle` | `a`, `b`, `c` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_coaxial_disk` | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `element_to_sphere` | `r`, `d` finite and > 0, `d > r`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `two_surface_exchange` | `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless exchange factor. |
+| `reradiating_exchange` | `e1`, `e2`, `f12` in `(0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless exchange factor. |
+| `shielded_plates_exchange` | `e1`, `e2`, `e_shield` in `(0, 1]` (dimensionless); `shields` is a count. The result is a dimensionless exchange factor. |
+| `gray_enclosure_heat_flows` | `n >= 1`; `f` finite in `[0, 1]` (dimensionless), `area` finite and > 0 (area unit A), `emissivity` in `(0, 1]`, `eb` finite and >= 0 (power per area, unit E). Each `q` is a heat flow in units of E times A. |
+| `parallel_rectangles_offset` | finite [`Rect`] bounds with `x0 < x1`, `y0 < y1`, and `z` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `perpendicular_rectangles_offset` | finite [`Rect`] bounds with `x0 < x1`, `y0 < y1`, and `x0 >= 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `parallel_rectangles` | `a`, `b`, `c` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `perpendicular_rectangles` | `w`, `h`, `l` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `reciprocity` | `f12` finite in `[0, 1]` (dimensionless); `a1`, `a2` finite and > 0 in one area unit. The result is a dimensionless view factor. |
+| `summation_remainder` | each item finite in `[0, 1]` (dimensionless view factors). The result is a dimensionless view factor. |
+| `sphere_to_parallel_rectangle_offset` | finite `x0 < x1`, `y0 < y1`, `h > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `sphere_to_coaxial_annulus` | finite `0 <= r_inner < r_outer`, `h > 0`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `sphere_to_triangle` | finite vertex coordinates of a nondegenerate triangle whose plane is clear of the center; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `sphere_to_coaxial_disk` | `r`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `sphere_to_rectangle_corner` | `a`, `b`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `concentric_spheres` | `r_inner`, `r_outer` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `crossed_strings` | `crossed`, `uncrossed`, `w1` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `parallel_strips` | `w`, `h` finite and > 0; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `strips_common_edge` | `w1`, `w2` finite and > 0 in one length unit; `angle` in radians, strictly between 0 and pi. The result is a dimensionless view factor. |
+| `parallel_strips_offset` | `w1`, `w2`, `h` finite and > 0, `s` finite (any sign); lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `parallel_cylinders` | `r`, `d` finite and > 0, `d >= 2 r`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `concentric_cylinders` | `r_inner`, `r_outer` finite and > 0, `r_outer > r_inner`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `plane_to_tube_row` | `d`, `s` finite and > 0, `s >= d`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `strip_to_cylinder` | `r`, `c` finite and > 0, `c > r`, finite `b1 < b2`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+| `parallel_cylinders_unequal` | `r1`, `r2`, `d` finite and > 0, `d >= r1 + r2`; lengths in one unit (only their ratios count). The result is a dimensionless view factor. |
+
+Helper audit (D1.19/D1.20, Rect and VERSION):
+
+| Item | Units, domain, errors and basis |
+| --- | --- |
+| Float | Caller-assigned units, f32/f64 only. C1 arithmetic contract; mathematical exceptions yield IEEE values rather than Error. Trait rustdoc now states this. |
+| ZERO, ONE, TWO, HALF, PI | Dimensionless nearest representable constants. C1 contract. No errors. |
+| NAN | Quiet NaN sentinel; no physical units or physical domain. C1 contract. |
+| EPSILON, MAX, MIN_POSITIVE, MANTISSA_DIGITS | Dimensionless type metadata; the last is a bit count. C1 contract. No errors. |
+| from_f64, to_f64 | Preserve units. Conversion rounding/overflow explicit; to_f64 exact. C1 contract. |
+| abs, sqrt, hypot | Absolute value preserves units; sqrt takes square-root units; hypot accepts matching units. Negative sqrt, NaN/infinity behavior explicit. C1/libm primitive contract. |
+| atan, atan2, asin | Radians out; atan/asin dimensionless in, atan2 matching input units. asin requires [-1,1]. Exceptional values explicit. C1/libm contract. |
+| sin, cos | Finite radians in, dimensionless out; nonfinite input gives NaN. C1/libm contract. |
+| exp_m1, ln, ln_1p | Dimensionless; real exponential inputs, positive logarithm inputs, ln_1p input greater than -1. Boundaries/overflow/NaN explicit. C1/libm contract; false exact-small-input claims removed. |
+| is_nan, is_finite | All values accepted, unitless boolean results. C1 contract; no errors. |
+| Error, InvalidInput, NoValue | Unitless diagnostics. InvalidInput names a bad argument; NoValue includes relations, overflow and singular solves. C3 contract; non-exhaustive example compiles. |
+| InvalidInput.name, InvalidInput.reason, NoValue.reason | Unitless static text; argument identifier or reason for failure. C3 contract. |
+| Rect, x0, x1, y0, y1 | Finite coordinates in one length unit, ordered bounds. Construction stores values; consumers report r1/r2 InvalidInput or arithmetic NoValue. Cartesian/API-contract basis now explicit. |
+| VERSION | Unitless semantic-version metadata from Cargo; reading cannot fail. API-contract basis now explicit. |
+
+D6.4/D6.5: existing VERSION/Float examples and per-function arithmetic statements
+are retained. Error/Rect now also have executable examples. Finite coaxial f32
+promotion and intermediate rounding remain unchanged. tests/doc_examples/sverif_audit.rs
+public_numeric_helpers_document_units_domains_and_basis guards the helper fixes;
+Rust doctests exercise their examples. This does not claim a new example audit
+of all later binding exports.
+
+D6 binding-doc audit: docs/c-api.md, docs/wasm.md, docs/python.md and docs/go.md
+map D5 function names to Rust names. Their shared contract section now carries
+units, domain, errors and method basis to every mapped function. Existing sections
+state pointer/list/slice constraints and binding error representations. Rect fields
+inherit length units; statuses, counts, indices, addresses, names and version text
+have no physical units. Bindings are API contracts, not radiation equations.
+Numerical evidence remains the D5 C, Node, Python and Go replays above.
+
+D6.6: PLAN.md and docs/release-checklist-0.1.md describe the original 26-function
+release. Nineteen later spec-defined functions bring the historical check to 45.
+The current checkout further contains cones/frusta and polygon integration,
+number forms, uncertainty and batch APIs. These do not enlarge the historical
+numerical check retroactively. C, WebAssembly, Python and Go exist despite original
+PLAN deferrals. The release checklist and binding guides now make this distinction.
+Publication and upstream verification are not implied by installation examples.
+
+The audit regressions run as tests/doc_examples.rs module sverif_audit. This
+repository-only target is already excluded from the crate package: specs and
+verification reports are repository evidence, not packaged runtime inputs.
+
+Focused validation of this repair (full gate reserved for the factory):
+
+- All 19 spec targets in the matrix passed (offset_rectangles separately from the other 18 targets).
+- tests/doc_examples.rs: 14 passed, including both sverif_audit regressions; tests/sverif.rs: 12 passed; tests/offset_rectangles.rs: 8 passed.
+- capi/tests/replay.rs: 4 passed, including later-function replay and null/mutation checks.
+- Rust doctests: 112 passed in each of default and no-default-features modes; no_std library tests: 67 passed.
+- Both audit regressions rejected the base documentation prefixes (missing helper API basis and missing route matrix), then passed with the repaired documentation.
+- Public-function doc sections, page structure, user text, spec consistency, bibliography, lint-baseline integrity and fixture-manifest checks passed. No lint exception or weaker bound was introduced.
+- Current-head full gate: not run in this session by explicit instruction; D7.8 awaits factory confirmation. No current grade is assigned.

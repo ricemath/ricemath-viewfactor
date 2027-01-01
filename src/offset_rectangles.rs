@@ -8,15 +8,29 @@ use crate::error::{Error, check_finite, check_positive, finite_value, require};
 use crate::float::Float;
 
 /// An axis-parallel rectangle given by the corners `(x0, y0)` and `(x1, y1)`.
+///
+/// Units: all four coordinates and the other lengths of a call use one length unit.
+/// Domain: finite coordinates with `x0 < x1` and `y0 < y1`. Construction stores values
+/// without checking; a consuming view-factor function returns [`Error::InvalidInput`]
+/// under `r1` or `r2` for invalid bounds and [`Error::NoValue`] for arithmetic failure.
+/// API-contract basis: the Cartesian bounds used by `spec/offset_rectangles.yaml`
+/// and `spec/perp_offset.yaml`; this data type introduces no empirical formula.
+///
+/// ```
+/// use ricemath_viewfactor::{Rect, parallel_rectangles_offset};
+/// let square = Rect { x0: 0.0_f64, x1: 1.0, y0: 0.0, y1: 1.0 };
+/// let factor = parallel_rectangles_offset(square, square, 1.0).unwrap();
+/// assert!((0.0..=1.0).contains(&factor));
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Rect<T> {
-    /// The first x coordinate (`x0 < x1`).
+    /// The finite first x coordinate in the call's length unit (`x0 < x1`).
     pub x0: T,
-    /// The second x coordinate (`x0 < x1`).
+    /// The finite second x coordinate in the call's length unit (`x0 < x1`).
     pub x1: T,
-    /// The first y coordinate (`y0 < y1`).
+    /// The finite first y coordinate in the call's length unit (`y0 < y1`).
     pub y0: T,
-    /// The second y coordinate (`y0 < y1`).
+    /// The finite second y coordinate in the call's length unit (`y0 < y1`).
     pub y1: T,
 }
 
