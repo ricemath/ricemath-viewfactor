@@ -3,6 +3,7 @@ import com.ricemath.viewfactor.kotlin.MeasuredResult
 import com.ricemath.viewfactor.kotlin.ViewFactorException
 import com.ricemath.viewfactor.kotlin.measured
 import com.ricemath.viewfactor.kotlin.parallelRectangles
+import com.ricemath.viewfactor.kotlin.polygonViewFactor
 import java.io.File
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
@@ -137,6 +138,7 @@ private fun replayFile(file: String, single: Boolean, seen: MutableSet<String>):
 }
 
 private fun replay() {
+    polygonReplay()
     val seen = mutableSetOf<String>()
     var rows = replayFile("tests/fixtures/values.tsv", false, seen)
     rows += replayFile("tests/fixtures/values_f32.tsv", true, seen)
@@ -149,6 +151,35 @@ private fun replay() {
         println("no replay data: $name (the oracle fixtures have no row for this function)")
     }
     println("replay ok: $rows rows")
+}
+
+/** Given oracle polygons, when both Kotlin forms run, then their results meet the bounds. */
+private fun polygonReplay() {
+    var rows = 0
+    for (line in File("tests/fixtures/polygon.tsv").readLines()) {
+        if (!line.startsWith("polygon_view_factor\t")) continue
+        val cells = line.split("\t")
+        val a = cells[3].split(" ").map { it.toDouble() }.toDoubleArray()
+        val b = cells[4].split(" ").map { it.toDouble() }.toDoubleArray()
+        val expected = cells[5].toDouble()
+        val result = polygonViewFactor(a, b, 1e-8, 1e-10, 40, 2048)
+        check(result.size == 5) { "polygon result size" }
+        check(Math.abs(result[0] - expected) <= cells[2].toDouble()) { cells[1] }
+        check(Math.abs(result[0] * result[2] - result[1] * result[3]) < 1e-10) {
+            "polygon reciprocity ${cells[1]}"
+        }
+        // Disk oracle coordinates are f64; replay other shapes after float rounding.
+        if (cells[1] != "disk64") {
+            val single = polygonViewFactor(a.map { it.toFloat() }.toFloatArray(),
+                b.map { it.toFloat() }.toFloatArray(), 1e-4f, 1e-5f, 40, 2048)
+            check(single.size == 5 && Math.abs(single[0] - expected) < 1e-4) {
+                "single polygon ${cells[1]}"
+            }
+        }
+        rows++
+    }
+    check(rows == 22) { "polygon replay count: $rows" }
+    println("polygon replay ok: $rows rows, both precisions")
 }
 
 private fun errors() {

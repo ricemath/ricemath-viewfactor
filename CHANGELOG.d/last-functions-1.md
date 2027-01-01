@@ -1,1 +1,2 @@
 - Add polygon bindings and replay tests for C#, Java and Perl, version queries for R and XLL, and documented polygon interface limits for R and XLL.
+- Regenerate Kotlin wrappers and coverage documentation after the Java polygon addition, with polygon fixture replay through both Kotlin forms.
