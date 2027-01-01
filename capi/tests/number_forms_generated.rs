@@ -6,7 +6,6 @@ use ricemath_viewfactor_capi::*;
 fn cone_lateral_to_base_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -54,7 +53,6 @@ fn cone_lateral_to_base_forms() {
 fn cone_lateral_to_lateral_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -102,7 +100,6 @@ fn cone_lateral_to_lateral_forms() {
 fn frustum_end_to_lateral_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -176,7 +173,6 @@ fn frustum_end_to_lateral_forms() {
 fn frustum_lateral_to_end_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -250,7 +246,6 @@ fn frustum_lateral_to_end_forms() {
 fn frustum_lateral_to_lateral_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -324,7 +319,6 @@ fn frustum_lateral_to_lateral_forms() {
 fn cylinder_end_to_end_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -373,7 +367,6 @@ fn cylinder_end_to_end_forms() {
 fn cylinder_end_to_side_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -422,7 +415,6 @@ fn cylinder_end_to_side_forms() {
 fn cylinder_side_to_end_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -471,7 +463,6 @@ fn cylinder_side_to_end_forms() {
 fn cylinder_side_to_self_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -525,7 +516,6 @@ fn cylinder_side_to_self_forms() {
 fn coaxial_cylinders_outer_to_inner_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -599,7 +589,6 @@ fn coaxial_cylinders_outer_to_inner_forms() {
 fn coaxial_cylinders_inner_to_outer_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -673,7 +662,6 @@ fn coaxial_cylinders_inner_to_outer_forms() {
 fn coaxial_cylinders_outer_to_self_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -747,7 +735,6 @@ fn coaxial_cylinders_outer_to_self_forms() {
 fn coaxial_cylinders_outer_to_end_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -821,7 +808,6 @@ fn coaxial_cylinders_outer_to_end_forms() {
 fn coaxial_disks_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -869,7 +855,6 @@ fn coaxial_disks_forms() {
 fn disk_to_coaxial_annulus_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -948,7 +933,6 @@ fn disk_to_coaxial_annulus_forms() {
 fn annulus_to_coaxial_disk_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1027,7 +1011,6 @@ fn annulus_to_coaxial_disk_forms() {
 fn annulus_to_coaxial_annulus_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1111,7 +1094,6 @@ fn annulus_to_coaxial_annulus_forms() {
 fn element_to_parallel_rectangle_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1185,7 +1167,6 @@ fn element_to_parallel_rectangle_forms() {
 fn element_to_perpendicular_rectangle_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1259,7 +1240,6 @@ fn element_to_perpendicular_rectangle_forms() {
 fn element_to_coaxial_disk_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1318,7 +1298,6 @@ fn element_to_coaxial_disk_forms() {
 fn element_to_sphere_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1367,7 +1346,6 @@ fn element_to_sphere_forms() {
 fn element_to_parallel_rectangle_offset_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1451,7 +1429,6 @@ fn element_to_parallel_rectangle_offset_forms() {
 fn element_to_perpendicular_rectangle_offset_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1535,7 +1512,6 @@ fn element_to_perpendicular_rectangle_offset_forms() {
 fn element_to_parallel_disk_offset_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1609,7 +1585,6 @@ fn element_to_parallel_disk_offset_forms() {
 fn element_to_parallel_annulus_offset_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1688,7 +1663,6 @@ fn element_to_parallel_annulus_offset_forms() {
 fn parallel_rectangles_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1750,7 +1724,6 @@ fn parallel_rectangles_forms() {
 fn perpendicular_rectangles_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1824,7 +1797,6 @@ fn perpendicular_rectangles_forms() {
 fn reciprocity_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1872,7 +1844,6 @@ fn reciprocity_forms() {
 fn two_surface_exchange_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -1956,7 +1927,6 @@ fn two_surface_exchange_forms() {
 fn reradiating_exchange_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2040,7 +2010,6 @@ fn reradiating_exchange_forms() {
 fn shielded_plates_exchange_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2119,7 +2088,6 @@ fn shielded_plates_exchange_forms() {
 fn sphere_to_coaxial_disk_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2173,7 +2141,6 @@ fn sphere_to_coaxial_disk_forms() {
 fn sphere_to_rectangle_corner_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2247,7 +2214,6 @@ fn sphere_to_rectangle_corner_forms() {
 fn concentric_spheres_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2296,7 +2262,6 @@ fn concentric_spheres_forms() {
 fn sphere_to_parallel_rectangle_offset_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2380,7 +2345,6 @@ fn sphere_to_parallel_rectangle_offset_forms() {
 fn sphere_to_coaxial_annulus_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2454,7 +2418,6 @@ fn sphere_to_coaxial_annulus_forms() {
 fn crossed_strings_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2504,7 +2467,6 @@ fn crossed_strings_forms() {
 fn parallel_strips_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2551,7 +2513,6 @@ fn parallel_strips_forms() {
 fn strips_common_edge_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2613,7 +2574,6 @@ fn strips_common_edge_forms() {
 fn parallel_strips_offset_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2692,7 +2652,6 @@ fn parallel_strips_offset_forms() {
 fn parallel_cylinders_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2741,7 +2700,6 @@ fn parallel_cylinders_forms() {
 fn concentric_cylinders_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2790,7 +2748,6 @@ fn concentric_cylinders_forms() {
 fn plane_to_tube_row_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2839,7 +2796,6 @@ fn plane_to_tube_row_forms() {
 fn strip_to_cylinder_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {
@@ -2911,7 +2867,6 @@ fn strip_to_cylinder_forms() {
 fn parallel_cylinders_unequal_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
-    // SAFETY: separate aligned local outputs; null detail is permitted.
     // SAFETY: outputs are aligned writable locals; null detail is allowed.
     assert_eq!(
         unsafe {

@@ -1,0 +1,1 @@
+- Generate C scalar ratio and integer input forms from the shared number-form index, reject silent integer rounding, and document structured-input exclusions.

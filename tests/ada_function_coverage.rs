@@ -54,9 +54,8 @@ fn missing_in_ada(header: &str, ada_source: &str) -> Vec<String> {
         .filter(|name| {
             // The forms of this language come with its own task.
             if ["_ratio", "_i64"].iter().any(|suffix| {
-                name.strip_suffix(suffix).is_some_and(|base| {
-                    header.contains(&format!("{PREFIX}{base}("))
-                })
+                name.strip_suffix(suffix)
+                    .is_some_and(|base| header.contains(&format!("{PREFIX}{base}(")))
             }) {
                 return false;
             }
