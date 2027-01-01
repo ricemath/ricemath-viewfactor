@@ -1,11 +1,10 @@
 """Generate scalar C number forms and tests from docs/number-forms.tsv."""
 
 import csv
+import importlib.util
 import re
 import subprocess
 import sys
-import shutil
-import importlib.util
 from fractions import Fraction
 from pathlib import Path
 
@@ -86,7 +85,8 @@ pub unsafe extern "C" fn rm_viewfactor_{name}_{form}(
             ctyp = "rm_ratio" if form == "ratio" else "int64_t"
             cparams = ", ".join(f"{ctyp if t == 'double' else t} {n}" for t, n in args)
             decls.append(
-                f"int32_t rm_viewfactor_{name}_{form}({cparams}, double *out, rm_viewfactor_error_detail *detail);"
+                f"int32_t rm_viewfactor_{name}_{form}({cparams}, "
+                "double *out, rm_viewfactor_error_detail *detail);"
             )
         values = [Fraction(re.sub(r"_f64|_", "", x.strip())) for x in row["example"].split(",")]
         wide = ", ".join(
@@ -109,18 +109,21 @@ fn {name}_forms() {{
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {{
-        assert_eq!(rm_viewfactor_{name}({wide}, &raw mut expected, core::ptr::null_mut()), 0);
-        assert_eq!(rm_viewfactor_{name}_ratio({ratio}, &raw mut actual, core::ptr::null_mut()), 0);
+        // SAFETY: outputs are aligned writable locals; null detail is allowed.
+        assert_eq!(unsafe {{ rm_viewfactor_{name}({wide}, &raw mut expected, core::ptr::null_mut()) }}, 0);
+        // SAFETY: outputs are aligned writable locals; null detail is allowed.
+        assert_eq!(unsafe {{ rm_viewfactor_{name}_ratio({ratio}, &raw mut actual, core::ptr::null_mut()) }}, 0);
         assert_eq!(actual.to_bits(), expected.to_bits());
         expected = -9.0;
         actual = -9.0;
-        let code = rm_viewfactor_{name}({iw}, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(rm_viewfactor_{name}_i64({ints}, &raw mut actual, core::ptr::null_mut()), code);
+        // SAFETY: expected is an aligned writable local.
+        let code = unsafe {{ rm_viewfactor_{name}({iw}, &raw mut expected, core::ptr::null_mut()) }};
+        // SAFETY: outputs are aligned writable locals; null detail is allowed.
+        assert_eq!(unsafe {{ rm_viewfactor_{name}_i64({ints}, &raw mut actual, core::ptr::null_mut()) }}, code);
         assert_eq!(actual.to_bits(), expected.to_bits());
         let mut single = -9.0_f32;
-        assert_eq!(rm_viewfactor_{name}_f32({wide}, &raw mut single, core::ptr::null_mut()), 0);
-    }}
+        // SAFETY: outputs are aligned writable locals; null detail is allowed.
+        assert_eq!(unsafe {{ rm_viewfactor_{name}_f32({wide}, &raw mut single, core::ptr::null_mut()) }}, 0);
 }}
 """)
     return {
@@ -140,7 +143,8 @@ def main() -> None:
         if name.endswith(".rs"):
             text = subprocess.run(
                 [
-                    shutil.which("rustfmt") or "/usr/bin/rustfmt",
+                    "/usr/bin/env",
+                    "rustfmt",
                     "--edition",
                     "2024",
                     "--emit",

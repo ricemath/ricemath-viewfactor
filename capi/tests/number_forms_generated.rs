@@ -7,35 +7,47 @@ fn cone_lateral_to_base_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_cone_lateral_to_base(0.5, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cone_lateral_to_base(0.5, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_cone_lateral_to_base_ratio(
                 RmRatio { num: 1, den: 2 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_cone_lateral_to_base(0.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_cone_lateral_to_base_i64(0, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_cone_lateral_to_base_f32(0.5, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_cone_lateral_to_base(0.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cone_lateral_to_base_i64(0, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cone_lateral_to_base_f32(0.5, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -43,35 +55,47 @@ fn cone_lateral_to_lateral_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_cone_lateral_to_lateral(0.5, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cone_lateral_to_lateral(0.5, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_cone_lateral_to_lateral_ratio(
                 RmRatio { num: 1, den: 2 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_cone_lateral_to_lateral(0.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_cone_lateral_to_lateral_i64(0, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_cone_lateral_to_lateral_f32(0.5, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_cone_lateral_to_lateral(0.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cone_lateral_to_lateral_i64(0, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cone_lateral_to_lateral_f32(0.5, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -79,60 +103,73 @@ fn frustum_end_to_lateral_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_frustum_end_to_lateral(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_frustum_end_to_lateral_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_frustum_end_to_lateral(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_frustum_end_to_lateral(
             1.0,
             1.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_frustum_end_to_lateral_i64(
                 1,
                 1,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_frustum_end_to_lateral_f32(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -140,60 +177,73 @@ fn frustum_lateral_to_end_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_frustum_lateral_to_end(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_frustum_lateral_to_end_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_frustum_lateral_to_end(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_frustum_lateral_to_end(
             1.0,
             1.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_frustum_lateral_to_end_i64(
                 1,
                 1,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_frustum_lateral_to_end_f32(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -201,60 +251,73 @@ fn frustum_lateral_to_lateral_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_frustum_lateral_to_lateral(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_frustum_lateral_to_lateral_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_frustum_lateral_to_lateral(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_frustum_lateral_to_lateral(
             1.0,
             1.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_frustum_lateral_to_lateral_i64(
                 1,
                 1,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_frustum_lateral_to_lateral_f32(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -262,36 +325,48 @@ fn cylinder_end_to_end_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_cylinder_end_to_end(1.0, 1.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cylinder_end_to_end(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_cylinder_end_to_end_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_cylinder_end_to_end(1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_cylinder_end_to_end_i64(1, 1, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_cylinder_end_to_end_f32(1.0, 1.0, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_cylinder_end_to_end(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cylinder_end_to_end_i64(1, 1, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cylinder_end_to_end_f32(1.0, 1.0, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -299,41 +374,48 @@ fn cylinder_end_to_side_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_cylinder_end_to_side(1.0, 1.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cylinder_end_to_side(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_cylinder_end_to_side_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_cylinder_end_to_side(1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_cylinder_end_to_side_i64(1, 1, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_cylinder_end_to_side_f32(
-                1.0,
-                1.0,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_cylinder_end_to_side(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cylinder_end_to_side_i64(1, 1, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cylinder_end_to_side_f32(1.0, 1.0, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -341,41 +423,48 @@ fn cylinder_side_to_end_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_cylinder_side_to_end(1.0, 1.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cylinder_side_to_end(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_cylinder_side_to_end_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_cylinder_side_to_end(1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_cylinder_side_to_end_i64(1, 1, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_cylinder_side_to_end_f32(
-                1.0,
-                1.0,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_cylinder_side_to_end(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cylinder_side_to_end_i64(1, 1, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cylinder_side_to_end_f32(1.0, 1.0, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -383,41 +472,53 @@ fn cylinder_side_to_self_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_cylinder_side_to_self(1.0, 1.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cylinder_side_to_self(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_cylinder_side_to_self_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_cylinder_side_to_self(1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_cylinder_side_to_self_i64(1, 1, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_cylinder_side_to_self(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_cylinder_side_to_self_i64(1, 1, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_cylinder_side_to_self_f32(
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -425,60 +526,73 @@ fn coaxial_cylinders_outer_to_inner_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_outer_to_inner(
                 1.0,
                 2.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_outer_to_inner_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_coaxial_cylinders_outer_to_inner(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_coaxial_cylinders_outer_to_inner(
             1.0,
             2.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_outer_to_inner_i64(
                 1,
                 2,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_outer_to_inner_f32(
                 1.0,
                 2.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -486,60 +600,73 @@ fn coaxial_cylinders_inner_to_outer_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_inner_to_outer(
                 1.0,
                 2.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_inner_to_outer_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_coaxial_cylinders_inner_to_outer(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_coaxial_cylinders_inner_to_outer(
             1.0,
             2.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_inner_to_outer_i64(
                 1,
                 2,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_inner_to_outer_f32(
                 1.0,
                 2.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -547,60 +674,73 @@ fn coaxial_cylinders_outer_to_self_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_outer_to_self(
                 1.0,
                 2.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_outer_to_self_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_coaxial_cylinders_outer_to_self(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_coaxial_cylinders_outer_to_self(
             1.0,
             2.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_outer_to_self_i64(
                 1,
                 2,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_outer_to_self_f32(
                 1.0,
                 2.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -608,60 +748,73 @@ fn coaxial_cylinders_outer_to_end_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_outer_to_end(
                 1.0,
                 2.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_outer_to_end_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_coaxial_cylinders_outer_to_end(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_coaxial_cylinders_outer_to_end(
             1.0,
             2.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_outer_to_end_i64(
                 1,
                 2,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_cylinders_outer_to_end_f32(
                 1.0,
                 2.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -669,37 +822,47 @@ fn coaxial_disks_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_coaxial_disks(1.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_coaxial_disks(1.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_coaxial_disks_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_coaxial_disks(1.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_coaxial_disks_i64(1, 1, 1, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_coaxial_disks_f32(1.0, 1.0, 1.0, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_coaxial_disks(1.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe { rm_viewfactor_coaxial_disks_i64(1, 1, 1, &raw mut actual, core::ptr::null_mut()) },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_coaxial_disks_f32(1.0, 1.0, 1.0, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -707,65 +870,78 @@ fn disk_to_coaxial_annulus_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_disk_to_coaxial_annulus(
                 1.0,
                 0.0,
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_disk_to_coaxial_annulus_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_disk_to_coaxial_annulus(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_disk_to_coaxial_annulus(
             1.0,
             0.0,
             1.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_disk_to_coaxial_annulus_i64(
                 1,
                 0,
                 1,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_disk_to_coaxial_annulus_f32(
                 1.0,
                 0.0,
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -773,65 +949,78 @@ fn annulus_to_coaxial_disk_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_annulus_to_coaxial_disk(
                 0.5,
                 1.0,
                 2.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_annulus_to_coaxial_disk_ratio(
                 RmRatio { num: 1, den: 2 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_annulus_to_coaxial_disk(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_annulus_to_coaxial_disk(
             0.0,
             1.0,
             2.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_annulus_to_coaxial_disk_i64(
                 0,
                 1,
                 2,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_annulus_to_coaxial_disk_f32(
                 0.5,
                 1.0,
                 2.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -839,8 +1028,9 @@ fn annulus_to_coaxial_annulus_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_annulus_to_coaxial_annulus(
                 0.5,
                 1.0,
@@ -848,11 +1038,14 @@ fn annulus_to_coaxial_annulus_forms() {
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_annulus_to_coaxial_annulus_ratio(
                 RmRatio { num: 1, den: 2 },
                 RmRatio { num: 1, den: 1 },
@@ -860,14 +1053,17 @@ fn annulus_to_coaxial_annulus_forms() {
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_annulus_to_coaxial_annulus(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_annulus_to_coaxial_annulus(
             0.0,
             1.0,
             0.0,
@@ -875,8 +1071,11 @@ fn annulus_to_coaxial_annulus_forms() {
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_annulus_to_coaxial_annulus_i64(
                 0,
                 1,
@@ -884,13 +1083,16 @@ fn annulus_to_coaxial_annulus_forms() {
                 1,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_annulus_to_coaxial_annulus_f32(
                 0.5,
                 1.0,
@@ -898,11 +1100,11 @@ fn annulus_to_coaxial_annulus_forms() {
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -910,60 +1112,73 @@ fn element_to_parallel_rectangle_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_rectangle(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_rectangle_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_element_to_parallel_rectangle(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_element_to_parallel_rectangle(
             1.0,
             1.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_rectangle_i64(
                 1,
                 1,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_rectangle_f32(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -971,60 +1186,73 @@ fn element_to_perpendicular_rectangle_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_perpendicular_rectangle(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_perpendicular_rectangle_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_element_to_perpendicular_rectangle(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_element_to_perpendicular_rectangle(
             1.0,
             1.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_perpendicular_rectangle_i64(
                 1,
                 1,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_perpendicular_rectangle_f32(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1032,50 +1260,58 @@ fn element_to_coaxial_disk_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_coaxial_disk(
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_coaxial_disk_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_element_to_coaxial_disk(
-            1.0,
-            1.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_viewfactor_element_to_coaxial_disk_i64(1, 1, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_element_to_coaxial_disk(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_element_to_coaxial_disk_i64(1, 1, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_coaxial_disk_f32(
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1083,36 +1319,48 @@ fn element_to_sphere_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_element_to_sphere(1.0, 2.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_element_to_sphere(1.0, 2.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_sphere_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_element_to_sphere(1.0, 2.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_element_to_sphere_i64(1, 2, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_element_to_sphere_f32(1.0, 2.0, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_element_to_sphere(1.0, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_element_to_sphere_i64(1, 2, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_element_to_sphere_f32(1.0, 2.0, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -1120,8 +1368,9 @@ fn element_to_parallel_rectangle_offset_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_rectangle_offset(
                 -1.0,
                 1.0,
@@ -1129,11 +1378,14 @@ fn element_to_parallel_rectangle_offset_forms() {
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_rectangle_offset_ratio(
                 RmRatio { num: -1, den: 1 },
                 RmRatio { num: 1, den: 1 },
@@ -1141,14 +1393,17 @@ fn element_to_parallel_rectangle_offset_forms() {
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_element_to_parallel_rectangle_offset(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_element_to_parallel_rectangle_offset(
             -1.0,
             1.0,
             -1.0,
@@ -1156,8 +1411,11 @@ fn element_to_parallel_rectangle_offset_forms() {
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_rectangle_offset_i64(
                 -1,
                 1,
@@ -1165,13 +1423,16 @@ fn element_to_parallel_rectangle_offset_forms() {
                 1,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_rectangle_offset_f32(
                 -1.0,
                 1.0,
@@ -1179,11 +1440,11 @@ fn element_to_parallel_rectangle_offset_forms() {
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1191,8 +1452,9 @@ fn element_to_perpendicular_rectangle_offset_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_perpendicular_rectangle_offset(
                 1.0,
                 -1.0,
@@ -1200,11 +1462,14 @@ fn element_to_perpendicular_rectangle_offset_forms() {
                 0.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_perpendicular_rectangle_offset_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: -1, den: 1 },
@@ -1212,14 +1477,17 @@ fn element_to_perpendicular_rectangle_offset_forms() {
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_element_to_perpendicular_rectangle_offset(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_element_to_perpendicular_rectangle_offset(
             1.0,
             -1.0,
             1.0,
@@ -1227,8 +1495,11 @@ fn element_to_perpendicular_rectangle_offset_forms() {
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_perpendicular_rectangle_offset_i64(
                 1,
                 -1,
@@ -1236,13 +1507,16 @@ fn element_to_perpendicular_rectangle_offset_forms() {
                 0,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_perpendicular_rectangle_offset_f32(
                 1.0,
                 -1.0,
@@ -1250,11 +1524,11 @@ fn element_to_perpendicular_rectangle_offset_forms() {
                 0.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1262,60 +1536,73 @@ fn element_to_parallel_disk_offset_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_disk_offset(
                 1.0,
                 1.0,
                 0.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_disk_offset_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 0, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_element_to_parallel_disk_offset(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_element_to_parallel_disk_offset(
             1.0,
             1.0,
             0.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_disk_offset_i64(
                 1,
                 1,
                 0,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_disk_offset_f32(
                 1.0,
                 1.0,
                 0.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1323,65 +1610,78 @@ fn element_to_parallel_annulus_offset_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_annulus_offset(
                 0.5,
                 1.0,
                 1.0,
                 0.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_annulus_offset_ratio(
                 RmRatio { num: 1, den: 2 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 0, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_element_to_parallel_annulus_offset(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_element_to_parallel_annulus_offset(
             0.0,
             1.0,
             1.0,
             0.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_annulus_offset_i64(
                 0,
                 1,
                 1,
                 0,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_element_to_parallel_annulus_offset_f32(
                 0.5,
                 1.0,
                 1.0,
                 0.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1389,54 +1689,61 @@ fn parallel_rectangles_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_rectangles(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_rectangles_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_parallel_rectangles(
-            1.0,
-            1.0,
-            1.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_viewfactor_parallel_rectangles_i64(1, 1, 1, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_parallel_rectangles(1.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_parallel_rectangles_i64(1, 1, 1, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_rectangles_f32(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1444,60 +1751,73 @@ fn perpendicular_rectangles_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_perpendicular_rectangles(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_perpendicular_rectangles_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_perpendicular_rectangles(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_perpendicular_rectangles(
             1.0,
             1.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_perpendicular_rectangles_i64(
                 1,
                 1,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_perpendicular_rectangles_f32(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1505,37 +1825,47 @@ fn reciprocity_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_reciprocity(1.0, 1.0, 4.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_reciprocity(1.0, 1.0, 4.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_reciprocity_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 4, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_reciprocity(1.0, 1.0, 4.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_reciprocity_i64(1, 1, 4, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_reciprocity_f32(1.0, 1.0, 4.0, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_reciprocity(1.0, 1.0, 4.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe { rm_viewfactor_reciprocity_i64(1, 1, 4, &raw mut actual, core::ptr::null_mut()) },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_reciprocity_f32(1.0, 1.0, 4.0, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -1543,8 +1873,9 @@ fn two_surface_exchange_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_two_surface_exchange(
                 1.0,
                 1.0,
@@ -1552,11 +1883,14 @@ fn two_surface_exchange_forms() {
                 2.0,
                 0.5,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_two_surface_exchange_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
@@ -1564,14 +1898,17 @@ fn two_surface_exchange_forms() {
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 2 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_two_surface_exchange(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_two_surface_exchange(
             1.0,
             1.0,
             1.0,
@@ -1579,8 +1916,11 @@ fn two_surface_exchange_forms() {
             0.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_two_surface_exchange_i64(
                 1,
                 1,
@@ -1588,13 +1928,16 @@ fn two_surface_exchange_forms() {
                 2,
                 0,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_two_surface_exchange_f32(
                 1.0,
                 1.0,
@@ -1602,11 +1945,11 @@ fn two_surface_exchange_forms() {
                 2.0,
                 0.5,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1614,8 +1957,9 @@ fn reradiating_exchange_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_reradiating_exchange(
                 1.0,
                 1.0,
@@ -1623,11 +1967,14 @@ fn reradiating_exchange_forms() {
                 1.0,
                 0.5,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_reradiating_exchange_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
@@ -1635,14 +1982,17 @@ fn reradiating_exchange_forms() {
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 2 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_reradiating_exchange(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_reradiating_exchange(
             1.0,
             1.0,
             1.0,
@@ -1650,8 +2000,11 @@ fn reradiating_exchange_forms() {
             0.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_reradiating_exchange_i64(
                 1,
                 1,
@@ -1659,13 +2012,16 @@ fn reradiating_exchange_forms() {
                 1,
                 0,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_reradiating_exchange_f32(
                 1.0,
                 1.0,
@@ -1673,11 +2029,11 @@ fn reradiating_exchange_forms() {
                 1.0,
                 0.5,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1685,65 +2041,78 @@ fn shielded_plates_exchange_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_shielded_plates_exchange(
                 0.5,
                 0.5,
                 0.5,
                 2,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_shielded_plates_exchange_ratio(
                 RmRatio { num: 1, den: 2 },
                 RmRatio { num: 1, den: 2 },
                 RmRatio { num: 1, den: 2 },
                 2,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_shielded_plates_exchange(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_shielded_plates_exchange(
             0.0,
             0.0,
             0.0,
             2,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_shielded_plates_exchange_i64(
                 0,
                 0,
                 0,
                 2,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_shielded_plates_exchange_f32(
                 0.5,
                 0.5,
                 0.5,
                 2,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1751,50 +2120,53 @@ fn sphere_to_coaxial_disk_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_sphere_to_coaxial_disk(
-                1.0,
-                1.0,
-                &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_sphere_to_coaxial_disk(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_coaxial_disk_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_sphere_to_coaxial_disk(
-            1.0,
-            1.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_viewfactor_sphere_to_coaxial_disk_i64(1, 1, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_sphere_to_coaxial_disk(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_sphere_to_coaxial_disk_i64(1, 1, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_coaxial_disk_f32(
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1802,60 +2174,73 @@ fn sphere_to_rectangle_corner_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_rectangle_corner(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_rectangle_corner_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_sphere_to_rectangle_corner(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_sphere_to_rectangle_corner(
             1.0,
             1.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_rectangle_corner_i64(
                 1,
                 1,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_rectangle_corner_f32(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1863,36 +2248,48 @@ fn concentric_spheres_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_concentric_spheres(1.0, 2.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_concentric_spheres(1.0, 2.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_concentric_spheres_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_concentric_spheres(1.0, 2.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_concentric_spheres_i64(1, 2, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_concentric_spheres_f32(1.0, 2.0, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_concentric_spheres(1.0, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_concentric_spheres_i64(1, 2, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_concentric_spheres_f32(1.0, 2.0, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -1900,8 +2297,9 @@ fn sphere_to_parallel_rectangle_offset_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_parallel_rectangle_offset(
                 -1.0,
                 1.0,
@@ -1909,11 +2307,14 @@ fn sphere_to_parallel_rectangle_offset_forms() {
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_parallel_rectangle_offset_ratio(
                 RmRatio { num: -1, den: 1 },
                 RmRatio { num: 1, den: 1 },
@@ -1921,14 +2322,17 @@ fn sphere_to_parallel_rectangle_offset_forms() {
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_sphere_to_parallel_rectangle_offset(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_sphere_to_parallel_rectangle_offset(
             -1.0,
             1.0,
             -1.0,
@@ -1936,8 +2340,11 @@ fn sphere_to_parallel_rectangle_offset_forms() {
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_parallel_rectangle_offset_i64(
                 -1,
                 1,
@@ -1945,13 +2352,16 @@ fn sphere_to_parallel_rectangle_offset_forms() {
                 1,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_parallel_rectangle_offset_f32(
                 -1.0,
                 1.0,
@@ -1959,11 +2369,11 @@ fn sphere_to_parallel_rectangle_offset_forms() {
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -1971,60 +2381,73 @@ fn sphere_to_coaxial_annulus_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_coaxial_annulus(
                 1.0,
                 2.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_coaxial_annulus_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_sphere_to_coaxial_annulus(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_sphere_to_coaxial_annulus(
             1.0,
             2.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_coaxial_annulus_i64(
                 1,
                 2,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_sphere_to_coaxial_annulus_f32(
                 1.0,
                 2.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -2032,43 +2455,49 @@ fn crossed_strings_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_crossed_strings(2.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_crossed_strings(2.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_crossed_strings_ratio(
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_crossed_strings(2.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_crossed_strings_i64(2, 1, 1, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_crossed_strings_f32(
-                2.0,
-                1.0,
-                1.0,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_crossed_strings(2.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_crossed_strings_i64(2, 1, 1, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_crossed_strings_f32(2.0, 1.0, 1.0, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -2076,36 +2505,46 @@ fn parallel_strips_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_parallel_strips(1.0, 1.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_parallel_strips(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_strips_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_parallel_strips(1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_parallel_strips_i64(1, 1, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_parallel_strips_f32(1.0, 1.0, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_parallel_strips(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe { rm_viewfactor_parallel_strips_i64(1, 1, &raw mut actual, core::ptr::null_mut()) },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_parallel_strips_f32(1.0, 1.0, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -2113,54 +2552,61 @@ fn strips_common_edge_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_strips_common_edge(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_strips_common_edge_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_strips_common_edge(
-            1.0,
-            1.0,
-            1.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_viewfactor_strips_common_edge_i64(1, 1, 1, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_strips_common_edge(1.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_strips_common_edge_i64(1, 1, 1, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_strips_common_edge_f32(
                 1.0,
                 1.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -2168,65 +2614,78 @@ fn parallel_strips_offset_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_strips_offset(
                 1.0,
                 1.0,
                 0.0,
                 1.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_strips_offset_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_parallel_strips_offset(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_parallel_strips_offset(
             1.0,
             1.0,
             0.0,
             1.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_strips_offset_i64(
                 1,
                 1,
                 0,
                 1,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_strips_offset_f32(
                 1.0,
                 1.0,
                 0.0,
                 1.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -2234,36 +2693,48 @@ fn parallel_cylinders_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_parallel_cylinders(1.0, 2.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_parallel_cylinders(1.0, 2.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_cylinders_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_parallel_cylinders(1.0, 2.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_parallel_cylinders_i64(1, 2, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_parallel_cylinders_f32(1.0, 2.0, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_parallel_cylinders(1.0, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_parallel_cylinders_i64(1, 2, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_parallel_cylinders_f32(1.0, 2.0, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -2271,41 +2742,48 @@ fn concentric_cylinders_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_concentric_cylinders(1.0, 2.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_concentric_cylinders(1.0, 2.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_concentric_cylinders_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_concentric_cylinders(1.0, 2.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_concentric_cylinders_i64(1, 2, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_concentric_cylinders_f32(
-                1.0,
-                2.0,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_concentric_cylinders(1.0, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_concentric_cylinders_i64(1, 2, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_concentric_cylinders_f32(1.0, 2.0, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -2313,36 +2791,48 @@ fn plane_to_tube_row_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
-            rm_viewfactor_plane_to_tube_row(1.0, 1.0, &raw mut expected, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_plane_to_tube_row(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_plane_to_tube_row_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code =
-            rm_viewfactor_plane_to_tube_row(1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        assert_eq!(
-            rm_viewfactor_plane_to_tube_row_i64(1, 1, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
-            rm_viewfactor_plane_to_tube_row_f32(1.0, 1.0, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_plane_to_tube_row(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_plane_to_tube_row_i64(1, 1, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_plane_to_tube_row_f32(1.0, 1.0, &raw mut single, core::ptr::null_mut())
+        },
+        0
+    );
 }
 
 #[test]
@@ -2350,58 +2840,71 @@ fn strip_to_cylinder_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_strip_to_cylinder(
                 1.0,
                 0.0,
                 1.0,
                 2.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_strip_to_cylinder_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_strip_to_cylinder(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_strip_to_cylinder(
             1.0,
             0.0,
             1.0,
             2.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
-            rm_viewfactor_strip_to_cylinder_i64(1, 0, 1, 2, &raw mut actual, core::ptr::null_mut()),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
+            rm_viewfactor_strip_to_cylinder_i64(1, 0, 1, 2, &raw mut actual, core::ptr::null_mut())
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_strip_to_cylinder_f32(
                 1.0,
                 0.0,
                 1.0,
                 2.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
 
 #[test]
@@ -2409,58 +2912,71 @@ fn parallel_cylinders_unequal_forms() {
     let mut expected = -9.0;
     let mut actual = -9.0;
     // SAFETY: separate aligned local outputs; null detail is permitted.
-    unsafe {
-        assert_eq!(
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_cylinders_unequal(
                 1.0,
                 1.0,
                 4.0,
                 &raw mut expected,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_cylinders_unequal_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 4, den: 1 },
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        expected = -9.0;
-        actual = -9.0;
-        let code = rm_viewfactor_parallel_cylinders_unequal(
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    expected = -9.0;
+    actual = -9.0;
+    // SAFETY: expected is an aligned writable local.
+    let code = unsafe {
+        rm_viewfactor_parallel_cylinders_unequal(
             1.0,
             1.0,
             4.0,
             &raw mut expected,
             core::ptr::null_mut(),
-        );
-        assert_eq!(
+        )
+    };
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_cylinders_unequal_i64(
                 1,
                 1,
                 4,
                 &raw mut actual,
-                core::ptr::null_mut()
-            ),
-            code
-        );
-        assert_eq!(actual.to_bits(), expected.to_bits());
-        let mut single = -9.0_f32;
-        assert_eq!(
+                core::ptr::null_mut(),
+            )
+        },
+        code
+    );
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let mut single = -9.0_f32;
+    // SAFETY: outputs are aligned writable locals; null detail is allowed.
+    assert_eq!(
+        unsafe {
             rm_viewfactor_parallel_cylinders_unequal_f32(
                 1.0,
                 1.0,
                 4.0,
                 &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-    }
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
 }
