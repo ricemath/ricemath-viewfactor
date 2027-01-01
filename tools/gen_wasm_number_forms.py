@@ -23,6 +23,22 @@ def js_value(value: object, *, ratio: bool = False) -> str:
     return str(value)
 
 
+def integer_test(member: str, plain: str) -> str:
+    """Compare integer-only inputs with the corresponding plain call, including errors."""
+    integers = re.sub(r"-?\d+\.\d+", lambda m: str(int(float(m[0]))), plain)
+    args = re.sub(r"(?<![\w])-?\d+(?![\w])", r"\g<0>n", integers)
+    if member == "shieldedPlatesExchange":
+        args = args.rsplit("n", 1)[0]
+    return (
+        f"test('{member}Ratio: integer inputs', () => {{\n"
+        "  const outcome = (run) => { try { return run(); } "
+        "catch (error) { return [error.status, error.input]; } };\n"
+        f"  assert.deepEqual(outcome(() => module.f64.{member}Ratio("
+        f"{args})), outcome(() => module.f64.{member}({integers})));\n"
+        "});"
+    )
+
+
 def render() -> dict[str, str]:
     """Render wrappers and declarations, retaining the present parameter shapes."""
     source = (ROOT / "wasm/js/viewfactor.js").read_text()
@@ -114,18 +130,7 @@ def render() -> dict[str, str]:
                     "});"
                 )
                 if column == "ratio":
-                    integers = re.sub(r"-?\d+\.\d+", lambda m: str(int(float(m[0]))), plain)
-                    integer_args = re.sub(r"(?<![\w])-?\d+(?![\w])", r"\g<0>n", integers)
-                    if member == "shieldedPlatesExchange":
-                        integer_args = integer_args.rsplit("n", 1)[0]
-                    tests.append(
-                        f"test('{member}Ratio: integer inputs', () => {{\n"
-                        "  const outcome = (run) => { try { return run(); } "
-                        "catch (error) { return [error.status, error.input]; } };\n"
-                        f"  assert.deepEqual(outcome(() => module.f64.{member}Ratio("
-                        f"{integer_args})), outcome(() => module.f64.{member}({integers})));\n"
-                        "});"
-                    )
+                    tests.append(integer_test(member, plain))
     js.append("}")
     dts.append("}")
     return {
