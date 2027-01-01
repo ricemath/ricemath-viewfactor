@@ -228,7 +228,8 @@ def generate() -> tuple[dict[Path, str], list[str]]:
     files = {DEST / "miss_hit.cfg": "enable: false\n"}
     adapters, entries, skipped = [], [], []
     for name, signature in declarations:
-        if name.endswith("_f32") or name == "error_kind":
+        # The forms of this language come with its own task.
+        if name.endswith(("_f32", "_ratio", "_i64")) or name == "error_kind":
             continue
         if name == "polygon_view_factor":
             text, entry = polygon_binding()

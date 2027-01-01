@@ -12,7 +12,7 @@ from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = sorted((ROOT / "capi/include").glob("*.h"))
-SOURCES = {"": "lib", "measured::": "measured", "propagate::": "propagate"}
+SOURCES = {"": "lib", "measured::": "measured", "propagate::": "propagate", "number_forms::": "number_forms_generated"}
 OUTPUT = ROOT / "python/pyo3/src/keep.rs"
 FUNCTION = re.compile(r"\b(rm_viewfactor_\w+)\(")
 

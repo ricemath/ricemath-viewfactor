@@ -165,6 +165,12 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     generated = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
+    forms = ROOT / "capi/include/number_forms.inc"
+    if forms.exists():
+        extra = ("typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;\n"
+                 + forms.read_text(encoding="utf-8"))
+        generated = generated.replace("#ifdef __cplusplus\n}\n#endif\n#endif\n",
+                                      extra + "#ifdef __cplusplus\n}\n#endif\n#endif\n")
     if args.check:
         if not HEADER.exists() or HEADER.read_text(encoding="utf-8") != generated:
             print("capi/include/ricemath_viewfactor.h is stale: run python3 -I tools/gen_capi.py")

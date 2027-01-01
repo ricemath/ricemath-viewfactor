@@ -194,11 +194,101 @@ Not in this language: concentric_spheres_batch, reciprocity_batch, two_surface_e
 
 Functions of the C library without a Kotlin call:
 
+- `rm_viewfactor_annulus_to_coaxial_annulus_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_annulus_to_coaxial_annulus_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_annulus_to_coaxial_disk_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_annulus_to_coaxial_disk_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_coaxial_cylinders_inner_to_outer_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_coaxial_cylinders_inner_to_outer_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_coaxial_cylinders_outer_to_end_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_coaxial_cylinders_outer_to_end_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_coaxial_cylinders_outer_to_inner_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_coaxial_cylinders_outer_to_inner_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_coaxial_cylinders_outer_to_self_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_coaxial_cylinders_outer_to_self_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_coaxial_disks_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_coaxial_disks_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_concentric_cylinders_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_concentric_cylinders_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_concentric_spheres_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_concentric_spheres_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_cone_lateral_to_base_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_cone_lateral_to_base_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_cone_lateral_to_lateral_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_cone_lateral_to_lateral_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_crossed_strings_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_crossed_strings_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_cylinder_end_to_end_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_cylinder_end_to_end_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_cylinder_end_to_side_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_cylinder_end_to_side_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_cylinder_side_to_end_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_cylinder_side_to_end_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_cylinder_side_to_self_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_cylinder_side_to_self_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_disk_to_coaxial_annulus_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_disk_to_coaxial_annulus_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_coaxial_disk_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_coaxial_disk_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_parallel_annulus_offset_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_parallel_annulus_offset_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_parallel_disk_offset_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_parallel_disk_offset_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_parallel_rectangle_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_parallel_rectangle_offset_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_parallel_rectangle_offset_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_parallel_rectangle_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_perpendicular_rectangle_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_perpendicular_rectangle_offset_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_perpendicular_rectangle_offset_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_perpendicular_rectangle_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_sphere_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_element_to_sphere_ratio`: the forms of this language come with its own task.
 - `rm_viewfactor_error_kind`: it works on a status code, and a status code never goes back to a Kotlin caller; read ViewFactorException.kind instead.
 - `rm_viewfactor_error_kind_name`: it names a status code, and the package gives the kind as the ErrorKind enum instead.
+- `rm_viewfactor_frustum_end_to_lateral_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_frustum_end_to_lateral_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_frustum_lateral_to_end_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_frustum_lateral_to_end_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_frustum_lateral_to_lateral_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_frustum_lateral_to_lateral_ratio`: the forms of this language come with its own task.
 - `rm_viewfactor_note_text`: it names a note code; the package gives the note as text in MeasuredResult.warnings.
+- `rm_viewfactor_parallel_cylinders_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_parallel_cylinders_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_parallel_cylinders_unequal_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_parallel_cylinders_unequal_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_parallel_rectangles_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_parallel_rectangles_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_parallel_strips_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_parallel_strips_offset_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_parallel_strips_offset_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_parallel_strips_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_perpendicular_rectangles_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_perpendicular_rectangles_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_plane_to_tube_row_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_plane_to_tube_row_ratio`: the forms of this language come with its own task.
 - `rm_viewfactor_polygon_view_factor`: it takes two vertex lists of any length and a work buffer; the Java package does not offer it, so this package does not.
 - `rm_viewfactor_polygon_view_factor_f32`: it takes two vertex lists of any length and a work buffer; the Java package does not offer it, so this package does not.
+- `rm_viewfactor_reciprocity_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_reciprocity_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_reradiating_exchange_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_reradiating_exchange_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_shielded_plates_exchange_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_shielded_plates_exchange_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_sphere_to_coaxial_annulus_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_sphere_to_coaxial_annulus_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_sphere_to_coaxial_disk_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_sphere_to_coaxial_disk_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_sphere_to_parallel_rectangle_offset_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_sphere_to_parallel_rectangle_offset_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_sphere_to_rectangle_corner_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_sphere_to_rectangle_corner_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_strip_to_cylinder_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_strip_to_cylinder_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_strips_common_edge_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_strips_common_edge_ratio`: the forms of this language come with its own task.
+- `rm_viewfactor_two_surface_exchange_i64`: the forms of this language come with its own task.
+- `rm_viewfactor_two_surface_exchange_ratio`: the forms of this language come with its own task.
 
 ### Each function
 
