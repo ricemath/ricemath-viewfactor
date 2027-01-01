@@ -16,13 +16,7 @@
 //! A warning `near_limit` says that the nominal value of an input plus or minus two standard
 //! deviations leaves the range of that input. The result is complete in that case.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    clippy::needless_range_loop,
-    reason = "fixed-size derivative arrays and matrices are indexed by loop bounds that equal their length; exact float comparison checks the stated unit diagonal and symmetry"
-)]
-
+use core::cmp::Ordering;
 use core::fmt;
 use core::ops::{Add, Div, Mul, Sub};
 
@@ -101,60 +95,72 @@ pub struct Propagated<T, const N: usize> {
 /// Checks the correlation matrix: symmetric, unit diagonal, positive semidefinite.
 fn check_corr<T: Float, const N: usize>(r: &[[T; N]; N]) -> Result<[[f64; N]; N], UncertainError> {
     let mut a = [[0.0_f64; N]; N];
-    for i in 0..N {
-        for j in 0..N {
-            a[i][j] = r[i][j].to_f64();
-            if !a[i][j].is_finite() {
+    for (row, input) in a.iter_mut().zip(r) {
+        for (entry, value) in row.iter_mut().zip(input) {
+            *entry = value.to_f64();
+            if !entry.is_finite() {
                 return Err(UncertainError::BadCorrelation {
                     reason: "has an entry that is not finite",
                 });
             }
         }
     }
-    for i in 0..N {
-        if a[i][i] != 1.0 {
+    for (i, row) in a.iter().enumerate() {
+        if row
+            .get(i)
+            .is_none_or(|entry| entry.partial_cmp(&1.0) != Some(Ordering::Equal))
+        {
             return Err(UncertainError::BadCorrelation {
                 reason: "has a diagonal other than 1",
             });
         }
-        for j in 0..i {
-            if a[i][j] != a[j][i] {
+        for (entry, other) in row.iter().zip(&a).take(i) {
+            if other
+                .get(i)
+                .is_none_or(|other| entry.partial_cmp(other) != Some(Ordering::Equal))
+            {
                 return Err(UncertainError::BadCorrelation {
                     reason: "is not symmetric",
                 });
             }
         }
     }
+    check_positive_semidefinite(&a)?;
+    Ok(a)
+}
+
+fn check_positive_semidefinite<const N: usize>(a: &[[f64; N]; N]) -> Result<(), UncertainError> {
     // Cholesky with a tolerance: a zero pivot needs a zero column.
     let bad = UncertainError::BadCorrelation {
         reason: "is not positive semidefinite",
     };
     let mut l = [[0.0_f64; N]; N];
-    for j in 0..N {
-        let mut d = a[j][j];
-        for k in 0..j {
-            d -= l[j][k] * l[j][k];
+    for (j, row) in a.iter().enumerate() {
+        let lj = *l.get(j).ok_or(bad)?;
+        let mut d = *row.get(j).ok_or(bad)?;
+        for &entry in lj.iter().take(j) {
+            d -= entry * entry;
         }
         if d < -1e-9 {
             return Err(bad);
         }
         let pivot = if d <= 1e-12 { 0.0 } else { libm::sqrt(d) };
-        for i in (j + 1)..N {
-            let mut s = a[i][j];
-            for k in 0..j {
-                s -= l[i][k] * l[j][k];
+        for (ai, li) in a.iter().zip(&mut l).skip(j + 1) {
+            let mut s = *ai.get(j).ok_or(bad)?;
+            for (&left, &right) in li.iter().zip(&lj).take(j) {
+                s -= left * right;
             }
             if pivot == 0.0 {
                 if s.abs() > 1e-9 {
                     return Err(bad);
                 }
             } else {
-                l[i][j] = s / pivot;
+                *li.get_mut(j).ok_or(bad)? = s / pivot;
             }
         }
-        l[j][j] = pivot;
+        *l.get_mut(j).and_then(|row| row.get_mut(j)).ok_or(bad)? = pivot;
     }
-    Ok(a)
+    Ok(())
 }
 
 /// Builds the result from the plain value `v`, the gradient `g` (in `f64`), the inputs and
@@ -169,15 +175,15 @@ pub(crate) fn assemble<T: Float, const N: usize>(
     limits: [(f64, f64); N],
 ) -> Result<Propagated<T, N>, UncertainError> {
     let mut uf = [0.0_f64; N];
-    for i in 0..N {
-        if !u[i].is_finite() || u[i] < T::ZERO {
-            return Err(UncertainError::BadStdDev { input: names[i] });
+    for ((dest, value), name) in uf.iter_mut().zip(u).zip(names) {
+        if !value.is_finite() || value < T::ZERO {
+            return Err(UncertainError::BadStdDev { input: name });
         }
-        uf[i] = u[i].to_f64();
+        *dest = value.to_f64();
     }
     let r = match corr {
-        Some(m) => Some(check_corr(m)?),
-        None => None,
+        Some(m) => check_corr(m)?,
+        None => core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 })),
     };
     if g.iter().any(|d| !d.is_finite()) {
         return Err(UncertainError::Unavailable(Unavailable {
@@ -185,14 +191,9 @@ pub(crate) fn assemble<T: Float, const N: usize>(
         }));
     }
     let mut var = 0.0_f64;
-    for i in 0..N {
-        for j in 0..N {
-            let rij = match &r {
-                Some(m) => m[i][j],
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            var += g[i] * g[j] * uf[i] * uf[j] * rij;
+    for ((&gi, &ui), row) in g.iter().zip(&uf).zip(&r) {
+        for ((&gj, &uj), &rij) in g.iter().zip(&uf).zip(row) {
+            var += gi * gj * ui * uj * rij;
         }
     }
     let std = libm::sqrt(var.max(0.0));
@@ -202,12 +203,12 @@ pub(crate) fn assemble<T: Float, const N: usize>(
         }));
     }
     let mut warning = None;
-    for i in 0..N {
-        let xi = x[i].to_f64();
-        if uf[i] > 0.0 && (xi - 2.0 * uf[i] <= limits[i].0 || xi + 2.0 * uf[i] >= limits[i].1) {
+    for (((value, &std_dev), (lo, hi)), name) in x.iter().zip(&uf).zip(limits).zip(names) {
+        let xi = value.to_f64();
+        if std_dev > 0.0 && (xi - 2.0 * std_dev <= lo || xi + 2.0 * std_dev >= hi) {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: names[i],
+                input: name,
             });
             break;
         }
@@ -232,8 +233,7 @@ pub(crate) struct D<const N: usize> {
 impl<const N: usize> D<N> {
     /// Input number `i` with value `v`.
     pub(crate) fn var(v: f64, i: usize) -> Self {
-        let mut g = [0.0; N];
-        g[i] = 1.0;
+        let g = core::array::from_fn(|k| if k == i { 1.0 } else { 0.0 });
         Self { v, g }
     }
 
@@ -283,8 +283,8 @@ impl<const N: usize> D<N> {
     pub(crate) fn atan2(self, x: Self) -> Self {
         let den = self.v * self.v + x.v * x.v;
         let mut g = [0.0; N];
-        for (k, gk) in g.iter_mut().enumerate() {
-            *gk = (x.v * self.g[k] - self.v * x.g[k]) / den;
+        for ((gk, a), b) in g.iter_mut().zip(self.g).zip(x.g) {
+            *gk = (x.v * a - self.v * b) / den;
         }
         Self {
             v: libm::atan2(self.v, x.v),
@@ -319,8 +319,8 @@ impl<const N: usize> Mul for D<N> {
     type Output = Self;
     fn mul(self, o: Self) -> Self {
         let mut g = [0.0; N];
-        for (k, gk) in g.iter_mut().enumerate() {
-            *gk = self.g[k] * o.v + self.v * o.g[k];
+        for ((gk, a), b) in g.iter_mut().zip(self.g).zip(o.g) {
+            *gk = a * o.v + self.v * b;
         }
         Self { v: self.v * o.v, g }
     }
@@ -330,8 +330,8 @@ impl<const N: usize> Div for D<N> {
     type Output = Self;
     fn div(self, o: Self) -> Self {
         let mut g = [0.0; N];
-        for (k, gk) in g.iter_mut().enumerate() {
-            *gk = (self.g[k] * o.v - self.v * o.g[k]) / (o.v * o.v);
+        for ((gk, a), b) in g.iter_mut().zip(self.g).zip(o.g) {
+            *gk = (a * o.v - self.v * b) / (o.v * o.v);
         }
         Self { v: self.v / o.v, g }
     }
@@ -344,7 +344,7 @@ impl<const N: usize> Div for D<N> {
 macro_rules! uncertain_fn {
     (
         $(#[$m:meta])*
-        $u:ident, $p:ident, $n:literal, $plain:path, $grad:path, $limits:path, [$($arg:ident),+]
+        $u:ident, $p:ident, $n:literal, $plain:path, $grad:expr, $limits:expr, [$($arg:ident),+]
     ) => {
         $(#[$m])*
         #[doc = concat!(
@@ -385,12 +385,12 @@ macro_rules! uncertain_fn {
             let xf = x.map(|e| e.to_f64());
             $crate::uncertain::assemble(
                 v,
-                $grad(&xf),
+                ($grad)(&xf),
                 x,
                 u,
                 corr,
                 [$(stringify!($arg)),+],
-                $limits(&xf),
+                ($limits)(&xf),
             )
         }
     };
