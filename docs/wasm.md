@@ -24,7 +24,7 @@ of publication or upstream numerical verification.
 
 
 The workspace member `wasm/` builds a `WebAssembly` module with a plain C ABI (no wasm-bindgen).
-It has no import. It is not published.
+It has no import.
 
 ## Status
 
@@ -199,7 +199,7 @@ cases; the full program is in the Example section.
 - `f32` rounds each argument to f32 before the call; the result is the f32 value widened to a number.
 - A list is at most 16777216 values; a longer list gives status 100 (`bad_call`).
 - A panic in the module is a `WebAssembly.RuntimeError`, not a `ViewfactorError`.
-- The package `wasm/js/package.json` is private. It is not published.
+- The package `wasm/js/package.json` is private.
 
 ## Numbers with an uncertainty
 

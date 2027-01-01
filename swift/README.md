@@ -8,7 +8,7 @@ The Swift package is `RiceMathViewfactor`. It is a thin layer over the C library
 
 ## Install
 
-You need Swift 6 or later on Linux and the Rust tool `cargo`. The package is not on a package index. Use the source folder of this repository:
+You need Swift 6 or later on Linux and the Rust tool `cargo`. Use the source folder of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-viewfactor-capi`. This gives the file `libricemath_viewfactor_capi.so` in `target/release/`.
 2. In the `Package.swift` of your program, add a path dependency on the folder `swift/` of this repository: `.package(path: "../ricemath-viewfactor/swift")`. Add the product to your target: `.product(name: "RiceMathViewfactor", package: "swift")`.
@@ -634,8 +634,6 @@ Functions of the C library without a Swift call:
 <!-- swift-functions:end -->
 
 ## Release notes
-
-No release yet.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

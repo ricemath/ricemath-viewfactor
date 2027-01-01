@@ -8,7 +8,7 @@ The Kotlin package is `com.ricemath.viewfactor.kotlin`. It is a thin layer over 
 
 ## Install
 
-You need Java 22 or later and the Kotlin compiler `kotlinc`. The package is not on a package index. Build it from the source folder of this repository:
+You need Java 22 or later and the Kotlin compiler `kotlinc`. Build it from the source folder of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-viewfactor-capi`. This gives the file `libricemath_viewfactor_capi.so` (`.dylib` on macOS, `ricemath_viewfactor_capi.dll` on Windows) in `target/release/`.
 2. Compile the Java classes: `javac --release 22 -d classes java/src/main/java/com/ricemath/viewfactor/*.java`.
@@ -640,7 +640,7 @@ Functions of the C library without a Kotlin call:
 
 ## Release notes
 
-No release yet. The package follows the Java package, and the Rust crate `ricemath-viewfactor` is on crates.io. The notes of the crate are in the [CHANGELOG.md of the repository](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).
+The package follows the Java package, and the Rust crate `ricemath-viewfactor` is on crates.io. The notes of the crate are in the [CHANGELOG.md of the repository](https://github.com/ricemath/ricemath-viewfactor/blob/main/CHANGELOG.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

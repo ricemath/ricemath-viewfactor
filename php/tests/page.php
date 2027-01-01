@@ -9,9 +9,10 @@ require __DIR__ . '/check.php';
 $page = (string) file_get_contents(dirname(__DIR__) . '/README.md');
 ok(!str_contains($page, '<!-- package: in preparation -->'), 'the page is not marked in preparation');
 ok(str_contains($page, '## Release notes'), 'the page has release notes');
-foreach (['Maven Central', 'Packagist', 'NuGet', 'composer require ricemath/'] as $banned) {
-    ok(!str_contains($page, $banned) || str_contains($page, "not on $banned"), "the page does not say $banned");
+foreach (['Maven Central', 'NuGet'] as $banned) {
+    ok(!str_contains($page, $banned), "the page does not mention $banned");
 }
+ok(str_contains($page, 'composer require ricemath/viewfactor'), 'the page gives the Composer install command');
 preg_match('/```php\n(.*?)```\n\n```text\n(.*?)```/s', $page, $m);
 ok(count($m) === 3, 'the page has an example and its output');
 $example = $m[1] ?? '';
