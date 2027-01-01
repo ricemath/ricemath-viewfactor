@@ -141,7 +141,7 @@ fn {name}_forms() {{
             unsafe {{
             rm_viewfactor_{name}_f32({wide}, &raw mut single, core::ptr::null_mut())
         }}, 0);
-        let narrow = ricemath_viewfactor::{row["module"]}::{name}({wide}).unwrap();
+        let narrow: f32 = ricemath_viewfactor::{row["module"]}::{name}({wide}).unwrap();
         assert_eq!(single.to_bits(), narrow.to_bits());
 }}
 """)

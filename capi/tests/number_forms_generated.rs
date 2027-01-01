@@ -51,7 +51,7 @@ fn cone_lateral_to_base_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::cones::cone_lateral_to_base(0.5).unwrap();
+    let narrow: f32 = ricemath_viewfactor::cones::cone_lateral_to_base(0.5).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -104,7 +104,7 @@ fn cone_lateral_to_lateral_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::cones::cone_lateral_to_lateral(0.5).unwrap();
+    let narrow: f32 = ricemath_viewfactor::cones::cone_lateral_to_lateral(0.5).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -183,7 +183,7 @@ fn frustum_end_to_lateral_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::cones::frustum_end_to_lateral(1.0, 1.0, 1.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::cones::frustum_end_to_lateral(1.0, 1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -262,7 +262,7 @@ fn frustum_lateral_to_end_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::cones::frustum_lateral_to_end(1.0, 1.0, 1.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::cones::frustum_lateral_to_end(1.0, 1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -341,7 +341,8 @@ fn frustum_lateral_to_lateral_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::cones::frustum_lateral_to_lateral(1.0, 1.0, 1.0).unwrap();
+    let narrow: f32 =
+        ricemath_viewfactor::cones::frustum_lateral_to_lateral(1.0, 1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -395,7 +396,8 @@ fn cylinder_end_to_end_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_end(1.0, 1.0).unwrap();
+    let narrow: f32 =
+        ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_end(1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -449,7 +451,8 @@ fn cylinder_end_to_side_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_side(1.0, 1.0).unwrap();
+    let narrow: f32 =
+        ricemath_viewfactor::cylinder_enclosure::cylinder_end_to_side(1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -503,7 +506,8 @@ fn cylinder_side_to_end_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_end(1.0, 1.0).unwrap();
+    let narrow: f32 =
+        ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_end(1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -562,7 +566,8 @@ fn cylinder_side_to_self_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_self(1.0, 1.0).unwrap();
+    let narrow: f32 =
+        ricemath_viewfactor::cylinder_enclosure::cylinder_side_to_self(1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -641,7 +646,7 @@ fn coaxial_cylinders_outer_to_inner_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_inner(1.0, 2.0, 1.0)
             .unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
@@ -722,7 +727,7 @@ fn coaxial_cylinders_inner_to_outer_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_inner_to_outer(1.0, 2.0, 1.0)
             .unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
@@ -803,7 +808,7 @@ fn coaxial_cylinders_outer_to_self_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_self(1.0, 2.0, 1.0)
             .unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
@@ -884,7 +889,7 @@ fn coaxial_cylinders_outer_to_end_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::cylinder_enclosure::coaxial_cylinders_outer_to_end(1.0, 2.0, 1.0)
             .unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
@@ -939,7 +944,7 @@ fn coaxial_disks_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::disk_pairs::coaxial_disks(1.0, 1.0, 1.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::disk_pairs::coaxial_disks(1.0, 1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -1023,7 +1028,7 @@ fn disk_to_coaxial_annulus_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::disk_pairs::disk_to_coaxial_annulus(1.0, 0.0, 1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
@@ -1108,7 +1113,7 @@ fn annulus_to_coaxial_disk_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::disk_pairs::annulus_to_coaxial_disk(0.5, 1.0, 2.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
@@ -1198,7 +1203,7 @@ fn annulus_to_coaxial_annulus_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::disk_pairs::annulus_to_coaxial_annulus(0.5, 1.0, 0.5, 1.0, 1.0)
             .unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
@@ -1279,7 +1284,7 @@ fn element_to_parallel_rectangle_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::element_views::element_to_parallel_rectangle(1.0, 1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
@@ -1359,7 +1364,7 @@ fn element_to_perpendicular_rectangle_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::element_views::element_to_perpendicular_rectangle(1.0, 1.0, 1.0)
             .unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
@@ -1425,7 +1430,8 @@ fn element_to_coaxial_disk_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::element_views::element_to_coaxial_disk(1.0, 1.0).unwrap();
+    let narrow: f32 =
+        ricemath_viewfactor::element_views::element_to_coaxial_disk(1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -1479,7 +1485,7 @@ fn element_to_sphere_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::element_views::element_to_sphere(1.0, 2.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::element_views::element_to_sphere(1.0, 2.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -1568,7 +1574,7 @@ fn element_to_parallel_rectangle_offset_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset(
+    let narrow: f32 = ricemath_viewfactor::element_views::element_to_parallel_rectangle_offset(
         -1.0, 1.0, -1.0, 1.0, 1.0,
     )
     .unwrap();
@@ -1660,10 +1666,11 @@ fn element_to_perpendicular_rectangle_offset_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset(
-        1.0, -1.0, 1.0, 0.0, 1.0,
-    )
-    .unwrap();
+    let narrow: f32 =
+        ricemath_viewfactor::element_views::element_to_perpendicular_rectangle_offset(
+            1.0, -1.0, 1.0, 0.0, 1.0,
+        )
+        .unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -1742,7 +1749,7 @@ fn element_to_parallel_disk_offset_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::element_views::element_to_parallel_disk_offset(1.0, 1.0, 0.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
@@ -1827,7 +1834,7 @@ fn element_to_parallel_annulus_offset_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::element_views::element_to_parallel_annulus_offset(0.5, 1.0, 1.0, 0.0)
             .unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
@@ -1896,7 +1903,8 @@ fn parallel_rectangles_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::rectangle_pairs::parallel_rectangles(1.0, 1.0, 1.0).unwrap();
+    let narrow: f32 =
+        ricemath_viewfactor::rectangle_pairs::parallel_rectangles(1.0, 1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -1975,7 +1983,7 @@ fn perpendicular_rectangles_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::rectangle_pairs::perpendicular_rectangles(1.0, 1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
@@ -2029,7 +2037,7 @@ fn reciprocity_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::relations::reciprocity(1.0, 1.0, 4.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::relations::reciprocity(1.0, 1.0, 4.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -2118,7 +2126,7 @@ fn two_surface_exchange_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::relations::two_surface_exchange(1.0, 1.0, 1.0, 2.0, 0.5).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
@@ -2208,7 +2216,7 @@ fn reradiating_exchange_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::relations::reradiating_exchange(1.0, 1.0, 1.0, 1.0, 0.5).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
@@ -2293,7 +2301,7 @@ fn shielded_plates_exchange_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::relations::shielded_plates_exchange(0.5, 0.5, 0.5, 2).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
@@ -2353,7 +2361,7 @@ fn sphere_to_coaxial_disk_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::sphere_views::sphere_to_coaxial_disk(1.0, 1.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::sphere_views::sphere_to_coaxial_disk(1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -2432,7 +2440,7 @@ fn sphere_to_rectangle_corner_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::sphere_views::sphere_to_rectangle_corner(1.0, 1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
@@ -2487,7 +2495,7 @@ fn concentric_spheres_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::sphere_views::concentric_spheres(1.0, 2.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::sphere_views::concentric_spheres(1.0, 2.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -2576,7 +2584,7 @@ fn sphere_to_parallel_rectangle_offset_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::sphere_views::sphere_to_parallel_rectangle_offset(
+    let narrow: f32 = ricemath_viewfactor::sphere_views::sphere_to_parallel_rectangle_offset(
         -1.0, 1.0, -1.0, 1.0, 1.0,
     )
     .unwrap();
@@ -2658,7 +2666,7 @@ fn sphere_to_coaxial_annulus_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::sphere_views::sphere_to_coaxial_annulus(1.0, 2.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
@@ -2714,7 +2722,7 @@ fn crossed_strings_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::strips_2d::crossed_strings(2.0, 1.0, 1.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::strips_2d::crossed_strings(2.0, 1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -2766,7 +2774,7 @@ fn parallel_strips_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::strips_2d::parallel_strips(1.0, 1.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::strips_2d::parallel_strips(1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -2833,7 +2841,7 @@ fn strips_common_edge_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::strips_2d::strips_common_edge(1.0, 1.0, 1.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::strips_2d::strips_common_edge(1.0, 1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -2917,7 +2925,7 @@ fn parallel_strips_offset_forms() {
         },
         0
     );
-    let narrow =
+    let narrow: f32 =
         ricemath_viewfactor::strips_2d::parallel_strips_offset(1.0, 1.0, 0.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
@@ -2972,7 +2980,7 @@ fn parallel_cylinders_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::tubes_2d::parallel_cylinders(1.0, 2.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::tubes_2d::parallel_cylinders(1.0, 2.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -3026,7 +3034,7 @@ fn concentric_cylinders_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::tubes_2d::concentric_cylinders(1.0, 2.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::tubes_2d::concentric_cylinders(1.0, 2.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -3080,7 +3088,7 @@ fn plane_to_tube_row_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::tubes_2d::plane_to_tube_row(1.0, 1.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::tubes_2d::plane_to_tube_row(1.0, 1.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -3157,7 +3165,7 @@ fn strip_to_cylinder_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::tubes_2d::strip_to_cylinder(1.0, 0.0, 1.0, 2.0).unwrap();
+    let narrow: f32 = ricemath_viewfactor::tubes_2d::strip_to_cylinder(1.0, 0.0, 1.0, 2.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
 
@@ -3236,6 +3244,7 @@ fn parallel_cylinders_unequal_forms() {
         },
         0
     );
-    let narrow = ricemath_viewfactor::tubes_2d::parallel_cylinders_unequal(1.0, 1.0, 4.0).unwrap();
+    let narrow: f32 =
+        ricemath_viewfactor::tubes_2d::parallel_cylinders_unequal(1.0, 1.0, 4.0).unwrap();
     assert_eq!(single.to_bits(), narrow.to_bits());
 }
