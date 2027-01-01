@@ -29,3 +29,12 @@ and helper contracts already present on the supplied head. The Go ordering test
 fails when the early scope note is restored and passes against this repair. Tests
 finish below one minute. This repair changes documentation and its regressions;
 it does not change any numerical implementation, fixture value or error result.
+
+Retained-review validation for this continuation:
+
+- `cargo test --offline --locked -j 2 --test docs_uncertainty --test sverif`: 3 and 12 passed.
+- `cargo test --offline --locked -j 2 --test doc_examples`: 14 passed, including both audit regressions. The generated bibliography page must exist first, as in the gate (`python3 -I tools/bibliography.py --check` generates it).
+- In `go/`, `go test -count=1 -run '^TestDocsGo' .`: passed. Restoring only the pre-repair scope paragraph makes `TestDocsGoPlainCallComesFirst` fail with `"uncertain" comes before the uncertainty section`; the repaired document passes again.
+- After the gate's wasm release build, `node --test wasm/tests/uncertain.mjs`: 7 passed, including guide and declaration ordering.
+- `cargo test --offline --locked -j 2 -p ricemath-viewfactor-capi --test replay`: 4 passed, including the later-function null/mutation sweep.
+- Rust doctests: 112 passed. Bibliography, method, spec, function-doc, page, lint-baseline and fixture-manifest checks passed. The current-head full gate remains reserved for factory validation; criterion 3 has no local full-gate result.
