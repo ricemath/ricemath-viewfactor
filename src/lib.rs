@@ -106,6 +106,10 @@ pub use tubes_2d::{
 
 /// The crate version, from `Cargo.toml`.
 ///
+/// Units: unitless package metadata. Domain: the package's semantic-version string;
+/// reading it cannot fail. API-contract basis: Cargo's `CARGO_PKG_VERSION` value,
+/// not a radiation formula.
+///
 /// ```
 /// use ricemath_viewfactor::VERSION;
 ///
