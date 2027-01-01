@@ -8,7 +8,7 @@ The PHP package is `ricemath/viewfactor`, namespace `RiceMath\Viewfactor`. It ne
 
 ## Install
 
-The package is not on a package index. Install it from a copy of this repository:
+Install with `composer require ricemath/viewfactor`. If the registry does not have this version, build it from a copy of this repository:
 
 1. Copy the folder `php/` to your project.
 2. Build the C library: `cargo build --release -p ricemath-viewfactor-capi`. This gives the file `libricemath_viewfactor_capi.so` (`.dylib` on macOS, `ricemath_viewfactor_capi.dll` on Windows) in `target/release/`. Copy it to `php/lib/`, or set the environment variable `RICEMATH_VIEWFACTOR_LIB` to its full path.
@@ -283,7 +283,7 @@ Functions of the C library without a PHP method:
 
 ## Release notes
 
-No release yet.
+Install with `composer require ricemath/viewfactor`. If the registry does not have this version, build it from a copy of this repository using the steps above.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

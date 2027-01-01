@@ -11,7 +11,7 @@ There are two add-ins. Both give the same 45 functions with the same names. **Ch
 - **Office add-in (Office.js).** It runs in Excel on the web, on Mac and on Windows. It needs a small web server that serves the add-in files over HTTPS. Choose it when you do not use Windows desktop Excel, or when you can not load a native file.
 - **XLL add-in.** It is a native file for **64-bit Excel for Windows desktop only**. It needs no web server. Choose it for Windows desktop Excel. The details are on the [XLL page](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/excel-xll.md).
 
-Neither add-in is in a package registry or in the Microsoft AppSource store. Build the add-in from a checkout of the repository. The calculations use double precision. There is no single-precision worksheet function. No real Excel host is tested in this repository: the tests call the same code that Excel calls.
+Choose the Office add-in or XLL for your Excel host, then follow the build steps below. The calculations use double precision. There is no single-precision worksheet function. No real Excel host is tested in this repository: the tests call the same code that Excel calls.
 
 To install the Office add-in, you need Rust with the target `wasm32-unknown-unknown` and Node with support for TypeScript (`--experimental-strip-types`).
 
@@ -1432,7 +1432,7 @@ The validation report compares the functions of the Rust core that have referenc
 
 ## Release notes
 
-No release of the Excel add-ins exists. They are in this repository and in no package registry. The library releases below use the same core. Newest first:
+The library releases below use the same core. Newest first:
 
 - JavaScript and TypeScript: the npm package `@ricemath/viewfactor` has all 45 functions.
 - Python: the PyPI package `pyrmathviewfactor` has all 45 functions.
