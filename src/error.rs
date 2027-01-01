@@ -9,6 +9,25 @@ use core::fmt;
 use crate::float::Float;
 
 /// Why a function gave no value.
+///
+/// Units: this diagnostic has no physical units; `name` and `reason` are text.
+/// Domain: either an invalid argument or a valid set of arguments for which the
+/// computation cannot return a value, including arithmetic overflow or a singular solve.
+/// API-contract basis: design point C3 in `PLAN.md`; this type describes validation,
+/// not a radiation formula. Matching callers must retain a wildcard arm because the
+/// enum is non-exhaustive.
+///
+/// ```
+/// use ricemath_viewfactor::{Error, parallel_rectangles};
+/// let error = parallel_rectangles(0.0_f64, 1.0, 1.0).unwrap_err();
+/// match error {
+///     Error::InvalidInput { name, reason } => {
+///         assert_eq!(name, "a");
+///         assert!(!reason.is_empty());
+///     }
+///     other => panic!("unexpected error: {other}"),
+/// }
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {
@@ -18,13 +37,13 @@ pub enum Error {
     InvalidInput {
         /// The name of the argument (for example `"a"`, `"r_outer"`, `"f12"`, `"r1"`).
         name: &'static str,
-        /// What is wrong.
+        /// A nonempty diagnostic of the failed predicate; unitless text.
         reason: &'static str,
     },
     /// The inputs are valid one by one, but together they give no view factor (for example a
     /// reciprocity result greater than 1, or known view factors whose sum is greater than 1).
     NoValue {
-        /// Why.
+        /// A nonempty diagnostic of the relation or arithmetic failure; unitless text.
         reason: &'static str,
     },
 }

@@ -1,5 +1,6 @@
 // JavaScript wrapper of the ricemath-viewfactor WebAssembly module (plain C ABI, no import).
-// The wrapper computes nothing: every number comes from the module.
+// Geometry calculations run in the module; number forms validate and convert host inputs.
+import { installNumberForms } from './number-forms.js';
 
 const PREFIX = 'rm_viewfactor_wasm_';
 const DETAIL_SIZE = 208;
@@ -174,6 +175,74 @@ function flatten(value, out) {
   return out;
 }
 
+/**
+ * Convert an exact input to the nearest binary64, without rounding its integer parts first.
+ * @param {unknown} value @param {string} input
+ * @returns {number}
+ */
+function ratioNumber(value, input) {
+  /** @param {string} reason @returns {never} */
+  const refuse = (reason) => { throw new ViewfactorError(STATUS.INVALID_INPUT, 'invalid_input', input, reason); };
+  /** @param {unknown} x @returns {bigint} */
+  const integer = (x) => {
+    if (typeof x !== 'bigint' || x < -(1n << 63n) || x >= (1n << 63n)) {
+      return refuse('expected a signed 64-bit bigint');
+    }
+    return x;
+  };
+  if (typeof value === 'bigint') {
+    const n = integer(value);
+    const rounded = Number(n);
+    if (BigInt(rounded) !== n) return refuse('integer cannot be held exactly by f64');
+    return rounded;
+  }
+  if (value === null || typeof value !== 'object') return refuse('expected a bigint or { num, den }');
+  const pair = /** @type {{num?: unknown, den?: unknown}} */ (value);
+  let num = integer(pair.num);
+  let den = integer(pair.den);
+  if (den === 0n) return refuse('denominator must not be zero');
+  const negative = (num < 0n) !== (den < 0n);
+  if (num < 0n) num = -num;
+  if (den < 0n) den = -den;
+  if (num === 0n) return 0;
+  // Scale the quotient to 53 significant bits, then round once, with ties to even.
+  let exponent = num.toString(2).length - den.toString(2).length;
+  if (exponent >= 0 ? num < (den << BigInt(exponent)) : (num << BigInt(-exponent)) < den) exponent -= 1;
+  const shift = 52 - exponent;
+  const numerator = shift >= 0 ? num << BigInt(shift) : num;
+  const denominator = shift >= 0 ? den : den << BigInt(-shift);
+  let quotient = numerator / denominator;
+  const rest = numerator % denominator;
+  if (2n * rest > denominator || (2n * rest === denominator && quotient % 2n === 1n)) quotient += 1n;
+  return (negative ? -1 : 1) * Number(quotient) * 2 ** (exponent - 52);
+}
+
+/**
+ * Map a conversion over the existing list and rectangle shapes in host memory.
+ * @param {unknown} value @param {(value: unknown) => number} convert
+ * @returns {unknown}
+ */
+function mapNumbers(value, convert) {
+  if (value !== null && typeof value === 'object') {
+    if (Symbol.iterator in value) return Array.from(/** @type {Iterable<unknown>} */ (value), (x) => mapNumbers(x, convert));
+    if ('x0' in value) {
+      const rect = /** @type {Record<string, unknown>} */ (value);
+      return Object.fromEntries(['x0', 'x1', 'y0', 'y1'].map((key) => [key, mapNumbers(rect[key], convert)]));
+    }
+  }
+  return convert(value);
+}
+
+/** @param {unknown} value @returns {number} */
+function singleNumber(value) {
+  if (typeof value !== 'number') throw new ViewfactorError(STATUS.BAD_CALL, 'bad_call', '', 'F32 requires numbers');
+  const rounded = Math.fround(value);
+  if (Number.isFinite(value) && !Number.isFinite(rounded)) {
+    throw new ViewfactorError(STATUS.NO_VALUE, 'no_value', '', 'it is outside the range of f32');
+  }
+  return rounded;
+}
+
 /** @param {bigint} big */
 function narrow(big) {
   return big <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(big) : big;
@@ -257,8 +326,8 @@ function precision(ex, name, callName, uncertainName, names) {
     });
   };
 
-  /** @param {string} fname @param {unknown} [args] */
-  const call = (fname, args = []) => {
+  /** @param {string} fname @param {unknown} [args] @param {string} [requestedCall] */
+  const call = (fname, args = [], requestedCall = callName) => {
     const number = names.indexOf(fname);
     if (number < 0) {
       throw new ViewfactorError(STATUS.BAD_CALL, 'bad_call', '', `unknown function name: ${String(fname)}`);
@@ -269,7 +338,7 @@ function precision(ex, name, callName, uncertainName, names) {
       throw new ViewfactorError(STATUS.BAD_CALL, 'bad_call', '', 'too many values');
     }
     new Float64Array(ex.memory.buffer, address, values.length).set(values);
-    const status = ex[`${PREFIX}${callName}`](number);
+    const status = ex[`${PREFIX}${requestedCall}`](number);
     // The memory can grow during the call: make the views again.
     if (status !== 0) fail(status);
     const length = ex[`${PREFIX}result_len`]();
@@ -297,8 +366,7 @@ function precision(ex, name, callName, uncertainName, names) {
     object[member] = (/** @type {unknown[]} */ ...args) => dispatch(fname, args);
   }
   // Polygon view factor: the corner lists and the options are sent as one list of numbers.
-  const single = name === 'f32';
-  object.polygonViewFactor = (/** @type {unknown} */ a, /** @type {unknown} */ b, /** @type {Record<string, number>} */ options = {}) => {
+  const polygonCall = (/** @type {unknown} */ a, /** @type {unknown} */ b, /** @type {Record<string, number>} */ options = {}, single = name === 'f32') => {
     if (!Array.isArray(a) || !Array.isArray(b)) {
       throw new ViewfactorError(STATUS.BAD_CALL, 'bad_call', '', 'a and b must be arrays of [x, y, z] corner points');
     }
@@ -309,10 +377,25 @@ function precision(ex, name, callName, uncertainName, names) {
       maxLeaves: 2048,
       ...options,
     };
-    const list = call('polygon_view_factor', [a.length, b.length, o.flatTol, o.relTol, o.maxDepth, o.maxLeaves, a, b]);
+    const list = call('polygon_view_factor', [a.length, b.length, o.flatTol, o.relTol, o.maxDepth, o.maxLeaves, a, b], single ? 'call_f32' : 'call');
     const r = /** @type {number[]} */ (list);
     return Object.freeze({ fAb: r[0], fBa: r[1], areaA: r[2], areaB: r[3], errorEstimate: r[4] });
   };
+  object.polygonViewFactor = polygonCall;
+  installNumberForms(object, (fname, args) => {
+    if (fname === 'polygon_view_factor') {
+      const options = /** @type {Record<string, number>} */ (args[2] ?? {});
+      return polygonCall(mapNumbers(args[0], singleNumber), mapNumbers(args[1], singleNumber),
+        Object.fromEntries(Object.entries(options).map(([key, value]) => [key, singleNumber(value)])), true);
+    }
+    const converted = args.map((arg, i) => fname === 'shielded_plates_exchange' && i === 3 ? arg : mapNumbers(arg, singleNumber));
+    const result = call(fname, converted, 'call_f32');
+    return typeof result === 'number' ? singleNumber(result) : result;
+  }, (fname, args) => {
+    const params = MEMBERS.find((row) => row[1] === fname)?.[2] ?? [];
+    const converted = args.map((arg, i) => fname === 'shielded_plates_exchange' && i === 3 ? arg : mapNumbers(arg, (value) => ratioNumber(value, params[i] ?? '')));
+    return call(fname, converted, 'call');
+  });
   Object.defineProperty(object, 'precision', { value: name, enumerable: false });
   return Object.freeze(object);
 }

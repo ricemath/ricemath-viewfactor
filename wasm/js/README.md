@@ -1711,11 +1711,34 @@ A panic in the module that it does not catch is a `WebAssembly.RuntimeError`, no
 
 ## Number types
 
-- All arguments and results are JavaScript numbers (f64).
-- The `f32` object rounds each argument to `f32`. Its result is the `f32` value as a number.
-- A rectangle (`Rect`) is an object `{ x0, x1, y0, y1 }` or a list of four numbers in that order.
-- A list (`List`) is an array or a typed array of numbers. An array argument is flattened in order. A list has at most 16777216 values.
-- A result is one number, or a frozen array of numbers.
+Plain functions use JavaScript `number` values. The `f64` namespace uses double precision;
+`f32` uses single precision. The ending `F32` selects single precision from either namespace.
+It rounds each real input with `Math.fround` and returns a single precision result. A finite
+input above the single precision range raises `ViewfactorError`.
+
+```js
+vf.f64.concentricSpheres(1, 2);                  // 0.25
+vf.f64.concentricSpheresF32(1, 2);               // 0.25
+vf.f64.concentricSpheresRatio(1n, 2n);           // 0.25
+vf.f64.concentricSpheresRatio({ num: 1n, den: 2n }, 2n); // 0.0625
+```
+
+`Ratio` takes a `bigint` or `{ num, den }` with bigint parts for each real input. You can mix
+the two forms. Each integer part must fit a signed 64-bit integer. The denominator must be
+nonzero. A bigint that double precision cannot hold exactly, such as `9007199254740993n`,
+raises `ViewfactorError`. A ratio is rounded once to double precision before the geometry
+call. All ratio results in the current index are rounded `number` values; none is an exact
+ratio result. The count `shields` remains a number. Lists and rectangle bounds keep their
+present shape and accept the same number type as their scalar form. Conversion uses host
+memory and adds no allocation in the core library.
+
+`gray_enclosure_heat_flows` has no named F32 or Ratio form: its output-buffer form is absent
+from the number-form index. Its existing `f32` namespace call is still available.
+`perpendicular_rectangles_offset`, `sphere_to_triangle`, and `polygon_view_factor` have no
+Ratio form: the index excludes their structure and workspace inputs. They have F32 forms.
+`batch_kernel`, `force_scalar_kernel`, `concentric_spheres_batch`, `reciprocity_batch`,
+`two_surface_exchange_batch`, and `polygon_work_len` have no named forms here: these are
+core buffer or workspace helpers without a public JavaScript binding.
 
 ## Accuracy
 

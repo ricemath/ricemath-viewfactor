@@ -1,0 +1,1 @@
+- Add generated JavaScript F32 and Ratio forms with TypeScript declarations, signed 64-bit bigint validation, and index example coverage. Preserve the existing plain and measured calls.
