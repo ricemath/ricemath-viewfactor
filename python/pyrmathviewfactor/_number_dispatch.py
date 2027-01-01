@@ -3,22 +3,23 @@
 
 import math
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from fractions import Fraction
 from functools import wraps
 from inspect import signature
+from typing import SupportsFloat, TypeGuard, cast
 
 from ._common import Rect
 
 
-def _is_float32(value: object) -> bool:
+def _is_float32(value: object) -> TypeGuard[SupportsFloat]:
     """Recognize numpy's scalar only when numpy is already loaded."""
     numpy = sys.modules.get("numpy")
     scalar = getattr(numpy, "float32", None)
     return scalar is not None and isinstance(value, scalar)
 
 
-def _is_sequence(value: object) -> bool:
+def _is_sequence(value: object) -> TypeGuard[Iterable[object]]:
     """Recognize supported sequences and already-loaded NumPy arrays."""
     numpy = sys.modules.get("numpy")
     array = getattr(numpy, "ndarray", None)
@@ -59,7 +60,7 @@ def _real(value: object) -> object:
 def _map(value: object, *, single: bool) -> object:
     """Preserve supported argument shapes while checking their numeric values."""
     if isinstance(value, Rect):
-        return Rect(*[_map(v, single=single) for v in _leaves(value)])
+        return Rect(*[cast("float", _map(v, single=single)) for v in _leaves(value)])
     if _is_sequence(value):
         return [_map(v, single=single) for v in value]
     result = _real(value)
@@ -112,5 +113,8 @@ def _install(
     """Install generated form selections over the existing native functions."""
     for name, (reals, f32, _ratio) in forms.items():
         plain, narrow = exports[name], exports[name + "_f32"]
+        if not callable(plain) or not callable(narrow):
+            message = f"{name}: number forms require callable backends"
+            raise TypeError(message)
         exports[name] = _make(plain, narrow, reals, f32=f32)
         exports[name + "_f32"] = _make(narrow, narrow, reals, f32=f32)

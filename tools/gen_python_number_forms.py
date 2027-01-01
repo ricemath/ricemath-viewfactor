@@ -32,7 +32,8 @@ def render() -> str:
             reals = tuple(
                 a.arg
                 for a in node.args.args
-                if ast.unparse(a.annotation) != "int" and a.arg not in ("work", "q")
+                if (a.annotation is None or ast.unparse(a.annotation) != "int")
+                and a.arg not in ("work", "q")
             )
             # An exact output needs its own native ABI; never silently round it.
             if row["ratio"] not in ("-", "rounded"):

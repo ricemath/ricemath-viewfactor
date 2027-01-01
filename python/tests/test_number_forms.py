@@ -9,6 +9,7 @@ import re
 import struct
 import subprocess
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
 
@@ -56,7 +57,7 @@ def _arguments(name: str) -> tuple:
     return tuple(numbers)
 
 
-def _convert(value: object, convert: object) -> object:
+def _convert(value: object, convert: Callable) -> object:
     """Convert supported example shapes without changing integer counts."""
     if isinstance(value, vf.Rect):
         return vf.Rect(*[convert(v) for v in (value.x0, value.x1, value.y0, value.y1)])
@@ -65,7 +66,7 @@ def _convert(value: object, convert: object) -> object:
     return convert(value) if isinstance(value, float) else value
 
 
-def _outcome(function: object, args: tuple) -> tuple:
+def _outcome(function: Callable, args: tuple) -> tuple:
     """Compare result bits and error kinds, including examples invalid after truncation."""
     try:
         result = function(*args)
@@ -216,7 +217,7 @@ def test_mixed_float32_uses_plain() -> None:
     numpy = pytest.importorskip("numpy")
     function = vf.parallel_rectangles
     args = (numpy.float32(0.3), 0.7, 1.0)
-    assert function(*args).hex() == function.__wrapped__(float(args[0]), 0.7, 1.0).hex()
+    assert function(*args).hex() == inspect.unwrap(function)(float(args[0]), 0.7, 1.0).hex()
 
 
 def test_integer_buffers_keep_outputs() -> None:
