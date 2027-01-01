@@ -109,8 +109,10 @@ def kept(changed: list[str]) -> set[str] | None:
         return None
     langs = {str(x) for x in owners if x}
     for _ in NEEDS:
-        langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
-        langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
+        own = set(langs)
+    for _ in NEEDS:
+        langs |= {lang for lang, uses in NEEDS.items() if own & set(uses)}
+        own |= langs & {lang for lang, uses in NEEDS.items() if own & set(uses)}
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
     return langs
 
@@ -254,7 +256,7 @@ def self_test() -> int:
             (["README.md"], None),
             (["unknown.bin"], None),
             (["perl/a.pm", "unknown.bin"], None),
-            (["excel/a.txt"], {"excel", "wasm"}),
+            (["excel/a.txt"], {"excel", "xll", "wasm"}),
         )
         if kept(files) != want
     ]
