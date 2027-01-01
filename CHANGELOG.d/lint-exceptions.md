@@ -1,0 +1,1 @@
+- Remove six lint exceptions from cone derivatives and uncertainty propagation with value arguments, iterator traversal and exact ordered comparisons; preserve public APIs and arithmetic order.

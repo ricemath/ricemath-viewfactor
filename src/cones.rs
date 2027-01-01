@@ -216,27 +216,15 @@ pub fn frustum_lateral_to_lateral<T: Float>(r1: T, r2: T, h: T) -> Result<T, Err
 use crate::disk_pairs::disk_d;
 use crate::uncertain::{D, uncertain_fn};
 
-#[expect(
-    clippy::trivially_copy_pass_by_ref,
-    reason = "the uncertain_fn macro passes every input array by reference"
-)]
-fn half_angle_limits(_x: &[f64; 1]) -> [(f64, f64); 1] {
+fn half_angle_limits(_x: [f64; 1]) -> [(f64, f64); 1] {
     [(0.0, core::f64::consts::FRAC_PI_2)]
 }
 
-#[expect(
-    clippy::trivially_copy_pass_by_ref,
-    reason = "the uncertain_fn macro passes every input array by reference"
-)]
-fn grad_base(x: &[f64; 1]) -> [f64; 1] {
+fn grad_base(x: [f64; 1]) -> [f64; 1] {
     D::<1>::var(x[0], 0).sin().g
 }
 
-#[expect(
-    clippy::trivially_copy_pass_by_ref,
-    reason = "the uncertain_fn macro passes every input array by reference"
-)]
-fn grad_lateral(x: &[f64; 1]) -> [f64; 1] {
+fn grad_lateral(x: [f64; 1]) -> [f64; 1] {
     (D::<1>::c(1.0) - D::<1>::var(x[0], 0).sin()).g
 }
 
@@ -298,7 +286,7 @@ uncertain_fn! {
     /// assert!((f.std_dev - 0.01 * 3.0_f64.sqrt() / 2.0).abs() < 1e-12);
     /// ```
     cone_lateral_to_base_u, cone_lateral_to_base_propagate, 1,
-    cone_lateral_to_base, grad_base, half_angle_limits, [half_angle]
+    cone_lateral_to_base, |x: &[f64; 1]| grad_base(*x), |x: &[f64; 1]| half_angle_limits(*x), [half_angle]
 }
 
 uncertain_fn! {
@@ -317,7 +305,7 @@ uncertain_fn! {
     /// assert!(f.warning.is_none());
     /// ```
     cone_lateral_to_lateral_u, cone_lateral_to_lateral_propagate, 1,
-    cone_lateral_to_lateral, grad_lateral, half_angle_limits, [half_angle]
+    cone_lateral_to_lateral, |x: &[f64; 1]| grad_lateral(*x), |x: &[f64; 1]| half_angle_limits(*x), [half_angle]
 }
 
 uncertain_fn! {
