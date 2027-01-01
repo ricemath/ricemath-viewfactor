@@ -1,0 +1,2 @@
+- Clarify helper units, mathematical domains and validation contracts; add Error and Rect examples and correct the claim of exact small-input logarithm/exponential results.
+- Record per-spec numerical validation evidence and public-item documentation coverage, distinguish historical release scopes, and state unavailable upstream and reverse-strip checks explicitly. Numerical results are unchanged.

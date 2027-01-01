@@ -1,40 +1,27 @@
-KEY_TAIL: SVERIF-FIX-R4-1-PUBLIC-ITEM-DOC-AUDIT
-TITLE: Audit units, domain and citation basis of each public item
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-F1 (D6.1, D6.2, D6.3, D6.6): the item-by-item audit of public types, constants, members and binding docs is not done. No ignored test to turn on. No implementation change.
-Files it may change: the doc comments of src/*.rs, docs/sverif/report.md.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given each public function, type and constant, when its doc is read, then it states units (dimensionless, heat flow, length or area) and its valid domain and errors.
-2. Given each public item, when its doc is read, then it has a citation that was read or an explicit derived or API-contract basis.
-3. Given `cargo test --doc --offline`, when it runs, then all examples pass.
-4. Given docs/sverif/report.md, when it is read, then D6.1, D6.2, D6.3 and D6.6 are yes with the audit list or SKIPPED with a named reason.
+# Independent-check finding dispositions
 
-KEY_TAIL: SVERIF-FIX-R4-2-SPEC-VALIDATION-COVERAGE
-TITLE: Map O, X and P coverage of each spec to its test
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-F1 (D7.5): the per-spec audit of O replay, X disposition and P property coverage in each named test file is not done. No ignored test to turn on.
-Files it may change: tests/sverif.rs, docs/sverif/report.md.
-Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given each of the 18 specs, when its validation section is read, then the report names the test that replays O, the X disposition and the tests for each P.
-2. Given a spec with X unavailable, when the report is read, then it says so and names no upstream comparison.
-3. Given `cargo test --offline --test sverif`, when it runs, then every test passes in under one minute.
+This is the repair record for the open findings in report.md. Historical report
+entries remain as history; the repair audit at its end is the current evidence
+map. No new grade is assigned. The original checklist in dod.md is unchanged.
 
-KEY_TAIL: SVERIF-FIX-R4-3-UPSTREAM-DOC-INVENTORY
-TITLE: Classify upstream public functions from their documentation
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-F1 (D1.23): no inventory of upstream public view-factor functions exists. PROVENANCE.md permits documentation, not source. No ignored test to turn on.
-Files it may change: docs/sverif/report.md.
-Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given the permitted upstream documentation, when it is read, then each public view-factor function is classified as scoped, deferred with the PLAN reason, or unavailable.
-2. Given docs/sverif/report.md, when it is read, then D1.23 is yes with the list or SKIPPED with a named reason.
+| Finding / checklist statements | Disposition and proof |
+| --- | --- |
+| F1: D1.23 upstream public-function inventory | Repaired disposition: **SKIPPED, unavailable for inventory**. No authorized view-factor API snapshot exists in docs/sources/. PROVENANCE.md permits numerical-package documentation, not reading the Howell catalogue whose terms remain unchecked. The report names this limitation and the PLAN scope exclusions without inventing upstream names. A real upstream inventory cannot be closed from the repository's current authorized sources. |
+| F1: D2.1–D2.20 fresh references, stability and cancellation bounds | Repaired by the existing generator and tests/sverif.rs fresh_points_f64, fresh_points_f32, fresh_points_are_not_fixture_rows and all_functions_have_three_fresh_points. They enforce independent rounded inputs, at least three points per historical function/type and k*eps*scale bounds, including X where present. No fixture or tolerance changed in this repair. |
+| F1: D3.1–D3.19 invalid inputs, order and boundaries | Repaired by tests/sverif.rs every_float_argument_rejects_nonfinite_inputs, range_predicates_and_adjacent_endpoints, scalar_bounds_and_both_error_variants, min_positive_and_max_give_finite_value_or_error, two_invalid_arguments_report_the_first, relation_clamps_and_degenerate_triangle_endpoints, network_sizes_row_bounds_singular_and_conservation and common_length_scale_keeps_factors. |
+| F1: D4.7 strip/source integration | Repaired by tests/tubes_2d.rs replay_f64 (eight scipy X values), symmetric_strip and touching-limit tests, plus tests/sverif.rs fresh_points_f64/f32. Reverse cylinder-to-strip reciprocity is a separate coverage limitation: no reverse-emitter public API is available; the existing symmetry check does not establish it. The report now says so rather than claiming that property passed. |
+| F1: D4.18–D4.20 network properties | Repaired by tests/gray_network.rs generated_f64/generated_f32 (conservation, equal eb, black identity and two-surface exchange) and tests/sverif.rs network_sizes_row_bounds_singular_and_conservation. |
+| F1: D6.1, D6.2 units/domain/member audit | Repaired for the checklist's 45 functions, Float and all its members, Error variants/fields, Rect coordinates and VERSION. The report has the item inventory. Float now states mathematical domains, exceptional IEEE results and units; Rect states coordinate units and deferred validation; Error states arithmetic/solve failures. Shared C/Node/Python/Go guide sections carry each mapped mathematical contract and distinguish unitless binding metadata. tests/sverif_audit.rs public_numeric_helpers_document_units_domains_and_basis and Rust doctests prove the helper corrections. |
+| F1: D6.3 honest source or derived/API-contract basis | Repaired API-contract documentation for Float, Error, Rect and VERSION; existing local derivations and read:none/missing locator declarations retained. **SKIPPED for original-source verification**: the finite coaxial-cylinder and triangle forms cite unread sources and the repository has no authorized source text to verify those locators. The report names that limit. No citation or claim of having read a source was invented. |
+| F1: D6.6 release scope | Repaired by docs/release-checklist-0.1.md and the shared binding-guide scope notes: original 26, historical checked 45, later cone/frustum/polygon and other APIs are distinct. Existing bindings are present despite original PLAN deferrals. tests/doc_examples.rs readme_and_guide_links_resolve checks guide links after the gate's bibliography generation. |
+| F1: D7.4 bound/method audit | Repaired by tests/sverif.rs fresh_points_f64/f32 and the report's bound explanation. O is always checked in addition to X; cancellation component scales are retained. No numerical result changed. |
+| F1: D7.5 per-spec O/X/P audit | Repaired audit: report.md maps all 18 historical specs plus the current polygon spec to O tests, X disposition and named P tests. tests/sverif_audit.rs every_spec_has_a_route_and_property_audit guards the mapping. Every named module target passed. The report explicitly discloses unavailable X, polygon's narrower f32 closed-form check, and missing independent reverse-strip reciprocity; the audit does not claim those unavailable comparisons passed. |
+| F1: D7.8 full gate | The previous recheck records exit 0 / GATE GREEN. This session runs focused tests only, as required by the work packet's session rules; a current-head full-gate result remains for factory validation. No current-head GATE GREEN is claimed here. |
+| F2/F3: D6.4 examples and D6.5 arithmetic policy | Repaired by the existing VERSION/Float examples and all 45 per-function arithmetic policies. This repair adds Error/Rect examples and removes the false claim that libm exp_m1/ln_1p results are exact for small inputs. `cargo test --doc --offline --locked -j 2`: 112 passed, zero ignored. The finite coaxial-cylinder f32 promotion/rounding exception is unchanged. |
+| F3: D5.1–D5.3 later-function C replay, null and mutation gaps | Repaired by capi/tests/replay.rs replay_later_functions_both_types and later_null_and_mutation_both_types, as the latest report records. These tests cover all 19 additions without changing C implementation. |
+
+No test in tests/sverif.rs is ignored, so there was no ignore attribute to remove.
+The two new tests in tests/sverif_audit.rs fail against the base documentation
+(missing route matrix and helper contracts), and pass against the repair. Tests
+finish below one minute. This repair changes documentation and its regressions;
+it does not change any numerical implementation, fixture value or error result.
