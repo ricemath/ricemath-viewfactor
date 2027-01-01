@@ -60,6 +60,11 @@ static void fail(int32_t status, rm_viewfactor_error_detail *d)
     Rf_error("%s: %s (%s)", rm_viewfactor_error_kind_name(status), d->field, d->reason);
 }
 
+SEXP rmvf_version(void)
+{
+    return Rf_mkString(rm_viewfactor_version());
+}
+
 SEXP rmvf_reciprocity(SEXP f12, SEXP a1, SEXP a2)
 {
     double res = 0.0;
@@ -851,6 +856,7 @@ static const R_CallMethodDef call_methods[] = {
     {"rmvf_sphere_to_triangle", (DL_FUNC)&rmvf_sphere_to_triangle, 3},
     {"rmvf_gray_enclosure_heat_flows", (DL_FUNC)&rmvf_gray_enclosure_heat_flows, 5},
     {"rmvf_propagate", (DL_FUNC)&rmvf_propagate, 5},
+    {"rmvf_version", (DL_FUNC)&rmvf_version, 0},
     {NULL, NULL, 0}};
 
 void R_init_ricemathviewfactor(DllInfo *info)

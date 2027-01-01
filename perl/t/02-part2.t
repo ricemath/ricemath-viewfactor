@@ -30,6 +30,7 @@ my %name_for;
 is( [ sort @Math::RiceMath::Viewfactor::EXPORT_OK ],
     [   sort map { ( $_, "${_}_f32" ) } (
             @names, qw(
+                polygon_view_factor
                 parallel_rectangles
                 perpendicular_rectangles
                 reciprocity
@@ -61,7 +62,7 @@ is( [ sort @Math::RiceMath::Viewfactor::EXPORT_OK ],
             )
         )
     ],
-    'all 100 names are exportable'
+    'all 102 names are exportable'
 );
 
 # Given fixture inputs, when called through Perl, then bits match one native Rust run

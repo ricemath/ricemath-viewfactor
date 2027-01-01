@@ -118,6 +118,10 @@ static XLOPER12 *heat(double number, const XLOPER12 *f, const XLOPER12 *area, co
     }
     for (size_t i = 0; i < 6; ++i) { free(v[i].data); } return &result;
 }
+static void text(XLOPER12 *operand, uint64_t slot, const char *source);
+#define SHAPE_(name) \
+    __declspec(dllexport) XLOPER12 *__stdcall xll_##name(void); \
+    XLOPER12 *__stdcall xll_##name(void) { text(&result, 0, rm_viewfactor_##name()); return &result; }
 #define UDF(name, id, shape, help) SHAPE_##shape(name)
 #include "udf_list.h"
 #undef UDF

@@ -148,7 +148,6 @@ plane_to_tube_row_f32
 plane_to_tube_row_f32_u
 plane_to_tube_row_propagate
 plane_to_tube_row_propagate_f32
-polygon_view_factor
 polygon_view_factor_f32
 reciprocity_f32
 reciprocity_f32_u
@@ -192,4 +191,3 @@ two_surface_exchange_f32
 two_surface_exchange_f32_u
 two_surface_exchange_propagate
 two_surface_exchange_propagate_f32
-version

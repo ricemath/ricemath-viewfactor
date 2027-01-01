@@ -189,6 +189,7 @@ All lengths use one unit of your choice. Angles are in radian. A view factor has
 | `parallelRectanglesOffsetPropagate` | `value` (see the function); `stdDev` (see the function); `corr` (see the function) | the result; its value has the same bits as the plain method | propagate |
 | `perpendicularRectanglesOffsetPropagate` | `value` (see the function); `stdDev` (see the function); `corr` (see the function) | the result; its value has the same bits as the plain method | propagate |
 | `shieldedPlatesExchangePropagate` | `value` (see the function); `stdDev` (see the function); `corr` (see the function); `shields` (see the function) | the result; its value has the same bits as the plain method | propagate |
+| `polygonViewFactor` | `a` (see the function); `b` (see the function); `flatTol` (see the function); `relTol` (see the function); `maxDepth` (unsigned C integer); `maxLeaves` (unsigned C integer) | F_ab, F_ba, area_a, area_b, error estimate | f32, plain |
 
 Not in this language: concentric_spheres_batch, reciprocity_batch, two_surface_exchange_batch, batch_kernel. The C library has no entry for them: they are batch functions of the Rust crate that work on whole lists, and a Java program can call the single-value method in a loop.
 
@@ -197,8 +198,6 @@ Functions of the C library without a Kotlin call:
 - `rm_viewfactor_error_kind`: it works on a status code, and a status code never goes back to a Kotlin caller; read ViewFactorException.kind instead.
 - `rm_viewfactor_error_kind_name`: it names a status code, and the package gives the kind as the ErrorKind enum instead.
 - `rm_viewfactor_note_text`: it names a note code; the package gives the note as text in MeasuredResult.warnings.
-- `rm_viewfactor_polygon_view_factor`: it takes two vertex lists of any length and a work buffer; the Java package does not offer it, so this package does not.
-- `rm_viewfactor_polygon_view_factor_f32`: it takes two vertex lists of any length and a work buffer; the Java package does not offer it, so this package does not.
 
 ### Each function
 

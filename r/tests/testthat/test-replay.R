@@ -58,3 +58,11 @@ test_that("an error row of the fixture gives an R error", {
   }
   expect_gt(hits, 0L)
 })
+
+# Given the C library version, when queried from R, then it is one version string.
+test_that("version returns the native library version", {
+  text <- version()
+  expect_type(text, "character")
+  expect_length(text, 1L)
+  expect_match(text, "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+})
