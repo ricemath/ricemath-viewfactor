@@ -69,3 +69,19 @@ These hand-written source files remain outside the scope for later work:
 The 15 refused literals are recorded as exclusions, not corrected by this
 change. A task that adds a source file with new functions adds its path to the
 scope. A missing scoped file causes the check to fail.
+
+The generated source files are also excluded, regardless of whether they pass.
+A diagnostic scan found zero refused literals in each:
+
+| Generated file | Refused decimal literals |
+| --- | ---: |
+| `src/generated/cones.rs` | 0 |
+| `src/generated/cylinder_enclosure.rs` | 0 |
+| `src/generated/disk_pairs.rs` | 0 |
+| `src/generated/element_views.rs` | 0 |
+| `src/generated/offset_rectangles.rs` | 0 |
+| `src/generated/rectangle_pairs.rs` | 0 |
+| `src/generated/relations.rs` | 0 |
+| `src/generated/sphere_views.rs` | 0 |
+| `src/generated/strips_2d.rs` | 0 |
+| `src/generated/tubes_2d.rs` | 0 |
