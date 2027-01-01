@@ -46,7 +46,8 @@ const m = await namespace.load(readFileSync(wasmPath));
 same('Functions of viewfactor.d.ts and the members of f64', declared, Object.keys(m.f64));
 same('members of f64 and f32', Object.keys(m.f64), Object.keys(m.f32));
 
-// The package file has no runtime dependency.
+// The package declares public access and has no runtime dependency.
+if (pack.publishConfig?.access !== "public") problems.push("package.json has no public access declaration");
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   if (pack[key] !== undefined) problems.push(`package.json has ${key}`);
 }

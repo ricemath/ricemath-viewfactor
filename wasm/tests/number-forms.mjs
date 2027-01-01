@@ -19,7 +19,7 @@ test('Given the index, every available form exists or has a reason on the page',
       if (row[column] === '-') {
         assert.equal(module.f64[member], undefined, member);
       } else {
-        assert.ok(typeof module.f64[member] === 'function' || page.includes(`\`${row.function}\``), member);
+        assert.ok(module.functionNames.includes(row.function) ? typeof module.f64[member] === 'function' : page.includes(`\`${row.function}\``), member);
       }
     }
   }
