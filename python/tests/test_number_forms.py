@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pyrmathviewfactor as vf
 import pytest
-from pyrmathviewfactor import _native, _number_forms
+from pyrmathviewfactor import _common, _native, _number_forms
 
 ROOT = Path(__file__).resolve().parents[2]
 with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
@@ -79,17 +79,23 @@ def _outcome(function: object, args: tuple) -> tuple:
 def test_table_coverage() -> None:
     """Given the index, when coverage runs, then every Python form exists or has a reason."""
     page = (ROOT / "python/README.md").read_text(encoding="utf-8")
+    exceptions = {}
+    for line in page.splitlines():
+        cells = line.strip("| ").split("|")
+        if len(cells) == 3 and cells[2].strip():
+            for function in re.findall(r"`(\w+)`", cells[0]):
+                exceptions[function] = cells[1]
+    assert set(_number_forms.FORMS) == set(_common.FUNCTIONS)
     for name, row in ROWS.items():
         if row["f64"] == "-":
             continue
         if name not in _number_forms.FORMS:
-            assert f"`{name}`" in page, name
+            assert "all" in exceptions.get(name, ""), name
             continue
         _, single, ratio = _number_forms.FORMS[name]
         for column, supported in (("f32", single), ("ratio", ratio), ("integer", ratio)):
             if row[column] != "-" and not supported:
-                assert f"`{name}`" in page, name
-                assert column in page, column
+                assert column in exceptions.get(name, ""), (name, column)
         assert row["f32"] != "-" or not single
         assert row["ratio"] != "-" or not ratio
         assert callable(getattr(vf, name))
@@ -183,6 +189,7 @@ def test_dispatch_keeps_signature() -> None:
 @pytest.mark.parametrize("name", [n for n, (_, _, r) in _number_forms.FORMS.items() if r])
 def test_ratio_matches_c(name: str) -> None:
     """Given exact inputs, when Python and C ratio forms run, then result bits agree."""
+
     class Ratio(ct.Structure):
         """The two signed integer fields of the public C ratio ABI."""
 

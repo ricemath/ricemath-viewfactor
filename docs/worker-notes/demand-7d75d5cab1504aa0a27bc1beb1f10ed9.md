@@ -7,3 +7,4 @@ Focused table-driven tests now cover 244 cases; fixing documentation coverage an
 The 244 number-form tests pass; full Python fixture replay, public type checks and requested lint checks are running.
 Public type completeness is 100% and lint standard v1 passes. Assistant examples exposed integer-only structures; they now retain checked plain conversions, preserving existing calls.
 Added direct C ratio comparisons for every supported scalar form and a check that integer input arrays preserve caller output buffers.
+All 552 existing and new ctypes Python checks pass (21 backend-specific skips); 291 form checks now also compare scalar results directly with the C ratio ABI.
