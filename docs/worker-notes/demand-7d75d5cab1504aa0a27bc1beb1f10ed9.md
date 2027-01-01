@@ -4,3 +4,4 @@ I will run focused Python, generator, assistant and lint checks; the full gate i
 
 Implemented generated dispatch metadata and checked integer conversions; building the C backend for the initial failing tests.
 Focused table-driven tests now cover 244 cases; fixing documentation coverage and checking the existing Python suite next.
+The 244 number-form tests pass; full Python fixture replay, public type checks and requested lint checks are running.

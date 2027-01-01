@@ -159,8 +159,10 @@ def test_numpy_is_optional() -> None:
         [
             sys.executable,
             "-c",
-            "import sys, pyrmathviewfactor as v; "
-            "v.concentric_spheres(1.0, 2.0); assert 'numpy' not in sys.modules",
+            (
+                "import sys, pyrmathviewfactor as v; "
+                "v.concentric_spheres(1.0, 2.0); assert 'numpy' not in sys.modules"
+            ),
         ],
         check=False,
         capture_output=True,
