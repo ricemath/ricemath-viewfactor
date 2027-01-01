@@ -151,7 +151,7 @@ A true independent reverse-emitter integration is not asserted by the named
 module test. D7.5 has a completed audit, with this explicit coverage limitation.
 The annulus spec says eight f64 rows: that is eight total (four per function),
 as enforced by generated_f64. No fixture was enlarged or its bound weakened.
-The matrix is checked by tests/sverif_audit.rs
+The matrix is checked by tests/doc_examples/sverif_audit.rs
 `every_spec_has_a_route_and_property_audit`; it fails if a spec or named test
 loses its evidence row. It does not claim that text matching proves the physics.
 
@@ -237,7 +237,7 @@ Helper audit (D1.19/D1.20, Rect and VERSION):
 
 D6.4/D6.5: existing VERSION/Float examples and per-function arithmetic statements
 are retained. Error/Rect now also have executable examples. Finite coaxial f32
-promotion and intermediate rounding remain unchanged. tests/sverif_audit.rs
+promotion and intermediate rounding remain unchanged. tests/doc_examples/sverif_audit.rs
 public_numeric_helpers_document_units_domains_and_basis guards the helper fixes;
 Rust doctests exercise their examples. This does not claim a new example audit
 of all later binding exports.
@@ -257,3 +257,7 @@ number forms, uncertainty and batch APIs. These do not enlarge the historical
 numerical check retroactively. C, WebAssembly, Python and Go exist despite original
 PLAN deferrals. The release checklist and binding guides now make this distinction.
 Publication and upstream verification are not implied by installation examples.
+
+The audit regressions run as tests/doc_examples.rs module sverif_audit. This
+repository-only target is already excluded from the crate package: specs and
+verification reports are repository evidence, not packaged runtime inputs.
