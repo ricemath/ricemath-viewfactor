@@ -15,7 +15,9 @@ def render() -> str:
     """Return the supported forms, checked against the current public Python signatures."""
     stub = ast.parse((PACKAGE / "__init__.pyi").read_text(encoding="utf-8"))
     public = {
-        n.name: n for n in stub.body if isinstance(n, ast.FunctionDef) and not n.name.endswith("_f32")
+        n.name: n
+        for n in stub.body
+        if isinstance(n, ast.FunctionDef) and not n.name.endswith("_f32")
     }
     header = (ROOT / "capi/include/ricemath_viewfactor.h").read_text(encoding="utf-8")
     signatures = dict(re.findall(r"int32_t rm_viewfactor_(\w+)\(([^;]+)\);", header))
@@ -26,7 +28,11 @@ def render() -> str:
             if name not in public:
                 continue
             node = public[name]
-            reals = tuple(a.arg for a in node.args.args if ast.unparse(a.annotation) != "int")
+            reals = tuple(
+                a.arg
+                for a in node.args.args
+                if ast.unparse(a.annotation) != "int" and a.arg not in ("work", "q")
+            )
             # An exact output needs its own native ABI; never silently round it.
             if row["ratio"] not in ("-", "rounded"):
                 message = f"{name}: exact ratio output requires a Fraction-returning binding"

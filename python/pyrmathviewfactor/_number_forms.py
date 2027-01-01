@@ -38,7 +38,7 @@ FORMS = {
     'two_surface_exchange': (('e1', 'e2', 'a1', 'a2', 'f12'), True, True),
     'reradiating_exchange': (('e1', 'e2', 'a1', 'a2', 'f12'), True, True),
     'shielded_plates_exchange': (('e1', 'e2', 'e_shield'), True, True),
-    'gray_enclosure_heat_flows': (('f', 'area', 'emissivity', 'eb', 'work', 'q'), False, False),
+    'gray_enclosure_heat_flows': (('f', 'area', 'emissivity', 'eb'), False, False),
     'sphere_to_coaxial_disk': (('r', 'h'), True, True),
     'sphere_to_rectangle_corner': (('a', 'b', 'h'), True, True),
     'concentric_spheres': (('r_inner', 'r_outer'), True, True),
