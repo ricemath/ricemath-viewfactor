@@ -87,7 +87,7 @@ def part_language(name: str) -> str | None:
     """Return the language that a gate part, language gap or lint file names, or None."""
     base = re.split(r"[./]", name.rsplit("/", 1)[1])[0]
     words = re.split(r"[-_]", re.sub(r"^\d+-", "", base))
-    for word in [base, *words]:
+    for word in (base, *words):
         word = ALIASES.get(word, word)
         for lang, (_, _, stems) in LANGUAGES.items():
             if word == lang or word in stems:
@@ -109,11 +109,8 @@ def kept(changed: list[str]) -> set[str] | None:
         return None
     langs = {str(x) for x in owners if x}
     for _ in NEEDS:
-        own = set(langs)
-    for _ in NEEDS:
-        langs |= {lang for lang, uses in NEEDS.items() if own & set(uses)}
-        own |= langs & {lang for lang, uses in NEEDS.items() if own & set(uses)}
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
+        langs |= {lang for lang, uses in NEEDS.items() if langs.intersection(uses)}
     return langs
 
 
