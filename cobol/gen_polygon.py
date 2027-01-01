@@ -1,7 +1,7 @@
 """Write binary polygon replay inputs from the generated reference table.
 
 Usage: python3 -I cobol/gen_polygon.py OUT
-Each record is two vertex counts, two tables of 96 doubles, tolerance and F12.
+Each record is two vertex counts, two tables of 192 doubles, tolerance and F12.
 Counts are vertices; workspace lengths at the C boundary are triples.
 """
 
@@ -21,11 +21,11 @@ def cases(path: Path) -> int:
                 continue
             fields = line.split("\t")
             a, b = ([float(x) for x in field.split()] for field in fields[3:5])
-            if any(len(p) % 3 or len(p) > 96 for p in (a, b)):
+            if any(len(p) % 3 or len(p) > 192 for p in (a, b)):
                 raise ValueError("polygon replay buffer cannot hold the reference vertices")
-            out.write(struct.pack("<2Q194d", len(a) // 3, len(b) // 3,
-                                  *a, *([0.0] * (96 - len(a))),
-                                  *b, *([0.0] * (96 - len(b))),
+            out.write(struct.pack("<2Q386d", len(a) // 3, len(b) // 3,
+                                  *a, *([0.0] * (192 - len(a))),
+                                  *b, *([0.0] * (192 - len(b))),
                                   float(fields[2]), float(fields[5])))
             total += 1
     return total

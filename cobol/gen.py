@@ -8,7 +8,7 @@ Record of that file (376 bytes, little endian): name 40 bytes, kind (int64: 0 no
 2 NoValue), n (int64), work_len, q_len, f_len, area_len, emissivity_len, eb_len (int64), f 16
 doubles, area 4, emissivity 4, eb 4, expected q 4, scale, k. A rectangle pair or a triangle uses
 the first 9 doubles of f and the length n for the count of numbers.
-Record of the case file (176 bytes, little endian): name 40 bytes, number of arguments (int64),
+Record of the case file (184 bytes, little endian): name 48 bytes, number of arguments (int64),
 error kind (int64: 0 none, 1 InvalidInput, 2 NoValue), 9 doubles, expected value, scale, k.
 """
 
@@ -89,7 +89,7 @@ def cases(path: Path) -> int:
         for name, args, kind, o, scale, k in rows():
             pad = args + [0.0] * (9 - len(args))
             rec = struct.pack(
-                "<40sqq9d3d", name.encode().ljust(40), len(args), kind, *pad, o, scale, k)
+                "<48sqq9d3d", name.encode().ljust(48), len(args), kind, *pad, o, scale, k)
             out.write(rec)
             n += 1
     return n
