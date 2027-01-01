@@ -10,6 +10,8 @@ set -euo pipefail
 step() { :; }
 fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
 nice() { shift 2; "$@"; }
+gnatformat() { return 0; }
+gnatprove() { return 0; }
 `;
 
 function run(stubs = '') {
@@ -26,6 +28,15 @@ test('without gprbuild the Ada step fails and names the tool', () => {
   assert.match(result.stderr, /gprbuild/);
   assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
 });
+
+for (const tool of ['gnatformat', 'gnatprove']) {
+  test(`without ${tool} the Ada step fails and names it`, () => {
+    const result = run(`unset -f ${tool}; gprbuild() { return 0; }`);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, new RegExp(`MISSING TOOL: ${tool}`));
+    assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
+  });
+}
 
 test('without AUnit the AUnit step fails and names AUnit', () => {
   const result = run(`

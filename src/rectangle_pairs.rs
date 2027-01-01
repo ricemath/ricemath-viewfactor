@@ -313,6 +313,11 @@ uncertain_fn! {
     perpendicular_rectangles, grad_perpendicular_rectangles, all_positive, [w, h, l]
 }
 
+#[rustfmt::skip]
+#[path = "generated/rectangle_pairs.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::d_term;

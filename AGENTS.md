@@ -96,8 +96,8 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 3. Every public function has a spec in `spec/` with the routes O, X and P, tested through
    `tests/common/` and the test file of the spec.
 4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo
-   `--offline --locked` and needs only cargo and python3 (standard library); `ruff` is used when it is
-   installed.
+   `--offline --locked`. All programs, Rust targets and language modules used by the gate are
+   required: an absent requirement prints `MISSING TOOL: name` and stops the gate with exit code 1.
 5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other
    project's tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
@@ -151,6 +151,12 @@ Many tasks run side by side, and two tasks never write the same file. The folder
 `python3 -I tools/parts.py --write` joins `_frame.EXT` and the parts. Run it before you read a joined file or run a tool alone.
 Never commit a joined file and never change a `_frame` file: write your own part. WRITER is the name of your module or language;
 a later task for the same module uses the last part of its own task name. A part that says the same key as the frame replaces it.
+
+`tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
+`python3 -I tools/check_language_functions.py --write`. After a merge conflict in
+`tools/language_gaps.txt` or in this folder: take the version of the base (when the base does not
+have the file, `git rm` it), then run the same command. Never join both sides: this brings back
+lines of finished functions.
 
 | For | Your file |
 |---|---|

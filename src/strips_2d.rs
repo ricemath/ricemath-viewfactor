@@ -501,3 +501,8 @@ uncertain_fn! {
     parallel_strips_offset_u, parallel_strips_offset_propagate, 4,
     parallel_strips_offset, grad_parallel_strips_offset, limits_parallel_strips_offset, [w1, w2, s, h]
 }
+
+#[rustfmt::skip]
+#[path = "generated/strips_2d.rs"]
+mod forms;
+pub use forms::*;

@@ -7,7 +7,10 @@ mod tool_present;
 use tool_present::tool_present;
 
 fn javascript_step(setup: &str) -> std::process::Output {
-    let gate = include_str!("../tools/gate.sh");
+    let gate = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"),
+    )
+    .unwrap();
     let section = gate
         .split("step \"JavaScript lint v1\"")
         .nth(1)
@@ -29,7 +32,7 @@ fn javascript_lint_reports_absent_files() {
     // Given no JavaScript files, when the gate step runs, then it explains the skip.
     let output = javascript_step("find() { return 0; }");
     assert!(output.status.success(), "{output:?}");
-    assert!(String::from_utf8_lossy(&output.stdout).contains("SKIPPED: no JavaScript files"));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("No input: no JavaScript files"));
 }
 
 #[test]
@@ -53,7 +56,10 @@ fn python_available() -> bool {
 }
 
 fn python_version_step(name: &str, python_version: &str) -> std::process::Output {
-    let gate = include_str!("../tools/gate.sh");
+    let gate = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"),
+    )
+    .unwrap();
     let section = gate
         .split("step \"Python version equals the crate version\"")
         .nth(1)

@@ -55,6 +55,10 @@ fn setup(name: &str) -> Option<Setup> {
             Some(path) => symlink(path, bin.join(tool)).unwrap(),
             None if tool == "test" => {}
             None => {
+                assert!(
+                    std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                    "MISSING TOOL: {tool}"
+                );
                 eprintln!("lint_script: tool {tool} is absent; test skipped");
                 return None;
             }
@@ -165,11 +169,7 @@ fn missing_tool_is_an_error() {
     let Some(s) = setup("missing") else { return };
     let out = run(&s, &["cobol"]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out));
-    assert!(
-        text(&out).contains("required tool cobc is not installed"),
-        "{}",
-        text(&out)
-    );
+    assert!(text(&out).contains("MISSING TOOL: cobc"), "{}", text(&out));
 }
 
 #[test]

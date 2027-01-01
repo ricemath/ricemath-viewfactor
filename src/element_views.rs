@@ -811,6 +811,11 @@ uncertain_fn! {
     [r_inner, r_outer, h, e]
 }
 
+#[rustfmt::skip]
+#[path = "generated/element_views.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutation_tests {
     use super::offset_parts;

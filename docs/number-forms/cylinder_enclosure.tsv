@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+cylinder_end_to_end	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+cylinder_end_to_side	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+cylinder_side_to_end	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+cylinder_side_to_self	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+coaxial_cylinders_outer_to_inner	yes	native	yes	rounded	yes		1.0_f64, 2.0, 1.0	
+coaxial_cylinders_inner_to_outer	yes	native	yes	rounded	yes		1.0_f64, 2.0, 1.0	
+coaxial_cylinders_outer_to_self	yes	native	yes	rounded	yes		1.0_f64, 2.0, 1.0	
+coaxial_cylinders_outer_to_end	yes	native	yes	rounded	yes		1.0_f64, 2.0, 1.0	

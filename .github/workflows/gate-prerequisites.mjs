@@ -11,28 +11,30 @@ import { fileURLToPath } from 'node:url';
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const TOOLS = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'dotnet', 'g++', 'gcc', 'go', 'gofumpt',
-  'goimports', 'golangci-lint', 'java', 'javac', 'javadoc', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile',
-  'maturin', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove',
-  'pyright', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
+  'aarch64-linux-gnu-gcc', 'ar', 'as', 'awk', 'basename', 'bash', 'c++', 'cargo', 'cat', 'cc',
+  'clang-tidy', 'cmp', 'cobc', 'cp', 'cppcheck', 'cut', 'diff', 'dirname', 'dotnet', 'env', 'eslint',
+  'find', 'fpm', 'g++', 'gcc', 'gfortran', 'git', 'gnatcheck', 'gnatformat', 'gnatprove', 'go', 'gofmt',
+  'gofumpt', 'goimports', 'golangci-lint', 'gprbuild', 'gprls', 'grep', 'head', 'jar', 'java', 'javac',
+  'javadoc', 'kotlinc', 'ld', 'ln', 'make', 'maturin', 'mh_lint', 'mh_metric', 'mh_style', 'mkdir',
+  'mkoctfile', 'mktemp', 'nm', 'nice', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'php',
+  'pkg-config', 'podchecker', 'prettier', 'prove', 'pyright', 'python3', 'qemu-aarch64', 'R', 'Rscript',
+  'readelf', 'readlink', 'rm', 'ruff', 'rustc', 'rustfmt', 'rustup', 'sed', 'sh', 'sort', 'staticcheck',
+  'swift', 'tail', 'tar', 'tee', 'timeout', 'touch', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
 ];
 
 const TARGETS = [
+  'aarch64-unknown-linux-gnu',
   'thumbv7em-none-eabihf',
   'wasm32-unknown-unknown',
   'x86_64-pc-windows-gnu',
 ];
 
-// Optional tools: the gate skips the ARM64 step when one is missing, so they are not in TOOLS.
-const OPTIONAL_TOOLS = ['qemu-aarch64', 'aarch64-linux-gnu-gcc'];
-
-const FILE_SKIPPED = [
-  /SKIPPED: ARM64 step needs qemu-aarch64, aarch64-linux-gnu-gcc and the aarch64-unknown-linux-gnu target/,
-  /SKIPPED: no C files/,
-  /SKIPPED: no JavaScript files/,
-  /SKIPPED: no wasm\/js JavaScript files/,
-  /SKIPPED: excel\/tools\/addin\.mjs is not present/,
-  /SKIPPED: excel\/manifest\.xml is not present/,
+const ABSENT_INPUT = [
+  /No input: no C files/,
+  /No input: no JavaScript files/,
+  /No input: no wasm\/js JavaScript files/,
+  /No input: excel\/tools\/addin\.mjs is not present/,
+  /No input: excel\/manifest\.xml is not present/,
 ];
 
 function writeExe(dir, name, body) {
@@ -41,15 +43,15 @@ function writeExe(dir, name, body) {
   chmodSync(path, 0o755);
 }
 
-function makeBin(home, { missingTool = null, targets = TARGETS, rustupExit = 0, failingCheck = null } = {}) {
+function makeBin(home, { missingTool = null, missingTools = [], targets = TARGETS, rustupExit = 0, failingCheck = null } = {}) {
   const bin = join(home, 'bin');
   mkdirSync(bin);
   for (const tool of TOOLS) {
-    if (tool === missingTool) {
+    if (tool === missingTool || missingTools.includes(tool)) {
       continue;
     }
     if (tool === 'cargo') {
-      const versionChecks = failingCheck === null ? '' : `
+      const versionChecks = `
 if [ "$2" = --version ]; then
   [ "$1" != '${failingCheck}' ]
   exit $?
@@ -63,18 +65,21 @@ fi
         const quoted = targets.map((name) => `'${name}'`).join(' ');
         writeExe(bin, tool, `#!/bin/sh\nprintf '%s\\n' ${quoted}\n`);
       }
-    } else if (tool === 'perl' || tool === 'python3') {
+    } else if (tool === 'perl' || tool === 'python3' || tool === 'Rscript' || tool === 'php') {
       writeExe(bin, tool, `#!/bin/sh\n[ "$*" != '${failingCheck}' ]\n`);
     } else {
       writeExe(bin, tool, '#!/bin/sh\nexit 0\n');
     }
   }
+  mkdirSync(join(home, '.local', 'share', 'gpr'), { recursive: true });
+  writeFileSync(join(home, '.local', 'share', 'gpr', 'aunit.gpr'), '');
   return bin;
 }
 
 function runGate(bin) {
   const home = dirname(bin);
-  return spawnSync('/bin/bash', ['tools/gate.sh'], {
+  const setup = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8').split('python3 -I tools/parts.py --write')[0];
+  return spawnSync('/bin/bash', ['-c', setup, join(repo, 'tools', 'gate.sh')], {
     cwd: repo,
     env: { HOME: home, PATH: bin, LANG: 'C', LC_ALL: 'C' },
     encoding: 'utf8',
@@ -96,7 +101,7 @@ for (const tool of TOOLS) {
     const home = mkdtempSync(join(tmpdir(), 'gate-tool-'));
     try {
       const result = runGate(makeBin(home, { missingTool: tool }));
-      assertClosed(result, `required tool ${tool} is not installed`);
+      assertClosed(result, `MISSING TOOL: ${tool}`);
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
@@ -109,7 +114,7 @@ for (const target of TARGETS) {
     const present = TARGETS.filter((name) => name !== target);
     try {
       const result = runGate(makeBin(home, { targets: present }));
-      assertClosed(result, `required Rust target ${target} is not installed`);
+      assertClosed(result, `MISSING TOOL: ${target}`);
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
@@ -127,11 +132,15 @@ test('failing rustup cannot list installed Rust targets', () => {
 });
 
 for (const [failingCheck, message] of [
-  ['-MFFI::Platypus -e1', 'required Perl module FFI::Platypus is missing'],
-  ['-MTest2::V0 -e1', 'required Perl module Test2::V0 is missing'],
-  ['-c import pytest', 'required Python module pytest is missing'],
-  ['fmt', 'required rustfmt component is not installed'],
-  ['clippy', 'required clippy component is not installed'],
+  ['-MFFI::Platypus -e1', 'MISSING TOOL: FFI::Platypus'],
+  ['-MTest2::V0 -e1', 'MISSING TOOL: Test2::V0'],
+  ['-c import pytest', 'MISSING TOOL: pytest'],
+  ['-c import yaml', 'MISSING TOOL: yaml'],
+  ['-e quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0 else 1)', 'MISSING TOOL: testthat'],
+  ['-e quit(status = if (requireNamespace("codetools", quietly = TRUE)) 0 else 1)', 'MISSING TOOL: codetools'],
+  ['-r exit(extension_loaded("ffi") ? 0 : 1);', 'MISSING TOOL: PHP ffi'],
+  ['fmt', 'MISSING TOOL: rustfmt'],
+  ['clippy', 'MISSING TOOL: clippy'],
 ]) {
   test(`${message} fails before any build`, () => {
     const home = mkdtempSync(join(tmpdir(), 'gate-component-'));
@@ -142,6 +151,49 @@ for (const [failingCheck, message] of [
     }
   });
 }
+
+test('all missing executables are reported in one preflight', () => {
+  const home = mkdtempSync(join(tmpdir(), 'gate-tools-'));
+  try {
+    const result = runGate(makeBin(home, { missingTools: ['cc', 'node', 'swift'] }));
+    for (const tool of ['cc', 'node', 'swift']) assertClosed(result, `MISSING TOOL: ${tool}`);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('all installed prerequisites pass without starting a build', () => {
+  const home = mkdtempSync(join(tmpdir(), 'gate-ready-'));
+  try {
+    const result = runGate(makeBin(home));
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, '');
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('the standalone language gates fail when their compiler is missing', () => {
+  for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+    const result = spawnSync('/bin/bash', [join(repo, folder, 'gate.sh')], {
+      cwd: repo,
+      env: { PATH: '/nonexistent' },
+      encoding: 'utf8',
+      timeout: 1000,
+    });
+    assertClosed(result, `MISSING TOOL: ${tool}`);
+  }
+});
+
+test('gate and called scripts do not report missing tools as skipped', () => {
+  for (const file of ['tools/gate.sh', 'tools/lint.sh', 'ada/gate.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'csharp/pack.sh']) {
+    assert.doesNotMatch(readFileSync(join(repo, file), 'utf8'), /SKIPPED/);
+  }
+  const preflight = readFileSync(join(repo, 'tools/gate.sh'), 'utf8').split('python3 -I tools/parts.py --write')[0];
+  assert.doesNotMatch(preflight, /import (maturin|build)/);
+  assert.match(preflight, /gnatcheck\/gate-bin/);
+  assert.match(preflight, /export RICEMATH_REPO_TESTS=1/);
+});
 
 test('both Windows binaries link the GCC runtime statically', () => {
   const text = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');
@@ -164,16 +216,13 @@ test('both Windows binaries link the GCC runtime statically', () => {
   assert.match(invocations[1], /harness\.exe$/);
 });
 
-test('SKIPPED lines that remain name a repository file', () => {
+test('absent input lines name repository files and no gate check skips tools', () => {
   const text = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');
-  const lines = text.split('\n').filter((line) => line.includes('SKIPPED'));
+  assert.equal(text.includes('SKIPPED'), false);
+  const lines = text.split('\n').filter((line) => line.includes('No input:'));
   assert.ok(lines.length >= 1);
   for (const line of lines) {
-    assert.ok(FILE_SKIPPED.some((pattern) => pattern.test(line)), line);
-  }
-  for (const tool of OPTIONAL_TOOLS) {
-    assert.equal(text.includes(`require_tool ${tool}`), false);
-    assert.ok(text.includes(tool), tool);
+    assert.ok(ABSENT_INPUT.some((pattern) => pattern.test(line)), line);
   }
   assert.equal(text.includes('have_go'), false);
   assert.equal(text.includes('xll_ready'), false);
@@ -187,7 +236,7 @@ test('SKIPPED lines that remain name a repository file', () => {
 function pinHelpers() {
   const text = readFileSync(join(repo, 'tools', 'gate.sh'), 'utf8');
   const start = text.indexOf('fail()');
-  const end = text.indexOf('for _tool in');
+  const end = text.indexOf('# These are executables');
   assert.ok(start >= 0 && end > start);
   return text.slice(start, end);
 }

@@ -1,0 +1,50 @@
+How much radiation reaches the opposite end of a closed can?	cylinder_end_to_end
+What share goes from the end of a can to its curved wall?	cylinder_end_to_side
+How much radiation from a can wall reaches one end?	cylinder_side_to_end
+How much radiation does a can wall send back to itself?	cylinder_side_to_self
+How much radiation goes from a finite inner pipe to an outer pipe?	coaxial_cylinders_inner_to_outer
+How much does a finite outer pipe send to the inner pipe?	coaxial_cylinders_outer_to_inner
+How much of a finite outer pipe sees itself?	coaxial_cylinders_outer_to_self
+How much does a finite outer pipe send to an end ring?	coaxial_cylinders_outer_to_end
+How much radiation passes between aligned round plates?	coaxial_disks
+What share of a round plate reaches a ring on the same axis?	disk_to_coaxial_annulus
+How much radiation from a ring reaches a round plate?	annulus_to_coaxial_disk
+How much radiation passes from one flat ring to another?	annulus_to_coaxial_annulus
+How much radiation passes between equal facing rectangular walls?	parallel_rectangles
+What share reaches a smaller facing wall shifted sideways?	parallel_rectangles_offset
+How much radiation passes from a floor to a wall sharing its edge?	perpendicular_rectangles
+How much passes between separated plates at right angles?	perpendicular_rectangles_offset
+How much radiation passes between irregular flat panels?	polygon_view_factor
+How much radiation from a ball reaches a centred round target?	sphere_to_coaxial_disk
+How much radiation from a ball reaches a rectangle below one corner?	sphere_to_rectangle_corner
+How much does a spherical shell send to the inner ball?	concentric_spheres
+How much radiation from a ball reaches a shifted rectangular target?	sphere_to_parallel_rectangle_offset
+How much radiation from a ball reaches a centred ring?	sphere_to_coaxial_annulus
+How much radiation from a ball reaches a triangular plate?	sphere_to_triangle
+Can I find the radiation share from crossed and uncrossed string lengths?	crossed_strings
+How much radiation passes between equal long facing strips?	parallel_strips
+How much radiation passes between long strips joined at an angle?	strips_common_edge
+How much radiation passes between unequal long strips shifted sideways?	parallel_strips_offset
+How much radiation passes between equal long pipes?	parallel_cylinders
+How much radiation passes between long pipes with different diameters?	parallel_cylinders_unequal
+How much does a long outer pipe send to a smaller pipe at its centre?	concentric_cylinders
+How much radiation goes from a boiler wall to a tube bank?	plane_to_tube_row
+How much radiation passes from a long flat strip to a pipe?	strip_to_cylinder
+How much does a tiny sensor see of a parallel rectangle above its corner?	element_to_parallel_rectangle
+How much does a tiny sensor see of an upright wall?	element_to_perpendicular_rectangle
+How much does a tiny sensor see of a centred round plate?	element_to_coaxial_disk
+How much radiation from a tiny sensor reaches a ball?	element_to_sphere
+How much does a tiny sensor see of a shifted rectangular plate?	element_to_parallel_rectangle_offset
+How much does a tiny sensor see of a shifted upright wall?	element_to_perpendicular_rectangle_offset
+How much does a tiny sensor see of an off axis round plate?	element_to_parallel_disk_offset
+How much does a tiny sensor see of an off axis ring?	element_to_parallel_annulus_offset
+How much radiation goes from a cone wall to its flat base?	cone_lateral_to_base
+How much of a cone wall sees itself?	cone_lateral_to_lateral
+How much goes from a truncated cone end to its sloping wall?	frustum_end_to_lateral
+How much goes from a truncated cone wall to one flat end?	frustum_lateral_to_end
+How much of a truncated cone wall sees itself?	frustum_lateral_to_lateral
+What is the reverse view factor if I know the forward share and areas?	reciprocity
+What is the missing enclosure fraction if the other shares are known?	summation_remainder
+What radiation exchange factor applies to two gray surfaces?	two_surface_exchange
+How does an adiabatic third wall affect radiation exchange?	reradiating_exchange
+What is the net heat leaving each wall of a closed space?	gray_enclosure_heat_flows

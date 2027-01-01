@@ -600,6 +600,11 @@ pub fn perpendicular_rectangles_offset_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/offset_rectangles.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod perpendicular_uncertainty_tests {
     use super::*;

@@ -14,7 +14,7 @@ if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
 fi
 
 step "Ada: build with warnings as errors"
-command -v gprbuild >/dev/null 2>&1 || fail "required tool gprbuild is missing (Ada build and AUnit tests)"
+command -v gprbuild >/dev/null 2>&1 || fail "MISSING TOOL: gprbuild"
 nice -n 10 gprbuild -p -j2 -P ada/ricemath_viewfactor.gpr
 
 step "Ada: gnatformat --check"
@@ -22,7 +22,7 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1;
   nice -n 10 gnatformat --check -P ada/ricemath_viewfactor.gpr
   nice -n 10 gnatformat --check --no-project ada/tests/*.ads ada/tests/*.adb
 else
-  printf 'SKIPPED: gnatformat\n'
+  fail "MISSING TOOL: gnatformat"
 fi
 
 step "Ada: gnatprove level 2, silver"
@@ -30,11 +30,11 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; 
   nice -n 10 gnatprove -P ada/ricemath_viewfactor.gpr -j2 \
     --level=2 --mode=silver --checks-as-errors=on --warnings=error
 else
-  printf 'SKIPPED: gnatprove\n'
+  fail "MISSING TOOL: gnatprove"
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
-command -v gprls >/dev/null 2>&1 || fail "required tool gprls is missing (GNAT tools for the AUnit tests)"
+command -v gprls >/dev/null 2>&1 || fail "MISSING TOOL: gprls"
 # gprls -s needs built ALI files, so the probe looks for the AUnit project file on GPR_PROJECT_PATH.
 aunit_found=0
 IFS=: read -r -a _gpr_dirs <<<"$GPR_PROJECT_PATH"
@@ -42,7 +42,7 @@ for _gpr_dir in "${_gpr_dirs[@]}"; do
   if [ -n "$_gpr_dir" ] && [ -f "$_gpr_dir/aunit.gpr" ]; then aunit_found=1; break; fi
 done
 [ "$aunit_found" -eq 1 ] ||
-  fail "required tool AUnit is missing: no aunit.gpr on GPR_PROJECT_PATH=$GPR_PROJECT_PATH"
+  fail "MISSING TOOL: AUnit: no aunit.gpr on GPR_PROJECT_PATH=$GPR_PROJECT_PATH"
 # A clean build folder for the tests: gprbuild does not build again when only a switch changes.
 rm -rf "$ada_build/tests" "$ada_build/bin"
 nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr

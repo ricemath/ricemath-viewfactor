@@ -639,6 +639,11 @@ pub fn shielded_plates_exchange_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/relations.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutation_tests {
     use super::solve_radiosity;

@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+element_to_parallel_rectangle	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+element_to_perpendicular_rectangle	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+element_to_coaxial_disk	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+element_to_sphere	yes	native	yes	rounded	yes		1.0_f64, 2.0	
+element_to_parallel_rectangle_offset	yes	native	yes	rounded	yes		-1.0_f64, 1.0, -1.0, 1.0, 1.0	
+element_to_perpendicular_rectangle_offset	yes	native	yes	rounded	yes		1.0_f64, -1.0, 1.0, 0.0, 1.0	
+element_to_parallel_disk_offset	yes	native	yes	rounded	yes		1.0_f64, 1.0, 0.0	
+element_to_parallel_annulus_offset	yes	native	yes	rounded	yes		0.5_f64, 1.0, 1.0, 0.0	
