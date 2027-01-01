@@ -14,3 +14,5 @@ Both regressions now fail on base documentation and the repaired files are resto
 The repository documentation target (14 tests), SVERIF (12), and offset rectangles (8) pass. Clippy requested assert_ne! for an empty-cell assertion; fixed it without adding a lint exception. Final C replay and no_std checks are running.
 
 C replay passes all four tests; default and no_std doctests each pass 112, and no_std library tests pass 67. Finishing the repaired documentation's final regression/lint rerun and recording factory-only gate status.
+Final record: all repair code, documentation and regressions are written; focused numerical, C replay, doctest, no_std and static checks pass. Source-unavailable and reverse-strip limitations are documented honestly; the factory must confirm the current-head full gate.
+Final checks finished successfully. Base-relative git diff --check flags only inherited generated number-form TSV trailing empty columns; preserved their schema and did not change dependency work. No full gate, publish or git write was run.
