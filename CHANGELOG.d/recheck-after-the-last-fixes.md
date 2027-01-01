@@ -1,0 +1,1 @@
+- Independently recheck the historical SVERIF findings, record reproducible focused evidence, and retain grade B for source limits, reverse-strip reciprocity, complete examples and pending factory gate validation.
