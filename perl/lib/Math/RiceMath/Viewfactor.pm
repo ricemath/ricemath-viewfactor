@@ -85,10 +85,8 @@ for my $row (@functions) {
             next;
         }
         my @args  = split /\s+/msx, $arguments;
-        my $maybe = grep {
-            $_
-                !~ /\A(?:n|known|f|area|emissivity|eb|work|q|p[012]|vertices_[ab]|flat_tol|rel_tol|max_depth|max_leaves)\z/msx
-        } @args;
+        my $maybe = $base ne 'polygon_view_factor'
+            && grep { $_ !~ /\A(?:n|known|f|area|emissivity|eb|work|q|p[012])\z/msx } @args;
         my $rectangle = $name =~ /rectangles_offset/msx;
         my $type      = $suffix ? 'float' : 'double';
         my @types     = argument_types( $type, $suffix, $rectangle, @args );
@@ -127,7 +125,7 @@ for my $row (@functions) {
             }
             my $detail  = Math::RiceMath::Viewfactor::FFI::Detail->new();
             my $polygon = $base eq 'polygon_view_factor';
-            my $out     = $polygon ? [ (0) x 5 ] : 0;
+            my $out     = output_buffer($base);
             my $status  = $call->call( @values, ( $enclosure ? () : ( $polygon ? $out : \$out ) ),
                 $detail );
             croak(
@@ -182,6 +180,11 @@ sub argument_types {
     return @types;
 }
 
+sub output_buffer {
+    my ($name) = @_;
+    return $name eq 'polygon_view_factor' ? [ (0) x 5 ] : 0;
+}
+
 sub polygon_count {
     my ($values) = @_;
     croak 'polygon arrays need complete x, y, z triples' if @{$values} % 3;
@@ -198,7 +201,9 @@ sub prepare_values {
                 if !defined $value || $value !~ /\A[0-9]+\z/msx;
             croak "$name must fit uint32" if $name ne 'n' && $value > 4_294_967_295;
         }
-        if ( $name =~ /\A(?:known|f|area|emissivity|eb|work|q|p[012]|vertices_[ab])\z/msx ) {
+        if (   $name =~ /\A(?:known|f|area|emissivity|eb|work|q|p[012])\z/msx
+            || $name =~ /\Avertices_[ab]\z/msx )
+        {
             croak "$name must be an array reference" if ref $value ne 'ARRAY';
             if ( $name =~ /\Ap[012]\z/msx ) {
                 croak "$name needs three coordinates" if @{$value} != 3;
@@ -654,7 +659,7 @@ From the side wall of a closed frustum to itself. Call: C<< frustum_lateral_to_l
 
 C<< frustum_lateral_to_lateral_f32($r1, $r2, $h) >>. Single precision: use the inputs, limits, return type and errors of L</frustum_lateral_to_lateral>.
 
-=head2 polygon_view_factor / polygon_view_factor_f32
+=head2 polygon_view_factor
 
 Call C<polygon_view_factor(\@a, \@b, \@work, $flat_tol, $rel_tol, $max_depth, $max_leaves)>.
 Vertex arrays contain packed x, y, z triples in one length unit. The scratch array
@@ -664,6 +669,11 @@ error_estimate>; areas use squared length units. The tolerances are relative,
 and the depth and leaf limits are nonnegative integers that fit uint32.
 The usual error classes report invalid geometry and integration controls.
 These functions require a C library that exports the polygon entry points.
+
+=head2 polygon_view_factor_f32
+
+The single precision form of C<polygon_view_factor>, with the same arrays, controls
+and five-element result. Inputs are converted to float before the native call.
 
 =head1 ERRORS
 
