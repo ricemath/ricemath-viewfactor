@@ -51,7 +51,7 @@ test('Given ratio ties and signed bounds, conversion rounds once with ties to ev
   assert.equal(module.f64.concentricCylindersRatio({ num: 9007199254740993n, den: 18014398509481984n }, 1n), 0.5);
   assert.equal(module.f64.concentricCylindersRatio({ num: 9007199254740995n, den: 18014398509481984n }, 1n), 0.5 + 2 ** -52);
   assert.equal(module.f64.concentricCylindersRatio({ num: -half, den: -(2n * half) }, 1n), 0.5);
-  assert.equal(module.f64.concentricCylindersRatio({ num: -(1n << 63n), den: -(1n << 63n) }, 1n), 1);
+  assert.equal(module.f64.concentricCylindersRatio({ num: -(1n << 63n), den: -(1n << 63n) }, 2n), 0.5);
 });
 
 test('Given the Number types examples, their outputs match the page', () => {

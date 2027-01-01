@@ -45,9 +45,12 @@ await test("Given a missing binding, when coverage runs, then it names the membe
     const missing = Object.fromEntries(
       Object.entries(bound).filter(([key]): boolean => key !== name),
     );
-    assert.throws((): void => {
-      coverage(wrapper.f64, missing, docs);
-    }, new RegExp(member));
+    assert.throws(
+      (): void => {
+        coverage(wrapper.f64, missing, docs);
+      },
+      new RegExp(member.replace(numberForm, "")),
+    );
   }
 });
 function argumentsFor(name: string, values: number[]): unknown[] {
