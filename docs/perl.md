@@ -1546,6 +1546,18 @@ A `std_dev` that is negative, infinite or NaN dies with an error that names `std
 
 The [guide for numbers with an uncertainty](https://github.com/ricemath/ricemath-viewfactor/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the same example in each language.
 
+### polygon_view_factor
+
+`polygon_view_factor` and `polygon_view_factor_f32` take two array references
+of packed `x, y, z` coordinates, a scratch array reference, two relative tolerances,
+and the maximum depth and accepted intervals per edge. Use one length unit.
+The scratch array needs at least `@a + @b + 6` numbers and is changed in place.
+The result is an array reference containing `f_ab`, `f_ba`, `area_a`, `area_b`,
+`error_estimate`, with areas in squared length units. Complete triples are required.
+The normal error classes report invalid geometry, controls and scratch size.
+The functions require native polygon entry points.
+
+
 ## Errors
 
 A call that fails throws an exception. Catch it with `eval`, save `$@` at once, and use `->isa` to find the kind:

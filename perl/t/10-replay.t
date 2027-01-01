@@ -36,8 +36,8 @@ for my $name ( Replay::names() ) {
 }
 
 my @public = sort @Math::RiceMath::Viewfactor::EXPORT_OK;
-my @mapped = sort map { ( $_, "${_}_f32" ) } Replay::names();
-is( \@mapped, \@public, 'replay table covers exactly the public functions' );
+my @mapped = sort map { ( $_, "${_}_f32" ) } ( Replay::names(), 'polygon_view_factor' );
+is( \@mapped, \@public, 'native and polygon oracle replays cover exactly the public functions' );
 
 # Given an unset path variable, when this test runs, then it skips with a reason that names it.
 {

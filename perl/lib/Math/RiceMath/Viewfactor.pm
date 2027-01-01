@@ -677,6 +677,7 @@ These functions require a C library that exports the polygon entry points.
 
 =head2 polygon_view_factor_f32
 
+Call C<polygon_view_factor_f32(\@a, \@b, \@work, $flat_tol, $rel_tol, $max_depth, $max_leaves)>.
 The single precision form of C<polygon_view_factor>, with the same arrays, controls
 and five-element result. Inputs are converted to float before the native call.
 
