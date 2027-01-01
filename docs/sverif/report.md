@@ -345,7 +345,10 @@ above then passed. No whole-gate command was run.
 Additional checks: `cargo test --offline --locked -j 2 --no-default-features --lib`
 passed all 70 library tests. `cargo test --doc --offline --locked -j 2
 --no-default-features` passed all 112 doctests. The offline locked WebAssembly
-release build succeeded before its focused Node check.
+release build succeeded. `node --test wasm/tests/uncertain.mjs` then passed
+all 7 scenarios with zero failures or skips, including plain-call ordering in
+the guides and declarations. The final doc_examples/docs_uncertainty rerun
+passed 14 and 3 tests after the report changes.
 
 Final finding dispositions
 
