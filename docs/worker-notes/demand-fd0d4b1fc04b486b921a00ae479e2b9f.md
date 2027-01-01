@@ -12,3 +12,5 @@ All 18 numerical module targets pass; 112 doctests pass. The documentation-link 
 The command wrapper shortened a captured base source during the regression proof, causing a temporary syntax failure; all repaired files were restored in finally. Retrying only base doc prefixes while preserving implementation, then rerunning clippy sequentially.
 Both regressions now fail on base documentation and the repaired files are restored. Moved them into the existing repository-only doc_examples target so packaged-crate tests never require unshipped specs/reports.
 The repository documentation target (14 tests), SVERIF (12), and offset rectangles (8) pass. Clippy requested assert_ne! for an empty-cell assertion; fixed it without adding a lint exception. Final C replay and no_std checks are running.
+
+C replay passes all four tests; default and no_std doctests each pass 112, and no_std library tests pass 67. Finishing the repaired documentation's final regression/lint rerun and recording factory-only gate status.

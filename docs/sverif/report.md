@@ -261,3 +261,13 @@ Publication and upstream verification are not implied by installation examples.
 The audit regressions run as tests/doc_examples.rs module sverif_audit. This
 repository-only target is already excluded from the crate package: specs and
 verification reports are repository evidence, not packaged runtime inputs.
+
+Focused validation of this repair (full gate reserved for the factory):
+
+- All 19 spec targets in the matrix passed (offset_rectangles separately from the other 18 targets).
+- tests/doc_examples.rs: 14 passed, including both sverif_audit regressions; tests/sverif.rs: 12 passed; tests/offset_rectangles.rs: 8 passed.
+- capi/tests/replay.rs: 4 passed, including later-function replay and null/mutation checks.
+- Rust doctests: 112 passed in each of default and no-default-features modes; no_std library tests: 67 passed.
+- Both audit regressions rejected the base documentation prefixes (missing helper API basis and missing route matrix), then passed with the repaired documentation.
+- Public-function doc sections, page structure, user text, spec consistency, bibliography, lint-baseline integrity and fixture-manifest checks passed. No lint exception or weaker bound was introduced.
+- Current-head full gate: not run in this session by explicit instruction; D7.8 awaits factory confirmation. No current grade is assigned.
