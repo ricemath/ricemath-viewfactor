@@ -80,11 +80,17 @@ ARRAYS_OUT = ("work", "q")
 def functions() -> list[tuple[str, list[tuple[str, bool, str]]]]:
     """Return (name, [(ctype, pointer, argument)]) for each computing function of the header."""
     out = []
-    for name, args in re.findall(
+    declarations = re.findall(
         r"^int32_t (rm_viewfactor_\w+)\((.*)\);$",
         HEADER.read_text(encoding="utf-8"),
         re.MULTILINE,
-    ):
+    )
+    exported = {name for name, _ in declarations}
+    for name, args in declarations:
+        # The forms of this language come with its own task.
+        if any(name.endswith(suffix) and name.removesuffix(suffix) in exported
+               for suffix in ("_ratio", "_i64")):
+            continue
         if name == "rm_viewfactor_error_kind":
             continue
         parsed = []

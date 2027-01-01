@@ -122,6 +122,14 @@ def parse_headers() -> list[CFunc]:
                     continue
                 head, name = re.match(r"(.*?)(\w+)$", item).groups()  # type: ignore[union-attr]
                 params.append((head.strip(), name))
+            if any(
+                m.group(1).endswith(suffix) and
+                m.group(1).removesuffix(suffix) + "(" in header.read_text(encoding="utf-8")
+                for suffix in ("_ratio", "_i64")
+            ):
+                EXCLUDED[m.group(1).removeprefix("rm_viewfactor_")] = (
+                    "the forms of this language come with its own task"
+                )
             found[m.group(1)] = CFunc(m.group(1), tuple(params))
     return sorted(found.values(), key=lambda f: f.name)
 

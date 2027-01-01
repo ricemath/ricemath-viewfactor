@@ -16,6 +16,9 @@ end
 %! for k = 1:numel(names)
 %!     name = names{k};
 %!     if endsWith(name, '_f32') || any(strcmp(name, exceptions)), continue; end
+%!     % The forms of this language come with its own task.
+%!     if endsWith(name, '_ratio') && any(strcmp(name(1:end-6), names)), continue; end
+%!     if endsWith(name, '_i64') && any(strcmp(name(1:end-4), names)), continue; end
 %!     assert(exist(fullfile(folder, [name '.m']), 'file') == 2, ...
 %!            sprintf('C function %s has no MATLAB wrapper', name));
 %!     checked = checked + 1;

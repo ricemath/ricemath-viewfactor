@@ -163,6 +163,8 @@ def attach(
 
 def reason(name: str) -> str:
     """Give the reason why a C function has no Kotlin call."""
+    if name.endswith(("_ratio", "_i64")):
+        return "the forms of this language come with its own task"
     stem, _ = c_category(name)
     return REASONS.get(stem, DEFAULT_REASON)
 
