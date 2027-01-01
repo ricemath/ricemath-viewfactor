@@ -71,7 +71,6 @@ def _make(
     real_names: tuple[str, ...],
     *,
     f32: bool,
-    ratio: bool,
 ) -> Callable:
     """Build one dispatcher while preserving the backend signature and metadata."""
     forced_single = plain is narrow
@@ -88,14 +87,6 @@ def _make(
             raise TypeError(message)
         single = forced_single or (f32 and bool(values) and all(_is_float32(v) for v in values))
         exact = any(isinstance(v, (int, Fraction)) for v in values)
-        if (
-            exact
-            and not ratio
-            and not forced_single
-            and not any(isinstance(v, float) or _is_float32(v) for v in values)
-        ):
-            message = "this binding has no ratio form for structured inputs"
-            raise TypeError(message)
         # Leave plain float calls and measured objects with the existing backend.
         if exact or single or any(_is_float32(v) for v in values):
             for name in real_names:
@@ -110,7 +101,7 @@ def _install(
     exports: dict[str, object], forms: dict[str, tuple[tuple[str, ...], bool, bool]]
 ) -> None:
     """Install generated form selections over the existing native functions."""
-    for name, (reals, f32, ratio) in forms.items():
+    for name, (reals, f32, _ratio) in forms.items():
         plain, narrow = exports[name], exports[name + "_f32"]
-        exports[name] = _make(plain, narrow, reals, f32=f32, ratio=ratio)
-        exports[name + "_f32"] = _make(narrow, narrow, reals, f32=f32, ratio=ratio)
+        exports[name] = _make(plain, narrow, reals, f32=f32)
+        exports[name + "_f32"] = _make(narrow, narrow, reals, f32=f32)

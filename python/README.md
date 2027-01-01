@@ -2312,7 +2312,7 @@ interface cannot carry. These are the exceptions:
 
 | Functions | Forms not offered | Reason |
 | --- | --- | --- |
-| `parallel_rectangles_offset`, `summation_remainder` | ratio, integer | The C ratio interface has no entry point for rectangle structures or lists. Mixed inputs use checked plain conversions. |
+| `parallel_rectangles_offset`, `summation_remainder` | ratio, integer | The C ratio interface has no entry point for rectangle structures or lists. Structured inputs use checked plain conversions. |
 | `perpendicular_rectangles_offset`, `sphere_to_triangle`, `polygon_view_factor` | ratio, integer | The number-form list excludes rectangle structures and point arrays. |
 | `gray_enclosure_heat_flows` | automatic f32, ratio, integer | The number-form list excludes forms with output buffers. The existing explicit `_f32` name remains available. |
 | `concentric_spheres_batch`, `reciprocity_batch`, `two_surface_exchange_batch` | all | The Python binding uses individual calls and has no output-buffer batch entry point. |
