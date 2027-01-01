@@ -185,6 +185,18 @@ void replay(HMODULE library, const char *path) {
     }
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences\n", rows, skipped, differences);
 }
+/* Normalize a deferred number form only when its plain name is checked below. */
+static void check_registered_name(char *name) {
+    /* The forms of this language come with its own task. */
+    char *form = strstr(name, "_ratio");
+    if (form == NULL) { form = strstr(name, "_i64"); }
+    if (form != NULL && (strcmp(form, "_ratio") == 0 || strcmp(form, "_i64") == 0)) {
+        *form = 0;
+    }
+    size_t i = 0;
+    while (i < registered_count && strcmp(name,registered_names[i]) != 0) { ++i; }
+    if (i == registered_count) { (void)fprintf(stderr,"missing row: rm_viewfactor_%s\n",name); ++failures; }
+}
 void coverage(void) {
     FILE *header = fopen("capi/include/ricemath_viewfactor.h","r");
     check(header != NULL,"C header coverage"); if (header == NULL) { return; }
@@ -197,15 +209,7 @@ void coverage(void) {
         if (strstr(name,"_f32") != NULL || strcmp(name,"error_kind") == 0) { continue; }
         /* Not offered in the XLL: it takes point lists, which a worksheet call does not pass; docs/excel-xll.md says so. */
         if (strcmp(name,"polygon_view_factor") == 0) { continue; }
-        /* The forms of this language come with its own task. */
-        char *form = strstr(name, "_ratio");
-        if (form == NULL) { form = strstr(name, "_i64"); }
-        if (form != NULL && (strcmp(form, "_ratio") == 0 || strcmp(form, "_i64") == 0)) {
-            *form = 0;
-        }
-        size_t i = 0;
-        while (i < registered_count && strcmp(name,registered_names[i]) != 0) { ++i; }
-        if (i == registered_count) { (void)fprintf(stderr,"missing row: rm_viewfactor_%s\n",name); ++failures; }
+        check_registered_name(name);
     }
     check(ferror(header) == 0,"header read"); check(fclose(header) == 0,"header close");
 }
