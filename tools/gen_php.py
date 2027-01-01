@@ -390,10 +390,9 @@ def outputs(root: Path) -> dict[Path, str]:
         root / "php/src/ViewFactorUncertain.php": unc,
         page: readme,
         root / "php/not-in-this-package.tsv": (
-            "rm_viewfactor_error_kind\tit works on a status code; "
-            "PHP callers receive an exception\n"
-            "rm_viewfactor_error_kind_name\tit names a status code; "
-            "PHP callers receive an exception\n"
+            "function\treason\n"
+            "rm_viewfactor_error_kind_name\tThe package gives the kind as the ErrorKind enum, "
+            "so the name text of a status code is not needed.\n"
         ) + "".join(
             f"{PREFIX}{f.name}\tthe forms of this language come with its own task\n"
             for f in funcs if f.name.endswith(("_ratio", "_i64"))
