@@ -94,3 +94,63 @@ F1 (B) narrowed: D2.x, D3.x, D4.7, D4.18 to D4.20 and D7.4 are closed by the evi
 D7.8 yes: `TMPDIR` and `XDG_CACHE_HOME` set to run-local folders under target/, `bash tools/gate.sh` on the head of this row: exit 0, last line `GATE GREEN` (Wine stage passed). D7.8 is closed.
 Lowest open grade: B (F1: D1.23, D6.1 to D6.3, D6.6, D7.5 still SKIPPED). Follow-up rows are in docs/sverif/followups.md.
 SVERIF: B 2026-12-07 a38f399
+
+
+Repair audit (VIEWF-SVERIF-FIX-OPEN-FINDINGS)
+
+This section supersedes the historical open-status descriptions above. It does not
+assign a grade. The original checklist and historical measurements remain unchanged.
+The checklist covers 45 functions in 18 specs. The current checkout also has the
+polygon spec, so the route matrix includes it without enlarging the original claim.
+
+D1.23: unavailable for inventory. There is no authorized upstream view-factor
+implementation or public API documentation snapshot in `docs/sources/`. The only
+permitted package documentation in PROVENANCE.md concerns mpmath, numpy and scipy
+as numerical tools; their numerical integrators are not upstream view-factor APIs.
+The Howell catalogue has unchecked terms and must not be opened. No public function
+names from it can honestly be enumerated here. PLAN.md exclusions (Monte Carlo,
+networks in the original release, general polygons, finite coaxial cylinders,
+cones, spectral/directional physics and units infrastructure) classify project
+scope, not an unread upstream API. Thus D1.23 remains SKIPPED with this named
+repository/source-authorization limitation. No upstream comparison is claimed.
+
+D7.5 route audit: each row below names its spec stem, Rust integration-test target,
+O replay tests, X disposition and P tests. Both precisions are replayed unless a
+cell says otherwise. O uses the generator's k*eps*scale bound, with cancellation
+component scales retained. X is an independent integral or linear solve, checked
+in addition to O; it is never an upstream implementation comparison. A missing X
+column is unavailable, not a passing comparison. Original fixtures are replayed
+by tests/common; later data files have their own column readers.
+
+| Spec | Test target | O tests | X disposition | P tests |
+| --- | --- | --- | --- | --- |
+| `annulus_pairs` | `annulus_pairs` | `generated_f64`, `generated_f32` | present: scipy quadrature, four rows per function in f64 (eight total); unavailable in f32 | `reciprocity_splitting_and_disk_limits` |
+| `coaxial_cylinders` | `coaxial_cylinders` | `references_enclosure_reciprocity_limits_precision_and_errors` | present: scipy quadrature, eight per function in f64; unavailable in f32 | `references_enclosure_reciprocity_limits_precision_and_errors` (enclosure, reciprocity, concentric limit, scale and precision) |
+| `cylinder_enclosure` | `cylinder_enclosure` | `replay_f64`, `replay_f32` | unavailable: x is absent; O/S derives from disks and enclosure identities | `end_sums_to_one`, `side_sums_to_one`, `reciprocity_of_end_and_side`, `long_and_flat_limits`, `f32_agrees_with_f64` |
+| `disk_pairs` | `disk_pairs` | `replay_f64`, `replay_f32` | present: scipy integral for coaxial_disks, eight f64 rows; unavailable for annulus and f32 | `reciprocity_of_coaxial_disks`, `annulus_with_zero_inner_radius_is_the_disk`, `adjacent_annuli_sum_to_the_span`, `view_factor_rises_with_target_radius`, `f32_agrees_with_f64` |
+| `element_disk_offset` | `element_disk_offset` | `generated_f64`, `generated_f32` | present: scipy surface integrals, eight f64 rows per function; unavailable in f32 | `coaxial_additivity_decay_and_precision`, `nonfinite_and_argument_order` |
+| `element_offset` | `element_offset` | `generated_f64`, `generated_f32` | present: scipy surface integrals, eight f64 rows per function; unavailable in f32 | `corners_tiles_symmetry_and_precision` (corners, tiles, mirrors, height split and precision) |
+| `element_views` | `element_views` | `replay_f64`, `replay_f32` | present: scipy integral for perpendicular rectangle and disk, eight each in f64; unavailable for parallel rectangle, sphere and f32 | `four_large_parallel_rectangles_sum_to_one`, `large_coaxial_disk_tends_to_one`, `large_perpendicular_rectangle_near_the_element`, `f32_agrees_with_f64` |
+| `gray_exchange` | `gray_exchange` | `generated_f64`, `generated_f32` | present: independent numpy linear solves in both precisions | `black_reciprocity_shields_and_precision` (black limit, reciprocity, shield order, precision and disappearing path) |
+| `gray_network` | `gray_network` | `generated_f64`, `generated_f32` | present: independent numpy linear solves in both precisions | `generated_f64`, `generated_f32` (per-component conservation, black surfaces, equal eb and two-surface identity) |
+| `offset_rectangles` | `offset_rectangles` | `replay_f64`, `replay_f32` | unavailable: fixture x is absent; mpmath source-area quadrature is S | `equal_opposed_matches_parallel_rectangles`, `reciprocity_of_areas`, `translation_does_not_change_f`, `target_halves_sum_to_the_whole`, `f32_agrees_with_f64` |
+| `perp_offset` | `perp_offset` | `generated_f64`, `generated_f32` | present: scipy quadrature, eight f64 rows; unavailable in f32 | `common_edge`, `splitting_reciprocity_and_precision` |
+| `rectangle_pairs` | `rectangle_pairs` | `replay_f64`, `replay_f32` | present: scipy integral for parallel rectangles, eight f64 rows; unavailable for perpendicular rectangles and f32 | `cube_faces_sum_to_one`, `box_faces_sum_to_one`, `symmetry_and_reciprocity`, `limits`, `f32_agrees_with_f64` |
+| `relations` | `relations` | `replay_f64`, `replay_f32` | unavailable: exact algebraic relations, no independent package comparison | `reciprocity_round_trip`, `reciprocity_limits`, `summation_limits`, `inputs_are_checked_in_order` |
+| `sphere_offset` | `sphere_offset` | `generated_rows` | present: scipy surface integrals on f64 value rows; unavailable in f32 | `geometric_properties` (corners, tiling, disk limit, triangle splits, reflection and winding), `nonfinite_vertices_and_check_order` |
+| `sphere_views` | `sphere_views` | `replay_f64`, `replay_f32` | present: scipy solid-angle integral for disk, eight f64 rows; unavailable for other functions and f32 | `large_targets_tend_to_one_half`, `small_disk_is_the_far_limit`, `concentric_ratio_is_exact`, `f32_agrees_with_f64` |
+| `strips_2d` | `strips_2d` | `replay_f64`, `replay_f32` | present: scipy integral for parallel strips, eight f64 rows; unavailable for other functions and f32 | `offset_strips_obey_reciprocity`, `common_edge_at_right_angle_matches_perpendicular`, `offset_zero_matches_parallel_strips`, `f32_agrees_with_f64` |
+| `tubes_2d` | `tubes_2d` | `replay_f64`, `replay_f32` | present: scipy strip integral, eight f64 rows; unavailable for other functions and f32 | `touching_cylinders`, `touching_tubes`, `symmetric_strip`, `f32_agrees_with_f64`; reverse cylinder-to-strip reciprocity is unavailable as an independent public API (see limitation below) |
+| `unequal_tubes` | `unequal_tubes` | `rows_f64`, `rows_f32` | present: scipy surface integral, eight f64 rows; unavailable in f32 | `equal_radii_match_parallel_cylinders`, `reciprocity`, `falls_with_distance`, `f32_near_f64` |
+| `polygon` | `polygon` | `fixture_rows_match_mpmath` (f64); `single_precision_agrees` checks f32 closed forms | unavailable: no general polygon X; nested mpmath contour integral is S | `reciprocity_by_swapping`, `box_faces_sum_to_one`, `facing_away_and_coplanar_give_zero`, `single_precision_agrees`, `invalid_inputs` |
+
+The spec's strip/cylinder reciprocity property has no reverse public function;
+`symmetric_strip` proves splitting, not reverse reciprocity. Its independent
+strip integral is checked in O/S/X and tests/sverif.rs fresh_points_f64/f32.
+A true independent reverse-emitter integration is not asserted by the named
+module test. D7.5 has a completed audit, with this explicit coverage limitation.
+The annulus spec says eight f64 rows: that is eight total (four per function),
+as enforced by generated_f64. No fixture was enlarged or its bound weakened.
+The matrix is checked by tests/sverif_audit.rs
+`every_spec_has_a_route_and_property_audit`; it fails if a spec or named test
+loses its evidence row. It does not claim that text matching proves the physics.

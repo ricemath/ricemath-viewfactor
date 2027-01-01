@@ -5,3 +5,4 @@ The full gate is reserved for the factory; this run will execute focused checks.
 The latest recheck leaves documentation and route-audit findings; I added failing audit regressions before editing the documentation, including the later polygon spec.
 The initial mw-test file-only invocation produced invalid cargo arguments; retrying with an explicit focused cargo command. The audit also found stale binding counts and ambiguous primitive-domain wording.
 Updated Float domains and exceptional results, Rect coordinate validation/units, and Error contract examples. Both mw-test forms incorrectly appended unrelated Python paths; checking its supported command interface before running the regressions.
+Using mw-test --full prevents inappropriate Python affected-test selection. Added the 19-spec O/X/P matrix with actual test names and honest missing-X and reverse-strip coverage limitations; the upstream inventory remains source-limited.
