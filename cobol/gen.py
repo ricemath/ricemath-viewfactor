@@ -2,13 +2,13 @@
 
 python3 -I cobol/gen.py --check          compare cobol/test/dispatch.cpy with the header
 python3 -I cobol/gen.py --write          write cobol/test/dispatch.cpy
-python3 -I cobol/gen.py --cases OUT      write the binary case file (fixtures of tests/fixtures)
+python3 -I cobol/gen.py --cases OUT      write the binary case file (tests/fixtures and tests/data)
 python3 -I cobol/gen.py --cases-data OUT write the case file of the three functions of tests/data
 Record of that file (376 bytes, little endian): name 40 bytes, kind (int64: 0 none, 1 InvalidInput,
 2 NoValue), n (int64), work_len, q_len, f_len, area_len, emissivity_len, eb_len (int64), f 16
 doubles, area 4, emissivity 4, eb 4, expected q 4, scale, k. A rectangle pair or a triangle uses
 the first 9 doubles of f and the length n for the count of numbers.
-Record of the case file (176 bytes, little endian): name 40 bytes, number of arguments (int64),
+Record of the case file (160 bytes, little endian): name 48 bytes, number of arguments (int64),
 error kind (int64: 0 none, 1 InvalidInput, 2 NoValue), 9 doubles, expected value, scale, k.
 """
 
@@ -54,9 +54,10 @@ def dispatch() -> str:
 
 
 def rows() -> Iterator[tuple[str, list[float], int, float, float, float]]:
-    """Yield (name, args, kind, expected, scale, k) from the fixtures."""
-    known = {n for n, _ in scalar_functions()} | SPECIAL
-    for fixture in ("values", "cones"):
+    """Yield (name, args, kind, expected, scale, k) from generated reference tables."""
+    known = {n for n, _ in scalar_functions()} | SPECIAL | {"shielded_plates_exchange"}
+    for fixture in ("values", "cones", "../data/element_offset", "../data/sphere_offset",
+                    "../data/unequal_tubes", "../data/gray_exchange"):
         cols = None
         for line in (ROOT / f"tests/fixtures/{fixture}.tsv").read_text().splitlines():
             if line.startswith("#"):
@@ -88,7 +89,7 @@ def cases(path: Path) -> int:
         for name, args, kind, o, scale, k in rows():
             pad = args + [0.0] * (9 - len(args))
             rec = struct.pack(
-                "<40sqq9d3d", name.encode().ljust(40), len(args), kind, *pad, o, scale, k)
+                "<48sqq9d3d", name.encode().ljust(48), len(args), kind, *pad, o, scale, k)
             out.write(rec)
             n += 1
     return n
