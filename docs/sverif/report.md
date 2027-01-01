@@ -1,32 +1,33 @@
 SVERIF verification report, 2026-12-06, base 6cc670c5544cdb01b77e38c3047bdc8016c4b889.
 
-Grade B is a limited verification result: all 45 implemented functions pass existing main-range references, with the gaps below; the complete gate remains blocked by Wine runtime storage. Grouped cells enumerate every checklist id; yes applies to the stated evidence, and SKIPPED never means yes.
+The 2027-01-01 independent recheck below is the current verdict. Earlier dated entries are history; their environment failures and repair claims are not current evidence. Grade B remains a limited verification result for the historical 45-function checklist. Grouped cells enumerate every checklist id; yes applies to the stated evidence, and SKIPPED never means yes.
 
 | Statement ids in docs/sverif/dod.md | Result | Evidence |
-|---|---|---|
-| D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14, D1.15, D1.16, D1.17, D1.18, D1.19, D1.20, D1.21, D1.22 | yes | `tools/check_specs.py`: 18 specs, 45 functions, 45 implemented; gate compiles both-type module tests. `src/float.rs`, `src/error.rs`, `src/lib.rs` expose the stated contracts and original root exports. No placeholder search hits in src/ or planned specs. |
-| D1.23 | SKIPPED | F1: authorized upstream implementation inventory unavailable; PROVENANCE.md permits documentation, not scipy source. |
-| D1.24, D1.25 | yes | PLAN.md scope distinction retained; Cargo.toml has libm only, no dev dependencies, publish=false and dual licence; src/lib.rs forbids unsafe and gate builds no_std. |
-| D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14, D2.15, D2.16, D2.17, D2.18, D2.19, D2.20 | SKIPPED | F1 (2026-12-07 rerun with mpmath 1.3.0 and scipy 1.16.3: table regenerated, 20 rows differ from the committed table only in last digits of the X-route column and the header versions, all 9 sverif tests pass in 0.1 s): fresh table covers original 26 only; 50-digit mpmath 1.3.0 provenance is retained. Active f64 checks and exactly representable f32 subset pass with header component scales and k=16; full rounded-f32, additions, fresh method-derived bounds and X regeneration need new generator points beyond the original 26 (not available in this row's scope). Existing per-module fixture tests pass but do not replace this fresh-point requirement. |
-| D3.1, D3.2, D3.3, D3.4, D3.5, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.16, D3.17, D3.18, D3.19 | SKIPPED | F1: the generator now runs (mpmath 1.3.0, scipy 1.16.3) but it makes only the fixed point list for the original 26; exhaustive adjacent-value and special-input oracle sweeps for all 45 are not in it. Existing per-module fixtures check named errors; tests/sverif.rs adds NaN f64 and infinity f32 first-input checks for the original 26. This is partial evidence, not the complete sweep or an all-argument proof. |
-| D4.1 | yes | tests/relations.rs: reciprocity_round_trip, reciprocity_limits, summation_limits; fixture replay in both types. |
-| D4.2 | yes | tests/rectangle_pairs.rs: cube_faces_sum_to_one, box_faces_sum_to_one, symmetry_and_reciprocity, limits; sverif symmetry test. |
-| D4.3, D4.4, D4.5, D4.6 | yes | tests/disk_pairs.rs: reciprocity, zero-inner and adjacent-annulus tests; tests/cylinder_enclosure.rs: end/side sums, reciprocity and limits; tests/sphere_views.rs: large_targets_tend_to_one_half/concentric_ratio_is_exact; tests/strips_2d.rs: offset/right-angle identities. |
-| D4.7 | SKIPPED | F1: tests/tubes_2d.rs proves touching limits and symmetric strip behavior, but fresh independent strip/source integration is unavailable. |
-| D4.8, D4.9, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16 | yes | Gate module tests pass tests/element_views.rs large-target/sphere tests; tests/offset_rectangles.rs reciprocity/translation/target halves; tests/annulus_pairs.rs reciprocity_splitting_and_disk_limits; tests/coaxial_cylinders.rs references_enclosure_reciprocity_limits_precision_and_errors; tests/element_offset.rs corners_tiles_symmetry_and_precision; tests/element_disk_offset.rs coaxial_additivity_decay_and_precision; tests/perp_offset.rs splitting_reciprocity_and_precision; tests/sphere_offset.rs geometric_properties; tests/unequal_tubes.rs reciprocity/equal radii/distance. |
-| D4.17 | yes | tests/gray_exchange.rs: black_reciprocity_shields_and_precision. |
-| D4.18, D4.19, D4.20 | SKIPPED | F1: tests/gray_network.rs replays generated O/X references in both types; a complete fresh conservation/equal-eb and common-scale campaign, including every rounded f32 oracle, is not available. |
-| D5.1, D5.2, D5.3 | yes | capi/tests/smoke.c covers all 45 functions in both types; capi/tests/replay.rs replays the original 26 (replay_both_files, input_checks_both_types) and the 19 later functions (replay_later_functions_both_types) bit for bit with statuses and details. Row VIEWF-SVERIF-FIX-R3-3-CAPI-NULL-MUTATION adds test later_null_and_mutation_both_types: null out, null detail and null input pointers (rectangles, triangle points, gray arrays) for the 19, and NaN, infinity, negative and zero mutations of every argument of the 18 scalar-argument later functions, status and detail equal to the core. Gray enclosure array mutations are not swept (only null pointers and fixture rows). |
-| D5.4, D5.5, D5.6 | yes | wasm/tests/check-types.mjs and replay.mjs check declared members, statuses, BAD_CALL, native bit replay and function coverage; gate builds and runs wasm. |
-| D5.7, D5.8, D5.9, D5.10 | yes | Go module tests and go/replay_test.go validate O/X/error names; go/viewfactor_test.go TestErrors covers Is/As. go/cgo/viewfactorcgo_test.go entries covers original 26 and TestCgoAgreesWithPureGoOnEveryFixtureRow checks both precisions. Later cgo functions are outside the base surface. |
-| D5.11, D5.12, D5.13 | yes | python/tests/test_part1.py/test_part2.py check native bits, types and per-call details; test_replay.py test_every_function_covered checks all 45 names; missing native library and mapped statuses have tests. No absent pyo3/SIMD binding is graded. |
-| D6.1, D6.2, D6.3, D6.6 | SKIPPED | F1: public doc blocks and scope read; tools/lint/check_fn_docs.py passes function section checks. This does not prove units, API-contract citation basis, ranges and release consistency for every type/member/binding item; complete item-by-item semantic audit remains unverified. |
-| D6.4 | yes | Public Rust examples now include VERSION in src/lib.rs and Float in src/float.rs. `cargo test --doc --offline --locked -j 2`: 48 passed, including both new examples (baseline: 46); no ignored tests. This closes the VERSION/Float example gap in F2/F3; binding coverage limitations elsewhere in this report are unchanged. |
-| D6.5 | yes | Shared arithmetic policy is documented in src/lib.rs and src/float.rs. Each of the 45 public functions in src/*.rs now has an `Arithmetic:` line (caller-type `f32`/`f64` arithmetic; for the four `coaxial_cylinders_*` functions, `f64` intermediates rounded to `f32` before reciprocity and the enclosure sum) and a `Domain and units:` line (input ranges, one length unit or area unit, dimensionless result, angles in radians), each linked to the crate policy section. Doc comments only, no code line changed. `cargo test --doc --offline`: 48 passed, 0 ignored. |
-| D7.1, D7.2, D7.3 | yes | tools/check_fixtures.py reports 5 manifest-matching files. Oracle sources do not import the crate. Original fixtures contain independent rounded-input metadata; retained fresh table explicitly names mpmath 1.3.0 and no upstream, unlike original 1.4.1 fixtures. No generated value was edited. |
-| D7.4, D7.5 | SKIPPED | F1: the fresh table is regenerated and tests pass, but the full cross-spec bound/method/X-disposition audit is not complete. SVERIF now uses the fixture-header k=16 and cancellation scales, never its previous blanket 1000 eps or 2% allowance; unrounded f32 inputs are excluded from oracle comparisons. |
-| D7.6, D7.7 | yes | Seven SVERIF tests assert numerical bounds, variants or input inequality; common::replay checks exact names. No ignored tests remain. Focused suite finishes under one second; no database/Petri/logfile behavior was added. |
-| D7.8 | SKIPPED | F1: full gate runs passed all stages through Excel and XLL build/lint, then exited 1 at Wine: wineserver cannot mkdir its server directory under read-only /run/user/1000/wine. Retrying with run-local XDG_RUNTIME_DIR did not redirect it. GATE GREEN was not observed; this is an environment limitation, not a waived check. |
+| --- | --- | --- |
+| D1.1–D1.22 | yes | All 18 historical spec test targets compile and pass; current spec checker: 19 specs, 46 implemented functions. The route matrix below retains the historical 45-function boundary. |
+| D1.23 | SKIPPED (limit, B) | F1a: no authorized upstream view-factor API snapshot in docs/sources/; numerical-package documentation is not that inventory. |
+| D1.24 | yes | Original release exclusions remain distinct from later additions in the release checklist and binding guides; documentation regressions pass. |
+| D1.25 | yes, with owner exception | The approved num_core dependency accompanies libm (AGENTS.md §1.4); no_std checks below pass. Historical “libm only” wording predates this exception. |
+| D2.1–D2.20 | yes | Fresh generation reproduced all 438 reference rows exactly, excluding the dated header. fresh_points_f64/f32 and freshness/count tests pass; O and available X are checked with generated component scales and mirror-derived k. |
+| D3.1–D3.19 | yes | All 12 tests in tests/sverif.rs pass, including nonfinite arguments, first-invalid order, range endpoints, extreme values, network sizes/singularities, relation clamps and common scales. |
+| D4.1–D4.6 | yes | Named route-matrix property tests pass in relations, rectangle_pairs, disk_pairs, cylinder_enclosure, sphere_views and strips_2d. |
+| D4.7 | no (partial, B) | F1b: touching_cylinders, touching_tubes, symmetric_strip and O/X replays pass; independent reverse-emitter reciprocity is absent. Splitting and forward-source integration do not prove the whole statement. |
+| D4.8–D4.17 | yes | All corresponding module targets and named route-matrix properties pass, including annular splitting, finite-cylinder reciprocity, offset tiles, triangle splits and gray exchange. |
+| D4.18–D4.20 | yes | gray_network generated_f64/f32 and sverif network_sizes_row_bounds_singular_and_conservation/common_length_scale_keeps_factors pass. |
+| D5.1–D5.3 | yes | C replay target: 4 passed, including replay_later_functions_both_types and later_null_and_mutation_both_types. Earlier smoke/thread evidence is retained. |
+| D5.4–D5.13 | yes (retained evidence) | Existing C/Node/Python/Go binding verification above the repair audit remains historical evidence. This recheck reruns Go documentation and WebAssembly uncertainty tests; it does not claim a new complete binding campaign. |
+| D6.1, D6.2 | yes for historical inventory | Public-item and binding-contract audit below checked against current docs; public_numeric_helpers_document_units_domains_and_basis, function-doc checks and doctests pass. |
+| D6.3 | SKIPPED (source limit, B) | F1c: honest API contracts and local derivations pass the bibliography checks, but four finite-cylinder forms and sphere_to_triangle retain unread sources and missing locators. No original-source verification is claimed. |
+| D6.4 | no (partial, B) | F2/F3: VERSION, Float, Error and Rect examples pass; the universal item-to-example claim remains unproved. Float::MANTISSA_DIGITS has a declaration doc but no usage in the Float rustdoc example; no complete D1/D5 item-to-example map exists in the repair audit. |
+| D6.5 | yes | Historical function docs retain their arithmetic policy, including finite-cylinder intermediate rounding. Helper doc regression and fresh f32 replays pass. |
+| D6.6 | yes | Release checklist and binding guides distinguish original 26, historical 45 and later APIs, and disclaim unavailable upstream verification. Link and guide-ordering checks pass. |
+| D7.1–D7.3 | yes | Manifest: 9 files match. Fresh generation uses repository mpmath/numpy/scipy oracles without calling Rust; all 438 type-rounded rows reproduce exactly. Header versions match the installed packages. |
+| D7.4 | yes within tested coverage | Fresh O/X bounds and module replays pass; all 12 replay_guard tests pass, including deliberately incorrect values, missing validation and wrong error names. No fixture or tolerance changed. |
+| D7.5 | yes (audit, with named limits) | Every one of the 19 matrix targets passes; every_spec_has_a_route_and_property_audit passes. Missing X and reverse-strip reciprocity remain explicit limitations, not successful comparisons. |
+| D7.6, D7.7 | yes | Verification and rejection-guard tests pass without ignored tests. Each focused target finishes below one minute. This row adds no test, database operation, Petri change or logfile dependency. |
+| D7.8 | SKIPPED (factory validation pending, B) | F4: the session explicitly forbids the whole gate. Earlier GATE GREEN belongs to an earlier recheck; no current-head gate result is claimed. |
+
+Historical findings and rechecks (superseded by the current table and final dispositions):
 
 F1 (B): all SKIPPED statements above form one finding. Missing local packages: mpmath and scipy (`python3 -I tools/sverif/fresh_points.py` -> `ModuleNotFoundError: No module named 'mpmath'`). Local wheel inventory contains pip/setuptools only; no network was attempted because this session prohibits it. Preserve existing generated data. Upstream implementation validation is also unavailable under provenance permissions; --upstream-src now rejects unsupported use. cargo public-api is absent, so src/lib.rs pub use declarations and spec checks provide the API inventory. Coverage SKIPPED: cargo-llvm-cov 0.9.1 is installed, but llvm-tools-preview is absent; its automatic component installation failed with a read-only filesystem error. No coverage result is claimed; coverage cannot establish correctness.
 
@@ -271,3 +272,104 @@ Focused validation of this repair (full gate reserved for the factory):
 - Both audit regressions rejected the base documentation prefixes (missing helper API basis and missing route matrix), then passed with the repaired documentation.
 - Public-function doc sections, page structure, user text, spec consistency, bibliography, lint-baseline integrity and fixture-manifest checks passed. No lint exception or weaker bound was introduced.
 - Current-head full gate: not run in this session by explicit instruction; D7.8 awaits factory confirmation. No current grade is assigned.
+
+
+Independent recheck (2027-01-01, supplied base 4be1b24da013fe8ba9ed47e5f5c84384a490de52)
+
+This recheck supersedes earlier statement statuses and repair dispositions.
+The evidence below was rerun independently; no numerical implementation changed.
+The full gate is reserved for factory validation by the session instructions.
+
+Focused evidence from this independent recheck
+
+All Cargo commands used `nice -n 10`, `--offline --locked -j 2`. Commands below
+are focused targets, not a substitute for the factory gate.
+
+| Command / inspection | Observed result | Disposition |
+| --- | --- | --- |
+| `cargo test --offline --locked -j 2 --test sverif --test doc_examples --test docs_uncertainty --test replay_guard` | 12 + 14 + 3 + 12 passed; zero failures and ignored tests | Closes fresh-reference, input-boundary, helper-contract, route-mapping and Python guide-ordering repair claims within their stated scope. |
+| `cargo test --offline --locked -j 2 --test annulus_pairs --test coaxial_cylinders --test cylinder_enclosure --test disk_pairs --test element_disk_offset --test element_offset --test element_views --test gray_exchange --test gray_network --test offset_rectangles --test perp_offset --test rectangle_pairs --test relations --test sphere_offset --test sphere_views --test strips_2d --test tubes_2d --test unequal_tubes --test polygon` | All 19 targets passed; zero failed or ignored; slowest target 0.63 s | Closes missing route-matrix execution (D7.5); does not prove properties absent from the tests. |
+| `cargo test --offline --locked -j 2 -p ricemath-viewfactor-capi --test replay` | 4 passed, zero failed or ignored; 0.05 s | F3 C replay/null/mutation repair closed (D5.1–D5.3). |
+| `cargo test --doc --offline --locked -j 2` | 112 passed, zero failed or ignored | VERSION, Float, Error and Rect example repairs verified; D6.4 remains incomplete for the full inventory. |
+| In `go/`: `go test -count=1 -run '^TestDocsGo' .` | exit 0; package passed in 0.016 s | Retained Go guide-ordering finding closed. |
+| `python3 -I tools/bibliography.py --check` and `python3 -I tools/bibliography_methods.py --check` | exit 0; bibliography: ok | Honest citation/method disclosure verified; original-source gaps remain open. |
+| `python3 -I tools/check_specs.py` | 19 specs, 46 functions, 46 implemented, all consistent | Current inventory consistent; historical numerical scope remains 45. |
+| `python3 -I tools/check_fixtures.py` | 9 files match tests/fixtures/MANIFEST | No protected fixture changed. |
+| `python3 -I tools/lint/check_fn_docs.py`, `python3 -I tools/check_pages.py`, `python3 -I tools/check_user_text.py`, `python3 -I tools/lint/check_lints.py`, `python3 -I tools/check_basics.py` | all exit 0; pages, user text, lint standard v1 and basics report ok | Documentation structure and fixed lint baseline retained. |
+| Source inventory: `docs/sources/`, `PROVENANCE.md`, `docs/missing-citations.txt`, joined bibliography function entries | Only CI template sources are present; five formulas retain read:none and missing locators | F1a/F1c remain named source limits at B. No prohibited source was opened. |
+| `src/float.rs` trait rustdoc and public constants | The example uses hypot/from_f64/to_f64; MANTISSA_DIGITS is documented but absent from that example | F2/F3 D6.4 remains partly open at B. Internal unit assertions are not public usage examples. |
+| `tests/tubes_2d.rs` symmetric_strip and fresh forward O/X integration | Strip splitting and forward integration, with no independent reverse-emitter integration | F1b D4.7 remains partly open at B; the earlier yes overstated the evidence. |
+
+The fresh generator was run with its destination write intercepted in memory,
+so the dated header could be compared without rewriting a generated fixture.
+The exact rerunnable check is:
+
+```python
+from pathlib import Path
+from unittest.mock import patch
+import runpy
+import sys
+
+path = Path("tests/sverif/generated/fresh_points.tsv")
+committed = path.read_text()
+captured = []
+original_write = Path.write_text
+
+def capture(target, data, *args, **kwargs):
+    if target.resolve() == path.resolve():
+        captured.append(data)
+        return len(data)
+    return original_write(target, data, *args, **kwargs)
+
+sys.argv = ["tools/sverif/fresh_points.py"]
+with patch.object(Path, "write_text", capture):
+    runpy.run_path("tools/sverif/fresh_points.py", run_name="__main__")
+assert len(captured) == 1
+rows = lambda text: [line for line in text.splitlines() if not line.startswith("#")]
+assert rows(committed) == rows(captured[0])
+assert len(rows(captured[0])) - 1 == 438
+print("PASS: 438 fresh reference rows reproduced; committed table unchanged")
+```
+
+Run that block with Python 3; `python3 -I -c 'import mpmath'` succeeds here.
+Installed versions: Python 3.14.4, mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3.
+The generated header date is 2027-01-01 instead of the committed 2026-12-07;
+all remaining header metadata matches. scipy emits a maximum-subdivision warning
+on quadrature; the independently screened X values and every O/scale/k row still
+reproduce exactly. This does not upgrade coarse X quadrature to an upstream proof.
+
+The mw-test wrapper was attempted twice but selected Python test paths as Cargo
+arguments and exited 1 before running tests. The explicit focused Cargo commands
+above then passed. No whole-gate command was run.
+
+Additional checks: `cargo test --offline --locked -j 2 --no-default-features --lib`
+passed all 70 library tests. `cargo test --doc --offline --locked -j 2
+--no-default-features` passed all 112 doctests. The offline locked WebAssembly
+release build succeeded. `node --test wasm/tests/uncertain.mjs` then passed
+all 7 scenarios with zero failures or skips, including plain-call ordering in
+the guides and declarations. The final doc_examples/docs_uncertainty rerun
+passed 14 and 3 tests after the report changes.
+
+Final finding dispositions
+
+| Finding | Status | Grade | Evidence / remaining limit |
+| --- | --- | --- | --- |
+| F1 numerical references, boundaries, network properties, units/domains, release scope and route audit | CLOSED for those portions | A | Fresh regeneration, 12 SVERIF tests, all 19 matrix targets, 14 documentation tests, 12 rejection guards and documentation/bibliography checks pass as recorded above. |
+| F1a upstream inventory (D1.23) | OPEN, source limit | B | No authorized upstream view-factor API snapshot is present; Howell terms remain unchecked. The unavailable-inventory disposition is honest, but it does not supply that comparison. |
+| F1b strip/cylinder reverse reciprocity (D4.7) | OPEN, coverage gap | B | Forward quadrature and strip splitting pass; neither computes independent reverse-emitter reciprocity. A reverse public API is not required for a future independent integral. |
+| F1c original citations (D6.3) | OPEN, source limit | B | Five formulas retain unread references/missing locators. The existing numerical agreement and truthful metadata cannot close original-source verification; an authorized source or complete local derivation is needed. No denied source may be used. |
+| F2/F3 named helper examples and f32 arithmetic policy (D6.5 and part of D6.4) | CLOSED for those portions | A | Default and no_std doctests pass; helper-contract regression and f32 fresh reference replays pass. |
+| F2/F3 complete example inventory (remainder of D6.4) | OPEN, coverage gap | B | No complete item-to-example map; Float::MANTISSA_DIGITS is one concrete public-member example gap. |
+| F3 later-function C replay, null and mutation checks (D5.1–D5.3) | CLOSED | A | C replay target: all 4 tests pass, including both later-function regressions. |
+| F4 current-head full gate (D7.8) | OPEN, factory validation pending | B | Whole-gate execution was prohibited for this session. Factory must observe exit 0 and final line GATE GREEN on this head. |
+
+Final consistency check: all 111 checklist statements appear exactly once in
+the current table; the five open grades are B and agree with the final line and
+follow-ups. The rerunnable generator block above also passed verbatim.
+
+The lowest grade among the five open findings is B. No A result is assigned
+by accepting a repair label, by waiving a source restriction, or by treating a
+focused check as a current-head full gate. The current follow-ups contain only
+these open dispositions. Earlier green gate evidence remains historical.
+
+SVERIF: B 2027-01-01 4be1b24da013fe8ba9ed47e5f5c84384a490de52
