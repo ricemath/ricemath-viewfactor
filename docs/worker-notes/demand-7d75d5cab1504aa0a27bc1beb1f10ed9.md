@@ -7,3 +7,4 @@ mw-test is configured for Cargo in this repository and cannot run the Python pat
 Number forms plus native fixture replay passed: 294 tests, 1 skipped in 1.09 seconds. Compiled-backend tests and fresh wheel validation are next; no full gate was run.
 Compiled-backend focused tests passed: 316 in 2.36 seconds. The replay skip is the backend-selection assertion when no backend was forced. A fresh abi3 wheel built offline successfully.
 Final typing and refurb rerun passed with zero findings; generator checks, language coverage, assistant checks, Ruff, lint standard, fmt and workspace clippy passed. Finishing the isolated installed-wheel replay; full gate remains assigned to factory.
+Complete: installed-wheel backend/location/bit checks passed and installed-wheel fixture replay passed all 3 tests. Reported typing findings are fixed; focused checks passed; full gate was intentionally not run, per session instructions.
