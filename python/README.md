@@ -2259,17 +2259,68 @@ None None
 
 ## Number types
 
-The functions accept real numbers, for example `int`, `float`, `fractions.Fraction` and `decimal.Decimal`.
-The package converts each number to a floating-point number.
-In an installed wheel, a `str` or `None` raises `TypeError`.
-An `int` that is too large for a `float` raises `OverflowError`.
-The functions without the `_f32` suffix use 64-bit values.
-The `_f32` functions take and give 32-bit values, in a Python `float`.
+Use the same function name for Python `float`, `int`, `fractions.Fraction` and
+NumPy `float32` inputs. All Python floats use 64-bit arithmetic and keep the same
+results as before. If every real input is a NumPy `float32`, the function uses
+32-bit arithmetic and returns a Python `float`. NumPy is optional: the package
+does not import it. Existing names that end in `_f32` still select 32-bit arithmetic.
 
-Use the types and argument counts in each signature. Incorrect call arguments raise `TypeError`.
-Counts such as `n` and `shields` must be integers.
-An integer count outside its supported range raises `OverflowError`.
-Use writable lists for `work` and `q`.
+Integers and fractions select the ratio form. The current ratio forms return
+rounded Python floats; none has an exact result. An exact result, when offered,
+would be a `fractions.Fraction`. Each integer must fit a float without losing
+its value. Thus `2**53 + 1` raises `ValueError`. A float beside an integer or a
+fraction selects the plain form with the same integer checks. A fraction with
+zero denominator raises `ZeroDivisionError` when it is made. The numerator and
+denominator of a noninteger fraction must each fit a float exactly. `bool` is
+refused as a real input. A finite input beyond the range of 32-bit values raises
+`OverflowError` in an explicit `_f32` call.
+
+```python
+from fractions import Fraction
+import pyrmathviewfactor as vf
+
+print(vf.concentric_spheres(1.0, 2.0))
+print(vf.concentric_spheres(1, 2))
+print(vf.concentric_spheres(Fraction(1, 2), Fraction(1)))
+```
+
+Output:
+
+```text
+0.25
+0.25
+0.25
+```
+
+With NumPy already imported:
+
+```python
+import numpy as np
+import pyrmathviewfactor as vf
+
+print(vf.concentric_spheres(np.float32(1), np.float32(2)))
+```
+
+Output:
+
+```text
+0.25
+```
+
+Some forms need structures or caller-owned buffers that the scalar ratio
+interface cannot carry. These are the exceptions:
+
+| Functions | Forms not offered | Reason |
+| --- | --- | --- |
+| `parallel_rectangles_offset`, `summation_remainder` | ratio, integer | The C ratio interface has no entry point for rectangle structures or lists. Mixed inputs use checked plain conversions. |
+| `perpendicular_rectangles_offset`, `sphere_to_triangle`, `polygon_view_factor` | ratio, integer | The number-form list excludes rectangle structures and point arrays. |
+| `gray_enclosure_heat_flows` | automatic f32, ratio, integer | The number-form list excludes forms with output buffers. The existing explicit `_f32` name remains available. |
+| `concentric_spheres_batch`, `reciprocity_batch`, `two_surface_exchange_batch` | all | The Python binding uses individual calls and has no output-buffer batch entry point. |
+
+Use the types and argument counts in each signature. Incorrect call arguments
+raise `TypeError`. Counts such as `n` and `shields` must be integers. A count
+outside its supported range raises `OverflowError`. Use writable lists for
+`work` and `q`.
 
 ## Accuracy
 

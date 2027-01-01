@@ -1,10 +1,23 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Check type dispatch and table coverage for Python number forms."""
 
+# The index examples are inputs, not reference values; the backend supplies the comparison.
+import csv
+import inspect
+import re
+import struct
+import subprocess
+import sys
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathviewfactor as vf
 import pytest
+from pyrmathviewfactor import _number_forms
+
+ROOT = Path(__file__).resolve().parents[2]
+with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
+    ROWS = {row["function"]: row for row in csv.DictReader(stream, delimiter="\t")}
 
 
 def test_large_integer_is_rejected() -> None:
@@ -16,22 +29,6 @@ def test_large_integer_is_rejected() -> None:
 def test_ratio_inputs() -> None:
     """Given exact inputs, when dispatched, then the rounded result matches plain floats."""
     assert vf.concentric_spheres(Fraction(1, 2), 1) == vf.concentric_spheres(0.5, 1.0)
-
-
-# The index examples are inputs, not reference values; the backend supplies the comparison.
-import csv
-import inspect
-import re
-import struct
-import subprocess
-import sys
-from pathlib import Path
-
-from pyrmathviewfactor import _number_forms
-
-ROOT = Path(__file__).resolve().parents[2]
-with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
-    ROWS = {row["function"]: row for row in csv.DictReader(stream, delimiter="\t")}
 
 
 def _arguments(name: str) -> tuple:
@@ -54,7 +51,7 @@ def _arguments(name: str) -> tuple:
     if name == "gray_enclosure_heat_flows":
         return (1, [1.0], [1.0], [1.0], [10.0], [0.0, 0.0], [0.0])
     if name == "shielded_plates_exchange":
-        return (*numbers[:-1], int(numbers[-1]))
+        numbers[-1] = int(numbers[-1])
     return tuple(numbers)
 
 
@@ -90,7 +87,8 @@ def test_table_coverage() -> None:
         _, single, ratio = _number_forms.FORMS[name]
         for column, supported in (("f32", single), ("ratio", ratio), ("integer", ratio)):
             if row[column] != "-" and not supported:
-                assert f"`{name}`" in page and column in page, (name, column)
+                assert f"`{name}`" in page, name
+                assert column in page, column
         assert row["f32"] != "-" or not single
         assert row["ratio"] != "-" or not ratio
         assert callable(getattr(vf, name))
@@ -133,7 +131,7 @@ def test_large_integer_each_form(name: str) -> None:
 
 def test_mixed_inputs_and_keywords() -> None:
     """Given mixed types and keywords, when dispatched, then exact integers are checked."""
-    assert vf.concentric_spheres(r1=Fraction(1, 2), r2=1.0) == 0.25
+    assert vf.concentric_spheres(r_inner=Fraction(1, 2), r_outer=1.0) == 0.25
     assert vf.concentric_spheres(1, 2.0) == 0.25
     with pytest.raises(ValueError, match="exactly representable"):
         vf.concentric_spheres(2**53 + 1, float(2**54))
@@ -142,7 +140,7 @@ def test_mixed_inputs_and_keywords() -> None:
 def test_bool_and_zero_denominator() -> None:
     """Given bool or a zero denominator, when called, then neither becomes a real input."""
     with pytest.raises(TypeError, match="bool"):
-        vf.concentric_spheres(True, 2.0)
+        vf.concentric_spheres(r_inner=True, r_outer=2.0)
     with pytest.raises(TypeError, match="bool"):
         vf.summation_remainder([True])
     with pytest.raises(ZeroDivisionError):

@@ -1,0 +1,1 @@
+- Python: select checked integer and fraction inputs or NumPy float32 arithmetic through the existing names; generate selections from the number-form index.

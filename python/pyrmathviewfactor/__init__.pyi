@@ -5,7 +5,7 @@
 from builtins import float as f
 from collections.abc import MutableSequence, Sequence
 from fractions import Fraction
-from typing import Protocol, TypeVar, overload
+from typing import Protocol, TypeAlias, TypeVar, overload
 
 from ._common import NearLimitWarning as NearLimitWarning
 from ._errors import ErrorKind as ErrorKind
@@ -28,7 +28,7 @@ class Measured(Protocol):
 class _Float32(Protocol):
     def __float__(self) -> f: ...
 
-_Real = f | int | Fraction | _Float32
+_Real: TypeAlias = f | int | Fraction | _Float32
 
 _U = TypeVar("_U", bound=Measured)
 
