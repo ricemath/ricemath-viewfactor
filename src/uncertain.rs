@@ -163,6 +163,49 @@ fn check_positive_semidefinite<const N: usize>(a: &[[f64; N]; N]) -> Result<(), 
     Ok(())
 }
 
+/// The combined standard deviation `sqrt(sum g_i g_j u_i u_j r_ij)` in `f64`.
+///
+/// A term with a zero deviation or a zero correlation adds nothing and is skipped, so an
+/// infinite slope times zero does not make a NaN. When the plain sum is not finite, the sum is
+/// taken again from the scaled terms `g_i u_i / m` with `m` the largest `|g_i u_i|`, and the
+/// result is `m * sqrt(sum)`. When `m` is not finite, the result is NaN, which the caller
+/// reports as an error.
+fn combined_std<const N: usize>(g: &[f64; N], u: &[f64; N], r: &[[f64; N]; N]) -> f64 {
+    let mut var = 0.0_f64;
+    for ((&gi, &ui), row) in g.iter().zip(u).zip(r) {
+        for ((&gj, &uj), &rij) in g.iter().zip(u).zip(row) {
+            if ui == 0.0 || uj == 0.0 || rij == 0.0 {
+                continue;
+            }
+            var += gi * gj * ui * uj * rij;
+        }
+    }
+    if var.is_finite() {
+        return libm::sqrt(var.max(0.0));
+    }
+    let mut m = 0.0_f64;
+    for (&gi, &ui) in g.iter().zip(u) {
+        let p = gi * ui;
+        let a = if p < 0.0 { -p } else { p };
+        if a > m {
+            m = a;
+        }
+    }
+    if !m.is_finite() || m == 0.0 {
+        return f64::NAN;
+    }
+    let mut scaled = 0.0_f64;
+    for ((&gi, &ui), row) in g.iter().zip(u).zip(r) {
+        for ((&gj, &uj), &rij) in g.iter().zip(u).zip(row) {
+            if ui == 0.0 || uj == 0.0 || rij == 0.0 {
+                continue;
+            }
+            scaled += (gi * ui / m) * (gj * uj / m) * rij;
+        }
+    }
+    m * libm::sqrt(scaled.max(0.0))
+}
+
 /// Builds the result from the plain value `v`, the gradient `g` (in `f64`), the inputs and
 /// the open range `(lo, hi)` of each input.
 pub(crate) fn assemble<T: Float, const N: usize>(
@@ -190,13 +233,7 @@ pub(crate) fn assemble<T: Float, const N: usize>(
             reason: "the slope of the output is not finite at this point",
         }));
     }
-    let mut var = 0.0_f64;
-    for ((&gi, &ui), row) in g.iter().zip(&uf).zip(&r) {
-        for ((&gj, &uj), &rij) in g.iter().zip(&uf).zip(row) {
-            var += gi * gj * ui * uj * rij;
-        }
-    }
-    let std = libm::sqrt(var.max(0.0));
+    let std = combined_std(&g, &uf, &r);
     if !std.is_finite() {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "the standard deviation is not finite",
