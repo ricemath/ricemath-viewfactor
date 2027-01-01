@@ -13,6 +13,10 @@ test('coneLateralToBaseRatio: index example', () => {
   assert.deepEqual(module.f64.coneLateralToBaseRatio({ num: 1n, den: 2n }), module.f64.coneLateralToBase(0.5));
   assert.deepEqual(module.f32.coneLateralToBaseRatio({ num: 1n, den: 2n }), module.f64.coneLateralToBase(0.5));
 });
+test('coneLateralToBaseRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.coneLateralToBaseRatio(0n)), outcome(() => module.f64.coneLateralToBase(0)));
+});
 test('coneLateralToLateralF32: index example', () => {
   assert.deepEqual(module.f64.coneLateralToLateralF32(0.5), module.f32.coneLateralToLateral(0.5));
   assert.deepEqual(module.f32.coneLateralToLateralF32(0.5), module.f32.coneLateralToLateral(0.5));
@@ -20,6 +24,10 @@ test('coneLateralToLateralF32: index example', () => {
 test('coneLateralToLateralRatio: index example', () => {
   assert.deepEqual(module.f64.coneLateralToLateralRatio({ num: 1n, den: 2n }), module.f64.coneLateralToLateral(0.5));
   assert.deepEqual(module.f32.coneLateralToLateralRatio({ num: 1n, den: 2n }), module.f64.coneLateralToLateral(0.5));
+});
+test('coneLateralToLateralRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.coneLateralToLateralRatio(0n)), outcome(() => module.f64.coneLateralToLateral(0)));
 });
 test('frustumEndToLateralF32: index example', () => {
   assert.deepEqual(module.f64.frustumEndToLateralF32(1.0, 1.0, 1.0), module.f32.frustumEndToLateral(1.0, 1.0, 1.0));
@@ -29,6 +37,10 @@ test('frustumEndToLateralRatio: index example', () => {
   assert.deepEqual(module.f64.frustumEndToLateralRatio(1n, 1n, 1n), module.f64.frustumEndToLateral(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.frustumEndToLateralRatio(1n, 1n, 1n), module.f64.frustumEndToLateral(1.0, 1.0, 1.0));
 });
+test('frustumEndToLateralRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.frustumEndToLateralRatio(1n, 1n, 1n)), outcome(() => module.f64.frustumEndToLateral(1, 1, 1)));
+});
 test('frustumLateralToEndF32: index example', () => {
   assert.deepEqual(module.f64.frustumLateralToEndF32(1.0, 1.0, 1.0), module.f32.frustumLateralToEnd(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.frustumLateralToEndF32(1.0, 1.0, 1.0), module.f32.frustumLateralToEnd(1.0, 1.0, 1.0));
@@ -36,6 +48,10 @@ test('frustumLateralToEndF32: index example', () => {
 test('frustumLateralToEndRatio: index example', () => {
   assert.deepEqual(module.f64.frustumLateralToEndRatio(1n, 1n, 1n), module.f64.frustumLateralToEnd(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.frustumLateralToEndRatio(1n, 1n, 1n), module.f64.frustumLateralToEnd(1.0, 1.0, 1.0));
+});
+test('frustumLateralToEndRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.frustumLateralToEndRatio(1n, 1n, 1n)), outcome(() => module.f64.frustumLateralToEnd(1, 1, 1)));
 });
 test('frustumLateralToLateralF32: index example', () => {
   assert.deepEqual(module.f64.frustumLateralToLateralF32(1.0, 1.0, 1.0), module.f32.frustumLateralToLateral(1.0, 1.0, 1.0));
@@ -45,6 +61,10 @@ test('frustumLateralToLateralRatio: index example', () => {
   assert.deepEqual(module.f64.frustumLateralToLateralRatio(1n, 1n, 1n), module.f64.frustumLateralToLateral(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.frustumLateralToLateralRatio(1n, 1n, 1n), module.f64.frustumLateralToLateral(1.0, 1.0, 1.0));
 });
+test('frustumLateralToLateralRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.frustumLateralToLateralRatio(1n, 1n, 1n)), outcome(() => module.f64.frustumLateralToLateral(1, 1, 1)));
+});
 test('cylinderEndToEndF32: index example', () => {
   assert.deepEqual(module.f64.cylinderEndToEndF32(1.0, 1.0), module.f32.cylinderEndToEnd(1.0, 1.0));
   assert.deepEqual(module.f32.cylinderEndToEndF32(1.0, 1.0), module.f32.cylinderEndToEnd(1.0, 1.0));
@@ -52,6 +72,10 @@ test('cylinderEndToEndF32: index example', () => {
 test('cylinderEndToEndRatio: index example', () => {
   assert.deepEqual(module.f64.cylinderEndToEndRatio(1n, 1n), module.f64.cylinderEndToEnd(1.0, 1.0));
   assert.deepEqual(module.f32.cylinderEndToEndRatio(1n, 1n), module.f64.cylinderEndToEnd(1.0, 1.0));
+});
+test('cylinderEndToEndRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.cylinderEndToEndRatio(1n, 1n)), outcome(() => module.f64.cylinderEndToEnd(1, 1)));
 });
 test('cylinderEndToSideF32: index example', () => {
   assert.deepEqual(module.f64.cylinderEndToSideF32(1.0, 1.0), module.f32.cylinderEndToSide(1.0, 1.0));
@@ -61,6 +85,10 @@ test('cylinderEndToSideRatio: index example', () => {
   assert.deepEqual(module.f64.cylinderEndToSideRatio(1n, 1n), module.f64.cylinderEndToSide(1.0, 1.0));
   assert.deepEqual(module.f32.cylinderEndToSideRatio(1n, 1n), module.f64.cylinderEndToSide(1.0, 1.0));
 });
+test('cylinderEndToSideRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.cylinderEndToSideRatio(1n, 1n)), outcome(() => module.f64.cylinderEndToSide(1, 1)));
+});
 test('cylinderSideToEndF32: index example', () => {
   assert.deepEqual(module.f64.cylinderSideToEndF32(1.0, 1.0), module.f32.cylinderSideToEnd(1.0, 1.0));
   assert.deepEqual(module.f32.cylinderSideToEndF32(1.0, 1.0), module.f32.cylinderSideToEnd(1.0, 1.0));
@@ -68,6 +96,10 @@ test('cylinderSideToEndF32: index example', () => {
 test('cylinderSideToEndRatio: index example', () => {
   assert.deepEqual(module.f64.cylinderSideToEndRatio(1n, 1n), module.f64.cylinderSideToEnd(1.0, 1.0));
   assert.deepEqual(module.f32.cylinderSideToEndRatio(1n, 1n), module.f64.cylinderSideToEnd(1.0, 1.0));
+});
+test('cylinderSideToEndRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.cylinderSideToEndRatio(1n, 1n)), outcome(() => module.f64.cylinderSideToEnd(1, 1)));
 });
 test('cylinderSideToSelfF32: index example', () => {
   assert.deepEqual(module.f64.cylinderSideToSelfF32(1.0, 1.0), module.f32.cylinderSideToSelf(1.0, 1.0));
@@ -77,6 +109,10 @@ test('cylinderSideToSelfRatio: index example', () => {
   assert.deepEqual(module.f64.cylinderSideToSelfRatio(1n, 1n), module.f64.cylinderSideToSelf(1.0, 1.0));
   assert.deepEqual(module.f32.cylinderSideToSelfRatio(1n, 1n), module.f64.cylinderSideToSelf(1.0, 1.0));
 });
+test('cylinderSideToSelfRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.cylinderSideToSelfRatio(1n, 1n)), outcome(() => module.f64.cylinderSideToSelf(1, 1)));
+});
 test('coaxialCylindersOuterToInnerF32: index example', () => {
   assert.deepEqual(module.f64.coaxialCylindersOuterToInnerF32(1.0, 2.0, 1.0), module.f32.coaxialCylindersOuterToInner(1.0, 2.0, 1.0));
   assert.deepEqual(module.f32.coaxialCylindersOuterToInnerF32(1.0, 2.0, 1.0), module.f32.coaxialCylindersOuterToInner(1.0, 2.0, 1.0));
@@ -84,6 +120,10 @@ test('coaxialCylindersOuterToInnerF32: index example', () => {
 test('coaxialCylindersOuterToInnerRatio: index example', () => {
   assert.deepEqual(module.f64.coaxialCylindersOuterToInnerRatio(1n, 2n, 1n), module.f64.coaxialCylindersOuterToInner(1.0, 2.0, 1.0));
   assert.deepEqual(module.f32.coaxialCylindersOuterToInnerRatio(1n, 2n, 1n), module.f64.coaxialCylindersOuterToInner(1.0, 2.0, 1.0));
+});
+test('coaxialCylindersOuterToInnerRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.coaxialCylindersOuterToInnerRatio(1n, 2n, 1n)), outcome(() => module.f64.coaxialCylindersOuterToInner(1, 2, 1)));
 });
 test('coaxialCylindersInnerToOuterF32: index example', () => {
   assert.deepEqual(module.f64.coaxialCylindersInnerToOuterF32(1.0, 2.0, 1.0), module.f32.coaxialCylindersInnerToOuter(1.0, 2.0, 1.0));
@@ -93,6 +133,10 @@ test('coaxialCylindersInnerToOuterRatio: index example', () => {
   assert.deepEqual(module.f64.coaxialCylindersInnerToOuterRatio(1n, 2n, 1n), module.f64.coaxialCylindersInnerToOuter(1.0, 2.0, 1.0));
   assert.deepEqual(module.f32.coaxialCylindersInnerToOuterRatio(1n, 2n, 1n), module.f64.coaxialCylindersInnerToOuter(1.0, 2.0, 1.0));
 });
+test('coaxialCylindersInnerToOuterRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.coaxialCylindersInnerToOuterRatio(1n, 2n, 1n)), outcome(() => module.f64.coaxialCylindersInnerToOuter(1, 2, 1)));
+});
 test('coaxialCylindersOuterToSelfF32: index example', () => {
   assert.deepEqual(module.f64.coaxialCylindersOuterToSelfF32(1.0, 2.0, 1.0), module.f32.coaxialCylindersOuterToSelf(1.0, 2.0, 1.0));
   assert.deepEqual(module.f32.coaxialCylindersOuterToSelfF32(1.0, 2.0, 1.0), module.f32.coaxialCylindersOuterToSelf(1.0, 2.0, 1.0));
@@ -100,6 +144,10 @@ test('coaxialCylindersOuterToSelfF32: index example', () => {
 test('coaxialCylindersOuterToSelfRatio: index example', () => {
   assert.deepEqual(module.f64.coaxialCylindersOuterToSelfRatio(1n, 2n, 1n), module.f64.coaxialCylindersOuterToSelf(1.0, 2.0, 1.0));
   assert.deepEqual(module.f32.coaxialCylindersOuterToSelfRatio(1n, 2n, 1n), module.f64.coaxialCylindersOuterToSelf(1.0, 2.0, 1.0));
+});
+test('coaxialCylindersOuterToSelfRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.coaxialCylindersOuterToSelfRatio(1n, 2n, 1n)), outcome(() => module.f64.coaxialCylindersOuterToSelf(1, 2, 1)));
 });
 test('coaxialCylindersOuterToEndF32: index example', () => {
   assert.deepEqual(module.f64.coaxialCylindersOuterToEndF32(1.0, 2.0, 1.0), module.f32.coaxialCylindersOuterToEnd(1.0, 2.0, 1.0));
@@ -109,6 +157,10 @@ test('coaxialCylindersOuterToEndRatio: index example', () => {
   assert.deepEqual(module.f64.coaxialCylindersOuterToEndRatio(1n, 2n, 1n), module.f64.coaxialCylindersOuterToEnd(1.0, 2.0, 1.0));
   assert.deepEqual(module.f32.coaxialCylindersOuterToEndRatio(1n, 2n, 1n), module.f64.coaxialCylindersOuterToEnd(1.0, 2.0, 1.0));
 });
+test('coaxialCylindersOuterToEndRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.coaxialCylindersOuterToEndRatio(1n, 2n, 1n)), outcome(() => module.f64.coaxialCylindersOuterToEnd(1, 2, 1)));
+});
 test('coaxialDisksF32: index example', () => {
   assert.deepEqual(module.f64.coaxialDisksF32(1.0, 1.0, 1.0), module.f32.coaxialDisks(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.coaxialDisksF32(1.0, 1.0, 1.0), module.f32.coaxialDisks(1.0, 1.0, 1.0));
@@ -116,6 +168,10 @@ test('coaxialDisksF32: index example', () => {
 test('coaxialDisksRatio: index example', () => {
   assert.deepEqual(module.f64.coaxialDisksRatio(1n, 1n, 1n), module.f64.coaxialDisks(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.coaxialDisksRatio(1n, 1n, 1n), module.f64.coaxialDisks(1.0, 1.0, 1.0));
+});
+test('coaxialDisksRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.coaxialDisksRatio(1n, 1n, 1n)), outcome(() => module.f64.coaxialDisks(1, 1, 1)));
 });
 test('diskToCoaxialAnnulusF32: index example', () => {
   assert.deepEqual(module.f64.diskToCoaxialAnnulusF32(1.0, 0.0, 1.0, 1.0), module.f32.diskToCoaxialAnnulus(1.0, 0.0, 1.0, 1.0));
@@ -125,6 +181,10 @@ test('diskToCoaxialAnnulusRatio: index example', () => {
   assert.deepEqual(module.f64.diskToCoaxialAnnulusRatio(1n, 0n, 1n, 1n), module.f64.diskToCoaxialAnnulus(1.0, 0.0, 1.0, 1.0));
   assert.deepEqual(module.f32.diskToCoaxialAnnulusRatio(1n, 0n, 1n, 1n), module.f64.diskToCoaxialAnnulus(1.0, 0.0, 1.0, 1.0));
 });
+test('diskToCoaxialAnnulusRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.diskToCoaxialAnnulusRatio(1n, 0n, 1n, 1n)), outcome(() => module.f64.diskToCoaxialAnnulus(1, 0, 1, 1)));
+});
 test('annulusToCoaxialDiskF32: index example', () => {
   assert.deepEqual(module.f64.annulusToCoaxialDiskF32(0.5, 1.0, 2.0, 1.0), module.f32.annulusToCoaxialDisk(0.5, 1.0, 2.0, 1.0));
   assert.deepEqual(module.f32.annulusToCoaxialDiskF32(0.5, 1.0, 2.0, 1.0), module.f32.annulusToCoaxialDisk(0.5, 1.0, 2.0, 1.0));
@@ -132,6 +192,10 @@ test('annulusToCoaxialDiskF32: index example', () => {
 test('annulusToCoaxialDiskRatio: index example', () => {
   assert.deepEqual(module.f64.annulusToCoaxialDiskRatio({ num: 1n, den: 2n }, 1n, 2n, 1n), module.f64.annulusToCoaxialDisk(0.5, 1.0, 2.0, 1.0));
   assert.deepEqual(module.f32.annulusToCoaxialDiskRatio({ num: 1n, den: 2n }, 1n, 2n, 1n), module.f64.annulusToCoaxialDisk(0.5, 1.0, 2.0, 1.0));
+});
+test('annulusToCoaxialDiskRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.annulusToCoaxialDiskRatio(0n, 1n, 2n, 1n)), outcome(() => module.f64.annulusToCoaxialDisk(0, 1, 2, 1)));
 });
 test('annulusToCoaxialAnnulusF32: index example', () => {
   assert.deepEqual(module.f64.annulusToCoaxialAnnulusF32(0.5, 1.0, 0.5, 1.0, 1.0), module.f32.annulusToCoaxialAnnulus(0.5, 1.0, 0.5, 1.0, 1.0));
@@ -141,6 +205,10 @@ test('annulusToCoaxialAnnulusRatio: index example', () => {
   assert.deepEqual(module.f64.annulusToCoaxialAnnulusRatio({ num: 1n, den: 2n }, 1n, { num: 1n, den: 2n }, 1n, 1n), module.f64.annulusToCoaxialAnnulus(0.5, 1.0, 0.5, 1.0, 1.0));
   assert.deepEqual(module.f32.annulusToCoaxialAnnulusRatio({ num: 1n, den: 2n }, 1n, { num: 1n, den: 2n }, 1n, 1n), module.f64.annulusToCoaxialAnnulus(0.5, 1.0, 0.5, 1.0, 1.0));
 });
+test('annulusToCoaxialAnnulusRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.annulusToCoaxialAnnulusRatio(0n, 1n, 0n, 1n, 1n)), outcome(() => module.f64.annulusToCoaxialAnnulus(0, 1, 0, 1, 1)));
+});
 test('elementToParallelRectangleF32: index example', () => {
   assert.deepEqual(module.f64.elementToParallelRectangleF32(1.0, 1.0, 1.0), module.f32.elementToParallelRectangle(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.elementToParallelRectangleF32(1.0, 1.0, 1.0), module.f32.elementToParallelRectangle(1.0, 1.0, 1.0));
@@ -148,6 +216,10 @@ test('elementToParallelRectangleF32: index example', () => {
 test('elementToParallelRectangleRatio: index example', () => {
   assert.deepEqual(module.f64.elementToParallelRectangleRatio(1n, 1n, 1n), module.f64.elementToParallelRectangle(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.elementToParallelRectangleRatio(1n, 1n, 1n), module.f64.elementToParallelRectangle(1.0, 1.0, 1.0));
+});
+test('elementToParallelRectangleRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.elementToParallelRectangleRatio(1n, 1n, 1n)), outcome(() => module.f64.elementToParallelRectangle(1, 1, 1)));
 });
 test('elementToPerpendicularRectangleF32: index example', () => {
   assert.deepEqual(module.f64.elementToPerpendicularRectangleF32(1.0, 1.0, 1.0), module.f32.elementToPerpendicularRectangle(1.0, 1.0, 1.0));
@@ -157,6 +229,10 @@ test('elementToPerpendicularRectangleRatio: index example', () => {
   assert.deepEqual(module.f64.elementToPerpendicularRectangleRatio(1n, 1n, 1n), module.f64.elementToPerpendicularRectangle(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.elementToPerpendicularRectangleRatio(1n, 1n, 1n), module.f64.elementToPerpendicularRectangle(1.0, 1.0, 1.0));
 });
+test('elementToPerpendicularRectangleRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.elementToPerpendicularRectangleRatio(1n, 1n, 1n)), outcome(() => module.f64.elementToPerpendicularRectangle(1, 1, 1)));
+});
 test('elementToCoaxialDiskF32: index example', () => {
   assert.deepEqual(module.f64.elementToCoaxialDiskF32(1.0, 1.0), module.f32.elementToCoaxialDisk(1.0, 1.0));
   assert.deepEqual(module.f32.elementToCoaxialDiskF32(1.0, 1.0), module.f32.elementToCoaxialDisk(1.0, 1.0));
@@ -164,6 +240,10 @@ test('elementToCoaxialDiskF32: index example', () => {
 test('elementToCoaxialDiskRatio: index example', () => {
   assert.deepEqual(module.f64.elementToCoaxialDiskRatio(1n, 1n), module.f64.elementToCoaxialDisk(1.0, 1.0));
   assert.deepEqual(module.f32.elementToCoaxialDiskRatio(1n, 1n), module.f64.elementToCoaxialDisk(1.0, 1.0));
+});
+test('elementToCoaxialDiskRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.elementToCoaxialDiskRatio(1n, 1n)), outcome(() => module.f64.elementToCoaxialDisk(1, 1)));
 });
 test('elementToSphereF32: index example', () => {
   assert.deepEqual(module.f64.elementToSphereF32(1.0, 2.0), module.f32.elementToSphere(1.0, 2.0));
@@ -173,6 +253,10 @@ test('elementToSphereRatio: index example', () => {
   assert.deepEqual(module.f64.elementToSphereRatio(1n, 2n), module.f64.elementToSphere(1.0, 2.0));
   assert.deepEqual(module.f32.elementToSphereRatio(1n, 2n), module.f64.elementToSphere(1.0, 2.0));
 });
+test('elementToSphereRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.elementToSphereRatio(1n, 2n)), outcome(() => module.f64.elementToSphere(1, 2)));
+});
 test('elementToParallelRectangleOffsetF32: index example', () => {
   assert.deepEqual(module.f64.elementToParallelRectangleOffsetF32(-1.0, 1.0, -1.0, 1.0, 1.0), module.f32.elementToParallelRectangleOffset(-1.0, 1.0, -1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.elementToParallelRectangleOffsetF32(-1.0, 1.0, -1.0, 1.0, 1.0), module.f32.elementToParallelRectangleOffset(-1.0, 1.0, -1.0, 1.0, 1.0));
@@ -180,6 +264,10 @@ test('elementToParallelRectangleOffsetF32: index example', () => {
 test('elementToParallelRectangleOffsetRatio: index example', () => {
   assert.deepEqual(module.f64.elementToParallelRectangleOffsetRatio(-1n, 1n, -1n, 1n, 1n), module.f64.elementToParallelRectangleOffset(-1.0, 1.0, -1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.elementToParallelRectangleOffsetRatio(-1n, 1n, -1n, 1n, 1n), module.f64.elementToParallelRectangleOffset(-1.0, 1.0, -1.0, 1.0, 1.0));
+});
+test('elementToParallelRectangleOffsetRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.elementToParallelRectangleOffsetRatio(-1n, 1n, -1n, 1n, 1n)), outcome(() => module.f64.elementToParallelRectangleOffset(-1, 1, -1, 1, 1)));
 });
 test('elementToPerpendicularRectangleOffsetF32: index example', () => {
   assert.deepEqual(module.f64.elementToPerpendicularRectangleOffsetF32(1.0, -1.0, 1.0, 0.0, 1.0), module.f32.elementToPerpendicularRectangleOffset(1.0, -1.0, 1.0, 0.0, 1.0));
@@ -189,6 +277,10 @@ test('elementToPerpendicularRectangleOffsetRatio: index example', () => {
   assert.deepEqual(module.f64.elementToPerpendicularRectangleOffsetRatio(1n, -1n, 1n, 0n, 1n), module.f64.elementToPerpendicularRectangleOffset(1.0, -1.0, 1.0, 0.0, 1.0));
   assert.deepEqual(module.f32.elementToPerpendicularRectangleOffsetRatio(1n, -1n, 1n, 0n, 1n), module.f64.elementToPerpendicularRectangleOffset(1.0, -1.0, 1.0, 0.0, 1.0));
 });
+test('elementToPerpendicularRectangleOffsetRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.elementToPerpendicularRectangleOffsetRatio(1n, -1n, 1n, 0n, 1n)), outcome(() => module.f64.elementToPerpendicularRectangleOffset(1, -1, 1, 0, 1)));
+});
 test('elementToParallelDiskOffsetF32: index example', () => {
   assert.deepEqual(module.f64.elementToParallelDiskOffsetF32(1.0, 1.0, 0.0), module.f32.elementToParallelDiskOffset(1.0, 1.0, 0.0));
   assert.deepEqual(module.f32.elementToParallelDiskOffsetF32(1.0, 1.0, 0.0), module.f32.elementToParallelDiskOffset(1.0, 1.0, 0.0));
@@ -196,6 +288,10 @@ test('elementToParallelDiskOffsetF32: index example', () => {
 test('elementToParallelDiskOffsetRatio: index example', () => {
   assert.deepEqual(module.f64.elementToParallelDiskOffsetRatio(1n, 1n, 0n), module.f64.elementToParallelDiskOffset(1.0, 1.0, 0.0));
   assert.deepEqual(module.f32.elementToParallelDiskOffsetRatio(1n, 1n, 0n), module.f64.elementToParallelDiskOffset(1.0, 1.0, 0.0));
+});
+test('elementToParallelDiskOffsetRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.elementToParallelDiskOffsetRatio(1n, 1n, 0n)), outcome(() => module.f64.elementToParallelDiskOffset(1, 1, 0)));
 });
 test('elementToParallelAnnulusOffsetF32: index example', () => {
   assert.deepEqual(module.f64.elementToParallelAnnulusOffsetF32(0.5, 1.0, 1.0, 0.0), module.f32.elementToParallelAnnulusOffset(0.5, 1.0, 1.0, 0.0));
@@ -205,6 +301,10 @@ test('elementToParallelAnnulusOffsetRatio: index example', () => {
   assert.deepEqual(module.f64.elementToParallelAnnulusOffsetRatio({ num: 1n, den: 2n }, 1n, 1n, 0n), module.f64.elementToParallelAnnulusOffset(0.5, 1.0, 1.0, 0.0));
   assert.deepEqual(module.f32.elementToParallelAnnulusOffsetRatio({ num: 1n, den: 2n }, 1n, 1n, 0n), module.f64.elementToParallelAnnulusOffset(0.5, 1.0, 1.0, 0.0));
 });
+test('elementToParallelAnnulusOffsetRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.elementToParallelAnnulusOffsetRatio(0n, 1n, 1n, 0n)), outcome(() => module.f64.elementToParallelAnnulusOffset(0, 1, 1, 0)));
+});
 test('parallelRectanglesOffsetF32: index example', () => {
   assert.deepEqual(module.f64.parallelRectanglesOffsetF32({ x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, { x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, 1.0), module.f32.parallelRectanglesOffset({ x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, { x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, 1.0));
   assert.deepEqual(module.f32.parallelRectanglesOffsetF32({ x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, { x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, 1.0), module.f32.parallelRectanglesOffset({ x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, { x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, 1.0));
@@ -212,6 +312,10 @@ test('parallelRectanglesOffsetF32: index example', () => {
 test('parallelRectanglesOffsetRatio: index example', () => {
   assert.deepEqual(module.f64.parallelRectanglesOffsetRatio({ x0: 0n, x1: 1n, y0: 0n, y1: 1n }, { x0: 0n, x1: 1n, y0: 0n, y1: 1n }, 1n), module.f64.parallelRectanglesOffset({ x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, { x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, 1.0));
   assert.deepEqual(module.f32.parallelRectanglesOffsetRatio({ x0: 0n, x1: 1n, y0: 0n, y1: 1n }, { x0: 0n, x1: 1n, y0: 0n, y1: 1n }, 1n), module.f64.parallelRectanglesOffset({ x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, { x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, 1.0));
+});
+test('parallelRectanglesOffsetRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.parallelRectanglesOffsetRatio({ x0: 0n, x1: 1n, y0: 0n, y1: 1n }, { x0: 0n, x1: 1n, y0: 0n, y1: 1n }, 1n)), outcome(() => module.f64.parallelRectanglesOffset({ x0: 0, x1: 1, y0: 0, y1: 1 }, { x0: 0, x1: 1, y0: 0, y1: 1 }, 1)));
 });
 test('perpendicularRectanglesOffsetF32: index example', () => {
   assert.deepEqual(module.f64.perpendicularRectanglesOffsetF32({ x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, { x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }), module.f32.perpendicularRectanglesOffset({ x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }, { x0: 0.0, x1: 1.0, y0: 0.0, y1: 1.0 }));
@@ -229,6 +333,10 @@ test('parallelRectanglesRatio: index example', () => {
   assert.deepEqual(module.f64.parallelRectanglesRatio(1n, 1n, 1n), module.f64.parallelRectangles(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.parallelRectanglesRatio(1n, 1n, 1n), module.f64.parallelRectangles(1.0, 1.0, 1.0));
 });
+test('parallelRectanglesRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.parallelRectanglesRatio(1n, 1n, 1n)), outcome(() => module.f64.parallelRectangles(1, 1, 1)));
+});
 test('perpendicularRectanglesF32: index example', () => {
   assert.deepEqual(module.f64.perpendicularRectanglesF32(1.0, 1.0, 1.0), module.f32.perpendicularRectangles(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.perpendicularRectanglesF32(1.0, 1.0, 1.0), module.f32.perpendicularRectangles(1.0, 1.0, 1.0));
@@ -236,6 +344,10 @@ test('perpendicularRectanglesF32: index example', () => {
 test('perpendicularRectanglesRatio: index example', () => {
   assert.deepEqual(module.f64.perpendicularRectanglesRatio(1n, 1n, 1n), module.f64.perpendicularRectangles(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.perpendicularRectanglesRatio(1n, 1n, 1n), module.f64.perpendicularRectangles(1.0, 1.0, 1.0));
+});
+test('perpendicularRectanglesRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.perpendicularRectanglesRatio(1n, 1n, 1n)), outcome(() => module.f64.perpendicularRectangles(1, 1, 1)));
 });
 test('reciprocityF32: index example', () => {
   assert.deepEqual(module.f64.reciprocityF32(1.0, 1.0, 4.0), module.f32.reciprocity(1.0, 1.0, 4.0));
@@ -245,6 +357,10 @@ test('reciprocityRatio: index example', () => {
   assert.deepEqual(module.f64.reciprocityRatio(1n, 1n, 4n), module.f64.reciprocity(1.0, 1.0, 4.0));
   assert.deepEqual(module.f32.reciprocityRatio(1n, 1n, 4n), module.f64.reciprocity(1.0, 1.0, 4.0));
 });
+test('reciprocityRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.reciprocityRatio(1n, 1n, 4n)), outcome(() => module.f64.reciprocity(1, 1, 4)));
+});
 test('summationRemainderF32: index example', () => {
   assert.deepEqual(module.f64.summationRemainderF32([0.5, 0.25]), module.f32.summationRemainder([0.5, 0.25]));
   assert.deepEqual(module.f32.summationRemainderF32([0.5, 0.25]), module.f32.summationRemainder([0.5, 0.25]));
@@ -252,6 +368,10 @@ test('summationRemainderF32: index example', () => {
 test('summationRemainderRatio: index example', () => {
   assert.deepEqual(module.f64.summationRemainderRatio([{ num: 1n, den: 2n }, { num: 1n, den: 4n }]), module.f64.summationRemainder([0.5, 0.25]));
   assert.deepEqual(module.f32.summationRemainderRatio([{ num: 1n, den: 2n }, { num: 1n, den: 4n }]), module.f64.summationRemainder([0.5, 0.25]));
+});
+test('summationRemainderRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.summationRemainderRatio([0n, 0n])), outcome(() => module.f64.summationRemainder([0, 0])));
 });
 test('twoSurfaceExchangeF32: index example', () => {
   assert.deepEqual(module.f64.twoSurfaceExchangeF32(1.0, 1.0, 1.0, 2.0, 0.5), module.f32.twoSurfaceExchange(1.0, 1.0, 1.0, 2.0, 0.5));
@@ -261,6 +381,10 @@ test('twoSurfaceExchangeRatio: index example', () => {
   assert.deepEqual(module.f64.twoSurfaceExchangeRatio(1n, 1n, 1n, 2n, { num: 1n, den: 2n }), module.f64.twoSurfaceExchange(1.0, 1.0, 1.0, 2.0, 0.5));
   assert.deepEqual(module.f32.twoSurfaceExchangeRatio(1n, 1n, 1n, 2n, { num: 1n, den: 2n }), module.f64.twoSurfaceExchange(1.0, 1.0, 1.0, 2.0, 0.5));
 });
+test('twoSurfaceExchangeRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.twoSurfaceExchangeRatio(1n, 1n, 1n, 2n, 0n)), outcome(() => module.f64.twoSurfaceExchange(1, 1, 1, 2, 0)));
+});
 test('reradiatingExchangeF32: index example', () => {
   assert.deepEqual(module.f64.reradiatingExchangeF32(1.0, 1.0, 1.0, 1.0, 0.5), module.f32.reradiatingExchange(1.0, 1.0, 1.0, 1.0, 0.5));
   assert.deepEqual(module.f32.reradiatingExchangeF32(1.0, 1.0, 1.0, 1.0, 0.5), module.f32.reradiatingExchange(1.0, 1.0, 1.0, 1.0, 0.5));
@@ -268,6 +392,10 @@ test('reradiatingExchangeF32: index example', () => {
 test('reradiatingExchangeRatio: index example', () => {
   assert.deepEqual(module.f64.reradiatingExchangeRatio(1n, 1n, 1n, 1n, { num: 1n, den: 2n }), module.f64.reradiatingExchange(1.0, 1.0, 1.0, 1.0, 0.5));
   assert.deepEqual(module.f32.reradiatingExchangeRatio(1n, 1n, 1n, 1n, { num: 1n, den: 2n }), module.f64.reradiatingExchange(1.0, 1.0, 1.0, 1.0, 0.5));
+});
+test('reradiatingExchangeRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.reradiatingExchangeRatio(1n, 1n, 1n, 1n, 0n)), outcome(() => module.f64.reradiatingExchange(1, 1, 1, 1, 0)));
 });
 test('shieldedPlatesExchangeF32: index example', () => {
   assert.deepEqual(module.f64.shieldedPlatesExchangeF32(0.5, 0.5, 0.5, 2), module.f32.shieldedPlatesExchange(0.5, 0.5, 0.5, 2));
@@ -277,6 +405,10 @@ test('shieldedPlatesExchangeRatio: index example', () => {
   assert.deepEqual(module.f64.shieldedPlatesExchangeRatio({ num: 1n, den: 2n }, { num: 1n, den: 2n }, { num: 1n, den: 2n }, 2), module.f64.shieldedPlatesExchange(0.5, 0.5, 0.5, 2));
   assert.deepEqual(module.f32.shieldedPlatesExchangeRatio({ num: 1n, den: 2n }, { num: 1n, den: 2n }, { num: 1n, den: 2n }, 2), module.f64.shieldedPlatesExchange(0.5, 0.5, 0.5, 2));
 });
+test('shieldedPlatesExchangeRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.shieldedPlatesExchangeRatio(0n, 0n, 0n, 2)), outcome(() => module.f64.shieldedPlatesExchange(0, 0, 0, 2)));
+});
 test('sphereToCoaxialDiskF32: index example', () => {
   assert.deepEqual(module.f64.sphereToCoaxialDiskF32(1.0, 1.0), module.f32.sphereToCoaxialDisk(1.0, 1.0));
   assert.deepEqual(module.f32.sphereToCoaxialDiskF32(1.0, 1.0), module.f32.sphereToCoaxialDisk(1.0, 1.0));
@@ -284,6 +416,10 @@ test('sphereToCoaxialDiskF32: index example', () => {
 test('sphereToCoaxialDiskRatio: index example', () => {
   assert.deepEqual(module.f64.sphereToCoaxialDiskRatio(1n, 1n), module.f64.sphereToCoaxialDisk(1.0, 1.0));
   assert.deepEqual(module.f32.sphereToCoaxialDiskRatio(1n, 1n), module.f64.sphereToCoaxialDisk(1.0, 1.0));
+});
+test('sphereToCoaxialDiskRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.sphereToCoaxialDiskRatio(1n, 1n)), outcome(() => module.f64.sphereToCoaxialDisk(1, 1)));
 });
 test('sphereToRectangleCornerF32: index example', () => {
   assert.deepEqual(module.f64.sphereToRectangleCornerF32(1.0, 1.0, 1.0), module.f32.sphereToRectangleCorner(1.0, 1.0, 1.0));
@@ -293,6 +429,10 @@ test('sphereToRectangleCornerRatio: index example', () => {
   assert.deepEqual(module.f64.sphereToRectangleCornerRatio(1n, 1n, 1n), module.f64.sphereToRectangleCorner(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.sphereToRectangleCornerRatio(1n, 1n, 1n), module.f64.sphereToRectangleCorner(1.0, 1.0, 1.0));
 });
+test('sphereToRectangleCornerRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.sphereToRectangleCornerRatio(1n, 1n, 1n)), outcome(() => module.f64.sphereToRectangleCorner(1, 1, 1)));
+});
 test('concentricSpheresF32: index example', () => {
   assert.deepEqual(module.f64.concentricSpheresF32(1.0, 2.0), module.f32.concentricSpheres(1.0, 2.0));
   assert.deepEqual(module.f32.concentricSpheresF32(1.0, 2.0), module.f32.concentricSpheres(1.0, 2.0));
@@ -300,6 +440,10 @@ test('concentricSpheresF32: index example', () => {
 test('concentricSpheresRatio: index example', () => {
   assert.deepEqual(module.f64.concentricSpheresRatio(1n, 2n), module.f64.concentricSpheres(1.0, 2.0));
   assert.deepEqual(module.f32.concentricSpheresRatio(1n, 2n), module.f64.concentricSpheres(1.0, 2.0));
+});
+test('concentricSpheresRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.concentricSpheresRatio(1n, 2n)), outcome(() => module.f64.concentricSpheres(1, 2)));
 });
 test('sphereToParallelRectangleOffsetF32: index example', () => {
   assert.deepEqual(module.f64.sphereToParallelRectangleOffsetF32(-1.0, 1.0, -1.0, 1.0, 1.0), module.f32.sphereToParallelRectangleOffset(-1.0, 1.0, -1.0, 1.0, 1.0));
@@ -309,6 +453,10 @@ test('sphereToParallelRectangleOffsetRatio: index example', () => {
   assert.deepEqual(module.f64.sphereToParallelRectangleOffsetRatio(-1n, 1n, -1n, 1n, 1n), module.f64.sphereToParallelRectangleOffset(-1.0, 1.0, -1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.sphereToParallelRectangleOffsetRatio(-1n, 1n, -1n, 1n, 1n), module.f64.sphereToParallelRectangleOffset(-1.0, 1.0, -1.0, 1.0, 1.0));
 });
+test('sphereToParallelRectangleOffsetRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.sphereToParallelRectangleOffsetRatio(-1n, 1n, -1n, 1n, 1n)), outcome(() => module.f64.sphereToParallelRectangleOffset(-1, 1, -1, 1, 1)));
+});
 test('sphereToCoaxialAnnulusF32: index example', () => {
   assert.deepEqual(module.f64.sphereToCoaxialAnnulusF32(1.0, 2.0, 1.0), module.f32.sphereToCoaxialAnnulus(1.0, 2.0, 1.0));
   assert.deepEqual(module.f32.sphereToCoaxialAnnulusF32(1.0, 2.0, 1.0), module.f32.sphereToCoaxialAnnulus(1.0, 2.0, 1.0));
@@ -316,6 +464,10 @@ test('sphereToCoaxialAnnulusF32: index example', () => {
 test('sphereToCoaxialAnnulusRatio: index example', () => {
   assert.deepEqual(module.f64.sphereToCoaxialAnnulusRatio(1n, 2n, 1n), module.f64.sphereToCoaxialAnnulus(1.0, 2.0, 1.0));
   assert.deepEqual(module.f32.sphereToCoaxialAnnulusRatio(1n, 2n, 1n), module.f64.sphereToCoaxialAnnulus(1.0, 2.0, 1.0));
+});
+test('sphereToCoaxialAnnulusRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.sphereToCoaxialAnnulusRatio(1n, 2n, 1n)), outcome(() => module.f64.sphereToCoaxialAnnulus(1, 2, 1)));
 });
 test('sphereToTriangleF32: index example', () => {
   assert.deepEqual(module.f64.sphereToTriangleF32([0, 0, 1], [1, 0, 1], [0, 1, 1]), module.f32.sphereToTriangle([0, 0, 1], [1, 0, 1], [0, 1, 1]));
@@ -329,6 +481,10 @@ test('crossedStringsRatio: index example', () => {
   assert.deepEqual(module.f64.crossedStringsRatio(2n, 1n, 1n), module.f64.crossedStrings(2.0, 1.0, 1.0));
   assert.deepEqual(module.f32.crossedStringsRatio(2n, 1n, 1n), module.f64.crossedStrings(2.0, 1.0, 1.0));
 });
+test('crossedStringsRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.crossedStringsRatio(2n, 1n, 1n)), outcome(() => module.f64.crossedStrings(2, 1, 1)));
+});
 test('parallelStripsF32: index example', () => {
   assert.deepEqual(module.f64.parallelStripsF32(1.0, 1.0), module.f32.parallelStrips(1.0, 1.0));
   assert.deepEqual(module.f32.parallelStripsF32(1.0, 1.0), module.f32.parallelStrips(1.0, 1.0));
@@ -336,6 +492,10 @@ test('parallelStripsF32: index example', () => {
 test('parallelStripsRatio: index example', () => {
   assert.deepEqual(module.f64.parallelStripsRatio(1n, 1n), module.f64.parallelStrips(1.0, 1.0));
   assert.deepEqual(module.f32.parallelStripsRatio(1n, 1n), module.f64.parallelStrips(1.0, 1.0));
+});
+test('parallelStripsRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.parallelStripsRatio(1n, 1n)), outcome(() => module.f64.parallelStrips(1, 1)));
 });
 test('stripsCommonEdgeF32: index example', () => {
   assert.deepEqual(module.f64.stripsCommonEdgeF32(1.0, 1.0, 1.0), module.f32.stripsCommonEdge(1.0, 1.0, 1.0));
@@ -345,6 +505,10 @@ test('stripsCommonEdgeRatio: index example', () => {
   assert.deepEqual(module.f64.stripsCommonEdgeRatio(1n, 1n, 1n), module.f64.stripsCommonEdge(1.0, 1.0, 1.0));
   assert.deepEqual(module.f32.stripsCommonEdgeRatio(1n, 1n, 1n), module.f64.stripsCommonEdge(1.0, 1.0, 1.0));
 });
+test('stripsCommonEdgeRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.stripsCommonEdgeRatio(1n, 1n, 1n)), outcome(() => module.f64.stripsCommonEdge(1, 1, 1)));
+});
 test('parallelStripsOffsetF32: index example', () => {
   assert.deepEqual(module.f64.parallelStripsOffsetF32(1.0, 1.0, 0.0, 1.0), module.f32.parallelStripsOffset(1.0, 1.0, 0.0, 1.0));
   assert.deepEqual(module.f32.parallelStripsOffsetF32(1.0, 1.0, 0.0, 1.0), module.f32.parallelStripsOffset(1.0, 1.0, 0.0, 1.0));
@@ -352,6 +516,10 @@ test('parallelStripsOffsetF32: index example', () => {
 test('parallelStripsOffsetRatio: index example', () => {
   assert.deepEqual(module.f64.parallelStripsOffsetRatio(1n, 1n, 0n, 1n), module.f64.parallelStripsOffset(1.0, 1.0, 0.0, 1.0));
   assert.deepEqual(module.f32.parallelStripsOffsetRatio(1n, 1n, 0n, 1n), module.f64.parallelStripsOffset(1.0, 1.0, 0.0, 1.0));
+});
+test('parallelStripsOffsetRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.parallelStripsOffsetRatio(1n, 1n, 0n, 1n)), outcome(() => module.f64.parallelStripsOffset(1, 1, 0, 1)));
 });
 test('parallelCylindersF32: index example', () => {
   assert.deepEqual(module.f64.parallelCylindersF32(1.0, 2.0), module.f32.parallelCylinders(1.0, 2.0));
@@ -361,6 +529,10 @@ test('parallelCylindersRatio: index example', () => {
   assert.deepEqual(module.f64.parallelCylindersRatio(1n, 2n), module.f64.parallelCylinders(1.0, 2.0));
   assert.deepEqual(module.f32.parallelCylindersRatio(1n, 2n), module.f64.parallelCylinders(1.0, 2.0));
 });
+test('parallelCylindersRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.parallelCylindersRatio(1n, 2n)), outcome(() => module.f64.parallelCylinders(1, 2)));
+});
 test('concentricCylindersF32: index example', () => {
   assert.deepEqual(module.f64.concentricCylindersF32(1.0, 2.0), module.f32.concentricCylinders(1.0, 2.0));
   assert.deepEqual(module.f32.concentricCylindersF32(1.0, 2.0), module.f32.concentricCylinders(1.0, 2.0));
@@ -368,6 +540,10 @@ test('concentricCylindersF32: index example', () => {
 test('concentricCylindersRatio: index example', () => {
   assert.deepEqual(module.f64.concentricCylindersRatio(1n, 2n), module.f64.concentricCylinders(1.0, 2.0));
   assert.deepEqual(module.f32.concentricCylindersRatio(1n, 2n), module.f64.concentricCylinders(1.0, 2.0));
+});
+test('concentricCylindersRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.concentricCylindersRatio(1n, 2n)), outcome(() => module.f64.concentricCylinders(1, 2)));
 });
 test('planeToTubeRowF32: index example', () => {
   assert.deepEqual(module.f64.planeToTubeRowF32(1.0, 1.0), module.f32.planeToTubeRow(1.0, 1.0));
@@ -377,6 +553,10 @@ test('planeToTubeRowRatio: index example', () => {
   assert.deepEqual(module.f64.planeToTubeRowRatio(1n, 1n), module.f64.planeToTubeRow(1.0, 1.0));
   assert.deepEqual(module.f32.planeToTubeRowRatio(1n, 1n), module.f64.planeToTubeRow(1.0, 1.0));
 });
+test('planeToTubeRowRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.planeToTubeRowRatio(1n, 1n)), outcome(() => module.f64.planeToTubeRow(1, 1)));
+});
 test('stripToCylinderF32: index example', () => {
   assert.deepEqual(module.f64.stripToCylinderF32(1.0, 0.0, 1.0, 2.0), module.f32.stripToCylinder(1.0, 0.0, 1.0, 2.0));
   assert.deepEqual(module.f32.stripToCylinderF32(1.0, 0.0, 1.0, 2.0), module.f32.stripToCylinder(1.0, 0.0, 1.0, 2.0));
@@ -385,6 +565,10 @@ test('stripToCylinderRatio: index example', () => {
   assert.deepEqual(module.f64.stripToCylinderRatio(1n, 0n, 1n, 2n), module.f64.stripToCylinder(1.0, 0.0, 1.0, 2.0));
   assert.deepEqual(module.f32.stripToCylinderRatio(1n, 0n, 1n, 2n), module.f64.stripToCylinder(1.0, 0.0, 1.0, 2.0));
 });
+test('stripToCylinderRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.stripToCylinderRatio(1n, 0n, 1n, 2n)), outcome(() => module.f64.stripToCylinder(1, 0, 1, 2)));
+});
 test('parallelCylindersUnequalF32: index example', () => {
   assert.deepEqual(module.f64.parallelCylindersUnequalF32(1.0, 1.0, 4.0), module.f32.parallelCylindersUnequal(1.0, 1.0, 4.0));
   assert.deepEqual(module.f32.parallelCylindersUnequalF32(1.0, 1.0, 4.0), module.f32.parallelCylindersUnequal(1.0, 1.0, 4.0));
@@ -392,4 +576,8 @@ test('parallelCylindersUnequalF32: index example', () => {
 test('parallelCylindersUnequalRatio: index example', () => {
   assert.deepEqual(module.f64.parallelCylindersUnequalRatio(1n, 1n, 4n), module.f64.parallelCylindersUnequal(1.0, 1.0, 4.0));
   assert.deepEqual(module.f32.parallelCylindersUnequalRatio(1n, 1n, 4n), module.f64.parallelCylindersUnequal(1.0, 1.0, 4.0));
+});
+test('parallelCylindersUnequalRatio: integer inputs', () => {
+  const outcome = (run) => { try { return run(); } catch (error) { return [error.status, error.input]; } };
+  assert.deepEqual(outcome(() => module.f64.parallelCylindersUnequalRatio(1n, 1n, 4n)), outcome(() => module.f64.parallelCylindersUnequal(1, 1, 4)));
 });

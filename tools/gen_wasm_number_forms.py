@@ -4,6 +4,7 @@ import ast
 import csv
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,7 +18,7 @@ def js_value(value: object, *, ratio: bool = False) -> str:
     if isinstance(value, dict):
         return "{ " + ", ".join(f"{k}: {js_value(v, ratio=ratio)}" for k, v in value.items()) + " }"
     if ratio:
-        num, den = float(str(value)).as_integer_ratio()
+        num, den = Fraction(str(value)).as_integer_ratio()
         return f"{num}n" if den == 1 else f"{{ num: {num}n, den: {den}n }}"
     return str(value)
 
@@ -112,6 +113,19 @@ def render() -> dict[str, str]:
                     f"module.{expected}.{member}({plain}));\n"
                     "});"
                 )
+                if column == "ratio":
+                    integers = re.sub(r"-?\d+\.\d+", lambda m: str(int(float(m[0]))), plain)
+                    integer_args = re.sub(r"(?<![\w])-?\d+(?![\w])", r"\g<0>n", integers)
+                    if member == "shieldedPlatesExchange":
+                        integer_args = integer_args.rsplit("n", 1)[0]
+                    tests.append(
+                        f"test('{member}Ratio: integer inputs', () => {{\n"
+                        "  const outcome = (run) => { try { return run(); } "
+                        "catch (error) { return [error.status, error.input]; } };\n"
+                        f"  assert.deepEqual(outcome(() => module.f64.{member}Ratio("
+                        f"{integer_args})), outcome(() => module.f64.{member}({integers})));\n"
+                        "});"
+                    )
     js.append("}")
     dts.append("}")
     return {

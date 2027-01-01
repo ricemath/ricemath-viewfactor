@@ -17,8 +17,10 @@ const bound = functions as Record<string, (...args: never[]) => unknown>;
 const numberForm = /(?:F32|Ratio)$/;
 const docs = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
 function coverage(api: typeof wrapper.f64, bindings: typeof bound, source: string): void {
-  for (const member of Object.keys(api).filter((name): boolean => name !== "call" && !numberForm.test(name))) {
-    const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
+  for (const member of Object.keys(api).filter((name): boolean => name !== "call")) {
+    const name = member
+      .replace(numberForm, "")
+      .replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
     assert.equal(typeof bindings[name], "function", `Missing custom function for ${member}`);
     const blocks = [...source.matchAll(/\/\*\*([\s\S]*?)\*\/\s*export function (\w+)/g)];
     assert.equal(
@@ -36,8 +38,10 @@ await test("Given f64 members, when inspected, then every member has one custom 
   coverage(wrapper.f64, bound, docs);
 });
 await test("Given a missing binding, when coverage runs, then it names the member", (): void => {
-  for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call" && !numberForm.test(name))) {
-    const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
+  for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call")) {
+    const name = member
+      .replace(numberForm, "")
+      .replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
     const missing = Object.fromEntries(
       Object.entries(bound).filter(([key]): boolean => key !== name),
     );

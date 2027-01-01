@@ -34,3 +34,29 @@ test('Given 2^53 + 1, rounded ratio forms reject the integer before rounding', (
     assert.throws(() => api.concentricSpheresF32(1e40, 2e40), ViewfactorError);
   }
 });
+
+test('Given mixed exact inputs and rectangle bounds, conversion preserves their shape', () => {
+  assert.equal(module.f64.summationRemainderRatio([1n, { num: 0n, den: 3n }]), 0);
+  const rect = { x0: 0n, x1: { num: 1n, den: 1n }, y0: 0n, y1: 1n };
+  assert.equal(module.f64.parallelRectanglesOffsetRatio(rect, [0n, 1n, 0n, 1n], 1n),
+    module.f64.parallelRectanglesOffset([0, 1, 0, 1], [0, 1, 0, 1], 1));
+  assert.equal(module.f64.parallelStripsF32(1.1, 2.3), module.f32.parallelStrips(Math.fround(1.1), Math.fround(2.3)));
+  for (const bad of [1, null, { num: 1, den: 2n }, { num: 1n, den: 1n << 63n }]) {
+    assert.throws(() => module.f64.concentricCylindersRatio(bad, 2n), ViewfactorError);
+  }
+});
+
+test('Given ratio ties and signed bounds, conversion rounds once with ties to even', () => {
+  const half = 4503599627370496n;
+  assert.equal(module.f64.concentricCylindersRatio({ num: 9007199254740993n, den: 18014398509481984n }, 1n), 0.5);
+  assert.equal(module.f64.concentricCylindersRatio({ num: 9007199254740995n, den: 18014398509481984n }, 1n), 0.5 + 2 ** -52);
+  assert.equal(module.f64.concentricCylindersRatio({ num: -half, den: -(2n * half) }, 1n), 0.5);
+  assert.equal(module.f64.concentricCylindersRatio({ num: -(1n << 63n), den: -(1n << 63n) }, 1n), 1);
+});
+
+test('Given the Number types examples, their outputs match the page', () => {
+  assert.equal(module.f64.concentricSpheres(1, 2), 0.25);
+  assert.equal(module.f64.concentricSpheresF32(1, 2), 0.25);
+  assert.equal(module.f64.concentricSpheresRatio(1n, 2n), 0.25);
+  assert.equal(module.f64.concentricSpheresRatio({ num: 1n, den: 2n }, 2n), 0.0625);
+});
