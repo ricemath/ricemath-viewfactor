@@ -19,11 +19,11 @@ my $ffi
 my $kind_name = $ffi && $ffi->function( 'rm_viewfactor_error_kind_name', ['sint32'], 'string' );
 my %available;    # name => true when the installed C library has its function
 my @functions = (
-    [ 'polygon_view_factor', 'vertices_a vertices_b work flat_tol rel_tol max_depth max_leaves' ],
-    [ 'cylinder_end_to_end',                       'r h' ],
-    [ 'cylinder_end_to_side',                      'r h' ],
-    [ 'cylinder_side_to_end',                      'r h' ],
-    [ 'cylinder_side_to_self',                     'r h' ],
+    [ 'polygon_view_factor',   'vertices_a vertices_b work flat_tol rel_tol max_depth max_leaves' ],
+    [ 'cylinder_end_to_end',   'r h' ],
+    [ 'cylinder_end_to_side',  'r h' ],
+    [ 'cylinder_side_to_end',  'r h' ],
+    [ 'cylinder_side_to_self', 'r h' ],
     [ 'coaxial_cylinders_outer_to_inner',          'r_inner r_outer l' ],
     [ 'coaxial_cylinders_inner_to_outer',          'r_inner r_outer l' ],
     [ 'coaxial_cylinders_outer_to_self',           'r_inner r_outer l' ],
@@ -85,7 +85,10 @@ for my $row (@functions) {
             next;
         }
         my @args  = split /\s+/msx, $arguments;
-        my $maybe = grep { $_ !~ /\A(?:n|known|f|area|emissivity|eb|work|q|p[012]|vertices_[ab]|flat_tol|rel_tol|max_depth|max_leaves)\z/msx } @args;
+        my $maybe = grep {
+            $_
+                !~ /\A(?:n|known|f|area|emissivity|eb|work|q|p[012]|vertices_[ab]|flat_tol|rel_tol|max_depth|max_leaves)\z/msx
+        } @args;
         my $rectangle = $name =~ /rectangles_offset/msx;
         my $type      = $suffix ? 'float' : 'double';
         my @types     = argument_types( $type, $suffix, $rectangle, @args );
@@ -93,8 +96,17 @@ for my $row (@functions) {
 
         # An older C library lacks some functions: a missing one must not stop the load.
         my $call = eval {
-            $ffi->function( "rm_viewfactor_$name",
-                [ @types, ( $enclosure ? () : ( $base eq 'polygon_view_factor' ? "$type\[5]" : "$type*" ) ), 'detail' ], 'sint32' );
+            $ffi->function(
+                "rm_viewfactor_$name",
+                [   @types,
+                    (   $enclosure
+                        ? ()
+                        : ( $base eq 'polygon_view_factor' ? "$type\[5]" : "$type*" )
+                    ),
+                    'detail'
+                ],
+                'sint32'
+            );
         };
         $available{$name} = $call ? 1 : 0;
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined public functions.
@@ -113,10 +125,11 @@ for my $row (@functions) {
                     = 'Math::RiceMath::Viewfactor::FFI::' . ( $suffix ? 'RectF32' : 'Rect' );
                 @values[ 0, 1 ] = map { $record_class->new( %{$_} ) } @values[ 0, 1 ];
             }
-            my $detail = Math::RiceMath::Viewfactor::FFI::Detail->new();
+            my $detail  = Math::RiceMath::Viewfactor::FFI::Detail->new();
             my $polygon = $base eq 'polygon_view_factor';
-            my $out    = $polygon ? [ (0) x 5 ] : 0;
-            my $status = $call->call( @values, ( $enclosure ? () : ( $polygon ? $out : \$out ) ), $detail );
+            my $out     = $polygon ? [ (0) x 5 ] : 0;
+            my $status  = $call->call( @values, ( $enclosure ? () : ( $polygon ? $out : \$out ) ),
+                $detail );
             croak(
                 Math::RiceMath::Viewfactor::Error->from_detail(
                     $status, $detail, $kind_name->call($status)
@@ -194,7 +207,8 @@ sub prepare_values {
             else {
                 # Keep a non-null pointer even for a valid empty slice.
                 my $buffer = $name eq 'work' || $name eq 'q' ? $value : [ @{$value} ];
-                push @prepared, ( @{$buffer} ? $buffer : [0] ), ( $names->[0] eq 'vertices_a' ? polygon_count($value) : scalar @{$value} );
+                push @prepared, ( @{$buffer} ? $buffer : [0] ),
+                    ( $names->[0] eq 'vertices_a' ? polygon_count($value) : scalar @{$value} );
             }
         }
         else { push @prepared, $value; }

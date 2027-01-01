@@ -15,25 +15,25 @@ my $path = "$Bin/../../tests/fixtures/polygon.tsv";
 plan( skip_all => 'polygon oracle is only in the source checkout' ) if !-f $path;
 open my $fh, '<', $path or croak "$path: $!";
 my $rows = 0;
+
 # Given oracle polygons, when both Perl forms run, then values meet the oracle bounds.
 while ( my $line = <$fh> ) {
     next if $line !~ /\Apolygon_view_factor\t/msx;
-    my @fields = split /\t/msx, $line;
-    my @a = split /[ ]/msx, $fields[3];
-    my @b = split /[ ]/msx, $fields[4];
+    my @fields = split /\t/msx,  $line;
+    my @a      = split /[ ]/msx, $fields[3];
+    my @b      = split /[ ]/msx, $fields[4];
     for my $single ( 0, 1 ) {
         my $name = 'polygon_view_factor' . ( $single ? '_f32' : q{} );
         my $call = Math::RiceMath::Viewfactor->can($name);
         ok( $call, "$name is exported" );
         next if !$call;
         my @work = (0) x ( @a + @b + 6 );
-        my $out = $call->( \@a, \@b, \@work, $single ? 1e-4 : 1e-8,
-            $single ? 1e-5 : 1e-10, 40, 2048 );
+        my $out
+            = $call->( \@a, \@b, \@work, $single ? 1e-4 : 1e-8, $single ? 1e-5 : 1e-10, 40, 2048 );
         is( scalar @{$out}, 5, 'all C outputs' );
         ok( abs( $out->[0] - $fields[5] ) <= ( $single ? 1e-4 : $fields[2] ),
             "$name $fields[1] oracle" );
-        ok( abs( $out->[0] * $out->[2] - $out->[1] * $out->[3] ) < 1e-4,
-            'reciprocity' );
+        ok( abs( $out->[0] * $out->[2] - $out->[1] * $out->[3] ) < 1e-4, 'reciprocity' );
     }
     $rows++;
 }
