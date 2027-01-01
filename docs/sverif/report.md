@@ -341,3 +341,28 @@ reproduce exactly. This does not upgrade coarse X quadrature to an upstream proo
 The mw-test wrapper was attempted twice but selected Python test paths as Cargo
 arguments and exited 1 before running tests. The explicit focused Cargo commands
 above then passed. No whole-gate command was run.
+
+Additional checks: `cargo test --offline --locked -j 2 --no-default-features --lib`
+passed all 70 library tests. `cargo test --doc --offline --locked -j 2
+--no-default-features` passed all 112 doctests. The offline locked WebAssembly
+release build succeeded before its focused Node check.
+
+Final finding dispositions
+
+| Finding | Status | Grade | Evidence / remaining limit |
+| --- | --- | --- | --- |
+| F1 numerical references, boundaries, network properties, units/domains, release scope and route audit | CLOSED for those portions | A | Fresh regeneration, 12 SVERIF tests, all 19 matrix targets, 14 documentation tests, 12 rejection guards and documentation/bibliography checks pass as recorded above. |
+| F1a upstream inventory (D1.23) | OPEN, source limit | B | No authorized upstream view-factor API snapshot is present; Howell terms remain unchecked. The unavailable-inventory disposition is honest, but it does not supply that comparison. |
+| F1b strip/cylinder reverse reciprocity (D4.7) | OPEN, coverage gap | B | Forward quadrature and strip splitting pass; neither computes independent reverse-emitter reciprocity. A reverse public API is not required for a future independent integral. |
+| F1c original citations (D6.3) | OPEN, source limit | B | Five formulas retain unread references/missing locators. The existing numerical agreement and truthful metadata cannot close original-source verification; an authorized source or complete local derivation is needed. No denied source may be used. |
+| F2/F3 named helper examples and f32 arithmetic policy (D6.5 and part of D6.4) | CLOSED for those portions | A | Default and no_std doctests pass; helper-contract regression and f32 fresh reference replays pass. |
+| F2/F3 complete example inventory (remainder of D6.4) | OPEN, coverage gap | B | No complete item-to-example map; Float::MANTISSA_DIGITS is one concrete public-member example gap. |
+| F3 later-function C replay, null and mutation checks (D5.1–D5.3) | CLOSED | A | C replay target: all 4 tests pass, including both later-function regressions. |
+| F4 current-head full gate (D7.8) | OPEN, factory validation pending | B | Whole-gate execution was prohibited for this session. Factory must observe exit 0 and final line GATE GREEN on this head. |
+
+The lowest grade among the five open findings is B. No A result is assigned
+by accepting a repair label, by waiving a source restriction, or by treating a
+focused check as a current-head full gate. The current follow-ups contain only
+these open dispositions. Earlier green gate evidence remains historical.
+
+SVERIF: B 2027-01-01 4be1b24da013fe8ba9ed47e5f5c84384a490de52
