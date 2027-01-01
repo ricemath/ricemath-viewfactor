@@ -1270,6 +1270,10 @@ The functions are generic over the sealed `Float` trait. Only `f32` and `f64` im
 To select the type of the result, put a type suffix on an input, for example `1.0_f32` or `1.0_f64`.
 All inputs in one call use that type.
 
+The `name` form takes `f64`; `name_f32` takes `f32` and rounds one time; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when the function has a rational formula; otherwise it is the `f64` result of the plain function. A 64-bit integer that `f64` cannot hold is an error. The complete list is in `docs/number-forms.tsv`.
+
+For example, `parallel_rectangles(1.0_f64, 1.0, 1.0)` gives `Ok(0.199824895698387)`; `parallel_rectangles_f32(1.0_f32, 1.0, 1.0)` gives the `f32` result; `reciprocity_u` accepts measured inputs; and `reciprocity_ratio(1, 1, 4)` gives `Ok(Fraction(1/4))`.
+
 ## Accuracy
 
 The authors compared the functions with independent calculations. The comparison covers 26 root functions, in `f32` and in `f64`.

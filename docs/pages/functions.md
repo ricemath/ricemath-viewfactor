@@ -6,6 +6,8 @@ Radiation view factors for a person who needs the number and not the theory. Eac
 
 In Rust, the measured-value type of the `_u` functions is shared by the ricemath libraries (`ricemath_core::measured`).
 
+The `name` form takes `f64`; `name_f32` takes `f32` and rounds one time; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when the function has a rational formula; otherwise it is the `f64` result of the plain function. A 64-bit integer that `f64` cannot hold is an error. See `docs/number-forms.tsv` for the complete list. For example, `parallel_rectangles(1.0_f64, 1.0, 1.0)` gives `Ok(0.199824895698387)`, and `reciprocity_ratio(1, 1, 4)` gives `Ok(Fraction(1/4))`.
+
 ## In plain words
 
 When two surfaces have different temperatures, they swap heat as [thermal radiation](https://en.wikipedia.org/wiki/Thermal_radiation). This library gives the share of the radiation that leaves one surface and lands on another. Engineers call this share the [view factor](https://en.wikipedia.org/wiki/View_factor).
